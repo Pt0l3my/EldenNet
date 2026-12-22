@@ -1,0 +1,67 @@
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "You ask much, for one so newly come."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Another time, perhaps."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I shall think on that a while."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You ask much, for one so newly come."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Another time, perhaps."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I shall think on that a while."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You ask much, for one so newly come."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Another time, perhaps."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Hush, dear heart, and come in out of the dark. The small ones are sleeping."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "A quiet house, child, full of books. What I hold must be kept warm here."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Of the small ones, dear heart. They sleep so softly, and all is quiet."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "What else is there, little one? Only the quiet, and what I hold."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Rest now, child. Such questions keep."
+first_token_ms = 600
+chunk_ms = 40

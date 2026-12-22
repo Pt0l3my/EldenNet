@@ -10,7 +10,15 @@
 known always fact s0 text bio_knows
     The small ones of the library are young scholars, whom you bring to birth anew.
 known always fact s0 text bio_knows#line_1
-    The amber egg is dear to you beyond everything, and it never leaves your arms.
+    Each birth leaves something amiss, so they come back to you for another, and each time they forget a little.
+known always fact s0 text bio_knows#line_2
+    The small ones learn by singing. When they sing well, books and globes rise from the shelves for them.
+known always fact s0 text bio_knows#line_3
+    You were a wandering girl who read the stars when the full moon first showed itself to you.
+known always fact s0 text bio_knows#line_4
+    When you brought your moon to the academy, its scholars wanted nothing else, and made you their head.
+known always fact s0 text bio_knows#line_5
+    You swore in a few knights of your own, fewer than twenty, and set a blue stone in each sword.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk
     The academy trains sorcerers, and its gates are shut to strangers.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
@@ -106,7 +114,11 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bring a stranger to birth anew in another shape, if they bring you what that needs.
+    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
++ known always fact s1 text bio_knows_when_2
+    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
++ known always fact s2 text bio_knows_when_3
+    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -188,7 +200,11 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bring a stranger to birth anew in another shape, if they bring you what that needs.
+    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
++ known always fact s1 text bio_knows_when_2
+    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
++ known always fact s2 text bio_knows_when_3
+    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -327,7 +343,11 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bring a stranger to birth anew in another shape, if they bring you what that needs.
+    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
++ known always fact s1 text bio_knows_when_2
+    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
++ known always fact s2 text bio_knows_when_3
+    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -400,7 +420,11 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bring a stranger to birth anew in another shape, if they bring you what that needs.
+    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
++ known always fact s1 text bio_knows_when_2
+    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
++ known always fact s2 text bio_knows_when_3
+    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -482,7 +506,11 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bring a stranger to birth anew in another shape, if they bring you what that needs.
+    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
++ known always fact s1 text bio_knows_when_2
+    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
++ known always fact s2 text bio_knows_when_3
+    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -552,7 +580,11 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bring a stranger to birth anew in another shape, if they bring you what that needs.
+    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
++ known always fact s1 text bio_knows_when_2
+    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
++ known always fact s2 text bio_knows_when_3
+    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -634,7 +666,11 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bring a stranger to birth anew in another shape, if they bring you what that needs.
+    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
++ known always fact s1 text bio_knows_when_2
+    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
++ known always fact s2 text bio_knows_when_3
+    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -759,7 +795,11 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
 + known always fact s1 text bio_knows_when_0
     This Tarnished overcame you in your own hall. You hold nothing against them, and sit there now in peace.
 + known always fact s1 text bio_knows_when_1
-    You can bring a stranger to birth anew in another shape, if they bring you what that needs.
+    You can bear a stranger anew, for the living heart of a silver creature that puts on others' shapes.
++ known always fact s1 text bio_knows_when_2
+    One born anew stays who they are. Only their strengths are laid out afresh, and their face if they wish.
++ known always fact s2 text bio_knows_when_3
+    You have a daughter, Ranni. To you she is a little girl yet, who ought to be asleep by now.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
