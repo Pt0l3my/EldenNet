@@ -6214,10 +6214,14 @@ def check_read_survey(result):
     need(s.get("passes", 0) >= 20 and s.get("tracked") == 7 and s.get("most_listed") == 7 and s.get("deaths") == 1 and
          s.get("phase") == 3 and passes[0] >= 4 and passes[1] >= 4 and passes[2] >= 3 and passes[3] >= 3,
          "the survey's passes: %s" % {k: v for k, v in s.items() if not isinstance(v, list)} + " %s" % passes, failures)
-    # The dead bit: bit 6 of the flags' byte, set as the first character died; the one dead from the start agrees.
+    # The dead bit: bit 6 of the flags' byte, set as the first character died; the one dead from the start agrees. It
+    # comes first and alone has nothing against it. The word that names who felled the first (felled_by, 0x38) is
+    # written at its death too: its bits are listed after, each told apart by the one dead from the start, which names
+    # no one.
     dead = s["dead_bits"]
-    need(len(dead) == 1 and dead[0]["offset"] == 0x25 and dead[0]["bit"] == 6 and dead[0]["set"] is True and
-         dead[0]["against"] == 0 and dead[0]["agree_dead"] >= 4 and dead[0]["agree_alive"] >= 10,
+    need(len(dead) >= 2 and dead[0]["offset"] == 0x25 and dead[0]["bit"] == 6 and dead[0]["set"] is True and
+         dead[0]["against"] == 0 and dead[0]["agree_dead"] >= 4 and dead[0]["agree_alive"] >= 10 and
+         all(0x38 <= r["offset"] < 0x40 and r["set"] is True and r["against"] >= 4 for r in dead[1:]),
          "the dead bit: %s" % dead, failures)
     # The on-screen bit: bit 2 of the same byte, flipping while the tester looked around and never while they stood.
     screen = s["screen_bits"]
@@ -6225,11 +6229,13 @@ def check_read_survey(result):
          screen[0]["look"] >= 8 and screen[0]["passes"] >= 3 and screen[0]["flipped_in"] >= 4,
          "the on-screen bit: %s" % screen, failures)
     # The fields that keep still: the character's ids and its type; the handle is the one eight-byte field that
-    # differs in every character and is no address. The word with the flags' byte changes, and is not listed.
+    # differs in every character and is no address. The word with the flags' byte changes, and is not listed. The two
+    # halves of who felled it change once, for the one that died, and nothing else listed does.
     fields = {r["offset"]: r for r in s["survey_fields"]}
     need(0x08 in fields and fields[0x08]["distinct"] == 7 and 0x18 in fields and fields[0x18]["player_alone"] and
          0x1C in fields and fields[0x1C]["player_alone"] and fields[0x1C]["small"] == 6 and 0x24 not in fields and
-         0x30 not in fields and all(r["changed_for"] == 0 for r in fields.values()),
+         0x30 not in fields and
+         {o: r["changed_for"] for o, r in fields.items() if r["changed_for"] != 0} == {0x38: 1, 0x3C: 1},
          "the survey's fields: %s" % sorted(fields.items())[:10], failures)
     # (The id and the model side by side read as eight bytes of the same kind: both places are listed.)
     need(0x10 in s["handles"] and len(s["handles"]) <= 2, "the handle: %s" % s["handles"], failures)
