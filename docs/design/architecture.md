@@ -429,6 +429,11 @@ every file of it against that release's published `graceui.toml`, runs the hands
 in `graceui_pin.hpp` beside the floor, for System › Status's "the one this EldenNet came with" (PAGES §4.6.7); the
 release notes name it.
 
+*As built (2026-12-22, engine 4dad5338, WHY§1569):* `tools/release/build.py` makes these checks and packs what a player unpacks: the
+launcher, `eldennet.dll`, `gal/`, the pinned GraceUI's folder, the licences, `README.txt` and `SHA256SUMS`, which is
+signed by hand (§12.1). It also asks `lint --gal gal --for talk --release` (§12.3) and writes no package while a release
+build couldn't hold a conversation. Its kind `play` packs the probe build for the owner alone.
+
 ### 2.6 Build profile and target
 
 ```cmake
@@ -644,7 +649,7 @@ number).
 | No EAC bootstrapper | No process named `start_protected_game.exe` | E04 |
 | The game is not already running | No `eldenring.exe` process | E03 |
 | The DLL exists and is ours | The file exists, and its version resource reads `ProductName = EldenNet` | E08 |
-| GraceUI is installed and fits (GraceUI D83, D88) | `Game\GraceUI\graceui.toml` is readable and every listed file matches its size and SHA-256; its ABI major is one EldenNet speaks and its version at least EldenNet's floor. Otherwise the launcher installs the GraceUI release EldenNet carries, never over a newer one, and over an older major only while the carried release still serves that major (GraceUI D74); outside that window it installs only when the player confirms, after naming the mods GraceUI's last log shows connecting on the older major. *As built (part 12, 2026-11-20; WHY§219, §233):* checked after E08, only when EldenNet is to be loaded; our own reader of the `graceui.toml` GraceUI's `tools/release/manifest.py` writes (GraceUI D165): `graceui`, `abi` and `[files]` read, every listed file's size and SHA-256 (our own) checked in the order of their names, a name outside the folder refusing the file; `protocol`, `caps` and `released` accepted whatever they hold, never a failure; ABI major 1 and the floor 0.1.0 (en-proto's `graceui_pin.hpp`). Logged as `preflight graceui=ok\|no_folder\|no_manifest\|unreadable\|file_missing\|size_differs\|hash_differs\|abi_major\|too_old`. Installing the carried release waits until EldenNet carries one (GraceUI D53) | E12 (§4.7), in E08's manner: what is missing or would stop working, by its name inside GraceUI's folder (never a path), and what to do. *As built:* until there is a release to install, the game starts all the same, headless (§10.3); `--probe` and the spikes, headless by design (O90), only log it |
+| GraceUI is installed and fits (GraceUI D83, D88) | `Game\GraceUI\graceui.toml` is readable and every listed file matches its size and SHA-256; its ABI major is one EldenNet speaks and its version at least EldenNet's floor. Otherwise the launcher installs the GraceUI release EldenNet carries, never over a newer one, and over an older major only while the carried release still serves that major (GraceUI D74); outside that window it installs only when the player confirms, after naming the mods GraceUI's last log shows connecting on the older major. *As built (part 12, 2026-11-20; WHY§219, §233):* checked after E08, only when EldenNet is to be loaded; our own reader of the `graceui.toml` GraceUI's `tools/release/manifest.py` writes (GraceUI D165): `graceui`, `abi` and `[files]` read, every listed file's size and SHA-256 (our own) checked in the order of their names, a name outside the folder refusing the file; `protocol`, `caps` and `released` accepted whatever they hold, never a failure; ABI major 1 and the floor 0.1.0 (en-proto's `graceui_pin.hpp`). Logged as `preflight graceui=ok\|no_folder\|no_manifest\|unreadable\|file_missing\|size_differs\|hash_differs\|abi_major\|too_old`. Installing the carried release waits until EldenNet carries one (GraceUI D53). *Since 2026-12-22 (engine 4dad5338, WHY§1569):* the launcher does install it, from `GraceUI\` beside itself, where the game has none, a damaged one or an older one: every file is checked first, the player's own `user\` stays, and a newer one is never touched | E12 (§4.7), in E08's manner: what is missing or would stop working, by its name inside GraceUI's folder (never a path), and what to do. *As built:* until there is a release to install, the game starts all the same, headless (§10.3); `--probe` and the spikes, headless by design (O90), only log it |
 | The game folder is writable | Only needed for the file method (§4.5) | E06 |
 | Other proxy DLLs | `dinput8.dll`, `winhttp.dll` or `dxgi.dll` next to `eldenring.exe` | Information only: "Other mods detected: …". Never blocks |
 
@@ -1306,6 +1311,8 @@ npc_param_ids  = []
   - enum tables are total over the `range` of the fields that use them;
   - up to 64 problems are reported, each with where it was and what was wrong, never a value; a `gal/` file over
     256 KiB is refused unread. `eldennet-engine lint --gal` makes the same checks without the gate.
+    Since 2026-12-22 (engine 4dad5338, WHY§1559) `--needs` lists what each read group still lacks, and `--for talk` fails while a first
+    conversation lacks anything, with `--release` counting confirmed entries alone.
 - **Lead and confirmed:** a release build refuses a layout that has any `lead` entry, so every offset is confirmed before players run it. Dev builds accept leads, with a warning banner.
 - **A lead `[task]` may hold its group alone** (decided 2026-11-17, WHY§197). The offline round gives the group's
   index, and the rest of `[task]` is the in-game round's to find, so it is left out rather than guessed: such a layout
@@ -2673,6 +2680,10 @@ matched to an entry of `providers.toml` as the single one is: by `base_url` wher
 flavour. The keys stay with those entries (`key_ref`, §11.5): a preset never holds one. Refused, with the file and
 line: a preset with neither form or with both, a slot naming a provider its preset does not define, and one name given
 to two providers.
+
+*Since 2026-12-22 (engine 4dad5338, WHY§1567):* `models.toml` is written, with OpenRouter's preset alone, and is built into the DLL; the
+models it names are O229's question, and differ from the draft below. A file of the same name beside the DLL takes its
+place.
 
 Two cloud presets ship (O88): OpenRouter's, `cloud-budget`, offered first, and NanoGPT's, `cloud-nanogpt`. A preset
 that names its models is measured before it ships, and again whenever a model changes: its `decisions` and `bark_live`

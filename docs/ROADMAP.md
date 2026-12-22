@@ -787,6 +787,9 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
     day (Quarry's QY28), shows whether the expansion's placement files (version 74) read, holds the talk lines against
     the tables, and looks for the open entity numbers in the event scripts. Quarry writes the decoder for the tiles' BC7
     and BC1 pictures (QY29).
+    Later (2026-12-22; engine 4dad5338; Quarry's QY39): the second run read the expansion's placement files (WHY§1574), and the decoder is written
+    (WHY§1582). Left: the 218 maps in a form the reader doesn't know (WHY§1581), the talk lines against the tables, and the
+    pictures of the real tiles.
 - e DataPiler reads through the devkit (its DP35, amending its DP28) and keeps a local index of the game's data [active]
   - needs: d
   - refs: O74, O75, O79, WHY§1556
@@ -794,6 +797,8 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
     interface that hands over what a reader made of a file, in a package for the owner's PC alone, loaded by DataPiler
     in a process of its own. In slices, each with one check on the owner's PC: the text, then where characters stand
     with their row and talk number, then the map's tiles.
+    Later (2026-12-22, WHY§1578): the first two slices agree with Smithbox's reading on the owner's PC, 20,278 of 20,278
+    texts and 543 of 543 characters. Left: the unread maps (d), then the tiles.
 - f DataPiler imports EldenNet's play recordings [planned]
   - needs: S10.1.a
   - refs: O73
@@ -974,9 +979,11 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
   - refs: ARCH§10.2, NPC§7.1, WHY§1514
   - gives: built 2026-12-22 (engine e6a7ded1): 20,000 steps a render, a value of 256 KB and 32 levels, 64 KB of text,
     each refused with its place in the template; the longest shipped part takes about 150 steps.
-- l The handle's give-way test failed twice in about twenty runs of the suite under heavy load, and in none of about 1,000 since: find the race, from what the test now reports when it fails
+- l The handle's give-way test failed twice in about twenty runs of the suite under heavy load, and in none of about 1,000 since: find the race, from what the test now reports when it fails [done]
   - needs: j
-  - refs: ARCH§11.3, WHY§106
+  - refs: ARCH§11.3, WHY§106, WHY§1557
+  - gives: found and mended 2026-12-22 (engine 4dad5338): a provider found full is full for the whole pick, so a request waits for
+    its own model instead of taking the fallback. 2,000 runs with random pauses at the locks held (WHY§1558).
 - m Fold WinHTTP's two findings from the first Windows run: the driver's own connect deadline, and a TLS failure told by how far the exchange got [done]
   - needs: h
   - refs: ARCH§11.1, WHY§108, WHY§109
@@ -1884,6 +1891,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     both models again, and no test question leaks (0 of 36 in either). With C11 and C14 (WHY§1149, §1150) the 31B
     model is ahead: it meets C10 and C11 and every C14 gate but judged impossible knowledge, over by one reply; the 26B
     misses C11 by two replies and C14's cued raise. Left: the choice, with V1 (S14.1.o).
+    Later (2026-12-22, engine 4dad5338; WHY§1567): `models.toml` is written on this evidence and ships in the DLL, as a proposal (O229).
+    Left: the owner's word, and the first word's time over OpenRouter with the owner's key before a release.
 - d X3, latency in game [planned]
   - needs: S10.1.m, S11.1.c
   - refs: O128
@@ -3136,7 +3145,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     write-only, shown as Set or Missing, kept in secrets.toml with ARCH §11.5's one-user access list; the self-test and
     the model list are long commands answered at once. Checked on the fake game in both views against a fake model
     server, with the key in no frame, log, report, recording or file (WHY§274 to §276). No models.toml ships yet, so in the
-    game only Custom can be chosen until X1 and S8.1.h have measured the models. GraceUI's proposal 0007 (G34): row
+    game only Custom can be chosen until X1 and S8.1.h have measured the models (it ships since 2026-12-22, WHY§1567). GraceUI's proposal 0007 (G34): row
     actions, live pickers, row secrets and small forms, for the AI pages' providers and models, put to the owner and
     EldenNet on 2026-11-21; not built. GraceUI's D190 records EldenNet's commands on its secret settings as built.
     The owner approved proposal 0007 (G34, built as GraceUI 0.2.8, S11.2.u) and the slices' open choices on 2026-11-21 (O95): no lamp while starting, the
@@ -4861,6 +4870,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     The call-out was built early (2026-12-22, engine 10ecc158; WHY§1528 to WHY§1531): the box, its hint, the one live
     answer or a written line, `features.callout`, a scenario and a fake-game case. So was the first-run setup, the
     same day (PAGES §4.6.10). Left: the pad gesture, and a look in game at a camp.
+    Later (2026-12-22, engine 4dad5338): Q9 measured the answers on two models. The 26B, which quick lines use, met every bar; the
+    31B missed two, both from the prompt's own words (WHY§1562, WHY§1563). With the new words both meet every bar (WHY§1565). Left:
+    two temperaments' new words, with the next set that runs.
 - b The compatibility matrix and the patch drill, with the JP build as the "new" one
   - refs: ARCH§12.4, O5
 - c The sightings list and the player's own characters [done]
@@ -4891,6 +4903,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: the overrides folder is followed since S14.1.s. These two are read at the start alone, and the pages change
     them in the meantime. A key's file (`secrets.toml`) stays read at the start.
     Later (2026-12-22, engine 10ecc158; WHY§1543): built, for all three files, `secrets.toml` among them.
+- g The player's package: what a player unpacks, built and checked by one command, and the launcher that puts the carried GraceUI in place [done]
+  - refs: DESIGN§3.2, ARCH§2.5, ARCH§4.3, WHY§1569
+  - gives: built 2026-12-22 (engine 4dad5338): `tools/release/build.py`, its tests, BUILD.md's section, and the launcher's part. It
+    writes no package while a release build couldn't hold a conversation (`lint --gal --for talk --release`), so the
+    first one waits for S10.1.m and S10.1.g. Left for the release (S16.3): the signature on `SHA256SUMS`.
 
 ### S15.2 GraceUI 0.6
 
@@ -4932,7 +4949,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 - S16.1.a The 30-hour soak on three machines
   - gives: planned, not waiting (audit of 2026-12-05): it is not the owner's alone, and there is no build to soak yet.
 - b Docs: install, loaders, authoring, patching and the AI disclosure
-  - refs: O22
+  - refs: O22, WHY§1570
+  - gives: the bundled guides were read against the program on 2026-12-22 and mended (engine 4dad5338); to be read again before a
+    release. Left: loaders, authoring and patching.
 - c A bio for every named NPC and named boss of the base game, every binding verified or the bio held with its reason
   - needs: S15.1.d
   - refs: DESIGN§7.8, O43

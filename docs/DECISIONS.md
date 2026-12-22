@@ -5298,3 +5298,44 @@ the owner's eyes alone.
 **Owner's words.** "do you not make your packs compile log? do that from now on" (to the Quarry session).
 
 **Follows from.** O170; O225; DataPiler DP3.
+
+## O229
+
+**Which models the cloud preset names** · *2026-12-22 · Open*
+
+**Question.** First light's first button adds the preset's provider and its models, so what the preset names is what most
+players will hear. The design's table (ARCH §11.4, DESIGN §11.3) was a draft: a 26B model for conversation, two
+others for prepared lines and memory, none of them measured by us. Three sets have been measured since (X1, C14, C11),
+and Q9's call-outs. The preset runs through OpenRouter (O88: "Both, OpenRouter first"). **Options:**
+- (a) Gemma 4 31B for conversation, prepared lines and memory, with the 26B as its fallback, and the 26B for quick
+  lines. The 31B met C11's gate, which the 26B missed by two replies, and each missed one of C14's. For call-outs both
+  meet every bar of Q9's second run, the 26B with 32 of 32 answers that fit and the 31B with 30, and the 26B costs
+  about half. Both are cheap: about $0.20 and $0.40 for a million tokens in and out, and $0.08 and $0.23.
+  **Recommended.**
+- (b) The 26B for everything: under half the price; it misses two gates of conversation by a little.
+- (c) The draft table as it stands, with two models we have not measured.
+
+**Built so far.** (a), as a proposal (engine 4dad5338). The first word within 1.5 s, which quick lines need, is measured
+with the owner's key before any release; a preset's models change with a file, not with a release's code.
+
+**Follows from.** O88; WHY§1148 to WHY§1150; X1.
+
+## O230
+
+**What "offline and alone" rests on in v1** · *2026-12-22 · Open*
+
+**Question.** EldenNet speaks only while the player is offline and alone in their own world (DESIGN §3.4). The rule asks
+the game for four things: the role, whether the world is the player's own, the lobby's state, and that one player is
+in the set of players. Lodestar has the last one confirmed (round 39), and no source for the other three: we only ever
+run alone and offline, so no round can see them change, and a value nobody saw change proves nothing. As written, the
+rule keeps EldenNet silent for good. **Options:**
+- (a) v1 rests on what can be proved: the game was started without Easy Anti-Cheat, so it cannot reach FromSoftware's
+  servers, and no anti-cheat module is loaded; no co-op mod is loaded (Seamless Co-op's file, by its name); and the set
+  of players holds one, the player. Where the game's table does carry the role, the own world or the lobby, each must
+  read as solo too. The five clean seconds and the closing at once stay as they are. **Recommended** (Lodestar proposes
+  it; the co-op mod's clause and the last sentence but one are Engine's).
+- (b) As (a), but a co-op mod may be loaded while the player is alone: friendlier to players who keep the mod on, and it
+  trusts the count alone at the moment someone joins.
+- (c) Keep all four: no conversation in the game until someone plays with others while Lodestar's reader watches.
+
+**Follows from.** DESIGN §3.4; WHY§460; Lodestar 244.

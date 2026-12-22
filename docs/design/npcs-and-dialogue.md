@@ -1232,12 +1232,12 @@ player_fell = ["It's finished.", "Stay down.", "Done."]
 ### 4.4 Seed-authoring rules (lint-enforced where marked)
 
 1. **Gender-neutral** (lint): no *he, him, his, she, her, hers, himself, herself*, and no gendered nouns (*man, woman, lad, lass, sir, madam*) for the speaker, comrades or the Tarnished. Pool lines are shared by every playthrough and body type.
-2. **Amnesia** (lint): nothing implies an earlier meeting: *again, remember, last time, back for more, you return, this time, before*. Generics respawn (ER04 §4.1).
+2. **Amnesia** (lint): nothing implies an earlier meeting: *again, remember, last time, back for more, you return, this time, before*. Generics respawn (ER04 §4.1). Since 2026-12-22 (WHY§1565) *before* counts where it means "earlier", not where it opens a clause ("before I do this").
 3. **Never name the player** (lint). "Tarnished" may appear in at most 1 of the 3 seeds per trigger, so the word does not become a meme (ER04 §9).
 4. **Lexicon-only proper nouns** (lint): every capitalised word that is not sentence-initial must be in the card's `lexicon`.
 5. **No FromSoftware coinages, catchphrases, chants or lines** (lint against `lexicon/signature.toml`, a short list of single coined words; phrase-level checks use an n-gram list built locally from the player's own export and kept git-ignored). Authors write seeds from the card's fields, never from vanilla text.
-6. **One breath** (lint): ≤ `bark_words_max` words, ≤ 120 bytes, at most two short sentences.
-7. **Context-free** (lint): seeds serve every context, so no time-of-day, daylight, weather or place words. Constants of the card's `home` are allowed (for example wind on a cliff path).
+6. **One breath** (lint): ≤ `bark_words_max` words, ≤ 120 bytes, at most two short sentences. Since 2026-12-22 (WHY§1564) the broken register may use up to four scraps, as it speaks; every other keeps two sentences.
+7. **Context-free** (lint): seeds serve every context, so no time-of-day, daylight, weather or place words. Constants of the card's `home` are allowed (for example wind on a cliff path). Since 2026-12-22 (WHY§1565) an answer to a call-out may take up a place the shout named, never its hour or its sky.
 8. **Hostility is a fact:** no friendly greeting toward the Tarnished in any seed; `greet_npc` and `answer` seeds speak to the speaker's own side. Combat seeds are opponent-neutral (§9.5). No promises or offers, no game words, no modern idiom (lint).
 9. **Variety:** the three lines differ in form (a shout, an order, a mutter). No two cards share a seed (lint). Seeds are written to fit **every** variant of the card.
 
@@ -2939,6 +2939,9 @@ when that finds nobody.
   for no sleep signal (O44) and no pacing, and no NPC starts a line within 3 s of it, as after a conversation. A new
   call-out takes the place of one still awaited.
 - **Kept:** nothing but `CalloutSent` and `CalloutReplied`, for the session, and the call's row in AI › Requests.
+- **Since Q9** (2026-12-22, engine 4dad5338; WHY§1562, WHY§1563): what the asker wants and the card can't know is scoffed at or sent off, about the
+  thing asked, instead of "I do not know"; and the prompt lets the word "Tarnished" in for one call in three, saying
+  "you" otherwise. An answer repeats neither what one near has just said nor any of the last eight answers (WHY§1566).
 
 ### 9.8 NPC-to-NPC exchanges (O34, O39)
 

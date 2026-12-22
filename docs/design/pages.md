@@ -158,6 +158,8 @@ GraceUI's (D82): GraceUI §4.3, which also lists what EldenNet's space indexes a
 *2026-11-21, as built (S11.4.a's third slice; O95 (4)):* at L1, Home and the AI pages are greyed through GraceUI's
 `space.state` (D188) with en-core's banner words themselves ("EldenNet inactive: …"), one form on every page: the AI
 pages' Now card and their refusals at L1 carry the same words. System and Settings stay usable. L2 greys nothing.
+*Since 2026-12-22 (WHY§1560; GraceUI D389, 0.2.146):* where a setting greys a page, as They remember you does the memory
+pages, the state also names that setting, and GraceUI draws a link to its row.
 
 ### 4.5 Every setting and its home
 
@@ -1120,6 +1122,8 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   `wizard.restart`. Its steps: Before you begin, This game, Your provider, A short test, Prepared lines, Ready;
   the third to the fifth can be skipped. Finish writes `[setup] done` in `settings.toml`. "Run setup again" is a section
   of Settings › Interface; Home has no Setup card.
+  *Later the same day (engine 4dad5338, WHY§1567):* the third step also takes a server of the player's own, by its address, and gives it to
+  the jobs no provider has; the preset's button now has a preset to add.
 - **Modals**: the Forget confirmations, Reset page or Reset all, key capture, the Workshop spoiler confirmation, and
   from 1.1 the plugins-stopped pop-up (D105).
 - **Search** (GraceUI §4.3) is a modal scope over the page.
