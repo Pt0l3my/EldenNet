@@ -30,6 +30,7 @@ Belongs read_belongs(const toml::table& bt, const std::string& file, schema::Err
   b.been = strings_at(bt, "been");
   b.heard = strings_at(bt, "heard");
   b.kinds = strings_at(bt, "kinds");
+  b.apart = bt["apart"].value_or(false);
   const auto error = [&](std::size_t line, const std::string& where, const char* what) { errors.add(file, line, where + ": " + what); };
   const auto each = [&](const char* key, std::vector<Belonging>& into, bool tie) {
     const toml::array* rows = bt[key].as_array();

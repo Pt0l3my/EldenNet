@@ -551,6 +551,7 @@ int run_explain(int argc, char** argv) {
   std::printf("explain: %s\n  ground: %s\n  been: %s\n  heard: %s\n  kinds: %s\n  also: %s\n  ties: %s\n", n->npc.c_str(),
               be.ground_given ? joined(be.ground).c_str() : "its persona's home", joined(be.been).c_str(),
               joined(be.heard).c_str(), joined(be.kinds).c_str(), joined(also).c_str(), joined(ties).c_str());
+  if (be.apart) std::printf("  apart: it holds nothing of what everyone knows\n");
   std::size_t shown = 0;
   for (const core::DerivedPath& p : n->paths) {
     if (!wanted(p.entry, p.lore_part)) continue;

@@ -89,9 +89,9 @@ constexpr std::array<Field, 36> kCharacter = {
 };
 constexpr Spec kCharacterSpec{kCharacter};
 // What a bio that never speaks may hold: the seen fields, and what names it (NPC §4.5's silent bio).
-constexpr std::array<std::string_view, 12> kSeen = {"id",     "schema",   "drafted", "review",
+constexpr std::array<std::string_view, 13> kSeen = {"id",     "schema",   "drafted", "review",
                                                     "brief",  "speech",   "title",   "display_name_fallback",
-                                                    "public", "pronouns", "tags",    "belongs"};
+                                                    "public", "pronouns", "tags",    "belongs", "lexicon"};
 
 // ---- identity/characters.toml ----
 

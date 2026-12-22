@@ -50,6 +50,9 @@ struct Belongs {
   std::vector<std::string> heard;   // regions known only as told (O203): what `been` would give, as rumour at best
   std::vector<std::string> kinds;   // callings and standing, of knowledge/audience.toml's list
   std::vector<Belonging> also, ties;
+  // It stands outside the land's common talk (a spirit who knows one place and one promise): what everyone knows or has
+  // heard, the audience `all`, is not its own, and it holds what its ground, kinds and involvements give it alone.
+  bool apart = false;
   std::size_t line = 0;
 };
 

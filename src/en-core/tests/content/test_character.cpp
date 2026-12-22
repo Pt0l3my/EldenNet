@@ -153,6 +153,11 @@ TEST_CASE("a bio that never speaks holds the seen fields alone, and its stage is
   REQUIRE(g != nullptr);
   CHECK(g->character->speech == CharacterSpeech::Silent);
   CHECK(g->chat_at(0) == ChatMode::Mute);
+  // A name in what is seen of it stands in its lexicon, as in a bio that speaks (PL6).
+  for (ContentFile& f : files) {
+    if (f.path == kGlass) f.text = "lexicon = [\"Zorblax\"]\n" + with_replaced(seen, "small furnace", "furnace of Zorblax");
+  }
+  CHECK(pack_of(files).persona("test_glassblower")->character->lexicon == std::vector<std::string>{"Zorblax"});
   // One field more than what is seen of it, and it is refused.
   for (ContentFile& f : files) {
     if (f.path == kGlass) f.text = "subjects = [\"old glass\"]\n" + seen;
