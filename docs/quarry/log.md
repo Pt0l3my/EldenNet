@@ -579,3 +579,24 @@ en-0055, en-0056
 - **Where the rule lives:** in the devkit's library, so that DataPiler, the pages and GraceUI's map all get the map alone.
   `en_dk_tile` gives it by default, and says how many pixels there are to draw: 0 means that the tile can be left out.
   The tile as the game has it is for checks. en-0056 measures the lines at levels 0 and 2.
+
+### y1.37 The map alone, seen on the owner's PC at every level, and the older map files hold nobody
+
+`2026-12-22` · FACT · `#devkit` `#map` `#datapiler` `#graceui` · refs: O231, y1.34, y1.35, y1.36, en-0056
+
+- **The pictures** (devkit.8, DataPiler 0.2.51): five of them, the three maps at level 1 and the underground at levels 0
+  and 2 too. The base map and the expansion's are full rectangles with nothing see-through in them. The underground is
+  two areas of map at every level (two of the three drawn pieces touch), with nothing apart from them. At its edge
+  3 pixels of 9,192 are black at level 1, and none at the other two.
+- **The rectangles hold at every level.** The lines measured at levels 0 and 2 lie where y1.36 has them from level 1:
+  the base map's right edge in the pixels at 9,644 and at 9,640 to 9,645 units (cut at 9,641, by a pixel's middle), the
+  expansion's top at 1,865 and at 1,862 to 1,867 (cut at 1,870). All of them fall outside the cut. So y1.36's LIKELY for
+  levels 0 and 2 is FACT.
+- **At level 2 more lines were found** (the expansion's columns 1708 to 1791 and rows 512 to 663). They lie outside its
+  rectangle, in the fading ground, and go with it.
+- **The older map files:** the 218 of versions 51 to 71 were read to their end. No model and no part is out of turn, so
+  the known form holds in them, and none of them places a character. Six models in version 69 are characters' by name,
+  with no part that uses them as one. This answers y1.34's open point: nobody is missing for want of these files.
+- **The yardstick on the known versions:** 659,550 parts, none out of turn; 33 characters of 34,852 stand with a model
+  that isn't a character's.
+- **Time on the owner's PC:** 47 seconds for all 1,315 maps, 62 for the whole job.
