@@ -356,7 +356,7 @@ TEST_CASE("PL4: no two subjects of a profile share four words in a row") {
       "subjects = [\"the tolls of the old bridge\", \"who built the tolls of the old mill\", \"travellers\"]");
   REQUIRE_FALSE(twice.has_value());
   CHECK(has_problem(twice.error(), "subjects[1]: shares four words in a row with an earlier one (PL4)"));
-  CHECK(speech_of("subjects = [\"the tolls of the bridge\", \"the tolls of the mill\", \"travellers\"]").has_value());
+  CHECK(speech_of("subjects = [\"tolls of the bridge\", \"tolls of the mill\", \"travellers\"]").has_value());
 }
 
 TEST_CASE("the player's layer over a character: its own file, merged as a persona's, and refused under the wrong kind") {
