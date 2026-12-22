@@ -951,7 +951,7 @@ std::string describe(const GroupNeeds& n) {
   if (needed != 0) line += std::to_string(n.confirmed) + " of " + std::to_string(needed) + " fields confirmed";
   line += list("; leads: ", n.leads) + list("; missing: ", n.missing);
   if (!n.rest.empty()) line += (needed != 0 ? "; " : "") + n.rest;
-  return line + list("; runs without: ", n.without);
+  return line + list("; runs without: ", n.without) + list("; a release needs: ", n.release);
 }
 
 std::vector<GroupNeeds> group_needs(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
@@ -968,11 +968,13 @@ std::vector<GroupNeeds> group_needs(const BuildEntry& entry, std::string_view te
       if (s.use.boot || s.use.group != n.group) continue;
       const FieldLayout* field = bound.field(static_cast<roles::Fld>(f));
       std::string name = std::string(roles::label(s.cls)) + "." + std::string(s.name);
+      const bool lead = field != nullptr && field->status.value_or(bound.cls(s.cls)->status) == LayoutStatus::Lead;
+      if (roles::release_must(static_cast<roles::Fld>(f)) && (field == nullptr || lead)) n.release.push_back(name);
       if (field == nullptr) {
         (s.optional ? n.without : n.missing).push_back(std::move(name));
       } else if (s.optional) {
         continue;
-      } else if (field->status.value_or(bound.cls(s.cls)->status) == LayoutStatus::Lead) {
+      } else if (lead) {
         n.leads.push_back(std::move(name));
       } else {
         ++n.confirmed;

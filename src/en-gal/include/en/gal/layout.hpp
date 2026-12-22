@@ -282,10 +282,11 @@ struct GroupNeeds {
   std::size_t confirmed = 0;
   std::vector<std::string> leads, missing;  // the fields that are still leads, and those the layout lacks
   std::vector<std::string> without;         // those it lacks and the group runs without
+  std::vector<std::string> release;         // of the optional ones, those a release must have and has not confirmed
   std::string rest;                         // what else keeps it from running: an enum table, a size, a whole class
   // Whether the group could run on this layout: in a release no lead counts.
   [[nodiscard]] bool runs(LayoutMode mode) const noexcept {
-    return missing.empty() && rest.empty() && (mode == LayoutMode::Dev || leads.empty());
+    return missing.empty() && rest.empty() && (mode == LayoutMode::Dev || (leads.empty() && release.empty()));
   }
 };
 [[nodiscard]] std::string describe(const GroupNeeds& n);
