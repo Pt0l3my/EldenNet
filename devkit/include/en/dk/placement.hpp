@@ -1,10 +1,10 @@
 #pragma once
 // Where a map puts its pieces, its characters and the rest: the placement file, MSB (as the owner's
-// files have it, 0013 §12.3; in version 74, the expansion's, a lead until a second run has read one, O48).
+// files have it, in versions 73 and 74 alike: 0013 §12.3).
 //
 //   header     "MSB ", 1, 16, 0 for little-endian, 0, 1, 0xff
-//   lists      one after the other, each with its version (73, or 74 in the expansion's maps), how many places follow, where its name lies, the places
-//              of its records, and last the place of the next list, 0 after the last
+//   lists      one after the other, each with its version (73, or 74 in the expansion's maps), how many places follow,
+//              where its name lies, the places of its records, and last the place of the next list, 0 after the last
 //   a model    where its name lies, counted from the record, its type and its number
 //   a part     where its name lies, its number, its type, its number within the type, its model's place in the list of
 //              models, then position, turn and scale, and where its other blocks lie: the third begins with the entity

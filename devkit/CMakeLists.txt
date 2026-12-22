@@ -1,13 +1,16 @@
 # The devkit (O73 to O75, O79; proposals 0002 and 0013): EldenNet's own read-only reader of the player's game files.
 # - en_devkit, the reader's library, under the DLL modules' rules: the archives' keys found in the player's own
-#   executable, a file looked up and read by its path, the packed container and the binder, the player's own Oodle, and the
-#   map's files and the text tables once they are out of their binders.
+#   executable, a file looked up and read by its path, the packed container and the binder, the player's own Oodle, and
+#   the map's files and the text tables once they are out of their binders.
 # - en_devkit_trial, the key trial: `eldennet-engine devkit keys` alone links it, never the DLL or the launcher.
 # - en_devkit_cmd, the devkit's commands, which eldennet-engine hands `devkit` to.
-# Neither library can reach the game's memory: the link rules stop the configuration if either ever links en_gal_game.
+# - en_devkit_library, eldennet-devkit.dll: the reader behind a C interface, for DataPiler's helper process (DataPiler
+#   DP39). No other target makes that file: it is left out of the default build, and tools/spikepkg asks for it by name.
+# None of the libraries can reach the game's memory: the link rules stop the configuration if one ever links
+# en_gal_game.
 add_library(en_devkit STATIC src/fault.cpp src/rsa.cpp src/keys.cpp src/index.cpp src/aes.cpp src/sha256.cpp
   src/file.cpp src/archive.cpp src/install.cpp src/dcx.cpp src/oodle.cpp src/bnd4.cpp src/model.cpp src/placement.cpp
-  src/texture.cpp src/pixels.cpp src/tile_mask.cpp src/text.cpp src/paths.cpp)
+  src/texture.cpp src/pixels.cpp src/tile_mask.cpp src/text.cpp src/paths.cpp src/game_files.cpp)
 en_dll_module(en_devkit)
 target_include_directories(en_devkit PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(en_devkit PUBLIC en_proto en_gal)
@@ -31,7 +34,37 @@ if(WIN32)
 endif()
 en_link_rule(en_devkit_cmd ALLOW en_devkit_trial en_devkit en_proto en_gal en_third_party Threads::Threads)
 
+# The C interface as a library of its own: `name` is the file's, without its ending.
+function(en_devkit_shared target name)
+  set(sources library/library.cpp)
+  if(WIN32)
+    set(EN_DK_FILE ${name})
+    configure_file(${CMAKE_CURRENT_SOURCE_DIR}/library/library.rc.in ${CMAKE_CURRENT_BINARY_DIR}/${target}.rc @ONLY)
+    list(APPEND sources ${CMAKE_CURRENT_BINARY_DIR}/${target}.rc)
+  endif()
+  add_library(${target} SHARED EXCLUDE_FROM_ALL ${sources})
+  en_dll_module(${target})
+  set_target_properties(${target} PROPERTIES PREFIX "" OUTPUT_NAME ${name} CXX_VISIBILITY_PRESET hidden)
+  target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/library)
+  target_compile_definitions(${target} PRIVATE EN_DK_VERSION="${EN_VERSION_LABEL}")
+  target_link_libraries(${target} PRIVATE en_devkit en_gal en_proto)
+  en_link_rule(${target} ALLOW en_devkit en_proto en_gal en_third_party)
+endfunction()
+if(WIN32)
+  en_devkit_shared(en_devkit_library eldennet-devkit)
+endif()
+
 if(EN_BUILD_TESTS)
+  # The same library for the tests, under a name of its own, and a program that loads it.
+  if(NOT WIN32)
+    set_target_properties(en_devkit en_gal en_proto PROPERTIES POSITION_INDEPENDENT_CODE ON)
+  endif()
+  en_devkit_shared(en_devkit_library_tested en-dk-tested)
+  add_executable(en_devkit_library_check tests/library_check.cpp)
+  target_include_directories(en_devkit_library_check PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/library)
+  target_link_libraries(en_devkit_library_check PRIVATE ${CMAKE_DL_LIBS} $<$<BOOL:${WIN32}>:shell32>)
+  add_dependencies(en_devkit_library_check en_devkit_library_tested)
+
   add_executable(en_devkit_tests tests/main.cpp tests/invented.cpp tests/test_rsa.cpp tests/test_keys.cpp
     tests/test_index.cpp tests/test_trial.cpp tests/test_key_check.cpp tests/test_ciphers.cpp tests/test_archive.cpp
     tests/test_install.cpp tests/test_dcx.cpp tests/test_bnd4.cpp tests/test_match.cpp tests/invented_map.cpp
@@ -79,5 +112,10 @@ if(EN_BUILD_TESTS)
     add_test(NAME en_devkit_cli
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli_test.py
         --engine $<TARGET_FILE:eldennet-engine> --work ${CMAKE_CURRENT_BINARY_DIR}/cli)
+    # The C interface, called from C++ and from Python, on such a folder too.
+    add_test(NAME en_devkit_library
+      COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/library_test.py
+        --library $<TARGET_FILE:en_devkit_library_tested> --checker $<TARGET_FILE:en_devkit_library_check>
+        --work ${CMAKE_CURRENT_BINARY_DIR}/library-test)
   endif()
 endif()

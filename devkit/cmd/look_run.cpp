@@ -96,6 +96,7 @@ int look_at_text(const GameFiles& files, const OpenGame& game, const Options& o,
   if (o.talk) {
     say("looking for Lodestar's reports");
     lines = find_talk_lines(*o.talk);
+    if (!lines->place) say("the place to look for them is not there");
     say("reports: {} there, {} of them can't be read, {} tell a line; {} different lines", lines->files, lines->refused,
         lines->with_lines, lines->numbers.size());
   }

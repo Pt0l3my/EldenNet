@@ -60,8 +60,8 @@ constexpr auto kKeys = std::to_array<Key>({
     A("binders"), W("binder", kBinders), W("layer", kLayers), W("fault", kFaultWords), U("files"), O("refused"),
     A("tables"), U("table"), U("numbers"), U("without_text"), U("empty"), U("broken"),
     // the lines spoken in play, as Lodestar's reports on the same PC have them: counts of them and no number
-    O("lines"), U("reports"), U("bad_reports"), U("reports_with_lines"), U("odd_lines"), B("cut"), U("spoken"),
-    U("with_text"), U("nowhere"),
+    O("lines"), B("place"), U("reports"), U("bad_reports"), U("reports_with_lines"), U("odd_lines"), B("cut"),
+    U("spoken"), U("with_text"), U("nowhere"),
     U("not_found"), U("busy"), U("io"), U("malformed"), U("damaged"), U("too_large"), U("unsupported"), U("no_key"),
     U("no_oodle"), U("stopped"),
 });
@@ -157,6 +157,7 @@ proto::Expected<std::string, gal::report::Problem> write_report(const TextCheck&
   if (t.lines) {
     const LineCheck& l = *t.lines;
     w.begin_object("lines");
+    w.boolean("place", l.found.place);
     w.number("reports", l.found.files);
     w.number("bad_reports", l.found.refused);
     w.number("reports_with_lines", l.found.with_lines);

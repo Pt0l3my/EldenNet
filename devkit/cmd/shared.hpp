@@ -11,7 +11,6 @@
 
 namespace en::dk::cmd {
 
-inline constexpr std::uint64_t kMaxExeBytes = 1ull << 30;
 inline constexpr unsigned kMaxThreads = 32;
 
 void show_disclosure(std::FILE* to);  // proposal 0002 §2.4

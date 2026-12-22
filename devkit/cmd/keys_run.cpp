@@ -9,6 +9,7 @@
 #include "ask_file.hpp"
 #include "devkit_cmd.hpp"
 #include "en/dk/file.hpp"
+#include "en/dk/limits.hpp"
 #include "key_check.hpp"
 #include "say.hpp"
 #include "shared.hpp"

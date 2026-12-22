@@ -21,7 +21,7 @@ struct MapId {
 [[nodiscard]] std::optional<std::string> piece_path(MapId map, std::string_view model);
 [[nodiscard]] std::string area_image_path(MapId map);  // the binder of an open-world square's area images
 
-// A map's event script, and the two that belong to no map (leads until `devkit map` has found them, O48; ER08 §4.1).
+// A map's event script, and the two that belong to no map (ER08 §4.1; 0013 §12.3).
 [[nodiscard]] std::string script_path(MapId map);
 inline constexpr std::string_view kCommonScriptPath = "/event/common.emevd.dcx";
 inline constexpr std::string_view kSharedScriptPath = "/event/common_func.emevd.dcx";
