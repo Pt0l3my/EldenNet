@@ -1793,9 +1793,15 @@ def shipped_cast():
 
 def shipped_characters():
     """The characters of the shipped index (identity/characters.toml, NPC §4.5), which the engine loads as personas beside
-    a case's own, each unbound until its id has been read in game."""
+    a case's own."""
     with open(source_path("content", "eldenring", "identity", "characters.toml"), "rb") as f:
         return len(tomllib.load(f).get("character", []))
+
+
+def shipped_rows():
+    """The rows bound in the shipped index of characters, which `bound` counts beside a case's own."""
+    with open(source_path("content", "eldenring", "identity", "characters.toml"), "rb") as f:
+        return sum(len(row.get("bindings", [])) for row in tomllib.load(f).get("character", []))
 
 
 def shipped_but(keep):
@@ -3043,7 +3049,8 @@ def check_talk(r):
                                                    "EBGaramond-Regular"}),
                             ("ELDENNET", "realm", {"asked": "eval", "accepted": 1}),
                             ("ELDENNET", "content", {"overrides": 1, "files": 1, "realm": "eval"}),
-                            ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(), "bound": 1}),
+                            ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(),
+                                                          "bound": 1 + shipped_rows()}),
                             ("LAUNCHER", "end", {"kind": "clean"}))(r)
     failures += any_line(r, "ELDENNET", "net", dialogue=1)
     # B: GraceUI's hotkey, the box opened by the core, its first frame submitted, input held with the holder's events.
@@ -3101,7 +3108,8 @@ def check_talk_paused(r):
     failures = check_lines(("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "main"}),
                            ("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
                            ("ELDENNET", "realm", {"asked": "eval", "accepted": 1}),
-                           ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(), "bound": 1}),
+                           ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(),
+                                                         "bound": 1 + shipped_rows()}),
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
     failures += any_line(r, "ELDENNET", "ai_pause", asked="test", accepted=1)
     failures += any_line(r, "ELDENNET", "ai_pause", on=1, changed=1)
@@ -3545,7 +3553,8 @@ def check_talk_workshop(r):
     failures = []
     if "error" in d:
         failures.append("the browser: %s" % d["error"])
-    failures += check_lines(("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(), "bound": 1}),
+    failures += check_lines(("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(),
+                                                          "bound": 1 + shipped_rows()}),
                             ("LAUNCHER", "end", {"kind": "clean"}))(r)
     failures += any_line(r, "ELDENNET", "commit", kind="npc_said", page=0)
     failures += any_line(r, "ELDENNET", "workshop", on=1)
@@ -3702,7 +3711,7 @@ case("launcher-eldennet-graceui-talk-traces", LGAME + ["--dll", "{eldennetdll}",
 def check_realm_release(r):
     failures = check_lines(("ELDENNET", "realm", {"asked": "eval", "accepted": 0, "probe_build": 0}),
                            ("ELDENNET", "content", {"overrides": 1, "files": 1, "realm": "game"}),
-                           ("ELDENNET", "content_load", {"ok": 1, "bound": 0}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": shipped_rows()}),
                            ("ELDENNET", "ai_pause", {"asked": "test", "accepted": 0}))(r)
     # The tests' pause switch refused likewise: no pause was ever taken.
     need(not [e for e in r.events("ELDENNET", "ai_pause") if e.get("on") is not None],
@@ -4013,7 +4022,8 @@ def check_store_open(r):
                            ("ELDENNET", "account", {"why": "newest", "folders": 2}),
                            ("ELDENNET", "store_open", {"rollback": "clean", "journey": 1, "created": 1,
                                                        "restored_backup": 0, "low_disk": 0, "closed": 0}),
-                           ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(), "bound": 1}),
+                           ("ELDENNET", "content_load", {"ok": 1, "personas": 1 + shipped_characters(),
+                                                         "bound": 1 + shipped_rows()}),
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
     need(not r.events("ELDENNET", "store_failed") and not r.events("ELDENNET", "store_tripped"),
          "the store failed: %s" % (r.events("ELDENNET", "store_failed") + r.events("ELDENNET", "store_tripped")),
@@ -4205,7 +4215,7 @@ def check_talk_leaks(r):
     chars = lambda f: int(grace.get(str(f), {}).get("game_chars", "-1"))
     failures = []
     failures += check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
-                            ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
+                            ("ELDENNET", "content_load", {"ok": 1, "bound": 1 + shipped_rows()}),
                             ("LAUNCHER", "end", {"kind": "clean"}))(r)
     # The box holds input: the B, the typing and F11 reach neither the game's window nor the view.
     failures += want_grace(r, 1540, holder=2) + want_grace(r, 1660, holder=2)
@@ -4257,7 +4267,7 @@ def check_talk_chord(r):
     keys = lambda f: int(grace.get(str(f), {}).get("game_keys", "-1"))
     chars = lambda f: int(grace.get(str(f), {}).get("game_chars", "-1"))
     failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound", "chord": "asked"}),
-                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1 + shipped_rows()}),
                            ("FAKEGAME", "pad_chord", {"frame": 1500, "view_seen": 0}),
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
     # The chord as the game read it: the anchor seen, View held 650 ms and never seen, the packet number moved when
@@ -4314,7 +4324,7 @@ def check_talk_danger(r):
     keys = lambda f: int(grace.get(str(f), {}).get("game_keys", "-1"))
     chars = lambda f: int(grace.get(str(f), {}).get("game_chars", "-1"))
     failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
-                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1 + shipped_rows()}),
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
     failures += any_line(r, "FAKEGAME", "lock_on", frame=1700, on=1) + any_line(r, "FAKEGAME", "lock_on", frame=1900,
                                                                                 on=0)
@@ -4406,7 +4416,7 @@ def check_chatbox(r):
                                   e.get("at_y"), e.get("tries"), e.get("ok")) for f, e in sorted(steps.items())])
     print("hits at the end: %s" % chat_hits(r))
     failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
-                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1 + shipped_rows()}),
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
     need([e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"], "no box opened", failures)
     failures += want_grace(r, 1440, holder=0) + want_grace(r, 1530, holder=2, cursor=1)
@@ -4476,7 +4486,7 @@ def check_chatbox_place(r):
     grace = {e.get("frame"): e for e in r.events("FAKEGAME", "grace")}
     steps = pointer_steps(r)
     failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
-                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1 + shipped_rows()}),
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
     for frame in ("1560", "1610", "1700", "1860"):
         e = steps.get(frame, {})
@@ -4606,7 +4616,7 @@ def check_chatbox_link(r):
                                  sorted(steps.items())])
     print("grace: %s" % [(f, g.get("holder"), g.get("menu_open"), g.get("menu_page")) for f, g in sorted(grace.items())])
     failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
-                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1 + shipped_rows()}),
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
     for frame in ("1600", "1700"):
         e = steps.get(frame, {})
@@ -4694,7 +4704,7 @@ def check_chatbox_crowd(r):
     print("model: %s; prompts: %s" % (counts, [[b for b in (TALK_PROMPT_BIT,) + CROWD_BITS if b in p]
                                                for p in prompts]))
     failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
-                           ("ELDENNET", "content_load", {"ok": 1, "bound": 4}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 4 + shipped_rows()}),
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
     submits = [e.get("to") for e in r.events("ELDENNET", "chat") if e.get("what") == "submit"]
     need(submits == ["pick", "named", "pick"], "the lines sent: %s" % submits, failures)
@@ -4759,7 +4769,7 @@ def check_chatbox_pick(r):
     print("model: %s; prompts: %s" % (counts, [[b for b in (TALK_PROMPT_BIT,) + CROWD_BITS if b in p]
                                                for p in prompts]))
     failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
-                           ("ELDENNET", "content_load", {"ok": 1, "bound": 4}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 4 + shipped_rows()}),
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
     failures += any_line(r, "ELDENNET", "net", dialogue=1, decisions=1, decisions_ms=3000)
     submits = [e.get("to") for e in r.events("ELDENNET", "chat") if e.get("what") == "submit"]
@@ -4845,7 +4855,7 @@ def check_chatbox_foot(r):
                                  for f, e in sorted(steps.items())])
     print("hits at the end: %s" % chat_hits(r))
     failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
-                           ("ELDENNET", "content_load", {"ok": 1, "bound": 5}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 5 + shipped_rows()}),
                            ("ELDENNET", "faces", {"type": "plain", "plain_cap": 1, "text": "NotoSans-Regular",
                                                   "name": "NotoSans-SemiBold", "ui": "NotoSans-Regular"}),
                            ("FAKEGAME", "block_crossed", {"frame": 3200}),
@@ -4898,7 +4908,7 @@ def check_chatbox_pad(r):
     if server is not None:
         server.close()
     failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound", "chord": "asked"}),
-                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 1 + shipped_rows()}),
                            ("FAKEGAME", "pad_chord", {"frame": 1500, "view_seen": 0}),
                            ("LAUNCHER", "end", {"kind": "clean"}))(r)
     need([e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"], "no box opened", failures)
