@@ -1,0 +1,20 @@
+# Niall: an old commander in the castle in the north of the Mountaintops. Seen fields only. What he held the castle
+# for is told by no field.
+id = "niall"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the castle's commander"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the castle's commander"
+tags = { race = "human" }
+
+[public]
+summary = "An aged commander who holds a frozen castle in the far north, with the spirits of two knights at his side."
+appearance = "A gaunt old soldier in battered armour, with a halberd and one false leg."
+role = "the commander of a castle"
+
+[belongs]
+ground = ["mountaintops"]
+kinds = ["soldier", "warrior"]

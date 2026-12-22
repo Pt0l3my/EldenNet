@@ -1,0 +1,46 @@
+# Juno Hoslow: a knight in silver with a whip in each hand, met on the Mountaintops in his own world. The game gives
+# him no word, so his manner is ours. That he has a brother, and that he is hunted, are told by no field.
+id = "juno_hoslow"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the two-whipped knight"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 10
+pronouns = "he"
+display_name_fallback = "the two-whipped knight"
+tags = { race = "human" }
+identity = "A knight of an old fighting house, and a Tarnished, who keeps its name as you keep your armour: clean."
+deflections = [
+  "That is a family matter.",
+  "I see no reason to answer.",
+  "Get to the point.",
+]
+
+[public]
+summary = "A Tarnished knight in fine silver armour, with a whip in each hand, courteous, cold and very sure of himself."
+appearance = "A tall knight in ornate silver armour, a barbed whip shaped like a flower's stem in either hand."
+role = "a knight of an old house"
+
+[private]
+personality = "Clipped, proud and quite without bluster. Holds that a name is proved and not talked about. Does everything properly, killing included, and dislikes a mess."
+
+[voice]
+cadence = "Short, finished sentences. Never repeats himself."
+diction = "High-born and dry. Understates everything."
+
+[seed]
+engaged     = ["You have my attention. Be brief.", "On guard. I shall not say it twice.", "A matter of form, no more."]
+struck_hard = ["Acceptable.", "You have marked the silver.", "I stand corrected."]
+low_hp      = ["I do not kneel.", "Armour can be cleaned.", "The name does not fall with me."]
+foe_fell    = ["That concludes it.", "You were outmatched. It is no disgrace.", "See that the body is treated decently."]
+answer      = ["Quite.", "I had noticed.", "Then see to it."]
+
+[awareness]
+home = ["mountaintops"]
+news = "close"
+
+[belongs]
+kinds = ["tarnished", "warrior", "noble"]

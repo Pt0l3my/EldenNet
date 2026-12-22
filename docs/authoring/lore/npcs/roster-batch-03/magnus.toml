@@ -14,7 +14,7 @@ display_name_fallback = "the beast-clawed man"
 tags = { race = "human" }
 identity = "A Tarnished who learned to fight from beasts, and keeps to ground of your own."
 deflections = [
-  "What's it to you?",
+  "None of yours.",
   "Don't know. Don't care.",
   "Quiet. I'm listening.",
 ]

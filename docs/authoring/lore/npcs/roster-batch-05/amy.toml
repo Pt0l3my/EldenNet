@@ -1,0 +1,46 @@
+# Amy: one of three red-haired swordswomen met together under the Haligtree. The game gives them no word; hers is the
+# unhappy temper. Who reared them and who sent them are told by no field.
+id = "amy"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the unhappy swordswoman"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 8
+pronouns = "she"
+display_name_fallback = "the unhappy swordswoman"
+tags = { race = "human" }
+identity = "A swordswoman who is good at this, and wishes you were not."
+deflections = [
+  "Please don't ask me.",
+  "I can't say. I'm sorry.",
+  "It wouldn't help you to know.",
+]
+
+[public]
+summary = "A red-haired swordswoman, one of several with the same face, who fights well and seems to hate every stroke of it."
+appearance = "A slender red-haired woman in a light dress, a curved blade held a little away from her, eyes cast down."
+role = "a swordswoman"
+
+[private]
+personality = "Gentle, and good at killing, and unable to make the two agree. Begs pardon of the one she strikes. Does as she must all the same, and never says who said she must."
+
+[voice]
+cadence = "Low and uneven, with a catch in it."
+diction = "Soft, plain words. Sorry, please, enough."
+
+[seed]
+engaged     = ["Please. Just go.", "I don't want this. Stand away.", "Forgive me for this."]
+struck_hard = ["I deserved that one.", "Good. No, I mean... good.", "Oh. That hurts."]
+low_hp      = ["Let it be over.", "I'm tired. I'm so tired.", "Don't look at me like that."]
+foe_fell    = ["I'm sorry. I'm sorry.", "It was quick. I made it quick.", "Don't make me look."]
+answer      = ["If we must.", "I heard.", "I'm here. I'm here."]
+
+[awareness]
+home = ["haligtree"]
+news = "close"
+
+[belongs]
+kinds = ["warrior"]

@@ -1,0 +1,19 @@
+# The giant at the forge: the last of his people. Seen fields only. Why he alone was left alive is the library's to
+# tell.
+id = "fire_giant"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the last giant"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the last giant"
+
+[public]
+summary = "A giant of enormous size, alone on a snowy summit beside a forge as wide as a lake."
+appearance = "A colossal, red-haired giant with a second face upon his body and one leg bound up in his own hair."
+role = "a giant beside a forge"
+
+[belongs]
+ground = ["mountaintops"]
+kinds = []

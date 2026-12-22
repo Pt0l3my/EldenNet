@@ -1,0 +1,20 @@
+# Margot: a queen of the demi-humans in a cave of Mount Gelmir. Seen fields only.
+id = "margot"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the cave's gaunt queen"
+speech = "silent"
+pronouns = "she"
+display_name_fallback = "the cave's gaunt queen"
+tags = { race = "demi_human" }
+lexicon = ["Mount", "Gelmir"]
+
+[public]
+summary = "A tall, gaunt queen of the demi-humans, who keeps a cave in the side of Mount Gelmir."
+appearance = "A demi-human twice a man's height, all bone and long arms, with a sorcerer's staff."
+role = "a queen of the demi-humans"
+
+[belongs]
+ground = ["gelmir"]
+kinds = []

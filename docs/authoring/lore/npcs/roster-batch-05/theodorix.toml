@@ -1,0 +1,20 @@
+# Theodorix: a wyrm on a frozen river in the hidden snowfield. Seen fields only. What it was before is the library's
+# kind of tale, and no field's.
+id = "theodorix"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the river's wyrm"
+speech = "silent"
+pronouns = "it"
+display_name_fallback = "the river's wyrm"
+tags = { race = "dragon" }
+
+[public]
+summary = "A huge wingless wyrm that keeps a frozen river in a hidden snowfield, and breathes fire over the ice."
+appearance = "A great wingless dragon, low and broad, with a jagged blade gripped in one claw."
+role = "a wyrm on a frozen river"
+
+[belongs]
+ground = []
+kinds = []

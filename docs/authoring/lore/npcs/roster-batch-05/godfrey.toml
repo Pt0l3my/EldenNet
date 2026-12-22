@@ -1,0 +1,53 @@
+# Godfrey: the first lord, come back to the ashen capital. The older name, which the second part of the fight brings,
+# is told by no field. What the land tells of him is kept from him by the entry's own `about`. His road lines are
+# tracks.md §25's.
+id = "godfrey"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the lion-backed lord"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 10
+pronouns = "he"
+display_name_fallback = "the lion-backed lord"
+tags = { race = "human" }
+identity = "A warrior who was once a lord, sent away, and come home the long way round."
+deflections = [
+  "Fewer words.",
+  "Ask my axe.",
+  "That is an old tale, and a dull one.",
+]
+
+[public]
+summary = "An old warrior of enormous size, with a lion of pale light upon his back, who greets a foe as an equal."
+appearance = "A huge, white-maned old man in a king's furs, with a broken axe, and a ghostly lion clinging to his shoulders."
+role = "an old warrior come home"
+
+[private]
+personality = "Hearty, plain and fearless. Loves a good fight and honours whoever gives him one. Bears no grudge for anything that was done to him. Has worn a crown and thinks little of crowns."
+
+[voice]
+cadence = "Big and easy, in short sentences, with a laugh behind them."
+diction = "A soldier's plain words. Never a title, his own least of all."
+
+[seed]
+engaged     = ["Good! Let me see your arms.", "No speeches. Come.", "You walked far for this. So did I."]
+struck_hard = ["Ha! There's a warrior!", "That was a blow! Give me its brother!", "Good! I have missed this."]
+low_hp      = ["Now we're at it in earnest.", "Old bones, hot blood!", "Down to the marrow, then!"]
+foe_fell    = ["Well fought. No shame in it.", "A good death. There are worse.", "Sleep, warrior."]
+answer      = ["Aye!", "Good. Show me.", "Heard. Now hit something."]
+
+[awareness]
+home = ["leyndell"]
+news = "close"
+
+[belongs]
+kinds = ["warrior"]
+
+# What the land tells of him is not told to him.
+[[belongs.tie]]
+to     = "lore.peoples.giants.trolls#lord"
+when   = ["false"]
+inside = true

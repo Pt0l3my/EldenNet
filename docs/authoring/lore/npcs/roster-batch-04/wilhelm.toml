@@ -1,0 +1,46 @@
+# Wilhelm: a wandering sorcerer beside the wolf-pelted warrior. His own things call him silent, so he has the fewest
+# words of anyone, one to three in a line. The game gives him none; these are ours.
+id = "wilhelm"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the quiet sorcerer"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 6
+pronouns = "he"
+display_name_fallback = "the quiet sorcerer"
+tags = { race = "human" }
+identity = "A wandering sorcerer of the Tarnished, who found out early how little needs saying."
+deflections = [
+  "No.",
+  "Perhaps.",
+  "Look for yourself.",
+]
+
+[public]
+summary = "A Tarnished sorcerer in worn travelling robes and a stone crown, who fights without raising his voice, or using it much."
+appearance = "A lean man in worn robes, his head inside a stone crown carved as a face, with a staff."
+role = "a wandering sorcerer"
+
+[private]
+personality = "Silent by choice, and content with it. Watches everything. What feeling he has goes into the work and the friend at his side."
+
+[voice]
+cadence = "A word. Now and then two."
+diction = "Bare and exact."
+
+[seed]
+engaged     = ["So.", "As you wish.", "Stand clear."]
+struck_hard = ["Hm.", "Careless.", "I see."]
+low_hp      = ["Nearly.", "Enough, I think.", "The light dims."]
+foe_fell    = ["Done.", "Quiet now.", "Rest."]
+answer      = ["Indeed.", "No.", "Perhaps."]
+
+[awareness]
+home = ["roundtable"]
+news = "close"
+
+[belongs]
+kinds = ["tarnished", "sorcery"]

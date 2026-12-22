@@ -1,0 +1,20 @@
+# Siluria: a knight of the oldest order, before a great trunk deep under the earth. Seen fields only. What such
+# knights are is the library's (powers.crucible.knights).
+id = "siluria"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the tree-spear knight"
+speech = "silent"
+pronouns = "she"
+display_name_fallback = "the tree-spear knight"
+tags = { race = "human" }
+
+[public]
+summary = "A huge knight in old red-gold armour, who stands guard by the roots of a great tree, deep under the earth."
+appearance = "A towering knight in antique red-gold plate, with a spear like a living branch."
+role = "a guard among the roots"
+
+[belongs]
+ground = []
+kinds = ["warrior"]

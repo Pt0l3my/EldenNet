@@ -1,0 +1,21 @@
+# Azur: a sorcerer grown over with crystal, above the hermits' village on Mount Gelmir. Seen fields only. Who he was
+# is Sellen's to tell, at her stage; the brief must not say it.
+id = "azur"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the crystal-bowed man"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the crystal-bowed man"
+tags = { race = "human" }
+lexicon = ["Mount", "Gelmir"]
+
+[public]
+summary = "A man bowed under a mass of blue crystal, seated alone on a ledge high on Mount Gelmir. He does not answer."
+appearance = "A robed figure, bent double, with a great crown of blue crystal where the head should be."
+role = "a man turned half to crystal"
+
+[belongs]
+ground = []
+kinds = ["sorcery"]

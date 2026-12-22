@@ -40,7 +40,7 @@ last word.
 - **`ghiza`** [W s2]: an invader in the dining hall of the volcano's manor: a stooped figure in an inquisitor's mask
   with a wheel of blades. Not one of the Tarnished, by the wiki's reading of the invasion's words. **Manner, ours:**
   a clerk of torment: polite questions, each with an answer already written down. Pronoun "they".
-- **`vargram`** [W s2]: a warrior in a white wolf's pelt, with claws and a great two-handed blade; met in the
+- **`vargram`** [W s2]: a warrior in a white wolf's pelt, with a great two-handed blade; met in the
   capital, in another's world, as a mark of the manor. One of the first Tarnished at the Hold. **Manner, ours:**
   loud, quick to anger, quick to laugh.
 - **`wilhelm`** [W s2]: beside him, a wandering sorcerer. The two were friends, once set against each other. His own

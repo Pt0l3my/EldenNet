@@ -1,0 +1,19 @@
+# The God-Devouring Serpent: an enormous serpent in a hall of fire below the volcano's manor. Seen fields only. Whose
+# face it hides is told by no field (rykard).
+id = "god_serpent"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the great serpent"
+speech = "silent"
+pronouns = "it"
+display_name_fallback = "the great serpent"
+
+[public]
+summary = "An enormous serpent, coiled in a hall of molten rock beneath a manor on a volcano."
+appearance = "A serpent as thick as a tower, scarred and pale-bellied, half sunk in fire."
+role = "a great serpent"
+
+[belongs]
+ground = ["volcano_manor"]
+kinds = []

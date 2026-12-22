@@ -1,0 +1,19 @@
+# Borealis: a dragon in the freezing mist of a great lake on the Mountaintops. Seen fields only.
+id = "borealis"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the dragon in the mist"
+speech = "silent"
+pronouns = "it"
+display_name_fallback = "the dragon in the mist"
+tags = { race = "dragon" }
+
+[public]
+summary = "A white dragon that lies hidden in its own freezing mist, on a great frozen lake in the far north."
+appearance = "A great winged dragon, rimed white, with frost pouring from its jaws."
+role = "a dragon of the frozen heights"
+
+[belongs]
+ground = ["mountaintops"]
+kinds = []

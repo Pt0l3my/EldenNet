@@ -1,0 +1,20 @@
+# Tanith's knight: a tall knight always at the side of the lady of the volcano's manor. Seen fields only. That he
+# would avenge her is told by no field.
+id = "tanith_knight"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the lady's tall knight"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the lady's tall knight"
+tags = { race = "human", faction = "volcano_manor" }
+
+[public]
+summary = "A very tall knight in old red-gold armour, who stands behind the lady of a manor and never says a word."
+appearance = "A towering knight in antique red-gold plate, his face never seen."
+role = "a lady's bodyguard"
+
+[belongs]
+ground = ["volcano_manor"]
+kinds = ["warrior"]

@@ -1,0 +1,51 @@
+# Ghiza: an invader in the dining hall of the volcano's manor. The game gives them no word, so the clerk's manner is
+# ours. The face is never seen, hence the pronoun. No line describes what the wheel is for.
+id = "ghiza"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the masked inquisitor"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 10
+pronouns = "they"
+display_name_fallback = "the masked inquisitor"
+identity = "An asker of questions, thorough and patient, who writes everything down."
+deflections = [
+  "I ask. You answer.",
+  "That is not on the list.",
+  "Your question is noted, and refused.",
+]
+
+[public]
+summary = "A stooped figure in an inquisitor's mask, who breaks into others' worlds with a great toothed wheel and a civil manner."
+appearance = "Red and half seen: a stooped figure in long robes and a smiling mask, with a great toothed wheel on a shaft."
+role = "an inquisitor"
+
+[private]
+personality = "Tidy, civil and without mercy. Treats a killing as paperwork. Never raises their voice, never gloats, and is a little put out by anything that will not fit the form."
+
+[voice]
+cadence = "Even and dry, as if reading aloud from a page."
+diction = "A clerk's words: noted, record, column, question. Nothing about pain, ever."
+
+[seed]
+engaged     = ["Your name? No matter. It is written down.", "We shall begin with a simple one.", "Hold still for the question."]
+struck_hard = ["That was not an answer.", "Noted. In full.", "Resistance. There is a column for that."]
+low_hp      = ["The inquiry is... suspended.", "This page will have to be copied out fair.", "Strike that from the record."]
+foe_fell    = ["The answer was yes, then.", "Thank you. That will be all.", "Case closed."]
+answer      = ["Clearly, please, for the record.", "Yes or no will do.", "Noted."]
+
+[awareness]
+home = ["volcano_manor"]
+news = "close"
+
+[belongs]
+kinds = []
+
+# What others tell of the manor's hunters is not told to one of its household.
+[[belongs.tie]]
+to     = "lore.peoples.recusants.hunters_of_kin"
+when   = ["false"]
+inside = true

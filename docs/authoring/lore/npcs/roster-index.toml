@@ -279,3 +279,195 @@ boss = true
 id = "goldmask"
 file = "characters/goldmask.toml"
 bindings = []
+
+# The fourth batch (docs/authoring/lore/npcs/roster-batch-04.md): Mount Gelmir, the capital and the deep roots.
+
+[[character]]
+id = "azur"
+file = "characters/azur.toml"
+bindings = []
+
+[[character]]
+id = "ghiza"
+file = "characters/ghiza.toml"
+bindings = []
+
+[[character]]
+id = "tanith_knight"
+file = "characters/tanith_knight.toml"
+bindings = []
+
+[[character]]
+id = "margot"
+file = "characters/margot.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "maggie"
+file = "characters/maggie.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "rykard"
+file = "characters/rykard.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "god_serpent"
+file = "characters/god_serpent.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "vargram"
+file = "characters/vargram.toml"
+bindings = []
+
+[[character]]
+id = "wilhelm"
+file = "characters/wilhelm.toml"
+bindings = []
+
+[[character]]
+id = "esgar"
+file = "characters/esgar.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "ordovis"
+file = "characters/ordovis.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "morgott"
+file = "characters/morgott.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "mohg"
+file = "characters/mohg.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "godfrey_shade"
+file = "characters/godfrey_shade.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "siluria"
+file = "characters/siluria.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "fortissax"
+file = "characters/fortissax.toml"
+bindings = []
+boss = true
+
+
+# The fifth batch (the same note): the Mountaintops to the ashen capital.
+
+[[character]]
+id = "okina"
+file = "characters/okina.toml"
+bindings = []
+
+[[character]]
+id = "juno_hoslow"
+file = "characters/juno_hoslow.toml"
+bindings = []
+
+[[character]]
+id = "niall"
+file = "characters/niall.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "borealis"
+file = "characters/borealis.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "fire_giant"
+file = "characters/fire_giant.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "phillia"
+file = "characters/phillia.toml"
+bindings = []
+
+[[character]]
+id = "theodorix"
+file = "characters/theodorix.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "astel_dark"
+file = "characters/astel_dark.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "mary"
+file = "characters/mary.toml"
+bindings = []
+
+[[character]]
+id = "maureen"
+file = "characters/maureen.toml"
+bindings = []
+
+[[character]]
+id = "amy"
+file = "characters/amy.toml"
+bindings = []
+
+[[character]]
+id = "malenia"
+file = "characters/malenia.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "placidusax"
+file = "characters/placidusax.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "maliketh"
+file = "characters/maliketh.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "godfrey"
+file = "characters/godfrey.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "radagon"
+file = "characters/radagon.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "elden_beast"
+file = "characters/elden_beast.toml"
+bindings = []
+boss = true

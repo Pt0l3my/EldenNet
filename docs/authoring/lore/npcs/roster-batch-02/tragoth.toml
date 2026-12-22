@@ -64,7 +64,7 @@ ally_fell    = ["Down? Then I swing for two.", "Ah, no. Cover them!", "Good comp
 foe_fell     = ["Down, and a fine noise it made!", "Ha! Who's next?", "That's how it's done, friend."]
 status_self  = ["Something's got into me. Never mind it.", "My arm's gone slow. Bear with me.", "Ugh. That's foul stuff."]
 status_warn  = ["Out of there, friend!", "Don't stand in that!", "Keep clear of it!"]
-answer       = ["Right beside you.", "Aye, I hear.", "Say where, and I'll swing."]
+answer       = ["Here, friend.", "Aye, I hear.", "Say where, and I'll swing."]
 
 [awareness]
 home = ["liurnia"]

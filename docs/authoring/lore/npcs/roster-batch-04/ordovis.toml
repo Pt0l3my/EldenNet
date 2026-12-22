@@ -1,0 +1,20 @@
+# Ordovis: a knight of the oldest order, in a hero's grave outside the capital. Seen fields only. What such knights
+# are is the library's (powers.crucible.knights).
+id = "ordovis"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the winged old knight"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the winged old knight"
+tags = { race = "human" }
+
+[public]
+summary = "A huge knight in old red-gold armour, who guards a hero's grave outside the capital and puts out wings as he fights."
+appearance = "A towering knight in antique red-gold plate, with a greatsword and a shield."
+role = "a guard of a grave"
+
+[belongs]
+ground = []
+kinds = ["warrior"]

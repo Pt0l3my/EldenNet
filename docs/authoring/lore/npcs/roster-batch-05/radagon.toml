@@ -1,0 +1,18 @@
+# Radagon, within the Erdtree: a broken figure with a hammer. Seen fields only. Who else he is, is told by no field.
+id = "radagon"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the broken hammer-lord"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the broken hammer-lord"
+
+[public]
+summary = "A tall, broken figure with a hammer, met within the Erdtree itself, who says nothing."
+appearance = "A tall red-haired man, his body cracked through like a pot, one arm missing, a stone hammer in his hand."
+role = "a figure within the Erdtree"
+
+[belongs]
+ground = []
+kinds = []

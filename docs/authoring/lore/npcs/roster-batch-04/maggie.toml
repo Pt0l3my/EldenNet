@@ -1,0 +1,21 @@
+# Maggie: a queen of the demi-humans with her pack about her, by the hermits' village on Mount Gelmir. Seen fields
+# only.
+id = "maggie"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "pending"
+brief = "the pack's gaunt queen"
+speech = "silent"
+pronouns = "she"
+display_name_fallback = "the pack's gaunt queen"
+tags = { race = "demi_human" }
+lexicon = ["Mount", "Gelmir"]
+
+[public]
+summary = "A tall, gaunt queen of the demi-humans, who holds the ground above the hermits' village on Mount Gelmir with a pack at her heels."
+appearance = "A demi-human twice a man's height, with a sorcerer's staff, and a crowd of her folk about her knees."
+role = "a queen of the demi-humans"
+
+[belongs]
+ground = ["gelmir"]
+kinds = ["sorcery"]
