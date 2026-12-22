@@ -41,6 +41,7 @@
 namespace en::core {
 
 class DialoguePrompt;
+struct Card;
 struct CardSet;
 struct Lexicon;
 
@@ -82,6 +83,9 @@ struct LayerTarget {
 
 // A shipped record's hash as a layer's `base_hash` holds it: FNV-1a 64 of the file's text, 16 lower-case hex digits.
 [[nodiscard]] std::string record_hash(std::string_view text);
+// A shipped card's, for a layer over it: of its whole record, its seed lines and subjects included, in the same form.
+// card_hash is the pools' key: shorter, and without those two.
+[[nodiscard]] std::string record_hash(const Card& card);
 
 // PersonaLayer, LayerProblem and LayerFinding are content.hpp's, since a persona holds its layer.
 

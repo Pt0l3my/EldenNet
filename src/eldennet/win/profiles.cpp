@@ -89,7 +89,7 @@ std::optional<std::string> shipped_hash(const ec::Core& core, const ec::LayerTar
     const ec::CardSet& set = core.identity().cards();
     const auto at = set.index(t.id);
     if (!at || !set.cards[*at].may_speak()) return std::nullopt;
-    return ec::card_hash(set.cards[*at].shipped_record());
+    return ec::record_hash(set.cards[*at]);
   }
   const ec::Persona* p = core.directory().pack().persona(t.id);
   if (p == nullptr || kind_of(*p) != t.of) return std::nullopt;  // the id is the other kind's
@@ -175,7 +175,7 @@ std::vector<ov::ProfileRow> card_rows(const ProfilesState& st, const ec::Core& c
     r.register_id = string_at(shipped, {"register"});
     r.bark_words_max = shipped.value("bark_words_max", 10);
     r.subjects = subjects_of(shipped);
-    own_layer(r, st, {c.id, ec::LayerOf::Card}, ec::card_hash(shipped));
+    own_layer(r, st, {c.id, ec::LayerOf::Card}, ec::record_hash(c));
     rows.push_back(std::move(r));
   }
   return rows;

@@ -234,6 +234,12 @@ TEST_CASE("layer: over an archetype card, merged once the cards are linted; the 
   std::optional<PersonaLayer> back;
   CHECK(read(layer(layer_text(*c.layer), "layers/card-vulgar_militia.toml"), &back).empty());
   CHECK(back == c.layer);
+  // The shipped card's hash, as the editor writes it: in the form a layer reads, and the same under the player's layer.
+  PersonaLayer kept = *c.layer;
+  kept.base_hash = record_hash(shipped);
+  CHECK(record_hash(c) == kept.base_hash);
+  CHECK(read(layer(layer_text(kept), "layers/card-vulgar_militia.toml"), &back).empty());
+  CHECK(back == kept);
   Core bad;
   REQUIRE(bad.load_content(with(over("instructions = \"Says {{ name }} twice.\"\n")), Realm::Game).empty());
   CHECK(has(bad.layer_findings(), "instructions", LayerProblem::Template, true));

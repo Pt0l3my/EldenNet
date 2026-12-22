@@ -143,6 +143,8 @@ std::string record_hash(std::string_view text) {
   return buf;
 }
 
+std::string record_hash(const Card& card) { return record_hash(card.shipped_record().dump()); }
+
 std::string words(const LayerFinding& f) {
   const std::string n = std::to_string(f.limit);
   switch (f.problem) {

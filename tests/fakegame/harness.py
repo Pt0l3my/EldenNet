@@ -4492,7 +4492,7 @@ case("launcher-eldennet-graceui-chatbox-pick", LGAME + ["--dll", "{eldennetdll}"
           "to it; labels, never names, in the call, and its one row in the playthrough's decisions table; no chat "
           "text in the log")
 # The box's foot and its scrolling (proposal 0012 §3.3, §3.4), through GraceUI's test build, among the crowd closer in
-# (--near-ring: the four bound at 2, 4, 6 and 12 m, a generic one at 10 m) in a narrow box at the large text size:
+# (--near-ring: five bound at 2, 4, 6, 12 and 14 m, a generic one at 10 m) in a narrow box at the large text size:
 # the partner and "+N more" at the foot, the others behind it; three lines and their replies, then PgUp scrolls back
 # and "Latest" shows, End brings the latest back, the pad's LB scrolls back and RB twice forward again (each press
 # held six frames through GraceUI's XInput filter, none seen by the game); at frame 3200 the player crosses into
@@ -4508,6 +4508,20 @@ FOOT_PRESSES = "2980:lb,3040:rb,3060:rb"
 FOOT_REPORTS = "1530,2850,3390"
 
 
+def install_fifth(paths):
+    """A fifth of the crowd, bound to the seventh actor (--actors 7, at 14 m), in this case's own copy of the overrides:
+    the others bear the game's own names for their rows since NPC §2.7, short enough for four of them to fit the foot."""
+    over = os.path.join(paths["appdata"], "EldenNet", "overrides")
+    with open(os.path.join(over, "personas", "rope_mender.toml"), encoding="utf-8") as f:
+        text = f.read()
+    with open(os.path.join(over, "personas", "sail_mender.toml"), "w", encoding="utf-8") as f:
+        f.write(text.replace("rope_mender", "sail_mender").replace("Rope-Mender", "Sail-Mender"))
+    with open(os.path.join(over, "identity", "personas.toml"), "a", encoding="utf-8") as f:
+        f.write('\n[[persona]]\nid = "sail_mender"\nfile = "personas/sail_mender.toml"\n'
+                'npc_params = [ { param = 81700, form = "default", expect_name_id = 0, verified = true } ]\n'
+                'test_only = true\n')
+
+
 def check_chatbox_foot(r):
     server = TALK_RUNS.pop(r.paths["case"], None)
     if server is not None:
@@ -4517,7 +4531,7 @@ def check_chatbox_foot(r):
                                  for f, e in sorted(steps.items())])
     print("hits at the end: %s" % chat_hits(r))
     failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
-                           ("ELDENNET", "content_load", {"ok": 1, "bound": 4}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 5}),
                            ("ELDENNET", "faces", {"type": "plain", "plain_cap": 1, "text": "NotoSans-Regular",
                                                   "name": "NotoSans-SemiBold", "ui": "NotoSans-Regular"}),
                            ("FAKEGAME", "block_crossed", {"frame": 3200}),
@@ -4546,14 +4560,15 @@ def check_chatbox_foot(r):
 
 
 case("launcher-eldennet-graceui-chatbox-foot", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--one-block", "--near-ring", "--block-at-frame", "3200", "--press-keys", FOOT_KEYS,
-          "--type-at", FOOT_TYPED, "--cursor-once", "--pointer", FOOT_POINTER, "--hits-file", "{hits}", "--pad-at",
+     game("--d3d12", "--calm", "--one-block", "--near-ring", "--actors", "7", "--block-at-frame", "3200",
+          "--press-keys", FOOT_KEYS, "--type-at", FOOT_TYPED, "--cursor-once", "--pointer", FOOT_POINTER, "--hits-file", "{hits}", "--pad-at",
           FOOT_PRESSES, "--grace-report", FOOT_REPORTS, frames=3400),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=300,
-     prepare=install_eldennet(FOOT_SETTINGS, probe=True, then=lambda p: (install_crowd(p), keep_plain_text(p))),
+     prepare=install_eldennet(FOOT_SETTINGS, probe=True, then=lambda p: (install_crowd(p), install_fifth(p),
+                                                                             keep_plain_text(p))),
      check=check_chatbox_foot,
-     what="The chat box's foot and scrolling among four characters close in, through GraceUI's test build: \"+N more\" "
+     what="The chat box's foot and scrolling among five characters close in, through GraceUI's test build: \"+N more\" "
           "in a narrow box under GraceUI's Plain text, PgUp and End, the pad's LB and RB, and the partner alone at the "
           "foot once the player has crossed into another block; no chat text in the log")
 # The gear's sheet by the pad alone (proposal 0012 §3.6), through GraceUI's test build: the talk chord opens the box (no
@@ -4689,13 +4704,13 @@ def install_editor(paths):
                 'kind = "local"\nbase_url = "http://127.0.0.1:%d/own/v1"\n\n'
                 '[slots.dialogue]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n' % server.port)
     paths["text_editor_shows"] = "Named NPCs|Your notes on how they speak|" + EDITOR_TYPED[:24]
-    # Every shipped persona but the pilot turned off: Named NPCs lists by name, and the walk's keys are a list of one row.
+    # Every shipped persona but the pilot turned off: Named NPCs lists by name, and the walk chooses its first row.
     folder = os.path.join(paths["appdata"], "EldenNet", "overrides")
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, "disable.toml"), "w", encoding="utf-8", newline="\n") as f:
         f.write("personas = [%s]\n" % ", ".join('"%s"' % i for i in shipped_but("kale")))
-    # A character of the tests' own (NPC §4.5), `test_only`, so the page never lists it and the walk's list stays of one
-    # row; its layer is saved through the same command as a persona's.
+    # A character of the tests' own (NPC §4.5), below the pilot in the list, whose row the walk chooses; its layer is
+    # saved through the same command as a persona's, which takes only one the page lists.
     roster = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scenarios", "talk", "roster-overrides")
     os.makedirs(os.path.join(folder, "characters"), exist_ok=True)
     os.makedirs(os.path.join(folder, "identity"), exist_ok=True)
@@ -4703,7 +4718,7 @@ def install_editor(paths):
     with open(os.path.join(folder, "identity", "characters.toml"), "w", encoding="utf-8", newline="\n") as f:
         f.write('schema = 1\n\n[[character]]\nid = "%s"\nfile = "characters/%s.toml"\nbindings = '
                 '[ { param = 99000200, form = "default", expect_name_id = 99000200, verified = true } ]\n'
-                'test_only = true\n' % (EDITOR_CHARACTER, EDITOR_CHARACTER))
+                % (EDITOR_CHARACTER, EDITOR_CHARACTER))
 
 
 def pairing_code(paths, deadline):
@@ -4886,9 +4901,9 @@ def check_graceui_editor(r):
         failures.append("the character's layer: %s" % e)
     need('target = "character:%s"' % EDITOR_CHARACTER in own and "rev = 1" in own and "Wipes a clean pane" in own,
          "the character's layer: %r" % own, failures)
-    # A kind's: its document holds its own three fields, and the save writes a card's layer.
+    # A kind's: its document holds its own four fields, and the save writes a card's layer.
     ids = [f.get("id") for f in (d.get("kind0") or {}).get("fields", [])]
-    need(ids == ["instructions", "register", "bark_words_max"], "a kind's document: %s" % ids, failures)
+    need(ids == ["instructions", "subjects", "register", "bark_words_max"], "a kind's document: %s" % ids, failures)
     need(d.get("kind", {}).get("ok") is True, "a kind's save: %s" % d.get("kind"), failures)
     need((d.get("kind1") or {}).get("state", {}).get("word") in ("Saved", "Saved, with warnings"),
          "a kind's document once saved: %s" % (d.get("kind1") or {}).get("state"), failures)
