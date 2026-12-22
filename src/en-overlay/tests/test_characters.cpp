@@ -75,9 +75,9 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   CHECK(editor["editor"]["notes_max"] == 400);
   int families = 0;
   for (const json& t : pages["topics"]) families += t.value("family", false) ? 1 : 0;
-  // named and profiles; Docs' documents (docs.hpp); the memory pages' six, the journey graph's two and its step family
+  // named and profiles; NPC types' two (types_page.hpp); Docs' documents (docs.hpp); the memory pages' six, the journey graph's two and its step family
   // (memory.hpp); and AI › Payloads' payload
-  CHECK(families == 13);
+  CHECK(families == 15);
   // The Journey's step details hold the player's and the NPCs' words and the memory job's (WHY§1126, GraceUI D368):
   // private, so they are drawn only in their own blocks (D274).
   bool step_private = false;

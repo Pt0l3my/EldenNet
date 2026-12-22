@@ -22,9 +22,12 @@
 // lets go of a line never drawn 500 ms after its deadline (impl), and of a shown one when the feed's 4 s are over.
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 #include "en/augur/events.hpp"
@@ -65,6 +68,7 @@ struct BarksOut {
   std::vector<proto::BarkView> views;  // every line admitted and not let go, oldest first
   std::vector<augur::Event> said;      // NpcSaid (K) for the lines shown on this step, without ids or audiences
   std::vector<BarkNote> notes;
+  std::vector<Refused> refused;  // the reactions a rule refused on this step (the own lines' are in `own`)
   OwnOut own;  // the own lines', and in `own.said` every persona's line shown (a bark's too)
 };
 
@@ -77,6 +81,8 @@ class Barks {
   // The generated lines (NPC §9.5's pools), served before a card's seeds for a pool trigger; null: seeds alone. The
   // cache outlives the scheduler's use of it.
   void set_pools(const PoolCache* pools) noexcept { pools_ = pools; }
+  // Whether a line, generated or written, may not be shown at the player's settings (`safety.level`); unset: each may.
+  void set_refused(std::function<bool(std::string_view)> refused) { refused_ = std::move(refused); }
   // The seed root of line choice: 0 in game; the scenarios' seeds (NPC §9.6).
   void set_line_seed(std::uint64_t root) noexcept { root_ = root; }
 
@@ -114,7 +120,7 @@ class Barks {
     std::string kind_key;
   };
   void request(const Trigger& t, const augur::Event& ev, std::uint32_t order, const BarkWorld& w,
-               const BarkContext& ctx);
+               const BarkContext& ctx, BarksOut& out);
   void admit(const PaceRequest& r, const BarkWorld& w, const BarkContext& ctx, BarksOut& out);
   void answer(const proto::UiEvent& ui, const BarkWorld& w, BarksOut& out);
   void sweep(const BarkWorld& w, const BarkContext& ctx, bool new_epoch, BarksOut& out);
@@ -130,10 +136,13 @@ class Barks {
     [[nodiscard]] bool any() const noexcept { return !generated.empty() || !seeds.empty(); }
   };
   [[nodiscard]] Lines lines_of(const Trigger& t, const BarkActor& speaker, bool vs_other, const BarkWorld& w) const;
+  // Those lines before refused_ is asked of each.
+  [[nodiscard]] Lines held_lines(const Trigger& t, const BarkActor& speaker, bool vs_other, const BarkWorld& w) const;
 
   const Triggers* triggers_ = nullptr;
   const Directory* personas_ = nullptr;
   const PoolCache* pools_ = nullptr;
+  std::function<bool(std::string_view)> refused_;
   Pacer pacer_;
   OwnLines own_;
   PairNear pairs_;  // two personas come near each other (greet_npc's CameNear{X, Y}; pair_near.hpp)

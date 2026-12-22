@@ -337,11 +337,8 @@ Resolved Identity::resolve_now(const proto::Chr& c, const Sighting& seen, std::s
     r.rule = Rule::NothingToSay;
   }
   // The allowances' slots and types (NPC §1.4).
-  r.slots.live = live;
   if (!persona_id.empty()) {
-    r.slots.profile = "persona:" + std::string(persona_id);
-    r.slots.type = r.slots.profile;
-    r.slots.kind = NpcKind::Named;
+    r.slots = persona_slots(persona_id);
   } else if (card != nullptr) {
     r.slots.type = "card:" + card->id;
     r.slots.kind = NpcKind::Humanoid;
@@ -360,6 +357,7 @@ Resolved Identity::resolve_now(const proto::Chr& c, const Sighting& seen, std::s
       r.slots.kind = NpcKind::Unknown;
     }
   }
+  r.slots.live = live;
   return r;
 }
 

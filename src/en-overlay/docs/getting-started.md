@@ -6,8 +6,10 @@ first conversation.
 
 ## What this version does
 
-- The characters listed on **Characters › Named NPCs** answer when you speak to them. In this version the list is
-  short.
+- The characters listed on **Characters › Named NPCs** answer when you speak to them.
+- They remember you from one evening to the next. **History › Memories** shows what each remembers.
+- People also speak unasked: a greeting, a call in a fight, a word between two of them. **Behaviour › Speaking up** says
+  who may, and **Behaviour › Pacing** how much.
 - Each of them has a profile EldenNet wrote in its own words, and knows what anyone would know on first meeting them.
   [Spoilers: how EldenNet keeps them](doc:spoilers) says more.
 - You can add notes of your own on how a character speaks, on the same page under **Your notes**.
@@ -16,10 +18,10 @@ first conversation.
 
 ## What it does not do yet
 
-- Other characters, soldiers and passers-by say nothing.
-- Characters do not speak up on their own, greet you or talk among themselves.
-- Nothing is remembered once the game closes. Within a session, a character recalls the last lines of your previous
-  conversation with them.
+- Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of their own, and cannot
+  be spoken to.
+- Nobody speaks up about a status such as poison or frost, or remarks on a foe they saw you defeat. Their rows on
+  **Behaviour › Reactions** say so.
 - There are no voices: lines are text only.
 - Some parts of the menu have no pages yet, and are not shown.
 - Playing on a Steam Deck or under Proton is not covered by this version.

@@ -3,6 +3,7 @@
 // and C4: a session whose gate never opens sends nothing, whatever the player does. All data is invented.
 #include <doctest.h>
 
+#include <algorithm>
 #include <array>
 #include <string>
 #include <vector>
@@ -144,6 +145,36 @@ TEST_CASE("the pictures' framing: a persona's feet and the newest snapshot's cam
   gone.camera = camera;
   (void)s.feed(in(gone));
   CHECK_FALSE(s.core.framing("lantern_keeper"));
+}
+
+TEST_CASE("what the Tarnished perceived lately: the ride in the core's own step, for its time, and in a world alone") {
+  Session s;
+  CHECK(s.core.load_content(content_with_overrides(), Realm::Eval).empty());
+  CHECK(s.core.seen(s.t).now.empty());  // outside a world
+  (void)s.feed(in(data_ready()));
+  (void)s.feed(CoreInput{proto::NetHealth{true}});
+  (void)s.feed(in(playthrough_ready()));
+  s.world(30);
+  REQUIRE(s.core.state().phase == Phase::InWorld);
+  const auto rides = [&] {
+    std::size_t n = 0;
+    for (const proto::SeenEvent& e : s.core.seen(s.t).now) n += e.kind == proto::SeenKind::Mounted ? 1u : 0u;
+    return n;
+  };
+  CHECK(rides() == 0);
+  s.t += 250;
+  proto::WorldSnapshot ride = with_keeper(test::world(s.t));
+  ride.player->riding = true;
+  (void)s.feed(in(ride));
+  CHECK(rides() == 1);  // Augur's own mark, kept with the short-lived entry
+  // Numbered as the store and the pages number journeys: a row of another number is never shown.
+  for (const proto::SeenEvent& e : s.core.seen(s.t).all) CHECK(e.journey == s.core.store().journey());
+  const proto::SeenEvents later = s.core.seen(s.t + 31000);
+  CHECK(std::none_of(later.now.begin(), later.now.end(),
+                     [](const proto::SeenEvent& e) { return e.kind == proto::SeenKind::Mounted; }));  // its 30 s over
+  s.t += 250;
+  (void)s.feed(in(loading(s.t)));
+  CHECK(s.core.seen(s.t).now.empty());
 }
 
 TEST_CASE("in the game's realm the test persona never resolves, so the talk key opens nothing") {

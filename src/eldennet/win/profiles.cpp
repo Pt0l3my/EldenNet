@@ -22,6 +22,7 @@
 #include "en/core/speech_content.hpp"
 #include "en/core/speech_lint.hpp"
 #include "en/proto/ffi_guard.hpp"
+#include "en/shell/types_facts.hpp"
 
 namespace eldennet {
 
@@ -54,6 +55,9 @@ struct ProfilesState {
   ec::Realm realm = ec::Realm::Game;
   std::optional<ec::Lexicon> lexicon;  // the pack's, for a draft's safety check
   ov::CharacterFacts facts;
+  ov::TypeFacts types;                   // NPC types', worked out again when either of the next two moves on
+  ec::AllowTable types_allow;            // the player's [allow] they were worked out from
+  std::uint64_t types_revision = 0;      // and the characters' revision; 0: not yet
   bool rows_dirty = true;                // the files or the content changed: the rows are worked out again
   bool reload = false;                   // a write was made: load the content again once no conversation is open
   std::uint64_t next_token = 1;
@@ -411,6 +415,25 @@ const ov::CharacterFacts* profiles_facts(Shell& s, const ec::Core& core, bool ga
       ++st->facts.revision;
     }
     return static_cast<const ov::CharacterFacts*>(&st->facts);
+  });
+}
+
+const ov::TypeFacts* types_facts(const ec::Core& core) noexcept {
+  return en::proto::ffi_guard(en::proto::Component::DllMain, static_cast<const ov::TypeFacts*>(nullptr), [&] {
+    ProfilesState* st = g_profiles;
+    const ec::TypeTable* table = core.npc_types();
+    if (st == nullptr || table == nullptr || st->facts.revision == 0) return static_cast<const ov::TypeFacts*>(nullptr);
+    const ec::AllowTable& allow = core.behaviour().allow;
+    if (st->types_revision != st->facts.revision || st->types_allow != allow) {
+      std::vector<en::shell::NamedSlot> named;
+      for (const ov::ProfileRow& r : st->facts.rows) {
+        if (std::string id = persona_of(r.key); !id.empty()) named.push_back({std::move(id), r.name});
+      }
+      st->types = en::shell::type_facts(*table, allow, named);
+      st->types_allow = allow;
+      st->types_revision = st->facts.revision;
+    }
+    return static_cast<const ov::TypeFacts*>(&st->types);
   });
 }
 

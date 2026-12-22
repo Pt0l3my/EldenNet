@@ -28,6 +28,7 @@ Exit 0 when every folder passes; 77 (CTest's skip) when the web view is not buil
 Standard library only.
 """
 import argparse
+import concurrent.futures
 import json
 import os
 import pathlib
@@ -37,7 +38,7 @@ import sys
 
 SKIP = 77
 FOLDERS = (("world", "world", False), ("developer", "world", True))
-INCREMENT = "0.3"  # en-overlay's kIncrement, as tests/pages/preview.py welcomes the space in grace-dev
+INCREMENT = "0.4"  # en-overlay's kIncrement, as tests/pages/preview.py welcomes the space in grace-dev
 # The pages whose text the golden holds whole, with AI's: since v0.3 the memory pages too (S12.2), over the world's two
 # journeys, the second in view.
 WHOLE = ("home", "tools.workshop", "settings.developer", "characters.playthrough", "history.conversations",
@@ -97,9 +98,16 @@ def main(argv):
                     s["default"] = True
         (folder / "settings.json").write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
         shutil.copyfile(args.fixtures / state / "topics.json", folder / "topics.json")
+
+    def check(name):
+        command = [npm, "run", "-s", "check:space", "--", str((args.work / name).resolve()), "--increment", INCREMENT]
+        return subprocess.run(command, cwd=args.web, capture_output=True, text=True, encoding="utf-8")
+
+    # The folders side by side, each with a browser and a loopback port of its own.
+    with concurrent.futures.ThreadPoolExecutor(max_workers=len(FOLDERS)) as pool:
+        runs = list(pool.map(check, [name for name, _, _ in FOLDERS]))
+    for (name, _, _), done in zip(FOLDERS, runs):
         golden = goldens / (name + ".txt")
-        command = [npm, "run", "-s", "check:space", "--", str(folder.resolve()), "--increment", INCREMENT]
-        done = subprocess.run(command, cwd=args.web, capture_output=True, text=True, encoding="utf-8")
         (args.work / (name + ".dump")).write_text(done.stdout, encoding="utf-8")
         if done.returncode == 2:
             print("browser_check: GraceUI's space check found no build: skipped (%s)" % done.stderr.strip()[-200:])

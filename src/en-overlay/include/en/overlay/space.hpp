@@ -25,6 +25,7 @@
 #include "en/overlay/characters.hpp"
 #include "en/overlay/memory.hpp"
 #include "en/overlay/payloads.hpp"
+#include "en/overlay/types_page.hpp"
 #include "en/overlay/workshop.hpp"
 #include "en/proto/calls.hpp"
 #include "en/proto/content_view.hpp"
@@ -40,7 +41,7 @@
 namespace en::overlay {
 
 // The increment eldennet.dll registers, its release's (GraceUI D173): a page of a later one is absent from both views.
-inline constexpr std::string_view kIncrement = "0.3";  // the memory pages' (PAGES §4.6.4, §4.6.5)
+inline constexpr std::string_view kIncrement = "0.4";  // Tools › Event monitor's (PAGES §4.6.8)
 inline constexpr std::string_view kSpaceId = "eldennet";
 
 // The generated page data and settings description (space_data.cpp, tools/pages/build.py), as the protocol's JSON.
@@ -240,6 +241,9 @@ struct SpaceFacts {
   // The Characters pages' facts (characters.hpp): the profiles of the loaded content and the player's layers; null
   // before the content is loaded (the list is empty, and no member has a body).
   const CharacterFacts* characters = nullptr;
+  // Characters › NPC types (types_page.hpp): the catalogue of the loaded content with the player's allowances; null
+  // before the content is loaded (the list is empty).
+  const TypeFacts* types = nullptr;
   // The memory pages' facts (memory.hpp): the playthrough's file as the DLL read it; null before a playthrough.
   const MemoryFacts* memory = nullptr;
   // The Content packs page's projection (en-proto's content_view.hpp, built by en-core on each load); null before the
@@ -276,6 +280,21 @@ struct SpaceFacts {
 // paired device may start it as it may run the self-test, and it writes nothing of the player's.
 inline constexpr std::string_view kPoolsTopic = "ai.pools";
 inline constexpr std::string_view kPrebakeCommand = "pools.prebake";
+
+// Behaviour › Pacing (PAGES §4.6.6): its values in words, and its presets, each writing the six pacing keys (GraceUI
+// D20; O167's provisional values, over a window of a minute).
+inline constexpr std::string_view kPacingWords = "pacing.words";
+struct PacingPreset {
+  std::string_view command;
+  double gap_s, group_gap_s;
+  int fight_max, idle_max, talk_max;
+};
+inline constexpr int kPresetWindowS = 60;
+inline constexpr std::array<PacingPreset, 3> kPacingPresets = {{
+    {"pacing.quiet", 4.0, 12.0, 4, 1, 2},
+    {"pacing.default", 2.5, 8.0, 6, 2, 4},
+    {"pacing.lively", 2.0, 6.0, 8, 4, 6},
+}};
 
 // ---- AI › Requests and Home's Model calls card (PAGES §4.6.1, §4.6.2): the topic `calls`, a member per table (GraceUI
 // D185's props.field), {columns, rows}: `requests`, every row kept (20, or 200 with Developer views), each with its
@@ -491,6 +510,7 @@ class Space {
   // the record does not keep, payload_gone() once ("This call is no longer kept.").
   void collect_payloads(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames);
   nlohmann::json report_body(const SpaceFacts& facts) const;
+  nlohmann::json pacing_body() const;  // kPacingWords
 
   const Setting* find(std::string_view key) const;
   std::string answer(const nlohmann::json& id, std::string_view error, std::string_view detail) const;

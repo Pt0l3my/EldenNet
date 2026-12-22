@@ -14,6 +14,7 @@
 
 using namespace en::overlay;
 using nlohmann::json;
+namespace proto = en::proto;
 
 namespace {
 
@@ -153,6 +154,88 @@ TEST_CASE("memory pages: Nearby shows the met NPCs perceived now, with no number
   CHECK(n["rows"][0]["state"] == "Here");
   CHECK_FALSE(n["rows"][0].contains("disposition"));  // no journal on this journey yet
   CHECK(MemoryPages::body(kNearbyTopic, nullptr)["rows"].empty());
+}
+
+TEST_CASE("memory pages: Happening now names who is met, a card by its words, and anyone else as a stranger") {
+  const json n = MemoryPages::body(kNowTopic, world());
+  REQUIRE(n["rows"].size() == 4);
+  const auto row = [&](std::size_t i) {
+    return n["rows"][i]["who"].get<std::string>() + ": " + n["rows"][i]["what"].get<std::string>();
+  };
+  CHECK(row(0) == "Marsh guard: Struck you");
+  CHECK(row(1) == "Someone: Turned on you");  // the ferry warden, not met on this journey: as any stranger (SP5)
+  CHECK(row(2) == "Oswin the Lamplighter: Badly hurt");
+  CHECK(row(3) == "You: Mounted");
+  CHECK_FALSE(n["rows"][0].contains("when"));
+  CHECK(MemoryPages::body(kNowTopic, nullptr)["rows"].empty());
+}
+
+TEST_CASE("memory pages: Recent events, newest first with the play time; an unmet person's own is left out") {
+  const json n = MemoryPages::body(kRecentTopic, world());
+  REQUIRE(n["rows"].size() == 4);  // the first sight of the ferry warden is not told, nor counted
+  CHECK(n["rows"][0] == json{{"id", "0"}, {"who", "Oswin the Lamplighter"}, {"what", "Spoke with you"},
+                             {"when", play_clock(720000)}});
+  CHECK(n["rows"][1]["what"] == "Fought beside you");
+  CHECK(n["rows"][2]["what"] == "Won a great fight");
+  CHECK(n["rows"][3]["who"] == "You");
+  CHECK(n.dump().find("warden") == std::string::npos);
+  CHECK(MemoryPages::body(kRecentTopic, nullptr)["rows"].empty());
+}
+
+TEST_CASE("memory pages: the event cards' words, their bounds, and the open journey alone") {
+  MemoryFacts f = *world();
+  const auto told = [&](proto::SeenEvent e) -> std::string {
+    e.journey = f.current;
+    f.seen.now = {e};
+    const json rows = MemoryPages::body(kNowTopic, &f)["rows"];
+    return rows.empty() ? "" : rows[0]["who"].get<std::string>() + ": " + rows[0]["what"].get<std::string>();
+  };
+  using proto::SeenActor;
+  using proto::SeenKind;
+  const SeenActor me{SeenActor::Kind::Tarnished, "", ""}, keeper{SeenActor::Kind::Persona, "lantern_keeper", ""};
+  const SeenActor stranger{SeenActor::Kind::Other, "", ""}, warden{SeenActor::Kind::Persona, "ferry_warden", ""};
+  const auto ev = [](SeenKind k, SeenActor who, SeenActor other = {}) {
+    proto::SeenEvent e;
+    e.kind = k;
+    e.who = std::move(who);
+    e.other = std::move(other);
+    return e;
+  };
+  proto::SeenEvent e = ev(SeenKind::Struck, me);
+  CHECK(told(e) == "Something unseen: Struck you");
+  e.hard = true;
+  e.other = keeper;
+  CHECK(told(e) == "Oswin the Lamplighter: Struck you hard");
+  CHECK(told(ev(SeenKind::Struck, stranger, me)) == "Someone: Struck by you");
+  CHECK(told(ev(SeenKind::Struck, stranger, keeper)) == "Someone: Was struck");
+  CHECK(told(ev(SeenKind::Engaged, stranger, keeper)) == "Someone: Began a fight");
+  e = ev(SeenKind::Disengaged, stranger, me);
+  CHECK(told(e) == "Someone: Gave up the fight");
+  e.fled = true;
+  CHECK(told(e) == "Someone: Fled the fight");
+  e = ev(SeenKind::PersonaDied, keeper);
+  CHECK(told(e) == "Oswin the Lamplighter: Died");
+  e.by_tarnished = true;
+  CHECK(told(e) == "Oswin the Lamplighter: Died by your hand");
+  // A stranger with a profile and one without read the same; what only the first has is not told.
+  for (const SeenKind k : {SeenKind::Struck, SeenKind::LowHp, SeenKind::Engaged, SeenKind::Fell,
+                           SeenKind::CritLanded}) {
+    CHECK(told(ev(k, warden, me)) == told(ev(k, stranger, me)));
+  }
+  for (const SeenKind k : {SeenKind::PersonaSeen, SeenKind::PersonaAttacked, SeenKind::PersonaDied,
+                           SeenKind::FoughtBeside, SeenKind::NativeTalk}) {
+    CHECK(told(ev(k, warden)).empty());
+    CHECK_FALSE(told(ev(k, keeper)).empty());
+  }
+  // At most kNowRows and kRecentRows, and nothing of another journey.
+  f.seen.now.assign(20, ev(SeenKind::Mounted, me));
+  f.seen.recent.assign(20, ev(SeenKind::PlayerDied, me));
+  CHECK(MemoryPages::body(kNowTopic, &f)["rows"].empty());
+  for (auto* list : {&f.seen.now, &f.seen.recent}) {
+    for (proto::SeenEvent& s : *list) s.journey = f.current;
+  }
+  CHECK(MemoryPages::body(kNowTopic, &f)["rows"].size() == kNowRows);
+  CHECK(MemoryPages::body(kRecentTopic, &f)["rows"].size() == kRecentRows);
 }
 
 TEST_CASE("memory pages: the forgets, confirmed, on the open journey only, through the one command path") {

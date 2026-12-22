@@ -17,6 +17,7 @@
 
 #include "calls_fixture.hpp"
 #include "characters_fixture.hpp"
+#include "types_fixture.hpp"
 #include "memory_fixture.hpp"
 #include "content_fixture.hpp"
 #include "en/overlay/docs.hpp"
@@ -343,6 +344,7 @@ SpaceFacts facts_of(std::string_view state) {
                                           : banner();
   f.ai = &ai_fixture(state);
   f.characters = en::overlay::test::characters_fixture(state);  // Characters › Named NPCs (characters_fixture.hpp)
+  f.types = en::overlay::test::types_fixture(state);            // Characters › NPC types (types_fixture.hpp)
   f.content = en::overlay::test::content_fixture(state);        // Content packs (content_fixture.hpp)
   f.calls = en::overlay::test::calls_fixture(state);            // AI › Requests, Home's Model calls (calls_fixture.hpp)
   f.payloads = en::overlay::test::payloads_fixture(state);      // AI › Payloads (calls_fixture.hpp)
@@ -427,8 +429,11 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(ids == std::vector<std::string>{"home", "system.status", "system.performance", "system.traces", "system.logs",
                                         "settings.interface", "settings.developer", "ai.providers", "ai.models", "ai.selftest",
                                         "ai.requests", "ai.payloads", "characters.journey", "characters.playthrough",
-                                        "characters.named", "history.conversations", "history.memories", "content",
-                                        "tools.report", "tools.workshop", "docs"});
+                                        "characters.named", "characters.types", "history.conversations",
+                                        "history.memories", "content",
+                                        "behaviour.conversation", "behaviour.speaking", "behaviour.combat",
+                                        "behaviour.awareness", "behaviour.reactions", "behaviour.pacing",
+                                        "tools.monitor", "tools.report", "tools.workshop", "docs"});
   // The rail holds PAGES §4.2.1's categories in their order, the slice's pages in theirs.
   std::vector<std::string> rail;
   for (const json& c : pages["categories"]) rail.push_back(c["id"].get<std::string>());
@@ -460,7 +465,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "profile.save", "profile.reset", "profile.restore", "profile.draft",
                                           "report.build", "report.part", "ai.pause", "recording.set",
                                           "memory.forget_npc", "memory.forget_journey", "chat.reset",
-                                          "pools.prebake"}));
+                                          "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
+                                          "allow.save", "allow.reset"}));
   // The floor's minor, GraceUI 0.2.137's (D264: register_pages refuses a newer one): 1.31's node image (D370), on
   // 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's category icons (D277), on
   // 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share
@@ -475,15 +481,15 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                         {"state", {{"topic", "status"}, {"field", "ai_paused"}}}, {"home", "home"}}}));
   CHECK(std::find(pages["sensitive_commands"].begin(), pages["sensitive_commands"].end(), "ai.pause") ==
         pages["sensitive_commands"].end());
-  // Home, Performance, Traces, Requests, Payloads, Workshop and the memory pages are live (D252): their topics move by
-  // themselves; no other page is.
+  // Home, Performance, Traces, Requests, Payloads, Event monitor, Workshop and the memory pages are live (D252): their
+  // topics move by themselves; no other page is.
   std::vector<std::string> live;
   for (const json& p : pages["pages"]) {
     if (p.value("live", false)) live.push_back(p["id"].get<std::string>());
   }
   CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.requests", "ai.payloads",
                                          "characters.journey", "characters.playthrough", "history.conversations",
-                                         "history.memories", "tools.workshop"});
+                                         "history.memories", "tools.monitor", "tools.workshop"});
   // System's pages in PAGES §4.2.1's order, Performance and Traces after Status.
   for (const json& c : pages["categories"]) {
     if (c["id"] == "system") {
@@ -560,7 +566,22 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   json defaults{{"debug.panel", false}, {"debug.record_sessions", false}, {"debug.log_level", "info"},
                 {"ai.preset", "cloud-budget"}, {"journey.pictures", 300}, {"chat.width", 46}, {"chat.rows", 6},
                 {"chat.text_size", "medium"}, {"chat.opacity", 80}, {"chat.times", true},
-                {"pools.max_jobs_per_session", 60}};
+                {"pools.max_jobs_per_session", 60}, {"pacing.gap_s", 2.5}, {"pacing.group_gap_s", 8},
+                {"pacing.window_s", 60}, {"pacing.fight_max", 6}, {"pacing.idle_max", 2}, {"pacing.talk_max", 4},
+                {"range.talk_m", 8}, {"range.hear_m", 20}, {"range.fight_m", 40}, {"features.speak_up", true},
+                {"features.barks", true}, {"features.npc_to_npc", true}, {"autonomy.enabled", true},
+                {"autonomy.period_s", 120}, {"features.chat", true}, {"knowledge.lines", 10},
+                {"safety.level", "faithful"}, {"features.self_awareness", true}, {"features.status_awareness", true}};
+  // Reactions' forty as described: en_shell_tests holds each to the core's own default and bounds.
+  const json described = json::parse(settings_description());
+  int forty = 0;
+  for (const json& d : described["settings"]) {
+    if (d["home"] != "behaviour.reactions") continue;
+    CHECK(d["key"].get<std::string>().rfind("reactions.", 0) == 0);
+    defaults[d["key"].get<std::string>()] = d["default"];
+    ++forty;
+  }
+  CHECK(forty == 40);
   for (const char* slot : {"dialogue", "bark_live", "bark_pool", "memory", "selftest"}) {
     for (const char* row : {"provider", "model", "fallback_provider", "fallback"}) {
       defaults[std::string("slots.") + slot + "." + row] = "";  // each job's four rows: the preset's (GraceUI D199)
@@ -569,11 +590,11 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(s.values() == defaults);
   s.set_value("debug.panel", true);  // as settings.toml had it at the start
   s.set_value("debug.unknown", 3);   // not one it describes: ignored
-  CHECK(s.values().size() == 31);
+  CHECK(s.values().size() == 90);
   json body = s.settings_body();
   CHECK(body["values"]["debug.panel"] == true);
   CHECK(body["changed"] == json::array({"debug.panel"}));
-  CHECK(body["description"].size() == 31);
+  CHECK(body["description"].size() == 90);
   CHECK(body["schema"]["number"] == 2);
 
   const SpaceFacts f = title();
@@ -599,7 +620,7 @@ TEST_CASE("space: settings start at their defaults; settings.set validated at it
   CHECK(error_of({{"key", "debug.log_level"}, {"value", "trace"}}) == "invalid_value");  // not one of its choices
   CHECK(error_of({{"key", "debug.panel"}, {"value", 1}}) == "invalid_value");           // not true or false
   CHECK(error_of({{"key", "debug.panel"}}) == "invalid_value");
-  CHECK(error_of({{"key", "pacing.gap_s"}, {"value", 2.5}}) == "unknown_key");  // a later increment's
+  CHECK(error_of({{"key", "voice.volume"}, {"value", 80}}) == "unknown_key");  // a later increment's
   CHECK(error_of({{"key", "debug.panel"}, {"value", true}}, "voice.sample") == "unknown_command");
   CHECK(frame(s.command("not json", f))["error"] == "bad_message");
   CHECK(s.take_changes().empty());
@@ -640,6 +661,24 @@ TEST_CASE("space: a secret is held and published as its status alone, set or emp
   CHECK(changes[0].value == "an-invented-value");  // for the DLL to store, never to publish
   s.set_value("keys.test", "another-invented-value");
   CHECK(s.values()["keys.test"] == "set");
+}
+
+// GraceUI refuses a whole space for one number whose default is off its step (its settings store), and its page lint
+// does not look; so ours is looked at here, before a preview or the game would say it.
+TEST_CASE("space: every number setting's default and most are on its step, from its least") {
+  const auto described = nlohmann::json::parse(en::overlay::settings_description());
+  std::size_t numbers = 0;
+  for (const auto& d : described.at("settings")) {
+    if (!d.contains("step")) continue;
+    CAPTURE(d.at("key").get<std::string>());
+    ++numbers;
+    const double lo = d.at("min").get<double>(), step = d.at("step").get<double>();
+    const auto on_step = [&](double v) { return std::abs((v - lo) / step - std::round((v - lo) / step)) < 1e-6; };
+    CHECK(step > 0.0);
+    CHECK(on_step(d.at("default").get<double>()));
+    CHECK(on_step(d.at("max").get<double>()));
+  }
+  CHECK(numbers >= 30);
 }
 
 TEST_CASE("space: settings.reset: a key at once; a page or every setting only once confirmed (D173)") {
@@ -2888,6 +2927,7 @@ json fixture_topics(const char* state) {
   }
   for (const char* topic : kAiTopics) topics[topic] = s.body(topic, f);  // calls and usage among them
   for (const std::string& topic : en::overlay::test::characters_topics(f.characters)) topics[topic] = s.body(topic, f);
+  for (const std::string& topic : en::overlay::test::types_topics(f.types)) topics[topic] = s.body(topic, f);
   topics["content"] = s.body("content", f);
   // AI › Payloads (calls_fixture.hpp): the master list, and each call's member.
   topics["payloads"] = s.body("payloads", f);
@@ -2897,9 +2937,10 @@ json fixture_topics(const char* state) {
   }
   // The memory pages (memory_fixture.hpp): two journeys in the world, the first read only; nothing at the title. The
   // Journey's step family has a member of each shape: a person's card, a talk, and a step that is no talk.
-  for (const char* topic : {"journeys", "nearby", "memory.state", "playthrough/1", "playthrough/2",
-                            "met/1.ferry_warden", "met/1.lantern_keeper", "met/2.lantern_keeper", "conversations/1",
-                            "conversations/2", "conversation/12", "memories/1", "memories/2",
+  for (const char* topic : {"journeys", "nearby", "shortlived", "events.recent", "monitor.decisions", "monitor.events",
+                            "memory.state", "playthrough/1",
+                            "playthrough/2", "met/1.ferry_warden", "met/1.lantern_keeper", "met/2.lantern_keeper",
+                            "conversations/1", "conversations/2", "conversation/12", "memories/1", "memories/2",
                             "journal/1.ferry_warden", "journal/1.lantern_keeper", "journal/2.lantern_keeper",
                             "journey.graph/1", "journey.graph/2", "journey.step/1.p.ferry_warden",
                             "journey.step/1.e.105", "journey.step/1.e.103"}) {
@@ -2910,6 +2951,8 @@ json fixture_topics(const char* state) {
   topics["docs.list"] = s.body("docs.list", f);
   topics["docs/getting-started"] = s.body("docs/getting-started", f);
   topics["docs/about"] = s.body("docs/about", f);
+  // Behaviour › Pacing: the values in words, from the settings alone.
+  topics["pacing.words"] = s.body("pacing.words", f);
   // Bug report: in the world, words of the player's own (invented) and the content left out.
   if (std::string_view(state) == "world") {
     (void)s.command(cmd({{"what", "The lantern keeper stopped mid-line, and the box stayed open.\nPressing Esc "
@@ -3083,6 +3126,85 @@ TEST_CASE("space: Settings › Interface, the chat box's five settings and Reset
   REQUIRE_FALSE(notes.empty());
   CHECK(notes.back().topic == "chat.reset");
   CHECK(notes.back().result == "not_now");
+}
+
+TEST_CASE("space: Behaviour > Pacing: nine settings in their bounds, three presets, and the values in words (O167)") {
+  Space s;
+  REQUIRE(s.valid());
+  const SpaceFacts f = title();
+  const json pages = json::parse(space_pages());
+  const auto page = std::find_if(pages["pages"].begin(), pages["pages"].end(),
+                                 [](const json& p) { return p["id"] == "behaviour.pacing"; });
+  REQUIRE(page != pages["pages"].end());
+  REQUIRE((*page)["actions"].size() == kPacingPresets.size());
+  for (std::size_t i = 0; i < kPacingPresets.size(); ++i) {
+    CHECK((*page)["actions"][i]["command"] == std::string(kPacingPresets[i].command));
+  }
+  // Each setting's one home, taking effect at the next moment.
+  const json body = s.settings_body();
+  int nine = 0;
+  for (const json& d : body.at("description")) {
+    const std::string key = d["key"].get<std::string>();
+    if (key.rfind("pacing.", 0) != 0 && key.rfind("range.", 0) != 0) continue;
+    ++nine;
+    CHECK(d["home"] == "behaviour.pacing");
+    CHECK(d["effect"] == "next_moment");  // PAGES §4.5
+  }
+  CHECK(nine == 9);
+  const auto error_of = [&](const json& args) {
+    return frame(s.command(cmd(args), f)).value("error", std::string("none"));
+  };
+  CHECK(error_of({{"key", "pacing.gap_s"}, {"value", 0.4}}) == "invalid_value");
+  CHECK(error_of({{"key", "pacing.gap_s"}, {"value", 10.5}}) == "invalid_value");
+  CHECK(error_of({{"key", "pacing.fight_max"}, {"value", 21}}) == "invalid_value");
+  CHECK(error_of({{"key", "pacing.idle_max"}, {"value", 1.5}}) == "invalid_value");
+  CHECK(error_of({{"key", "range.talk_m"}, {"value", 2.5}}) == "invalid_value");
+  CHECK(s.take_changes().empty());
+  // The defaults in words, from the values alone; the names are the page's own.
+  const auto words = [&] {
+    std::vector<std::string> out;
+    const json held = s.body(kPacingWords, f);
+    for (const json& i : held["items"]) out.push_back(i["value"].get<std::string>());
+    return out;
+  };
+  using Words = std::vector<std::string>;
+  CHECK(words() == Words{"At most 6 lines a minute.", "At most 2 remarks a minute.", "At most 4 lines a minute.",
+                         "At least 2.5 s, and 8 s within one group in a fight.", "Never limited."});
+  // Quiet: the six pacing keys, those that change; Reach is left alone.
+  CHECK(error_of({{"key", "range.talk_m"}, {"value", 6}}) == "none");
+  CHECK(s.take_changes().size() == 1);
+  CHECK(frame(s.command(cmd(json::object(), "pacing.quiet"), f))["ok"] == true);
+  auto changes = s.take_changes();
+  REQUIRE(changes.size() == 5);  // the window is a minute already
+  CHECK(changes[0].key == "pacing.gap_s");
+  CHECK(changes[0].value == 4.0);
+  CHECK(s.values()["pacing.idle_max"] == 1);
+  CHECK(s.values()["range.talk_m"] == 6);
+  CHECK(words() == Words{"At most 4 lines a minute.", "At most 1 remark a minute.", "At most 2 lines a minute.",
+                         "At least 4 s, and 12 s within one group in a fight.", "Never limited."});
+  // Pressed again: nothing to write. Default: every key back to its default, so none is marked changed.
+  CHECK(frame(s.command(cmd(json::object(), "pacing.quiet"), f))["ok"] == true);
+  CHECK(s.take_changes().empty());
+  CHECK(frame(s.command(cmd(json::object(), "pacing.default"), f))["ok"] == true);
+  CHECK(s.take_changes().size() == 5);
+  CHECK(s.settings_body()["changed"] == json::array({"range.talk_m"}));
+  // None at all, another window, and a group's gap no longer than the gap.
+  for (const char* key : {"pacing.fight_max", "pacing.idle_max", "pacing.talk_max", "pacing.group_gap_s"}) {
+    CHECK(error_of({{"key", key}, {"value", 0}}) == "none");
+  }
+  CHECK(words() == Words{"Nobody speaks up.", "Soldiers and passers-by make no remarks.", "They wait for you to speak.",
+                         "At least 2.5 s.", "Never limited."});
+  CHECK(error_of({{"key", "pacing.window_s"}, {"value", 90}}) == "none");
+  CHECK(error_of({{"key", "pacing.fight_max"}, {"value", 3}}) == "none");
+  CHECK(words()[0] == "At most 3 lines every 90 s.");
+  CHECK(s.take_changes().size() == 6);
+  // While settings.toml is refused, a preset is not now, in words, and changes nothing.
+  SpaceFacts refused = f;
+  refused.settings_refused = true;
+  const json r = frame(s.command(cmd(json::object(), "pacing.lively"), refused));
+  CHECK(r["error"] == "not_now");
+  CHECK(r["detail"].get<std::string>().find("settings file") != std::string::npos);
+  CHECK(s.take_changes().empty());
 }
 
 TEST_CASE("space: the Prepared lines card's state in words and every kind counted, never a line (PAGES §4.6.2)") {

@@ -22,7 +22,8 @@
 #include <string_view>
 #include <vector>
 
-#include "en/core/gate.hpp"  // Mono
+#include "en/core/behaviour.hpp"  // Safety
+#include "en/core/gate.hpp"       // Mono
 
 namespace en::core {
 
@@ -151,8 +152,6 @@ struct LintVerdict {
 
   friend bool operator==(const LintVerdict&, const LintVerdict&) = default;
 };
-
-enum class Safety : std::uint8_t { Faithful, Gentle };  // `safety.level` (ARCH §11.5, O17)
 
 // What the conversation keeps between replies for the soft lint: the next reply's context carries the last reply's.
 struct LintTally {

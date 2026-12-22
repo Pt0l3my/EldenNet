@@ -435,6 +435,9 @@ void profiles_loaded(Shell& s, const en::core::Core& core, std::vector<en::core:
                      en::core::Realm realm) noexcept;
 // T6, each wake before the space's step: the Characters pages' facts (null before the content is loaded).
 const en::overlay::CharacterFacts* profiles_facts(Shell& s, const en::core::Core& core, bool gate_open) noexcept;
+// Characters › NPC types' facts, from the loaded content's types and named characters and the player's `[allow]`; null
+// before the content is loaded. Call it after profiles_facts, whose rows name the characters.
+const en::overlay::TypeFacts* types_facts(const en::core::Core& core) noexcept;
 // T6: a command of the editor's the space took: made (a check answered at once, a write or a draft later).
 void profiles_request(Shell& s, const en::core::Core& core, en::overlay::Space& space,
                       en::overlay::ProfileRequest request) noexcept;

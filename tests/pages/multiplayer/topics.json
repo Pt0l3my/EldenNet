@@ -910,7 +910,7 @@
         "title": "Keys and pad"
       },
       {
-        "headings": "Where to look first · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · Home's state · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
+        "headings": "Where to look first · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · Home's state · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
@@ -1053,7 +1053,38 @@
               "text": "Characters › Named NPCs"
             },
             {
-              "text": " answer when you speak to them. In this version the list is short."
+              "text": " answer when you speak to them."
+            }
+          ],
+          [
+            {
+              "text": "They remember you from one evening to the next. "
+            },
+            {
+              "strong": true,
+              "text": "History › Memories"
+            },
+            {
+              "text": " shows what each remembers."
+            }
+          ],
+          [
+            {
+              "text": "People also speak unasked: a greeting, a call in a fight, a word between two of them. "
+            },
+            {
+              "strong": true,
+              "text": "Behaviour › Speaking up"
+            },
+            {
+              "text": " says who may, and "
+            },
+            {
+              "strong": true,
+              "text": "Behaviour › Pacing"
+            },
+            {
+              "text": " how much."
             }
           ],
           [
@@ -1101,17 +1132,19 @@
         "list": [
           [
             {
-              "text": "Other characters, soldiers and passers-by say nothing."
+              "text": "Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of their own, and cannot be spoken to."
             }
           ],
           [
             {
-              "text": "Characters do not speak up on their own, greet you or talk among themselves."
-            }
-          ],
-          [
+              "text": "Nobody speaks up about a status such as poison or frost, or remarks on a foe they saw you defeat. Their rows on "
+            },
             {
-              "text": "Nothing is remembered once the game closes. Within a session, a character recalls the last lines of your previous conversation with them."
+              "strong": true,
+              "text": "Behaviour › Reactions"
+            },
+            {
+              "text": " say so."
             }
           ],
           [
@@ -1378,6 +1411,23 @@
   "errors": {
     "checks": []
   },
+  "events.recent": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      }
+    ],
+    "rows": []
+  },
   "health": {
     "columns": [
       {
@@ -1475,6 +1525,52 @@
     "can_forget": false,
     "items": []
   },
+  "monitor.decisions": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "moment",
+        "label": "Moment"
+      },
+      {
+        "id": "result",
+        "label": "Result"
+      },
+      {
+        "id": "why",
+        "label": "Why"
+      },
+      {
+        "id": "source",
+        "label": "Source"
+      }
+    ],
+    "rows": []
+  },
+  "monitor.events": {
+    "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      }
+    ],
+    "rows": []
+  },
   "named.list": {
     "columns": [
       {
@@ -1559,6 +1655,30 @@
       }
     ],
     "rows": []
+  },
+  "pacing.words": {
+    "items": [
+      {
+        "label": "In a fight",
+        "value": "At most 6 lines a minute."
+      },
+      {
+        "label": "At rest",
+        "value": "At most 2 remarks a minute."
+      },
+      {
+        "label": "Named characters",
+        "value": "At most 4 lines a minute."
+      },
+      {
+        "label": "Between two lines",
+        "value": "At least 2.5 s, and 8 s within one group in a fight."
+      },
+      {
+        "label": "Replies to you",
+        "value": "Never limited."
+      }
+    ]
   },
   "payload/14": {
     "blocks": [
@@ -2190,7 +2310,7 @@
           {
             "code": true,
             "label": "Values",
-            "value": "debug.panel = false\ndebug.record_sessions = false\ndebug.log_level = \"info\"\njourney.pictures = 300\nchat.width = 46\nchat.rows = 6\nchat.text_size = \"medium\"\nchat.opacity = 80\nchat.times = true\nai.preset = \"cloud-budget\"\nslots.dialogue.provider = \"\"\nslots.dialogue.model = \"\"\nslots.dialogue.fallback_provider = \"\"\nslots.dialogue.fallback = \"\"\nslots.bark_live.provider = \"\"\nslots.bark_live.model = \"\"\nslots.bark_live.fallback_provider = \"\"\nslots.bark_live.fallback = \"\"\nslots.bark_pool.provider = \"\"\nslots.bark_pool.model = \"\"\nslots.bark_pool.fallback_provider = \"\"\nslots.bark_pool.fallback = \"\"\npools.max_jobs_per_session = 60\nslots.memory.provider = \"\"\nslots.memory.model = \"\"\nslots.memory.fallback_provider = \"\"\nslots.memory.fallback = \"\"\nslots.selftest.provider = \"\"\nslots.selftest.model = \"\"\nslots.selftest.fallback_provider = \"\"\nslots.selftest.fallback = \"\""
+            "value": "debug.panel = false\ndebug.record_sessions = false\ndebug.log_level = \"info\"\njourney.pictures = 300\nchat.width = 46\nchat.rows = 6\nchat.text_size = \"medium\"\nchat.opacity = 80\nchat.times = true\nai.preset = \"cloud-budget\"\nslots.dialogue.provider = \"\"\nslots.dialogue.model = \"\"\nslots.dialogue.fallback_provider = \"\"\nslots.dialogue.fallback = \"\"\nslots.bark_live.provider = \"\"\nslots.bark_live.model = \"\"\nslots.bark_live.fallback_provider = \"\"\nslots.bark_live.fallback = \"\"\nslots.bark_pool.provider = \"\"\nslots.bark_pool.model = \"\"\nslots.bark_pool.fallback_provider = \"\"\nslots.bark_pool.fallback = \"\"\npools.max_jobs_per_session = 60\nfeatures.chat = true\nknowledge.lines = 10\nsafety.level = \"faithful\"\nfeatures.self_awareness = true\nfeatures.status_awareness = true\nfeatures.speak_up = true\nfeatures.barks = true\nfeatures.npc_to_npc = true\nautonomy.enabled = true\nautonomy.period_s = 120\nreactions.engaged.on = true\nreactions.engaged.cooldown_s = 20\nreactions.struck_hard.on = true\nreactions.struck_hard.cooldown_s = 20\nreactions.low_hp.on = true\nreactions.low_hp.cooldown_s = 60\nreactions.ally_fell.on = true\nreactions.ally_fell.cooldown_s = 20\nreactions.foe_fell.on = true\nreactions.foe_fell.cooldown_s = 20\nreactions.player_fell.on = true\nreactions.player_fell.cooldown_s = 0\nreactions.foe_fled.on = true\nreactions.foe_fled.cooldown_s = 30\nreactions.foe_healed.on = true\nreactions.foe_healed.cooldown_s = 30\nreactions.status_self.on = true\nreactions.status_self.cooldown_s = 30\nreactions.status_plea.on = true\nreactions.status_plea.cooldown_s = 45\nreactions.status_warn.on = true\nreactions.status_warn.cooldown_s = 20\nreactions.status_foe.on = true\nreactions.status_foe.cooldown_s = 20\nreactions.greet_player.on = true\nreactions.greet_player.cooldown_s = 600\nreactions.stage_talk.on = true\nreactions.stage_talk.cooldown_s = 300\nreactions.news.on = true\nreactions.news.cooldown_s = 60\nreactions.greet_npc.on = true\nreactions.greet_npc.cooldown_s = 300\nreactions.answer.on = true\nreactions.answer.cooldown_s = 20\nreactions.idle.on = true\nreactions.idle.cooldown_s = 90\nreactions.saw_kill.on = true\nreactions.saw_kill.cooldown_s = 60\nreactions.saw_victory.on = true\nreactions.saw_victory.cooldown_s = 600\npacing.gap_s = 2.5\npacing.group_gap_s = 8\npacing.window_s = 60\npacing.fight_max = 6\npacing.idle_max = 2\npacing.talk_max = 4\nrange.talk_m = 8\nrange.hear_m = 20\nrange.fight_m = 40\nslots.memory.provider = \"\"\nslots.memory.model = \"\"\nslots.memory.fallback_provider = \"\"\nslots.memory.fallback = \"\"\nslots.selftest.provider = \"\"\nslots.selftest.model = \"\"\nslots.selftest.fallback_provider = \"\"\nslots.selftest.fallback = \"\""
           }
         ],
         "id": "settings",
@@ -2323,6 +2443,19 @@
       }
     ],
     "sentence": "Quick: the first words of a reply come in about 0.67 s."
+  },
+  "shortlived": {
+    "columns": [
+      {
+        "id": "who",
+        "label": "Who"
+      },
+      {
+        "id": "what",
+        "label": "What"
+      }
+    ],
+    "rows": []
   },
   "space.state": {
     "greyed": {
@@ -2712,6 +2845,2952 @@
         "value": "21"
       }
     ]
+  },
+  "types.list": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Type"
+      },
+      {
+        "id": "speaks",
+        "label": "Speech"
+      },
+      {
+        "id": "yours",
+        "label": "Your changes"
+      },
+      {
+        "drawer": true,
+        "id": "kind",
+        "label": "Kind"
+      }
+    ],
+    "rows": [
+      {
+        "id": "kind.named",
+        "kind": "Named",
+        "name": "Named, every NPC",
+        "speaks": "Speaks",
+        "yours": "None"
+      },
+      {
+        "id": "persona.ferryman",
+        "kind": "Named",
+        "name": "Old Bram",
+        "speaks": "Speaks",
+        "yours": "2 set"
+      },
+      {
+        "id": "persona.weaver",
+        "kind": "Named",
+        "name": "Ysolde",
+        "speaks": "Speaks",
+        "yours": "None"
+      },
+      {
+        "id": "kind.humanoid",
+        "kind": "Humanoid",
+        "name": "Humanoid, every type",
+        "speaks": "Speaks",
+        "yours": "1 set"
+      },
+      {
+        "id": "card.river_warden",
+        "kind": "Humanoid",
+        "name": "River warden",
+        "speaks": "Speaks",
+        "yours": "None"
+      },
+      {
+        "id": "kind.summon",
+        "kind": "Summon",
+        "name": "Summon, every type",
+        "speaks": "Differs by type",
+        "yours": "None"
+      },
+      {
+        "id": "summon.spirit",
+        "kind": "Summon",
+        "name": "Summoned spirit",
+        "speaks": "Silent",
+        "yours": "None"
+      },
+      {
+        "id": "unknown",
+        "kind": "Unknown",
+        "name": "Unknown",
+        "speaks": "Never",
+        "yours": "None"
+      }
+    ]
+  },
+  "types.moments/card.river_warden": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.engaged",
+        "kind": "choice",
+        "label": "Enters a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.struck_hard",
+        "kind": "choice",
+        "label": "Takes a heavy blow",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.low_hp",
+        "kind": "choice",
+        "label": "Badly hurt",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.ally_fell",
+        "kind": "choice",
+        "label": "Sees one of their own fall",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.answer",
+        "kind": "choice",
+        "label": "Answers a line they heard",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "card.river_warden"
+  },
+  "types.moments/kind.humanoid": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.engaged",
+        "kind": "choice",
+        "label": "Enters a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.struck_hard",
+        "kind": "choice",
+        "label": "Takes a heavy blow",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.low_hp",
+        "kind": "choice",
+        "label": "Badly hurt",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.ally_fell",
+        "kind": "choice",
+        "label": "Sees one of their own fall",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.answer",
+        "kind": "choice",
+        "label": "Answers a line they heard",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1952620360,
+    "state": {
+      "line": "1 choice of yours.",
+      "tone": "ok",
+      "word": "Yours"
+    },
+    "target": "kind.humanoid"
+  },
+  "types.moments/kind.named": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.engaged",
+        "kind": "choice",
+        "label": "Enters a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.struck_hard",
+        "kind": "choice",
+        "label": "Takes a heavy blow",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.low_hp",
+        "kind": "choice",
+        "label": "Badly hurt",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.ally_fell",
+        "kind": "choice",
+        "label": "Sees one of their own fall",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.answer",
+        "kind": "choice",
+        "label": "Answers a line they heard",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "kind.named"
+  },
+  "types.moments/kind.summon": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.engaged",
+        "kind": "choice",
+        "label": "Enters a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.struck_hard",
+        "kind": "choice",
+        "label": "Takes a heavy blow",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.low_hp",
+        "kind": "choice",
+        "label": "Badly hurt",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.ally_fell",
+        "kind": "choice",
+        "label": "Sees one of their own fall",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.answer",
+        "kind": "choice",
+        "label": "Answers a line they heard",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "kind.summon"
+  },
+  "types.moments/persona.ferryman": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.engaged",
+        "kind": "choice",
+        "label": "Enters a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": "off"
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.struck_hard",
+        "kind": "choice",
+        "label": "Takes a heavy blow",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.low_hp",
+        "kind": "choice",
+        "label": "Badly hurt",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.ally_fell",
+        "kind": "choice",
+        "label": "Sees one of their own fall",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.answer",
+        "kind": "choice",
+        "label": "Answers a line they heard",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 4031640475,
+    "state": {
+      "line": "2 choices of yours.",
+      "tone": "ok",
+      "word": "Yours"
+    },
+    "target": "persona.ferryman"
+  },
+  "types.moments/persona.weaver": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.engaged",
+        "kind": "choice",
+        "label": "Enters a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.struck_hard",
+        "kind": "choice",
+        "label": "Takes a heavy blow",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.low_hp",
+        "kind": "choice",
+        "label": "Badly hurt",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.ally_fell",
+        "kind": "choice",
+        "label": "Sees one of their own fall",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.answer",
+        "kind": "choice",
+        "label": "Answers a line they heard",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "persona.weaver"
+  },
+  "types.moments/summon.spirit": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.engaged",
+        "kind": "choice",
+        "label": "Enters a fight",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.struck_hard",
+        "kind": "choice",
+        "label": "Takes a heavy blow",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.low_hp",
+        "kind": "choice",
+        "label": "Badly hurt",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.ally_fell",
+        "kind": "choice",
+        "label": "Sees one of their own fall",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "reactions.answer",
+        "kind": "choice",
+        "label": "Answers a line they heard",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "summon.spirit"
+  },
+  "types/card.river_warden": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "Off, they say nothing: no replies, no calls in a fight, no remarks.",
+        "id": "dialogue",
+        "kind": "choice",
+        "label": "Speaks at all",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet you as you come near, never while they are hostile.",
+        "id": "greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "From Humanoid, every type",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet others and answer a line they heard.",
+        "id": "npc_to_npc",
+        "kind": "choice",
+        "label": "Talks with others",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may say what is on their mind, with nobody asking.",
+        "id": "autonomy",
+        "kind": "choice",
+        "label": "Speaks their own thoughts",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out in a fight.",
+        "id": "combat",
+        "kind": "choice",
+        "label": "Speaks in a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out while a great foe is fought.",
+        "id": "boss_fight",
+        "kind": "choice",
+        "label": "Speaks in a great foe's fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may speak of poison, frost and the rest. Waits on a game check.",
+        "id": "status_reactions",
+        "kind": "choice",
+        "label": "Speaks of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know when they are wounded or in a fight.",
+        "id": "self_awareness",
+        "kind": "choice",
+        "label": "Knows how they are",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know of the statuses they and others suffer. Waits on a game check.",
+        "id": "status_awareness",
+        "kind": "choice",
+        "label": "Knows of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "tts",
+        "kind": "choice",
+        "label": "Spoken voice",
+        "locked": "for a later version: this one has no spoken voices.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "actions",
+        "kind": "choice",
+        "label": "Acts",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "gestures",
+        "kind": "choice",
+        "label": "Gestures",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "items": [
+      {
+        "label": "Kind",
+        "value": "Humanoid"
+      },
+      {
+        "label": "Tags",
+        "value": "Human, River wardens"
+      },
+      {
+        "label": "Lines",
+        "value": "Their type's: short lines, prepared or written."
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "card.river_warden"
+  },
+  "types/kind.humanoid": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "Off, they say nothing: no replies, no calls in a fight, no remarks.",
+        "id": "dialogue",
+        "kind": "choice",
+        "label": "Speaks at all",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet you as you come near, never while they are hostile.",
+        "id": "greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": "off"
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet others and answer a line they heard.",
+        "id": "npc_to_npc",
+        "kind": "choice",
+        "label": "Talks with others",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may say what is on their mind, with nobody asking.",
+        "id": "autonomy",
+        "kind": "choice",
+        "label": "Speaks their own thoughts",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out in a fight.",
+        "id": "combat",
+        "kind": "choice",
+        "label": "Speaks in a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out while a great foe is fought.",
+        "id": "boss_fight",
+        "kind": "choice",
+        "label": "Speaks in a great foe's fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may speak of poison, frost and the rest. Waits on a game check.",
+        "id": "status_reactions",
+        "kind": "choice",
+        "label": "Speaks of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know when they are wounded or in a fight.",
+        "id": "self_awareness",
+        "kind": "choice",
+        "label": "Knows how they are",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know of the statuses they and others suffer. Waits on a game check.",
+        "id": "status_awareness",
+        "kind": "choice",
+        "label": "Knows of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "tts",
+        "kind": "choice",
+        "label": "Spoken voice",
+        "locked": "for a later version: this one has no spoken voices.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "actions",
+        "kind": "choice",
+        "label": "Acts",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "gestures",
+        "kind": "choice",
+        "label": "Gestures",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "items": [
+      {
+        "label": "Kind",
+        "value": "Humanoid"
+      },
+      {
+        "label": "Lines",
+        "value": "Those of each type below."
+      },
+      {
+        "label": "Sets",
+        "value": "Every type of this kind that sets nothing of its own."
+      }
+    ],
+    "rev": 1952620360,
+    "state": {
+      "line": "1 choice of yours.",
+      "tone": "ok",
+      "word": "Yours"
+    },
+    "target": "kind.humanoid"
+  },
+  "types/kind.named": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "Off, they say nothing: no replies, no calls in a fight, no remarks.",
+        "id": "dialogue",
+        "kind": "choice",
+        "label": "Speaks at all",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet you as you come near, never while they are hostile.",
+        "id": "greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet others and answer a line they heard.",
+        "id": "npc_to_npc",
+        "kind": "choice",
+        "label": "Talks with others",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may say what is on their mind, with nobody asking.",
+        "id": "autonomy",
+        "kind": "choice",
+        "label": "Speaks their own thoughts",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may raise what they have heard has happened.",
+        "id": "news",
+        "kind": "choice",
+        "label": "Brings up news",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may bring up business of their own with you.",
+        "id": "stage_talk",
+        "kind": "choice",
+        "label": "Has business with you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out in a fight.",
+        "id": "combat",
+        "kind": "choice",
+        "label": "Speaks in a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out while a great foe is fought.",
+        "id": "boss_fight",
+        "kind": "choice",
+        "label": "Speaks in a great foe's fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may speak of poison, frost and the rest. Waits on a game check.",
+        "id": "status_reactions",
+        "kind": "choice",
+        "label": "Speaks of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know when they are wounded or in a fight.",
+        "id": "self_awareness",
+        "kind": "choice",
+        "label": "Knows how they are",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know of the statuses they and others suffer. Waits on a game check.",
+        "id": "status_awareness",
+        "kind": "choice",
+        "label": "Knows of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "tts",
+        "kind": "choice",
+        "label": "Spoken voice",
+        "locked": "for a later version: this one has no spoken voices.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "actions",
+        "kind": "choice",
+        "label": "Acts",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "gestures",
+        "kind": "choice",
+        "label": "Gestures",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "items": [
+      {
+        "label": "Kind",
+        "value": "Named"
+      },
+      {
+        "label": "Lines",
+        "value": "Those of each type below."
+      },
+      {
+        "label": "Sets",
+        "value": "Every type of this kind that sets nothing of its own."
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "kind.named"
+  },
+  "types/kind.summon": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "Off, they say nothing: no replies, no calls in a fight, no remarks.",
+        "id": "dialogue",
+        "kind": "choice",
+        "label": "Speaks at all",
+        "nullable": true,
+        "reference": "Differs by type",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet you as you come near, never while they are hostile.",
+        "id": "greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet others and answer a line they heard.",
+        "id": "npc_to_npc",
+        "kind": "choice",
+        "label": "Talks with others",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may say what is on their mind, with nobody asking.",
+        "id": "autonomy",
+        "kind": "choice",
+        "label": "Speaks their own thoughts",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out in a fight.",
+        "id": "combat",
+        "kind": "choice",
+        "label": "Speaks in a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out while a great foe is fought.",
+        "id": "boss_fight",
+        "kind": "choice",
+        "label": "Speaks in a great foe's fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may speak of poison, frost and the rest. Waits on a game check.",
+        "id": "status_reactions",
+        "kind": "choice",
+        "label": "Speaks of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know when they are wounded or in a fight.",
+        "id": "self_awareness",
+        "kind": "choice",
+        "label": "Knows how they are",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know of the statuses they and others suffer. Waits on a game check.",
+        "id": "status_awareness",
+        "kind": "choice",
+        "label": "Knows of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "tts",
+        "kind": "choice",
+        "label": "Spoken voice",
+        "locked": "for a later version: this one has no spoken voices.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "actions",
+        "kind": "choice",
+        "label": "Acts",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "gestures",
+        "kind": "choice",
+        "label": "Gestures",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "items": [
+      {
+        "label": "Kind",
+        "value": "Summon"
+      },
+      {
+        "label": "Lines",
+        "value": "None in this version: nothing gives them a voice yet, whatever is set here."
+      },
+      {
+        "label": "Sets",
+        "value": "Every type of this kind that sets nothing of its own."
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "kind.summon"
+  },
+  "types/persona.ferryman": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "Off, they say nothing: no replies, no calls in a fight, no remarks.",
+        "id": "dialogue",
+        "kind": "choice",
+        "label": "Speaks at all",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet you as you come near, never while they are hostile.",
+        "id": "greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet others and answer a line they heard.",
+        "id": "npc_to_npc",
+        "kind": "choice",
+        "label": "Talks with others",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may say what is on their mind, with nobody asking.",
+        "id": "autonomy",
+        "kind": "choice",
+        "label": "Speaks their own thoughts",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may raise what they have heard has happened.",
+        "id": "news",
+        "kind": "choice",
+        "label": "Brings up news",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may bring up business of their own with you.",
+        "id": "stage_talk",
+        "kind": "choice",
+        "label": "Has business with you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out in a fight.",
+        "id": "combat",
+        "kind": "choice",
+        "label": "Speaks in a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": "off"
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out while a great foe is fought.",
+        "id": "boss_fight",
+        "kind": "choice",
+        "label": "Speaks in a great foe's fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may speak of poison, frost and the rest. Waits on a game check.",
+        "id": "status_reactions",
+        "kind": "choice",
+        "label": "Speaks of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know when they are wounded or in a fight.",
+        "id": "self_awareness",
+        "kind": "choice",
+        "label": "Knows how they are",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know of the statuses they and others suffer. Waits on a game check.",
+        "id": "status_awareness",
+        "kind": "choice",
+        "label": "Knows of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "tts",
+        "kind": "choice",
+        "label": "Spoken voice",
+        "locked": "for a later version: this one has no spoken voices.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "actions",
+        "kind": "choice",
+        "label": "Acts",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "gestures",
+        "kind": "choice",
+        "label": "Gestures",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "items": [
+      {
+        "label": "Kind",
+        "value": "Named"
+      },
+      {
+        "label": "Lines",
+        "value": "Their own, from their profile on Named NPCs."
+      }
+    ],
+    "rev": 4031640475,
+    "state": {
+      "line": "2 choices of yours.",
+      "tone": "ok",
+      "word": "Yours"
+    },
+    "target": "persona.ferryman"
+  },
+  "types/persona.weaver": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "Off, they say nothing: no replies, no calls in a fight, no remarks.",
+        "id": "dialogue",
+        "kind": "choice",
+        "label": "Speaks at all",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet you as you come near, never while they are hostile.",
+        "id": "greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet others and answer a line they heard.",
+        "id": "npc_to_npc",
+        "kind": "choice",
+        "label": "Talks with others",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may say what is on their mind, with nobody asking.",
+        "id": "autonomy",
+        "kind": "choice",
+        "label": "Speaks their own thoughts",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may raise what they have heard has happened.",
+        "id": "news",
+        "kind": "choice",
+        "label": "Brings up news",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may bring up business of their own with you.",
+        "id": "stage_talk",
+        "kind": "choice",
+        "label": "Has business with you",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out in a fight.",
+        "id": "combat",
+        "kind": "choice",
+        "label": "Speaks in a fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out while a great foe is fought.",
+        "id": "boss_fight",
+        "kind": "choice",
+        "label": "Speaks in a great foe's fight",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may speak of poison, frost and the rest. Waits on a game check.",
+        "id": "status_reactions",
+        "kind": "choice",
+        "label": "Speaks of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know when they are wounded or in a fight.",
+        "id": "self_awareness",
+        "kind": "choice",
+        "label": "Knows how they are",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know of the statuses they and others suffer. Waits on a game check.",
+        "id": "status_awareness",
+        "kind": "choice",
+        "label": "Knows of statuses",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "tts",
+        "kind": "choice",
+        "label": "Spoken voice",
+        "locked": "for a later version: this one has no spoken voices.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "actions",
+        "kind": "choice",
+        "label": "Acts",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "gestures",
+        "kind": "choice",
+        "label": "Gestures",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "items": [
+      {
+        "label": "Kind",
+        "value": "Named"
+      },
+      {
+        "label": "Lines",
+        "value": "Their own, from their profile on Named NPCs."
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "persona.weaver"
+  },
+  "types/summon.spirit": {
+    "fields": [
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "Off, they say nothing: no replies, no calls in a fight, no remarks.",
+        "id": "dialogue",
+        "kind": "choice",
+        "label": "Speaks at all",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet you as you come near, never while they are hostile.",
+        "id": "greet_player",
+        "kind": "choice",
+        "label": "Greets you",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may greet others and answer a line they heard.",
+        "id": "npc_to_npc",
+        "kind": "choice",
+        "label": "Talks with others",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may say what is on their mind, with nobody asking.",
+        "id": "autonomy",
+        "kind": "choice",
+        "label": "Speaks their own thoughts",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out in a fight.",
+        "id": "combat",
+        "kind": "choice",
+        "label": "Speaks in a fight",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may call out while a great foe is fought.",
+        "id": "boss_fight",
+        "kind": "choice",
+        "label": "Speaks in a great foe's fight",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They may speak of poison, frost and the rest. Waits on a game check.",
+        "id": "status_reactions",
+        "kind": "choice",
+        "label": "Speaks of statuses",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know when they are wounded or in a fight.",
+        "id": "self_awareness",
+        "kind": "choice",
+        "label": "Knows how they are",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "help": "They know of the statuses they and others suffer. Waits on a game check.",
+        "id": "status_awareness",
+        "kind": "choice",
+        "label": "Knows of statuses",
+        "locked": "no effect while they do not speak at all.",
+        "nullable": true,
+        "reference": "On",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "tts",
+        "kind": "choice",
+        "label": "Spoken voice",
+        "locked": "for a later version: this one has no spoken voices.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "actions",
+        "kind": "choice",
+        "label": "Acts",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "On",
+            "value": "on"
+          },
+          {
+            "label": "Off",
+            "value": "off"
+          }
+        ],
+        "id": "gestures",
+        "kind": "choice",
+        "label": "Gestures",
+        "locked": "for a later version: in this one, they only speak.",
+        "nullable": true,
+        "reference": "Off",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "items": [
+      {
+        "label": "Kind",
+        "value": "Summon"
+      },
+      {
+        "label": "Lines",
+        "value": "None in this version: nothing gives them a voice yet, whatever is set here."
+      }
+    ],
+    "rev": 1315743361,
+    "state": {
+      "line": "Nothing of yours is set here.",
+      "tone": "mute",
+      "word": "As shipped"
+    },
+    "target": "summon.spirit"
+  },
+  "types/unknown": {
+    "fields": [],
+    "items": [
+      {
+        "label": "Kind",
+        "value": "Unknown"
+      },
+      {
+        "label": "Lines",
+        "value": "None: EldenNet cannot tell who this is, so they never speak. There is nothing to set."
+      }
+    ],
+    "rev": 1,
+    "target": "unknown"
   },
   "usage": {
     "sentence": "In the last hour: no own-initiative calls, and 24 of the 600 requests EldenNet may send in an hour.",

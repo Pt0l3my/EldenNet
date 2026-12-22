@@ -41,7 +41,7 @@ settings_schema = 2
 commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "providers.add", "providers.remove",
             "providers.key", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
             "report.build", "report.part", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
-            "chat.reset", "pools.prebake"]
+            "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset"]
 # A model's draft of the player's notes: answered within 90 s (D216; NPC §4.7's 20 s to the first token, 60 s in all).
 slow_commands = ["profile.draft"]
 # From this PC alone, never a paired device (G9, D221; S11.4.e): a provider of one's own with its address, a provider's
@@ -49,6 +49,7 @@ slow_commands = ["profile.draft"]
 # (b), the profile editor's writing commands: the player's notes are saved, reset and restored on this PC alone.
 sensitive_commands = ["providers.add", "providers.remove", "providers.key", "profile.save", "profile.reset",
                       "profile.restore", "recording.set", "memory.forget_npc", "memory.forget_journey"]
+# (allow.save and allow.reset are not here: an allowance is a behaviour setting like any other, open as those are.)
 # The memory pages' forgets (PAGES §4.6.5) likewise: they change this PC's files, from this PC alone.
 # The top bar's Journey (GraceUI D254; PAGES §4.6.4, §4.6.5): the journeys the playthrough's file holds, an earlier one
 # read only; the scoped pages show the one chosen, the current one at first.
@@ -232,6 +233,23 @@ id = "profiles"
 shape = "state"
 family = true
 
+# Characters › NPC types (PAGES §4.6.4): the master list, each row's general profile with the editor's first document
+# (what it may do), and the second (what moves it). With these the space has 64 topics, GraceUI's most.
+
+[[topic]]
+id = "types.list"
+shape = "state"
+
+[[topic]]
+id = "types"
+shape = "state"
+family = true
+
+[[topic]]
+id = "types.moments"
+shape = "state"
+family = true
+
 # The memory pages (PAGES §4.6.1, §4.6.4, §4.6.5; S12.2.a, S12.2.b): the scope's journeys; Characters › Playthrough's
 # people met by journey and each one's status; History › Conversations' list by journey and each transcript (private:
 # the Tarnished's and the NPCs' words, PV4, GraceUI D274); History › Memories' NPCs by journey and each one's card,
@@ -303,6 +321,27 @@ shape = "state"
 
 [[topic]]
 id = "nearby"
+shape = "state"
+
+[[topic]]
+id = "shortlived"
+shape = "state"
+
+[[topic]]
+id = "events.recent"
+shape = "state"
+
+# Behaviour › Pacing's settings in words (PAGES §4.6.6): what the six pacing values allow, from the values alone.
+[[topic]]
+id = "pacing.words"
+shape = "state"
+
+[[topic]]
+id = "monitor.decisions"
+shape = "state"
+
+[[topic]]
+id = "monitor.events"
 shape = "state"
 
 # Content packs (PAGES §4.6.9): one topic, a member per section (GraceUI D185's props.field).
@@ -428,7 +467,7 @@ pages = []
 id = "characters"
 name = "Characters"
 icon = "people"
-pages = ["characters.journey", "characters.playthrough", "characters.named"]
+pages = ["characters.journey", "characters.playthrough", "characters.named", "characters.types"]
 
 [[category]]
 id = "map"
@@ -446,7 +485,7 @@ pages = ["history.conversations", "history.memories"]
 id = "behaviour"
 name = "Behaviour"
 icon = "sliders"
-pages = []
+pages = ["behaviour.conversation", "behaviour.speaking", "behaviour.combat", "behaviour.awareness", "behaviour.reactions", "behaviour.pacing"]
 
 [[category]]
 id = "system"
@@ -458,7 +497,7 @@ pages = ["system.status", "system.performance", "system.traces", "system.logs"]
 id = "tools"
 name = "Tools"
 icon = "tools"
-pages = ["tools.report", "tools.workshop"]
+pages = ["tools.monitor", "tools.report", "tools.workshop"]
 
 [[category]]
 id = "settings"
@@ -797,6 +836,783 @@ home = "ai.models"
 effect = "next_request"
 availability = "live"
 
+# Behaviour › Conversation's three (PAGES §4.6.6; O17, O202) and Awareness's two (O35, O40).
+[[setting]]
+key = "features.chat"
+type = "bool"
+default = true
+label = "Talk with named characters"
+help = "Off, the talk key does nothing, no hint shows near anybody, and an open conversation closes. Takes effect at once."
+synonyms = ["chat", "talk", "conversation", "speak", "features"]
+home = "behaviour.conversation"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "knowledge.lines"
+type = "integer"
+default = 10
+min = 4
+max = 16
+step = 1
+label = "What comes to mind"
+help = "How many lines of what a character knows go into each reply. More lets them bring more to a talk, and makes each reply cost a little more and start a little later. Takes effect from the next reply."
+synonyms = ["knowledge", "lines", "lore", "prompt", "memory", "tokens"]
+home = "behaviour.conversation"
+effect = "next_request"
+availability = "live"
+
+[[setting]]
+key = "safety.level"
+type = "choice"
+default = "faithful"
+choices = [{ value = "faithful", label = "Faithful" }, { value = "gentle", label = "Gentle" }]
+label = "Content safety"
+help = "Faithful keeps the dark tone of the game; Gentle is to refuse graphic gore too. The list of words it works by is still empty, so the two act alike in this version."
+synonyms = ["safety", "gore", "violence", "mature", "filter", "gentle", "faithful"]
+home = "behaviour.conversation"
+effect = "next_request"
+availability = "inert"
+
+[[setting]]
+key = "features.self_awareness"
+type = "bool"
+default = true
+label = "They know how they are"
+help = "A character you talk with knows when they are wounded or in a fight, and may speak of it. Takes effect from the next reply."
+synonyms = ["self-awareness", "wounded", "hurt", "health", "features"]
+home = "behaviour.awareness"
+effect = "next_request"
+availability = "live"
+
+[[setting]]
+key = "features.status_awareness"
+type = "bool"
+default = true
+label = "They know of statuses"
+help = "Characters know when they, or somebody near, suffer poison, frost or another status. Takes effect from the next line."
+synonyms = ["status", "poison", "rot", "frost", "bleeding", "madness", "sleep", "blight", "features"]
+home = "behaviour.awareness"
+effect = "next_moment"
+availability = "check:statuses"
+
+# Behaviour › Speaking up's five (PAGES §4.6.6; O31, O32): who speaks unasked, and thoughts of their own.
+[[setting]]
+key = "features.speak_up"
+type = "bool"
+default = true
+label = "Named characters speak unasked"
+help = "Named characters may greet you, bring up business of their own and think aloud. Off, they wait for you to speak. Takes effect from the next line."
+synonyms = ["speak", "unasked", "greet", "own accord", "quiet", "features"]
+home = "behaviour.speaking"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "features.barks"
+type = "bool"
+default = true
+label = "Everyone else speaks unasked"
+help = "Soldiers and passers-by may call out in a fight and remark at rest. Takes effect from the next line."
+synonyms = ["speak", "unasked", "barks", "soldiers", "enemies", "call out", "features"]
+home = "behaviour.speaking"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "features.npc_to_npc"
+type = "bool"
+default = true
+label = "They talk among themselves"
+help = "People may greet one another and answer a line they heard. Each exchange ends by itself. Takes effect from the next line."
+synonyms = ["speak", "each other", "overhear", "greet", "answer", "features"]
+home = "behaviour.speaking"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "autonomy.enabled"
+type = "bool"
+default = true
+label = "Speak their own thoughts"
+help = "A named character near you may say something from their own concerns, with nothing to prompt it. Each such line is a call to the model for Conversation. Takes effect from the next line."
+synonyms = ["autonomy", "think aloud", "own accord", "unprompted"]
+home = "behaviour.speaking"
+effect = "next_moment"
+availability = "requires:features.speak_up"
+
+[[setting]]
+key = "autonomy.period_s"
+type = "integer"
+default = 120
+min = 30
+max = 1800
+step = 30
+unit = "s"
+label = "Time between thoughts"
+help = "The shortest time between two such lines from the same character, in time played. Takes effect from the next line."
+synonyms = ["autonomy", "how often", "period", "wait"]
+home = "behaviour.speaking"
+effect = "next_moment"
+availability = "requires:autonomy.enabled"
+
+# Behaviour › Reactions' forty (PAGES §4.6.6; NPC §9.1's catalogue): settings.toml's `[reactions.<id>]`, a switch and the
+# time before the same one speaks up for it again, in time played. A status waits on the game check that reads it, and
+# remarks at rest on the one that tells who sleeps (S8, O44); the last two have no source of their own yet.
+[[setting]]
+key = "reactions.engaged.on"
+type = "bool"
+default = true
+label = "Enters a fight"
+help = "Someone calls out as they join a fight. Takes effect from the next line."
+synonyms = ["reaction", "engaged", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "reactions.engaged.cooldown_s"
+type = "integer"
+default = 20
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: enters a fight"
+help = "How long before the same group speaks up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "engaged", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:reactions.engaged.on"
+
+[[setting]]
+key = "reactions.struck_hard.on"
+type = "bool"
+default = true
+label = "Takes a heavy blow"
+help = "Someone speaks after a blow that cost them dearly. Takes effect from the next line."
+synonyms = ["reaction", "struck hard", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "reactions.struck_hard.cooldown_s"
+type = "integer"
+default = 20
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: takes a heavy blow"
+help = "How long before the same person speaks up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "struck hard", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:reactions.struck_hard.on"
+
+[[setting]]
+key = "reactions.low_hp.on"
+type = "bool"
+default = true
+label = "Badly hurt"
+help = "Someone speaks when close to falling. Takes effect from the next line."
+synonyms = ["reaction", "low hp", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "reactions.low_hp.cooldown_s"
+type = "integer"
+default = 60
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: badly hurt"
+help = "How long before the same person speaks up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "low hp", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:reactions.low_hp.on"
+
+[[setting]]
+key = "reactions.ally_fell.on"
+type = "bool"
+default = true
+label = "Sees one of their own fall"
+help = "Someone speaks when one of their side falls close by. Takes effect from the next line."
+synonyms = ["reaction", "ally fell", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "reactions.ally_fell.cooldown_s"
+type = "integer"
+default = 20
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: sees one of their own fall"
+help = "How long before the same group speaks up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "ally fell", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:reactions.ally_fell.on"
+
+[[setting]]
+key = "reactions.foe_fell.on"
+type = "bool"
+default = true
+label = "Fells a foe"
+help = "Someone speaks when their side brings a foe down. Takes effect from the next line."
+synonyms = ["reaction", "foe fell", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "reactions.foe_fell.cooldown_s"
+type = "integer"
+default = 20
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: fells a foe"
+help = "How long before the same person speaks up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "foe fell", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:reactions.foe_fell.on"
+
+[[setting]]
+key = "reactions.player_fell.on"
+type = "bool"
+default = true
+label = "Sees you fall"
+help = "A foe has a last word as you fall. It is never held back by Pacing. Takes effect from the next line."
+synonyms = ["reaction", "player fell", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "reactions.player_fell.cooldown_s"
+type = "integer"
+default = 0
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: sees you fall"
+help = "How long before anyone speaks up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "player fell", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:reactions.player_fell.on"
+
+[[setting]]
+key = "reactions.foe_fled.on"
+type = "bool"
+default = true
+label = "A foe breaks away"
+help = "Someone speaks when the one they fought runs. These are prepared lines only. Takes effect from the next line."
+synonyms = ["reaction", "foe fled", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "reactions.foe_fled.cooldown_s"
+type = "integer"
+default = 30
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: a foe breaks away"
+help = "How long before the same person speaks up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "foe fled", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:reactions.foe_fled.on"
+
+[[setting]]
+key = "reactions.foe_healed.on"
+type = "bool"
+default = true
+label = "A foe heals"
+help = "Someone speaks when the one they fight heals. These are prepared lines only. Takes effect from the next line."
+synonyms = ["reaction", "foe healed", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "reactions.foe_healed.cooldown_s"
+type = "integer"
+default = 30
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: a foe heals"
+help = "How long before the same person speaks up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "foe healed", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:reactions.foe_healed.on"
+
+[[setting]]
+key = "reactions.status_self.on"
+type = "bool"
+default = true
+label = "Suffers a status"
+help = "Someone speaks when poison, frost or another status takes hold of them. Takes effect from the next line."
+synonyms = ["reaction", "status self", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "check:statuses"
+
+[[setting]]
+key = "reactions.status_self.cooldown_s"
+type = "integer"
+default = 30
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: suffers a status"
+help = "How long before the same person speaks of the same status again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "status self", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "check:statuses"
+
+[[setting]]
+key = "reactions.status_plea.on"
+type = "bool"
+default = true
+label = "Asks for help with a status"
+help = "Someone asks their side for help with a status. Takes effect from the next line."
+synonyms = ["reaction", "status plea", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "check:statuses"
+
+[[setting]]
+key = "reactions.status_plea.cooldown_s"
+type = "integer"
+default = 45
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: asks for help with a status"
+help = "How long before the same person speaks up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "status plea", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "check:statuses"
+
+[[setting]]
+key = "reactions.status_warn.on"
+type = "bool"
+default = true
+label = "Warns of a status"
+help = "Someone warns another of their side of a status. Takes effect from the next line."
+synonyms = ["reaction", "status warn", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "check:statuses"
+
+[[setting]]
+key = "reactions.status_warn.cooldown_s"
+type = "integer"
+default = 20
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: warns of a status"
+help = "How long before the same two people speak up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "status warn", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "check:statuses"
+
+[[setting]]
+key = "reactions.status_foe.on"
+type = "bool"
+default = true
+label = "Remarks on a foe's status"
+help = "Someone remarks on a status their foe suffers. Takes effect from the next line."
+synonyms = ["reaction", "status foe", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "check:statuses"
+
+[[setting]]
+key = "reactions.status_foe.cooldown_s"
+type = "integer"
+default = 20
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: remarks on a foe's status"
+help = "How long before the same two people speak up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "status foe", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "check:statuses"
+
+[[setting]]
+key = "reactions.greet_player.on"
+type = "bool"
+default = true
+label = "Greets you"
+help = "A named character greets you as you come near. Takes effect from the next line."
+synonyms = ["reaction", "greet player", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:features.speak_up"
+
+[[setting]]
+key = "reactions.greet_player.cooldown_s"
+type = "integer"
+default = 600
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: greets you"
+help = "How long before the same person speaks up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "greet player", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:reactions.greet_player.on"
+
+[[setting]]
+key = "reactions.stage_talk.on"
+type = "bool"
+default = true
+label = "Has business with you"
+help = "A named character starts on business of their own with you. Takes effect from the next line."
+synonyms = ["reaction", "stage talk", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:features.speak_up"
+
+[[setting]]
+key = "reactions.stage_talk.cooldown_s"
+type = "integer"
+default = 300
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: has business with you"
+help = "How long before the same person starts on the same business again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "stage talk", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:reactions.stage_talk.on"
+
+[[setting]]
+key = "reactions.news.on"
+type = "bool"
+default = true
+label = "Brings up news"
+help = "A named character may bring up news they heard since you last spoke, inside a talk you are having. Off, they still know it, and answer if you ask. Takes effect from the next line."
+synonyms = ["reaction", "news", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "reactions.news.cooldown_s"
+type = "integer"
+default = 60
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: brings up news"
+help = "How long before the same piece of news is brought up again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "news", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:reactions.news.on"
+
+[[setting]]
+key = "reactions.greet_npc.on"
+type = "bool"
+default = true
+label = "Greets another"
+help = "A named character greets another they come near. Takes effect from the next line."
+synonyms = ["reaction", "greet npc", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:features.npc_to_npc"
+
+[[setting]]
+key = "reactions.greet_npc.cooldown_s"
+type = "integer"
+default = 300
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: greets another"
+help = "How long before the same two people speak up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "greet npc", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:reactions.greet_npc.on"
+
+[[setting]]
+key = "reactions.answer.on"
+type = "bool"
+default = true
+label = "Answers a line they heard"
+help = "Someone answers a line said to them, or said close by. Takes effect from the next line."
+synonyms = ["reaction", "answer", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:features.npc_to_npc"
+
+[[setting]]
+key = "reactions.answer.cooldown_s"
+type = "integer"
+default = 20
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: answers a line they heard"
+help = "How long before the same person speaks up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "answer", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "requires:reactions.answer.on"
+
+[[setting]]
+key = "reactions.idle.on"
+type = "bool"
+default = true
+label = "Remarks at rest"
+help = "Soldiers and passers-by speak to themselves while nothing is happening. Takes effect from the next line."
+synonyms = ["reaction", "idle", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "check:sleep"
+
+[[setting]]
+key = "reactions.idle.cooldown_s"
+type = "integer"
+default = 90
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: remarks at rest"
+help = "How long before the same person speaks up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "idle", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "check:sleep"
+
+[[setting]]
+key = "reactions.saw_kill.on"
+type = "bool"
+default = true
+label = "Remarks on a kill"
+help = "A named character remarks on a foe they saw you bring down. Takes effect from the next line."
+synonyms = ["reaction", "saw kill", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "inert"
+
+[[setting]]
+key = "reactions.saw_kill.cooldown_s"
+type = "integer"
+default = 60
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: remarks on a kill"
+help = "How long before the same person speaks up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "saw kill", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "inert"
+
+[[setting]]
+key = "reactions.saw_victory.on"
+type = "bool"
+default = true
+label = "Remarks on a victory"
+help = "A named character remarks on a great foe they saw you defeat. Takes effect from the next line."
+synonyms = ["reaction", "saw victory", "react"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "inert"
+
+[[setting]]
+key = "reactions.saw_victory.cooldown_s"
+type = "integer"
+default = 600
+min = 0
+max = 21600
+step = 5
+unit = "s"
+label = "Wait: remarks on a victory"
+help = "How long before the same person speaks up for this again, in time played. Takes effect from the next line."
+synonyms = ["reaction", "saw victory", "cooldown", "how often", "wait"]
+home = "behaviour.reactions"
+effect = "next_moment"
+availability = "inert"
+
+# Behaviour › Pacing's nine (PAGES §4.6.6; NPC §9.4): settings.toml's `[pacing]` and `[range]`, behaviour keys the core
+# takes at its next step. Their bounds are en-core's (behaviour.hpp).
+[[setting]]
+key = "pacing.gap_s"
+type = "number"
+default = 2.5
+min = 0.5
+max = 10
+step = 0.5
+unit = "s"
+label = "Gap between lines"
+help = "The shortest silence between any two lines people say of their own accord. A reply to you is never held back. Takes effect from the next line."
+synonyms = ["pacing", "gap", "silence", "pause", "how often", "quiet"]
+home = "behaviour.pacing"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "pacing.group_gap_s"
+type = "number"
+default = 8
+min = 0
+max = 30
+step = 1
+unit = "s"
+label = "Gap within a group"
+help = "How long a group in a fight waits after one of them has spoken before another does. Takes effect from the next line."
+synonyms = ["pacing", "gap", "squad", "group", "fight"]
+home = "behaviour.pacing"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "pacing.window_s"
+type = "integer"
+default = 60
+min = 30
+max = 300
+step = 10
+unit = "s"
+label = "Window"
+help = "The stretch of time the three limits below count over. Takes effect from the next line."
+synonyms = ["pacing", "window", "minute", "limit"]
+home = "behaviour.pacing"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "pacing.fight_max"
+type = "integer"
+default = 6
+min = 0
+max = 20
+step = 1
+label = "Lines in a fight"
+help = "How many lines may be said in one window during a fight, both sides together. At 0 nobody speaks up in a fight. Takes effect from the next line."
+synonyms = ["pacing", "fight", "combat", "limit", "barks"]
+home = "behaviour.pacing"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "pacing.idle_max"
+type = "integer"
+default = 2
+min = 0
+max = 8
+step = 1
+label = "Remarks at rest"
+help = "How many remarks soldiers and passers-by may make in one window while nothing is happening. At 0 they make none. Takes effect from the next line."
+synonyms = ["pacing", "idle", "ambient", "remarks", "limit"]
+home = "behaviour.pacing"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "pacing.talk_max"
+type = "integer"
+default = 4
+min = 0
+max = 12
+step = 1
+label = "Lines from named characters"
+help = "How many lines named characters may say in one window without being spoken to: greetings, thoughts aloud and talk among themselves. At 0 they wait for you to speak. Takes effect from the next line."
+synonyms = ["pacing", "greetings", "talk", "autonomy", "limit"]
+home = "behaviour.pacing"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "range.talk_m"
+type = "number"
+default = 8
+min = 3
+max = 16
+step = 0.5
+unit = "m"
+label = "Talking distance"
+help = "How close you must be to talk with someone, and for them to greet you. Takes effect from the next line."
+synonyms = ["range", "distance", "talk", "near", "reach"]
+home = "behaviour.pacing"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "range.hear_m"
+type = "number"
+default = 20
+min = 8
+max = 30
+step = 1
+unit = "m"
+label = "Hearing distance"
+help = "How far a spoken line carries, to you and to the people around you. Takes effect from the next line."
+synonyms = ["range", "distance", "hear", "overhear", "reach"]
+home = "behaviour.pacing"
+effect = "next_moment"
+availability = "live"
+
+[[setting]]
+key = "range.fight_m"
+type = "number"
+default = 40
+min = 10
+max = 40
+step = 1
+unit = "m"
+label = "Fighting distance"
+help = "How far away someone in a fight may be and still speak up. Takes effect from the next line."
+synonyms = ["range", "distance", "fight", "combat", "reach"]
+home = "behaviour.pacing"
+effect = "next_moment"
+availability = "live"
+
 [[setting]]
 key = "slots.memory.provider"
 type = "text"
@@ -962,6 +1778,30 @@ kind = "component"
 component = "table"
 topic = "nearby"
 props = { empty = "Nobody you have met is near you now." }
+
+# Home's two event cards (PAGES §4.6.1; SP5, SP7; S13.3.b): only what the Tarnished perceived, in our own words; someone
+# not met reads as any stranger.
+[[page.sections]]
+id = "now"
+title = "Happening now"
+description = "What you have just seen or felt. Each goes once its moment has passed."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "shortlived"
+props = { empty = "Nothing right now." }
+
+[[page.sections]]
+id = "events"
+title = "Recent events"
+description = "The last ten events you saw for yourself since you loaded in."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "events.recent"
+props = { empty = "Nothing yet since you loaded in." }
 
 [[page]]
 id = "system.status"
@@ -1522,6 +2362,34 @@ id = "profile"
 name = "Profile"
 sections = [{ id = "general", title = "General profile", description = "What anyone would see on meeting them, in EldenNet's own words.", blocks = [{ kind = "component", component = "key_value_list", topic = "named" }] }, { id = "yours", title = "Your notes", description = "Your own layer over EldenNet's profile, kept in a file of your own. Left unset, a field keeps EldenNet's.", blocks = [{ kind = "editor", topic = "profiles", editor = { save = "profile.save", check = "profile.check", reset = "profile.reset", restore = "profile.restore", draft = "profile.draft", notes_label = "Your rough notes for a draft", notes_max = 400 } }] }]
 
+# ---- Characters › NPC types (PAGES §4.6.4; O38), increment 0.4: every kind and type and every named character's slot,
+# and what each may do; the home of every allowance. Its words are drafts for the owner's review.
+[[page]]
+id = "characters.types"
+category = "characters"
+name = "NPC types"
+description = "Every kind of person and creature, and what each may do: speak, greet you, call out in a fight."
+increment = "0.4"
+related = ["characters.named", "behaviour.speaking", "behaviour.reactions"]
+help.purpose = "Choose what each type of NPC may do. A choice here only holds them back: it never gives a voice to somebody who has none."
+help.steps = [
+  "Choose a kind, a type or a named character in the list.",
+  "Under What they may do, set each row on or off, or leave it: a row left alone follows its type, then its kind, then EldenNet's own choice, and says which.",
+  "Under What moves them, choose which moments they may react to.",
+  "Save keeps your choices; Reset clears yours for the row chosen.",
+]
+master = { topic = "types.list", key = "id", detail = "types", label = "NPC types", empty = "No NPC types are loaded yet.", none = "Choose a type to see what it may do." }
+
+[[page.tabs]]
+id = "may"
+name = "What they may do"
+sections = [{ id = "about", title = "About this type", blocks = [{ kind = "component", component = "key_value_list", topic = "types" }] }, { id = "allow", title = "What they may do", description = "Left unset, a row follows what it inherits.", blocks = [{ kind = "editor", topic = "types", editor = { save = "allow.save", reset = "allow.reset" } }] }]
+
+[[page.tabs]]
+id = "moves"
+name = "What moves them"
+sections = [{ id = "moments", title = "What moves them", description = "The moments they may react to. How long each waits is on Behaviour › Reactions.", blocks = [{ kind = "editor", topic = "types.moments", editor = { save = "allow.save", reset = "allow.reset" } }] }]
+
 # ---- History › Conversations (PAGES §4.6.5; S12.2.b), scoped by the Journey: every conversation with a named NPC,
 # newest first, and the chosen one's lines as they were shown (SP2); chat text on screen alone (PV4: private topics).
 [[page]]
@@ -1698,6 +2566,284 @@ kind = "component"
 component = "table"
 topic = "content"
 props = { field = "reloads", empty = "EldenNet has not loaded its content yet." }
+
+# ---- Behaviour › Conversation (PAGES §4.6.6), increment 0.4: talking with named characters. `safety.level` is read and
+# applied, and has no effect until lexicon/safety.toml has entries (O107, the owner's step). No row for the light check
+# (`features.light_check`), whose default the owner settles after the fair test (O224), nor for call-outs, which come
+# with GraceUI 0.6. Its words are drafts for the owner's review.
+
+[[page]]
+id = "behaviour.conversation"
+category = "behaviour"
+name = "Conversation"
+description = "Talking with named characters, and how their replies are kept in bounds."
+increment = "0.4"
+related = ["behaviour.speaking", "characters.named", "ai.models"]
+help.purpose = "Set how conversations with named characters work."
+help.steps = [
+  "Turn conversations on or off, and set how close you must be.",
+  "Set how much of what a character knows goes into each reply.",
+  "Content safety has no effect yet; your choice is kept for the version that fills its list.",
+]
+
+[[page.sections]]
+id = "talking"
+title = "Talking"
+blocks = [{ kind = "settings", keys = ["features.chat"] }, { kind = "shortcuts", keys = ["range.talk_m"] }]
+
+[[page.sections]]
+id = "replies"
+title = "Their replies"
+blocks = [{ kind = "settings", keys = ["knowledge.lines", "safety.level"] }]
+
+# ---- Behaviour › Speaking up (PAGES §4.6.6), increment 0.4: who speaks unasked, and each kind of line they start, its
+# reactions' rows as shortcuts to Reactions. Its words are drafts for the owner's review.
+
+[[page]]
+id = "behaviour.speaking"
+category = "behaviour"
+name = "Speaking up"
+description = "Who speaks without being spoken to, and about what."
+increment = "0.4"
+related = ["behaviour.conversation", "behaviour.reactions", "behaviour.pacing", "characters.types"]
+help.purpose = "Choose who may start talking on their own. Replies to you are never affected."
+help.steps = [
+  "Turn named characters, everyone else, or talk among themselves on or off at the top of each part.",
+  "Under each kind of line, set whether they may start it and how long they wait before the next.",
+  "Pacing sets how much may be said in all, whoever says it.",
+]
+
+[[page.sections]]
+id = "who"
+title = "Who speaks unasked"
+blocks = [{ kind = "settings", keys = ["features.speak_up", "features.barks"] }, { kind = "shortcuts", keys = ["pacing.talk_max"] }]
+
+[[page.sections]]
+id = "you"
+title = "To you"
+blocks = [{ kind = "shortcuts", keys = ["reactions.greet_player.on", "reactions.greet_player.cooldown_s", "reactions.stage_talk.on", "reactions.stage_talk.cooldown_s", "reactions.news.on", "reactions.news.cooldown_s"] }]
+
+[[page.sections]]
+id = "among"
+title = "Among themselves"
+blocks = [{ kind = "settings", keys = ["features.npc_to_npc"] }, { kind = "shortcuts", keys = ["reactions.greet_npc.on", "reactions.greet_npc.cooldown_s", "reactions.answer.on", "reactions.answer.cooldown_s", "range.hear_m"] }]
+
+[[page.sections]]
+id = "thoughts"
+title = "Their own thoughts"
+blocks = [{ kind = "settings", keys = ["autonomy.enabled", "autonomy.period_s"] }]
+
+[[page.sections]]
+id = "rest"
+title = "At rest"
+blocks = [{ kind = "shortcuts", keys = ["reactions.idle.on", "reactions.idle.cooldown_s", "pacing.idle_max"] }]
+
+# ---- Behaviour › Combat (PAGES §4.6.6; O42), increment 0.4: a hub, each row a shortcut to its home (D47). The kinds'
+# own switches join it with Characters › NPC types.
+
+[[page]]
+id = "behaviour.combat"
+category = "behaviour"
+name = "Combat"
+description = "Lines in a fight, on either side, great foes included."
+increment = "0.4"
+related = ["behaviour.reactions", "behaviour.pacing", "ai.models", "characters.types"]
+help.purpose = "Everything about lines in a fight, in one place. Each row is kept on another page, and changes there too."
+help.steps = [
+  "Turn call-outs in a fight on or off for everyone but named characters.",
+  "Choose which moments of a fight make people speak.",
+  "Set how often they may, and how close you must be to see it.",
+]
+
+[[page.sections]]
+id = "who"
+title = "Who speaks"
+blocks = [{ kind = "shortcuts", keys = ["features.barks", "pools.max_jobs_per_session"] }]
+
+[[page.sections]]
+id = "moments"
+title = "In a fight"
+blocks = [{ kind = "shortcuts", keys = ["reactions.engaged.on", "reactions.struck_hard.on", "reactions.low_hp.on", "reactions.ally_fell.on", "reactions.foe_fell.on", "reactions.player_fell.on", "reactions.foe_fled.on", "reactions.foe_healed.on"] }]
+
+[[page.sections]]
+id = "often"
+title = "How often, and how near"
+blocks = [{ kind = "shortcuts", keys = ["pacing.group_gap_s", "pacing.fight_max", "range.fight_m"] }]
+
+# ---- Behaviour › Awareness (PAGES §4.6.6; O35, O40), increment 0.4: what people know of how they and others are.
+
+[[page]]
+id = "behaviour.awareness"
+category = "behaviour"
+name = "Awareness"
+description = "What people know of their own state, and of the statuses they and others suffer."
+increment = "0.4"
+related = ["behaviour.reactions", "behaviour.conversation", "characters.types"]
+help.purpose = "Choose whether people take notice of wounds and statuses."
+help.steps = [
+  "They know how they are lets a character you talk with speak of their wounds.",
+  "They know of statuses, with the rows beneath it, lets people speak of poison, frost and the rest.",
+  "Those rows wait on a game check: they do nothing until EldenNet can read statuses on your version of the game.",
+]
+
+[[page.sections]]
+id = "self"
+title = "Their own state"
+blocks = [{ kind = "settings", keys = ["features.self_awareness"] }]
+
+[[page.sections]]
+id = "statuses"
+title = "Statuses"
+blocks = [{ kind = "settings", keys = ["features.status_awareness"] }, { kind = "shortcuts", keys = ["reactions.status_self.on", "reactions.status_plea.on", "reactions.status_warn.on", "reactions.status_foe.on"] }]
+
+# ---- Behaviour › Reactions (PAGES §4.6.6; NPC §9.1), increment 0.4: every kind of moment people react to, by family, each
+# with its switch and its wait. Its words are drafts for the owner's review.
+
+[[page]]
+id = "behaviour.reactions"
+category = "behaviour"
+name = "Reactions"
+description = "The moments people react to, and how long each waits before the next."
+increment = "0.4"
+related = ["behaviour.speaking", "behaviour.pacing", "tools.monitor", "characters.types"]
+help.purpose = "Choose which moments make people speak, one by one."
+help.steps = [
+  "Choose a family at the top: a fight, statuses, to you, among themselves, or at rest.",
+  "Turn a moment off, and nobody speaks up for it.",
+  "Set its wait: how long before the same people may speak up for it again.",
+  "A row that waits on a game check does nothing until EldenNet can read that moment on your version of the game.",
+]
+
+[[page.tabs]]
+id = "battle"
+name = "In a fight"
+sections = [{ id = "battle", title = "In a fight", blocks = [{ kind = "settings", keys = ["reactions.engaged.on", "reactions.engaged.cooldown_s", "reactions.struck_hard.on", "reactions.struck_hard.cooldown_s", "reactions.low_hp.on", "reactions.low_hp.cooldown_s", "reactions.ally_fell.on", "reactions.ally_fell.cooldown_s", "reactions.foe_fell.on", "reactions.foe_fell.cooldown_s", "reactions.player_fell.on", "reactions.player_fell.cooldown_s", "reactions.foe_fled.on", "reactions.foe_fled.cooldown_s", "reactions.foe_healed.on", "reactions.foe_healed.cooldown_s"] }] }]
+
+[[page.tabs]]
+id = "statuses"
+name = "Statuses"
+sections = [{ id = "statuses", title = "Statuses", blocks = [{ kind = "settings", keys = ["reactions.status_self.on", "reactions.status_self.cooldown_s", "reactions.status_plea.on", "reactions.status_plea.cooldown_s", "reactions.status_warn.on", "reactions.status_warn.cooldown_s", "reactions.status_foe.on", "reactions.status_foe.cooldown_s"] }] }]
+
+[[page.tabs]]
+id = "you"
+name = "To you"
+sections = [{ id = "you", title = "To you", blocks = [{ kind = "settings", keys = ["reactions.greet_player.on", "reactions.greet_player.cooldown_s", "reactions.stage_talk.on", "reactions.stage_talk.cooldown_s", "reactions.news.on", "reactions.news.cooldown_s"] }] }]
+
+[[page.tabs]]
+id = "among"
+name = "Among themselves"
+sections = [{ id = "among", title = "Among themselves", blocks = [{ kind = "settings", keys = ["reactions.greet_npc.on", "reactions.greet_npc.cooldown_s", "reactions.answer.on", "reactions.answer.cooldown_s"] }] }]
+
+[[page.tabs]]
+id = "rest"
+name = "At rest"
+sections = [{ id = "rest", title = "At rest", blocks = [{ kind = "settings", keys = ["reactions.idle.on", "reactions.idle.cooldown_s", "reactions.saw_kill.on", "reactions.saw_kill.cooldown_s", "reactions.saw_victory.on", "reactions.saw_victory.cooldown_s"] }] }]
+
+# ---- Behaviour › Pacing (PAGES §4.6.6; GraceUI D20; O167's provisional presets), increment 0.4: how often anyone speaks
+# unasked and how far lines reach, three presets at the top, and the values in words. Its words are drafts for the
+# owner's review.
+
+[[page]]
+id = "behaviour.pacing"
+category = "behaviour"
+name = "Pacing"
+description = "How often people speak of their own accord, and how far their lines carry."
+increment = "0.4"
+related = ["behaviour.speaking", "behaviour.reactions", "tools.monitor"]
+help.purpose = "Make the people around you speak up less, or more. It never limits their replies to you."
+help.steps = [
+  "Choose Quiet, Default or Lively at the top: each sets the two gaps, the window and the three limits together.",
+  "Or set each one yourself; What this means puts them in words.",
+  "Under Reach, set how close you must be to talk, and how far a line carries.",
+  "If somebody stayed quiet, Tools › Event monitor names the rule that held them back.",
+]
+
+[[page.actions]]
+id = "quiet"
+label = "Quiet"
+command = "pacing.quiet"
+tone = "secondary"
+
+[[page.actions]]
+id = "default"
+label = "Default"
+command = "pacing.default"
+tone = "secondary"
+
+[[page.actions]]
+id = "lively"
+label = "Lively"
+command = "pacing.lively"
+tone = "secondary"
+
+[[page.sections]]
+id = "gaps"
+title = "Gaps"
+blocks = [{ kind = "settings", keys = ["pacing.gap_s", "pacing.group_gap_s"] }]
+
+[[page.sections]]
+id = "limits"
+title = "Limits"
+blocks = [{ kind = "settings", keys = ["pacing.window_s", "pacing.fight_max", "pacing.idle_max", "pacing.talk_max"] }]
+
+[[page.sections]]
+id = "words"
+title = "What this means"
+blocks = [{ kind = "component", component = "key_value_list", topic = "pacing.words" }]
+
+[[page.sections]]
+id = "reach"
+title = "Reach"
+blocks = [{ kind = "settings", keys = ["range.talk_m", "range.hear_m", "range.fight_m"] }]
+
+# ---- Tools › Event monitor (PAGES §4.6.8; S13.3.a), increment 0.4: what became of each line somebody had a mind to say,
+# with the rule that held it back, and every event the Tarnished perceived this session. Two tables, the decisions first
+# (the question this page is for); SP5 and SP7 bind both (monitor.hpp). Its words are drafts for the owner's review.
+
+[[page]]
+id = "tools.monitor"
+live = true  # its topics move by themselves: Live updates holds them (GraceUI D252)
+category = "tools"
+name = "Event monitor"
+description = "What EldenNet noticed around you and what it decided: why a line did or did not play."
+increment = "0.4"
+related = ["behaviour.reactions", "behaviour.pacing", "ai.requests"]
+help.purpose = "Find out why somebody spoke, or why they stayed quiet."
+help.steps = [
+  "Read Decisions from the top: the newest moment somebody might have said something.",
+  "Why names the rule that held a line back, and how long it still had to run then.",
+  "Narrow the table to one result, moment or speaker.",
+  "Under Events, see what you have seen and felt yourself since you loaded in: what others know stays theirs.",
+]
+
+[[page.sections]]
+id = "decisions"
+title = "Decisions"
+description = "Newest first, the last 100. Only moments that called for a line are here, and only for people you have met."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "monitor.decisions"
+props = { empty = "Nobody has had anything to say yet." }
+
+[page.sections.blocks.filter_bar]
+filters = [{ column = "result", label = "Result" }, { column = "moment", label = "Moment" },
+           { column = "who", label = "Who" }]
+
+[[page.sections]]
+id = "events"
+title = "Events"
+description = "Newest first, the last 100 you saw or felt yourself."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "monitor.events"
+props = { empty = "Nothing yet since you loaded in." }
+
+[page.sections.blocks.filter_bar]
+filters = [{ column = "what", label = "What" }, { column = "who", label = "Who" }]
 
 # ---- Tools › Bug report (PAGES §4.6.8; S11.4.a), increment 0.2: what happened in the player's own words, a form whose
 # one prose field (GraceUI D251) the space keeps in memory for the preview alone (never logged, recorded, published to

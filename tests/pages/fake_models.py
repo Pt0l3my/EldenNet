@@ -10,7 +10,7 @@ given, it is a server that takes no key instead (a local server's), listing `ope
 apart ("open_models", "open_chats"). `scripted`, if given, is the replies a conversation's chats get in turn (each a
 list of the pieces streamed, invented words of the tests' own), the default line once they are spent ("scripted"
 counts them); a request's `stop` sequences are counted ("stops"). A decision request (one that asks for `top_logprobs`, or
-whose `response_format` is the decision client's schema, named "answer") never takes a scripted reply or shows in
+whose `response_format` is the decision client's schema, `answer` its one property) never takes a scripted reply or shows in
 `prompts_seen`: `decided`, if given, is the answers such requests get in turn, each a pair of the seconds before its
 first piece and its text; once they are spent each gets an empty answer, which the decision client reads as none, so
 its rule picks. They are counted as "decided", their messages kept apart (`decisions_seen`). It holds the key in memory alone and prints nothing;
@@ -106,7 +106,10 @@ class FakeModels:
                 wants_json = "response_format" in body
                 fmt = body.get("response_format")
                 schema = fmt.get("json_schema") if isinstance(fmt, dict) else None
-                decision = "top_logprobs" in body or (isinstance(schema, dict) and schema.get("name") == "answer")
+                # EldenNet names every schema "answer": a decision's is the one whose only property is `answer`.
+                asked = schema.get("schema") if isinstance(schema, dict) else None
+                fields = asked.get("properties") if isinstance(asked, dict) else None
+                decision = "top_logprobs" in body or (isinstance(fields, dict) and list(fields) == ["answer"])
                 self.count("open_chats" if self.open() else "json" if wants_json else "chats")
                 with fake.lock:
                     (fake.decision_prompts if decision else fake.prompts).append(json.dumps(body.get("messages", [])))

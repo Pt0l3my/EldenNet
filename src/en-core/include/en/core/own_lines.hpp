@@ -125,6 +125,7 @@ struct OwnIn {
   // The light check's keys (O224), by persona; null while features.light_check is off. A live line that holds a key its
   // prompt holds no form of is a hard hit: in its first sentence the seed, later the line ends before it.
   const LightList* light = nullptr;
+  Safety safety = Safety::Faithful;  // Behaviour::safety, for the lint of a live line
 };
 
 // A line the Tarnished may answer for 10 s (NPC §5.9): the talk key opens a conversation with its speaker by target
@@ -164,6 +165,7 @@ struct OwnOut {
   std::vector<proto::BarkView> views;   // an autonomy remark's label and feed line
   std::vector<OwnSaid> said;
   std::vector<BarkNote> notes;  // trigger: the motive's id; why: "silence", "failed", "expired", "ring", ...
+  std::vector<Refused> refused;  // the own lines a rule refused on this step
   std::vector<proto::DecisionPick> decided;  // ARCH §11.8: each next-speaker call's end, for its row
 };
 
@@ -245,7 +247,8 @@ class OwnLines {
     OwnMotive motive = OwnMotive::GreetPlayer;
     std::optional<HeardLine> heard;  // an answer's moment: the line, kept past the ring's 6 s
   };
-  // What a request for motive m by persona a would be, its checks made without reserving: none where one fails.
+  // What a request for motive m by persona a would be, its checks made without reserving: none where one fails. A
+  // gate's or a pacing rule's refusal goes in `no`; out of reach, or nothing to say, is no refusal.
   struct Prepared {
     const Trigger* trigger = nullptr;
     std::string key, stage, beckon, pace_key;
@@ -258,10 +261,10 @@ class OwnLines {
   [[nodiscard]] std::optional<Prepared> prepare(const BarkActor& a, OwnMotive m, const BarkWorld& w,
                                                const BarkContext& ctx, const OwnIn& in, const Triggers& triggers,
                                                const Directory& personas, const Pacer& pacer,
-                                               const Aim* aim = nullptr) const;
+                                               const Aim* aim = nullptr, std::optional<Refused>* no = nullptr) const;
   bool request(const BarkActor& a, OwnMotive m, const BarkWorld& w, const BarkContext& ctx, const OwnIn& in,
                const Triggers& triggers, const Directory& personas, Pacer& pacer, OwnOut& out,
-               const Aim* aim = nullptr);
+               const Aim* aim = nullptr, std::optional<Refused>* no = nullptr);
   void decide(const std::vector<std::pair<const BarkActor*, OwnMotive>>& picks, const BarkWorld& w, const OwnIn& in,
               const Directory& personas, OwnOut& out);
   // NPC §9.8: the heard lines not yet taken as moments, each answered by its rules, or put to the decision.

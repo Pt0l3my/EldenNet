@@ -1,15 +1,15 @@
-# eldennet: the browser view at increment 0.3, by GraceUI's space check (D265)
+# eldennet: the browser view at increment 0.4, by GraceUI's space check (D265)
 == this PC's browser
 rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Voice: absent
-rail: Characters (icon people): characters.journey, characters.playthrough, characters.named
+rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
 rail: History (icon history): history.conversations, history.memories
-rail: Behaviour: absent
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
-rail: Tools (icon tools): tools.report
-rail: Settings (icon gear): settings.developer
+rail: Tools (icon tools): tools.monitor, tools.report
+rail: Settings (icon gear): settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
 page home:
@@ -52,6 +52,20 @@ page home:
   The people you have met who are near you now.
   NAME NOW DISPOSITION
   Oswin the Lamplighter Here
+  HAPPENING NOW
+  What you have just seen or felt. Each goes once its moment has passed.
+  WHO WHAT
+  Marsh guard Struck you
+  Someone Turned on you
+  Oswin the Lamplighter Badly hurt
+  You Mounted
+  RECENT EVENTS
+  The last ten events you saw for yourself since you loaded in.
+  PLAY TIME WHO WHAT
+  0:12 Oswin the Lamplighter Spoke with you
+  0:11 Oswin the Lamplighter Fought beside you
+  0:11 You Won a great fight
+  0:10 You Died
   RELATED
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
@@ -193,8 +207,9 @@ page ai.models:
   None
   PREPARED LINES
   bark_pool
+  Prepare lines now
   Cooling down
-  Lines prepared ahead of time, in batches, while nothing waits for them. Its limits are the same in every preset.
+  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset.
   Prepared lines' provider
   From the next request
   Default
@@ -219,6 +234,14 @@ page ai.models:
   pool-flash
   keeper-large
   keeper-small
+  Prepared-line batches per session
+  From the next request
+  60
+  Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour.
+  KIND OF CHARACTER MOMENTS READY LINES
+  Gate warden 2 18
+  Lamp pilgrim 1 9
+  Reed scavenger Not met this session
   Longest answer
   600 tokens
   Temperature
@@ -480,6 +503,7 @@ page characters.playthrough:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
 page characters.named: present
+page characters.types: present
 page history.conversations:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
@@ -541,12 +565,20 @@ page history.memories:
   Every named character EldenNet voices: who they appear to be, and your own notes on them.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
+page behaviour.conversation: present
+page behaviour.speaking: present
+page behaviour.combat: present
+page behaviour.awareness: present
+page behaviour.reactions: present
+page behaviour.pacing: present
 page system.status: present
 page system.performance: present
 page system.traces: present
 page system.logs: present
+page tools.monitor: present
 page tools.report: present
 page tools.workshop: absent
+page settings.interface: present
 page settings.developer:
   Developer
   Options for testing EldenNet and reporting its problems.
@@ -573,13 +605,13 @@ page content: present
 rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Voice: absent
-rail: Characters (icon people): characters.journey, characters.playthrough, characters.named
+rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
 rail: History (icon history): history.conversations, history.memories
-rail: Behaviour: absent
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
-rail: Tools (icon tools): tools.report
-rail: Settings (icon gear): settings.developer
+rail: Tools (icon tools): tools.monitor, tools.report
+rail: Settings (icon gear): settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
 page home:
@@ -622,6 +654,20 @@ page home:
   The people you have met who are near you now.
   NAME NOW DISPOSITION
   Oswin the Lamplighter Here
+  HAPPENING NOW
+  What you have just seen or felt. Each goes once its moment has passed.
+  WHO WHAT
+  Marsh guard Struck you
+  Someone Turned on you
+  Oswin the Lamplighter Badly hurt
+  You Mounted
+  RECENT EVENTS
+  The last ten events you saw for yourself since you loaded in.
+  PLAY TIME WHO WHAT
+  0:12 Oswin the Lamplighter Spoke with you
+  0:11 Oswin the Lamplighter Fought beside you
+  0:11 You Won a great fight
+  0:10 You Died
   RELATED
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
@@ -763,8 +809,9 @@ page ai.models:
   None
   PREPARED LINES
   bark_pool
+  Prepare lines now
   Cooling down
-  Lines prepared ahead of time, in batches, while nothing waits for them. Its limits are the same in every preset.
+  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset.
   Prepared lines' provider
   From the next request
   Default
@@ -789,6 +836,14 @@ page ai.models:
   pool-flash
   keeper-large
   keeper-small
+  Prepared-line batches per session
+  From the next request
+  60
+  Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour.
+  KIND OF CHARACTER MOMENTS READY LINES
+  Gate warden 2 18
+  Lamp pilgrim 1 9
+  Reed scavenger Not met this session
   Longest answer
   600 tokens
   Temperature
@@ -1050,6 +1105,7 @@ page characters.playthrough:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
 page characters.named: present
+page characters.types: present
 page history.conversations:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
@@ -1111,12 +1167,20 @@ page history.memories:
   Every named character EldenNet voices: who they appear to be, and your own notes on them.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
+page behaviour.conversation: present
+page behaviour.speaking: present
+page behaviour.combat: present
+page behaviour.awareness: present
+page behaviour.reactions: present
+page behaviour.pacing: present
 page system.status: present
 page system.performance: present
 page system.traces: present
 page system.logs: present
+page tools.monitor: present
 page tools.report: present
 page tools.workshop: absent
+page settings.interface: present
 page settings.developer:
   Developer
   Options for testing EldenNet and reporting its problems.
@@ -1143,13 +1207,13 @@ page content: present
 rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Voice: absent
-rail: Characters (icon people): characters.journey, characters.playthrough, characters.named
+rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
 rail: History (icon history): history.conversations, history.memories
-rail: Behaviour: absent
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
-rail: Tools (icon tools): tools.report, tools.workshop
-rail: Settings (icon gear): settings.developer
+rail: Tools (icon tools): tools.monitor, tools.report, tools.workshop
+rail: Settings (icon gear): settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
 page home:
@@ -1192,6 +1256,20 @@ page home:
   The people you have met who are near you now.
   NAME NOW DISPOSITION
   Oswin the Lamplighter Here
+  HAPPENING NOW
+  What you have just seen or felt. Each goes once its moment has passed.
+  WHO WHAT
+  Marsh guard Struck you
+  Someone Turned on you
+  Oswin the Lamplighter Badly hurt
+  You Mounted
+  RECENT EVENTS
+  The last ten events you saw for yourself since you loaded in.
+  PLAY TIME WHO WHAT
+  0:12 Oswin the Lamplighter Spoke with you
+  0:11 Oswin the Lamplighter Fought beside you
+  0:11 You Won a great fight
+  0:10 You Died
   RELATED
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
@@ -1333,8 +1411,9 @@ page ai.models:
   None
   PREPARED LINES
   bark_pool
+  Prepare lines now
   Cooling down
-  Lines prepared ahead of time, in batches, while nothing waits for them. Its limits are the same in every preset.
+  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset.
   Prepared lines' provider
   From the next request
   Default
@@ -1359,6 +1438,14 @@ page ai.models:
   pool-flash
   keeper-large
   keeper-small
+  Prepared-line batches per session
+  From the next request
+  60
+  Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour.
+  KIND OF CHARACTER MOMENTS READY LINES
+  Gate warden 2 18
+  Lamp pilgrim 1 9
+  Reed scavenger Not met this session
   Longest answer
   600 tokens
   Temperature
@@ -1622,6 +1709,7 @@ page characters.playthrough:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
 page characters.named: present
+page characters.types: present
 page history.conversations:
   Conversations
   Every conversation you had with a named NPC on this journey, as it was shown.
@@ -1683,10 +1771,17 @@ page history.memories:
   Every named character EldenNet voices: who they appear to be, and your own notes on them.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
+page behaviour.conversation: present
+page behaviour.speaking: present
+page behaviour.combat: present
+page behaviour.awareness: present
+page behaviour.reactions: present
+page behaviour.pacing: present
 page system.status: present
 page system.performance: present
 page system.traces: present
 page system.logs: present
+page tools.monitor: present
 page tools.report: present
 page tools.workshop: gate: Workshop shows EldenNet's raw workings: the text sent to the model and its replies, every event, and what each character knows. It contains spoilers. Open it for this session? | Open Workshop | Go back
 page tools.workshop:
@@ -1848,6 +1943,7 @@ page tools.workshop:
   What a bug report would hold: your own words, EldenNet's versions and state, and its recent log.
   Logs
   EldenNet's own log of this session, with nothing personal in it.
+page settings.interface: present
 page settings.developer:
   Developer
   Options for testing EldenNet and reporting its problems.

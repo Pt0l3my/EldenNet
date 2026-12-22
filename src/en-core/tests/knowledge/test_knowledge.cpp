@@ -727,6 +727,27 @@ TEST_CASE("through the core: a bloodied pilot says so in block 9, unless self-aw
   off_self.features.self_awareness = false;
   boot(quiet, off_self);
   CHECK(quiet.ask("Are you hurt?").find("You, now:") == std::string::npos);
+  // The same for one persona alone, by its allowance; and `dialogue` off is a silent persona: its open conversation
+  // ends at the next step, no hint shows, and the key opens nothing.
+  const auto refuse = [](Allow key) {
+    Behaviour b;
+    b.allow["persona:kale"].keys[static_cast<std::size_t>(key)] = false;
+    return b;
+  };
+  PilotSession one;
+  boot(one, refuse(Allow::SelfAwareness));
+  CHECK(one.ask("Are you hurt?").find("You, now:") == std::string::npos);
+  REQUIRE_FALSE(one.core.set_behaviour(refuse(Allow::Dialogue)).has_value());
+  one.world(1);
+  CHECK(one.core.conversation().state() == proto::ConvState::Closed);
+  CHECK(one.last.ended == EndReason::NpcState);
+  one.world(20);
+  CHECK_FALSE(one.last.ui.hint.has_value());
+  CHECK(one.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}}).ui.chat.view !=
+        proto::BoxView::Open);
+  REQUIRE_FALSE(one.core.set_behaviour(Behaviour{}).has_value());
+  one.world(20);
+  CHECK(one.last.ui.hint.has_value());
   // features.chat off: an open conversation ends at the next step, and the key opens nothing, with no hint.
   Behaviour off;
   off.features.chat = false;

@@ -244,6 +244,18 @@ void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexce
         mm.speaking = speaking;
       }
     }
+    // What the Tarnished perceived lately (Home's two event cards; SP7).
+    en::proto::SeenEvents seen = core.seen(now);
+    if (!(seen == f.seen)) {
+      f.seen = std::move(seen);
+      changed = true;
+    }
+    // What became of each line lately (Tools › Event monitor).
+    std::vector<en::proto::LineFate> fates = core.fates();
+    if (!(fates == f.fates)) {
+      f.fates = std::move(fates);
+      changed = true;
+    }
     if (changed) ++f.revision;
   });
 }

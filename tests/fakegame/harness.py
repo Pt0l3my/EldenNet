@@ -1741,9 +1741,11 @@ def check_graceui_events(r):
 
 # EldenNet's pages (S11.4.a; GraceUI D169, D171), at the title screen (in the world the fake game's player reads as in
 # danger, which keeps GraceUI's menu shut, invariant 9): F5 opens GraceUI's menu on EldenNet's Home; Page Down past AI's
-# five pages, Characters › Journey, Playthrough and Named NPCs (S14.3, S7.2.b, S12.2.a) and History's two pages
-# (S12.2.b, greyed at the title: "Load a character to see this.") to System › Status, then Performance and Traces (PAGES
-# §4.6.7), and once more to Logs, drawn in game since GraceUI 0.2.50 (D257: its rows, as the browser's are, and its
+# five pages, Characters › Journey, Playthrough, Named NPCs and NPC types (S14.3, S7.2.b, S12.2.a, S13.3.a), History's
+# two pages (S12.2.b,
+# greyed at the title: "Load a character to see this.") and Behaviour's six (S13.3.a) to System › Status, then
+# Performance and Traces (PAGES §4.6.7), and once more to Logs, drawn in game since GraceUI 0.2.50 (D257: its rows, as
+# the browser's are, and its
 # filter bar), where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes
 # before its rows, and the first focus is the body's first control), and three ↓ (the bar's search, Log detail's
 # section) reach Log detail's shortcut row; Enter on it opens its home, Settings › Developer, with the row focused; →
@@ -1756,8 +1758,7 @@ def check_graceui_events(r):
 # gives Bug report words of the case's own, which reach no other topic, no log line, no recording and no file. The
 # overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past the four
 # levels the DLL reads, which it leaves out.
-PAGES_KEYS = ("600:f5,700:next,725:next,750:next,775:next,800:next,825:next,850:next,875:next,900:next,925:next,"
-              "940:next,990:next,"
+PAGES_KEYS = ("600:f5," + ",".join("%d:next" % (680 + 15 * i) for i in range(18)) + ",990:next,"
               "1050:next,1140:next,1160:down,"
               "1180:down,1200:down,1260:return,1380:right,1500:prior,"
               "1525:prior,1600:next,1625:next,1680:next,1800:next,1920:f5")
@@ -1884,7 +1885,7 @@ def check_graceui_pages(r):
     # The browser: the welcome names EldenNet's space at its increment; every topic watched came back, built by
     # EldenNet from what it knows, in its own words; each command answered once, by EldenNet's one command path.
     spaces = {s.get("id"): s for s in d.get("welcome", {}).get("spaces", [])}
-    need(spaces.get("eldennet", {}).get("increment") == "0.3" and spaces["eldennet"].get("version") == "0.1.0",
+    need(spaces.get("eldennet", {}).get("increment") == "0.4" and spaces["eldennet"].get("version") == "0.1.0",
          "the welcome named %s" % sorted(spaces), failures)
     status = body("status")
     items = {i.get("label"): i.get("value") for i in status.get("items", [])}
@@ -2068,15 +2069,16 @@ case("launcher-eldennet-graceui-pages", LGAME + ["--dll", "{eldennetdll}", "--co
 # after Bug report; then Workshop's topics, which EldenNet fills while the switch is on: the recorder's state, every
 # event of the start in the golden form, the shipped catalogue's flags, the kinds and the rules loaded. Record this
 # session off, then on again: a second recording file of the session, its header first. Meanwhile F5's menu in game:
-# Page Down 15 times to Tools › Bug report, where Tools' rail holds no Workshop, twice more, past Settings › Interface,
+# Page Down 23 times to Tools › Bug report, where Tools' rail holds no Workshop, twice more, past Settings › Interface,
 # to Settings › Developer, whose Related leaves it out, F5 closes; Workshop's own words are drawn at no report. Once the
 # menu has closed, the browser turns Developer views off: each watched Workshop state topic is published empty, the
 # events stream cleared by an empty batch past its rows, recording.set is refused, and settings.toml says the switch is
 # off. The page and its topics are pc_only (D264), and the unknown characters' TOML has Copy alone (D263); the editor
 # case's paired device checks that the device sees none of it. The gate drawn before the page and the ribbon at its top
 # are GraceUI's web view's, checked by GraceUI's own DOM case for D258: here, the page data that drives them.
-# Fifteen Page Downs from Home to Tools › Bug report: AI's five, Characters' three, History's two and System's four.
-WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (700 + 30 * i) for i in range(15)) + ",1200:next,1230:next,1320:f5"
+# Twenty-three Page Downs from Home to Tools › Bug report: AI's five, Characters' four, History's two, Behaviour's six,
+# System's four and Tools' Event monitor.
+WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (670 + 21 * i) for i in range(23)) + ",1200:next,1230:next,1320:f5"
 WORKSHOP_REPORTS = "360,660,1160,1260,1380"
 WORKSHOP_FRAMES = 1800
 # What the menu draws, looked for at each report (MenuShows, at most four texts): Workshop's name (in Tools' rail and
@@ -2164,7 +2166,7 @@ def check_workshop(r):
                                                                  "ribbon")},
          failures)
     tools = next((c for c in pages.get("categories", []) if c.get("id") == "tools"), {})
-    need(tools.get("pages") == ["tools.report", "tools.workshop"] and pages.get("minor") == pages_minor(),
+    need(tools.get("pages") == ["tools.monitor", "tools.report", "tools.workshop"] and pages.get("minor") == pages_minor(),
          "Tools' pages: %s (minor %s)" % (tools.get("pages"), pages.get("minor")), failures)
     action = (page.get("actions") or [{}])[0]
     need(action.get("command") == "recording.set" and action.get("label") == "Record this session" and
@@ -2366,11 +2368,12 @@ case("launcher-eldennet-graceui-plain", LGAME + ["--dll", "{eldennetdll}", "--co
 # keys' values must then be nowhere: no topic, log line, recording, report or file.
 # On Providers, Up once from the preset's shortcut, the page's first focus since GraceUI 0.2.55 (D262: its body's first
 # control, never a header action; Add was it before), to the server of its own's Remove, the row's stop before it.
-# On Models, Down 17 times from the preset to Memory's provider: each card's head and its four rows (GraceUI D202).
+# On Models, Down 19 times from the preset to Memory's provider: each card's head and its four rows (GraceUI D202), and
+# in Prepared lines two stops more, its header button and its number of batches.
 # On Self-test, Up once from its first section's label (its first focus since D262) to its header action, Run.
 AI_KEYS = ("3120:f5,3240:next,3360:up,3600:return,3660:return,"
            "3780:next,"
-           + ",".join("%d:down" % (3900 + 30 * i) for i in range(17)) + ",4500:right,4620:down,4680:left,4800:next,"
+           + ",".join("%d:down" % (3900 + 28 * i) for i in range(19)) + ",4500:right,4620:down,4680:left,4800:next,"
            "4830:up,4920:return,5400:f5")
 # The early reports name GraceUI's server to the browser (grace_port), so that its first part ends long before the menu's
 # presses need the provider it adds.
@@ -2617,7 +2620,7 @@ def check_graceui_ai(r):
     body = lambda name: d.get(name) or {}
     row_of = lambda b, pid: next((x for x in b.get("rows", []) if x.get("id") == pid), {})
     spaces = {s.get("id"): s for s in d.get("welcome", {}).get("spaces", [])}
-    need(spaces.get("eldennet", {}).get("increment") == "0.3", "the welcome named %s" % sorted(spaces), failures)
+    need(spaces.get("eldennet", {}).get("increment") == "0.4", "the welcome named %s" % sorted(spaces), failures)
     # AI › Models as the browser view has it (GraceUI's pages topic, D169): one card per job, in PAGES' order, each with
     # its slot as its chip and its live status from ai.jobs (D202), and no Jobs table.
     models = next((pg for pg in body("pages").get("pages", []) if pg.get("id") == "ai.models"), {})
@@ -3111,7 +3114,7 @@ def check_graceui_pause(r):
          "the quick switches: %s" % pages.get("quick"), failures)
     need([pg.get("id") for pg in pages.get("pages", []) if pg.get("live")] ==
          ["home", "system.performance", "system.traces", "ai.requests", "ai.payloads", "characters.journey",
-          "characters.playthrough", "history.conversations", "history.memories", "tools.workshop"],
+          "characters.playthrough", "history.conversations", "history.memories", "tools.monitor", "tools.workshop"],
          "the live pages: %s" % [pg.get("id") for pg in pages.get("pages", []) if pg.get("live")], failures)
     need("ai.pause" not in pages.get("sensitive_commands", []), "ai.pause is sensitive", failures)
     items = lambda b: {i.get("label"): i.get("value") for i in (b or {}).get("items", [])}
@@ -4639,8 +4642,8 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # Playthrough to Named NPCs, its
 # list's row (the pilot's) chosen; → into the detail, on the Profile tab; nine ↓ past the General profile and Your notes
 # sections and the editor's Save, Check, Restore, Reset, notes and Draft to the notes' field; Enter edits it, the typing
-# goes in at its end, Enter ends it; six ↑ back to Save, Enter saves. Then Page Down past History's two pages to
-# System › Status, ← into the rail,
+# goes in at its end, Enter ends it; six ↑ back to Save, Enter saves. Then Page Down past NPC types, History's two pages and
+# Behaviour's six to System › Status, ← into the rail,
 # eight ↓ (Performance, Traces, Logs, Tools, Settings, Docs, Content packs) to GraceUI's own pages at its foot (WHY§600:
 # a ↓ a row of the rail), Enter, two Page Down to Browser view, → into the page, on its first control (Browser view's
 # switch, since GraceUI 0.2.55's D262, never its header action), three ↓ to Pair a device, Enter: the sheet shows the
@@ -4648,7 +4651,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 EDITOR_KEYS = ("600:f5,700:next,730:next,760:next,790:next,820:next,850:next,880:next,910:next,1020:right,"
                "1080:down,1110:down,1140:down,"
                "1170:down,1200:down,1230:down,1260:down,1290:down,1320:down,1440:return,1800:return,1920:up,1950:up,"
-               "1980:up,2010:up,2040:up,2070:up,2160:return,2340:next,2370:next,2400:next,"
+               "1980:up,2010:up,2040:up,2070:up,2160:return," + ",".join("%d:next" % (2288 + 14 * i) for i in range(10)) + ","
                "2460:left,2520:down,2550:down,2580:down,"
                "2610:down,2640:down,2670:down,2700:down,2730:down,2760:return,"
                "2880:next,2940:next,3060:right,3120:down,3150:down,3180:down,3300:return")

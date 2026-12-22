@@ -60,6 +60,7 @@ struct Road {
   std::vector<proto::RequestId> cancels;
   std::vector<proto::DecisionPick> decided;
   std::vector<BarkNote> notes;
+  std::vector<Refused> refused;  // of the last step alone
   std::vector<OwnSaid> said;
   std::optional<proto::PageView> page;
   std::vector<proto::BarkView> views;
@@ -211,6 +212,7 @@ struct Road {
       spoke[std::to_string(s.persona) + ":" + s.key] = static_cast<PlayMs>(now);  // as the core records it
       said.push_back(std::move(s));
     }
+    refused = std::move(out.own.refused);
     page = out.own.page;
     views = out.own.views;
   }
@@ -539,6 +541,40 @@ TEST_CASE("own lines: the gates: S3, the stage's hold, hostile, a fight, speak_u
   r.at(1200, {r.came_near()});
   CHECK_FALSE(r.page);
   CHECK(r.count(BarkNote::What::Dropped, "gate:stage") == 1);
+}
+
+TEST_CASE("own lines: a greeting not made tells the rule that held it back (the event monitor)") {
+  const auto why = [](auto&& set) -> std::string {
+    Road r;
+    set(r);
+    r.dist = 15.0f;
+    r.at(1000);
+    REQUIRE(r.count(BarkNote::What::Admitted) == 0);
+    for (const Refused& x : r.refused) {
+      if (x.trigger == "greet_player") return x.why;
+    }
+    return "";
+  };
+  CHECK(why([](Road& r) { r.hold = StageHold::State; }) == "gate:stage");
+  CHECK(why([](Road& r) { r.hostile = true; }) == "gate:hostile");
+  CHECK(why([](Road& r) { r.engaged = true; }) == "gate:fight");
+  CHECK(why([](Road& r) { r.behaviour.features.speak_up = false; }) == "gate:allowed");
+  CHECK(why([](Road& r) { r.conversation_open = true; }) == "gate:conversation");
+  Road r;
+  r.spoke["greet_player"] = 0;
+  r.dist = 15.0f;
+  r.at(1000);
+  REQUIRE(r.refused.size() == 1);
+  CHECK(r.refused[0].why == "pace:cooldown");
+  CHECK(r.refused[0].until == 600000);
+  CHECK(r.refused[0].speaker == proto::ChrHandle{kKeeper});
+  // One that is made tells nothing, and its note says who.
+  Road ok;
+  ok.dist = 15.0f;
+  ok.at(1000);
+  CHECK(ok.refused.empty());
+  REQUIRE_FALSE(ok.notes.empty());
+  CHECK(ok.notes.front().who.kind == augur::ActorRef::Kind::Persona);
 }
 
 TEST_CASE("own lines: a new input epoch cancels the call and discards the line; the reservation keeps its slot") {

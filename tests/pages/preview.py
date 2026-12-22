@@ -56,10 +56,14 @@ import browser  # noqa: E402
 # Memories over the title (greyed: "Load a character to see this.") and over the world, where the file holds two
 # journeys after NG+ (the spoiler goldens: the current, second journey in view, the first read only, and a person met
 # only on the first absent from the second's pages; the first row chosen: a conversation still open, its transcript).
+# Tools › Event monitor (PAGES §4.6.8) over the title (nothing perceived yet: each view's own words) and over the world.
+# Behaviour's six pages (PAGES §4.6.6) over the world alone: settings and shortcuts, the same in every state but for
+# Pacing's words, which follow the pacing keys; of Reactions the first tab, In battle.
 PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title"), ("settings.developer", "title"),
          ("ai.providers", "title"), ("ai.models", "title"), ("ai.selftest", "title"), ("ai.selftest", "banner"),
          ("ai.providers", "starting"), ("home", "banner"), ("ai.providers", "world"), ("ai.models", "world"),
          ("characters.named", "title"), ("characters.named", "world"), ("characters.named", "starting"),
+         ("characters.types", "title"), ("characters.types", "world"),
          ("content", "title"), ("content", "world"), ("content", "starting"), ("docs", "title"),
          ("tools.report", "title"), ("tools.report", "world"), ("ai.requests", "title"), ("ai.requests", "world"),
          ("ai.payloads", "title"), ("ai.payloads", "world"),
@@ -67,9 +71,11 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
          ("system.traces", "title"), ("system.traces", "world"), ("characters.playthrough", "title"),
          ("characters.playthrough", "world"), ("history.conversations", "title"), ("history.conversations", "world"),
          ("history.memories", "title"), ("history.memories", "world"), ("characters.journey", "title"),
-         ("characters.journey", "world"))
+         ("characters.journey", "world"), ("tools.monitor", "title"), ("tools.monitor", "world"),
+         ("behaviour.conversation", "world"), ("behaviour.speaking", "world"), ("behaviour.combat", "world"),
+         ("behaviour.awareness", "world"), ("behaviour.reactions", "world"), ("behaviour.pacing", "world"))
 SIZE = "1920x1080"
-INCREMENT = "0.3"  # en-overlay's kIncrement: the memory pages'
+INCREMENT = "0.4"  # en-overlay's kIncrement: the event monitor's
 
 
 def free_port():

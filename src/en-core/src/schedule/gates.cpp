@@ -43,10 +43,13 @@ const Behaviour& settings(const BarkContext& ctx, std::optional<Behaviour>& none
 bool own_allowed(const BarkActor& sp, const Trigger& t, const Behaviour& b, const BarkContext& ctx) {
   if (!b.features.speak_up) return false;
   if (t.reaction) return speaker_allowed(sp, *t.reaction, ctx);
-  return b.autonomy.enabled && ctx.types != nullptr && allowed(*ctx.types, b.allow, sp.slots, Allow::Autonomy);
+  return b.autonomy.enabled && ctx.types != nullptr && allowed(*ctx.types, b.allow, sp.slots, Allow::Dialogue) &&
+         allowed(*ctx.types, b.allow, sp.slots, Allow::Autonomy);
 }
 
 }  // namespace
+
+std::string why_word(PaceHold h) { return std::string("pace:") + to_string(h); }
 
 const char* to_string(Held h) noexcept { return kHeldNames[static_cast<std::size_t>(h)].data(); }
 
@@ -90,6 +93,8 @@ bool speaker_allowed(const BarkActor& speaker, Reaction r, const BarkContext& ct
   // NPC §9.8: `features.npc_to_npc` switches every greeting between NPCs and every answer off, before the allowance.
   if (allowance_of(r) == Allow::NpcToNpc && !b.features.npc_to_npc) return false;
   if (ctx.types == nullptr) return false;  // no types loaded: nothing is allowed
+  // `dialogue` off silences a type or a slot entirely (DESIGN §7.6).
+  if (!allowed(*ctx.types, b.allow, speaker.slots, Allow::Dialogue)) return false;
   return allowed(*ctx.types, b.allow, speaker.slots, allowance_of(r), r);
 }
 

@@ -324,6 +324,11 @@ void Core::init() {
   view_.cache = &id_cache_;
   barks_.set_content(&triggers_, &directory_);
   barks_.set_pools(&pools_.cache());
+  // O17: a line kept from a batch made at `faithful` is no line of `gentle`'s, so each is asked as it is about to show.
+  barks_.set_refused([this](std::string_view line) {
+    return behaviour_.safety == Safety::Gentle && pool_lint_ &&
+           hard_hit(pool_lint_->lexicon(), line, Safety::Gentle) == HardList::Safety;
+  });
 }
 
 void Core::set_game_build(std::string key) {
@@ -569,9 +574,16 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
   bus_.run(std::move(batch), now, augur_, view_, out.events);
   // What each persona perceived lately (proposal 0010 §2.2 point 4), from this step's events; nothing outlives a world.
   if (content_loaded_) {
-    for (std::size_t i = from; i < out.events.size(); ++i) recent_.note(out.events[i], directory_);
+    for (std::size_t i = from; i < out.events.size(); ++i) {
+      recent_.note(out.events[i], directory_);
+      seen_log_.note(out.events[i], directory_, identity_.cards().cards);
+    }
   }
-  if (state_.phase != Phase::InWorld && state_.phase != Phase::Loading) recent_.clear();
+  if (state_.phase != Phase::InWorld && state_.phase != Phase::Loading) {
+    recent_.clear();
+    seen_log_.clear();
+    fates_.clear();
+  }
 }
 
 Outputs Core::step(CoreInput input, Mono now) {
@@ -810,6 +822,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.own.decisions_bound_ms = net_.decisions_first_token_ms;
   in.own.decision_prompts = decision_prompts_;
   in.own.heard = &heard_;  // NPC §9.8: the lines of earlier steps, each an `answer`'s moment
+  in.own.safety = behaviour_.safety;
   in.own.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224
   BarkContext ctx;
   ctx.behaviour = &behaviour_;
@@ -857,6 +870,18 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
     augur_.resolve_audience(e, view_);
     out.events.push_back(std::move(e));
   }
+  // The event monitor's Decisions, before the notes move on.
+  FateAt when;
+  if (last_ && last_->player) {
+    when.journey = static_cast<std::uint16_t>(last_->player->ng_lvl + 1);  // the store's number, from 1
+    when.play = static_cast<PlayMs>(last_->player->play_time_ms);
+  }
+  when.cast = &directory_;
+  when.cards = identity_.cards().cards;
+  for (const BarkNote& n : b.notes) fates_.note(n, false, when);
+  for (const BarkNote& n : b.own.notes) fates_.note(n, true, when);
+  for (const Refused& r : b.refused) fates_.refused(r, false, when);
+  for (const Refused& r : b.own.refused) fates_.refused(r, true, when);
   out.barks = std::move(b.notes);
   for (BarkNote& n : b.own.notes) out.barks.push_back(std::move(n));
 }
@@ -911,8 +936,17 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.knowledge = content_loaded_ ? &known_ : nullptr;
   w.chat = behaviour_.features.chat;
   w.self_awareness = behaviour_.features.self_awareness;
+  w.safety = behaviour_.safety;
+  if (content_loaded_ && identity_.loaded()) {  // DESIGN §7.6: what the player lets each persona do
+    w.allows = [this](std::size_t persona, Allow key) {
+      return persona >= directory_.size() ||
+             allowed(identity_.types(), behaviour_.allow, persona_slots(directory_.persona(persona).id), key,
+                     std::nullopt);
+    };
+  }
   w.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224
-  w.news_cooldown_ms = std::int64_t{behaviour_.reactions.at(Reaction::News).cooldown_s} * 1000;  // O30
+  w.news = behaviour_.reactions.at(Reaction::News).on;  // O30
+  w.news_cooldown_ms = std::int64_t{behaviour_.reactions.at(Reaction::News).cooldown_s} * 1000;
   if (store_.mode() == StorePath::Mode::Choice) w.chat_held = kChoicePending;
   w.pages_held = backlog_.pages_held;
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;
@@ -1008,6 +1042,15 @@ std::vector<std::pair<std::string, bool>> Core::present() const {
     if (std::none_of(out.begin(), out.end(), same)) out.emplace_back(id, c.dead);
   }
   return out;
+}
+
+std::vector<proto::LineFate> Core::fates() const {
+  return state_.phase == Phase::InWorld ? fates_.view() : std::vector<proto::LineFate>{};
+}
+
+proto::SeenEvents Core::seen(Mono now) const {
+  if (!content_loaded_ || state_.phase != Phase::InWorld) return {};
+  return seen_log_.view(augur_.kstore(), now, directory_, identity_.cards().cards);
 }
 
 std::optional<Core::Framing> Core::framing(std::string_view persona) const {
@@ -1395,6 +1438,7 @@ PoolJobInput Core::pool_input(bool calm) {
   in.max_jobs = behaviour_.pools.max_jobs_per_session;
   in.calm = calm;
   in.light = behaviour_.features.light_check ? light_.get() : nullptr;  // O224
+  in.safety = behaviour_.safety;
   return in;
 }
 

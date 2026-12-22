@@ -360,7 +360,7 @@ void PoolPath::on_llm(const proto::LlmEvent& e, Mono at, const PoolJobInput& in)
       checks.words = in.words;
       checks.lexicon = in.lexicon;
       checks.sanitizer = in.sanitizer;
-      checks.safety = Safety::Faithful;
+      checks.safety = in.safety;
       checks.player_names = in.player_names;
       checks.key_lines = kept;
       checks.light = run.light.get();

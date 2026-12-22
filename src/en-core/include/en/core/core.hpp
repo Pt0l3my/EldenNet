@@ -52,6 +52,8 @@
 #include "en/proto/pools.hpp"
 #include "en/core/predicates.hpp"
 #include "en/core/situation.hpp"
+#include "en/core/seen.hpp"
+#include "en/core/fates.hpp"
 #include "en/core/speak.hpp"
 #include "en/core/store_path.hpp"
 #include "en/core/triggers.hpp"
@@ -325,6 +327,8 @@ class Core {
   [[nodiscard]] const std::vector<ContentError>& content_warnings() const noexcept { return content_warnings_; }
 
   [[nodiscard]] const Directory& directory() const noexcept { return directory_; }
+  // The loaded content's NPC types (types.toml), for the page of every allowance; null before a load.
+  [[nodiscard]] const TypeTable* npc_types() const noexcept { return identity_.loaded() ? &identity_.types() : nullptr; }
   // The last load's findings about the player's layers (profile.hpp): each layer's, a refused one's errors among them,
   // for the profile editor's states (S7.2.b).
   [[nodiscard]] const std::vector<LayerFinding>& layer_findings() const noexcept { return layer_findings_; }
@@ -340,6 +344,12 @@ class Core {
   // The personas perceived in the newest snapshot (SP7), alive, by profile id: Home's Nearby and Playthrough's "Here
   // now"; and whether a perceived one lies dead (never "Here now"; Fell itself is the store's, a seen death, SP7).
   [[nodiscard]] std::vector<std::pair<std::string, bool>> present() const;
+  // What the Tarnished perceived lately (seen.hpp; SP7), for Home's Happening now and Recent events: the short-lived
+  // events still live at `now`, and this session's stored ones; nothing outside a world.
+  [[nodiscard]] proto::SeenEvents seen(Mono now) const;
+  // What became of each line somebody had a mind to say (fates.hpp), for Tools › Event monitor: newest first, in a
+  // world alone.
+  [[nodiscard]] std::vector<proto::LineFate> fates() const;
   // What a crop of the journey's pictures frames a persona by (S14.3.e; WHY§1164): its position in the newest snapshot
   // (the nearest character bound to it, at its feet) and that snapshot's camera; none outside a world, before the
   // content, without the camera, or with no character of it there.
@@ -521,6 +531,8 @@ class Core {
   std::unique_ptr<proto::WorldSnapshot> last_;  // the newest snapshot, for the conversation
   std::vector<std::uint64_t> engaged_;          // the opponents the Tarnished is engaged with (Augur's events)
   RecentEvents recent_;                         // what each persona perceived lately (situation.hpp)
+  SeenLog seen_log_;                            // what the Tarnished perceived lately (seen.hpp)
+  FateLog fates_;                               // what became of each line lately (fates.hpp)
   std::vector<std::uint8_t> hostile_teams_;
 
   // Quest and world awareness, and the behaviour settings.

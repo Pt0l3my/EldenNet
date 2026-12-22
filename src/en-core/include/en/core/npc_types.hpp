@@ -76,6 +76,9 @@ struct AllowSlots {
   friend bool operator==(const AllowSlots&, const AllowSlots&) = default;
 };
 
+// A persona's: its own slot, of the kind `named`.
+[[nodiscard]] AllowSlots persona_slots(std::string_view id);
+
 // identity/types.toml's `[tags]` (O193): the words a `race` or a `faction` tag may take, each a list of distinct words.
 // The one reader of that table: TypeTable reads its own through it, and the knowledge model reads it alone (proposal
 // 0009: its `race:` and `faction:` selectors and [[belongs.also]] rows), so both check against the same words.
@@ -148,5 +151,18 @@ class TypeTable {
 // player's `allow` tables and the shipped defaults.
 [[nodiscard]] bool allowed(const TypeTable& types, const AllowTable& player, const AllowSlots& who, Allow key,
                            std::optional<Reaction> reaction = std::nullopt);
+
+// The same answer with where it stands, for the page that shows what a row inherits (PAGES §4.6.4): the level's key as
+// settings.toml's `[allow."…"]` writes it ("kind:humanoid", a type, a slot), and whether it is the shipped default's.
+// `by` is empty when no level says, or the kind is locked: off.
+struct AllowAnswer {
+  bool on = false;
+  std::string by;
+  bool shipped = false;
+
+  friend bool operator==(const AllowAnswer&, const AllowAnswer&) = default;
+};
+[[nodiscard]] AllowAnswer allow_answer(const TypeTable& types, const AllowTable& player, const AllowSlots& who,
+                                       Allow key, std::optional<Reaction> reaction = std::nullopt);
 
 }  // namespace en::core
