@@ -297,6 +297,12 @@ void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, s
 
 proto::Expected<SpeechContent, std::vector<ContentError>> load_speech(const ContentPack& pack) {
   std::vector<ContentError> errors;
+  SpeechContent out = load_speech(pack, errors);
+  if (!errors.empty()) return proto::Unexpected{std::move(errors)};
+  return out;
+}
+
+SpeechContent load_speech(const ContentPack& pack, std::vector<ContentError>& errors) {
   SpeechContent out;
 
   std::map<std::string, std::string> templates;
@@ -335,7 +341,6 @@ proto::Expected<SpeechContent, std::vector<ContentError>> load_speech(const Cont
   if (out.prompt) lint_identity_blocks(pack, *out.prompt, errors, out.warnings);
   if (out.prompt) lint_unasked_tasks(pack, *out.prompt, errors, out.warnings);
   if (out.lint) lint_persona_wording(pack, out.lint->lexicon(), errors, out.warnings);
-  if (!errors.empty()) return proto::Unexpected{std::move(errors)};
   return out;
 }
 

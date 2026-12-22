@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "en/core/core.hpp"
+#include "en/core/content_parts.hpp"
 #include "en/core/speech_content.hpp"
 #include "../test_files.hpp"
 
@@ -241,8 +242,34 @@ TEST_CASE("O193: block 2 says what it is, in the summary's place; block 3 whom i
   // A child's profile keeps courting out of its talk, by a line of block 3; no one else's says a word of it.
   CHECK(text.find("You are a child.") == std::string::npos);
   record["young"] = true;
-  CHECK(text_of(record).find("You are a child. Talk of courting or of the body is no talk of yours") != std::string::npos);
+  CHECK(text_of(record).find("You are a child. Courting, kissing and the like are not for you: you never take up such "
+                             "talk, whoever starts it") != std::string::npos);
   CHECK(text.find("A patient fisher of the river bend.") != std::string::npos);
+}
+
+TEST_CASE("one load names every error: a prompt's cap and a seed's rule together, not the first kind alone") {
+  std::vector<ContentFile> files = builtin_content();
+  const auto change = [&files](std::string_view path, std::string_view from, const std::string& to) {
+    const auto f = std::find_if(files.begin(), files.end(), [&](const ContentFile& x) { return x.path == path; });
+    REQUIRE(f != files.end());
+    const std::size_t at = f->text.find(from);
+    REQUIRE(at != std::string::npos);
+    f->text.replace(at, from.size(), to);
+  };
+  std::string words;
+  for (int i = 0; i < 13; ++i) words += "immeasurably ";  // few words, many tokens: past block 2's cap
+  change("personas/bernahl.toml", "summary = \"A veteran knight", "summary = \"A " + words + "veteran knight");
+  change("archetypes/demi_human.toml", "engaged = [", "engaged = [\n  \"One. Two. Three.\",");
+  const auto parts = make_content(files, Realm::Game);
+  REQUIRE_FALSE(parts.has_value());
+  const auto names = [&](std::string_view file, std::string_view problem) {
+    return std::any_of(parts.error().begin(), parts.error().end(), [&](const ContentError& e) {
+      const std::string s = describe(e);
+      return s.find(file) != std::string::npos && s.find(problem) != std::string::npos;
+    });
+  };
+  CHECK(names("personas/bernahl.toml", "block 2"));
+  CHECK(names("archetypes/demi_human.toml", "seed rule 6"));
 }
 
 TEST_CASE("the shipped child says so in its own prompt, and no other shipped persona does") {

@@ -36,6 +36,9 @@ struct SpeechContent {
 };
 
 [[nodiscard]] proto::Expected<SpeechContent, std::vector<ContentError>> load_speech(const ContentPack& pack);
+// The same with its errors added to `errors` and whatever could be made answered (a part that failed is null), so that a
+// load goes on to its other checks and answers every error at once (content_parts.hpp's make_content).
+[[nodiscard]] SpeechContent load_speech(const ContentPack& pack, std::vector<ContentError>& errors);
 
 // The content lint of block 2 alone, as load_speech runs it (for the tools and the tests): each persona's stage whose
 // block 2 passes its cap, an error or a warning as above; a stage whose block 2 does not render is an error. Block 4

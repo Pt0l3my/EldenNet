@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <iterator>
 #include <type_traits>
 #include <utility>
 
@@ -353,29 +354,43 @@ proto::Expected<ContentParts, std::vector<ContentError>> make_content(std::span<
   parts.realm = realm;
   auto pack = load_content(files);
   if (!pack) return proto::Unexpected{std::move(pack.error())};
+  // Every check past the pack's own runs whatever the ones before it found, so that one load names every error: a
+  // person who mends a pack by its list is not shown a second list behind the first.
+  std::vector<ContentError> errors;
+  const auto also = [&errors](std::vector<ContentError>& more) {
+    errors.insert(errors.end(), std::make_move_iterator(more.begin()), std::make_move_iterator(more.end()));
+  };
   // The pack's prompts and lexicon, and block 2's content lint: any error refuses the pack (WHY§388). The pack is
   // checked whole whichever speech parts the core was given.
-  auto speech = load_speech(*pack);
-  if (!speech) return proto::Unexpected{std::move(speech.error())};
+  SpeechContent speech = load_speech(*pack, errors);
   // The player's layers (profile.hpp): their wording and block 4 checked with the pack's speech parts, then each that
   // holds no error merged into its persona. A layer's errors refuse that layer alone.
   parts.layer_findings = pack->layer_findings;
-  apply_layers(*pack, *speech->prompt, speech->lint->lexicon(), parts.layer_findings);
+  if (speech.prompt && speech.lint) {
+    apply_layers(*pack, *speech.prompt, speech.lint->lexicon(), parts.layer_findings);
+  }
   // Quest and world awareness: the world files and every predicate compiled (knowledge.hpp); errors refuse the pack.
   auto knowledge = Knowledge::build(*pack);
-  if (!knowledge) return proto::Unexpected{std::move(knowledge.error())};
+  if (!knowledge) also(knowledge.error());
   // Who may speak (who.hpp): the speech table, the cards and their seed lints, the types and the checks records; errors
   // refuse the pack.
   std::vector<ContentError> identity_warnings;
-  auto identity =
-      Identity::build(*pack, speech->lint->lexicon(), realm, world_facts().hostile_teams, 0, identity_warnings);
-  if (!identity) return proto::Unexpected{std::move(identity.error())};
-  identity->layer_cards(pack->layers, speech->lint->lexicon(), parts.layer_findings);
+  if (speech.lint) {  // with no lexicon there is nothing to hold a seed to, and its own error is in the list
+    auto identity =
+        Identity::build(*pack, speech.lint->lexicon(), realm, world_facts().hostile_teams, 0, identity_warnings);
+    if (identity) {
+      parts.identity = std::move(*identity);
+      parts.identity.layer_cards(pack->layers, speech.lint->lexicon(), parts.layer_findings);
+    } else {
+      also(identity.error());
+    }
+  }
   // The own-initiative triggers (triggers.hpp), checked against Augur's registry; errors refuse the pack.
   auto triggers = Triggers::from(pack->others);
-  if (!triggers) return proto::Unexpected{std::move(triggers.error())};
+  if (!triggers) also(triggers.error());
+  if (!errors.empty()) return proto::Unexpected{std::move(errors)};
   parts.warnings = pack->warnings;
-  parts.warnings.insert(parts.warnings.end(), speech->warnings.begin(), speech->warnings.end());
+  parts.warnings.insert(parts.warnings.end(), speech.warnings.begin(), speech.warnings.end());
   parts.warnings.insert(parts.warnings.end(), identity_warnings.begin(), identity_warnings.end());
   for (const LayerFinding& f : parts.layer_findings) parts.warnings.push_back(to_content_error(f));
   // Knowledge's notes: ties left inert by a persona the player turned off.
@@ -383,9 +398,8 @@ proto::Expected<ContentParts, std::vector<ContentError>> make_content(std::span<
     if (!n.unheld) parts.warnings.push_back(n.at);
   }
   parts.pack = std::move(*pack);
-  parts.speech = std::move(*speech);
+  parts.speech = std::move(speech);
   parts.knowledge = std::move(*knowledge);
-  parts.identity = std::move(*identity);
   parts.triggers = std::move(*triggers);
   return parts;
 }

@@ -7,7 +7,7 @@
 {% if persona.young or not (empty(persona.personality) and empty(persona.claims) and empty(persona.allegiance) and empty(persona.ground) and empty(persona.seeks) and empty(persona.ties) and empty(persona.honesty) and empty(persona.self)) %}
 Within:
 {% if not empty(persona.personality) %}{{ persona.personality }}{% endif %}
-{% if persona.young %}You are a child. Talk of courting or of the body is no talk of yours: you turn from it to something else.{% endif %}
+{% if persona.young %}You are a child. Courting, kissing and the like are not for you: you never take up such talk, whoever starts it, and turn to something else.{% endif %}
 {% if not empty(persona.claims) %}What you tell a stranger of your past: {{ persona.claims }}{% endif %}
 {% if not empty(persona.allegiance) %}Whom you serve: {{ persona.allegiance }}.{% endif %}
 {% if not empty(persona.ground) %}Your ground: {{ persona.ground }}.{% endif %}
