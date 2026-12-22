@@ -380,13 +380,15 @@ player's overrides are, `--bind ID=FILE` adds a test-only persona (its row in th
 `personas/ID.toml`), and `--characters FILE` names profiles with no stage track (`[[character]]` tables of `id`, `at`
 and `home`) until the content has its index of characters.
 
-- **lint --knowledge** prints the content's own errors, then each finding of en-core's `lint_units` as
-  `KN4 warn <file>:<line>: <key>: <fixed words>` (KN1 to KN11; errors, warnings and reports), then a line of counts.
-  No finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry or an NPC's
-  knowledge file whose `review` is empty or `pending` is refused for a release (PL12), so text nobody has reviewed
-  never ships. KN8 allows the words of `lexicon/public.toml` beside a text's own lexicon. Every rule reads a memory
-  term in the unit's favour (proposal 0008 §3 rule 2), so KN5 takes a chain of memory terms alone for no criterion.
-  Exit codes: 0 no error (warnings and reports are printed), 1 an error, 2 usage or an input that cannot be read.
+- **lint --knowledge** prints the content's own errors, then each finding of en-core's `lint_units` as `KN4 warn
+  <file>:<line>: <key>: <fixed words>` (KN1 to KN11; errors, warnings and reports), then a line of counts. No
+  finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry, an NPC's
+  knowledge file or a profile whose `review` is empty or `pending`, or a card whose lines the owner has not read
+  (`reviewed`, O166), is refused for a release (PL12), so text nobody has reviewed never ships. `tools/release` asks
+  this before it makes a player's package. KN8 allows the words of `lexicon/public.toml` beside a text's own
+  lexicon. Every rule reads a memory term in the unit's favour (proposal 0008 §3 rule 2), so KN5 takes a chain of
+  memory terms alone for no criterion. Exit codes: 0 no error (warnings and reports are printed), 1 an error, 2
+  usage or an input that cannot be read.
 - **golden --unlock** compares the unlock golden (per NPC with a knowledge file and state: each open unit's block,
   mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,
   or rewrites it (`update`). `--npc ID` keeps it to the NPCs named, so a test content's golden does not move with
@@ -455,10 +457,11 @@ never a line's text; exit 1 on any failure. ctest runs each scenario as `en_scn.
 The scenarios (tests/scenarios/barks/, our own numbers): `camp_of_five` (three lines at the defaults; the window, the
 gap, the group gap, expiry and the p95), `sentry_lockon` (#771), `player_death`, `late_draw`, `ambient_walk` (ten
 minutes past camps, S8 verified in the scenario), `chatter` (NPC §9.8's exchange of three lines between two soldiers
-at rest, and its end), `persona_near` (the 15 m rule before S3), `boss_lines` and `boss_lines_held`. NPC §9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7:
-it runs line for line on the scheduler in en-core's tests (tests/schedule/test_barks.cpp), and joins the DSL with
-NPC-pair engagement (slice 8). `epoch` and `conversation_end` need a conversation and run in en-core's
-tests/schedule/test_core_barks.cpp.
+at rest, and its end), `persona_near` (the 15 m rule before S3), `boss_lines`, `boss_lines_held`, `autonomy_bound` (32
+soldiers ask, four a minute speak) and `npc_vs_npc_held` (nobody remarks on a fight between NPCs before S7). NPC
+§9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7: it runs line for line on
+the scheduler in en-core's tests (tests/schedule/test_barks.cpp), and joins the DSL with NPC-pair engagement (slice
+8). `epoch` and `conversation_end` need a conversation and run in en-core's tests/schedule/test_core_barks.cpp.
 
 ## eval and mockllm: the first conversation, offline (S11.3, part B; WHY§364)
 

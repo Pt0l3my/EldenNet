@@ -48,10 +48,15 @@ class Package(unittest.TestCase):
         self.graceui()
         self.eldennet("player", "0.1.0")
 
-    def engine(self, code):
+    def engine(self, code, text=0):
+        """An engine that says `code` of the game's table and `text` of the content."""
         self.eng = os.path.join(self.dir, "engine")
         self.asked = os.path.join(self.dir, "asked")
-        write(self.eng, "#!/bin/sh\necho \"$@\" > %s\necho 'talk waits on: ui'\nexit %d\n" % (self.asked, code))
+        write(self.asked, "")
+        write(self.eng, "#!/bin/sh\necho \"$@\" >> %s\ncase \"$2\" in\n"
+                        "--gal) echo 'talk waits on: ui'; exit %d ;;\n"
+                        "*) echo 'KN6 report a.toml:1: a flag'; echo 'KN10 error a.toml:2: review'; exit %d ;;\nesac\n"
+              % (self.asked, code, text))
         os.chmod(self.eng, os.stat(self.eng).st_mode | stat.S_IXUSR)
 
     def eldennet(self, kind, label, dll=b"", **options):
@@ -95,7 +100,8 @@ class Package(unittest.TestCase):
         code, said = self.run_build()
         self.assertEqual(code, 0, said)
         with open(self.asked, encoding="utf-8") as f:
-            self.assertRegex(f.read(), r"^lint --gal \S+ --for talk --release$")
+            self.assertRegex(f.read(), r"^lint --gal \S+ --for talk --release\n"
+                                       r"lint --knowledge \S+eldenring --states \S+flagstates --release\n$")
         with zipfile.ZipFile(self.out) as z:
             files = {n[len("EldenNet/"):]: z.read(n) for n in z.namelist()}
         self.assertTrue({"eldennet-launcher.exe", "eldennet.dll", "gal/builds.toml", "GraceUI/graceui.dll",
@@ -126,10 +132,13 @@ class Package(unittest.TestCase):
 
     def test_a_play_package(self):
         self.eldennet("play", "0.1.0-play.3")
+        self.engine(0, text=1)  # the owner's own play may hold text that still waits for its review
         code, said = self.run_build("play")
         self.assertEqual(code, 0, said)
         with open(self.asked, encoding="utf-8") as f:
-            self.assertNotIn("--release", f.read())
+            asked = f.read()
+        self.assertNotIn("--release", asked)
+        self.assertNotIn("--knowledge", asked)
         with zipfile.ZipFile(self.out) as z:
             self.assertIn(b"THIS IS A TEST BUILD", z.read("EldenNet/README.txt"))
             self.assertIn(build.SPECIAL_BUILD, z.read("EldenNet/eldennet.dll"))
@@ -137,6 +146,11 @@ class Package(unittest.TestCase):
     def test_a_table_that_cannot_carry_a_conversation(self):
         self.engine(1)
         self.refused("talk waits on: ui")
+
+    def test_text_nobody_has_reviewed(self):
+        self.engine(0, text=1)
+        self.refused("the content is not ready for a release:\nKN10 error a.toml:2: review")
+        self.assertNotIn("KN6", self.run_build()[1])
 
     def test_the_wrong_tree(self):
         self.eldennet("play", "0.1.0-play.3")

@@ -10,7 +10,7 @@ SHA256SUMS, zipped. Run it with `python3 -I`, from anywhere:
 
 `player` is a release: the release eldennet.dll (EN_PROBE off), labelled X.Y.Z or X.Y.Z-rc.N, from a clean checkout. It is
 refused while a release build could not hold a conversation on gal/'s own proved entries (lint --gal --release --for
-talk), whatever else is ready.
+talk), and while any text it carries still waits for its review (lint --knowledge --release), whatever else is ready.
 
 `play` is the owner's first play of the whole before a release: the probe build of eldennet.dll (EN_PROBE on), labelled
 0.1.0-play.N, which may also rest on gal/'s leads (lint --gal --for talk). It is for the owner's PC alone, and its
@@ -183,6 +183,16 @@ def talk_ready(engine, gal, kind):
         raise Refused("the game's table is not ready for a conversation:\n" + (r.stdout + r.stderr).strip())
 
 
+def text_ready(engine):
+    """lint --knowledge --release: whether every text the package carries has been reviewed (PL12, O166)."""
+    r = subprocess.run([engine, "lint", "--knowledge", os.path.join(REPO, "content", "eldenring"), "--states",
+                        os.path.join(REPO, "tests", "fixtures", "flagstates"), "--release"],
+                       capture_output=True, text=True, encoding="utf-8")
+    if r.returncode != 0:
+        errors = [line for line in r.stdout.splitlines() if re.match(r"(KN[0-9]+ )?error ", line)]
+        raise Refused("the content is not ready for a release:\n" + "\n".join(errors or [r.stderr.strip()]))
+
+
 def package(kind, build, graceui, engine, out):
     label = check_tree(shared.cache(build), kind)
     commit = shared.git_commit()
@@ -192,6 +202,8 @@ def package(kind, build, graceui, engine, out):
     if os.path.exists(os.path.join(gal, "patterns.toml")):
         raise Refused("gal/ must hold no patterns.toml (O102)")
     talk_ready(engine, gal, kind)
+    if kind == "player":
+        text_ready(engine)
     dll = ("probe", "eldennet.dll") if kind == "play" else ("eldennet.dll",)
     files = []
     for name, path in (("eldennet-launcher.exe", os.path.join(build, "src", "en-launcher", "eldennet-launcher.exe")),
@@ -220,7 +232,7 @@ def main(argv=None):
     p.add_argument("kind", choices=["player", "play"])
     p.add_argument("--build", required=True, help="EldenNet's clang-cl Release tree, with its label set")
     p.add_argument("--graceui", required=True, help="GraceUI's clang-cl Release tree at the pin, without test exports")
-    p.add_argument("--engine", required=True, help="a Linux eldennet-engine of the same commit, for lint --gal")
+    p.add_argument("--engine", required=True, help="a Linux eldennet-engine of the same commit, for its lints")
     p.add_argument("--out", required=True, help="the zip to write")
     a = p.parse_args(argv)
     try:

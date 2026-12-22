@@ -424,7 +424,11 @@ int run_lint_knowledge(int argc, char** argv) {
       ++warnings;
     }
   }
-  for (const core::UnitFinding& f : core::lint_units(world->knowledge, world->states, options)) {
+  std::vector<core::UnitFinding> findings = core::lint_units(world->knowledge, world->states, options);
+  if (args->release) {
+    for (core::UnitFinding& f : core::lint_reviews(world->files)) findings.push_back(std::move(f));
+  }
+  for (const core::UnitFinding& f : findings) {
     std::printf("%s\n", core::describe(f).c_str());
     (f.level == core::LintLevel::Error ? errors : f.level == core::LintLevel::Warn ? warnings : reports) += 1;
   }
