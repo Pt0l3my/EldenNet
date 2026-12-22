@@ -31,8 +31,6 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Leaves out:** who howls and why (questlines: blaidd); what is at the bottom of the well.
 - **Test questions:** who or what is howling; whether the howler serves someone.
 - **Lexicon:** none.
-- **Later (B28, 2026-12-22):** [W] The Third Church of Marika lies in ruins at the eastern edge of the Mistwood,
-  with the queen's statue still standing in it.
 
 ### castle: the castle on the cliffs
 - **Held to be so:**
@@ -119,3 +117,11 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 
 - **Later (2026-12-22, library batch B27):** `fort_haight`, with a text from inside for its lord. The facts, their
   audience and the reading are in `docs/authoring/lore/batch-27.md`.
+
+### third_church: the Third Church of Marika (B28)
+- **Held to be so:**
+  - [W] The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still
+    standing in it.
+- **Who would know it, and from when:** the country it stands in, as fact; its neighbours as rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** what is to be found there, and who is met there.

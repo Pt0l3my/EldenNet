@@ -21,8 +21,8 @@ seen on the hill road itself.
   inside the castle; who the warden of the bridge is.
 - **Test questions:** who lives in the shack; what is in the carriages; how to get into the castle.
 - **Lexicon:** none.
-- **Later (B28, 2026-12-22):** [W] The Warmaster's Shack stands high on Stormhill, east of the castle, and the arts
-  of war have been taught there.
+- **Later (B28, 2026-12-22):** [W] The Warmaster's Shack stands on Stormhill, east of the castle, and is known as a
+  place to learn the arts of war.
 
 ### tower: the tower beyond the broken bridge
 - **Held to be so:**

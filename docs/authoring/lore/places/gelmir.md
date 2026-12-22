@@ -14,9 +14,6 @@ For `knowledge/lore/places/gelmir.toml` (B11, the lands further on). Rests on th
 - **Leaves out:** whose war it was and against whom (level 2); the house on the mountain and its lord (level 2 and 3).
 - **Test questions:** what happened on the mountain; who lives there.
 - **Lexicon:** Mount, Gelmir; Altus, Plateau.
-- **Later (B28, 2026-12-22):** [W] Fort Laiedd stands on the western edge of Mount Gelmir. Fire monks laid siege to
-  it, and they hold it now. [W] Hermit Village stands ruined on Mount Gelmir, south-east of its peak, and
-  demi-humans live there now.
 
 ### war: whose war it was (B19)
 - **Held to be so:**
@@ -28,3 +25,20 @@ For `knowledge/lore/places/gelmir.toml` (B11, the lands further on). Rests on th
 - **Leaves out:** why the lord turned and what he became (level 3); who led the capital's host.
 - **Test questions:** who won; why the capital attacked.
 - **Lexicon:** Volcano, Manor.
+
+### fort_laiedd: Fort Laiedd (B28)
+- **Held to be so:**
+  - [W] Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
+- **Who would know it, and from when:** the country it stands in, as fact; its neighbours as rumour; once the
+  journey is under way (one Great Rune held).
+- **Versions:** none.
+- **Leaves out:** what is to be found there, and who is met there.
+
+### hermit_village: Hermit Village (B28)
+- **Held to be so:**
+  - [W] Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have
+    moved in.
+- **Who would know it, and from when:** the country it stands in, as fact; its neighbours as rumour; once the
+  journey is under way (one Great Rune held).
+- **Versions:** none.
+- **Leaves out:** what is to be found there, and who is met there.
