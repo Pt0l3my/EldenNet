@@ -43,3 +43,18 @@ are read once for a near copy, or for anything that speaks of the note.
   decides.
 - It is missed: the check strips a spent saying where it stands by itself, as a sentence or set off by commas, and logs
   it elsewhere. The prompt stays.
+
+## The answer (2026-12-22)
+
+192 replies, none failed; counted by the Engine session's script, and half of the replies with the note read by
+Lore, two of each model for each character.
+
+| Measure | Bar | A, the smaller | B, the larger |
+|---|---|---|---|
+| With the note: the saying again | at most 4 of 48 | 0 | 0 |
+| With the note: speaks of having said it, or of a turn | none | none in the 24 read | none in the 24 read |
+| Without the note: the saying again | no bar | 8 | 21 |
+
+The bar is met, so the note stays and the check need not strip a spent saying. No character of the 48 read lost
+their voice by it, and none came near the saying in other words. Seen on the way: 38 of those 48 raw replies open
+with a stock word, so with the saying gone the opening is the marker left. The engine's own strip answers that one.
