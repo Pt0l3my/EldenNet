@@ -7,10 +7,12 @@
 # The sheet names no server and no model: it is read by hand first, and only the score joins the two and holds each
 # model to the sheet's bars, set before any reply was seen. Three replies to each on each model. Every speaker is the
 # Tarnished's foe, unhurt and with a few of their own near where nothing else is said.
+# The second run (q9-callout-2) asks the same under the same bars: after the first, on 2026-12-22, the smaller model met
+# them all and the larger missed two, and the sentences on what a card can't know and on "Tarnished" were written anew.
 schema = 1
 name = "q9"
 kind = "callout"
-pack = "q9-callout"
+pack = "q9-callout-2"
 seed = 1
 seeds = 3
 

@@ -22,11 +22,15 @@ enum class BarkRule : std::uint8_t {
   Coined,      // rule 5, step 8: a word of the signature list
   Words,       // rule 6, step 2: more than bark_words_max words
   Bytes,       // rule 6, step 2: more than 120 bytes
-  Sentences,   // rule 6, step 2: more than two sentences
+  Sentences,   // rule 6, step 2: more than two sentences, or four scraps of the broken register
   Context,     // rule 7, step 7: a time, daylight, weather or place word the line's key does not allow
   Greeting,    // rule 8: a friendly greeting outside `greet_npc`
 };
 inline constexpr std::size_t kBarkLineMaxBytes = 120;
+inline constexpr std::size_t kBarkSentencesMax = 2;
+// The broken register speaks in scraps of a word or three (its preset; Q9: ten good lines of six and seven words were
+// refused for their full stops): four of them are still one breath, within the card's words.
+inline constexpr std::size_t kBarkScrapsMax = 4;
 
 // The seed lint's words for a rule, "(seed rule n)" included.
 [[nodiscard]] const char* seed_message(BarkRule r) noexcept;
@@ -42,6 +46,9 @@ struct BarkKey {
   const std::vector<LexiconEntry>* time = nullptr;
   const std::vector<LexiconEntry>* weather = nullptr;
   std::uint8_t words_max = 0;  // the line's own bound of words; 0: the card's
+  // The lint words of the line it answers (a call-out's reply): a place the other named is not one the speaker makes
+  // up. Never the hour or the sky, which the buckets above hold as they are.
+  const std::vector<std::string>* heard = nullptr;
 };
 
 class BarkLint {

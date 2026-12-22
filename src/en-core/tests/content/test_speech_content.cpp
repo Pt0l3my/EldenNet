@@ -259,7 +259,7 @@ TEST_CASE("one load names every error: a prompt's cap and a seed's rule together
   std::string words;  // few words and many tokens: within the field's own limit, past block 2's
   for (int i = 0; i < 13; ++i) words += "immeasurably-immeasurably-immeasurably ";
   change("personas/bernahl.toml", "appearance = \"", "appearance = \"" + words);
-  change("archetypes/demi_human.toml", "\"Shiny one! Get it!\"", "\"One. Two. Three.\"");
+  change("archetypes/demi_human.toml", "\"Shiny one! Get it!\"", "\"One. Two. Three. Four. Five.\"");
   const auto parts = make_content(files, Realm::Game);
   REQUIRE_FALSE(parts.has_value());
   const auto names = [&](std::string_view file, std::string_view problem) {

@@ -341,7 +341,10 @@ proto::Expected<std::vector<X1Item>, std::string> build_callout_items(const Call
     m.mates = s.near_by;
     m.just_now = s.just_now;
     m.ring = s.ring;
-    const auto messages = core::callout_messages((*content)->pack.others, *by->card, by->variant, s.line, true, m);
+    // One shout in three may be answered with "Tarnished", as in play (callout.hpp).
+    const bool named = out.size() % core::CalloutTimes::kNamedEvery == 0;
+    const auto messages =
+        core::callout_messages((*content)->pack.others, *by->card, by->variant, s.line, true, m, named);
     const std::string where = "shout " + s.code + " (line " + std::to_string(s.source_line) + "): ";
     if (!messages) return proto::Unexpected{where + messages.error()};
     X1Item item;
@@ -444,6 +447,7 @@ CalledReply CalledReader::read(std::size_t shout, std::string_view reply) const 
   checks.key_lines = one.ring;
   checks.alone = true;
   checks.words_max = T::kWordsMax;
+  checks.heard = one.line;
   core::PoolBatch batch = core::validate_pool_batch(one.key, std::span<const std::string>(&said, 1), checks);
   if (batch.accepted.empty()) {
     if (batch.rejected.empty()) {

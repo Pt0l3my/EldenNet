@@ -120,6 +120,12 @@ TEST_CASE("seed rule 2: nothing implies an earlier meeting") {
                     "seed.player_fell[0]: implies an earlier meeting (seed rule 2)"));
   CHECK(has_problem(problems_of(militia_with("Slow road. Slow takings.", "I remember this road.")),
                     "seed.idle[0]: implies an earlier meeting (seed rule 2)"));
+  // "Before" as "earlier", and not where it opens a clause.
+  CHECK(has_problem(problems_of(militia_with("Slow road. Slow takings.", "Seen your sort before.")),
+                    "seed.idle[0]: implies an earlier meeting (seed rule 2)"));
+  CHECK(has_problem(problems_of(militia_with("Slow road. Slow takings.", "Ran before, did you?")),
+                    "seed.idle[0]: implies an earlier meeting (seed rule 2)"));
+  CHECK(problems_of(militia_with("Slow road. Slow takings.", "Eat before I do.")).empty());
 }
 
 TEST_CASE("seed rule 3: the Tarnished in at most one line of a key, and never in a line that serves any opponent") {
@@ -166,8 +172,19 @@ TEST_CASE("seed rule 6: one breath, at most bark_words_max words, 120 bytes and 
       problems_of(militia_with("Check the pockets.", "Check the pockets and the boots and the belt and the hat.")),
       "seed.player_fell[0]: is longer than the card's bark_words_max (seed rule 6)"));
   CHECK(has_problem(problems_of(militia_with("Check the pockets.", "Check. The. Pockets.")),
-                    "seed.player_fell[0]: holds more than two sentences (seed rule 6)"));
+                    "seed.player_fell[0]: holds more than two sentences, or four scraps in the broken register "
+                    "(seed rule 6)"));
   CHECK(problems_of(militia_with("Check the pockets.", "Can't... check... the pockets...")).empty());
+  // The broken register speaks in scraps: four of them are one breath, within the card's eight words.
+  const auto raider_with = [](std::string_view to) {
+    constexpr std::string_view kRaider = "archetypes/demi_human.toml";
+    return shipped_with(
+        {over(std::string(kRaider), with_replaced(shipped_text(kRaider), "Shiny things now ours!", to))});
+  };
+  CHECK(problems_of(raider_with("Dead? Dead. Only bones. Only hunger.")).empty());
+  CHECK(has_problem(problems_of(raider_with("Dead? Dead. Good. Take. All of it.")),
+                    "seed.player_fell[0]: holds more than two sentences, or four scraps in the broken register "
+                    "(seed rule 6)"));
 }
 
 TEST_CASE("seed rule 7: no time, daylight, weather or place word, but a constant of the card's home") {

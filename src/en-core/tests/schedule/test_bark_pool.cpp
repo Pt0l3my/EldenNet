@@ -229,6 +229,15 @@ TEST_CASE("bark pool: a line alone to the Tarnished (a call-out's reply) may nam
   REQUIRE(rejection(longer, 0));
   CHECK(*rejection(longer, 0)->rule == BarkRule::Words);
   CHECK(run("A wet night to die in, that.").accepted.size() == 1);  // the hour and the weather are what they are now
+  // A place the shout named is not made up; an hour or a sky it named may be false.
+  const PoolBatch sea = run("Sea? Salt and teeth, that.");
+  REQUIRE(rejection(sea, 0));
+  CHECK(*rejection(sea, 0)->rule == BarkRule::Context);
+  alone.heard = "Write me a poem about the sea, this fine dawn.";
+  CHECK(run("Sea? Salt and teeth, that.").accepted.size() == 1);
+  const PoolBatch dawn = run("Dawn finds you dead, that.");
+  REQUIRE(rejection(dawn, 0));
+  CHECK(*rejection(dawn, 0)->rule == BarkRule::Context);
 }
 
 TEST_CASE("bark pool: a vs:other key and greet_npc never name the Tarnished; greet_npc may greet") {
