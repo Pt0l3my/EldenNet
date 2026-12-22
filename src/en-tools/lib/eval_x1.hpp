@@ -144,6 +144,11 @@ struct X1Jobpack {
 [[nodiscard]] proto::Expected<X1Jobpack, std::string> make_jobpack(const std::string& name,
                                                                    const std::string& description,
                                                                    const std::vector<const X1Item*>& items);
+// The same with a sampling of another slot's (a call-out's: eval_callout.hpp); no `stop` is written where it has none.
+[[nodiscard]] proto::Expected<X1Jobpack, std::string> make_jobpack(const std::string& name,
+                                                                   const std::string& description,
+                                                                   const std::vector<const X1Item*>& items,
+                                                                   const X1Sampling& sampling);
 
 // The same words in the same order, whatever the spaces between them: a scripted reply shown whole, as written.
 [[nodiscard]] bool same_words(std::string_view a, std::string_view b);
