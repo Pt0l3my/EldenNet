@@ -4,9 +4,18 @@
 schema = 1
 npc    = "rya"
 drafted = "assisted"
-review  = "P32-the-sweep-of-places"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P32-the-sweep-of-places.
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, her own road (tracks.md §14): each opened by a stage of her persona's track ----
+
+# Who robbed her, and where he is to be found (level 0; sheet B33).
+[[segment]]
+id      = "thief"
+block   = "self"
+when    = ["during('on_the_lake')"]
+spoiler = 0
+text    = "The one who took your necklace is a Tarnished too. You think he is resting in an old house, left empty, a little way off along the lake."
 
 # The invitation (level 1): the house is still her mistress's, unnamed (rule 6).
 [[segment]]
@@ -50,6 +59,14 @@ when    = ["since('true_shape')"]
 spoiler = 2
 lexicon = ["Zorayas"]
 text    = "You have shown this Tarnished what you are: a serpent in a girl's shape, whose true name is Zorayas. Only your mistress and this Tarnished know it."
+
+# What she saw by night (level 2; sheet B33): after her own shape, for she says that it was like her.
+[[segment]]
+id      = "night_shape"
+block   = "self"
+when    = ["since('true_shape') && !since('asks_death') && flag('rya.hint_ready')"]
+spoiler = 2
+text    = "By night you saw a thing like a serpent, like yourself, go into the room beside yours and not come out. You wonder what the house keeps from you, and have asked this Tarnished to tell you if they find out."
 
 # The altar (level 2): only that she learnt how she was born, which is all she says of it.
 [[segment]]

@@ -8,7 +8,8 @@
 schema = 1
 npc    = "boc"
 drafted = "assisted"
-review  = "P11-the-first-stage-tracks"  # P1-boc read block 7, and P11 block 3
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P11-the-first-stage-tracks.
+review  = "B33-what-they-offer-to-tell"  # P1-boc read block 7, and P11 block 3
 
 # ---- Block 7, always ----
 
@@ -23,6 +24,14 @@ topics    = ["seamster", "tailor", "sewing"]
 text      = "A seamster mends and alters clothes with needle and thread."
 
 # ---- Block 3, his own road (S14.1.c; tracks.md §2 and §9): each opened by a stage of his persona's track ----
+
+# Where he was robbed, and what he means to do (level 0; sheet B33).
+[[segment]]
+id      = "robbed"
+block   = "self"
+when    = ["during('hiding')"]
+spoiler = 0
+text    = "Your own kind threw you out of the cave on the shore where you lived, and kept all you had. You mean to creep back in for your sewing things, once you find the courage."
 
 # What the beating left him (level 0: shown at the cave). If he cannot speak there (NPC §3.6), it is never shown.
 [[segment]]

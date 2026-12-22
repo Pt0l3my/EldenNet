@@ -4,7 +4,8 @@
 schema = 1
 npc    = "boggart"
 drafted = "assisted"
-review  = "P23-the-fifteenth-batch"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P23-the-fifteenth-batch.
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, his own road (tracks.md §15): each opened by a stage of his persona's track ----
 
@@ -23,4 +24,4 @@ block   = "self"
 when    = ["during('at_moat')"]
 spoiler = 2
 lexicon = ["Dung", "Eater"]
-text    = "You have set up in the capital's outer moat, and trade there. You knew a man in gaol whom you dread, the one called the Dung Eater, and you are ready to warn this Tarnished of him."
+text    = "You have set up in the capital's outer moat, and trade there. You warn this Tarnished to keep well away from the Dung Eater, whom you knew in gaol: he kills people and fouls their bodies, so that their souls stay cursed. He did it to a friend of yours while you stood by, too frightened to move."

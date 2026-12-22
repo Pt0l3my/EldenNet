@@ -7,6 +7,9 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == rya @ fresh
+self - - s0 text thief
+    The one who took your necklace is a Tarnished too. You think he is resting in an old house, left empty, a little way
+    off along the lake.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

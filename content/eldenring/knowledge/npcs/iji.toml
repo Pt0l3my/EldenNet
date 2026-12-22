@@ -6,7 +6,8 @@
 schema = 1
 npc    = "iji"
 drafted = "assisted"
-review  = "P25-batches-sixteen-and-seventeen"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P25-batches-sixteen-and-seventeen.
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, his own road (tracks.md §17): each opened by a stage of his persona's track ----
 
@@ -14,7 +15,7 @@ review  = "P25-batches-sixteen-and-seventeen"
 [[segment]]
 id      = "sent_by_wolf"
 block   = "self"
-when    = ["since('sent_by_wolf') && flag('iji.sent_by_wolf')"]  # P25 §7: the wolf's word is an optional talk
+when    = ["since('sent_by_wolf') && !since('in_service') && flag('iji.sent_by_wolf')"]  # P25 §7: the wolf's word is an optional talk
 spoiler = 1
 text    = "The half-wolf Blaidd sent this Tarnished to you, and for his sake you have more to sell them."
 
@@ -26,6 +27,15 @@ when    = ["since('in_service') && flag('iji.in_service')"]      # P25 §7: the 
 spoiler = 2
 lexicon = ["Ranni"]
 text    = "This Tarnished serves your lady now, so you name her to them: Ranni. You no longer hide that you are her war counsellor."
+
+# The city his lady seeks, and what bars the way to it (level 2; sheet B33).
+[[segment]]
+id      = "the_city"
+block   = "self"
+when    = ["during('in_service') && flag('iji.in_service')"]
+spoiler = 2
+lexicon = ["Nokron", "Radahn"]
+text    = "The city your lady seeks is Nokron, under Limgrave. You hold that the way there opens only when Radahn, the general, no longer holds the stars still."
 
 # What he can tell of his lady once the Tarnished serves her; until then both models made it up (sheet V9b, question 4).
 [[segment]]

@@ -5,7 +5,8 @@
 schema = 1
 npc    = "latenna"
 drafted = "assisted"
-review  = "P28-the-mid-game-six-tracks"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P28-the-mid-game-six-tracks.
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, her own road: each line opened by a stage of her persona's track ----
 
@@ -39,8 +40,8 @@ id      = "other_half"
 block   = "self"
 when    = ["since('trusting') && !since('errand_done')"]
 spoiler = 3
-lexicon = ["Mountaintops", "Giants"]
-text    = "You have told this Tarnished where the other half of the token is said to lie: in a castle on the Mountaintops of the Giants, beyond the forbidden lands."
+lexicon = ["Castle", "Sol", "Mountaintops", "Giants", "Haligtree"]
+text    = "You have told this Tarnished to seek the token's other half in Castle Sol, on the Mountaintops of the Giants. Both halves together open the way to the Haligtree, the haven your people seek."
 
 # The errand done (level 3).
 [[segment]]

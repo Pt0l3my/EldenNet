@@ -4,7 +4,8 @@
 schema = 1
 npc    = "bernahl"
 drafted = "assisted"
-review  = "P17-the-manors-people"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P17-the-manors-people.
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, his own road (tracks.md §14): each opened by a stage of his persona's track ----
 
@@ -23,7 +24,8 @@ id      = "hunt_offered"
 block   = "self"
 when    = ["during('hunt_offered')"]
 spoiler = 2
-text    = "You have a hunt of your own for this Tarnished: two Tarnished in the capital, to be taken together, you and they against the pair."
+lexicon = ["Vargram", "Wilhelm", "Roundtable", "Hold"]
+text    = "You have a hunt of your own for this Tarnished: two Tarnished in the capital, to be taken together, you and they against the pair. Their names are Vargram and Wilhelm, the second a sorcerer, and both were among the first to sit at the Roundtable Hold."
 
 # The hunt (level 2).
 [[segment]]
