@@ -1,8 +1,13 @@
-"""`eldennet-engine devkit keys` end to end, on an invented game folder this test writes: a small executable with keys
-planted in it, and archives' indexes closed with keys made here. The RSA, the DER and the index are written in Python, apart
-from the C++ that reads them. The files stay in the build tree, and the private halves of the keys only in memory."""
+"""`eldennet-engine devkit keys` and `devkit check` end to end, on an invented game folder this test writes: a small
+executable with keys planted in it, archives closed with keys made here, and a folder with their files unpacked. The RSA,
+the DER, the index and the path's hash are written in Python, apart from the C++ that reads them. The files stay in the
+build tree, and the private halves of the keys only in memory.
+
+With --wine, --game and --oodle it also plays the part while the game runs: --game is a program that keeps running for a
+while, copied into the folder as the game."""
 import argparse
 import base64
+import hashlib
 import json
 import os
 import random
@@ -38,15 +43,40 @@ def der(n):
     return tlv(0x30, tlv(2, n.to_bytes(257, "big")) + tlv(2, E.to_bytes(3, "big")))
 
 
+def path_hash(path):
+    h = 0
+    for c in path.lower():
+        h = (h * 0x85 + ord(c)) % 2**64
+    return h
+
+
 def index(rng, count):
     """An index by the lead, in the clear, and its .bdt's size."""
-    buckets = [[] for _ in range(5)]
+    files = []
     at = 0
     for _ in range(count):
         h, own = rng.getrandbits(64), rng.randrange(1, 3000)
         stored = (own + 15) // 16 * 16
-        buckets[h % 5].append((h, stored, own, at))
+        files.append((h, stored, own, at, None))
         at += stored
+    return index_of(rng, files), at
+
+
+def archive(rng, files, key):
+    """The closed index and the .bdt of {path: bytes}, the digest over what is stored."""
+    data, entries = b"", []
+    for path, content in files.items():
+        stored = content.ljust((len(content) + 15) // 16 * 16, b"\0")
+        entries.append((path_hash(path), len(stored), len(content), len(data), hashlib.sha256(stored).digest()))
+        data += stored
+    return close(index_of(rng, entries), *key), data
+
+
+def index_of(rng, files):
+    count = len(files)
+    buckets = [[] for _ in range(5)]
+    for f in files:
+        buckets[f[0] % 5].append(f)
     salt = b"invented"
     first = 0x1C + len(salt)
     entries_at = first + 8 * 5
@@ -54,11 +84,19 @@ def index(rng, count):
     table = entries = digests = b""
     for b in buckets:
         table += struct.pack("<II", len(b), entries_at + len(entries))
-        for h, stored, own, where in b:
+        for h, stored, own, where, digest in b:
             entries += struct.pack("<QIIQQQ", h, stored, own, where, digests_at + len(digests), 0)
-            digests += rng.randbytes(32) + struct.pack("<Iqq", 1, 0, stored)
+            digests += (digest or rng.randbytes(32)) + struct.pack("<Iqq", 1, 0, stored)
     size = digests_at + len(digests)
-    return struct.pack("<4sB3xIIIII", b"BHD5", 0xFF, 1, size, 5, first, len(salt)) + salt + table + entries + digests, at
+    return struct.pack("<4sB3xIIIII", b"BHD5", 0xFF, 1, size, 5, first, len(salt)) + salt + table + entries + digests
+
+
+def dcx(content):
+    """A packed file, its packing the tests' stand-in for Kraken: a count, then the byte that stands there so often."""
+    packed = b"".join(bytes([1, b]) for b in content)
+    return (b"DCX\0" + struct.pack(">IIIII", 0x11000, 0x18, 0x24, 0x44, 0x4C) + b"DCS\0" +
+            struct.pack(">II", len(content), len(packed)) + b"DCP\0KRAK" + struct.pack(">I", 0x20) + bytes(0x14) +
+            b"DCA\0" + struct.pack(">I", 8) + packed)
 
 
 def close(plain, n, d):
@@ -81,11 +119,101 @@ def executable(data):
     return head.ljust(512, b"\0") + data
 
 
+def check_match(a, engine, rng, key, check):
+    """`devkit check` on two archives and a folder with their files, one of them changed at the end."""
+    game = os.path.join(a.work, "match game")
+    copy = os.path.join(a.work, "taken out here")
+    exe = os.path.join(game, "matchgame.exe")
+    os.makedirs(game)
+    everything = {}
+    for name in ("one", "two"):
+        files = {"/%s/part%d/file%d.bin" % (name, i % 3, i): rng.randbytes(rng.randrange(1, 4000)) for i in range(40)}
+        files["/%s/Packed.dcx" % name] = dcx(bytes(rng.randrange(256) for _ in range(500)))
+        everything.update(files)
+        bhd, bdt = archive(rng, files, key)
+        for end, data in ((".bhd", bhd), (".bdt", bdt)):
+            with open(os.path.join(game, name + end), "wb") as f:
+                f.write(data)
+    if a.game:
+        shutil.copy(a.game, exe)
+        with open(exe, "ab") as f:  # the key after the program's own bytes, where a program may hold anything
+            f.write(b"-----BEGIN RSA PUBLIC KEY-----\n" + base64.encodebytes(der(key[0])) + b"-----END RSA PUBLIC KEY-----\n")
+    else:
+        with open(exe, "wb") as f:
+            f.write(executable(der(key[0])))
+    if a.oodle:
+        shutil.copy(a.oodle, os.path.join(game, "oo2core_6_win64.dll"))
+    for path, content in everything.items():
+        at = os.path.join(copy, *path.split("/"))
+        os.makedirs(os.path.dirname(at), exist_ok=True)
+        with open(at, "wb") as f:
+            f.write(content)
+    out = os.path.join(a.work, "check.json")
+
+    def run(*args):
+        if os.path.exists(out):
+            os.remove(out)
+        r = subprocess.run(engine + ["devkit", "check", *args, "--out", out], capture_output=True, text=True)
+        return r, open(out, encoding="utf-8").read() if os.path.exists(out) else ""
+
+    r, text = run(exe, "--unpacked", copy, "--wait-seconds", "0", "--seconds", "20")
+    check("check: exit 1 without its second part (%d) %s" % (r.returncode, r.stderr), r.returncode == 1)
+    j = json.loads(text)
+    n = len(everything)
+    check("check: all found", [x["found"] for x in j["archives"]] == [41, 41] and j["look_ups"]["found"] == n)
+    check("check: sizes", j["look_ups"]["as_own"] == n and j["sizes"]["from_index"] == n)
+    check("check: packings", j["sizes"]["packings"] == {"kraken": 2, "deflate": 0, "zstd": 0, "other": 0})
+    part = j["closed"]
+    check("check: the same", part["compared"]["same"] == n and part["compared"]["files"] == n and not part["game_running"])
+    check("check: the digest", [x["held"] for x in part["digests"]][:3] == [n, 0, 0])
+    check("check: oodle", j["oodle"]["loaded"] == bool(a.oodle) and part["unpacked"] == (2 if a.oodle else 0))
+    check("check: no second part", j["running"] == {"ran": False} and not j["complete"])
+    said = (text + r.stdout + r.stderr).lower()
+    for word in ("file1", "part1", "packed.dcx", "taken out here", "match game", "matchgame", a.work.lower()):
+        check("check says %r" % word, word not in said)
+    check("check: the disclosure is shown", "what we condemn" in said)
+    lint = subprocess.run(engine + ["lint", "--report", out], capture_output=True, text=True)
+    check("check: lint --report: " + lint.stdout.strip(), lint.returncode == 0)
+
+    if a.game:
+        one = subprocess.Popen(engine + ["devkit", "check", exe, "--unpacked", copy, "--wait-seconds", "60",
+                                         "--settle-seconds", "2", "--seconds", "20",
+                                         "--out", out], stdout=subprocess.PIPE, text=True)
+        for line in one.stdout:  # the game starts when it is asked for
+            if "NOW START THE GAME" in line:
+                break
+        running = subprocess.Popen(engine[:-1] + [exe] + a.game_args.split(), stdout=subprocess.DEVNULL)
+        rest = one.communicate(timeout=120)[0]
+        running.kill()
+        j = json.loads(open(out, encoding="utf-8").read())
+        check("check: exit 0 with both parts (%d) %s" % (one.returncode, rest), one.returncode == 0 and j["complete"])
+        check("check: while it runs", j["running"]["game_running"] and j["running"]["compared"]["same"] == n)
+
+    changed = os.path.join(copy, "one", "part1", "file1.bin")
+    with open(changed, "ab") as f:
+        f.write(b"more" * 25)
+    r, text = run(exe, "--unpacked", copy, "--wait-seconds", "0")
+    j = json.loads(text)
+    check("check: a changed file", j["look_ups"]["other_size"] == 1 and sum(
+        j["closed"]["compared"][k] for k in ("other_size", "other_bytes", "other_both")) == 1)
+
+    empty = os.path.join(a.work, "empty")
+    os.makedirs(empty)
+    for want, args in ((2, []), (2, [exe]), (2, ["--unpacked", copy]), (2, [exe, "--unpacked", copy, "--seconds", "0"]),
+                       (7, [exe, "--unpacked", empty]), (4, [os.path.join(game, "none.exe"), "--unpacked", copy]),
+                       (3, [os.path.join(game, "one.bhd"), "--unpacked", copy]), (0, ["--help"])):
+        r, text = run(*args)
+        check("check: exit %d, not %d, for %s" % (want, r.returncode, args[1:]), r.returncode == want and not text)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--engine", required=True)
     p.add_argument("--work", required=True)
     p.add_argument("--wine", default="", help="run a Windows build's engine under this")
+    p.add_argument("--game", default="", help="a Windows program that keeps running, to play the game")
+    p.add_argument("--game-args", default="")
+    p.add_argument("--oodle", default="", help="the tests' stand-in for the player's Oodle library")
     a = p.parse_args()
     engine = ([a.wine] if a.wine else []) + [a.engine]
     rng = random.Random(7)
@@ -169,6 +297,8 @@ def main():
     r, _ = run(os.path.join(alone, "game.exe"), report="refused.json")
     check("exit 4 without archives (%d)" % r.returncode, r.returncode == 4)
     check("nothing written when refused", not os.path.exists(os.path.join(a.work, "refused.json")))
+
+    check_match(a, engine, rng, keys[0], check)
 
     for x in problems:
         print("devkit cli: FAILED:", x)

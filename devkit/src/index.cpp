@@ -6,20 +6,15 @@
 #include <utility>
 
 #include "bignum.hpp"
+#include "index_format.hpp"
 
 namespace en::dk {
 namespace {
 
+using namespace format;
 using Bytes = std::span<const std::byte>;
 
-constexpr std::uint64_t kHeaderBytes = 0x1c;  // up to the salt
-constexpr std::uint64_t kBucketBytes = 8;
-constexpr std::uint64_t kEntryBytes = 40;
-constexpr std::uint64_t kDigestBytes = 32;
-constexpr std::uint64_t kKeyBytes = 16;
-constexpr std::uint64_t kRangeBytes = 16;
 constexpr std::uint64_t kStartBlocks = 4;
-constexpr std::uint64_t kNone = ~std::uint64_t{0};  // -1, a range's end that says "none"
 
 bool open_block(const PublicKey& key, Bytes index, std::uint64_t block,
                 std::array<std::byte, PublicKey::kMaxBlockBytes>& out) noexcept {
@@ -149,8 +144,7 @@ proto::Expected<PlainIndex, Fault> open_index(const PublicKey& key, Bytes index,
 IndexFacts survey_index(Bytes plain, std::uint64_t bdt_bytes, const IndexLimits& limits) {
   IndexFacts f;
   if (plain.size() < kHeaderBytes) return f;
-  constexpr std::array<char, 4> kMagic = {'B', 'H', 'D', '5'};
-  f.magic = std::equal(kMagic.begin(), kMagic.end(), plain.begin(),
+  f.magic = std::equal(kIndexMagic.begin(), kIndexMagic.end(), plain.begin(),
                        [](char c, std::byte b) { return static_cast<std::byte>(c) == b; });
   f.order = plain[4] == std::byte{0xff} ? ByteOrder::Little : plain[4] == std::byte{0} ? ByteOrder::Big : ByteOrder::Other;
   const Reader r(plain, f.order == ByteOrder::Big);
