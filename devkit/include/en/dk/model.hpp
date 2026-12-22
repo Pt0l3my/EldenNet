@@ -1,6 +1,5 @@
 #pragma once
-// A model's shape, FLVER (a lead until `devkit map` has run on the owner's PC, O48; the map research read such files
-// once, WHY§90): the corners of each of its meshes and the triangles between them. Nothing else of a model is read: no
+// A model's shape, FLVER (as the owner's files have it, 0013 §12.3): the corners of each of its meshes and the triangles between them. Nothing else of a model is read: no
 // material, no texture's name, no bone.
 //
 //   header     "FLVER", 0, "L" 0 for little-endian, the version, where the data begins and its length, how many of each

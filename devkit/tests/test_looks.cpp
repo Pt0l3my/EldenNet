@@ -65,6 +65,7 @@ constexpr MapId kLarge{60, 0, 0, 2}, kMiddle{60, 0, 0, 1}, kSmall{60, 1, 0, 0}, 
 void put_square(Game& g, MapId map, const char* before, const std::vector<std::pair<unsigned, unsigned>>& tiles,
                 float height, bool placed) {
   invented::PlacementSpec s;
+  s.version = map.last == 2 ? 74 : 73;
   s.models.push_back({1, "c0000"});  // a figure, which lies elsewhere
   for (const auto& [column, row] : tiles) {
     const std::string model = std::string("m") + before + two(column) + two(row) + "00";
@@ -167,6 +168,8 @@ TEST_CASE("map check: the pieces, how they stand and how their ground meets") {
   const cmd::MapCount& large = of(m, kLarge);
   CHECK(large.models == 17);
   CHECK(large.parts == 17);
+  CHECK(large.version == 74);
+  CHECK(of(m, kSmall).version == 73);
   CHECK(large.by_type[0] == 16);
   CHECK(large.by_type[2] == 1);
   CHECK(large.pieces.named == 16);

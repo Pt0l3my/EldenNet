@@ -180,7 +180,7 @@ Bytes placement(const PlacementSpec& s) {
   for (std::size_t l = 0; l < lists.size(); ++l) {
     const List& list = lists[l];
     const std::size_t at = o.here(), places = at + 0x10;
-    o.u32(73), o.u32(list.records.size() + 1), o.u64(0);
+    o.u32(s.version), o.u32(list.records.size() + 1), o.u64(0);
     o.zeros(8 * (list.records.size() + 1));
     set(o.b, at + 8, o.here(), 8);
     o.text(list.name);

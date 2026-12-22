@@ -23,7 +23,7 @@ constexpr auto kKeys = std::to_array<Key>({
     B("complete"), U("millis"), O("game"), U("file_bytes"), B("has_version"), A("file_version", Type::Unsigned),
     U("archives"), U("usable"), B("oodle"), U("system_error"),
     // each map: its placement file, its pieces and how they are placed; heights in centimetres
-    A("maps"), A("map", Type::Unsigned), W("fault", kFaultWords), U("models"), U("parts"),
+    A("maps"), A("map", Type::Unsigned), W("fault", kFaultWords), U("version"), U("models"), U("parts"),
     A("parts_by_type", Type::Unsigned), O("pieces"), U("named"), U("read"), U("odd_names"), O("refused"), U("meshes"),
     U("faulty_meshes"), U("corners"), U("triangles"), U("coarser_sets"), S("low_cm"), S("high_cm"), O("placed"),
     U("at_origin"), U("near_origin"), U("farther"), U("as_numbered"), U("turned"), U("scaled"),
@@ -76,6 +76,7 @@ void put(Writer& w, const MapCount& m) {
     w.word("fault", to_string(m.fault->kind));
     return w.end_object();
   }
+  w.number("version", m.version);
   w.number("models", m.models);
   w.number("parts", m.parts);
   w.begin_array("parts_by_type");

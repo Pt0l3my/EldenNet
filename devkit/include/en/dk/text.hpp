@@ -1,6 +1,6 @@
 #pragma once
-// A table of the game's text, FMG (a lead until `devkit text` has run on the owner's PC, O48; ER08 §4.1): numbers, each
-// with a text or without one.
+// A table of the game's text, FMG (as the owner's files have it, 0013 §12.3): numbers, each with a text or without
+// one.
 //
 //   header     0, 0 for little-endian, 2, 0, the file's size, 1 for 16-bit letters, 0xff, 0, 0, how many groups, how
 //              many places, 255, where the places lie, 0

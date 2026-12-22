@@ -13,8 +13,10 @@ later, plugin authors. The decisions are O73 to O75, O79 and O102; the plan is
 | `en_devkit_cmd` | `cmd` | `eldennet-engine devkit keys`, the key check; `devkit check`, which compares what the reader gives with files that another tool unpacked; `devkit map` and `devkit text`, which read some of the map's files and the English text tables and answer in counts and measures. Their reports are of the kinds `devkit_keys`, `devkit_check`, `devkit_map` and `devkit_text`. What a command says also goes into a log beside its report (`say.hpp`) |
 
 The key check and the match passed on the owner's PC on 2026-12-22, on game 2.7.2.0: the keys, the indexes, the paths,
-the encryption, the digests, the packing and the binders are facts for that version (0013 §9). The map's files, the
-binder in two files and the text tables are leads until `devkit map` and `devkit text` have run there.
+the encryption, the digests, the packing and the binders are facts for that version (0013 §9). So are the map's models,
+placement files, pictures and masks, the binder in two files and the text tables, since `devkit map` and `devkit text`
+ran there the same day and gave the map research's own measures (0013 §12.3). Still a lead: a placement file of version
+74, which the expansion's maps have.
 
 A look-up opens only the few blocks of an index it needs, and reading waits for the disk, so neither belongs on a
 thread of the game's.

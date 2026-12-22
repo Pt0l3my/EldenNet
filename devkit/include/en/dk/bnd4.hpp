@@ -1,6 +1,6 @@
 #pragma once
-// The game's binder, BND4 (as the owner's files have it, 0013 §9.2; the form in two files is a lead until `devkit map` has
-// run there, O48): several files in one. A header of 64 bytes, one record for each inner file, their names, their bytes.
+// The game's binder, BND4 (as the owner's files have it, 0013 §9.2; the form in two files, 0013 §12.3): several
+// files in one. A header of 64 bytes, one record for each inner file, their names, their bytes.
 //
 //   header   "BND4", 5 bytes, 1 when numbers are big-endian, 0 when a byte's bits are written the other way round, 0,
 //            the count of files, 64, 8 letters of version, a record's length, where the bytes begin,

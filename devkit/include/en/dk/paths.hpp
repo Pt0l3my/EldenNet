@@ -1,6 +1,6 @@
 #pragma once
 // Where the map's files and the text lie in the game's archives, made from a map's own numbers: a few patterns, and no
-// list of paths (0013 §12.1; leads until `devkit map` and `devkit text` have run on the owner's PC, O48).
+// list of paths (0013 §12.1; each found its files on the owner's PC, §12.3).
 #include <cstdint>
 #include <optional>
 #include <string>

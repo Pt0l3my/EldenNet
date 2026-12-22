@@ -51,6 +51,7 @@ inline constexpr std::size_t kPartTypes = 16;
 struct MapCount {
   MapId map;
   std::optional<Fault> fault;  // the placement file's; nothing below was then read
+  std::uint32_t version = 0;   // the placement file's
   std::uint64_t models = 0;
   std::uint64_t parts = 0;
   std::array<std::uint64_t, kPartTypes> by_type{};  // the last counts every type from there on
@@ -155,7 +156,7 @@ struct MapPlan {
   std::vector<MapSquare> squares;
   std::vector<MapId> others;                  // read whole, without a ground check
   std::vector<std::uint8_t> image_areas;
-  std::uint8_t image_columns = 16, image_rows = 16;  // the squares asked for
+  std::uint8_t image_columns = 20, image_rows = 20;  // the squares asked for: the base map's reach column 14 and row 16
 };
 [[nodiscard]] MapPlan usual_plan();
 

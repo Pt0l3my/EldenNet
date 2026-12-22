@@ -46,6 +46,7 @@ struct PlacedPart {
   bool block = true;  // whether it has the block with the entity number
 };
 struct PlacementSpec {
+  std::uint32_t version = 73;
   std::vector<PlacedModel> models;
   std::vector<PlacedPart> parts;
   bool parts_first = false;
