@@ -229,7 +229,7 @@ stroke  rule          340, 764 1540x423  r5 w1 clip1
 text    gold          365, 784   58x20   clip1 glyphs 6 "Events"
 text    ink.faint    1842, 784    8x25   clip1 glyphs 1 "-"
 text    ink.mute      365, 809  439x25   clip1 glyphs 43 "Newest first, the last 100 you saw or felt yourself."
-text    ink.mute      365, 854   34x25   clip1 glyphs 4 "What"
+text    ink.mute      365, 854   34x25   clip1 glyphs 4 "Sort"
 fill    ground.well   409, 849  120x35   r3 clip1
 stroke  edge          409, 849  120x35   r3 w1 clip1
 text    ink.faint     419, 854    8x25   clip1 glyphs 1 "‹"
@@ -241,25 +241,36 @@ stroke  edge          584, 849  120x35   r3 w1 clip1
 text    ink.faint     594, 854    8x25   clip1 glyphs 1 "‹"
 text    ink.hi        612, 854   25x25   clip1 glyphs 3 "All"
 text    ink.faint     684, 854    8x25   clip1 glyphs 1 "›"
+text    ink.mute      724, 854   34x25   clip1 glyphs 4 "What"
+fill    ground.well   768, 849  120x35   r3 clip1
+stroke  edge          768, 849  120x35   r3 w1 clip1
+text    ink.faint     778, 854    8x25   clip1 glyphs 1 "‹"
+text    ink.hi        796, 854   25x25   clip1 glyphs 3 "All"
+text    ink.faint     868, 854    8x25   clip1 glyphs 1 "›"
 text    ink.mute      365, 902   25x25   clip1 glyphs 3 "Who"
 text    ink.mute      862, 902   34x25   clip1 glyphs 4 "What"
-text    ink.mute     1380, 902   76x25   clip1 glyphs 8 "Play time"
+text    ink.mute     1199, 902   76x25   clip1 glyphs 8 "Play time"
+text    ink.mute     1493, 902   34x25   clip1 glyphs 4 "Sort"
 line    rule          365, 932 1490x1    clip1
 text    ink.hi        365, 948  103x28   clip1 glyphs 10 "Marsh guard"
 text    ink.body      862, 950   84x25   clip1 glyphs 9 "Struck you"
-text    ink.body     1380, 950   34x25   clip1 glyphs 4 "0:12"
+text    ink.body     1199, 950   34x25   clip1 glyphs 4 "0:12"
+text    ink.body     1493, 950  143x25   clip1 glyphs 15 "Fights and deaths"
 line    rule          365, 992 1490x1    clip1
 text    ink.hi        365,1008   66x28   clip1 glyphs 7 "Someone"
 text    ink.body      862,1010  110x25   clip1 glyphs 11 "Turned on you"
-text    ink.body     1380,1010   34x25   clip1 glyphs 4 "0:12"
+text    ink.body     1199,1010   34x25   clip1 glyphs 4 "0:12"
+text    ink.body     1493,1010  143x25   clip1 glyphs 15 "Fights and deaths"
 line    rule          365,1052 1490x1    clip1
 text    ink.hi        365,1068  197x28   clip1 glyphs 19 "Oswin the Lamplighter"
 text    ink.body      862,1070  118x25   clip1 glyphs 12 "Spoke with you"
-text    ink.body     1380,1070   34x25   clip1 glyphs 4 "0:12"
+text    ink.body     1199,1070   34x25   clip1 glyphs 4 "0:12"
+text    ink.body     1493,1070   51x25   clip1 glyphs 6 "People"
 line    rule          365,1112 1490x1    clip1
 text    ink.hi        365,1128   28x28   clip1 glyphs 3 "You"
 text    ink.body      862,1130   34x25   clip1 glyphs 4 "Died"
-text    ink.body     1380,1130   34x25   clip1 glyphs 4 "0:10"
+text    ink.body     1199,1130   34x25   clip1 glyphs 4 "0:10"
+text    ink.body     1493,1130  143x25   clip1 glyphs 15 "Fights and deaths"
 fill    ground.2      340,1207 1540x285  r5 clip1
 stroke  rule          340,1207 1540x285  r5 w1 clip1
 text    gold          365,1227   67x20   clip1 glyphs 7 "Related"
@@ -289,4 +300,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 263 items, 7972 vertices, 23748 indices, 4 commands; check_draw_list: passes
+# 272 items, 8216 vertices, 24324 indices, 4 commands; check_draw_list: passes
