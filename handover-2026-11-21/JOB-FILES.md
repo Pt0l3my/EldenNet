@@ -1,6 +1,8 @@
-# Job files: a focused job as data (draft for Engine, 2026-12-22)
+# Job files: a focused job as data (accepted by Engine, 2026-12-22)
 
-Status: a draft for Engine to rule on (K314, 2). Nothing of it is built. It asks for no new kind of reading.
+Status: Engine accepted the form with four additions (K315), which are written in below and marked. Nothing of it is
+built: it comes after package 50 has gone out, with section 7 as its proof and one full verification. It asks for no
+new kind of reading.
 
 ## 1. Why
 
@@ -59,6 +61,11 @@ title = "Stand still"
 - `object` is a label of a closed list: the objects the round names or the layout places today (`menus`, `hud`,
   `loading`, `game_state`, `world_clock`, `talk_record`, `save_data`, `sheet`, `player`, `parts`). A label that is on
   the list but not placed in this build is a line in the log and a "not gathered", as now.
+- Each label carries in code its own greatest extent (K315, a): `from` + `span` lies inside it, or the file is
+  refused. The limits of section 4 are totals, and without one for each label a file could walk past its object.
+- Each label carries in code the ranges that are never written (K315, b), since an object may hold a name (the
+  player's, a save slot's). A watch across such a range is cut there, and the report counts the cuts. This stands
+  beside the name guard and the scrub, which work as before.
 - `expect` is a closed list of questions the round can answer while the tester still plays:
   - `looks`: the tape read this step's span.
   - `changed`: a `[[watch]]` of the job, named by its place in the file, read differently after this step than before.
@@ -66,7 +73,8 @@ title = "Stand still"
   - `bar`: a foe's bar came up.
 
 `expect` is the part that helps the data and not only the pace: a step that gathered nothing says so on the panel at
-once, so it can be done again in the same sitting.
+once, so it can be done again in the same sitting. A "not gathered" never stops the job and never takes a mark away:
+it only offers the step again (K315).
 
 ## 4. What a job file can never ask for
 
@@ -83,12 +91,18 @@ once, so it can be done again in the same sitting.
 ## 5. Refusal
 
 The whole file is refused, before the game is started, for: a schema other than 1; a key, a label or an `expect` that
-is not on its list; a value outside its limits; two `[[watch]]` of one object that overlap; more than 15 marks; a
+is not on its list; a value outside its limits or its label's extent; `sheet` or `save_data` where the start file
+does not carry `--allow-sheet` (section 9); two `[[watch]]` of one object that overlap; more than 15 marks; a
 step's text over its length; bytes that are not printable ASCII; a file over 32 KiB. The message gives the line and
 the rule. The DLL reads the file again by itself and refuses by the same reader: then the round does not start.
 
 The start file passes the file's SHA-256, `JOBS.json` carries the same, and the launcher compares. The report records
 the hash, so that the data can always be laid beside the exact job it came from.
+
+One id, one file (K315, c): where `job-<id>` already holds data of a file with another SHA-256, the launcher refuses
+and says so. A rerun of the same file adds to the folder. Lodestar's reading of "adds": the first run's files stay as
+they are and each rerun writes into a folder of its own inside (`again-1`, `again-2`), so that a second try never
+costs the first. (Today a rerun writes over that job's files.)
 
 ## 6. How the dry run proves a new file
 
@@ -99,8 +113,10 @@ the hash, so that the data can always be laid beside the exact job it came from.
    - the tape's own roots equal to the file's `[[watch]]` and the shared ones: none missing and none more;
    - looks in every span; every `expect` answered, and answered yes where the fake game plays that event;
    - the tape's checker, the scrub's counts and the report's checker clean;
-   - files in the job's folder and nowhere else, and none of the fake game's planted text or names in them.
-3. The package's hashes, the privacy sweep and the README, read as now.
+   - files in the job's folder and nowhere else, and none of the fake game's planted text or names in them. The fake
+     game plants a name in every range that is never written (section 3), and no tape may hold it.
+3. The package's hashes and the privacy sweep. The step texts are read by the owner, so they pass the sweep and
+   Engine's reading as the README does (K315, d): the check of printable ASCII is not enough for that.
 
 The lists prove that the file is understood; the case proves that the job does what the file says. A job that needs
 the fake game to play something new (an event it does not have) changes the harness only.
@@ -117,11 +133,11 @@ the fake game to play something new (an event it does not have) changes the harn
 
 A new kind of reading, a new label or a new `expect`; a higher limit; any change to the DLL, the launcher or the tool.
 
-## 9. Questions for Engine
+## 9. Engine's rulings on the three questions (K315)
 
-1. Where should the reader lie? I recommend en-gal, beside the layout's reader. en-proto keeps the plan number (one
-   new plan, "a job file"), and the DLL gets the file's path the way it gets `gal/` now.
-2. Is `expect` in the first version? I recommend yes, with the four above.
-3. `sheet` and `save_data` hold the owner's numbers (level, runes, what they carry). They were allowed for package
-   50's job 4. I recommend that a file naming either is refused unless its start file also carries `--allow-sheet`,
-   which I write only after the owner has agreed for that package.
+1. The reader lies in en-gal, beside the layout's reader. en-proto keeps the plan number (one new plan, "a job file"),
+   and the DLL gets the file's path the way it gets `gal/` now.
+2. `expect` is in the first version, with the four above.
+3. `sheet` and `save_data` hold the owner's numbers (level, runes, what they carry). A file naming either is refused
+   unless its start file also carries `--allow-sheet`, which Lodestar writes only after the owner's word for that
+   package.

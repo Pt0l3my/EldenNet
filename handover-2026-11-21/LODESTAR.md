@@ -294,7 +294,8 @@ branch does not have the line until whoever keeps it takes it.
    and whether it bears on data being gathered. The commit in the package is the one the checks ran on, a later
    change to the README or the harness is named, and a head is merged only when all of it has passed. After package
    50: the cause of `en_tools_tests`' half hour in the slow trees (figures to Engine first), the verification
-   script under `tools/`, and a job as a data file, whose form is drafted in [JOB-FILES.md](JOB-FILES.md).
+   script under `tools/`, and a job as a data file, whose form Engine accepted with four additions (K315):
+   [JOB-FILES.md](JOB-FILES.md).
    **Package 49, written; its whole verification under way when this was written** (`feat/lodestar` at
    2606dd7e, 2026-12-20): the contact sheet as below (`eldennet-engine foes-sheet`, compiled only where the probe
    option is on; the pictures' name rule now en-proto's `shot_parts`, one function for the launcher and the
