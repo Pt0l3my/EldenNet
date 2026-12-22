@@ -327,8 +327,9 @@ inline constexpr std::size_t kCallsBodyMax = 240 * 1024;  // bytes of the body, 
 //
 // - `system.performance`: tiles of EldenNet's own steps' 99th percentiles (the core's, and the reader's, C3's task);
 //   `budgets`, C3's limits for the reader's step beside its figures, a check each (passed within, a warning over);
-//   `tasks`, a row per kind of step this session (steps, mean, p99, longest); `storage`, in words, what this version
-//   keeps (no database; the conversations' log in memory, its entries and those that gave way). Only what EldenNet
+//   `tasks`, a row per kind of step this session (steps, mean, p99, longest); `storage`, in words, what is kept: the
+//   played character's file, by its size, its backups by count and newest time (once it is open, as MemoryFacts has
+//   them), and the conversations' log in memory, its entries and those that gave way. Only what EldenNet
 //   measured of its own work: no frame cost (it has no callback on GraceUI's frame in this version) and no memory (it
 //   counts none), and a row whose kind of step has not run yet is left out. No path, no SteamID.
 // - `traces`: tiles of the session's first pages (the median, and the 90th percentile from kTraceP90Lines lines on),

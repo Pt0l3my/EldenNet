@@ -519,6 +519,7 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
         break;
       }
       case W::Backups:
+        f.bytes = rows->bytes;
         f.backups = rows->backups;
         f.backup_times.clear();
         for (const std::int64_t w : rows->backup_walls) f.backup_times.push_back(local_of(w));

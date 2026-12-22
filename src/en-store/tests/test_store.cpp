@@ -933,6 +933,7 @@ TEST_CASE("store: the pages' reads: journeys, a journey's conversations, a trans
   const db::PageRows backups = page(db::PageQuery{db::PageQuery::What::Backups});
   CHECK(backups.backups == 1);
   REQUIRE(backups.backup_walls.size() == 1);
+  CHECK(backups.bytes >= 4096);  // the open file's own size, for System › Performance
   // Nothing open: refused.
   rig.ok(rig.send(db::Close{}));
   CHECK(std::holds_alternative<db::Failed>(rig.send(db::PageQuery{db::PageQuery::What::Journeys}).result));

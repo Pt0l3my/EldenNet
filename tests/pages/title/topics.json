@@ -2224,8 +2224,8 @@
     "storage": {
       "items": [
         {
-          "label": "Database",
-          "value": "None in this version: what is said stays in memory until the game closes"
+          "label": "Memories",
+          "value": "No file is open: each character's are in a file of its own, opened as you play it"
         },
         {
           "label": "Kept in memory",

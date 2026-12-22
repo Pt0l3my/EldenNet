@@ -594,6 +594,7 @@ struct PageRows {
   std::vector<ConversationRow> conversations;  // newest first
   std::vector<StoredEvent> lines;              // Transcript: its PlayerSaid and NpcSaid rows, oldest first
   std::vector<MemoryCard> cards;               // by persona
+  std::uint64_t bytes = 0;                 // Backups: the open file's size, its write-ahead log with it
   std::uint32_t backups = 0;
   std::vector<std::int64_t> backup_walls;  // newest first
   std::vector<StoredEvent> moments;        // Graph: oldest first, without text or audience (events' moments_of)

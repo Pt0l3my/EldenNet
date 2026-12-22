@@ -1123,6 +1123,14 @@ std::string step_of(std::uint64_t us) {
   return text;
 }
 
+// A file's size as Performance shows it: "184 KB", "3.4 MB".
+std::string size_of(std::uint64_t bytes) {
+  if (bytes < 1'000'000) return grouped((bytes + 999) / 1000) + " KB";
+  char text[32];
+  std::snprintf(text, sizeof text, "%.1f MB", static_cast<double>(bytes) / 1'000'000.0);
+  return text;
+}
+
 json performance_body(const SpaceFacts& f) {
   if (f.perf == nullptr) return json::object();
   const proto::PerfView& p = *f.perf;
@@ -1156,9 +1164,18 @@ json performance_body(const SpaceFacts& f) {
   task("The core: each step", p.core);
   json columns = json::array({column("task", "Task"), column("steps", "Steps", true), column("mean", "Mean", true),
                               column("p99", "p99", true), column("longest", "Longest", true)});
-  // Storage, in words: no database in this version; the conversations' log in memory, once the core's is known.
+  // Storage, in words: the played character's file and its backups, and the conversations' log, once the core's is known.
   json items = json::array();
-  items.push_back(item("Database", "None in this version: what is said stays in memory until the game closes"));
+  if (f.memory != nullptr && f.memory->loaded) {
+    std::string kept = "Kept in a file of this character's own";
+    if (f.memory->bytes != 0) kept += ", " + size_of(f.memory->bytes);
+    items.push_back(item("Memories", std::move(kept)));
+    std::string backups = f.memory->backups == 0 ? std::string("None yet") : std::to_string(f.memory->backups);
+    if (!f.memory->backup_times.empty()) backups += ", the newest from " + time_words(f.memory->backup_times.front());
+    items.push_back(item("Backups", std::move(backups)));
+  } else {
+    items.push_back(item("Memories", "No file is open: each character's are in a file of its own, opened as you play it"));
+  }
   if (p.log_known) {
     std::string held = grouped(p.log_entries) + (p.log_entries == 1 ? " entry" : " entries") +
                        " from this session's conversations, " + grouped(p.log_capacity) + " at most";

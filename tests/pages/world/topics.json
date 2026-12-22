@@ -4063,8 +4063,12 @@
     "storage": {
       "items": [
         {
-          "label": "Database",
-          "value": "None in this version: what is said stays in memory until the game closes"
+          "label": "Memories",
+          "value": "Kept in a file of this character's own, 3.4 MB"
+        },
+        {
+          "label": "Backups",
+          "value": "3, the newest from 27 November 2026, 14:05"
         },
         {
           "label": "Kept in memory",

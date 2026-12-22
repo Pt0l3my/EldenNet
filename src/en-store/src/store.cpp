@@ -628,6 +628,12 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                             rows.what = q.what;
                             rows.backups = static_cast<std::uint32_t>(b.count);
                             rows.backup_walls = b.walls;
+                            std::filesystem::path file = pt_->folder.live(pt_->key.slot, pt_->key.fp8);
+                            for (const char* more : {"", "-wal"}) {
+                              std::error_code ec;
+                              const std::uintmax_t n = std::filesystem::file_size(file += more, ec);
+                              if (!ec) rows.bytes += n;
+                            }
                             return proto::DbResult{seq, std::move(rows)};
                           }
                           return query([&] { return page(*pt_, q); });

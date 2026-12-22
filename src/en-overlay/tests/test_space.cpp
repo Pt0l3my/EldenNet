@@ -2813,8 +2813,8 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
   CHECK(tasks["rows"][2] == json{{"task", "The core: each step"}, {"steps", "15,300"}, {"mean", "0.02 ms"},
                                  {"p99", "0.06 ms"}, {"longest", "2.90 ms"}});
   CHECK(b["storage"]["items"] ==
-        json::array({{{"label", "Database"},
-                      {"value", "None in this version: what is said stays in memory until the game closes"}},
+        json::array({{{"label", "Memories"},
+                      {"value", "No file is open: each character's are in a file of its own, opened as you play it"}},
                      {{"label", "Kept in memory"},
                       {"value", "0 entries from this session's conversations, 4,096 at most"}}}));
 
@@ -2824,7 +2824,13 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
   CHECK(b["budgets"]["checks"][0]["detail"] == "0.12 ms, within its 0.15 ms limit");
   CHECK(b["budgets"]["checks"][1]["state"] == "warn");
   CHECK(b["budgets"]["checks"][1]["detail"] == "0.64 ms, over its 0.50 ms limit");
-  CHECK(b["storage"]["items"][1]["value"] == "37 entries from this session's conversations, 4,096 at most");
+  // The played character's file by its size, its backups by count and newest time; never a path.
+  REQUIRE(b["storage"]["items"].size() == 3);
+  CHECK(b["storage"]["items"][0] ==
+        json{{"label", "Memories"}, {"value", "Kept in a file of this character's own, 3.4 MB"}});
+  CHECK(b["storage"]["items"][1] ==
+        json{{"label", "Backups"}, {"value", "3, the newest from 27 November 2026, 14:05"}});
+  CHECK(b["storage"]["items"][2]["value"] == "37 entries from this session's conversations, 4,096 at most");
   b = s.body("system.performance", facts_of("multiplayer"));
   CHECK(b["storage"]["items"][1]["value"] ==
         "4,096 entries from this session's conversations, 4,096 at most; the 212 oldest gave way to newer ones");
@@ -2841,10 +2847,19 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
   CHECK(s.body("system.performance", none) == json::object());
   for (const char* state : kStates) {
     const std::string text = s.body("system.performance", facts_of(state)).dump();
-    for (const char* never : {"frame", "Frame", "memory use", "MB", "FPS"}) {
+    for (const char* never : {"frame", "Frame", "memory use", "FPS"}) {
       CHECK_MESSAGE(text.find(never) == std::string::npos, never);
     }
   }
+  // A small file, with no backup yet.
+  SpaceFacts fresh = facts_of("title");
+  MemoryFacts kept;
+  kept.loaded = true;
+  kept.bytes = 135'169;
+  fresh.memory = &kept;
+  const json stored = s.body("system.performance", fresh)["storage"]["items"];
+  CHECK(stored[0]["value"] == "Kept in a file of this character's own, 136 KB");
+  CHECK(stored[1]["value"] == "None yet");
   // A long step reads in its unit: tenths of a millisecond from 10 ms, seconds from one.
   en::proto::PerfView slow;
   slow.core = en::proto::StepTimes{1, 25'000, 25'000, 1'500'000};

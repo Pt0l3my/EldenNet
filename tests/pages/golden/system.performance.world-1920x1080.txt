@@ -214,27 +214,30 @@ text    ink.body     1044, 912   51x25   clip1 glyphs 6 "80,100"
 text    ink.body     1284, 912   59x25   clip1 glyphs 6 "0.02 ms"
 text    ink.body     1532, 912   59x25   clip1 glyphs 6 "0.10 ms"
 text    ink.body     1780, 912   59x25   clip1 glyphs 6 "6.10 ms"
-fill    ground.2      340, 989 1540x190  r5 clip1
-stroke  rule          340, 989 1540x190  r5 w1 clip1
+fill    ground.2      340, 989 1540x250  r5 clip1
+stroke  rule          340, 989 1540x250  r5 w1 clip1
 text    gold          365,1009   67x20   clip1 glyphs 7 "Storage"
 text    ink.faint    1842,1009    8x25   clip1 glyphs 1 "-"
 line    rule          365,1044 1490x1    clip1
-text    ink.hi        365,1060   75x28   clip1 glyphs 8 "Database"
-text    ink.body      862,1062  608x25   clip1 glyphs 59 "None in this version: what is said stays in memory until the game closes"
+text    ink.hi        365,1060   75x28   clip1 glyphs 8 "Memories"
+text    ink.body      862,1062  388x25   clip1 glyphs 37 "Kept in a file of this character's own, 3.4 MB"
 line    rule          365,1104 1490x1    clip1
-text    ink.hi        365,1120  131x28   clip1 glyphs 12 "Kept in memory"
-text    ink.body      862,1122  498x25   clip1 glyphs 51 "37 entries from this session's conversations, 4,096 at most"
-fill    ground.2      340,1199 1540x175  r5 clip1
-stroke  rule          340,1199 1540x175  r5 w1 clip1
-text    gold          365,1219   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1249 1490x1    clip1
-text    ink.hi        380,1263   56x28   clip1 glyphs 6 "Status"
-text    ink.mute      862,1264  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
-text    gold         1820,1263    9x28   clip1 glyphs 1 "→"
-line    rule          365,1304 1490x1    clip1
-text    ink.hi        380,1318   56x28   clip1 glyphs 6 "Traces"
-text    ink.mute      862,1319  472x25   clip1 glyphs 46 "How long each line took, from its request to the screen."
-text    gold         1820,1318    9x28   clip1 glyphs 1 "→"
+text    ink.hi        365,1120   66x28   clip1 glyphs 7 "Backups"
+text    ink.body      862,1122  354x25   clip1 glyphs 35 "3, the newest from 27 November 2026, 14:05"
+line    rule          365,1164 1490x1    clip1
+text    ink.hi        365,1180  131x28   clip1 glyphs 12 "Kept in memory"
+text    ink.body      862,1182  498x25   clip1 glyphs 51 "37 entries from this session's conversations, 4,096 at most"
+fill    ground.2      340,1259 1540x175  r5 clip1
+stroke  rule          340,1259 1540x175  r5 w1 clip1
+text    gold          365,1279   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1309 1490x1    clip1
+text    ink.hi        380,1323   56x28   clip1 glyphs 6 "Status"
+text    ink.mute      862,1324  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
+text    gold         1820,1323    9x28   clip1 glyphs 1 "→"
+line    rule          365,1364 1490x1    clip1
+text    ink.hi        380,1378   56x28   clip1 glyphs 6 "Traces"
+text    ink.mute      862,1379  472x25   clip1 glyphs 46 "How long each line took, from its request to the screen."
+text    gold         1820,1378    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
