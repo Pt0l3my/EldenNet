@@ -1,0 +1,176 @@
+# Proposal 0013: the devkit's reader
+
+**Status: draft for Engine's reading, 2026-12-22 (roadmap S7.11.c and d; O73 to O75, O79, O102). Nothing is built.**
+A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
+its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48).
+
+## 1. In short
+
+- One C++ library, `en_devkit`, finds a file in the game's archives by its path, decrypts it, unpacks it and hands the
+  bytes to its caller in memory. It writes nothing of the game to disk and holds no code that reads the game's memory.
+- Its cryptography is our own code: two small published algorithms, checked against published vectors. Oodle is the
+  copy in the player's own game folder. No new library is added at first (§4).
+- The whole reader rests on one thing nobody has tried: finding the archive keys in the game's executable. A small run
+  on the owner's PC should answer that first, before the rest is built (§5, §9.1).
+
+## 2. Where it sits
+
+| | |
+|---|---|
+| Code | `devkit/include/en/dk/`, `devkit/src/`, `devkit/tests/`; fuzz targets as `fuzz/dk_*/` beside the others |
+| Library | `en_devkit`, namespace `en::dk`, under `en_dll_module`'s rules and `en-gal`'s lints (ARCH §2.4): `Expected`, nothing thrown |
+| May link | `en_proto` and `en_gal`'s offline part (the PE reader, the report writer). A configure-time link rule holds it there, so it cannot link `en_gal_game`: "never the game's memory" is a property of the build |
+| Linked by | `en-tools` now; `eldennet` and `en-launcher` when they use it |
+| Commands | `eldennet-engine devkit keys`, `devkit check`, in the pattern of `lodestar`. This replaces the separate `eldennet-dk` of proposal 0002 §2.5 |
+
+## 3. The parts and the interface
+
+| Part | Does |
+|---|---|
+| `install` | Takes the game's folder. Pairs each `.bhd` with its `.bdt`, there and one folder down, and numbers them. No list of the game's files is carried |
+| `file` | Reads at a position, sharing the file for reading, writing and deleting, so it never stands in the game's way. Tests give it bytes in memory |
+| `keys` | Finds the archive keys and proves them (§5) |
+| `rsa`, `aes` | The RSA public operation, and AES-128 decryption. Neither can sign or encrypt |
+| `archive` | The decrypted index, the path hash, and reading one entry with its encrypted ranges |
+| `dcx`, `oodle` | The compressed container, and the player's own Oodle library behind an interface that tests replace |
+| `bnd4` | A binder's list of inner files, as views into the caller's bytes |
+
+```cpp
+Expected<Install, Fault> open_install(const FolderSource&, const Limits&, StopToken);  // keys: searches 1 and 2 only
+const InstallState&      Install::state() const;          // per archive: opened, absent, or the Fault
+Expected<Entry, Fault>   Install::find(std::string_view path) const;       // sizes and the archive's number
+Expected<Bytes, Fault>   Install::read(const Entry&, StopToken) const;     // decrypted, still packed
+Expected<Bytes, Fault>   unpack(std::span<const std::byte> dcx, Unpacker&, const Limits&);
+Expected<Binder, Fault>  open_binder(std::span<const std::byte>, const Limits&);
+```
+
+The caller brings the path, for example from a map's number, and decides what to do with the bytes. The library has no
+call that lists names (the index holds hashes only) and none that writes a file. An `Install` starts no thread and may
+be read from several.
+
+## 4. Cryptography and decompression
+
+| Need | Choice | Why, and what was set aside |
+|---|---|---|
+| RSA, public operation, 2048 bits | Our own, about 150 lines | It protects no secret here: it opens a file, and a mistake shows as a failed check. EldenNet already has its own BLAKE3 on the same terms. Set aside: Mbed TLS (Apache-2.0 or GPL-2.0+) and OpenSSL (Apache-2.0), large for one operation; Windows' own CNG, which the Linux tests, sanitizers and fuzzers could not run |
+| AES-128, decryption by block | Our own, checked against FIPS 197 and SP 800-38A | The same. If it is too slow for the map, the processor's AES instructions come next |
+| Oodle (KRAK) | The player's own `oo2core_6_win64.dll`, loaded by its full path from the game folder, never copied | Decided (O74). DataPiler already calls it on the owner's PC (WHY§72). Windows only |
+| zlib (zlib licence), Zstandard (BSD-3-Clause, or GPL-2.0) | Not yet | Both licences read, and both fit. The match counts which packings the files use (§9.2), and a library is added only for one EldenNet needs |
+
+## 5. The keys
+
+**What we look for.** Each archive's index is a run of 256-byte blocks encrypted with RSA, and the game must hold the
+public key that opens them (a lead, ER08 §4.1). Three searches of the executable file, the cheapest first, none with a
+byte of the game in it:
+
+1. the usual text form of an RSA public key (PEM), in 8-bit or 16-bit letters;
+2. the usual binary form (DER, as PKCS #1 publishes it: a sequence of two whole numbers, the first of 2048 bits);
+3. if neither gives a key, a trial: every 256-byte number in the file that could be such a key, in either byte order,
+   is tried on the first index. One trial takes 24 µs in this container, so an 80 MB file is about 16 minutes of one
+   core, or two shared by eight. After one hit, only its surroundings are searched for the others.
+
+The trial exists in the `keys` command alone, never in the DLL or the launcher. If it is the only search that finds the
+keys, the run says how they lie (byte order, alignment, even spacing or not), and I write a quick search from that
+before going on.
+
+**The proof.** A candidate is a key only if it opens an index whole: every block comes out with the leading zero that a
+right key gives (a wrong one passes a block about once in 185), the result begins as an index does, and every entry
+lies inside its `.bdt`. We hold no key to compare with, and need none.
+
+**What happens to a key.** It lives in one object with no way to read, print or copy it out, is wiped when the install
+is closed, and is found again at each start. No file, log or report holds a key, a digest of one, or its place.
+
+**If none is found**, the work stops and the owner gets the options. Those I see today, none chosen: the player unpacks
+the few files the map needs with a tool of their own, and EldenNet reads those; or EldenNet in the game finds the keys
+there, for its own use, which would amend O75. Built-in keys are not an option.
+
+## 6. Limits
+
+| | Limit |
+|---|---|
+| Index | 64 MiB, 500,000 entries (the whole game is said to have about 131,000 files, ER08 §4.1) |
+| One file | 512 MiB stored, 1 GiB unpacked; a caller sets its own, lower. In the game: 64 MiB until the map's reading is measured |
+| Binder | 50,000 inner files, names of 1,024 characters, 4 binders deep (DataPiler's own limits) |
+| Time | Every read checks the caller's stop token at least once per MiB. The trial stops at 4 minutes and says that it was cut |
+
+Every size is checked against what is really there before memory is asked for, with checked arithmetic.
+
+## 7. How it fails
+
+A `Fault` is a kind and a few numbers: `not_found`, `busy` (another program holds the file), `io`, `malformed`,
+`too_large`, `unsupported`, `no_key`, `no_oodle`, `stopped`. Its text never holds a path, a name or a byte of the data.
+
+One archive that does not open leaves the others usable, and an expansion that is not installed is `absent`, not a
+fault. The library never retries. In the game a fault turns off only what needed the file: the map falls back to
+GraceUI's drawn base (WHY§56).
+
+**When a mod replaces a file (WHY§1165).** The reader reads the install's archives and nothing else, and every result
+says so. It never looks for a mod loader's files or profile by itself (O47). A caller may name mod folders the player
+gave in EldenNet's settings; `find` then also answers whether such a folder holds the same path:
+
+- `as_installed`: folders were named, and none holds this path;
+- `replaced`: one does, so the game may run other data than was read;
+- `not_checked`: no folder was named.
+
+Whether the map should then draw the mod's file is a question for the map's own step (S7.9.c), not for this one.
+
+## 8. Tests, with no game file
+
+- **Archives of our own.** A writer in the tests makes small archives, DCX files and binders of invented bytes, with an
+  RSA pair built when the test runs, so no key file is ever committed. Keys are planted in an invented executable in
+  all three forms, with decoys beside them.
+- **Oracles that are not ours.** AES against the published vectors; RSA against Python's own arithmetic.
+- **A stand-in Oodle**: a small DLL of ours with the same export, for the Windows builds under Wine; an `Unpacker` in
+  memory elsewhere. The file part is tested under Wine with another program holding the file open.
+- **Hostile input.** A fuzz target for each parser (`dk_keys`, `dk_index`, `dk_dcx`, `dk_bnd4`), and every truncation
+  and every size field of the small archives, under the address, undefined-behaviour and thread sanitizers.
+
+The writer and the reader share one understanding of the formats, so these tests show that the reader is sound, not
+that the formats are right. Only the owner's files show that, which is what the runs are for.
+
+## 9. The runs on the owner's PC
+
+Each is one zip and a double-click, which opens Windows' file window to point at the game. The README and the first
+run show the disclosure (proposal 0002 §2.4). One small file comes back, written and checked by the numbers-only
+report code; nothing is sent by itself.
+
+### 9.1 The key check (new, before the reader is finished)
+
+The game closed; at most five minutes. Per archive, by our own number: which search found its key, or none; whether the
+index opened whole; how many entries it has. Also how long each search took, and whether the trial was cut.
+
+- **Pass:** every archive present opened. The rest of the reader is then built.
+- **Some opened:** I report which searches worked, and we decide on that.
+- **None:** the work stops (§5).
+
+It needs `file`, `keys`, `rsa` and the index's part of `archive` only.
+
+### 9.2 The match (S7.11.c)
+
+The owner also points at the folder that Smithbox unpacked in DataPiler's workspace. The run takes each file's place in
+that folder as its path, so no path of the game is in the package. It looks up every one of them, then compares the
+bytes of an even sample for three minutes. After that it asks for the game to be started, offline as in the earlier
+rounds, and repeats a short part. The file that comes back holds counts only: looked up, found, matched, missed, and
+the packings met, plus whether Oodle opened a sample to the size its header gives.
+
+- **Pass:** every file compared matches, with the game closed and again while it runs.
+- A miss whose size also differs is counted apart: if the game was updated after the unpacking, that is the likely
+  cause, and one folder is unpacked again before the reader is blamed.
+
+## 10. The order of the work
+
+1. `keys`, `rsa` and the index, their tests and fuzz targets, then the key check (§9.1).
+2. The rest of the reader on invented files, then the match (§9.2). That is the first milestone.
+3. The map's files and the text (S7.11.d), with the log's own measurements as the checks (WHY§62 to §94).
+
+## 11. What is open
+
+**For the owner:** whether the key check runs first, as a run of its own. *Recommended: yes.* It costs one more short
+run, and it tells us whether the reader can work at all before the rest is built.
+
+**For Engine:**
+
+- `devkit` in ARCH §2.3's table and the link rules, as §2 has it.
+- Two report kinds, `devkit-keys` and `devkit-check`, in `en-gal`'s report vocabularies: a change in Lodestar's files.
+- The limit in the game (§6), and which of EldenNet's threads will read.
+- Whether Smithbox's unpacked copy is still on the owner's PC, and from which version of the game.
