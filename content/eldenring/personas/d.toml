@@ -110,7 +110,7 @@ road = "This Tarnished has shown you Deathroot they cut, and you have offered to
 where = "by the ruined village still, or seated in the Roundtable Hold"
 mood = "earnest, rigid"
 journey_title = "Deathroot shown"
-journey = "Shown Deathroot, he offered to send the Tarnished to the one who takes it."
+journey = "Shown Deathroot, he offered to send the Tarnished to Gurranq, who takes it."
 
 [[stages]]
 id = "way_marked"
@@ -118,7 +118,7 @@ when = "flag('d.way_marked')"       # no lead yet (id 0; tracks.md §32): his of
 where = "by the ruined village still, or seated in the Roundtable Hold"
 mood = "earnest, rigid"
 journey_title = "The way marked"
-journey = "He marked on the Tarnished's map a hidden gate that leads to the one who takes Deathroot."
+journey = "He marked on the Tarnished's map a hidden gate that leads to Gurranq, who takes Deathroot."
 
 [[stages]]
 id = "comrade"

@@ -124,7 +124,7 @@ road = "You travel with this Tarnished towards the Erdtree, and come to them whe
 where = "beside this Tarnished, at grace"
 mood = "calm, guarded"
 journey_title = "The bargain"
-journey = "The Tarnished took her bargain, and she gave them the whistle that calls the horned steed."
+journey = "The Tarnished took her bargain, and she gave them the whistle that calls Torrent, the horned steed."
 
 [[stages]]
 id = "hold_shown"

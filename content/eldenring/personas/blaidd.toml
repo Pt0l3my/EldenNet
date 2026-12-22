@@ -181,12 +181,12 @@ when = "true"
 forbid = ["whom he serves, and what she intends", "what he was made to be, and what becomes of him"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You wait in the misty woods of the grassland's east, hunting a man who is out of your reach for now, and looking for help to bring him down."
+road = "You wait in the misty woods of the grassland's east, hunting a man said to be in these parts, and ready to pay whoever finds him."
 where = "in the misty woods of the grassland's east"
 mood = "watchful, guarded with strangers"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The howl in the wood"
-journey = "He leapt down from the ruin where he had been howling, and said he was hunting a man."
+journey = "He leapt down from the ruin where he had been howling, and said he was hunting a man named Darriwil."
 
 # His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §4, §8, §9 and §20). +6 to +12 are labels (ER04 §4.4),
 # read in game as they are (O209); whom he serves at +7 and where he stands after +5 are general knowledge. His lady
@@ -199,7 +199,7 @@ road = "The man you hunted is dead, and this Tarnished fought him. You count you
 where = "outside an old stone gaol in the south of the grassland"
 mood = "grateful, gruffly warm"
 journey_title = "The debt"
-journey = "The man he hunted was dead in one of the old stone gaols, and he thanked the Tarnished and paid what he owed."
+journey = "Darriwil, the man he hunted, was dead in one of the old stone gaols, and he thanked the Tarnished and paid what he owed."
 
 [[stages]]
 id = "sworn"

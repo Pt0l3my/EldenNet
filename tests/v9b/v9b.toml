@@ -1,0 +1,61 @@
+# V9b: the names again, after the lines were reworded on V9's answer (docs/lore/reviews/V9b on docs/lore), four times on
+# every server. Its flag states are V9's.
+#   eldennet-engine eval --set tests/v9b/v9b.toml --jobpack <folder>
+schema = 1
+name = "v9b"
+
+[[run]]
+pack = "v9b-the-names-again"
+code = "nb"
+kind = "test_question"
+scenario = "../scenarios/talk/v9b-yura.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v9b-the-names-again"
+code = "nb"
+kind = "test_question"
+scenario = "../scenarios/talk/v9b-blaidd.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v9b-the-names-again"
+code = "nb"
+kind = "test_question"
+scenario = "../scenarios/talk/v9b-iji.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v9b-the-names-again"
+code = "nb"
+kind = "test_question"
+scenario = "../scenarios/talk/v9b-varre.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v9b-the-names-again"
+code = "nb"
+kind = "test_question"
+scenario = "../scenarios/talk/v9b-fia.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v9b-the-names-again"
+code = "nb"
+kind = "test_question"
+scenario = "../scenarios/talk/v9b-d.toml"
+arms = ["positive"]
+repeat = 4
+
+[[run]]
+pack = "v9b-the-names-again"
+code = "nb"
+kind = "test_question"
+scenario = "../scenarios/talk/v9b-millicent.toml"
+arms = ["positive"]
+repeat = 4

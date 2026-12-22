@@ -2,12 +2,22 @@
 # (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §26, which replaces §18's table under the 80-word
 # cap, and §28), in our own words. The lore she holds is derived from her persona's `[belongs]` (proposal 0009). Every
 # line was read on Lore's sheet P26-the-witch-the-guide-and-the-voice.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
 schema = 1
 npc    = "ranni"
 drafted = "assisted"
 review  = "P26-the-witch-the-guide-and-the-voice"
 
 # ---- Block 3, her own road (tracks.md §26): each opened by a stage of her persona's track ----
+
+# The steed by his name (level 0; B31): she asks after him by it at the church.
+[[segment]]
+id      = "steed"
+block   = "self"
+when    = ["during('church_by_night')"]
+spoiler = 0
+lexicon = ["Torrent"]
+text    = "The horned steed this Tarnished can call is named Torrent, and you asked after him by that name."
 
 # The bell (level 2): from `in_tower` until `gone_ahead`, and only if the bell was taken at the church.
 [[segment]]

@@ -7,6 +7,8 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == ranni @ fresh
+self - - s0 text steed
+    The horned steed this Tarnished can call is named Torrent, and you asked after him by that name.
 known topic fact s0 text lore.beasts.spirit_beasts.spirits
     Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
 known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed

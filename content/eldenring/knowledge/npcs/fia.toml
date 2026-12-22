@@ -2,6 +2,7 @@
 # (S14.1.c's second batch, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §10), in our own words. Whose the
 # dagger is waits for `farewell` (rule 5), her purpose for `at_the_roots` (rule 6). The lore she holds is derived from
 # her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P12.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
 schema = 1
 npc    = "fia"
 drafted = "assisted"
@@ -40,4 +41,5 @@ id      = "roots"
 block   = "self"
 when    = ["since('at_the_roots')"]
 spoiler = 3
-text    = "You have come down to the roots where the dead prince lies, to lie beside him and bear a rune for those who live in death, so that they may have a place in the order to come. You need the mark of death that the lake's witch left behind."
+lexicon = ["Godwyn"]
+text    = "The one who lies here beside you is Godwyn, the dead prince. You have come down to these roots to lie with him and bear a rune for those who live in death, so that they may have a place in the order to come. You need the mark of death that the lake's witch left behind."

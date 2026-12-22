@@ -1,0 +1,15 @@
+# A flag state of V9's questions alone (tests/v9/v9.toml; docs/lore/reviews/V9 on docs/lore): the hunter met, his quarry dead.
+# Found from the talk scenarios' folder before the fixture states, and outside those that the lint and goldens walk.
+# Invented test data, our own: catalogue aliases and their values; an alias not listed reads false. No flag id and no
+# text of the game.
+schema = 1
+state = "v9_names_met"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "liurnia", "roundtable"]    # the regions stood in so far (O207)
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"runes.ge1" = true
+"blaidd.darriwil" = true

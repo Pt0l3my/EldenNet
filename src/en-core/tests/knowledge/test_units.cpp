@@ -275,7 +275,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b29_deep = in(".figures.manor.") || (in(".figures.carian.") && e.id != "lore.figures.carian.rennala");
     const bool b29 = b29_hold || b29_deep;
     // B30, people met on the road, fourteen new entries: the new court's three open only with the seat taken (level 3).
-    const bool b30 = in(".figures.road.");
+    const bool b30 = in(".figures.road.") && e.id != "lore.figures.road.sellen";
+    // B31, the names they say themselves: Sellen, as her academy remembers her.
+    const bool b31 = e.id == "lore.figures.road.sellen";
     const bool b30_court = e.id == "lore.figures.road.nepheli_court" || e.id == "lore.figures.road.kenneth" ||
                            e.id == "lore.figures.road.gostoc";
     // The entries B18 and B19 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is
@@ -315,6 +317,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const char* sheet = a1    ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
+                        : b31 ? "B31-the-names-they-say"
                         : b30 ? "B30-people-met-on-the-road"
                         : b29 ? "B29-the-people-beside-them"
                         : b28 ? "B28-landmarks"
@@ -381,7 +384,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.road.lionel", "lore.figures.road.okina", "lore.figures.road.nepheli_court",
                    "lore.figures.road.kenneth", "lore.figures.road.gostoc", "lore.figures.road.jar_bairn",
                    "lore.figures.road.diallos_keeper", "lore.figures.road.alexander_jarburg",
-                   "lore.figures.road.albus",
+                   "lore.figures.road.albus", "lore.figures.road.sellen",
                    "lore.figures.the_hold.hewg", "lore.figures.the_hold.enia", "lore.figures.the_hold.corhyn",
                    "lore.figures.the_hold.gideon", "lore.figures.the_hold.fia", "lore.figures.the_hold.d",
                    "lore.figures.the_hold.rogier", "lore.figures.the_hold.nepheli", "lore.figures.the_hold.diallos",

@@ -147,7 +147,7 @@ road = "You keep beside the dead prince where he lies among the great roots."
 where = "among the great roots, beside the dead prince"
 mood = "devoted, serene"
 journey_title = "At the roots"
-journey = "She had come down to the roots where the dead prince lay, meaning to lie beside him, and asked the Tarnished for death's brand."
+journey = "She had come down to the roots where Godwyn, the dead prince, lay, meaning to lie beside him, and asked the Tarnished for death's brand."
 
 [[stages]]
 id = "asleep"

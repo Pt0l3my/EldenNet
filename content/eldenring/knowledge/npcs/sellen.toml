@@ -1,6 +1,7 @@
 # Sellen's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
 # (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §13 and §21), in our own words. The lore she holds
 # is derived from her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P16.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
 schema = 1
 npc    = "sellen"
 drafted = "assisted"
@@ -23,8 +24,8 @@ id      = "first_master"
 block   = "self"
 when    = ["during('first_master')"]
 spoiler = 2
-lexicon = ["Caelid"]
-text    = "This Tarnished has found the first of your old masters, on the volcano. The second was sealed away in Caelid."
+lexicon = ["Caelid", "Azur", "Lusat"]
+text    = "This Tarnished has found Azur, the first of your two old masters, on the volcano. The second, Lusat, was sealed away in Caelid."
 
 # Her true body (level 2; rule 6): the sending opens here, at her asking (§21).
 [[segment]]
