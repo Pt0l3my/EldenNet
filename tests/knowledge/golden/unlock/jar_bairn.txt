@@ -84,6 +84,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == jar_bairn @ after_mohg
 = as @ fresh
++ known topic fact s1 text lore.figures.road.alexander_jarburg
+    Alexander is a great living jar and a warrior, who went out into the world to test himself.
 + known topic fact s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic fact s1 text lore.places.liurnia.jarburg
@@ -93,6 +95,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == jar_bairn @ after_morgott
 = as @ fresh
++ known topic fact s1 text lore.figures.road.alexander_jarburg
+    Alexander is a great living jar and a warrior, who went out into the world to test himself.
 + known topic fact s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic fact s1 text lore.places.liurnia.jarburg
@@ -102,6 +106,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == jar_bairn @ after_radahn
 = as @ fresh
++ known topic fact s1 text lore.figures.road.alexander_jarburg
+    Alexander is a great living jar and a warrior, who went out into the world to test himself.
 + known topic fact s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic fact s1 text lore.places.liurnia.jarburg
@@ -111,6 +117,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == jar_bairn @ after_rykard
 = as @ fresh
++ known topic fact s1 text lore.figures.road.alexander_jarburg
+    Alexander is a great living jar and a warrior, who went out into the world to test himself.
 + known topic fact s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic fact s1 text lore.places.liurnia.jarburg
@@ -120,6 +128,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == jar_bairn @ ashen
 = as @ fresh
++ known topic fact s1 text lore.figures.road.alexander_jarburg
+    Alexander is a great living jar and a warrior, who went out into the world to test himself.
 + known topic fact s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic fact s1 text lore.places.liurnia.jarburg
@@ -131,6 +141,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == jar_bairn @ capital_reached
 = as @ fresh
++ known topic fact s1 text lore.figures.road.alexander_jarburg
+    Alexander is a great living jar and a warrior, who went out into the world to test himself.
 + known topic fact s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic fact s1 text lore.places.liurnia.jarburg
@@ -140,6 +152,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == jar_bairn @ erdtree_burned
 = as @ fresh
++ known topic fact s1 text lore.figures.road.alexander_jarburg
+    Alexander is a great living jar and a warrior, who went out into the world to test himself.
 + known topic fact s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic fact s1 text lore.places.liurnia.jarburg
@@ -151,6 +165,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == jar_bairn @ festival
 = as @ fresh
++ known topic fact s1 text lore.figures.road.alexander_jarburg
+    Alexander is a great living jar and a warrior, who went out into the world to test himself.
 + known topic fact s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled
@@ -158,11 +174,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == jar_bairn @ lake_no_rune
 = as @ fresh
++ known topic fact s1 text lore.figures.road.alexander_jarburg
+    Alexander is a great living jar and a warrior, who went out into the world to test himself.
 + known topic fact s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 
 == jar_bairn @ two_runes
 = as @ fresh
++ known topic fact s1 text lore.figures.road.alexander_jarburg
+    Alexander is a great living jar and a warrior, who went out into the world to test himself.
 + known topic fact s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic fact s1 text lore.peoples.jars.living_jars#filled

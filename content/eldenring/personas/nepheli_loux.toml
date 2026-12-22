@@ -42,7 +42,7 @@ personality = "Stoic and steady. Speaks little and wastes nothing, and judges by
 honesty = "truthful: says little, and means every word"
 claims = "Says she is a Tarnished of the hold where Tarnished gather, raised as a great man's ward."
 seeks = ["Prove her worth by her deeds"]
-ties = ["Her foster-father, one of the great men of the hold where Tarnished gather: she is his ward"]
+ties = ["Gideon Ofnir, her foster-father, one of the great men of the hold where Tarnished gather: he took her in"]
 allegiance = "a Tarnished of the hold where Tarnished gather, raised as the ward of one of its great men"
 
 [voice]
@@ -66,11 +66,19 @@ news = "close"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 been   = ["stormhill", "roundtable"]
 kinds  = ["folk", "warrior", "tarnished", "guided", "soldier"]
+[[belongs.also]]                    # one of the Hold's own (B29)
+faction = "roundtable"
+when    = ["true"]
 
 [[belongs.tie]]                     # the village she has stood in (tracks.md §11; rule 4)
 to      = "lore.places.liurnia.albinauric_village"
 when    = ["since('village')"]
 spoiler = 1
+
+[[belongs.tie]]                     # the new court at the castle (B30)
+to      = "lore.figures.road.nepheli_court"
+when    = ["since('lord_of_castle')"]
+spoiler = 3
 
 [[stages]]
 id = "in_the_castle"

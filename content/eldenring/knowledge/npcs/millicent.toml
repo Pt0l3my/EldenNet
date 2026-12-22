@@ -31,7 +31,7 @@ id      = "at_the_shack"
 block   = "self"
 when    = ["during('at_the_shack')"]
 spoiler = 1
-text    = "You are at the old sage's shack, and he is away. You are going north."
+text    = "You have come to a shack in Caelid that you half know, though you cannot say from when, and nobody is there. You are going north."
 
 # On the plateau (level 2).
 [[segment]]

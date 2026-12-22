@@ -69,6 +69,9 @@ news = "close"                      # O30: code only, never rendered
 ground = []
 been   = ["liurnia"]
 kinds  = ["folk", "traveller"]
+[[belongs.also]]                    # one of the manor's own, from the stage that shows it (B29)
+faction = "volcano_manor"
+when    = ["since('at_home')"]
 
 [[belongs.tie]]                     # her mistress's house, as one of it knows it, from the stage that shows it (§14)
 to      = "lore.places.volcano_manor.house"

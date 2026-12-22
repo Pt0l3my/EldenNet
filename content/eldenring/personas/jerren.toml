@@ -78,6 +78,11 @@ to = "lore.places.caelid.redmane_castle#festival"
 when = ["since('after_festival')"]
 inside = true
 
+[[belongs.tie]]                     # the fighters beside him at the festival (B30)
+to      = "lore.figures.road.jerren"
+when    = ["during('herald')"]
+spoiler = 2
+
 [[stages]]
 id = "at_the_castle"
 when = "true"

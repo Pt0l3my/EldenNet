@@ -154,8 +154,8 @@ journey = "Given a needle that held the rot in her in check, she could stand aga
 [[stages]]
 id = "at_the_shack"
 when = "flag('millicent.at_shack')"  # no lead yet (id 0; tracks.md §15): she stands in the sage's place
-road = "You are at the old sage's shack, and he is away. You are going north."
-where = "in the old sage's shack"
+road = "You have come to a shack in Caelid that you half know, though you cannot say from when, and nobody is there. You are going north."
+where = "in an empty shack on Caelid's rotted ground"
 mood = "earnest, resolved"
 journey_title = "Setting out"
 journey = "She stood in the old sage's shack while he was away, and said she was going north."

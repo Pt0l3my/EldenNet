@@ -1997,6 +1997,14 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
++ known topic fact s2 text lore.figures.road.tragoth
+    Tragoth is a great man in horned armour with a heavy hammer, glad to answer anyone who calls for help in a fight.
++ known topic fact s2 text lore.figures.road.therolina
+    Therolina is a finger maiden who came to Redmane Castle for the festival. She bows to everyone, and says nothing.
++ known topic fact s2 text lore.figures.road.lionel
+    Lionel is a very large knight in round plate, courtly to everyone, who came to Redmane Castle for the festival.
++ known topic fact s2 text lore.figures.road.okina
+    Okina is what people call the masked swordsman from the Land of Reeds, who came to Redmane Castle for the festival.
 
 == jerren @ lake_no_rune
 = as @ fresh

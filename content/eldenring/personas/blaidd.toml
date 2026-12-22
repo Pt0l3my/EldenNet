@@ -76,6 +76,9 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 been   = ["liurnia", "raya_lucaria"]
 kinds  = ["folk", "warrior", "wild", "hunter", "traveller", "sorcery"]
+[[belongs.also]]                    # one of the lady's own, once he is known as sworn to her (B29)
+faction = "carian"
+when    = ["since('sworn')"]
 
 [[belongs.tie]]                     # whom he serves, hidden until its stage (tracks rule 6)
 to      = "lore.figures.carian.rennala"
@@ -164,6 +167,11 @@ spoiler = 2
 to      = "lore.places.liurnia.manor#knights"
 when    = ["since('sworn')"]
 inside  = true
+spoiler = 2
+
+[[belongs.tie]]                     # the fighters beside him at the festival (B30)
+to      = "lore.figures.road.jerren"
+when    = ["during('awaiting_festival')"]
 spoiler = 2
 
 [[stages]]

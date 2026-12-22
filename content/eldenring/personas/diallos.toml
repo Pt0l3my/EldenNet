@@ -68,6 +68,12 @@ news = "plain"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, its note)
 kinds = ["folk", "noble", "warrior", "tarnished", "guided"]
+[[belongs.also]]                    # one of the Hold's own (B29)
+faction = "roundtable"
+when    = ["true"]
+[[belongs.also]]                    # the manor's guest, for as long as he stays (B29)
+faction = "volcano_manor"
+when    = ["during('joined')"]
 
 [[belongs.tie]]                     # the house that talked him round, as one of it knows it (§14)
 to      = "lore.places.volcano_manor.house"

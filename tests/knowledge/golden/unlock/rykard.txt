@@ -122,6 +122,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
++ known topic fact s2 text lore.figures.manor.tanith
+    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
+    guard.
++ known topic fact s2 text lore.figures.manor.rya
+    Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
@@ -139,6 +144,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
++ known topic fact s2 text lore.figures.manor.tanith
+    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
+    guard.
++ known topic fact s2 text lore.figures.manor.rya
+    Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
@@ -168,6 +178,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
++ known topic fact s2 text lore.figures.manor.tanith
+    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
+    guard.
++ known topic fact s2 text lore.figures.manor.rya
+    Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
@@ -183,6 +198,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
++ known topic fact s2 text lore.figures.manor.tanith
+    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
+    guard.
++ known topic fact s2 text lore.figures.manor.rya
+    Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
@@ -214,6 +234,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
++ known topic fact s2 text lore.figures.manor.tanith
+    Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
+    guard.
++ known topic fact s2 text lore.figures.manor.rya
+    Rya has brought many of its guests to Volcano Manor. She is shy, and kind to everyone.
 + known topic fact s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
