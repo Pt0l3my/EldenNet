@@ -1,0 +1,23 @@
+{
+  "format": "datapiler-job/1",
+  "id": "en-0053-festival-rows",
+  "title": "Who is the unnamed person at the festival, and who else can talk? (DP40)",
+  "about": "This takes the place of en-0052, which failed because of the name of a table in it. It asks Smithbox for the name number and team of the 43 unnamed rows on the festival's maps. It also lists, once each, the characters who can talk, by row and dialogue number: 451 at the last count, within the 1,000 you allowed. EldenNet's roster looks among them for people it has no name for. Numbers only: no name leaves this PC.",
+  "needs": "0.2.47",
+  "ops": [
+    {"op": "fetch_rows", "as": "npc", "param": "NpcParam", "fields": ["id", "nameId", "teamType", "npcType"]},
+    {"op": "filter", "as": "rows_43", "rows": "npc", "ids": [
+      1200000, 1200041, 10000000, 10001000, 10003000, 25000941, 34600941, 36600041, 37030041, 38000000,
+      41610041, 41700141, 41910041, 42000141, 42700041, 43140040, 43140041, 43140341, 43141141, 43143041,
+      43401041, 43540041, 43541041, 43740040, 43740041, 43740541, 43741440, 43741441, 43741541, 43741841,
+      43742041, 43746041, 43747041, 44702041, 46003041, 47300040, 81000040, 81000041, 81010041, 81100041,
+      90010000, 523290040, 533290040]},
+    {"op": "index_places", "as": "placed", "maps": "all"},
+    {"op": "distinct", "as": "row_talk", "rows": "placed", "by": ["npcParamId", "talkId"]},
+    {"op": "filter", "as": "speakers", "rows": "row_talk", "speakers": true},
+    {"op": "write_share", "name": "en-0053-festival-rows",
+     "tables": ["rows_43", "speakers"],
+     "columns": {"rows_43": ["id", "nameId", "teamType", "npcType"], "speakers": ["npcParamId", "talkId"]},
+     "notes": ["vanilla_rows"]}
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "format": "datapiler-job/1",
+  "id": "en-0052-festival-rows",
+  "title": "Who is the unnamed person at the festival? (DP38, DP40)",
+  "about": "en-0051 found two rows at the festival that belong together and that nobody has a name for, and a name number, 132900, that no character carries. This job asks Smithbox for the name number and team of the 43 unnamed rows on those maps, and whether the name 132900 holds the words we expect: yes or no, as DP38 allows. It also counts the characters who can talk. Numbers only: no name leaves this PC.",
+  "needs": "0.2.46",
+  "ops": [
+    {"op": "fetch_rows", "as": "npc", "param": "NpcParam", "fields": ["id", "nameId", "teamType", "npcType"]},
+    {"op": "filter", "as": "asked", "rows": "npc", "ids": [
+      1200000, 1200041, 10000000, 10001000, 10003000, 25000941, 34600941, 36600041, 37030041, 38000000,
+      41610041, 41700141, 41910041, 42000141, 42700041, 43140040, 43140041, 43140341, 43141141, 43143041,
+      43401041, 43540041, 43541041, 43740040, 43740041, 43740541, 43741440, 43741441, 43741541, 43741841,
+      43742041, 43746041, 43747041, 44702041, 46003041, 47300040, 81000040, 81000041, 81010041, 81100041,
+      90010000, 523290040, 533290040]},
+    {"op": "check_names", "as": "t_dp38", "rows": "npc", "key": "nameId", "text": "character_names", "questions": [
+      {"id": 132900, "words": ["lionel"]},
+      {"id": 132900, "words": ["lionhearted"]}
+    ]},
+    {"op": "index_places", "as": "placed", "maps": "all"},
+    {"op": "filter", "as": "talkers", "rows": "placed", "where": {"talkId": {"gt": 0}}},
+    {"op": "count", "as": "talkers_total", "rows": "talkers", "by": ["aside"]},
+    {"op": "distinct", "as": "row_talk", "rows": "talkers", "by": ["npcParamId", "talkId"]},
+    {"op": "count", "as": "row_talk_total", "rows": "row_talk"},
+    {"op": "distinct", "as": "talker_rows", "rows": "talkers", "by": ["npcParamId"]},
+    {"op": "count", "as": "talker_rows_total", "rows": "talker_rows"},
+    {"op": "write_share", "name": "en-0052-festival-rows",
+     "tables": ["asked", "t_dp38", "talkers_total", "row_talk_total", "talker_rows_total"],
+     "columns": {"asked": ["id", "nameId", "teamType", "npcType"],
+                 "t_dp38": ["question", "nameId", "holds", "rows"],
+                 "talkers_total": ["aside", "count"], "row_talk_total": ["count"], "talker_rows_total": ["count"]},
+     "notes": ["vanilla_rows"]}
+  ]
+}

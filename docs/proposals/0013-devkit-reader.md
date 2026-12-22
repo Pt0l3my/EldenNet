@@ -1,9 +1,11 @@
 # Proposal 0013: the devkit's reader
 
 **Status: accepted by Engine with the changes now in it, 2026-12-22 (roadmap S7.11.c and d; O73 to O75, O79, O102).
-The key check is built, and passed whole on the owner's PC the same day (§9.1).**
+The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
+version (§12) ran there too, and all but the expansion's placement files is confirmed (§12.3).**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
-its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48).
+its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
+are confirmed, and so are those of §12 but for one: a placement file of version 74.
 
 ## 1. In short
 
@@ -213,6 +215,12 @@ it; the time that reading, decrypting and unpacking take; and how many binders o
 the game's own is found by trying, so the owner may choose any folder near it. While the game runs, only its presence is
 looked up, in Windows' list of running programs, by its file's name; the game's process is never opened.
 
+**Result, 2026-12-22: passed whole, on game 2.7.2.0.** All 130,400 files of the unpacked folder were found, and each
+of the 130,397 that were compared is the same to the last byte; three were left out, as larger than the run takes. With
+the game running, 19,201 more reads gave the same. The player's Oodle opened every one of the 103,279 packed files, and
+74,390 binders opened with 613,617 files in them. An entry's digest is SHA-256 over the stored bytes with the index's
+salt after them: it held for all 91,521 tried (Quarry's log, y1.15).
+
 - **Pass:** every file compared matches, with the game closed and again while it runs.
 - A miss whose size also differs is counted apart: if the game was updated after the unpacking, that is the likely
   cause, and one folder is unpacked again before the reader is blamed.
@@ -220,8 +228,9 @@ looked up, in Windows' list of running programs, by its file's name; the game's 
 ## 10. The order of the work
 
 1. `keys`, `rsa` and the index, their tests and fuzz targets, then the key check (§9.1). *Done 2026-12-22.*
-2. The rest of the reader on invented files (*built 2026-12-22*), then the match (§9.2). That is the first milestone.
-3. The map's files and the text (S7.11.d), with the log's own measurements as the checks (WHY§62 to §94).
+2. The rest of the reader on invented files (*built 2026-12-22*), then the match (§9.2).
+   *Passed 2026-12-22.* That is the first milestone.
+3. The map's files and the text (S7.11.d), with the log's own measurements as the checks (WHY§62 to §94): §12.
 
 ## 11. What is open
 
@@ -236,3 +245,116 @@ and the thread that reads (§6). The two report kinds, `devkit_keys` and `devkit
 
 Whether Smithbox's unpacked copy is still on the owner's PC is asked in the match's README (§9.2). The game has been on
 2.7.2.0 in every round since 22 November; no update is known between the unpacking and then, which is not proof.
+
+## 12. The first version: the map's files and the text (S7.11.d)
+
+*Written 2026-12-22, while the match (§9.2) was out with the owner; it has passed since. It stands on the match: the
+reader gives back Smithbox's own bytes.*
+
+The map research read these files once, with scratch tools that are gone (WHY§62 to §94). What it measured is in the
+log, and those measurements are this step's checks. The layouts themselves are leads until the run (O48).
+
+### 12.1 The parts
+
+| Part | Reads | Gives |
+|---|---|---|
+| `model` | A map piece's model (FLVER) | For each mesh, its corners' positions, its triangles at the finest detail and its box. Materials, bones, textures and every other part of a corner are skipped, and only their sizes are checked |
+| `placement` | A map's placement file (MSB) | The models it names, and each part's type, model, position, rotation, scale and entity number, as they are written. How a turn is applied is the caller's (WHY§92 leaves its direction open) |
+| `split binder` | A binder in two files (BHF4 and BDF4), as the tiles have | The same list of inner files as `bnd4`, as places in the second file, so that one tile is read without the others |
+| `texture` | A texture pack (TPF) and the images in it (DDS, BMP) | Each image's format, size and levels, and its stored bytes as a view |
+| `tile_mask` | The tiles' masks (WHY§73) | For each tile place, whether it is drawn and the pieces that touch it |
+| `text` | A text table (FMG) | A number's text as UTF-8, or that it has none |
+
+They are pure readers in `en_devkit`: bytes in, views and numbers out, on the rules of §3, §6 and §7. A path is made from
+a map's numbers by a few patterns, one function each. The names of a map's models come from its placement file, so the
+devkit still carries no list of paths.
+
+**Left out on purpose:**
+
+- *Decoding pictures.* No one has recorded which formats the tiles use. In the game the graphics card reads the usual
+  block formats as they are; the browser needs them decoded. The run counts the formats, and a decoder is written only
+  for one that is met.
+  *Later (2026-12-22, K372):* true of the graphics card, not of GraceUI, which takes four bytes a pixel and nothing
+  else (sides of at most 4,096, 8 MiB a mod). So a block format would need decoding for the game's view as well.
+- *The data tables* (the conversion between maps, the keys of the area image). In the game EldenNet reads them from the
+  running game already. Reading them from the file needs another key, and no user of the devkit needs that yet.
+- *The relief and the floor rule* (WHY§92 to §94). They belong to the map (S7.9.c). The check has only the few sums it
+  needs to compare with the log.
+
+### 12.2 Limits, beside §6
+
+A model: 4,096 meshes, 4 million corners and 16 million triangle numbers. A placement file: 100,000 parts and 20,000
+models. A texture pack: 4,096 images, each side at most 16,384. A mask file: 1 MiB and 20,000 entries. A text table:
+500,000 numbers, a text of at most 64 KiB. A corner's number is checked against the corners there are before it is given
+out, and a position that is not a finite number refuses the mesh.
+
+### 12.3 The run
+
+`eldennet-engine devkit map` and `devkit text`, one package, one double-click, no game started and no unpacked copy
+needed. The report holds counts and measures only, by words of our own. It is compared here with the log:
+
+| Measure | Expected, from |
+|---|---|
+| One large square of the base map at three levels of detail: its pieces, how far neighbouring pieces lie apart at their shared edges, the heights' range, and the finest level against the others | WHY§90 |
+| One square of the expansion, and one underground map: pieces, how each is placed, characters by type, the heights' range | WHY§92, WHY§93 |
+| The far view's pieces for both squares | WHY§92 |
+| The tiles: how many a level and a sheet, every subset of a mask there and the rest counted; formats and sizes | WHY§62, WHY§73 |
+| The area images: how many, size, how many different values a channel | WHY§80, WHY§82 |
+| The text tables of one language: how many numbers, how many without text, by table | WHY§47, en-0046 |
+| The talk record's line numbers against the talk tables: found, not found, without text | WHY§1265 |
+
+The numbers behind the last line stay in Lodestar's own report on the owner's PC; the run reads them there and gives
+counts back.
+
+*Later (2026-12-22):* the first run has every row but the last, which waits for a later one with Lodestar's finished
+record. The run also keeps a log beside its report (O228), and that log comes back too, so it is as safe as a report: a
+line of it takes only words written in the source and whole numbers, and a value of any other type does not compile. Of
+a fault in the map's files it gives the place and the number that was refused; of one in the text only the place, as
+the number may be a letter.
+
+**The first run (2026-12-22, game 2.7.2.0).** The whole check took 1.5 seconds. What the log had measured with the
+scratch tools came back:
+
+| Measure | The log | The run |
+|---|---|---|
+| Base square: pieces at levels 2, 1 and 0 | 32, 10, 4 | 32, 10, 4, each where its number says |
+| Its ground: share covered, heights | 93.5%, −52 to 301 m | 93.7%, −52 to 301 m |
+| Level 0 against 1 and 2: root mean square, largest | 0.01 and 0.35 m; 0.03 and 0.95 m | 0.010 and 0.344 m; 0.032 and 0.949 m |
+| Shared edges: median, 95 in 100 | 0.04 m, 0.19 m | 0 m, 0.009 m |
+| Far view: triangles, median, 95 in 100 | 2,807, 0.4 m, 74 m | 2,807, 0.41 m, 81 m |
+| Underground map: pieces, at the origin, moved a little, turned | 63, 60, 2, 1 | 63, 60, 2, 1 |
+| Tiles at levels 0 and 1; mask entries of the four sheets | 12,442 and 8,078; WHY§73's | the same, every one |
+| Every subset of a mask is there | yes | 11,654 of 11,654 |
+| Area images, 256 × 256, 24-bit | 48 and 24 files, two each | 47 and 24, two each |
+
+The edges and the far view's largest steps differ a little from the log's; how the scratch tools placed their samples
+isn't recorded, so that is the likely cause, not a proved one.
+
+Two things failed, both ours. The expansion's three placement files are of version 74 and the reader took only 73, so
+nothing of the expansion's ground was read. And the search for the area images ended at row 15, while the base map's
+northernmost square is in row 16. Both are mended, and a second run confirms them.
+
+New: a tile's picture is 256 × 256 with one level, in BC7 (2,844 of the 3,000 opened) or BC1 (156). All 258 text tables
+of the six English files opened, 370,189 numbers without a broken one. The file of the second expansion layer holds
+every table of the two before it, with the same counts, so it is the one to open: 128 tables.
+
+**The second run (2026-12-22, game 2.7.2.0).** Every file was read, in 1.9 seconds without the scripts. The expansion's
+measures came back too, so version 74 of the placement file is laid out as 73 is, in everything this reader uses:
+
+| Measure | The log (WHY§92) | The run |
+|---|---|---|
+| Expansion square: pieces, assets placed, heights | 50, 4,177, −572 to 463 m | 50, 4,177, −572 to 464 m, each piece where its number says |
+| Shared edges: steps over 1 m | 8.6% of the samples | 95 in 100 within 1.41 m, half within 0.006 m |
+| Level 0 against 2: root mean square, largest | 0.01 m, 0.18 m | 0.025 m, 0.524 m |
+| Far view: median, 95 in 100 | 0.4 m, 296 m | 0.46 m, 296 m |
+| Area images, base map: files; different values a channel (WHY§80) | 48; 49, 30, 24 | 48; 49, 30, 24 |
+
+The levels differ a little more than in the log, as the edges did in the first run, and by centimetres.
+
+The event scripts opened as well: 587 of them, by the path that was a lead until now. The check of the spoken lines had
+nothing to read, as no report of Lodestar's lay in its folder.
+
+### 12.4 The order
+
+Models and placement files first, then the tiles, masks and area images, then the text: each on invented files, with a
+fuzz target each, before the one run for all three.

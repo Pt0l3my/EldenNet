@@ -150,3 +150,375 @@ S7.11.c
 - (b) Whether a script sets down 121800, 133500, 135600, 136100, 137000 or 137100 can't be answered from these files.
   The six are carried by 13 rows, whose ids are what an event script would hold. It waits until the match shows that
   the reader opens the event scripts correctly; then it is a count, asked with a later run.
+
+### y1.12 The reader is tested whole on the newest engine, and what a full run by hand must know
+
+`2026-12-22` · METHOD, FACT · `#tests` `#devkit` · refs: WHY§1480, QY19, K361, S7.11.c
+
+- `feat/quarry` 70a4c9da (feat/engine 3fd172a2 and the reader): GCC 65 of 65, clang-cl 177 of 177, MinGW 89 of 89, the
+  devkit's four fuzz targets clean. The 12 `gal-*` cases that read the stores pass with the harness's count of params
+  at "2", a local change that Engine's next batch carries: since e069d58d a row the table lacks is an answer too.
+- Six cases need `EN_PROBE=ON`, not `launcher-eldennet-read-foes` alone: `read-foes-held` and `read-job1` to `read-job4`
+  as well. With the option off they fail on the pictures or their missing folder.
+- `read-foes` can also fail from the lanes: beside two other cases its run lasted long enough for a third steady picture,
+  one each half minute, where the rule allows two. Alone it passed twice.
+- A case started by hand in a lane needs the lane's folder in its `--prefix` argument. The harness takes that one and
+  not `WINEPREFIX`, so without it the cases share one Wine prefix and stop each other in their first second.
+
+### y1.13 The guard refused the names job's share file over our own table name; the answers were 92 yes and 12 no
+
+`2026-12-22` · FACT (the run's log, the rehearsal) · `#datapiler` `#roster` · refs: DP38, en-0046, en-0047, DataPiler S25, S49
+
+- en-0046 read 7,045 rows on the owner's PC and answered its 104 questions: 92 yes, 12 no, none about a number without a
+  text. Which 12 is not known yet: the guard wrote no file. Its third check found that the table's name, `answers`, is
+  part of one of the game's names, or holds one. It compares with the names DataPiler reads, not with every text.
+- The guard is right and stays as it is. en-0047 is the same job with a table name that can be in no name, `t_dp38`, and
+  a share file of its own, as a job's id and its share file are each used once. Rehearsed on invented names of which one
+  held the old word: en-0046 was refused at the same place, and en-0047 passed all six checks.
+- The jobs from en-0016 on call their tables `t_…` or `ct_…`, and none was refused. The rehearsal before the release used
+  `answers` and an invented set in which no name held it, so it could not show this.
+- For DataPiler's next version: compare a job's own names with the names on the PC when the job is added, before a minute
+  of reading.
+
+### y1.14 The names check's answers: 92 of the 102 name numbers hold the name we expect, and ten don't
+
+`2026-12-22` · FACT (the owner's own text, by DataPiler) · `#datapiler` `#roster` · refs: O59, DP38, WHY§1478, en-0047, y1.13
+
+- en-0047 ran on game 2.7.2.0 with the expansion and passed the guard. The answers are in
+  `docs/research/eldenring/leads/name-check.json`: 92 yes and 12 no to 104 questions, and no number without a name.
+- Two of the twelve are numbers the list asks about twice, and the other question is answered yes: 110610 holds `renna`
+  and not `ranni`, 131310 holds `zorayas` and not `rya`.
+- **Ten numbers hold none of the words the list expects.** For two of them another number of the same words is a yes:
+  132000 (`roderika`; 132001 and 132002 are a yes) and 138700 (`polyanna`; 139001 is a yes). For eight there is no other:
+  110400 (`twin`, `maiden`), 133100 (`boggart`), 137200 (`magnus`), 138800 (`mary`), 138900 (`maureen`), 139000 (`amy`),
+  139100 (`marais`) and 147000 (`lionel`).
+- A no says that the game shows another name for that number. It doesn't say which, or whether the number or our word is
+  wrong: a person can carry another name before a point in their story. A second job can ask with other words.
+- Numbers 138700 to 139100 are five in a row that all miss, with 139001 a yes among them, so a shift in that run of the
+  list is worth looking at first (LIKELY).
+
+### y1.15 The match passed whole: the devkit reads every file of the game as Smithbox unpacked it
+
+`2026-12-22` · FACT (the owner's files, game 2.7.2.0; `devkit-check.json`) · `#devkit` · refs: O48, O73, O74, 0013 §9.2, y1.6, WHY§72
+
+- **Paths.** All 130,400 files of the unpacked folder are found by their paths: small letters, `/` between the parts and
+  one in front, h = 133 h + letter over 64 bits. Five stand in two archives. The archives list 130,873 files (y1.6), so 468
+  of those are of a path that Smithbox doesn't know.
+- **Bytes.** 130,397 files compared, 64 GB as stored, all the same; 79,727 of them are partly encrypted. Three were left
+  out for their size. 73,520 are the same up to the file's own size, with up to 15 bytes of filling after it.
+- **While the game runs,** 19,201 reads and none refused or different: the game leaves its archives open to other readers.
+- **Sizes.** The index gives the file's own size for 27,099 files. The other 103,301 give it in their packed header, and
+  none gives it nowhere. 103,281 are packed with Kraken and 20 with deflate; Zstandard isn't met.
+- **Oodle.** The player's own library opened every packed file that was tried, 103,279, to the size its header gives.
+- **Binders.** 74,390 of the files hold a binder, all opened, with 613,617 files in them.
+- **The digest** is SHA-256 over the stored bytes of the entry's ranges and then the index's salt: it held for all 91,521
+  tried, and none of the five other ways held once. So the reader can prove a read by itself, without a copy to compare.
+- **Time.** Opening the install takes 97 ms and a look-up about 1.7 ms of one thread. The whole comparison read 64 GB and
+  unpacked it to 105 GB in under two minutes with eight threads.
+- What 0013 §3 to §8 called leads are facts now for this version of the game. The layouts of §12 wait for their own run.
+
+### y1.16 The devkit's first version is built: the map's files and the text, and a log that can hold no name
+
+`2026-12-22` · FACT (the code and its tests), LEAD (the layouts) · `#devkit` `#tests` · refs: O48, O228, 0013 §12, K372, K376, WHY§62 to §94
+
+- `feat/quarry` 45738a84 has readers for map models, placement files, texture packs and images, the tiles' masks, text
+  tables and the binder in two files, with `devkit map` and `devkit text`. All layouts are leads until the run.
+- Tested on invented files only: GCC 65 of 65 test programs, the devkit's 82 cases on clang-cl and MinGW, 40 under the
+  sanitizers, nine fuzz targets of about a minute each, and the package's own check.cmd under Wine.
+- **A fuzzer's find.** The survey of an index (the key check's) called one good whose salt runs one byte past its end;
+  the reader refuses the same index. The survey now checks the salt. The owner's archives all passed the match, so no
+  earlier result changes.
+- **A log is safe by its type, not by a check afterwards.** `say()` takes only `Word`, which can be made while the
+  program is compiled and at no other time, and whole numbers. A path, a string read from a file or a decimal number
+  doesn't compile, and a test holds that. The guard in the package stays for the two reports.
+- For the text a fault is told by its kind and place alone. The number that a reader refused may be two letters.
+
+### y1.17 A second names job: 13 numbers, two questions each
+
+`2026-12-22` · METHOD · `#datapiler` `#roster` · refs: DP38, O59, y1.14, K376, K381, Lore's e308
+
+- en-0048 asks about the ten numbers of y1.14 with Lore's other words, and about 134310, 138200 and 138300, which nobody
+  could place. DP38 allows a job two questions a number, so the run of sisters isn't asked five by five: each number gets
+  the two likeliest names that weren't answered no before, and the rest follows by what is left over.
+- Lore's reading, LIKELY: 138700 to 139000 are Mary, Maureen, Amy and Polyanna in that order, one place off ours, and
+  137200 and 139100 are Marais and Magnus the other way round.
+- Rehearsed on invented names: DataPiler 0.2.43 takes the job, runs it and writes its share file.
+
+### y1.18 The map's files and the text are read as the research read them; the expansion's placement files are version 74
+
+`2026-12-22` · FACT (the owner's files, game 2.7.2.0; `devkit-map.json`, `devkit-text.json`) · `#devkit` `#map` `#text` · refs: O48, 0013 §12.3, y1.16, WHY§62, WHY§73, WHY§80, WHY§82, WHY§90, WHY§92, WHY§93, S7.9.c
+
+- The base map's square, its three levels, the far view, the underground map, the tiles, the masks and the area images
+  give the log's own measures again; 0013 §12.3 has them side by side. So the layouts of models, placement files
+  (version 73), texture packs, images, masks, text tables and the binder in two files are facts for this version.
+- **Version 74.** The expansion's three placement files say 74 where the base game's say 73, and the reader refused
+  them, as it does any version it doesn't know. The scratch reader read the same files (WHY§92), so the fields it used
+  very likely lie where they do in 73 (LIKELY). The reader now takes both and reports which; the check that each piece
+  stands where its number says decides it at the next run.
+- **The 48th image** is the northernmost square, column 12 and row 16. The search ended at row 15. The colours say the
+  same: 48, 29 and 24 values where the log has 49, 30 and 24, and only that square holds the missing 0 (WHY§80).
+- **Tiles.** 256 × 256, one level, BC7 for 2,844 of the 3,000 opened and BC1 for 156. GraceUI takes neither (K372), so
+  the map needs a decoder for both, in the game's view and in the browser.
+- **Leftover tiles.** 2,631 at 1,189 places on the base map's level 0, where WHY§73 has 2,319 at 877: the 312 more are
+  the places without any mask entry, one tile each.
+- **Placed parts in `m12_03_00_00`:** 357 of the types 2, 4 and 10, where WHY§93 counted 356 characters. One isn't
+  explained; nothing rests on it.
+- **Text.** 258 tables in six files, none refused, no broken place. The binder of the second expansion layer holds
+  every table of the base's and the first layer's, with the same counts, and Smithbox shows only that one (WHY§2). So a
+  reader opens the last layer there is: 78 tables of items and 50 of menus.
+- **Time.** 1.5 s for the whole map check, 3,000 tiles included, and 49 ms for the text.
+
+### y1.19 The second names job: nine of the thirteen numbers have their name, four hold none of our words
+
+`2026-12-22` · FACT (the owner's own text, by DataPiler) · `#datapiler` `#roster` · refs: O59, DP38, WHY§1526, en-0048, y1.14, y1.17, Lore's e308
+
+- **The sisters were shifted by one,** as Lore read it: 138700 holds `mary`, 138800 `maureen`, 138900 `amy` and 139000
+  `polyanna`. **Two were swapped:** 137200 holds `marais` and `maleigh`, 139100 `magnus` and `beast`.
+- 133100 holds `blackguard` and not `prawn`; 134310 `sanguine` and not `nerijus`; 138300 `flame` and not `monk`.
+- **Still open, four numbers, each with a name that holds none of these:** 132000 (`roderika`, `girl`, `hood`), 110400
+  (`twin`, `husks`), 147000 (`lionel`, `lionhearted`, `lion`) and 138200 (`amon`, `monk`).
+- With y1.14, 99 of the list's 102 numbers have a name that fits, and so have two of the three beyond it.
+- The answers are in `docs/research/eldenring/leads/name-check.json`, under `second`.
+
+### y1.20 The next run: the expansion's map again, numbers in the event scripts, the spoken lines, and four names
+
+`2026-12-22` · METHOD · `#devkit` `#datapiler` `#roster` · refs: 0013§12.3, WHY§1265, y1.11, y1.18, y1.19, DP38, en-0049, Lore's e316
+
+- **Numbers in event scripts.** `devkit map --number N` unpacks every script it can name (the map numbers' patterns and
+  the two that belong to no map) and looks for N as four bytes at a multiple of four. It takes no script apart, so a yes
+  says that the number stands there, not what it is for. The check on the search itself is in the same report: how many
+  entity numbers of the maps just read stand in the scripts. If few of them do, a no about the 13 rows says nothing.
+- **Spoken lines.** `devkit text --talk PLACE` takes `world.talk_lines` out of Lodestar's reports, which a probe build
+  leaves in `%APPDATA%\EldenNet\probe`, one folder a job, and says how many of the different line numbers have a text in
+  the menus' tables of the last layer. Counts only: neither a line's number nor its text goes into the report or the log.
+- **en-0049** has Lore's words for the four names left. DP38 allows two questions a number, so three words became two
+  questions where they had to. Lore also asked how many words and letters two names have. DP38's answers are yes, no and
+  no text, so that was left out. What stays open after this job is dropped.
+
+### y1.21 The map's pictures as plain pixels: BC7 is exact, BC1 leaves the rounding open
+
+`2026-12-22` · FACT (the formats), LIKELY (that the game's tiles decode right, until a run) · `#devkit` `#map` ·
+refs: y1.18, K388, WHY§62, WHY§73
+
+- **Sources.** Microsoft's public pages on BC7 (the format and its mode reference, read 2026-12-22) give the order of the
+  fields, the widening of the ends, the weights and the rounding. They do not print the tables of partitions and of the
+  pixels whose number is a bit shorter. Those are written down here from knowledge of the published format, and are
+  proven by the comparison below, not by a page.
+- **Checks.** A block of each of the eight modes with values worked out by hand; and Pillow 13, a decoder of its own:
+  every mode with all 64 choices of the bits after it, 12,288 blocks in two sets, no byte different. No code was taken
+  from Pillow, and nothing but that check needs it.
+- **BC1** says "two thirds" and "one third" without a rounding, and decoders differ by a step: Pillow and FFmpeg do in
+  a quarter of the random pixels. Ours gives the nearest whole number, at most one step from either.
+- **Time.** About 0.6 ms for a tile of 256 by 256 in BC7 with Clang, here. All 1,681 places of the base map's level 0
+  would be a second of one thread.
+- **What the next run adds.** `devkit map` unpacks 200 tiles that the masks call whole, with their neighbours, and says
+  how far the colours step across a border and within a tile. Rows count from below (WHY§62), so the upper edge should
+  meet the next row's lower one; the report has the other way round as well, which should be clearly worse.
+
+### y1.22 The second run: the expansion's map is read, no script names the 13 rows, and the spoken lines had no report
+
+`2026-12-22` · FACT (the owner's files, game 2.7.2.0; `devkit-map.json`, `devkit-text.json`) · `#devkit` `#map` `#text`
+`#roster` · refs: O48, 0013§12.3, y1.11, y1.18, y1.20, WHY§80, WHY§92, WHY§1265, K388, S7.9.c
+
+- **Version 74** is laid out as 73 is, in every field this reader uses: 50 of 50 pieces of the expansion's square stand
+  where their numbers say, with 4,177 assets, the heights and the far view's steps of WHY§92. Both versions are facts now.
+- **The event scripts' path** `/event/mAA_BB_CC_DD.emevd.dcx` is a fact too, with the two common ones: 587 scripts opened,
+  none refused. Whether there are others under numbers that weren't asked for isn't known.
+- **The 13 rows** of the six names that no map places (y1.11) stand in none of the 587. The search itself works: of the
+  243 entity numbers in the maps just read, 142 stand in a script. That control is about entity numbers, though. Scripts
+  name characters by those, and none of the 13 is known to be one, so the 0 says that no script sets a row down by its
+  number. It doesn't say that these characters never appear.
+- **The 48th area image** is there, in row 16, and the colours are 49, 30 and 24 as in WHY§80.
+- **The spoken lines are not answered.** The run found no `lodestar-found*.json` in `%APPDATA%\EldenNet\probe`. The
+  report can't say whether the folder was gone or only empty of them. A next version should say which.
+
+### y1.23 The third names job: 138200 is Arghanthy, 110400 the Two Fingers, 160000 the Twin Maiden Husks
+
+`2026-12-22` · FACT (the owner's own text, by DataPiler) · `#datapiler` `#roster` · refs: O59, DP38, en-0049, y1.14, y1.19,
+y1.20, Lore's e316
+
+- **138200** holds `arghanthy`, and also `chief` with `guardian`: a person the roster lacked, on 2 rows.
+- **110400** holds `two` with `fingers`. The roster had the Twin Maidens there, and that was wrong. They have **160000**
+  (`twin`, `maiden` and `husks`), on 1 row. 160800 holds none of the words asked.
+- **147000** holds `knight` and not `champion`, `lionel`, `lionhearted` or `lion`, on 2 rows.
+- **132000** holds none of the five words asked in three jobs, so it is dropped, as agreed. Roderika keeps 132001 and
+  132002.
+- So every person of the list has a number whose name fits, but the one the list put at 147000. This was the last of these
+  jobs; the answers are in `docs/research/eldenring/leads/name-check.json`, under `third`.
+
+### y1.24 The reader as a library, and DataPiler reading the game's text through it
+
+`2026-12-22` · METHOD (tested on invented installs; not yet run on the owner's files) · `#devkit` `#datapiler` `#text` ·
+refs: O73, O75, O79, DP39, 0002§2.4, DataPiler's design 0003 and S101, K389, y1.20
+
+- **The library** is `eldennet-devkit.dll` (feat/quarry 7f00b3b6): five plain C calls. None takes a path within the
+  archives, gives a file or lists one. Only its own package's script builds it. The default build leaves it out, and
+  every other package refuses it by its name and by what it holds.
+- **DataPiler 0.2.44** loads it in a second Python process, by its full path, with the search for other DLLs held to its
+  own folder and System32. An exception in the callback can't pass through native code: ctypes prints it and answers 0,
+  which here means "go on". So the helper catches everything, keeps the first exception and answers "stop".
+- **A path with a letter outside ASCII** is where the first Windows check failed: a program's `argv` comes in the ANSI
+  code page. The library takes UTF-8 alone and answers a wrong call for anything else.
+- **The newest binder is enough.** The second layer's binders hold every table of the base game and of the first layer
+  as well (78 and 50 tables), so DataPiler imports those two and no older one. An older one could bring back a name that
+  the game no longer shows.
+- **The check on the owner's PC** is the import itself: Smithbox's export gives way only when every text is the same. The
+  file that comes back holds counts for each table.
+
+### y1.25 Who stands where, read from the placement files by the reader and kept in DataPiler's index
+
+`2026-12-22` · METHOD (tested on invented installs), LEAD (where the two numbers lie) · `#devkit` `#datapiler` `#roster` ·
+refs: O48, O59, DP8, DP39, DataPiler's S102 and DP40, en-0013, en-0050, y1.24
+
+- **A character part's block** starts at the offset that the part record holds at 0x68. In it, the character's row is at
+  0x0c and the talk number at 0x10. Both are leads. Job en-0050 reads the 699 rows that have a name number, and its
+  answer is compared here with what Smithbox's link gave (`leads/named-census.json`, 546 placements on 174 maps).
+- **A second check that needs no Smithbox:** in that census, every talk number above 0 (341 of 341) ends in four digits
+  that follow from its map: the first four digits of a dungeon map's number, 6000 for m60 and 6100 for m61.
+- **The library** (interface 2, feat/quarry 57081bd4) gives one map's characters when it is asked for that map, and still
+  lists nothing. DataPiler 0.2.45 finds the maps by asking for each of the 32,216 numbers a map could have. On an invented
+  install that takes under 3 seconds; the owner's real one will take longer.
+- **Rejected: a job that lists every slot number of a few maps**, to learn who stands there. DP8 allows an explicit list
+  of ids, but such a list is a pick by map under another name. It waits for the owner's answer to DP40.
+- **Lodestar's spoken-line numbers are not used here.** The owner's condition of 6 December keeps those reports' values
+  between their PC and Lodestar's own folder. The check runs on the PC, from the owner's files, and reports counts only.
+
+### y1.26 A job may pick characters who can talk, or by map: the owner's answer to DP40
+
+`2026-12-22` · DECIDED (the owner: "Allow both picks") · `#datapiler` `#roster` · refs: DP8, DP40, DataPiler's S103,
+en-0050, en-0051, y1.25
+
+- **Within bounds:** at most 1,000 characters by each pick and at most ten maps, for a whole job. Over that a job fails
+  and says how many there are; it never hands over a part. Built in DataPiler 0.2.46.
+- **First use:** en-0051 takes everyone placed on 60513600, 60130902 and 60523800, for Lore's question about the person at
+  the festival. A placement holds no name number and no team, so a second job asks for those of the rows found here that
+  the roster lacks. That one needs Smithbox's link, since the devkit doesn't read params yet.
+- **Everyone who can talk** waits for en-0050's count: if there are more than 1,000, one job can't take them all.
+
+### y1.27 Where a character part keeps its row and its talk number is a fact: 543 of 543 agree with Smithbox
+
+`2026-12-22` · FACT (the owner's own files, game 2.7.2.0) · `#devkit` `#datapiler` `#roster` · refs: O48, O59, DP39,
+en-0013, en-0050, y1.25
+
+- **The proof.** For the 699 rows with a name number, the devkit's reader gave 543 placed characters. Each has the
+  same map, entity, row, talk number and model as Smithbox's link gave in en-0013, and none is new. The rule on a talk
+  number's last four digits holds for all 341 that have one.
+- **Three are in Smithbox's list alone:** 1045362701 (row 20109410), 1036532700 (row 44909132) and 11002705 (row
+  32000134). All three have -1 for the talk number and the model, so they are no character parts. LIKELY another kind
+  of entry that names a row, such as a summon or an invasion.
+- **What is there:** 34,459 placed characters on 522 maps, 9,089 of them set aside (part type 10). Of the 543 named
+  ones, 77 are set aside.
+- **Those who can talk** come to 1,337 placements, 341 of them named. That is over DP40's 1,000, so no job takes them
+  all. en-0052 counts how many different characters they are.
+- **Positions** are read from the same record, but no position was ever read through Smithbox's link, so nothing
+  compares them. One spot supports them: two placements of the same person on neighbouring tiles (1044350700 and
+  1044340710) lie 14 m apart across the tiles' border, at 256 m a tile.
+- **Later (2026-12-22, y1.31):** the counts above are of the 1,097 maps the reader could read, not of every map: 218
+  more were found and not read. The proof stands, as the 543 lie on maps that were read. Of the three in Smithbox's
+  list alone, 1036532700 is on a map that was not read (60365300), so what it is stays open. The other two are as
+  written.
+
+### y1.28 The item texts read through the devkit are Smithbox's, letter for letter
+
+`2026-12-22` · FACT (the owner's own files, English) · `#devkit` `#datapiler` `#text` · refs: DP39, DataPiler's design
+0003 §5, y1.24
+
+- 78 tables of the newest item binder: 20,278 texts, and every one is the same as in the import from Smithbox's
+  export. None differs in spaces, and none is missing on either side.
+- The newest menu binder has 50 tables and 24,938 texts. DataPiler had no earlier import of it, so nothing compares
+  it. The same code reads both binders.
+- So names and other item texts need no Smithbox any more. Params still do.
+
+### y1.29 The unnamed person at the festival is very likely row 523290040, with name number 132900
+
+`2026-12-22` · LIKELY · `#roster` `#datapiler` · refs: O59, Lore's e321, en-0006, en-0051, y1.26
+
+- On 60513600 stands row **523290040** (entity 1051360715, talk 329006000), and the roster has no name for it. On
+  60130902 row **533290040** is placed with the same talk number (entity 1052380320), and on 60523800 it is set aside
+  (1052380715). Those are the maps and the row pattern of the festival's other helpers: 523… in the castle, 533… in
+  the fight.
+- A talk number's first three digits give the name number for the other people: 312 is 131200. So 329 points to
+  **132900**. That name is in the base game's text, and no character row carries it (en-0006). So the two rows carry a
+  number that shows no name, which fits the 21 rows whose number did not resolve.
+- Not settled: whether the name at 132900 is the one Lore expects, and the two rows' own name number and team. en-0052
+  asks both.
+- **Later (2026-12-22, y1.32):** the first point is wrong about the talk number. 523290040, in the castle, has none.
+  Only 533290040 has 329006000, on both of its maps. I misread en-0051.
+
+### y1.30 The name at 132900 is the festival's person, by both words asked
+
+`2026-12-22` · FACT (the name's words), LIKELY (that the two rows are theirs) · `#roster` `#datapiler` · refs: DP38, O59,
+y1.29, Lore's e321 and e333, en-0052, en-0053
+
+- en-0052 answered before it failed: the text at 132900 holds "lionel", and it holds "lionhearted". With the talk
+  numbers' rule (y1.29) that name belongs to rows 523290040 and 533290040. Their own name number and team are still to
+  be seen.
+- 41 of the 43 unnamed rows on the festival's three maps exist in NpcParam (7,045 rows). Two do not; en-0053 shows which.
+- **Who can talk:** 417 different rows, 451 different pairs of row and talk number, on the maps that were read. Each
+  once, they are within DP40's 1,000, so en-0053 lists them, for Lore's question about rows the roster lacks.
+- **Why it failed:** the job called a table `asked`, and those letters stand inside one of the game's names, so the
+  guard's check 3 refused the share file. The check was right to. DataPiler 0.2.47 checks a job's own names before
+  the first step.
+
+### y1.31 218 of 1,315 maps are not read yet, and the counts given before did not say so
+
+`2026-12-22` · FACT (the count), OPEN (the cause) · `#devkit` `#datapiler` `#map` · refs: DP39, DataPiler's S104, y1.27
+
+- The run behind en-0050 and en-0051 found 1,315 maps. 1,097 were read, and 218 were refused as a form the reader
+  does not know. The log said it; the share files did not, and y1.27 gave its counts as the whole game's.
+- **What is known:** the reader refuses a placement file whose version is neither 73 nor 74, or whose head is another
+  one, and a packed file of an unknown kind. The library gave the kind of fault alone, so the log cannot tell which.
+- **What finds out:** the library 0.1.0-devkit.6 hands back the version, and what the known layout makes of the file.
+  DataPiler 0.2.47 keeps those numbers from every job and logs them by version and area, with a yardstick: on maps
+  that were read, a creature's row begins with its model's number (223 of 223 with a model above 1000 in en-0050 and
+  en-0051), so another share on a new version means a wrong reading.
+- Share files made while maps are unread now carry the note `maps_unread`.
+
+### y1.32 The festival's person has no name number of their own, and 119 rows can talk without a name
+
+`2026-12-22` · FACT (the numbers), LIKELY (who the two rows are) · `#roster` `#datapiler` · refs: DP40, O59, y1.29, y1.30,
+Lore's e333, en-0053, en-0054
+
+- **The two rows.** 523290040 (castle) and 533290040 (fight) both have name number 0. Their teams are 0 and 2, the
+  same as the other people's rows there: 60 of the 258 named rows of 523… have team 0, and 65 of the 66 of 533… have
+  team 2. So the roster can bind them by row alone, never by name number.
+- **Why 132900 still.** Of 518 named nine-digit rows, 500 have the name number their own digits give: 533290040 gives
+  1329, and its talk number, 329, gives the same. Against it: 533290000, of the same family, is named 132601.
+- **Not in NpcParam:** 43741440 and 81000040, of the 43 asked for. The other 38 are creatures and helpers with name
+  number 0, but for 90010000, which has 1500. Nothing there for the roster.
+- **Who can talk:** 417 rows. 298 have a name, and **119 have none**. Those stand in 152 pairs of row and talk number.
+  Some are more rows of people we have, such as eight whose talk and row both point to 110600. Others use one of 33
+  talk groups that no named row uses, 700 to 706 among them.
+- **For Aureliette's question:** a talk number that ends in 6000 is in the open world. Two unnamed creature rows with a
+  talk group of their own fit that, 44920040 (221006000) and 41809050 (227006000). en-0054 asks where all 119 stand.
+- All of this is of the maps that were read (y1.31).
+
+### y1.33 Who the unnamed talkers are: Aureliette and the Great-Jar very likely among them
+
+`2026-12-22` · FACT (the numbers), LIKELY (who they are) · `#roster` `#datapiler` · refs: O59, DP40, Lore's e339, y1.32,
+en-0054, `leads/unnamed-speakers.json`
+
+- **Not people.** 836 of the 996 placements belong to five rows with a talk number below 100000000. Row 10000000 with
+  talk 1000 stands 467 times on 292 maps, row 10001000 with talk 2000 348 times on 236: fixtures, the first very likely
+  the sites of grace. Whatever lists "characters who can talk" has to leave these out.
+- **The rest:** 145 pairs of row and talk number, 115 rows, 160 placements. 29 pairs are only ever set aside, so they
+  may never show.
+- **Aureliette is very likely row 41809050** (talk 227006000, entity 1051560700, model 4180, map 60515600). On the
+  Mountaintops and the snowfield the other unnamed talkers are the five regional voices below, two rows of 122800's
+  family (one on the same map, 108 metres away) and a plain body with talk 610006000. This row alone has a creature's
+  model, and no other row uses its talk group. Nobody named stands within 8 metres.
+- **The Great-Jar is very likely row 44920040** (talk 221006000, entity 1047410700, model 4492, map 60232001, Caelid):
+  a creature's model again, with a talk group of its own. The roster lists it as never speaking, and this row has
+  a talk number, so that needs a look.
+- **Voices of the regions:** 52 pairs in talk groups 700 to 706. Each group keeps to one region: Limgrave with
+  Stormveil 700, Liurnia 701, Altus with Gelmir 702, Caelid 703, the Mountaintops 704, the underground 705, Leyndell
+  with the graveyard 706. They share models 3660, 3661 and 4300, which no named row uses. The expansion has the same in
+  group 450 (19 pairs, models 5240, 5830, 5840). LIKELY the ghosts who say a few lines: people without a name who do
+  have lines of their own.
+- **Group 430** (6 pairs, model 5740, expansion): each stands within 4 metres of a row named 141501.
+- **Seven places with model 4450** (talk group 603, as 160300 has): not a person each. One stands on the same map as
+  160300 and has the same talk number.
+- **Bosses:** 17 pairs are rows we have from the boss slots. 21300033 and 36608033 stand on one spot with one talk
+  number, so one is LIKELY the other's second shape.
+- **Still nameless:** talk groups 303, 332, 607, 620, 621, 622 and 623, and 502010024, who stands where 131600 and
+  120000 do.
