@@ -231,6 +231,8 @@ TEST_CASE("openers: one shown reply in three at most, and never the one used las
         V{"Ah, one.", "Two.", "Three.", "Four.", "Hmm, five."});
   // Somebody with one opener alone has it again after two replies without.
   CHECK(talk(only, {"Ah, one.", "Ah, two.", "Ah, three.", "Ah, four."}) == V{"Ah, one.", "Two.", "Three.", "Ah, four."});
+  // Written with its full stop in the profile, it is the same opener.
+  CHECK(talk(V{"Hm."}, {"Hm, one.", "Hm. Two."}) == V{"Hm, one.", "Two."});
   // A reply that shows nothing is no reply between: its interjection alone is held and never shown.
   CHECK(talk(only, {"Ah, one.", "Two.", "Ah.", "Ah, three.", "Ah, four."}) ==
         V{"Ah, one.", "Two.", "Three.", "Ah, four."});

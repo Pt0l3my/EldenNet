@@ -166,7 +166,10 @@ class Reply final : public ReplyLint {
         name_uses_(c.tally.name_uses),
         spent_(c.tally.spent),
         light_(c.light) {
-    for (const std::string& o : c.openers) openers_.push_back(lowered(o));
+    for (const std::string& o : c.openers) {  // "Hm." as "Hm": matched without its marks, as a reply's words are
+      bool marks = false;
+      openers_.push_back(lowered(core_of(o, marks)));
+    }
     for (std::size_t i = 0; i < c.tics.size() && i < tics_used_.size(); ++i) {
       tics_.push_back(entry_of(c.tics[i]));
       tic_max_.push_back(i < c.tic_max.size() && c.tic_max[i] > 0 ? c.tic_max[i] : 1);
