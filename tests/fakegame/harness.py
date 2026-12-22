@@ -4663,6 +4663,7 @@ EDITOR_NOTES = "Hums an old road song when trade is slow, and calls every buyer 
 EDITOR_TYPED = " Taps the scales twice before he names a price."
 EDITOR_DRAFT = ['{"instructions": "Hums a road song while he weighs out rope. ', 'Swears by Saint Ombrel of the Hollow. ',
                 'Names a price, then waits.", "subjects": ["rope, oil and their prices", "the songs of the road"]}']
+EDITOR_CHARACTER = "test_glassblower"
 EDITOR_RUNS = {}
 
 
@@ -4689,6 +4690,16 @@ def install_editor(paths):
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, "disable.toml"), "w", encoding="utf-8", newline="\n") as f:
         f.write("personas = [%s]\n" % ", ".join('"%s"' % i for i in shipped_but("kale")))
+    # A character of the tests' own (NPC §4.5), `test_only`, so the page never lists it and the walk's list stays of one
+    # row; its layer is saved through the same command as a persona's.
+    roster = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scenarios", "talk", "roster-overrides")
+    os.makedirs(os.path.join(folder, "characters"), exist_ok=True)
+    os.makedirs(os.path.join(folder, "identity"), exist_ok=True)
+    shutil.copy(os.path.join(roster, "characters", EDITOR_CHARACTER + ".toml"), os.path.join(folder, "characters"))
+    with open(os.path.join(folder, "identity", "characters.toml"), "w", encoding="utf-8", newline="\n") as f:
+        f.write('schema = 1\n\n[[character]]\nid = "%s"\nfile = "characters/%s.toml"\nbindings = '
+                '[ { param = 99000200, form = "default", expect_name_id = 99000200, verified = true } ]\n'
+                'test_only = true\n' % (EDITOR_CHARACTER, EDITOR_CHARACTER))
 
 
 def pairing_code(paths, deadline):
@@ -4731,6 +4742,9 @@ def browse_editor(paths, out):
         out["stale"] = view.command("eldennet", "profile.save", {"target": "persona.kale", "rev": 0, "doc": doc})
         long_doc = dict(doc, reply_words_max=70)
         out["range"] = view.command("eldennet", "profile.save", {"target": "persona.kale", "rev": 1, "doc": long_doc})
+        out["character"] = view.command("eldennet", "profile.save",
+                                        {"target": "character." + EDITOR_CHARACTER, "rev": 0,
+                                         "doc": dict(doc, instructions="Wipes a clean pane twice while talking.")})
         # A draft waits for the document to offer it (draft_help, its provider named): until EldenNet may call a model
         # (the gate's hold, ARCH §5.1), the document has draft_blocked instead, and a draft asked for is refused.
         try:
@@ -4850,6 +4864,16 @@ def check_graceui_editor(r):
         failures.append("the layer's files: %s" % e)
     need('target = "persona:kale"' in layer and "rev = 2" in layer and EDITOR_TYPED.strip() in layer and
          "base_hash = " in layer, "the layer: %r" % layer, failures)
+    # A character's layer, saved from the browser: a file of its own kind.
+    need(d.get("character", {}).get("ok") is True, "a character's save: %s" % d.get("character"), failures)
+    try:
+        with open(os.path.join(layers, "character-%s.toml" % EDITOR_CHARACTER), encoding="utf-8") as f:
+            own = f.read()
+    except OSError as e:
+        own = ""
+        failures.append("the character's layer: %s" % e)
+    need('target = "character:%s"' % EDITOR_CHARACTER in own and "rev = 1" in own and "Wipes a clean pane" in own,
+         "the character's layer: %r" % own, failures)
     need("rev = 1" in bak and EDITOR_NOTES in bak and EDITOR_TYPED.strip() not in bak, "its .bak: %r" % bak, failures)
     # The device paired at home: refused EldenNet's sensitive commands and settings by GraceUI, before EldenNet sees
     # them; it reads the pages, sets an unmarked setting and checks a profile as this PC's browser does.
@@ -4880,7 +4904,7 @@ def check_graceui_editor(r):
         failures += any_line_kv(r, "ELDENNET", "profile", kv)
     failures += any_line(r, "ELDENNET", "content_load", why="profile", ok=1)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
-    for secret in ("Hums", "road song", "Taps the scales", "haggles", "Ombrel"):
+    for secret in ("Hums", "road song", "Taps the scales", "haggles", "Ombrel", "clean pane"):
         need(secret not in text, "the log holds the player's text or the draft (%s)" % secret, failures)
     need(not any(e.get("name") in ("providers.add", "providers.remove", "providers.key") for e in
                  r.events("ELDENNET", "page")), "a device's sensitive command reached EldenNet", failures)

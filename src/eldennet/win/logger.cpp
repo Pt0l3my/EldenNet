@@ -7,6 +7,7 @@
 #include <cstdio>
 
 #include "dll.hpp"
+#include "en/core/profile.hpp"
 #include "en/proto/ffi_guard.hpp"
 
 namespace eldennet {
@@ -133,17 +134,9 @@ R* ring_of(std::atomic<R*>& slot) noexcept {
   return made;
 }
 
-// A layer's path, checked again here: layers/persona-<slug>.toml under the overrides folder, nothing else.
-bool layer_rel(std::string_view rel) {
-  constexpr std::string_view prefix = "layers/persona-";
-  constexpr std::string_view suffix = ".toml";
-  if (rel.size() <= prefix.size() + suffix.size() || rel.size() > 64 || rel.substr(0, prefix.size()) != prefix ||
-      rel.substr(rel.size() - suffix.size()) != suffix) {
-    return false;
-  }
-  const std::string_view id = rel.substr(prefix.size(), rel.size() - prefix.size() - suffix.size());
-  return std::all_of(id.begin(), id.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'; });
-}
+// A layer's path, checked again here: a persona's or a character's file in the overrides' layers folder (profile.hpp's
+// layer_target, which reads the path), nothing else.
+bool layer_rel(std::string_view rel) { return en::core::layer_target(rel).has_value(); }
 
 // One of the profile editor's changes, made on the file as it is now (NPC §4.7's save path). The previous version stays
 // as <file>.bak; a removal leaves the file as the .bak; a read of the .bak gives its text, at most 8 KB.
