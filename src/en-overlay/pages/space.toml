@@ -2860,7 +2860,7 @@ category = "tools"
 name = "Event monitor"
 description = "What EldenNet noticed around you and what it decided: why a line did or did not play."
 increment = "0.4"
-related = ["behaviour.reactions", "behaviour.pacing", "ai.requests"]
+related = ["history.events", "behaviour.reactions", "behaviour.pacing", "ai.requests"]
 help.purpose = "Find out why somebody spoke, or why they stayed quiet."
 help.steps = [
   "Read Decisions from the top: the newest moment somebody might have said something.",
