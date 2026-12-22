@@ -328,6 +328,10 @@ dialog and Related card of GraceUI §4.2.4.
 - **Rules.** SP7 on Nearby, Happening now and Recent events; Lines shows only what was displayed. Chat and model text
   only on Lines and Model calls (PV4).
 - **Keys and pad.** Cards are focus targets in reading order; ↑↓ inside a card's rows; A on a title opens its page.
+- *2026-12-21, as built (S13.3.b; WHY§1442):* Happening now and Recent events, each a table of who and what, the
+  second with the play time, from topics of their own (`shortlived`, `events.recent`), since Tools › Event monitor's
+  topic goes to its page alone. A person not met reads "Someone", as anybody with no profile does, and the events only
+  a person with a profile has are left out for them. No time-left bar: a row goes when its moment has passed.
 - *2026-11-21, as built (S11.4.a):* Status and Problems only. Problems reads "No problems." when there are none
   (GraceUI D186's empty words; the moss tone is GraceUI's to give), and holds a refused providers file with why in words
   and its line, beside a refused settings file. At L1 the page is greyed with the banner's words (§4.4).
@@ -710,6 +714,14 @@ base-game roster by EldenNet v1.0).
 - **Keys and pad.** Master–detail (D36); ← → cycles a tri-state; X resets the row. Wide browser windows add a grid
   view.
 - **Related.** Playthrough, Named NPCs, Behaviour › Reactions, Behaviour › Combat.
+- *Since 2026-12-22 (S13.3.a; WHY§1449):* built, in both views. The list has a row a kind ("Humanoid, every type"),
+  then its types or its named characters by their first-meeting names, and last the locked Unknown row, with whether
+  each speaks and how many choices are the player's. A row has two tabs, each GraceUI's editor (D217): What they may do,
+  under the type's own profile, and What moves them, the reactions. A field left unset shows what it inherits and from
+  which row. `tts`, `actions` and `gestures` are locked with the reason. Not built: how many are near, and slots for
+  named persons with no profile. Later the same day (WHY§1466): a third tab, Your notes, the player's own layer over a
+  kind's card, with the profile editor's fields and commands (EldenNet NPC §4.5, §4.7); any other row says why it takes
+  none.
 
 #### 4.6.5 History
 
@@ -729,6 +741,12 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   events (flag and stage changes, readiness, read groups) are never listed; every text is our label or a name (SP2,
   SP3).
 - **Related.** Tools › Event monitor, Conversations, Behaviour › Reactions.
+- *Since 2026-12-22 (S13.3.a; WHY§1459):* built, in both views: a table of the newest 500 the Tarnished perceived, of
+  the journey in view, by play time, with who, what, one of three sorts (Fights and deaths, People, Journey), how sure
+  EldenNet was (Certain from 0.9, else Likely) and who else knows: the people met on this journey who are in the
+  event's frozen audience, three by name and the rest by their number. Words and names are Home's own (SP5). Read from
+  the store when the page is first watched, then again at each refresh. Left: the tiles, the region (once the game's
+  place names are read, S14.3.a), and statuses, which are never stored.
 
 **Conversations** (`history.conversations`; 0.3).
 
@@ -863,6 +881,17 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - **Data.** Reads `settings`. Writes `settings.set`.
 - **Related.** Speaking up, Combat, Reactions.
 
+- *Since 2026-12-21 (S13.3.a; WHY§1445 to §1447):* every page of Behaviour but Acts is built. **Reactions** is five
+  tabs, one a family, of settings rows, a switch and its wait for each reaction, in place of the table; without the
+  lines' sources, this session's counts, the overrides and the foot. **Pacing** has Gaps, Limits, What this means (the
+  values in words, a row a kind of line, from a topic of its own, `pacing.words`) and Reach; `pacing.idle_max` is a
+  number. Its presets are three commands (`pacing.quiet`, `pacing.default`, `pacing.lively`), each writing the six
+  pacing keys. **Speaking up** has Who speaks unasked, To you, Among themselves, Their own thoughts and At rest; no
+  readiness word per named NPC yet. **Conversation** has the switch, the lines a turn and the content safety level,
+  which has no effect while its list is empty (O107); no row for the light check until O224's default is settled.
+  **Combat** is its shortcuts alone, and **Awareness** its two switches and the four statuses' rows: the kinds' own
+  switches come with Characters › NPC types.
+
 **Acts** (`behaviour.acts`; a later-version statement). NPC acts and gestures (fleeing, healing, giving, gestures) are
 a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never writes to the game. The `actions` and
 `gestures` allowances show locked on NPC types. No controls.
@@ -944,6 +973,14 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
 - **Data.** Reads `monitor.events`, `monitor.decisions`.
 - **Rules.** SP7; plumbing events only in developer mode, under the Spoilers ribbon (SP8).
 - **Related.** History › Events, Behaviour › Reactions.
+- *Since 2026-12-21 (S13.3.a, first part; WHY§1444):* built as two sections, Decisions first, each a table with a
+  filter bar in place of the segmented switch and the tiles. A Decisions row is the play time, who, the moment, the
+  result (Played, Not shown, Held back, Waiting), why in words with the time the rule had left, and the line's source
+  (Written, Prepared, Model); the last 100. An Events row is the play time, who and what, both kinds of event in one
+  list, the last 100 in both views. Left out: a speaker off screen until their line shows (SP7), an own line of a
+  person not met and a stage's own news held back (SP5). Left for later: Pause view and Clear view, family, confidence,
+  who else perceived it and reactions requested (Workshop's Events has them, SP8), and the Related link to History ›
+  Events, which is not built. Later (2026-12-22): that page is built, and the link stands.
 
 **Bug report** (`tools.report`; 0.2 preview, 0.6 copy and save).
 

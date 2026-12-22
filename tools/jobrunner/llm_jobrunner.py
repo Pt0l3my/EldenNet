@@ -44,7 +44,7 @@ import argparse, base64, binascii, glob, hashlib, hmac, http.client, http.server
     secrets, shutil, socket, socketserver, ssl, stat, statistics, struct, subprocess, sys, tarfile, threading, time, \
     unicodedata, urllib.parse, webbrowser, zipfile, zlib
 
-VERSION = "1.9"
+VERSION = "1.9.1"
 TOOL = "llm_jobrunner"
 NAME = "LLM Jobrunner"
 TOP = "LLMJobrunner"                                          # a release zip's one folder
@@ -5573,6 +5573,8 @@ class Runner:
                 self._load_one(d)
             except Exception as e:
                 start_log("a job folder did not load (%s): %s" % (said(n, 80), said(e, 120)))
+        with self.lock:                                   # 1.9.1: as they were added, not by their folders' names
+            self.order.sort(key=lambda x: self.jobs[x]["created"] or 0)
 
     def _load_one(self, d):
         try:
@@ -5848,7 +5850,7 @@ class Runner:
             panel = {"use": self.cfg["panel_servers"], "read": bool(self.panel["dir"]), "folded": len(off),
                      "looking": sum(1 for k in off if self.srv[k].get("up") is None)}
             jobs = []
-            for j in (self.jobs[x] for x in self.order):
+            for j in (self.jobs[x] for x in reversed(self.order)):      # the page's list, newest first (1.9.1)
                 cq = self.cloud_queued(j)
                 jc = j["cloud"]
                 cloud = None
@@ -8394,7 +8396,7 @@ td.prev.err { color: #ff9d9d; }
     <div class="runlog" id="live" tabindex="0" aria-label="Running now: recent runs, newest at the bottom"></div>
     <div class="logbar"><span id="liveCount"></span><span class="grow"></span><span id="liveFollow"></span></div>
 
-    <h2>Queue and results<span class="h2acts"><button class="sm" id="foldAll">Fold all</button><button class="sm" id="unfoldAll">Unfold all</button></span></h2>
+    <h2>Queue and results <span class="hint">newest at the top; the jobs you start run oldest first</span><span class="h2acts"><button class="sm" id="foldAll">Fold all</button><button class="sm" id="unfoldAll">Unfold all</button></span></h2>
     <div id="jobs"></div>
   </section>
 

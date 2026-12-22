@@ -222,6 +222,21 @@ has `been`, the countries it has only `heard` of, its `kinds`, a later membershi
   One who holds the line by a tie from `inside` is given the `inside`; everyone else, and one inside where no
   `inside` is written, is given the text. Write one only where the line would read falsely to someone it is about:
   an oath, an errand, a people seen from within. It opens nothing: the same criteria stand over both.
+- **A tie to a whole entry holds back every part, but gives only the parts that name no narrower audience.** For a
+  narrower part write a second tie, to that part (B27: the royal house's knights).
+- **`about = ["<id>"]`** on an entry names the profiled people it is about. It is then never told to them, as rumour
+  or as fact, unless a tie of their own gives it. Use it for someone's fame; use a tie from inside for a people's or
+  a house's account.
+- **`apart = true`** in `[belongs]` is for one who has nothing to do with the land's common talk (the academy's queen,
+  a child on a ruin): what everyone knows does not reach them. It says more than leaving out `folk`.
+- **`young = true`**, at the top of a profile, is for a child or one who speaks as a child. The prompt then says so
+  in its own words, and courting is turned aside whoever starts it.
+- **`hears`** in `[awareness]` says which of the world's news reaches one who lives where no news comes: `all` where
+  it is left out, `sky` for what is seen from everywhere, `none`. Give it to whoever would otherwise hear of their
+  own fall as a rumour.
+- **A stage's `summary`** stands in for the profile's from that stage on, for what others see. Write one only where
+  the first has become false (sheet P18, Later).
+- **A line may open by region (`region('<key>')`) in a `places` entry only**, and only for that entry's own region.
 - Where one character alone seems to need a line, or must not have one, the audience or that character's
   `[belongs]` is what is wrong: no list of exceptions exists.
 

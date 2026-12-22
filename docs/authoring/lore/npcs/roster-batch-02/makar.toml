@@ -1,0 +1,20 @@
+# Makar: a wyrm at the head of the ravine that climbs out of the lake country. Seen fields only. What such wyrms once
+# were is the library's.
+id = "makar"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
+review = "P34-the-rosters-second-batch"
+brief = "the crawling wyrm"
+speech = "silent"
+pronouns = "it"
+display_name_fallback = "the crawling wyrm"
+tags = { race = "dragon" }
+
+[public]
+summary = "A huge wyrm that crawls, and lies across the old way up out of the lake country with fire dripping from its jaws."
+appearance = "A great wingless dragon, low and heavy, with a jagged blade gripped in one claw."
+role = "a wyrm that bars a way"
+
+[belongs]
+ground = ["liurnia"]
+kinds = []

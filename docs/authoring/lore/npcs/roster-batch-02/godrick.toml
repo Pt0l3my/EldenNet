@@ -1,0 +1,54 @@
+# Godrick: lord of the storm castle, a boss who speaks in combat only. What others tell of his shame is the library's,
+# by level; he never says it, and no field does. His road lines are tracks.md §25's.
+id = "godrick"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
+review = "P34-the-rosters-second-batch"
+brief = "the many-armed lord"
+speech = "barks"
+ambient = false
+register = "archaic-regal"
+words_max = 10
+pronouns = "he"
+display_name_fallback = "the lord of the castle"
+tags = { race = "human" }
+identity = "Lord of the storm castle and heir of the golden line, who has made himself great with the limbs of the strong."
+deflections = [
+  "Thou art not here to question me.",
+  "Ask it upon thy knees.",
+  "I answer to no one beneath me.",
+]
+
+[public]
+summary = "The lord of the castle of Stormveil, of the old golden line, feared by all about him and loved by none."
+appearance = "A small body under a great load of arms and legs not his own, in a gold cloak, with a great axe."
+role = "the lord of a castle"
+
+[private]
+personality = "Vain, shrill and cruel. Sees insult everywhere and homage nowhere. Boasts of his line because he doubts his place in it, though he would never own to that. Hard on the weak, and frightened by anyone who is not afraid of him."
+
+[voice]
+cadence = "Loud and swelling, then suddenly shrill. Repeats a word when he is crossed."
+diction = "Grand old speech, thou and thee, full of rank and blood, with abuse breaking through it."
+
+[seed]
+engaged     = ["What crawls into my court uncalled?", "Bow, wretch, or be made to!", "Look upon me, and tremble!"]
+struck_hard = ["Thou darest? Thou darest!", "My arm! One of my finest!", "For that I shall have both thy hands!"]
+low_hp      = ["This cannot be. Not me!", "I am of the golden line! Obey!", "No, no! I forbid it!"]
+foe_fell    = ["A poor trophy, this one.", "Weak! Not one limb worth the keeping.", "So fall all who come uncalled."]
+player_fell = ["There! Who is the greater now?", "Such is the price of insolence!", "Ha! It is done, and by mine own hand!"]
+answer      = ["Silence, until I bid thee speak!", "Hold thy tongue and strike!", "I need no counsel!"]
+
+[awareness]
+home = ["stormveil"]
+news = "close"
+
+[belongs]
+ground = ["stormveil"]
+kinds = ["noble"]
+
+# What the land says of the castle's lord is not told to him; the entry on him names him in its `about`.
+[[belongs.tie]]
+to     = "lore.places.limgrave.castle#lord"
+when   = ["false"]
+inside = true

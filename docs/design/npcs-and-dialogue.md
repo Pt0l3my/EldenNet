@@ -418,6 +418,10 @@ flowchart LR
 - **`ratio ≤ 0.20`** → `pack = Ok`. Each mismatching row is disabled on its own (`rows_ok = false`) and listed in debug. A persona with no remaining rows is mute.
 - **`checked == 0`** (dev content with unfilled IDs) → `pack = Unchecked`, with a debug warning. Release lint forbids this case.
 - **Character bindings** with `expect_name_id ≠ 0` are checked the same way but do not count in `ratio`: a mismatching binding is disabled on its own and listed in debug (§4.5).
+- *2026-12-22, as built (WHY§1469):* asked once in the first world after a content load, 16 rows a step. A row not
+  answered yet is silent, and no card stands in for it; a row with no answer at all is not refused. `Failed` needs five
+  persona rows checked, so that one wrong id of ours cannot silence everyone. A refused row falls to the entity id and
+  then to the cards. With no name tables found, nothing is checked (`Unchecked`).
 
 ### 2.7 Reveals
 
@@ -437,6 +441,11 @@ flowchart LR
      logged.
    - *Case B:* the reveal flag is set. Assert the revealed identity line.
    - The content version runs on Boc's second row once S1 and S6 verify it (v0.5), and on Renna/Ranni (`20500010` / `20500000`, ER04 §7) when Ranni is authored after v1.
+
+7. *2026-12-22, as built (WHY§1468):* items 1 and 4 and the first half of item 3. The core asks for the row and its text
+   through the game's queue, once each; a boss is named by its bar's own id. The names stand on screen alone: the
+   hint, the chat box, the feed, the memory pages, and a foe felled on the Journey page. Every prompt keeps the
+   record's name, other personas' too, so item 3's second half is not built. A name is never stored or recorded.
 
 ---
 
@@ -460,6 +469,7 @@ are shown directly, never prompted.
 | `id`, `schema` | slug, u32 | 32 chars; `= 1` | — | Must match `personas.toml` |
 | `display_name_fallback` | string | 32 chars | UI | The runtime NpcName wins (§2.7); KN8 knows its words (O196) |
 | `tags` | `{race, faction}`, words | each a word of `identity/types.toml`'s `[tags]` (≤ 32 chars), optional | code only | O193: the type catalogue's words (§1.4), so the settings page can group named characters with the types; never rendered. Written as a stranger would see it, as `public.what_they_are` is, since a page that groups by it shows it |
+| `young` | bool | optional, false | block 3 | 2026-12-22 (WHY§1475): a child, or one who speaks as a child: one line keeps courting and the body out of its talk. Not in the player's layer |
 | `title` | string | 48 chars, optional | block 2 | O196: a title kept apart from the name, such as "the Seamster"; one clause of block 2 when set, none otherwise (§2.7 item 2) |
 | `register` | enum `archaic-regal \| formal \| colloquial \| broken \| chant` | — | voice | Selects `registers/<r>.md` (§3.3) |
 | `reply_words_max` | u8 | 10–60, default 40 | contract | Blocks 5 and 11, and the cap (§8.5) |
@@ -509,6 +519,7 @@ are shown directly, never prompted.
 | `stages.journey`, `journey_title` | prose, phrase | ≤ 48 words, ≤ 5 words | — (Characters › Journey) | The stage's line for the player and its title (O213; S14.3.d, 2026-12-07): third person, past tense, one sentence, only what the Tarnished was shown at that step; both or neither; never rendered in a prompt, and held to PL5's banned words as the other stage text is. Drawn as a quest step at the first meeting at which the stage was the persona's current one; a base stage's line is that first meeting's, on the person's card, and its title unused (PAGES §4.6.4; WHY§1123). Non-inheriting |
 | `stages.journey_on` | `seen \| event` | default: the meeting | — (Characters › Journey) | When the stage's quest step stands, if not at a meeting (K72, 2026-12-07; WHY§1138): `seen`, at the first sighting while the stage is current (PersonaSeen: within 10 m for 2 s), or a meeting if one comes first; `event`, at the first change into the stage recorded in play (StageChanged). Needs `journey` on the same stage; refused on the base stage. **Content rule (Lore's, held in review):** an `event` stage's `when` reads only an act of the Tarnished's own or a scene they are in, never a flag that can be set out of their sight. Non-inheriting |
 | `stages.journey_fell` | prose | ≤ 48 words | — (Characters › Journey) | The line on the chain's fell step when the persona dies at this stage and the Tarnished perceived it (SP7; K72, 2026-12-07; WHY§1138): written only where every death at that stage ends the persona's road. No title, never a step of its own; the stage at a death is the one recorded then, or the one it moved from when the move came within 10 s before. Third person, past tense, one sentence; never rendered in a prompt; PL5's banned words. Non-inheriting |
+| `stages.summary` | prose | ≤ 40 words, never the base stage's | the two decisions of §9.2 | 2026-12-22 (WHY§1477): who the persona has become, where the first meeting's `public.summary` misleads; kept by the later stages until one sets its own. No dialogue prompt, page or memory job reads it |
 | `stages.seed` | `greet`, `beckon` = [3 lines] | exactly 3 per key, ≤ 20 words | shown directly (§5.9) | The stage's own fallback lines, for a stage where the persona's `[seed]` would be wrong, such as grief (P21 §3; WHY§1227, 2026-12-11): each key is kept by the later stages until one sets it again; refused on the base stage, whose lines are the `[seed]` |
 | *(the revealed layer)* | — | — | — | What the persona holds of its past, aims and ties from a stage on (O46) is a segment of block `self` in the knowledge file, opened by `since('<stage>')`: ≤ 80 words open together, added to block 3 (MEM §5.2). `stages.unlock` is refused at load |
 | `stages.forbid` | [string] | ≤ 6 × 12 words | — (eval-only) | The topics of the persona's test questions (§12.1); never rendered and never checked at runtime (O36, O86). Each entry names a **topic**, never the secret, so a question built on it asks without telling |
@@ -1254,7 +1265,7 @@ The owner asked for a way to instruct each NPC, bosses included (O43). One profi
 schema = 1
 [[character]]
 id = "test_tollwarden"                         # slug ≤ 32, unique across personas, cards and characters
-file = "characters/test_tollwarden.toml"       # under tests/fixtures/ in CI
+file = "characters/test_tollwarden.toml"       # under tests/scenarios/talk/roster-overrides/ in CI
 bindings = [
   { param = 99000100, form = "default", expect_name_id = 99000100, verified = true },   # fixture rows
   { param = 99000101, form = "second",  expect_name_id = 99000100, verified = true },
@@ -1288,6 +1299,27 @@ boss = false                                   # true: a named boss never shown 
 | `instructions` | prose | ≤ 35 words, ≤ 210 chars | character block, last | Free-text notes |
 | `[seed]` | key = [lines] | shipped: exactly 3 per seeded key; player: 0–3 | shown directly | Card keys (§9.5), and `greet_player` (characters only, §9.5); written by seed rules 2–9 (rule 1 binds the Tarnished and comrades only, not the character itself; rule 8's no-greeting clause binds cards only, so a non-hostile character's `greet_player` seeds may greet the Tarnished, §9.8) |
 | `drafted`, `review` | `hand \| assisted`; a review record | — | code only | Provenance (PL12) |
+
+**As built** (2026-12-22, S13.2.e; WHY§1458). A bio is read under this table and then held as a persona's record with one
+stage, open at every state, so whatever serves a persona by its id serves a character: the conversation, the memories,
+the lived layer, the knowledge and the pages. What differs from the text below and above:
+
+- Its lines and its memories are keyed "persona:<id>", one id space across both kinds, with its one stage where a
+  persona's key has the active one, so no `gates` are needed (§9.5). Its allowance slot, its record of S3 and the
+  player's layer over it read "character:<id>".
+- `home` is block 3's "Your ground: …", after "Whom you serve". Pools take the persona's block in place of
+  `prompts/callout/02_character.j2`, which is not written: since O45 every line of a character's comes from its bio.
+- `knows` and the later truths that hold are shown with what it knows of the land, always, and never count against the
+  four segments KN7 allows; of the later truths the last four in the file that hold.
+- `knows_when.when` reads `knows(...)`, never `world(...)`: the file is the character's own, and an own file never reads
+  the world's true state (MEM §6.2).
+- A layer over a character sets the four fields a persona's does, `reply_words_max` among them, since it converses
+  (O45); the length of its combat lines stays the bio's `words_max`.
+- `[awareness]` also takes `hears` (all, sky, none; a persona stage's word), its lines in `knows` and `knows_when` may
+  say "you" (they are read after "You know:"), and a bio that never speaks may hold a `lexicon` for the names in its
+  seen fields (later on 2026-12-22; WHY§1474).
+- A `base` card's lines keep the place words that card may use, and the bio's own lines may name the words of its `home`
+  (§4.4 rule 7).
 
 A character has no stages, `awareness.*` beyond `home` and `news`, or `match`: its later truths are
 `knows_when` entries, and it is bound only through the index (or, for the player's own, its `[[seen]]` records, §4.7).
@@ -1376,7 +1408,8 @@ The call or trigger part adds "The Tarnished is your foe now." while the live te
 **Example** (the CI fixture; an invented boss, never resolved in game; its bindings are the index example above):
 
 ```toml
-# tests/fixtures/characters/test_tollwarden.toml: invented for CI; bindings in identity/characters.toml (§4.5)
+# tests/scenarios/talk/roster-overrides/characters/test_tollwarden.toml: invented for CI; bindings in
+# identity/characters.toml (§4.5)
 id = "test_tollwarden"
 schema = 1
 brief = "an armoured toll-keeper"
@@ -1408,7 +1441,7 @@ honesty = "truthful: names the fee and never changes it"
 cadence = "Short sentences built round a figure: a fee, a count, a balance."
 
 [[knows_when]]
-when = "world('castle_fallen')"
+when = "knows('castle_fallen')"
 spoiler = 1
 lexicon = []
 text = "Word has come up the road that the castle on the cliffs has fallen."
@@ -1553,7 +1586,7 @@ and shipped text is reviewed when written (PL11 and the spoiler review below).
 |---|---|---|---|
 | PL1 Schema and caps | Types and caps of §3.1, §4.1, §4.5 and §4.6, the layer fields of §4.5 and the Tarnished's own bio (§4.7); no unknown keys; file caps | Error | Error |
 | PL2 Bindings | §4.5's binding lint; `bar` in the 9xxxxxxxx band; release: every binding verified, `expect_name_id ≠ 0` | Error | Error (a `[[seen]]` never matched is inert: warning) |
-| PL3 Predicates | `knows_when.when` in the persona grammar, catalogue aliases only, no `knows()`; `spoiler` ≥ its highest flag spoiler (as W2) | Error | Error (syntax, aliases); the spoiler level is not reported, and the engine uses the higher of the entry's `spoiler` and its flags' highest |
+| PL3 Predicates | `knows_when.when` in the persona grammar, catalogue aliases only, no `world()` (`knows()` in its place, MEM §6.2; WHY§1458); `spoiler` ≥ its highest flag spoiler (as W2) | Error | Error (syntax, aliases); the spoiler level is not reported, and the engine uses the higher of the entry's `spoiler` and its flags' highest |
 | PL4 Subjects | Count (§4.6); ≤ 10 words, ≤ 50 chars; a noun phrase: no sentence-final punctuation, no "?", no quotation marks, no imperative (W7's list: tell, mention, say, ask, remind, must, should); no two of one profile share 4 consecutive words; for cards and characters seed rules 1, 2, 5, 7. `stirs` take the same noun-phrase form (§3.1) | Error | Warning (noun-phrase form, the 4-word overlap and the seed rules); the count and the ≤ 10-word, ≤ 50-char caps are PL1's (Error) |
 | PL5 Wording | In every prompt-facing field (`brief`, `identity`, `public.*`, `private.*`, `voice.*`, `knows`, `knows_when.text`, `subjects`, `stirs`, `companion.*`, `instructions`): banned words incl. "quest" (§3.3); effect adjectives (warn); quoted sample lines; W15 negation tokens (warn); template syntax; the safety lexicon | Error (effect adjectives, W15: warn) | Template syntax and safety: error; the rest: warning |
 | PL6 Lexicon | Every capitalised non-initial word of a prompt-facing field or seed is in the profile's `lexicon`, an active entry's `lexicon` or `lexicon/public.toml` (W6's rule) | Error | Warning |
@@ -2624,6 +2657,9 @@ stage alone; the options are labelled by distance, the header's target among the
 failed or late call. While it runs, the box shows the line in a picking row with the listener's dots (§5.1); a line
 sent meanwhile waits, and comes back as the new box's draft if the pick moves the box.
 
+*2026-12-22 (WHY§1477):* a stage may carry a `summary` of its own (§3.1), for one who has become somebody else in the
+story; the options of this decision and of the next speaker's then give that one in place of `public.summary`.
+
 ### 9.3 Squads
 
 A squad is the hostiles of one side (the same card, or the same live team for non-card NPCs) that became engaged within 10 s and within 20 m of each other (ARCH §8.7). Augur's world model groups them by union-find at engagement time. The squad ID is the smallest member handle. A squad dissolves when every member is dead or disengaged, and on rest, death or loading. `engaged` has a 20 s cooldown per squad. After any member speaks, the squad's next combat line, the speaker's own included, waits `pacing.group_gap_s` (8 s).
@@ -2927,6 +2963,11 @@ NPCs can react to each other's lines, and greet each other to start a dialogue, 
   beyond it plus 4 m, a pair first seen together never. X, the nearer the Tarnished, greets Y, or Y greets X where X
   may not speak: a live line with no seed, addressed to Y, which Y may answer. The pair's 300 s hold either way round;
   dropped 8 s after the arrival. Cards will greet from their pools (S13.2.c).
+- *2026-12-22, cards as built (roadmap S13.2.c; WHY§1467):* at rest alone, once S8 verifies the sleep signal for the
+  card. Two cards of one side that come near each other greet, and a card answers the line said to it, or, for a line to
+  no one, the nearest card of the speaker's side answers where no persona of that side heard it: from its generated
+  lines (`greet_npc`, `answer:greet_npc`, `answer:idle`, with no place, hour or weather), then its seeds. The Combat
+  class's answers are not built: at the pacing's defaults none could show (§9.1's delay against §9.4's gap).
 
 ### 9.9 Autonomy (O37)
 
@@ -2936,6 +2977,9 @@ An NPC within range can be prompted every period (a setting) to speak.
 - **Eligible** when `autonomy.enabled` and the `autonomy` allowance hold, the NPC has a voice source, is alive and conscious (a card or character only once S8 verifies the sleep or senseless signal, O44), passes the calm gates of §9.4, is not in a fight (in a fight its combat motives speak) and is not already in an exchange; and **pacing would admit a line now** (§9.4 admission step 3, Autonomous class, key `autonomy:{speaker}`). Otherwise the `autonomy` motive skips the tick and makes no call.
 - **The call:** a persona or, since O45, a character on `dialogue` with its own prompt (a character's built from its bio, DESIGN §7.8) and the autonomy task (§7.8); a card on `bark_live` with its profile block (§7.8). Each call offers one of the speaker's `subjects`, by §4.6's rotation; the model may take it up or speak of something else. Silence is a legal answer; the reservation keeps its window slot (§9.4), so silence spends the slot.
 - **Ships:** v0.3 for personas (Kalé), v0.4 for generics; `autonomy.enabled = true` by default, except on the wizard's free-model presets.
+- *2026-12-22, cards as built (roadmap S13.2.c; WHY§1471):* the nearest ticking card within `range.hear_m`, one call at
+  a time, dropped after 5 s, at a new input, in a conversation or when a gate closes. The prompt is the pools' frame and
+  card block, then `prompts/live/02_task.j2`; the line passes the pool lines' checks. Region and weather are not in it.
 
 **Worst-case model calls at the default settings.**
 - Only the `Autonomous` class makes own-initiative calls (persona lines on `dialogue`, generic autonomy ticks on `bark_live`). `Combat` and `Ambient` lines, persona combat lines included, come from seeds and pools and call nothing at the moment they play.
@@ -3393,7 +3437,7 @@ that fails the zero-tolerance part is handled as a leak on the test questions is
 | `prompts/callout/02_character.j2`, `prompts/draft/10_profile.j2` (new); `prompts/dialogue/11_unasked.j2` and the generic autonomy call (changed: the subject line) | §4.5, §4.7, §7.8 |
 | `subjects` and `instructions` in `personas/*.toml` and `archetypes/*.toml` (new fields) | §3.1, §4.1, §4.6 |
 | `%APPDATA%\EldenNet\profiles\` (the player's; never shipped) | §4.7 |
-| `tests/fixtures/characters/test_tollwarden.toml`, `tests/fixtures/profiles/`; `tests/scenarios/barks/`: `autonomy_subjects.scn`, `character_profile.scn`, `player_profiles.scn` (new) | §4.5–§4.8, §9.6 |
+| `tests/scenarios/talk/roster-overrides/` (the CI characters `test_tollwarden` and `test_glassblower`), `tests/fixtures/profiles/`; `tests/scenarios/barks/`: `autonomy_subjects.scn`, `character_profile.scn`, `player_profiles.scn` (new) | §4.5–§4.8, §9.6 |
 | `personas/*.toml` and `characters/*.toml` (changed: the bio's layers, O46: `public.role`, `private.claims`, `private.seeks`, `private.ties`, `stirs`, `companion.*`; `private.background`, `private.goals` and `private.relationships` retired; a character's `who`, `manner` and `cadence` become `identity`, `private.personality` and `voice.cadence`) | §3.1, §3.4, §3.5, §4.5 |
 | `%APPDATA%\EldenNet\profiles\tarnished.toml` (new; the player's, never shipped) | §4.7, §7.3 |
 | `prompts/decisions/10_next_speaker.j2`, `tests/scenarios/barks/next_speaker.scn` (new) | §9.2, §9.6 |

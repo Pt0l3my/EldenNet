@@ -163,6 +163,208 @@ branch does not have the line until whoever keeps it takes it.
    of its own (`talk_free`) at the offer's return, beside Augur's end at the record's rest. Engine reads its
    README before the owner gets the package. Keyboard and mouse only.
 
+   **The thirty-fifth round, built** (2026-12-19; package 0.1.0-lodestar.45, `feat/lodestar` at 4fd2b80e; plan
+   18 "the families" by `read.cmd`; report schema 36; the record's "What was changed for the thirty-fifth
+   round"). Checked on every toolchain; Engine read its README (K237, a go) and the package went to the owner
+   on 2026-12-19, with one clause in the message beside it (an entry that starts more talk: take the first that
+   shows a page and say its position). Not yet run by the owner when this was written.
+   **The thirty-sixth round, built** (2026-12-19; package 0.1.0-lodestar.46, `feat/lodestar` at 999209f3; plan
+   19 "the foes watch" by `read.cmd`; report schema 37; the record's "What was changed for the thirty-sixth
+   round"). Passive (O220): no tasks, no marks, no time limit; the owner plays, and the reader looks five times
+   a second through the HUD's object and what hangs one word behind it for the near characters' handles,
+   addresses and entity numbers, with the tape's text rule over every kept word; 208 flags once a second (the
+   bars sheet's and, by Engine's K246 and K250, the world's: 110 to 112, 118, 300 to 399); places, episodes with
+   the round's own outcome, each flag's changes; the time between looks (K243). Checked whole on every
+   toolchain, with one Debug case that failed once and passes alone (the launcher's drift, a finding for
+   later). Engine read the README (K260, a go; one line rewrapped, `feat/lodestar` at f0e6fba8, the binaries
+   those checked at 999209f3) and the package went to the owner on 2026-12-19 as "RUN THIS ONE", beside round
+   35's, which was still not run. The fake game's selftest race is mended. **Lodestar's next item on
+   `feat/lodestar`** (K260): the launcher's pace in the fake cases keeps to its own schedule (the n-th mark at
+   n times the pace from the start), checked by the events and camera cases in Debug several times in a row.
+   The world flags' rows, with the owner's chat answers beside them, go to Engine for Lore's W2.
+   **When round 36 comes back**: lint the report; read the places first (a place that names a character in
+   many episodes with health that falls is a bar); match episodes to the owner's telling in the chat (which
+   foes, in order, how each ended, a scene in the middle, a rest or load after: names stay in the chat); for
+   each flag of the world's and each global flag, the rows of its changes beside the episodes' ends, and the
+   neighbours that moved in the same moments (K250's rows that must show nothing are as weighty as the rises);
+   the gap counts and the look's cost for Engine. Each evening can be one more run of the same package.
+   **Round 36 is on hold since the owner's word of 2026-12-19** ("Allow pictures, hold 36"): the owner asked
+   for a round that does not rest on their telling, and allowed pictures of the game's own window, taken by the
+   launcher from outside the game at the round's moments, to leave the PC in the upload to the scratch folder
+   alone. Package 46 is not to be run; package 47 (plan 19 with pictures) replaces it once Engine has ruled
+   (Lodestar's 201 and 202; no O-number yet when this was written). Nothing of it is built before the ruling.
+   **Package 47, built, checked and sent** (2026-12-20; package 0.1.0-lodestar.47, `feat/lodestar` at
+   bbfe7d25; O221; Engine's K264, K268 and K270, WHY 1390; the record's "Pictures for the thirty-sixth round").
+   Plan 19 as in package 46, and the launcher takes pictures of the game's own window from outside the game at
+   the round's moments: a copy of the screen within the window's inside, never while another program's window
+   lies over it, at most one a second, 400 and 100 MB a run, the longer side 960 pixels. Each moment's row in
+   the report (schema 38) is the picture's reference: what it is about, the map block's number, the game's
+   clock, the main player's health and the six nearest characters by the game's two numbers, distance and two
+   bits (the owner's request of 2026-12-19; not widened further without asking, K270). Checked whole on every
+   toolchain; the figures went to Engine (207) and the package to the owner as "RUN THIS ONE", replacing 46.
+   Untried on a real Windows: the copy in the owner's screen mode (a blank test picture means no pictures and
+   the round runs as 46 would), and whether the launcher's panel is left out of the copy.
+   **Package 48, built, checked and sent** (2026-12-20; Engine's go on its README and yes to the ten points beside
+   K279 in K296; sent to the owner as "RUN THIS ONE", replacing 47; package
+   0.1.0-lodestar.48, `feat/lodestar` at bbc4fee1; O222; Engine's K279 and K280, WHY 1405; the record's "What was
+   changed for the thirty-seventh round"). Plan 19 as before with the pictures changed: the longer side 1,920,
+   no limit by the second (a floor of 100 ms), 1,200 and 300 MiB a run with the last 60 kept back; two kinds of
+   moment more ("after", two seconds on from a flag's change or a bar's going; "steady", half a minute with no
+   picture); no picture while the system page is up or within a second of it, and none at all where a layout
+   names no such bit; the picture is of the game's drawn image; each picture's cost is in its row (schema 39).
+   Checked whole on every toolchain (two single failures in the whole runs, each three of three alone, told to
+   Engine in 217; the reader case's last-line check is mended in `feat/lodestar` aff45fe3, as K296 allowed). The
+   owner was asked for Do not disturb before the run and for the stutter answer after it (if there is stutter,
+   the one-a-second limit comes back first), and told the two fights that would help most if they come up: two
+   great foes at once, and one lost to or left.
+   **The thirty-seventh round came back** (2026-12-20; the record's "The thirty-seventh round in game"): 1,765 s,
+   8,421 looks, 212 rows of moments, 169 pictures, clean. The great foe's pair of places held for two more great
+   foes and showed the three outcomes not seen before: left, lost to ("died") and felled; 9290 ("bar_in_use")
+   moves with the great bar and nothing else; "defeated" rose 2.3 s after the bar's close, its number again the
+   foe's entity number. The system page's rule held (2 moments kept back, no picture deleted); no picture shows
+   the Tarnished's name, a notification or an overlay. New leads: the thirteenth slot of the bars' row (one
+   look, a helper); three places behind a pointer of the head at pick-ups; the bit named grace is the page
+   where a level is bought. Two faults of our own reading: an episode is cut in two by a single look in which
+   the list of characters reads empty or far (11 times), and the six-nearest reference misses the great foe in
+   half its rows. A picture's copy cost 67 ms on average. The owner's answer (2026-12-20): "No stutter", so
+   package 49 keeps package 48's picture pace. Still owed: Engine's word on the two faults.
+   **The owner changed the direction of the rounds** (2026-12-20, with the Groundwork page's tiles: 55 of 116
+   fields confirmed): "have we proven our pack design? can we start focusing on these: simply telling me to
+   play isn't focused on anything, we may haphazardly find useful data addresses but really we should focus on
+   these targets." By `roles.cpp` against the layout that day: 116 fields, 55 confirmed, 15 leads in the table,
+   46 not in the table (Text 8, Params 7, Ui 12, Player 7, Combat 5, Session 5, Place 1, Camera 1). Put to
+   Engine (221), not yet ruled: package 49 is not sent as another free-play round, its code stays and the
+   contact sheet rides in the first focused package; then short rounds with tasks, a picture at each press,
+   every target field read through the table by EldenNet's own reader: A the text and param tables at rest,
+   B a great foe by the table with the combat fields, C the sheet and the settings, D the place, the camera,
+   one talk and the summons and menus leads; the five Session fields need Engine's ruling, since no offline
+   round can exercise them.
+   **Engine ruled the focused rounds** (K301, 2026-12-20): package 49 does not go out as a free-play round; its
+   code and the two rulings on round 37's faults (a close told only after two looks; each told row names the
+   bars' own entities, schema 40) ride in the first focused package. Order by what the engine needs: A the
+   tables; the talk-and-place part of D; B; C; the rest of D. A is checked against DataPiler's counts (job
+   en-0001's figures, else a DP36 job). The Session fields are confirmed offline only. **The owner, the same
+   evening**: "you can release multiple jobs within a pack by the way. it seems it's your checks and tests that
+   take up most of the time." Put to Engine (223, 224), not yet ruled: package 50 carries several jobs, each its
+   own start file, plan (20 to 23), tasks and output folder: 1 the tables' survey by a walker of our own (nothing
+   inside either store was ever read; the reader's model is unchecked), 2 place and talk by tape, 3 the great
+   foe (the bars' row through the table, the rest by tape), 4 the sheet and settings by tape; package 51 then
+   confirms through the corrected table. The research for round A is in Lodestar's scratch, not in a repository.
+   **Engine ruled the package of jobs** (K303, 2026-12-20), all as proposed: plans 20 to 23, each job its own
+   start file, plan, tasks and output folder; no job reads another's output, and one that fails or is skipped
+   stops nothing after it; the package's manifest lists every job with its hash; order: tables at rest, place
+   and talk, sheet, great foe last; the owner is told the order and the sitting's whole time first. One
+   verification covers the package when every job runs from the verified head and each start file passes a dry
+   run in the fake game inside it; a change of code after means a new verification, a change to one start file
+   a dry run of that job. A picture at each press (label "press", block version up, the reader keeps reading
+   the old one, a fake-game case of its own; presses count against the cap; O222's rules unchanged). Raw
+   samples of the two stores are allowed under O211 after the tape's scrub and checker, never a string byte or
+   a byte of a param row's data, and nothing of them in a commit, a file or a message (a text run inside a
+   param's header is a developer label: zeroed, place and length kept). All per-table rows go in the local
+   report; commits and messages carry totals and the rows of the tables the engine reads. The walker shares no
+   code with `readers.cpp`, or it is no second reading (WHY§614). en-0001's count of the NPC table is a second
+   source only if its provenance names the run's game build. If the survey shows the reader's model wrong,
+   Lodestar proposes the contract change with the figures and Engine makes it on `feat/vision` (ids never
+   reused; a layout-only change stays Lodestar's). **A gapped group is never read by the snapshot path**
+   (Combat, Ui, Place and Player are off today): the bars' fields are read through the layout by Lodestar's own
+   watch, as `locked_on` is. The surveys must give each field's idle value (out of a fight, no throw, nothing
+   hit, an empty bar slot) and `menus.screen_state`'s value on each screen met; `talk_cam_id` and
+   `popup.talk_id` are typed i32 (the reader's integer sign-extends only i32).
+   **Package 50, the four focused jobs, built** (`feat/lodestar` at 17fe98cc, 2026-12-21; its whole verification
+   under way when this was written). Engine's order since K306: 1 the tables (plan 20), 2 the place (21), 3 the
+   great foe (23), 4 the settings (22) last, because that job ends on another character; with one character only,
+   its last step is to quit instead. The plans' numbers did not move, the folders did (`job3-great`,
+   `job4-settings`). The rule for a job's folder is `job_folder` in en-proto's `watch.hpp`; the packer reads it
+   from there and refuses a list of jobs that differs. Start files `1-tables.cmd` to `4-settings.cmd` and
+   `JOBS.json` (each start file's SHA-256, plan and folder). **The dry run is the start file itself**: the four
+   fake-game cases `launcher-eldennet-read-job1` to `-job4` take the launcher's and the sheet's arguments out of the
+   text the packer writes. Beyond the plan: a watch of small numbers (`SmallWatch`; the report's `small_watch`) in
+   job 2, since the tape makes no look where no character's name can be read, so that the title and the loading
+   screen had no reader of `menus.screen_state`: three objects ten times a second, a value kept only below 32 or
+   all ones, which no letter is. The two stores have no tape at all: job 1 keeps the walker's scrubbed samples
+   only. In the fake game the survey finds the two invented stores whole and both passes alike; a press under the
+   menus' system page has no picture. The old container was lost on 2026-12-21 with its build trees and scripts;
+   nothing of the work was, but the scripts were written anew.
+   **Package 50 went to the owner on 2026-12-22**, built from 6ba85482: 17fe98cc's code, then the README and one
+   test-only fix (the foes case checks the named rows, which schema 40 had added). SHA-256 81b0a3b3...; 22 files
+   and four jobs checked against their hashes. GCC 57 of 57; lint clean; clang-cl Release and Debug, 10 unit
+   suites and 18 checks each; the fake game 146 of 146 in Release and 44 of 44 in Debug; Clang, and ASan with
+   UBSan, 6 of 6 each; no warnings. GraceUI's own cases are not among them. The build without
+   the probe and MinGW ended after it went, both clean: no warnings, 10 unit suites each under Wine, and 18 and 17
+   checks (`eldennet_dll_checks` is clang-cl's alone; MinGW's `en_gal_tests` has 288 cases against 303, the guarded
+   copy's 15 left out as always). So the whole verification of 6ba85482 has passed. Not yet run by the owner.
+   **When a package goes out** (K314, 2026-12-22, replacing K310's condition; the owner the same night: "okay do
+   what's best to speed things up but proper data gathering and research is still priority, so don't do anything
+   that deteriorates the packs and the chance of getting the data we need"): once every check that bears on the
+   program the owner runs has passed (GCC, lint, clang-cl Release with its units and the whole fake-game suite,
+   Clang, ASan and UBSan, clang-cl Debug with its cases, the package's hashes and `JOBS.json`). The build without
+   the probe and MinGW may end while the owner plays; if one of them fails, Engine and the owner are told at once,
+   and whether it bears on data being gathered. The commit in the package is the one the checks ran on, a later
+   change to the README or the harness is named, and a head is merged only when all of it has passed. After package
+   50: the cause of `en_tools_tests`' half hour in the slow trees (figures to Engine first), the verification
+   script under `tools/`, and a job as a data file, whose form Engine accepted with four additions (K315):
+   [JOB-FILES.md](JOB-FILES.md).
+   **Package 49, written; its whole verification under way when this was written** (`feat/lodestar` at
+   2606dd7e, 2026-12-20): the contact sheet as below (`eldennet-engine foes-sheet`, compiled only where the probe
+   option is on; the pictures' name rule now en-proto's `shot_parts`, one function for the launcher and the
+   sheet); a new fake-game case, `launcher-eldennet-read-foes-held`, for "taken, then deleted" end to end (the
+   fake game raises the system page whenever a new picture is there, `--system-on-file`); the console's own line
+   for a layout that names no system bit (`kLookBlind`). Its README is written for the thirty-eighth round and
+   is to be gone over once the thirty-seventh has come back; Engine reads it before the owner gets the package.
+   The spike for a capture of the window alone is allowed after round 37, as a second test picture only, on
+   Engine's six conditions (K296, 4): nothing into the game's process or to its window; pointer and border off
+   where the system allows; the owner's system asked in chat and never written; the pinned SDK's headers first,
+   a new dependency to Engine first; the four unknowns are its report; the build figures stay LIKELY until
+   checked on Microsoft's pages.
+   Checked on Microsoft's pages on 2026-12-20 (the owner allowed the host for this): the capture session and
+   item from 10.0.17134; the interop's call that makes an item for a window from build 18362; the pointer's
+   switch from 10.0.19041; the border's switch from 10.0.20348. The pinned SDK carries the capture interop and
+   Direct3D interop headers and the C++/WinRT ones: no new dependency for clang-cl. Open still: MinGW's
+   headers, the border on the owner's system (chat only), a blank first frame, exclusive full screen.
+   **The contact sheet's ruling** (the owner's "Propose contact sheet", 2026-12-20; Engine's K289, WHY
+   1426): one static page a run, written by a pure command of the command-line tool from the report's moment
+   rows and the pictures folder's names, called by read.cmd after the launcher ends; beside the report under a
+   fixed name, never in the pictures folder; links relative and only to names that pass the launcher's own
+   name rule (others left out and counted); no script, no outside resource; it stays on the PC. Compiled only
+   where the probe option is on if the tool's target can see it cheaply; else tell Engine. Also with Engine
+   (217): a spike for a capture of the window alone (K279, 4 iii), proposed as a second test picture.
+   **The tests' pace since K260** (`feat/lodestar` 809a68af, feffd712, 380bb2b2, cec6b9d9, bbfe7d25; tests only,
+   a round the tester runs has none): a paced task counts from when the one before was due; `--read-pace-ms`
+   adds milliseconds to every paced task and every paced case asks for 100 (marks 8.1 s apart, what the cases
+   were timed for); the launcher's loop wakes when the paced task is due; the tour case alone runs at 9.1 s
+   tasks, because its last verdict counts eight once-a-second calls in a span. The whole Release set found each
+   of these in turn: a change to what every case shares is checked on every case before its head is named.
+   **When round 36 comes back with pictures**: unpack into a folder of its own in the scratchpad, outside every
+   checkout; lint the report; the pictures are looked at by Lodestar alone, by no other model or service, and
+   deleted with the folder when the review is done. Records and messages keep to times, counts and our own
+   labels: no game text from a picture, and nothing of the owner's that a picture shows (an overlay's drawing,
+   a notification, the Tarnished's name). Read each picture beside its row in the report (the same time and
+   label), then go on as the paragraph above says. Engine merges `feat/lodestar` into `feat/engine` after its
+   own full check, once the files read well.
+   **Round 36 came back** (2026-12-20; the record's "The thirty-sixth round in game"): the great foe's bar is
+   found as a lead (the HUD's head, 7064 with 23544, the ninth of a row of bar slots 296 apart whose first two
+   are ordinary enemies' bars), and its row's three flags in the bars sheet rose as the sheet says; the 104
+   world flags showed nothing. The pictures worked on a real Windows and matched their rows. Open with Engine
+   (Lodestar's 209): the cover walk does not see the system's own notifications; no picture while the system
+   page stands (it shows the Tarnished's name); a larger picture by the owner's word; a second picture two
+   seconds after a flag's change or a bar's going. In doubt since this round: the bit named grace (0x1000),
+   and `menus.menu_up`. Next in game: two great foes at once, and one left or lost to. Engine merges
+   `feat/lodestar` bbfe7d25 after its own full check.
+   **Steady pictures** (the owner, 2026-12-20, "Add steady pictures"): besides the moments, one picture every
+   30 seconds of play. Its shape is with Engine (Lodestar's 210: a label "steady", 30 s after the last picture
+   of any kind, 240 a run at most, never while the system bit stands; no O-number yet when this was written).
+   Package 48 carries it with the rulings on 209; nothing of it is built before Engine rules.
+   **The one-a-second limit is lifted by the owner** (2026-12-20: "lift that limit, the base game runs at 60 FPS
+   so we should be able to take pictures more often if needed"). Proposed to Engine in its place (Lodestar's
+   211): a picture for every moment told (five a second at most), a floor of 100 ms as a guard, and the run's
+   totals at 1,200 pictures and 300 MB. With Engine like the rest; nothing is built before the ruling.
+   **Round 35 came back** (2026-12-19; the record's "The thirty-fifth round in game"): the menus' number tells
+   the families by the reader; the thirty-fourth round's "no bit for an NPC's menu" was the tape's text rule
+   and is withdrawn; `menus.lead_d`, `menus.lead_e` and the HUD's lead are the leads worth keeping. Review
+   scripts lay the tape's listed runs over its fields before a field's nothing is read as the game's. A lesson
+   of that round's checking: nothing is run in a build folder while a suite uses it (a re-run's prefix set-up
+   failed two cases in flight).
+
    **The thirty-fourth round, built and with the owner** (2026-12-19; package 0.1.0-lodestar.44, built at
    engine d6fa97d9, head 8ddeefde; plan 17 "the talk as events" by `read.cmd`; report schema 35; the record's
    "What was changed for the thirty-fourth round"; Engine's K192 (b) and K196). Short: the thirty-third round's

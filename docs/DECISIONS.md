@@ -5213,3 +5213,50 @@ own prompt holds no form of it, so no form is compared with another (WHY§1424).
 questions a character, with a "thing is known" question only where a fixture state already allows one (L1 §9, the
 Lore session's Q6).
 
+## O225
+
+**A session of its own for the devkit** · *2026-12-22 · Decided by the owner*
+
+**Question.** The owner asked whether another main line of work could go to a session of its own, as the address
+library (Lodestar) and the knowledge (Lore) did. **Options:** (a) **the devkit** (O74, O75): decided whole, not
+started, and apart from every file the others change (recommended); (b) a second writer beside Lore for the roster's
+profiles, later, once the profile format is in; (c) none for now, the week's usage being low.
+**Recommended:** (a).
+
+**Decision.** (a). The session **Quarry** builds the devkit (roadmap S7.11.c and d), takes DataPiler over from the
+Engine session (S7.11.e, f, g and i), and later shares EldenNet off game with the Engine session and Grace (S7.12.c).
+Its first milestone is a short design (proposal 0013), then the key check, one short run on the owner's PC that asks
+only whether the archives' keys can be found in their own copy of the game, then the reader and its match. Its
+branches are `feat/quarry` and `docs/quarry`; the Engine session merges them and keeps the roadmap, the log and these
+decisions. Every limit of O73 to O79 stands. The archives' keys come from the user's own game or not at
+all: if the reader can't find them there, the options come back to the owner.
+
+**Owner's words.** "is there another main development branch that could do jobs for EldenNet (like Lodestar or
+Lore)?"; then "Write the devkit brief" and "Quarry started" (by the buttons under the Engine session's reports); and
+to the Quarry session, "Run key check first".
+
+**Follows from.** O73 to O79; O100; O170; DataPiler DP35.
+
+## O226
+
+**Who writes the rest of the roster's profiles** · *2026-12-22 · Decided by the owner*
+
+**Question.** About a hundred named characters of the base game still have no profile (DESIGN §7.8's planning figure
+is 140; 43 are written). The Engine session offered a second writer beside Lore, in a session of its own
+(O225's option (b)). **Options:** (a) a second writer, once Lore has set the manner with a first batch; (b) **Lore
+writes them all.**
+**Recommended:** (a).
+
+**Decision.** (b). No second writer. Once the profile format is on the shared branch the Engine session sends the Lore
+session the request with a plan: who comes first, where each fact comes from, and how a batch is checked. The rules of
+S9.2 stand: each profile begins as a research note in our own words, never from game text, and every field is reviewed
+by a second reader, the Engine session for Lore's drafts.
+
+**Owner's words.** "I think Lore could do this as well, Lore is mostly dormant, so it has time to do that. Once the job
+query is ready from you, forward the request and plan to Lore."
+
+**Follows from.** O43; O45; O46; O170; O194.
+
+*Later (2026-12-22, Lore's e276, WHY§1455):* the list is in. The base game's roster is 126: the 43 written, and 83 to
+write, one of them as a persona with stages. The two characters of the pack that came with the game's 2026 patches wait
+for v1.1 with the expansion's, since O46 puts paid content there.

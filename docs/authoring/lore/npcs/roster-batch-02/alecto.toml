@@ -1,0 +1,20 @@
+# Alecto: a prisoner of a stone gaol on the high plain beyond the lake country. Seen fields only. Whose chief she was,
+# and what they did, are told by no field.
+id = "alecto"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
+review = "P34-the-rosters-second-batch"
+brief = "the hooded prisoner"
+speech = "silent"
+pronouns = "she"
+display_name_fallback = "the hooded prisoner"
+tags = { race = "human" }
+
+[public]
+summary = "A slight, hooded woman shut up alone in a stone gaol, very quick and very quiet."
+appearance = "A slight woman, hooded and masked, in close dark dress, with a black knife in her hand."
+role = "a prisoner of a stone gaol"
+
+[belongs]
+ground = []
+kinds = ["warrior"]

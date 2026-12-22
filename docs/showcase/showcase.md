@@ -79,7 +79,7 @@ carries it.
 
 - **Talk with any named character** the game lets you meet calmly: press the talk key, type, and
   they answer in character.
-- **A profile for every named character and named boss** of the base game, about 140 in all, written
+- **A profile for every named character and named boss** of the base game, about 125 in all, written
   by us and reviewed by hand for spoilers.
 - **They remember** you, and the other characters they deal with, from one meeting to the next.
 - **They know where things stand**: their own story, the stories tied to it, and the state of the

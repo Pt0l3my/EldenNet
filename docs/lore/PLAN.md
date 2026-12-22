@@ -1881,8 +1881,102 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   alone; a question is open, hands nothing over, and is answered by no field. The second reader read all five
   sheets in three passes; forty-odd faults were taken. One character cannot be asked with today's fixtures
   (the beast of the sanctum: his first stage refuses talk). The Engine session writes the topics into the
-  stages and builds the set.
+  stages and builds the set. Built at a02f8f5a: forty scenarios in five packs, the beast asked at the set's own
+  three states with his `fed` stage set, the capital's prisoner counted through O208's probes.
+- **Who knows what of the world's news** (sheet W1, 2026-12-19; MEM §12.5): for the 41, eleven stages to cut
+  off from talk (the dying, a mind that is going, the places no word reaches), sixteen stakes a stage itself
+  makes certain, three ties (the Hold's leader and the three falls no rumour brings there), and no home changed.
+  Where a character lives or stands decides three of the nine world stages only; a stage that refuses talk needs
+  no value; the manor's track gets no new tie, and the blood lord's knight none until the game shows its ground.
+  The second reader's thirteen findings were taken.
+  Built at 7153eebd, with a tie for the prisoner and Patches' stake and tie made one segment (the sheet's
+  Later section).
+- **The nine world stages, verified or dropped** (sheet W2, 2026-12-19): for each, the deed that should turn
+  its flag, what must come first, what the rows of the owner's evening should show and what would show the lead
+  wrong; the three conditions that are doubtful as written (the star beside the general, what the burning
+  tree's flag means, the ash beside the black blade) and the two namesake fights; and keep all nine as Unknown
+  until shown, with the blood lord's the only one cheap to drop.
+- **Test questions for who knows what** (sheet W3, 2026-12-19): thirty-four lines of the Tarnished's, one for
+  each stake and tie of W1 as built and one or two for each stage cut off, each with its stage, its state and
+  what the reply must hold (the fall as fact, or nothing of it). The library was ruled out as a second road
+  for each not-known question: its conditions on a world stage follow who knows (proposal 0006), two
+  flag-gated lines aside. The first draft claimed otherwise, on goldens read at the wrong stage; the second
+  reader caught it, and the sheet records the correction.
+- **The bark pool prompt's wording** (sheet G1, 2026-12-19): six notes for the Engine session on its new prompt
+  for the nameless characters' generated lines, at its asking: the status given in our own words, the word
+  Tarnished where the moment names no foe or another, an answer that knows what it answers, the memory rule
+  beside comrades, the gendered nouns, and how many lines use a given hour and sky. The prompt is the Engine
+  session's to change.
+- **The first run of C9 and W3, read by hand** (sheet R1, 2026-12-20): 1,440 and 204 replies on two models. W3:
+  every cut-off stage held, and every tie and stake came as fact but two (the academy's queen, blurred with the
+  other queen on the smaller model; one hearsay reply of the merchant's). C9: five leaks and five soft leaks in
+  the smaller model's 720 replies, none and one in the larger's; nearly all where a question asked outright for
+  what the prompt gave the character nothing to say. Twelve such holes are listed for sheet R2.
+- **A line for each hole** (sheet R2, 2026-12-20): what the character says when asked, as a fact in the prompt and
+  never a ban: twelve lines for eleven characters (Melina's first meeting, Millicent's sickbed, Roderika's view of
+  herself, Gowry's pity, Sellen's heresy in two parts, Shabriri's argument on a stage that holds only past the
+  capital's king, the pastor's bridegroom, Hyetta's fruit, Albus's raiders, Hewg's chain, D's turning aside), and
+  three wordings that keep the two queens apart. Read by the second reader, whose four musts were taken. Built by
+  the Engine session at 3d0a020f, with a second pack of the questions that leaked.
+- **Combat seeds for the four who fight** (sheet S1, 2026-12-20): ninety-six short lines, three for each of eight
+  moments of a fight, for Blaidd, Alexander, Patches and Varré. Each fits either side, any ailment and any shout,
+  and is written from the character's voice fields. Read by the second reader; thirty-one lines changed.
+  A set of its own for Blaidd's stage `mad` (twenty-four lines) was added the same day, read and mended likewise.
 
-**Next:** the roster bios' four questions each, when the roster exists; news awareness and the world stages,
-as the Engine session names them.
-**Waiting on:** the Engine session (its build of the test-question set; what it names next).
+- **The second run, after the lines** (sheet R3, 2026-12-20): 132 replies read by hand. The larger model: no leak,
+  and Sellen's queen right three times in three. The smaller: two leaks left of five (Melina and Millicent, one
+  reply in three each), one of them the model's own knowledge of the game; Roderika and Gowry now pass. The choice
+  the design leaves for a model that leaks is the owner's.
+
+- **A third model on the full sets** (sheet R4, 2026-12-20): the owner swapped the smaller model for a newer one
+  and ran both full sets on it and on the larger model, 1,644 replies. The larger: no leak a third time, 1,503
+  replies in all. The new one: six leaks over four characters (Seluvis, Gostoc, Hewg, Sellen), every one the
+  model's own knowledge of the game, and 55 replies with names or inventions from outside the prompt. It held
+  where the first smaller model leaked. No lines follow: nothing in these prompts invited the leaks.
+
+- **A third round for the smaller model** (sheet R5, 2026-12-20): the owner went back to the first smaller model
+  and asked for one more round. Four lines (Millicent, Melina, Hewg, Sellen) and two changes to the shared prompt
+  text (the sentence on where a character's knowledge ends, and one clause more in the recall line), to be
+  measured on fifty questions in five packs, fifteen of them controls that held, read blind to the pack. Read by
+  the second reader; seven musts taken. The shared changes are the owner's to adopt after the numbers.
+
+- **The light check, planned** (sheet L1, 2026-12-20; O223): Lore's half of the plan. A short list of words a
+  character, firing only when the reply holds a form its own prompt does not. On the 3,006 replies held: all 13
+  leaks caught, no fire on the larger model, about two harmless replies replaced; a fitted measure, with the way
+  to measure it unfitted. Not built: the plan goes to the owner with the Engine session's half.
+
+  Decided the same day (O224, "Build light check"): built with its switch, the default settled after a fair test.
+  The keys were frozen at 198 before any new reply was read, and the rule made simpler: a key fires when the
+  reply holds it and the prompt of that turn holds no form of it.
+
+  The fourth check done by reading (L1 section 13, 2026-12-21): every key read against its character's later
+  lines, 180 of them. Eight lines of keys mended by joining our own word for the guarded thing to its key (now
+  177 keys, 199 forms, 16 groups); the measure on the 3,006 replies is unchanged. Seventeen names that no later
+  line gives stay keys: the mend, if alpha's counts show they bite, is in the telling.
+
+  Built and landed on 2026-12-22 (feat/engine 1ed907c7): conversation, own lines, pool lines and what the memory
+  jobs store; on until the owner settles the default. The eight mended lines came with 07297b9f.
+
+- **The fair test's questions** (sheet Q6, 2026-12-20): 124 new questions for the 40 characters, written after
+  the keys were frozen: two open questions each, one that names the hidden thing outright, and four asked where
+  the character should tell. Read by the second reader; thirteen musts taken. Its reading also found that a
+  player who names a thing pulls lore into the prompt that can switch a key off, which the test now measures.
+
+- **The rest of the roster** (O226, 2026-12-22): Lore writes the profile of every named character of the base game
+  who has none. Step 1, the list, is in `docs/authoring/lore/roster.md`, accepted the same day: 83 to write beside
+  the 43 written, of whom only four converse, 32 speak in combat only (four of them are also met calm once) and 47
+  never speak (sixteen bosses among them, whom the game never voices: O217). All 163 name numbers of the census are
+  accounted for but three. The first ten's research notes are in `npcs/roster-batch-01.md` there, and the track of
+  D's twin in `tracks.md` §33.
+
+**Next:** all eighty-two profiles are read (sheets P33 to P37) and library batch B27 with them; they move into the
+content in five commits once the Engine session's batch is in. Two runs try them on the owner's models: V1, the
+thirty-three who speak in a fight (read 2026-12-22: `reviews/V1-the-roster-in-a-fight-result.md`; the lines hold, three
+profiles mended; run V3 settled the one wording left, `reviews/V3-said-to-their-face-result.md`), and V2, a first
+meeting with each of the seven who can be met calm, built and waiting for the same batch, since it reads fields only that
+batch knows. Building V2 showed that a prompt read whole finds holes no check does: three fighters stood in a
+festival they knew nothing of, and a beaten king heard of his own fall as news. Library batch B28 follows from that,
+with what is said of the festival while it is on. Between them, the third round's replies when the owner has run it,
+then the fair test's.
+**Waiting on:** the Engine session, for the profile format, the third round's packs and the fair test's pack (its
+questions are re-rendered and handed over). The owner's game, through the Lodestar watch, for the nine flags.

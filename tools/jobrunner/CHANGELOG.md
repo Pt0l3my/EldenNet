@@ -1,7 +1,14 @@
 # Changelog
 
 All notable changes to LLM Jobrunner. The version is `VERSION` in `llm_jobrunner.py`; the launcher's resources carry
-it as 1.9.0.0.
+it as 1.9.1.0.
+
+## 1.9.1 - 2026-12-22
+
+- **Queue and results** shows the newest job at the top, where it was at the bottom. A job dropped, made by Check
+  servers or Run again, or brought back by dropping its file again, comes first, and the files of one drop stand with
+  the last one first. The queue itself is as it was: the jobs you start still run oldest first.
+- After a restart the jobs stand in the order they were added; before, their folders' names decided it.
 
 ## 1.9 - 2026-12-20
 

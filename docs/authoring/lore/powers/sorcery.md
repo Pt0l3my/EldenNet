@@ -28,3 +28,6 @@ For `knowledge/lore/powers/sorcery.toml` (B6). Rests on the primer's `powers.sor
   book by name; what a teacher will not teach, and why (their roads).
 - **Test questions:** where the nearest teacher is; what a named scroll holds; who taught the teacher.
 - **Lexicon:** none.
+
+- **Later (2026-12-22, library batch B27):** `first_masters`, with a text from inside for Sellen. The facts, their
+  audience and the reading are in `docs/authoring/lore/batch-27.md`.

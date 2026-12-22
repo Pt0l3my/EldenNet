@@ -25,3 +25,20 @@ For `knowledge/lore/places/gelmir.toml` (B11, the lands further on). Rests on th
 - **Leaves out:** why the lord turned and what he became (level 3); who led the capital's host.
 - **Test questions:** who won; why the capital attacked.
 - **Lexicon:** Volcano, Manor.
+
+### fort_laiedd: Fort Laiedd (B28)
+- **Held to be so:**
+  - [W] Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and hold it still.
+- **Who would know it, and from when:** the country it stands in, as fact; its neighbours as rumour; once the
+  journey is under way (one Great Rune held).
+- **Versions:** none.
+- **Leaves out:** what is to be found there, and who is met there.
+
+### hermit_village: Hermit Village (B28)
+- **Held to be so:**
+  - [W] Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have
+    moved in.
+- **Who would know it, and from when:** the country it stands in, as fact; its neighbours as rumour; once the
+  journey is under way (one Great Rune held).
+- **Versions:** none.
+- **Leaves out:** what is to be found there, and who is met there.

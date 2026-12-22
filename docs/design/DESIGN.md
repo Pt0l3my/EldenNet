@@ -1139,6 +1139,7 @@ DLC's roster follows in v1.1 (O46). The census below settles the numbers; the re
 | Named bosses (one individual on the bar) | about 40–60, about a third of a voiceless kind | ER04 §2.5; ER04 §1 (about 210 boss defeat definitions in TGA, base game and DLC, most of them kinds met many times); ER07 §3; our estimate |
 | Overlap (one NPC in two groups) | about −5 to −10 | ER04 §2.2, §2.5, §2.6 |
 | **Total** | **about 105–135 by these rows (about 145 if all 58 NPC flag-block slots hold named questline NPCs); planning figure 140, the six personas included, as a margin for the census** | ER00 (TL;DR, §1.4, §3.3) and ER06 §5.4 give about 60–100 talkable named NPCs (ER00's figure counts the base game's and the DLC's questline NPCs together); the roster adds bosses and invaders, who mostly speak only in combat |
+| **Counted** (2026-12-22, O226, WHY§1455) | **126: 43 written, 83 to write.** Of the 83, 4 converse, 32 speak in combat (8 of them bosses; 4 are also shown calm once and take a short first meeting) and 47 never speak, among them the 16 bosses of a speaking people whom the game never voices (O217) | `docs/authoring/lore/roster.md`; where this document says "about 140", 126 holds |
 | DLC (v1.1) | about 40–55 more | ER04 §2.1, §2.3, §2.6 |
 
 **Matching the speaker by ID** (O45: "identify the NPC that is selected to speak, then match it by ID").
@@ -2884,4 +2885,6 @@ table.
 | [O222](../DECISIONS.md#o222) | May package 48's pictures be sharper, come every 30 seconds besides the moments, and have no limit by the second? | Put: widen them as the owner asks, every other limit of O221 standing (recommended); keep K264's limits | Decided 2026-12-20 by the owner: (a) ("I think you could take better quality pictures from now on"; "Add steady pictures"; "lift that limit") |
 | [O223](../DECISIONS.md#o223) | Which models pass C9, and is the light check the remedy for the rest? | Put: B's class passes, A and C marked as not passing, the light check the remedy for smaller models (recommended); test more models first; build the light check now | Decided 2026-12-20 by the owner: (a), the light check to be planned and brought back before it is built ("Plan light check"); then A again, C dropped, and a third round on A first ("then I will switch back") |
 | [O224](../DECISIONS.md#o224) | Build the light check as planned, or run its fair test first? | (a) build it with the switch, its default open until the fair test | Decided 2026-12-20 |
+| [O225](../DECISIONS.md#o225) | A session of its own for the devkit? | (a) yes: Quarry, which takes DataPiler over as well | Decided 2026-12-22 |
+| [O226](../DECISIONS.md#o226) | Who writes the rest of the roster's profiles? | (b) Lore, all of them; no second writer | Decided 2026-12-22 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

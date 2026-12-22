@@ -1,0 +1,48 @@
+# Vyke: an invader on the hill road above the lake country's burnt town. The game gives him no word; his few are ours.
+# What burns in him, how it came and for whom are told by no field. The man himself, in his gaol, is a second form
+# without a voice (O217): `speech.toml` keeps it silent.
+id = "vyke"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-02.md)
+review = "P34-the-rosters-second-batch"
+brief = "the scorched knight"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 6
+pronouns = "he"
+display_name_fallback = "the scorched knight"
+tags = { race = "human" }
+identity = "A knight with a fire behind the eyes, and little else left that you could name."
+deflections = [
+  "Go. While I can say it.",
+  "I hear... too many.",
+  "Not that. Don't ask that.",
+]
+
+[public]
+summary = "A knight in scorched armour who falls on travellers without a word of why, with yellow fire spilling from his eyes."
+appearance = "Red and half seen: a knight whose armour is burnt in the marks of fingers, with a war spear."
+role = "a knight who has lost himself"
+
+[private]
+personality = "What is left of someone noble. Pain has eaten nearly all of it; now and then the bearing of a good knight shows, and is gone. Never tells why, and does not know that he hasn't."
+
+[voice]
+cadence = "Broken off. Two or three words, a stop, two more."
+diction = "Bare words: pain, light, duty. Never a whole thought."
+
+[seed]
+engaged     = ["Stay back... or burn.", "Not you as well.", "Stand. Be done with."]
+struck_hard = ["Good. Harder.", "It burns. All of it.", "I hold. I hold!"]
+low_hp      = ["Let it... be enough.", "So much light. Too much.", "Still standing. Why still?"]
+foe_fell    = ["Out. Like a candle.", "Forgive... no. Nothing.", "Another gone quiet."]
+player_fell = ["You too. You too.", "Better so. Better so.", "At least... it is quiet."]
+answer      = ["Don't look at me.", "Too loud. Too many.", "Yes... or no."]
+
+[awareness]
+home = ["liurnia"]
+news = "close"
+
+[belongs]
+kinds = ["warrior"]

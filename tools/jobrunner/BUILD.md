@@ -18,7 +18,7 @@ x86_64-w64-mingw32-g++ -std=c++17 -O2 -Wall -Wextra -municode -mwindows -static 
 
 Checks:
 - `file LLMJobrunner.exe` must say **PE32+ executable (GUI) x86-64**.
-- `strings -a -el LLMJobrunner.exe | grep 1.9.0.0` finds its version (twice: file and product).
+- `strings -a -el LLMJobrunner.exe | grep 1.9.1.0` finds its version (twice: file and product).
 - `strings -a LLMJobrunner.exe | grep -E 'SetDefaultDllDirectories|asInvoker'` finds both, and `grep SearchPathW` finds
   nothing.
 
@@ -26,7 +26,7 @@ Checks:
 Put the built `LLMJobrunner.exe` beside `llm_jobrunner.py`, then, in that folder:
 
 ```
-python -I llm_jobrunner.py --pack-release ../LLMJobrunner-1.9.zip
+python -I llm_jobrunner.py --pack-release ../LLMJobrunner-1.9.1.zip
 ```
 
 It writes `manifest.sha256.txt` (every file's SHA-256: the exe, `llm_jobrunner.py`, README, CHANGELOG, BUILD,

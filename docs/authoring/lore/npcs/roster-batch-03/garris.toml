@@ -1,0 +1,21 @@
+# Garris: a necromancer behind a false wall in a cave of the Altus Plateau. Seen fields only. Whose faces his
+# weapon has is found, not told.
+id = "garris"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "P35-the-rosters-third-batch"
+brief = "the cave necromancer"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the cave necromancer"
+tags = { race = "human" }
+lexicon = ["Altus", "Plateau"]
+
+[public]
+summary = "A sorcerer of the dead, who hides behind a false wall in a cave of the Altus Plateau."
+appearance = "An old man in dark robes, with a staff in one hand and a flail with three copper heads in the other."
+role = "a sorcerer in hiding"
+
+[belongs]
+ground = ["altus"]
+kinds = ["sorcery"]

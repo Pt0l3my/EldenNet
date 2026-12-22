@@ -222,6 +222,30 @@ class Survival(Base):
 
 
 class Folders(Base):
+    def test_the_newest_job_is_at_the_top_and_stays_there_after_a_restart(self):
+        """1.9.1: the page's list runs from the newest job to the oldest, whatever the files are called; the queue keeps
+        the order they were added in, and so does a restart, which reads the folders by name."""
+        f = self.fake()
+        R = self.start([(f, "writer")])
+        titles = lambda r: [j["file"] for j in r.state()["jobs"]]
+        added = ["mike.json", "zulu.json", "alpha.json"]
+        jobs = []
+        for n in added:
+            jobs.append(R.add(n, pack(name=n))[0])
+            time.sleep(0.02)
+        self.assertEqual(titles(R), added[::-1])
+        self.assertEqual(R.order, [j["id"] for j in jobs])
+        R.act(jobs[0]["id"], "remove")
+        self.assertEqual(titles(R), ["alpha.json", "zulu.json"])
+        R.add("mike.json", pack(name="mike.json"))         # dropped again: the newest once more
+        self.assertEqual(titles(R), ["mike.json", "alpha.json", "zulu.json"])
+        cfg = R.cfg
+        R.quit()
+        R2 = self.R = runner(cfg)
+        R2.load_folder()
+        self.assertEqual(titles(R2), added[::-1])
+        self.assertEqual(R2.order, [j["id"] for j in jobs])
+
     def test_item5_a_server_no_longer_set_waits_and_says_so(self):
         f = self.fake()
         self.start([(f, "writer")])

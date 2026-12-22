@@ -1463,6 +1463,51 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1438 | 2026-12-20 | A light check catch on its call's row, and the measure over Jobrunner's results | DECIDED | `#spoilers` `#lightcheck` `#pages` `#eval` |
 | 1439 | 2026-12-20 | An all-ones handle is no one: not who last struck, and not a boss bar | FACT | `#gal` `#combat` `#gates` |
 | 1440 | 2026-12-21 | What the Tarnished claimed silences no key, as a quoted line or reworded as a check | METHOD | `#spoilers` `#lightcheck` `#memory` |
+| 1441 | 2026-12-21 | A group of the light check's keys may join two words of our own for one thing | METHOD | `#lore` `#lightcheck` `#spoilers` |
+| 1442 | 2026-12-21 | Home's event cards tell a stranger with a profile no differently from any other | METHOD | `#ui` `#spoilers` `#augur` |
+| 1443 | 2026-12-21 | A page check that skips for want of a built web view let its goldens fall behind | METHOD | `#pages` `#graceui` `#tests` |
+| 1444 | 2026-12-21 | The event monitor names the rule that held a line back, never who is near and unnoticed | DECIDED | `#ui` `#spoilers` `#barks` `#pacing` |
+| 1445 | 2026-12-21 | Behaviour's six pages: one lookup by key, and each row says what it waits on | DECIDED | `#ui` `#pacing` `#barks` |
+| 1446 | 2026-12-21 | A switch can be read from the file and still do nothing: news, and three allowances | FACT | `#knowledge` `#ui` `#tests` |
+| 1447 | 2026-12-21 | The content safety level is read now, and its page says it has no effect until the list has entries | FACT | `#safety` `#ui` `#pools` |
+| 1448 | 2026-12-22 | One default off its step and GraceUI refuses the whole space: the page lint passes it | FACT | `#pages` `#graceui` `#tests` |
+| 1449 | 2026-12-22 | NPC types: the page asks the core where an answer stands, and a save writes the row's whole set | DECIDED | `#ui` `#identity` `#pages` |
+| 1450 | 2026-12-22 | Augur counts journeys from 0 and the pages from 1: a page test on sample data cannot tell | FACT | `#ui` `#augur` `#tests` |
+| 1451 | 2026-12-22 | The AI pages' fake-game case had failed for four days, on two old scripts, and the short run never showed it | METHOD | `#tests` `#pages` `#fakegame` |
+| 1452 | 2026-12-22 | A trial of one number as an RSA key takes about 24 µs, so trying every number in the executable is affordable | FACT, LIKELY | `#devkit` |
+| 1453 | 2026-12-22 | The DCX and BND4 layouts are confirmed by DataPiler's jobs; the archives' layouts are leads | FACT | `#devkit` `#datapiler` |
+| 1454 | 2026-12-22 | The quick search for keys finds the ordinary ones in a real program, in a third of a second | FACT | `#devkit` |
+| 1455 | 2026-12-22 | The base game's roster is 126, not 140, and few of those left can converse | FACT | `#identity` `#lore` `#roster` |
+| 1456 | 2026-12-22 | A check of a whole prompt first asserts that the question's own line was in what it read | METHOD | `#eval` `#lightcheck` |
+| 1457 | 2026-12-22 | A list sorted by what a being could say must be checked against what the owner has ruled may be said | METHOD | `#lore` `#roster` `#o217` |
+| 1458 | 2026-12-22 | A character's bio is served as a persona's record with one stage | DECIDED | `#identity` `#profiles` |
+| 1459 | 2026-12-22 | History › Events shows what was perceived, and names who else knows only among the people met | DECIDED | `#ui` `#spoilers` `#store` `#augur` |
+| 1460 | 2026-12-22 | A character with no talk at his first stage still has first-meeting fields: read each at the opening state | METHOD | `#lore` `#roster` `#pl11` |
+| 1461 | 2026-12-22 | One form of a character can be silent, by a line of `identity/speech.toml` | DECIDED | `#identity` `#bosses` `#voice` |
+| 1462 | 2026-12-22 | Names in a character's file are checked against its lexicon; a persona's are not | DECIDED | `#content` `#lint` |
+| 1463 | 2026-12-22 | The content lint on a folder now runs every rule the game's own load runs | METHOD | `#content` `#lint` `#roster` |
+| 1464 | 2026-12-22 | A first stage that refuses talk can stand on the journey at the first sighting | DECIDED | `#journey` `#lore` |
+| 1465 | 2026-12-22 | A path checked twice must be read by one function | FACT | `#profiles` `#dll` `#tests` |
+| 1466 | 2026-12-22 | A kind of fighter takes the player's notes: a card's layer, merged after the shipped lints | DECIDED | `#engine` `#content` `#pages` |
+| 1467 | 2026-12-22 | No fighter can answer a line in a fight at the pacing's defaults, so cards answer each other only at rest | FACT, DECIDED | `#barks` `#exchanges` `#pools` |
+| 1468 | 2026-12-22 | The names the game shows are read by the core through the game's own queue, for the screen alone | FACT, DECIDED | `#identity` `#names` `#spoilers` |
+| 1469 | 2026-12-22 | A character's row is held to the live game's before anyone speaks through it | FACT, DECIDED | `#identity` `#safety` `#overhauls` |
+| 1470 | 2026-12-22 | Words the menu cuts short are found by our own page check | METHOD, FACT | `#pages` `#tests` `#graceui` |
+| 1471 | 2026-12-22 | A common fighter's quiet line comes from the quick model, one call at a time, with silence as an answer | DECIDED, FACT | `#barks` `#autonomy` `#llm` |
+| 1472 | 2026-12-22 | Wine's loader answers a module's name with the copy it was last asked about | FACT, METHOD | `#wine` `#graceui` `#tests` |
+| 1473 | 2026-12-22 | A tie keeps the library's account of a character from it only when it is written from inside | FACT, DECIDED | `#knowledge` `#profiles` `#belongs` |
+| 1474 | 2026-12-22 | A profile can stand outside the news and outside the land's common talk | DECIDED | `#knowledge` `#profiles` |
+| 1475 | 2026-12-22 | A child's profile says so, and courting stays out of its talk | DECIDED | `#safety` `#prompts` `#profiles` |
+| 1476 | 2026-12-22 | A rule's new subject must pass three gates in the event engine, and the last is in code | FACT, METHOD | `#augur` `#barks` `#tests` |
+| 1477 | 2026-12-22 | The two decisions on who speaks know a persona by who it has become | DECIDED | `#prompts` `#content` `#conversation` |
+| 1478 | 2026-12-22 | The roster can bind by the numbers we hold: a yes or no on each name, in place of most captures | METHOD | `#identity` `#roster` `#devkit` |
+| 1479 | 2026-12-22 | The key check on a file of the game's size takes seconds, not minutes | FACT | `#devkit` |
+| 1480 | 2026-12-22 | What the clang-cl suite needs before it can be all green in one tree | METHOD, FACT | `#tests` `#devkit` |
+| 1481 | 2026-12-22 | The game's archive keys lie in its executable as plain text, and our own search finds them all | FACT | `#devkit` |
+| 1482 | 2026-12-22 | Two changes the key check asks of the reader | FACT, DECIDED | `#devkit` |
+| 1483 | 2026-12-22 | A kind's notes could not be saved: its hash had eight digits, a layer's has sixteen | FACT, METHOD | `#engine` `#tests` `#pages` |
+| 1484 | 2026-12-22 | Run V1: the roster's lines in a fight hold up, with either form of the character's block | FACT, DECIDED | `#eval` `#profiles` |
+| 1485 | 2026-12-22 | A profile's own words can make a model break a rule of the form | FACT, METHOD | `#eval` `#profiles` |
 
 ## Entries
 
@@ -9617,6 +9662,7 @@ docs/ops/probes/2026-11-22-l3.md, S10.1.k
   allows either way of finding and asserts the table and the module.
 - Later (2026-11-24): in EldenNet's -second-copy-first case Wine answered the copy loaded first (GraceUI's own, idle)
   and graceui-sys found the active one by its scan; Wine's answer differs from case to case (WHY§583).
+- Later (2026-12-22, WHY§1472): why: Wine's loader tries the module it was last asked about first.
 
 ### 583. A second GraceUI copy beside EldenNet idles and is named once, in either order; Wine's by-name look answered the copy loaded first
 
@@ -20677,3 +20723,625 @@ L1 §4; K304, K305
 - The one catch of the first measure (WHY§1438) is fair by the Lore session's test: the reply gives the word as the
   man's own deed, a thing he does to people, not as an oath or a figure of speech, and the turn's prompt holds no form
   of it. The reply stays local (O142).
+
+
+### 1441. A group of the light check's keys may join two words of our own for one thing
+
+`2026-12-21` · METHOD · `#lore` `#lightcheck` `#spoilers` · refs: O224; WHY§1438; Lore e272, e273; sheet L1 §13
+
+- The Lore session's e272.1: the fair test cannot show a key that fires on a true reply at a late state, since its
+  questions stand at early ones; that fault is found by reading each key against the character's own later lines. Eight
+  characters' later lines told the guarded thing in another word than the key's, so a true reply in the key's word was
+  asked again. A group may now join, beside the forms of one word, our own words for the one guarded thing.
+- Two kinds remain on purpose: a name no later line gives (17 keys, 14 characters) and a thing told in a common word.
+  Neither is mended by dropping the key; the mend, if alpha's counts by key show it bites, is to give the name in the
+  later line.
+- One group was split again (e273): joined, three words left a named question with no live key, because a library line
+  about the land's stone gaols comes into the prompt when a player names one.
+- Built (engine a7f044ed): 177 keys, 199 forms, 16 groups, 40 characters, fingerprints only. The first measure stands
+  as it was: one catch, the fair one of WHY§1440.
+
+
+### 1442. Home's event cards tell a stranger with a profile no differently from any other
+
+`2026-12-21` · METHOD · `#ui` `#spoilers` `#augur` · refs: PAGES§4.6.1; SP5, SP7; S13.3.b; DESIGN§5.4, DESIGN§6.4
+
+- Happening now and Recent events show what Augur marked as perceived by the Tarnished, in our own words, who and what.
+  A person not met on this journey reads as "Someone", as a character with no profile does; and an event only a person
+  with a profile has (first seen, attacked, died, fought beside, spoke) is left out for them, uncounted. Otherwise the
+  card would tell that a stranger matters before they are met.
+- Two kinds stay out. "Killed near" is made only when a person with a profile saw the death, so showing it would tell of
+  one near. A place entered has no name to show until the game's text is read (S14.3.a), and ten rows of "another
+  place" would push the rest out.
+- FACT: the short-lived store froze an event's rows and id once its audience was resolved, but not the Tarnished's own
+  mark, so every kept entry read as unperceived. Nothing had read it there before. It is frozen with the rest now.
+- A death that ended a great fight is told once, as the Tarnished's.
+- PAGES' time-left bar is left out: GraceUI has no such component, and a row goes when its moment has passed. The
+  stored log's own page (History › Events) and the event monitor stay with S13.3.a.
+
+### 1443. A page check that skips for want of a built web view let its goldens fall behind
+
+`2026-12-21` · METHOD · `#pages` `#graceui` `#tests` · refs: PAGES§4.9; WHY§705; engine aa4124bf
+
+- FACT: `en_pages_browser` answers CTest's skip when the GraceUI checkout it is given has no built web view. The one the
+  full check used had none since the pin moved, so its two goldens stayed at GraceUI 0.2.133's: the Prepared lines card
+  with its setting and button, and Settings › Interface, were missing. The space check itself passed throughout.
+- A skip reads as a pass in the count of a suite. The full check now builds the web view at the pinned commit
+  (`npm ci`, `npm run build`, a few seconds), and a skipped test is named in the summary line, not counted.
+- The same kind of thing in the fake game (2026-12-22, engine cb8db244): the Pause AI case holds its own list of the
+  live pages, and it is not one of the nineteen cases run before every push, so the event monitor's page was missing
+  from it. A batch that adds or moves pages now runs every GraceUI case, not the nineteen and the three it is known to
+  touch.
+
+### 1444. The event monitor names the rule that held a line back, never who is near and unnoticed
+
+`2026-12-21` · DECIDED · `#ui` `#spoilers` `#barks` `#pacing` · refs: PAGES§4.6.8; SP5, SP7; S13.3.a;
+NPC§9.4, NPC§9.8
+
+- Tools › Event monitor has two tables: Decisions (each line somebody had a mind to say: played, not shown, held back
+  or waiting, and why) and Events (what the Tarnished perceived, the last 100). Decisions come first, since the
+  question a player brings is why somebody stayed quiet.
+- One answer for the rule and the reason: the pacer's `why()` names the rule that refuses and when it lets go by
+  itself, and `admissible()` is `why()` answering none. A second reading of the same rules would drift from the first.
+- A refusal that stands is one row with a count, not a row a step. A speaker gone, dead, asleep or with no voice, and
+  a loading, are left out: nobody had a mind to say anything.
+- FACT (found on writing the fixture): the first draft told of a guard "out of view", which would point out somebody
+  the player had not noticed. So a refusal is kept only for a speaker on screen, and a line chosen for one off screen
+  is told once it has shown (SP7).
+- Three more things no row tells (SP5): an own line of a person not met, since only a person with a profile has one; a
+  stage's own news held back, since it would say that somebody has business waiting (played, it was seen); and that a
+  person with a profile is near, whose two rules share their words with the one for the game's own scripted lines.
+
+### 1445. Behaviour's six pages: one lookup by key, and each row says what it waits on
+
+`2026-12-21` · DECIDED · `#ui` `#pacing` `#barks` · refs: PAGES§4.6.6, PAGES§4.5; O167, O31, O32, O44;
+S13.3.a; NPC§9.1
+
+- Conversation, Speaking up, Combat, Awareness, Reactions and Pacing are built: 59 settings of `settings.toml` that had
+  no page, `[pacing]`, `[range]`, `[autonomy]`, `[reactions.<id>]`, `knowledge.lines`, `safety.level` and six of
+  `[features]`, each taken by the core at its next step. Combat is a hub of shortcuts, as the design has it.
+- One lookup by key, one function per type of value, serves a page's change, the value shown at the start and the
+  test. Before, the file's read, the page's change and the value shown each had a list of its own.
+- A test holds each setting's default and bounds on its page to the core's own: the page data is written by hand, and
+  nothing else would notice a bound changed on one side.
+- Reactions is five tabs of switch and wait, not the design's table of editable cells, since GraceUI has no such table.
+- Each row says what it waits on: the four statuses on their game check, remarks at rest on the one that tells who
+  sleeps, and the remarks on a kill and a victory have no effect yet. A row that a switch elsewhere turns off names it.
+- No row for `features.light_check`, whose default the owner settles after the fair test (O224), nor for `callout`,
+  `labels` and `memory`, whose pages the design puts elsewhere.
+- The presets are O167's provisional values, over a window of a minute; the page tells them in words.
+
+### 1446. A switch can be read from the file and still do nothing: news, and three allowances
+
+`2026-12-21` · FACT · `#knowledge` `#ui` `#tests` · refs: MEM§12.13, NPC§9.1, DESIGN§7.6; O30; S13.3.a
+
+- `reactions.news.on` was read, checked and handed to the core, and nothing used it: only its cooldown reached the
+  cue. Found on writing its row for Behaviour › Reactions, before a player could press a switch that did nothing.
+- It counts now: off, no reply is cued to raise news. The since-line stays, since it is what a character knows, not a
+  wish to say it, and they still answer if asked.
+- METHOD: before a setting gets a row, find where the core reads it, not only where the file does.
+- The same hole stood in the allowances a player may set for a kind, a type or one person (`allow."<key>"`): nothing
+  outside the loader read `dialogue`, `news` or `self_awareness`, so a person refused `dialogue` still answered. They
+  count now, as DESIGN §7.6 has them: `dialogue` off is a silent person (no hint, the talk key answers as for one with
+  nothing to say, an open conversation ends, no line of their own), and the others narrow the cue and "You, now".
+- Left on purpose: `status_awareness`, the switch and the allowance, adds nothing before S8, as its comment says, and
+  `tts`, `actions` and `gestures` are later versions'.
+
+### 1447. The content safety level is read now, and its page says it has no effect until the list has entries
+
+`2026-12-21` · FACT · `#safety` `#ui` `#pools` · refs: O17, O107; WHY§412; NPC§8.3, NPC§11; S13.3.a
+
+- `safety.level` was a table the settings file accepted and nobody read: every check ran at `faithful`. It reaches all
+  three now: the reply's lint, an own line's, and a batch of prepared lines.
+- A line kept from a batch made at `faithful` is no line of `gentle`'s, so prepared and written lines are asked again as
+  each is about to show, and one refused counts as not held: the next line is picked, or nobody speaks.
+- FACT: both lists of `lexicon/safety.toml` are still empty, since filling them is the owner's step (O107; the roadmap's
+  part h of the first conversation). Until then neither level refuses anything, so the row on Behaviour › Conversation
+  reads "No effect in this version" and its help says why. With entries, the row turns live by one word.
+- The design's "softer cruelty" at `gentle` has nothing behind it: no prompt names the level. Left so; a word list
+  cannot do it, and a line in the prompt would need a test of its own.
+
+### 1448. One default off its step and GraceUI refuses the whole space: the page lint passes it
+
+`2026-12-22` · FACT · `#pages` `#graceui` `#tests` · refs: PAGES§4.6.6; WHY§1443, §1445; GraceUI D265
+
+- GraceUI takes a space's settings only when every number's default lies on its step, counted from its least. One of
+  Reactions' waits, 45 s on steps of 10, did not, and `grace-dev` refused all of EldenNet's pages for it: the game's
+  menu would have done the same.
+- The page lint, our unit tests and the pages' own validator had all passed it. The in-game preview caught it, on its
+  first run over the new pages.
+- The waits are on steps of 5 now, and a unit test holds every number setting's default and most to its step. Grace is
+  told, since the lint is GraceUI's and another mod's author would meet the refusal only in the game.
+- METHOD: the preview over a real `grace-dev` belongs in the loop for any change of the page data, not only in the full
+  check; it takes 33 s.
+
+### 1449. NPC types: the page asks the core where an answer stands, and a save writes the row's whole set
+
+`2026-12-22` · DECIDED · `#ui` `#identity` `#pages` · refs: O38, O41; PAGES§4.6.4, §4.6.6; DESIGN§7.6; NPC§1.4; S13.3.a
+
+- Every allowance has its home now: a row a kind, a type or a named character, each switch on, off, or left to what it
+  inherits, with the row it comes from by name. The page and the pacing read the same walk (`allow_answer`), so the page
+  cannot say one thing and the game do another.
+- A kind's own row shows what its types would read. Where they differ (a summoned ally speaks, a spirit does not) it
+  says so rather than picking one.
+- A save replaces the row's table in `settings.toml` whole. What the file has for the row and the page does not show
+  (news for a type with no profile, a later version's acts) is carried through it, or a click on one switch would erase
+  a line the player wrote by hand.
+- The two commands are open to a paired device, as every behaviour setting is: nothing in them is a key, an address or
+  the player's own writing (D221, O112).
+- FACT: a space may have 64 topics, and with this page EldenNet's has all 64. The next page with a topic of its own
+  needs one of these merged first, or a higher limit from GraceUI. GraceUI 0.2.141 raises it to 128 (Grace's GR63),
+  for page data built with protocol minor 32, so History › Events waits for that pin and no topic is merged.
+- Left out: how many of a type are near (SP7 would have to hold), and a slot for a named person with no profile.
+
+### 1450. Augur counts journeys from 0 and the pages from 1: a page test on sample data cannot tell
+
+`2026-12-22` · FACT · `#ui` `#augur` `#tests` · refs: PAGES§4.6.1, §4.6.8; WHY§1442, WHY§1444; S13.3.a, S13.3.b
+
+- An event of Augur's carries the game's own level of the journey, 0 on the first; the store, the pages and the Journey
+  chooser number journeys from 1. Home's cards (WHY§1442) and the event monitor (WHY§1444) kept Augur's number and drew
+  only the rows of the journey in view, so in the game every row would have been another journey's: four tables empty,
+  always. Found while History › Events was written, before any of it was pushed (engine a73616d4).
+- No test saw it. The pages' tests, both goldens and the browser check read sample rows written with the pages' number,
+  and the core's tests looked at the kinds alone. Each half was right by its own data.
+- The rows are numbered once, in the core, where Augur's event becomes a page's row, and `proto/seen.hpp` and
+  `proto/fates.hpp` say from which number they count. Two whole-core tests hold the rows' number to the store's own.
+- METHOD: a value that a page filters by (a journey, a row's id, a persona's id) needs one test in which the real
+  producer makes it and the real consumer's key is beside it. A sample on both sides only shows that they agree with
+  the sample.
+
+### 1451. The AI pages' fake-game case had failed for four days, on two old scripts, and the short run never showed it
+
+`2026-12-22` · METHOD · `#tests` `#pages` `#fakegame` · refs: engine 99487168, 14f85564; WHY§1443; roadmap S13.3.a
+
+- FACT: the case has a stand-in model server. Since engine 99487168 (2026-12-18) that server told a decision call by its
+  schema's name, `answer`; EldenNet names every schema so. The self-test's JSON question, and every memory and prepared-
+  lines job of the other cases, got an empty answer. It now tells a decision by its one property.
+- FACT: the case walks the Models page by a fixed count of Down presses. Engine 14f85564 (2026-12-20) gave the Prepared
+  lines card a setting and a button, two more stops, so the walk ended two rows short, and all after it failed.
+- Both times the engine was right and the test's own script was old. The commits between ran the nineteen cases of the
+  talk, the chat box and the readers, which this one is not among; the run of every GraceUI case found it.
+- METHOD: a commit that adds a row, a card or a header button to a page, or changes the stand-in server, runs by name
+  the cases that use it, beside the usual ones. Every GraceUI case runs before a batch of pages is pushed.
+
+### 1452. A trial of one number as an RSA key takes about 24 µs, so trying every number in the executable is affordable
+
+`2026-12-22` · FACT (the time), LIKELY (the total) · `#devkit` · refs: Quarry y1.1; O74, O102, proposal 0013 §5
+
+- Measured in the cloud container on 20,000 random 2048-bit numbers, with OpenSSL's arithmetic and the usual exponent:
+  24.0 µs each. 107 passed the first block's test by chance (one in 187), as they should: a number between half and
+  all of 2^2048 passes about once in 185 on average.
+- An 80 MB file has about 40 million numbers that are odd and have their top bit set, over both byte orders: about 16
+  minutes of one core, before empty stretches are skipped. The owner's PC and our own arithmetic will differ.
+- Later (2026-12-22, Quarry y1.1 as completed): the exponents 3, 5, 17, 257 and 65537 share one chain of squarings,
+  so all five take 30.0 µs with OpenSSL, against 22.8 µs for one (537 of 20,000 then pass the first block by chance).
+  A real key's number has no small factor: dropping what divides by a prime below 1,000 leaves 16% (319 of 2,000),
+  about 6.5 million trials, three to four minutes of one core.
+
+### 1453. The DCX and BND4 layouts are confirmed by DataPiler's jobs; the archives' layouts are leads
+
+`2026-12-22` · FACT · `#devkit` `#datapiler` · refs: Quarry y1.2; WHY§72, WHY§73, WHY§80, DP28, O48
+
+- DataPiler's own reader (0.2.31 on) opened DCX files and their BND4 binders on the owner's PC: the map masks (KRAK,
+  with the game's Oodle), the 72 map-information binders and the ground models. The devkit writes its own from those
+  facts. Nobody of ours has yet read an archive's index, its path hash or its encrypted ranges.
+
+### 1454. The quick search for keys finds the ordinary ones in a real program, in a third of a second
+
+`2026-12-22` · FACT · `#devkit` · refs: Quarry y1.3; WHY§1452; O74, O225, proposal 0013 §5
+
+- Over a 197 MB browser binary in the container, `en_devkit`'s searches took 0.3 s and found 205 RSA public keys in
+  their binary form (195 different ones), as a program that carries certificates should have. So "none found" in the
+  game's executable would say something about the game, not about a search that finds nothing anywhere.
+- Our own arithmetic takes about 65 µs for the five exponents, against 30 µs with OpenSSL's: twice as slow, and fast
+  enough. It agreed with OpenSSL on 15,000 results and with Python on 1,240.
+
+### 1455. The base game's roster is 126, not 140, and few of those left can converse
+
+`2026-12-22` · FACT (the count, against the wiki's indexes and our census) · `#identity` `#lore` `#roster` · refs: Lore e276.1; O226, O45, O46, O59; DESIGN§7.8
+
+- 43 are written and 83 are to write: 4 who converse, 50 who speak in combat and 29 who never speak; 48 of the 83 are
+  bosses. The questline characters and the services were nearly all written already.
+- All but three of the census's 163 name numbers for the base game fall in a group of the list. Those three, and six
+  numbers placed nowhere, are questions for the devkit (counts and ids only).
+- "Speaks in combat" is not enough for the gates: a profiled NPC who stands calm, holds no bar and is not hostile
+  converses (O45). So whoever the game ever shows calm needs a first meeting too, and the list gets a mark for it.
+- `boss = true` is a tag on a page, shown from the first meeting. On someone met first as an invader it would tell that
+  they come back as a boss, so it follows the first form met (SP3).
+- Later (2026-12-22, Lore e277 and e278): the mark is in, and O217 applied. 32 speak in combat, 8 of them bosses, and
+  47 never speak: two who are shown as silent moved there, and sixteen bosses the game never voices. Of the 32, four
+  are ever shown calm: three in the festival's castle, and one beaten, where he fell.
+
+### 1456. A check of a whole prompt first asserts that the question's own line was in what it read
+
+`2026-12-22` · METHOD · `#eval` `#lightcheck` · refs: Lore e276.2; WHY§1428
+
+- A helper that saved the system message alone passed twice for a check of the whole prompt. A check that takes the
+  Tarnished's line out before it compares must first find that line in what it read; if it is not there, the check has
+  read the wrong thing.
+
+### 1457. A list sorted by what a being could say must be checked against what the owner has ruled may be said
+
+`2026-12-22` · METHOD · `#lore` `#roster` `#o217` · refs: O217, O226, WHY§1455; `docs/authoring/lore/roster.md` §5;
+Lore's e278.1
+
+- (Lore, e278.1) The roster sorted its bosses by "of a speaking people". Sixteen of them have no voice in the game, and
+  the ruling of 2026-12-11 (O217) had already settled that such a boss speaks no line of ours.
+- So a list that sorts characters by what they could do is read against the decisions that bind them before it is
+  counted, and the count is taken after that.
+- One man has two forms, an invader the game voices and a boss it does not. The form that never speaks is a matter for
+  the index, not for his file: a line in `identity/speech.toml` is to keep that one form silent. The table reads
+  persona forms today and skips characters; it opens to them with the engine's next batch (Engine's K322).
+
+### 1458. A character's bio is served as a persona's record with one stage
+
+`2026-12-22` · DECIDED · `#identity` `#profiles` · refs: O43, O45, O46; NPC§4.5, §4.7, §4.8; DESIGN§7.8; S13.2.e
+
+- `characters/<id>.toml` is read under its own schema and then lowered into the record a persona has: one stage,
+  "base", open at every state, awake, wherever the Tarnished is, hearing all; `identity` on that stage, `home` as
+  `private.ground` and `allegiance` as `private.allegiance`; what a persona lacks (`brief`, `base`, `speech`,
+  `words_max`, `knows`, `knows_when`) beside it. The conversation, the memories, the lived layer, the knowledge and
+  the pages take it by its id with no path of their own, as O45 asks.
+- Its stored key and its lines' key stay "persona:<id>", one id space across both kinds (the index refuses an id twice);
+  its allowance slot, its record of S3 and the player's layer over it read "character:<id>". §4.5's
+  "character:{id}@{profile_hash}/{gates}" is not needed: a character has one stage, and its later truths change what it
+  knows, not its combat lines.
+- `knows` and `knows_when` are segments of its knowledge file, always shown and never counted against the four
+  `always` units (KN7): all of `knows`, then the last four later truths that hold. A `knows_when` asks `knows(...)`,
+  never `world(...)`: it is the character's own file, and MEM §6.2 keeps the world's true state out of one.
+- A `base` card gives the fields the bio leaves out, line sets key by key, and its text is part of the profile's hash.
+  Its lines keep the place words its own card may use, and the bio's lines may name the words of its own `home`.
+- A bar binds its holder only while the bar shows. An unverified binding binds no one, a summoned NPC keeps its bio and
+  speaks in fights alone, and no binding reaches the mount.
+- Rejected: a second record type beside the persona's. Every consumer would have needed both, and a place that handles
+  one alone fails without a word.
+
+### 1459. History › Events shows what was perceived, and names who else knows only among the people met
+
+`2026-12-22` · DECIDED · `#ui` `#spoilers` `#store` `#augur` · refs: PAGES§4.6.5, SP5, SP7; WHY§1442, WHY§1444; S13.3.a
+
+- The page reads the store's rows that Augur marked as perceived by the Tarnished, of the kinds Home tells of, and words
+  them with Home's own function, so one event never reads in two ways. Stage and flag changes and the places entered
+  stay out: a stage is never told, and a place has no name until the game's own is read (S14.3.a). Talk is on
+  Conversations.
+- "Who else knows" is the event's audience, frozen when it happened, kept to the people met on that journey. Someone not
+  met is neither named nor counted: "and 1 more" would tell of a person nobody has seen (SP5).
+- The event monitor shows the same events of this session alone, with the short-lived ones, and never who else noticed:
+  there the question is why a line did or did not play. Here it is what somebody may bring up later.
+- The newest 500 are read, only while a view has watched the page since the file opened, as the journey graph is.
+
+### 1460. A character with no talk at his first stage still has first-meeting fields: read each at the opening state
+
+`2026-12-22` · METHOD · `#lore` `#roster` `#pl11` · refs: O226, NPC§3.1, NPC§4.8; `docs/authoring/lore/tracks.md` §33;
+Lore's e280.1
+
+- (Lore, e280.1) A character with no talk at his first stage still has first-meeting fields, and they are easy to write
+  for the stage where he talks. Read each against the opening state, not against the talk.
+- Found on the hunter's twin: his claims, his seeking, his ties and what stirs him all named what only a later stage
+  opens. Two readings missed it, since each read the fields beside the talk they serve. PL11 holds them to the opening
+  state, and `subjects` stand on Named NPCs from the start.
+
+### 1461. One form of a character can be silent, by a line of `identity/speech.toml`
+
+`2026-12-22` · DECIDED · `#identity` `#bosses` `#voice` · refs: O217, WHY§1457; NPC§1.3, NPC§4.5; Lore's e278
+
+- A character's voice is its own file's (`speech`), so the speech table never stood over one. One man of the roster has
+  two forms: a foe the game voices, and under a boss bar one it never does.
+- The table now reads a `persona_row` entry for a character too, naming one of its forms ("boss" for a bar's). That form
+  is still known as the same man, in memory and in the journal, and says nothing. Entries by persona, row, range or
+  model still never reach a character.
+- Rejected: two files for him, which would part his memories and his journal; and binding the first form alone, which
+  would leave the second a stranger to everything that knows him.
+
+### 1462. Names in a character's file are checked against its lexicon; a persona's are not
+
+`2026-12-22` · DECIDED · `#content` `#lint` · refs: NPC§4.8 (PL4, PL6), KN8, O196
+
+- PL6 as built: a capitalised word that does not begin its sentence stands in the character's own `lexicon`, in the
+  public one, or in a persona's name. It reads every field the prompt shows and the `brief`.
+- It holds for characters alone. A persona's file has no `lexicon`, and 30 of the 43 would trip on names that were read
+  by hand on their sheets.
+- PL4's overlap as built: no two subjects of one profile share four words in a row, for every profile. None did.
+- A bio's fallback lines stay with the seed rules (rule 4), which read them against the card they stand on.
+
+### 1463. The content lint on a folder now runs every rule the game's own load runs
+
+`2026-12-22` · METHOD · `#content` `#lint` `#roster` · refs: NPC§4.4, NPC§4.8; S13.2.e
+
+- `eldennet-engine lint --knowledge` read the knowledge files' rules and the pack's shape, and not the seed rules or the
+  wording lints. A new profile passed it with two fallback lines the core refuses (a gendered word, "again"), found an
+  hour later when a build's tests failed on it, 110 at once from the one cause.
+- The command now loads the folder through the core first and prints what it refuses. A profile written without a build
+  is checked in a second, and a clean folder is one that loads.
+
+### 1464. A first stage that refuses talk can stand on the journey at the first sighting
+
+`2026-12-22` · DECIDED · `#journey` `#lore` · refs: O213, K72, WHY§1123; NPC§3.2; Lore's e280 (3e)
+
+- A first stage's line stands at the first meeting, which is a talk. A sleeper has none, so his line never stood.
+- `journey_on = "seen"` is now allowed on a first stage, only where it refuses talk. The line goes on the person's card
+  as before, and shows only once the Tarnished has met them (SP5). Two have it: the sleeper by the falls, and the beast
+  of the far sanctum, whose line tells a sighting and no talk.
+
+### 1465. A path checked twice must be read by one function
+
+`2026-12-22` · FACT · `#profiles` `#dll` `#tests` · refs: NPC§4.7; S13.2.e
+
+- The editor saved a character's notes through the core, which knew the new `layers/character-<id>.toml`, and the DLL's
+  writer refused the file: its second check of the path knew only a persona's. No shipped profile met it, and no test
+  did either, since the game case saved a persona's notes alone.
+- The writer now asks the core's `layer_target`, and the case saves a character's notes too. A guard that repeats a
+  check keeps its place and shares the reader.
+
+### 1466. A kind of fighter takes the player's notes: a card's layer, merged after the shipped lints
+
+`2026-12-22` · DECIDED · `#engine` `#content` `#pages` · refs: NPC §4.5, NPC §4.7, PAGES §4.6.4, S13.2.e, WHY§1021
+
+- A layer stands over one of three things now, a persona, a character's bio or an archetype card
+  (`layers/card-<id>.toml`), and one reader, one writer and one check serve all three. A card's sets the notes, the way
+  of speaking and the longest line (6 to 12 words), and `subjects`.
+- It is merged once the shipped cards are read and linted, so no lint of ours reads the player's text; the player's own
+  wording is warned about as a persona's is. The card's hash is then worked out from the merged record: its generated
+  lines retire and are written anew, its shipped seeds stay. A list of subjects alone changes no hash.
+- A card's `instructions` had reached no prompt: the pool's prompt left them out, and no shipped card has any, so
+  nothing showed it. They now close the card's block, before the names it may use.
+- Your notes shows a kind's `subjects` too: a quiet moment's own line turns to them (the entry on that line, below).
+- Characters › NPC types has a third tab, Your notes, for every row: a kind with a card gets the editor, and any other
+  row says why it takes none, since an empty tab would read as a fault.
+
+### 1467. No fighter can answer a line in a fight at the pacing's defaults, so cards answer each other only at rest
+
+`2026-12-22` · FACT, DECIDED · `#barks` `#exchanges` `#pools` · refs: NPC §9.1, §9.4, §9.8; O44; roadmap S13.2.c
+
+- NPC §9.1's table gives an answer in a fight 2.0 s to come, and the default gap between any two lines is 2.5 s: no such
+  answer could ever show. Within one squad the 8 s group gap also outlives the heard line's 6 s.
+- What is left, a foe's answer to a taunt from the other side, needs lines written for a foe: the cards' `answer` seeds
+  are a comrade's word ("At once."). A fight's own lines already answer one another (`ally_fell`, `foe_fell`).
+- Settled by the Engine session: cards greet and answer each other at rest alone, and the fight row is not built. It may
+  come back as lines of its own for a foe's taunt, with a longer time to come, if the owner misses it in play.
+- Built (engine 1a6e31d9): the `greet_npc` and `answer` rows serve a card from its generated lines and then its seeds. A
+  line to no one is answered by the nearest card of the speaker's side only where no persona of that side heard it.
+  Three new pool keys, with no place, hour or weather in them: `greet_npc`, `answer:greet_npc`, `answer:idle`.
+- In game all of it waits for S8's sleep signal, card by card (O44), as every calm line of a card does.
+
+### 1468. The names the game shows are read by the core through the game's own queue, for the screen alone
+
+`2026-12-22` · FACT, DECIDED · `#identity` `#names` `#spoilers` · refs: NPC §2.7, DESIGN §4.4, §4.5; PAGES SP3; WHY§1093
+
+- Nothing in the core had ever asked for a name: `ResolveParams` and `ResolveText` were served by the reader and used by
+  no one, so every name on screen was the record's `display_name_fallback`, in English whatever the game's language.
+- Built (engine 1a6e31d9): the core asks for the NpcParam row of each persona it sees, then for its name's text, table
+  by table, once each; a boss is named by its bar's own id. An ask with no answer is made three times, 5 s apart.
+- The hint, the chat box, the feed and the memory pages show it. Prompts keep the record's name, so a character's
+  runtime name never enters its own prompt; no name is stored, and a recording holds ids and "found" alone.
+- A name belongs to the playthrough: a new one forgets who was seen under which row, so no later name leaks into it.
+- Left: Named NPCs' list and the roster at the title (the reader answers only in a loaded world), a common foe's label
+  (the game itself shows none, so whether to show one is the owner's to say), the chat box's lines of earlier talks, and
+  the identity pack's check of `expect_name_id` (NPC §2.6), which can now be built on the same answers.
+- In game it waits for the text tables and the NpcParam row in the layout, which no read round has confirmed yet.
+
+### 1469. A character's row is held to the live game's before anyone speaks through it
+
+`2026-12-22` · FACT, DECIDED · `#identity` `#safety` `#overhauls` · refs: NPC §2.6, §2.3; DESIGN §7.2; ARCH §6.9
+
+- The identity pack's check (engine 1a6e31d9): each row that names its `expect_name_id` is asked once in the first world
+  after a content load. A row that is missing, or whose name id is another, binds no one, so an overhaul's stranger
+  never speaks as ours; the entity id and the cards are tried next, as for any character.
+- While a row waits for its answer its character is silent, and no card speaks for it: at 16 rows an ask, under a
+  second. A row with no answer at all (the group off) is not refused, for nothing read says that it is wrong.
+- Changed from §2.6: more than a fifth fails the pack only where five rows or more were checked. The index names one id
+  so far, and one wrong id in our own file would have silenced every named character.
+- The backend answered neither a row its table lacks nor one it could not read. It now answers the first with no fields:
+  without that, a missing row could only have been guessed from silence.
+- With the shipped layout nothing is checked, as the names' tables are not found yet. A replay of a recording has no
+  tables either, so it replays a failed pack as an unchecked one.
+
+### 1470. Words the menu cuts short are found by our own page check
+
+`2026-12-22` · METHOD, FACT · `#pages` `#tests` `#graceui` · refs: GraceUI:D380, PAGES §2
+
+- GraceUI 0.2.142's `grace-dev --cut-words` lists every text a page shows cut, in the menu's own faces. The page preview
+  runs it over every fixture state at the menu's own size and at its largest, in under a second each.
+- It found one line of ours at the largest size, the draft card's, which is shorter now (engine 1a6e31d9).
+
+### 1471. A common fighter's quiet line comes from the quick model, one call at a time, with silence as an answer
+
+`2026-12-22` · DECIDED, FACT · `#barks` `#autonomy` `#llm` · refs: NPC §9.9, §7.8, §9.4; DESIGN §9.8
+
+- Built (engine 1a6e31d9): on the event engine's autonomy tick, a card within hearing and at rest may make one short
+  call on `bark_live`. The nearest one goes, one call at a time, under the pacer's reservation, so that a crowd of
+  fighters costs no more than one; the cooldown is the autonomy period, from the send.
+- The prompt is the prepared lines' own frame and card block, so a provider's cached prefix serves both; then the
+  moment: one of the card's `subjects` by rotation, how it fares, who is near, what was just said, its last lines.
+- Silence, an error, a refused line, five seconds, a new input, a conversation or a closed gate drops it with its reason
+  on Decisions. No seed stands in: a line that the moment did not earn is worth less than none.
+- The model never learns who the Tarnished is or that they stand near: the line is said to one of its own or to itself.
+- A field named `near` broke the DLL's build alone, since `windows.h` defines it as a macro; the core's own builds and
+  tests never see that header. New core headers get the DLL's syntax check before a commit.
+
+### 1472. Wine's loader answers a module's name with the copy it was last asked about
+
+`2026-12-22` · FACT, METHOD · `#wine` `#graceui` `#tests` · refs: WHY§582, WHY§583; GraceUI:D240
+
+- Measured with two copies of one DLL under Wine 9.0: after a look at another module, GetModuleHandleW by name gives the
+  copy loaded first; after any look at one copy, that copy. The loader keeps the last module it was asked about and
+  tries it first. This is the "why" that WHY§582 left open.
+- So now and then EldenNet's look by name got the other mod's active copy at once, GraceUI's own was never asked, and
+  the second-copy case failed on a state that is right. Once in ten runs even after the fake game was made to ask about
+  another module first, as a copy's own thread may ask about itself in between.
+- The case now accepts both ways and states which copy must have been asked in each. Nothing of it reaches a player.
+
+### 1473. A tie keeps the library's account of a character from it only when it is written from inside
+
+`2026-12-22` · FACT, DECIDED · `#knowledge` `#profiles` `#belongs` · refs: proposal 0009 §2.1, §4.3; NPC §4.5; O226
+
+- Found on the second reading of the roster's first nine, with `explain`: a queen's three ties with `when = ["false"]`
+  and no `inside = true` kept nothing back. A tie adds a path and never takes one away, so she still held, as fact, what
+  the land tells of her marriage.
+- The library's `about` is the way for an entry that tells of one character: `about = "<id>"` on a figures entry keeps
+  the whole of it from that character, and gives everyone else the same as before. No entry had used it yet.
+- For a part of an entry on something else (the wedding in a church's entry, the warden at a castle's bridge), a tie to
+  that part with `inside = true` and `when = ["false"]`.
+- The check for every profile to come: read its `explain` list for any line that speaks of itself.
+
+### 1474. A profile can stand outside the news and outside the land's common talk
+
+`2026-12-22` · DECIDED · `#knowledge` `#profiles` · refs: NPC §4.5, MEM §12.2, proposal 0009; WHY§1458
+
+- Three of the first nine know next to nothing of the world: a queen turned in on herself, a servant in a storeroom, a
+  spirit who waits at a ruin. Two small fields (engine 1a6e31d9): `[awareness] hears`, a persona stage's word (all, sky,
+  none), since a character has no stages; and `[belongs] apart = true`, which keeps from it what the audience `all`
+  gives everyone.
+- Calling such a one `learned` or `noble` for its past gave it over a hundred of the land's hearsays. A kind is what a
+  character still lives by, not what it once was.
+- KN8 no longer refuses "you" in a character's own `knows` and later truths: they are read after "You know:", by that
+  character alone. A bio that never speaks may hold a `lexicon`, since its summary may name a place.
+
+### 1475. A child's profile says so, and courting stays out of its talk
+
+`2026-12-22` · DECIDED · `#safety` `#prompts` `#profiles` · refs: NPC §3.1, §7.3, §11; O107
+
+- Sexual content is off for everyone at both levels, and no rule said more for a character who is a child or speaks as
+  one. `young = true` on a persona or a character adds one line to block 3: talk of courting or of the body is no talk
+  of theirs, and they turn from it to something else.
+- It is worded as what the character is (O36) and costs about 25 tokens, for those profiles alone. The player's layer
+  cannot take it away: it sets four fields, and this is none of them.
+- The jar child has it, and the spirit girl of the roster's first nine takes it with her profile. Lore marks any other.
+
+### 1476. A rule's new subject must pass three gates in the event engine, and the last is in code
+
+`2026-12-22` · FACT, METHOD · `#augur` `#barks` `#tests` · refs: NPC §9.9; roadmap S13.2.c
+
+- The common fighters' quiet line was built, and never once spoken: the tick's rule named the kind, its signal answered
+  for it, and the payload in `augur.cpp` still let only personas through.
+- Three tests written with it failed on the first full run and said so: Augur's own, the core's, and the camp scenario's
+  eight expectations. The syntax checks that stood in for a build until then could not.
+- For a new subject on an old event: the rule's `subjects`, the signal's `sample`, and the payload's `build`.
+- The same day, the same shape in the prompts: a persona's new field was read by the renderer and shown to work on a
+  trial record, while `Persona::resolved()` passes on only the fields `kRecordFields` lists. A new field of the record
+  is tested on shipped content, through `resolved()`.
+
+### 1477. The two decisions on who speaks know a persona by who it has become
+
+`2026-12-22` · DECIDED · `#prompts` `#content` `#conversation` · refs: NPC §3.1, §9.2; WHY§1328, WHY§1341; S13.2.h
+
+- The addressee and next-speaker calls give each character one line, `public.summary`, which is the first meeting's by
+  design. Lore read all 43 for that use: most stay true enough, and six mislead at a later stage, where the one asked
+  for work is still described as grieving in a shack.
+- A stage may set `summary` (engine 1a6e31d9), read by those two calls alone and kept by the later stages. The pages,
+  the dialogue prompt and the memory jobs keep the first meeting's line, which is what the player was shown.
+- Rejected: one summary worded to hold at every stage. It would say less at the first meeting, or tell too much.
+
+### 1478. The roster can bind by the numbers we hold: a yes or no on each name, in place of most captures
+
+`2026-12-22` · METHOD · `#identity` `#roster` `#devkit` · refs: O48, O59, WHY§22; DESIGN§7.8; NPC§2.1, NPC§2.6
+
+- The design verified each roster binding by captures in play, some 30 hours. But which rows carry which name number is
+  read from the owner's own data already (O59's lead files), so only one thing was unproven: which number is whom.
+- The Quarry session is asked for a check on the owner's PC: does the game's own English name for a number hold the
+  words of ours for it. It answers yes, no or no text for each, and gives back no text. Whether a share may say even
+  that much of a game text was the owner's to decide: yes, the same day, within the job's bounds (DataPiler's DP37,
+  "Allow names check"). Nothing binds before the answers are back.
+- A yes makes a number's rows verified in the index, and the identity check of NPC §2.6 is O48's startup self-test on
+  them: each is held to the live game before anyone speaks through it.
+- It covers 78 profiles by 102 numbers and 447 rows. No two names share a placed entity. The 47 without a number, nearly
+  all bosses, still wait for their bars' ids.
+- The list is docs/research/eldenring/leads/roster-names.json: our ids, the numbers and one or two words of our own for
+  each. Two people carry another name in one of their forms, so the words stand by each number, and two numbers stand
+  twice, where either name may be given (Lore e291, from the maps and the wiki).
+
+### 1479. The key check on a file of the game's size takes seconds, not minutes
+
+`2026-12-22` · FACT · `#devkit` · refs: Quarry y1.4; WHY§1452; proposal 0013 §5
+
+- The clang-cl build under Wine, on an executable of 85 MB cut from a real program, with three archives of our own whose
+  keys lay plainly near its end: the quick searches took 0.2 s, and the trial, on three threads of a busy machine, tried
+  every place in 9 s and found all three.
+- With no such key in the file, the trial went over it once for each archive, 26 s in all, and said "none" for each.
+- About one place in 460 passed the filters, so the time follows how random the file is: the 13 minutes of one core for
+  a file of random bytes stay the worst case.
+
+### 1480. What the clang-cl suite needs before it can be all green in one tree
+
+`2026-12-22` · METHOD, FACT · `#tests` `#devkit` · refs: Quarry y1.5; BUILD.md, O221, K264, K318
+
+- A plain `ctest` in a cross build lists the 11 unit-test programs and fails each in 0.00 s: it hands them to the Linux
+  shell. They are run under Wine by hand (BUILD.md); three at a time, all 11 took a minute and a half.
+- `launcher-eldennet-read-foes` needs `EN_PROBE=ON`: only that launcher can take the pictures it checks. With the option
+  off it is listed all the same and fails on every rule about pictures. Switching it in a built tree compiles 9 files.
+- Two reading cases hold a count that chance can move by one: `read-body` once had 0 spare waits where it wants 1 or
+  more, and `read-foes` once had 4 starts told where it wants 3, one look having fallen between two of the fake game's
+  writes. Each passed when run alone.
+- The long cases mostly wait, so they can run side by side, each lane with its own copy of the Wine prefix: three lanes
+  took 34 minutes where one had not ended in 82. Two failures came from the lanes alone (QY11): the `probe-exe` cases
+  all write one file, and one launcher's exit code reached the harness as 0.
+
+### 1481. The game's archive keys lie in its executable as plain text, and our own search finds them all
+
+`2026-12-22` · FACT · `#devkit` · refs: Quarry y1.6, S7.11.c; O74, O102, ER08 §4.1, proposal 0013 §5, §9.1
+
+- From the owner's run (2.7.2.0, package 0.1.0-devkit.1).
+- **The key check passed whole.** All seven archives opened with the game closed, each index whole and each statement of
+  the lead true. The first search found every key, in the usual text form (ten label ends for five keys, two each); the
+  trial was not needed. Searching and opening took 10 seconds in all, on one thread.
+- **Five keys open the seven archives**, so some share one. That is no chance hit: a key counts only when it opens every
+  block, and the smallest index has 1,477 of them. The file's five other keys, in the binary form, open none.
+- **The index's layout is a fact now** (ER08 §4.1's lead): the header, the buckets, entries of 40 bytes, a hash in the
+  bucket it belongs to and no hash twice, the digest's and the file key's places and ranges. 130,873 entries in all.
+  They fill each `.bdt` to the last byte, with no gap and no overlap.
+- **What an entry leaves out:** a file's own size is given for 27,567 entries only, a fifth of them; the reader has to
+  take it from the file's own header in the rest. 80,193 entries (61%) name a digest, and the same number a key; one
+  archive's 33,755 have neither, so its files are LIKELY stored in the clear.
+- **Not shown yet:** the path hash, what the digest covers, and the files' own encryption. The match shows those.
+
+### 1482. Two changes the key check asks of the reader
+
+`2026-12-22` · FACT, DECIDED · `#devkit` · refs: Quarry y1.7; O74, proposal 0013 §5, K348
+
+- **The trial would have missed these keys.** Their exponent is none of the five it tries. So if an update ever moves
+  the keys out of the text form, the trial as it stands says "none" and proves little. The time per block (0.14 ms at
+  most) says that the exponent is still a short one.
+- **Opening an index whole costs more than a look-up needs.** The largest index has 28,223 blocks, up to four seconds of
+  one thread on the owner's PC, and a path that no archive holds would open all seven. Each block opens by itself, so a
+  look-up needs only the header's, the bucket's and the entry's: half a dozen blocks, about a millisecond. Each block
+  still proves its key by its leading zero. The commands go on opening each index whole.
+- The Engine session agreed the same day (K348), on four conditions: the header checked once for each archive before its
+  first look-up; a bucket that runs over a block's end tested; a damaged index told apart from a missing file; never on
+  one of the game's threads.
+
+### 1483. A kind's notes could not be saved: its hash had eight digits, a layer's has sixteen
+
+`2026-12-22` · FACT, METHOD · `#engine` `#tests` `#pages` · refs: NPC §4.6, §4.7, S7.2.b
+
+- The editor wrote `card_hash`, the pools' key (8 digits, without the subjects and the seed lines), as a card layer's
+  `base_hash`, and the layer's own reader refused it. So every save of Your notes on Characters › NPC types was answered
+  "This value is of the wrong kind". A card has a `record_hash` now, of its whole shipped record, 16 digits.
+- The core's tests wrote their layers by hand and never the hash the editor writes. The fake-game editor case found it
+  at the batch's end, not at the commit that wrote the case: it had not been run there.
+- **From now on** a commit that writes or changes a fake-game case runs that case once before it is made.
+- The box's foot case fell too, for a good reason: the crowd bears the game's names now (NPC §2.7), and four of them fit
+  where three did. It has a fifth in hearing.
+
+### 1484. Run V1: the roster's lines in a fight hold up, with either form of the character's block
+
+`2026-12-22` · FACT, DECIDED · `#eval` `#profiles` · refs: Lore e294, e295, docs/lore's V1 sheets; O226, NPC §4.6
+
+- 33 of the roster's fighters, 264 requests, two models, 4,217 lines, from the owner's run. Batches taken at the first
+  try: 63 to 66 of 66 on each model and form. None of the game's own words came back, but for one line that opens as
+  another character's does. A fresh reader placed 12 of 12 fighters blind, in both forms.
+- The two forms of the block, today's (label and role) and the designed one (with who they are, their allegiance, their
+  ground and what they know), are level. So nothing speaks against the designed one, and it is built as planned. The
+  blind placing hit its ceiling: it can't tell good forms apart any more.
+- **Open:** about one line in twenty said to the foe speaks of "the Tarnished" as of someone else. Run V3 tries two
+  wordings of that sentence, by a plan written before any reply; the prompt stays as it is until then.
+
+### 1485. A profile's own words can make a model break a rule of the form
+
+`2026-12-22` · FACT, METHOD · `#eval` `#profiles` · refs: Lore e294, V1's result sheet; NPC §4.6
+
+- Three of V1's 33 profiles did, and lost 16, 27 and 48 per cent of their lines: one spoke of "her", where a line in a
+  fight names no "he" or "she"; one's cadence asked for a word, a breath, a word, where two sentences are the most; one
+  had "welcome" in its word list, where no line greets a foe. A fourth marked "the numbers", and its lines counted foes.
+  All four are mended by Lore.
+- No lint sees this: each profile is sound by itself. So a pool run's refusals are read by character before they are
+  read by rule. A rule that one character alone breaks is a fault of the profile.

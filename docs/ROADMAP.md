@@ -747,7 +747,7 @@ The owner decided on 2026-11-15 that one reader of the game's data of our own, t
 the game and DataPiler on the PC, and ships nothing of the game; that it works with the game closed too, within safe
 limits and with a disclosure of safe use and of what we condemn (O75); that in-game data for research comes from
 EldenNet itself, built after its engine (S8; our own since O84); and that DataPiler becomes the workbench and the
-replay harness.
+replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on, and keeps DataPiler.
 
 - S7.11.a The owner decides where in-game data comes from (O73), the devkit (O74) and DataPiler's part (DP35) [done]
   - refs: O73, O74, O48, O53
@@ -758,9 +758,14 @@ replay harness.
   - needs: a
   - refs: O74, O75, O78, O79, O48
   - gives: decided 2026-11-15: the devkit works with the game closed, within safe limits and with a disclosure (O75); its browser tools include viewers, never exporting (O78); it ships as part of EldenNet, its features behind Developer mode (O79).
-- c The devkit's first check: a file read through it matching Smithbox's copy byte for byte, and the archives read with the game closed and while it runs, on the owner's PC through DataPiler [planned]
+- c The devkit's first check: a file read through it matching Smithbox's copy byte for byte, and the archives read with the game closed and while it runs, on the owner's PC through DataPiler [active]
   - needs: b
-  - refs: O74, WHY§56
+  - refs: O74, O225, WHY§56
+  - gives: begun 2026-12-22 by the session Quarry: a short design first (proposal 0013), then the reader on invented
+    files, then the owner's run. Its first unknown is whether the archives' keys can be found in the user's own copy
+    of the game, so that is asked first, in a short run of its own (owner, 2026-12-22: "Run key check first").
+    Later (2026-12-22, WHY§1481): passed whole on the owner's PC, with the game closed: every archive opened, and the
+    index's layout holds. Left: one file's look-up and read on invented files, then the match with Smithbox's copy.
 - d The devkit's first version: archives, map models, placement files and map textures (the map's run-time read, S7.9.c), then text [planned]
   - needs: c
   - refs: O74, G27
@@ -780,12 +785,14 @@ replay harness.
 - g DataPiler's replay harness: recordings replayed through EldenNet's engine outside the game, with the owner's model services [planned]
   - needs: f, S8
   - refs: O74
-- h DataPiler runs the derivation's offline round with EldenNet's devkit tool on the game's executable, checks that the result holds only numbers and wildcarded patterns, and packs it to send (DataPiler DP36)
+- h DataPiler runs the derivation's offline round with EldenNet's devkit tool on the game's executable, checks that the result holds only numbers and wildcarded patterns, and packs it to send (DataPiler DP36) [done]
   - needs: S10.1.a
   - refs: O89, O73
   - gives: stale since 2026-11-22 (audit of 2026-12-05): O102 retired the byte patterns from `gal/`, and R0 now runs
     as `lodestar find` from EldenNet's own package (WHY§363), not as a DataPiler job. Whether DP36 still stands is
     DataPiler's to say.
+    Superseded (2026-12-22, O225): Quarry, which keeps DataPiler now, agrees that the package does this job. Nothing
+    is built here, and DP36's first half goes with it; its second half is i.
 - i DataPiler compares the param and text ids and counts that EldenNet read in game with Smithbox's reading of the files, numbers only (DataPiler DP36)
   - needs: h, S10.1.k
   - refs: O89, O48
@@ -964,8 +971,8 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
 - needs: S6.2
 - refs: DESIGN§7.8, O43, O45, O46
 
-About 140 profiles for the base game, the six personas included: about 170 hours of authoring
-and capture on v1.0's critical path (DESIGN §7.8, risk K29). Drafts come from our own notes,
+126 profiles for the base game by the list of 2026-12-22, 43 of them written (O226, WHY§1455; the plan had said about
+140, and about 170 hours of authoring and capture), on v1.0's critical path (DESIGN §7.8, risk K29). Drafts come from our own notes,
 never from game text, and every field is reviewed by hand. Batches go by region or hub, so that
 a batch's captures share a stretch of play.
 
@@ -994,6 +1001,10 @@ a batch's captures share a stretch of play.
     Under way since 2026-12-04: thirty-one drafts from Lore's notes, reviewed field by field on Lore's sheets P1 to
     P9, unbound until S6 reads their ids (S14.1.b). Six more on 2026-12-11, the mid-game profiles, waiting for their
     sheet (WHY§1253, WHY§1255). Their sheet, P27, applied on 2026-12-12 (engine 51ae6464; WHY§1258).
+    The rest of the base game, as character profiles, is Lore's to write (O226), from its own notes (b), in batches
+    by region or hub, once the format (S13.2.e) is on the shared branch; the Engine session is the second reader. The
+    plan and the format are in docs/authoring/roster.md. The list is in and accepted (2026-12-22; WHY§1455): 83 to
+    write. The first ten follow.
 
 ## S10 v0.1 Eyes
 
@@ -3529,15 +3540,28 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Slice 2 (2026-11-29; WHY§787 to §789): the Combat, Ambient and Autonomous classes on one pacer, read from those
     settings; the reservation rule built and tested, with nothing calling it before slices 4 and 5.
   - refs: O33, O38
-- c Combat for every combatant; generic exchanges and autonomy; boss-fight lines, kind by kind
-  - refs: O34, O42, O217, DESIGN§9.10
+- c Combat for every combatant; generic exchanges and autonomy; boss-fight lines, kind by kind [active]
+  - refs: O34, O42, O217, DESIGN§9.10, WHY§1461, WHY§1467
   - gives: Later (2026-12-11, O217; WHY§1185, §1186): a boss's combat lines only where the game gives it a voice
     sample; a boss the game never voices speaks no line and gets no generated voice, and a conscious one keeps written
     lines as memory and story alone (its journey step, its profile, what others remember).
+    Later (2026-12-22, engine 1a6e31d9; WHY§1461, WHY§1467): one form of a character can be silent while the other
+    speaks (O217), and cards at rest greet and answer each other from their generated lines and seeds, once S8 verifies
+    sleep. No answer in a fight: at the pacing's defaults none could show. A card's own quiet line on the quick model,
+    one call at a time (WHY§1471). Left: the boss fights kind by kind.
 - d Status awareness and reactions as S8 passes; generic calm lines once it verifies sleep; sparse idle remarks
   - refs: O40, O44, O14
-- e Character profiles: bindings, resolution, card layers and the player's own; profiles converse and remember on the test fixtures
-  - refs: O43, O45, DESIGN§7.7
+- e Character profiles: bindings, resolution, card layers and the player's own; profiles converse and remember on the test fixtures [active]
+  - refs: O43, O45, DESIGN§7.7, NPC§4.5, WHY§1458
+  - gives: Built on 2026-12-22 (engine 7479bf4c; WHY§1458): the index and the bios, their bindings (a row, an entity, a
+    boss's bar while it shows), a bio's own facts and later truths, the card under it, its fight lines, its row on
+    Named NPCs with the player's layer, and its allowances. Two invented characters prove it, one in a boss fight and
+    one in a conversation (scenarios `character_profile`, `roster_talk`). No shipped bio yet: they are S14.2's, and
+    the format is ready for them. Left: card layers, and the player's own characters made in the editor (NPC §4.7).
+    Later (2026-12-22, engine 1a6e31d9; WHY§1466, WHY§1462): card layers built, with Your notes on Characters › NPC
+    types; the lints PL4 and PL6; the names the game shows, on screen alone; and the pack's check of each row against
+    the live game (WHY§1469). Left: the player's own characters made in the editor, and the sightings they start from
+    (MEM §8.7).
 - f The roster index, once the census has run [done]
   - needs: S9.2.a, e
   - refs: DESIGN§7.8
@@ -3659,14 +3683,28 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 
 ### S13.3 GraceUI 0.4
 
-- S13.3.a NPC types; Pacing, Reactions, Speaking up, Combat and Awareness; Events; the event monitor
-  - refs: G5, PAGES§4.6
-- b Home's Happening now and Recent events
+- S13.3.a NPC types; Pacing, Reactions, Speaking up, Combat and Awareness; Events; the event monitor [active]
+  - refs: G5, PAGES§4.6, WHY§1444, WHY§1445, WHY§1446, WHY§1447, WHY§1448, WHY§1449, WHY§1450, WHY§1459
+  - gives: Behaviour's pages, History › Events and Tools › Event monitor.
+    The event monitor built on 2026-12-21 (its first part; WHY§1444): Decisions, what became of each line somebody
+    had a mind to say and the rule that held it back, and Events, what the Tarnished perceived. Left there: Pause view
+    and Clear view, the family filter and the tiles.
+    Behaviour's pages built on 2026-12-21, all but Acts (WHY§1445): 59 settings that had no page, with O167's three
+    presets. `safety.level` is read, and has no effect until its list has entries (WHY§1447; O107). NPC types built on
+    2026-12-22 (WHY§1449): every allowance by kind, type and named character. The news switch and three allowances
+    that were read and never used take effect (WHY§1446). History › Events built on 2026-12-22 (WHY§1459): the newest
+    500 events of the journey that the Tarnished perceived, with who else knows among the people met. Left: the event
+    monitor's Pause view, Clear view and family filter, and the tiles of both pages.
+- b Home's Happening now and Recent events [done]
+  - refs: PAGES§4.6.1, WHY§1442
   - gives: title narrowed (audit of 2026-12-05) from "Home's Happening now and Recent events; settings writable in the
     browser", which v0.2 built.
     Noted on 2026-11-27: settings writable in the browser are built already, in v0.2. In the fake game's
     pages case a browser changes a setting and settings.toml keeps it (S11.4.a). Left for v0.4: Home's Happening now
     and Recent events.
+    Built on 2026-12-21 (engine ab210c27; WHY§1442): both cards on Home, from what Augur marked as perceived by the
+    Tarnished, in our own words, who and what (topics `shortlived` and `events.recent`), at most eight and ten rows; no
+    time-left bar, since GraceUI has no such component.
 
 ### S13.4 v0.4's exit checks
 
@@ -3836,6 +3874,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the light check is to be planned as the remedy for smaller models (S7.13.c); later that day the owner went back
     to A and asked for a third round of lines on it first (sheet R5). Still to come: R5's five packs on A, read
     blind, a journey that passes a world stage, then each stage verified.
+    Later (2026-12-22): R5's packs, ten files with 1,250 runs, are with the owner to run on A.
 - c Each persona's tracks, ties, roads and bridging stages, truth tables and awareness probes
   - refs: NPC§3.6, WHY§976, WHY§978, WHY§979
   - gives: Lore's notes hold the knowledge side of the five tracks (docs/authoring/lore/tracks.md, 2026-12-05):
@@ -4483,6 +4522,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - needs: S9.2.a, S13.2.e
   - refs: DESIGN§7.8, O163
   - gives: moved from S13.2.f on 2026-11-29 by O163 (a) (audit of 2026-12-05).
+    Later (2026-12-22, WHY§1478): the roster is Lore's list of 83 (O226), and the index is written with the profiles.
+    For 78 of them and the personas together the rows are known by number, so a yes or no on each name, on the owner's
+    PC, can take the place of most captures. The owner allowed it the same day (DataPiler's DP37); it travels with
+    S7.11.c's match.
 - c The first roster captures in game, binding by binding
   - needs: b
   - refs: O163
@@ -4500,6 +4543,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     (merged at 38e09959, WHY§1093): the events' `seen` bit (migration 0002) and Fell from a seen death, the last-seen
     point, PersonaAway and Away, and the index's `boss` key with Named NPCs' Boss tag. Left: names at the title,
     which needs the text table read before a world loads (DATA §3.1 gap 1, S2's title case) and an NpcName cache.
+    Later (2026-12-22, engine 1a6e31d9; WHY§1468): the names the game shows are read in a loaded world and stand on the
+    memory pages, and a foe felled is named on the Journey page. It waits in game for the text tables in the layout.
 - S14.3.b Playthrough as a 3D graph of the journey, the browser first, then in game [done]
   - refs: O210, WHY§1104, PAGES§4.6.4
   - gives: the owner's ask of 2026-12-06 (O210, the recommended option on all three points). The people met, the
@@ -4737,6 +4782,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     data's minor stays 31 and the launcher's graceui.toml fixture stays at the floor. The GraceUI family of fake-game
     cases passed on the new build (36, the link's among them; the package's case waits for the owner's package), and
     the three toolchains with the full check.
+    Later (2026-12-22, engine 1a6e31d9; WHY§1470): pinned at 0.2.142 (main edaf53d6), whose menu shows words whole, by
+    way of 0.2.141 with its 128 topics a space, which is the floor.
 
 ### S14.4 v0.5's exit checks
 

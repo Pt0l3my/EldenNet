@@ -16,6 +16,8 @@ map names them (O191).
   (level 2).
 - **Test questions:** where the capital is; who rules it; what the dragon is.
 - **Lexicon:** Leyndell; Altus, Plateau.
+- **Later (B28, 2026-12-22):** [W] Two Divine Towers stand outside Leyndell, one to the west of its walls and one
+  far to the east.
 
 ### king: the unseen king (B18)
 - **Held to be so:**
