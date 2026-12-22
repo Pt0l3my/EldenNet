@@ -326,6 +326,38 @@ TEST_CASE("PL5: a character's own fields are held to the prompts' words") {
   wrong("home = \"the bridge and its gatehouse\"", "home = \"the quest bridge\"", "private.ground: holds a banned word");
 }
 
+TEST_CASE("PL6: a name in a character's file stands in its lexicon or the public one") {
+  const auto speech_of = [](std::string_view from, std::string_view to) {
+    return load_speech(pack_of(with_characters(kWarden, from, to)));
+  };
+  const auto wrong = [&](std::string_view from, std::string_view to, std::string_view words) {
+    const auto speech = speech_of(from, to);
+    REQUIRE_MESSAGE(!speech.has_value(), words);
+    CHECK_MESSAGE(has_problem(speech.error(), words), words);
+  };
+  wrong("brief = \"an armoured toll-keeper\"", "brief = \"an armoured Quill of tolls\"",
+        "brief: a capitalised word is in neither its lexicon nor the public one (PL6)");
+  wrong("home = \"the bridge and its gatehouse\"", "home = \"the Quill bridge\"", "private.ground: a capitalised word");
+  // A public word, a persona's name, or "I" and its contractions, needs no lexicon of its own.
+  CHECK(speech_of("home = \"the bridge and its gatehouse\"", "home = \"the bridge I'm set to keep\"").has_value());
+  CHECK(speech_of("brief = \"an armoured toll-keeper\"", "brief = \"an armoured Tarnished\"").has_value());
+  CHECK(speech_of("brief = \"an armoured toll-keeper\"", "brief = \"a guard of Roderika\"").has_value());
+}
+
+TEST_CASE("PL4: no two subjects of a profile share four words in a row") {
+  const std::string file = fixture(kWarden);
+  const std::size_t at = file.find("subjects = [");
+  REQUIRE(at != std::string::npos);
+  const std::string own = file.substr(at, file.find(']', at) + 1 - at);
+  const auto speech_of = [&](std::string_view list) {
+    return load_speech(pack_of(with_characters(kWarden, own, list)));
+  };
+  const auto twice = speech_of("subjects = [\"the tolls of the old bridge\", \"who built the tolls of the old mill\"]");
+  REQUIRE_FALSE(twice.has_value());
+  CHECK(has_problem(twice.error(), "subjects[1]: shares four words in a row with an earlier one (PL4)"));
+  CHECK(speech_of("subjects = [\"the tolls of the bridge\", \"the tolls of the mill\"]").has_value());  // three
+}
+
 TEST_CASE("the player's layer over a character: its own file, merged as a persona's, and refused under the wrong kind") {
   const auto findings_of = [](std::string path, std::string text, ContentPack* out = nullptr) {
     std::vector<ContentFile> files = with_characters();

@@ -69,7 +69,7 @@ bool invents_a_name(std::string_view text, std::string_view given) {
   for (std::size_t i = 1; i < ws.size(); ++i) {
     const std::string_view w = bare(ws[i]);
     if (!capitalised(w)) continue;
-    if (w == "I" || w.rfind("I'", 0) == 0 || w.rfind("I\xE2\x80\x99", 0) == 0) continue;
+    if (wording::first_person(w)) continue;
     if (given.find(w) == std::string_view::npos) return true;
   }
   return false;

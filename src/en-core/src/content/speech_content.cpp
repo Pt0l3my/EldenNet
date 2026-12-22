@@ -7,6 +7,9 @@
 #include <string>
 #include <utility>
 
+#include <toml.hpp>
+
+#include "en/core/knowledge.hpp"  // kPublicLexiconPath
 #include "en/core/unasked.hpp"
 #include "wording.hpp"
 
@@ -22,6 +25,19 @@ const ContentFile* other(const ContentPack& pack, std::string_view path) {
     if (f.path == path) return &f;
   }
   return nullptr;
+}
+
+// lexicon/public.toml's words (MEM §7.2). The file itself is checked where the knowledge is read.
+std::vector<std::string> public_words(const ContentPack& pack) {
+  std::vector<std::string> out;
+  const ContentFile* f = other(pack, kPublicLexiconPath);
+  if (f == nullptr || f->text.size() > kContentFileMaxBytes) return out;
+  const toml::parse_result parsed = toml::parse(f->text);
+  if (!parsed) return out;
+  if (const auto* words = parsed.table()["words"].as_array()) {
+    for (const toml::node& w : *words) out.push_back(w.value_or(std::string()));
+  }
+  return out;
 }
 
 using wording::has_quote;
@@ -70,6 +86,12 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
   constexpr std::array<std::string_view, 7> kEffectFields = {"voice.cadence",      "voice.diction",  "voice.deflection",
                                                              "public.summary",     "public.appearance",
                                                              "private.personality", "instructions"};
+  // PL6's known words beside a profile's own: the public ones, and those of every persona's name (O196), as KN8 has it.
+  std::vector<std::string> known = public_words(pack);
+  for (const Persona& p : pack.personas) {
+    if (p.character) continue;  // its label is our own words for a stranger, and holds no name
+    for (std::string& w : wording::proper_words(p.display_name_fallback, true)) known.push_back(std::move(w));
+  }
   for (const Persona& p : pack.personas) {
     const PersonaRow* row = pack.row(p.id);
     const bool strict = p.origin == ContentOrigin::Shipped || (row != nullptr && row->test_only);
@@ -89,6 +111,27 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
         if (banned(text)) hard.push_back(ContentError{p.file, line, at + ": holds a banned word (PL5)"});
         if (has_quote(text)) hard.push_back(ContentError{p.file, line, at + ": a quoted sample line (PL5; NPC §3.3)"});
       };
+      // PL6: a capitalised word that does not begin its sentence is a name, and stands in the character's own lexicon
+      // or the public one. A persona's file has no lexicon: its names were read by hand on its sheet. What it `knows` is
+      // held to the same as a segment of its knowledge (KN8). Its fallback lines are read by the seed rules (rule 4).
+      const auto named = [&](const std::string& text, const std::string& at) {
+        for (const std::string& w : wording::proper_words(text)) {
+          if (wording::first_person(w) || std::find(known.begin(), known.end(), w) != known.end() ||
+              std::find(p.character->lexicon.begin(), p.character->lexicon.end(), w) != p.character->lexicon.end()) {
+            continue;
+          }
+          hard.push_back(
+              ContentError{p.file, 0, at + ": a capitalised word is in neither its lexicon nor the public one (PL6)"});
+          return;
+        }
+      };
+      for (const std::string_view field : kFacing) {
+        for (const std::string& t : texts_at(p.record, field)) named(t, std::string(field));
+      }
+      if (const auto rs = p.record.find("stages"); rs != p.record.end() && !rs->empty()) {
+        for (const std::string& t : texts_at(rs->front(), "identity")) named(t, "identity");
+      }
+      named(p.character->brief, "brief");
       own(p.character->brief, "brief", 0);
       for (std::size_t i = 0; i < p.character->knows.size(); ++i) {
         own(p.character->knows[i], "knows[" + std::to_string(i) + "]", 0);
@@ -123,6 +166,15 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
             })) {
           warnings.push_back(ContentError{p.file, 0, std::string(field) + ": an effect adjective (PL5; NPC §3.3)"});
         }
+      }
+    }
+    // PL4: no two subjects of one profile share four words in a row.
+    const std::vector<std::string> subjects = texts_at(p.record, "subjects");
+    for (std::size_t j = 1; j < subjects.size(); ++j) {
+      if (std::any_of(subjects.begin(), subjects.begin() + static_cast<std::ptrdiff_t>(j),
+                      [&](const std::string& s) { return wording::share_four(s, subjects[j]); })) {
+        hard.push_back(ContentError{p.file, 0, "subjects[" + std::to_string(j) +
+                                                  "]: shares four words in a row with an earlier one (PL4)"});
       }
     }
     // PL4: subjects and stirs are noun phrases: no sentence's end, no question, no quotation, no imperative.
