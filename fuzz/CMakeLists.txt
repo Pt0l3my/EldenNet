@@ -35,6 +35,7 @@ en_fuzz_target(dk_bnd4 en_devkit)  # the devkit's binders, in one file and in tw
 en_fuzz_target(dk_model en_devkit) # the devkit's models of the map's pieces: corners, and triangles that name them
 en_fuzz_target(dk_placement en_devkit)  # the devkit's placement files: a map's models and parts
 en_fuzz_target(dk_texture en_devkit)    # the devkit's texture packs, and the images in them
+en_fuzz_target(dk_pixels en_devkit)     # the devkit's packed pixels, BC1 and BC7, of any size
 en_fuzz_target(dk_tile_mask en_devkit)  # the devkit's masks of the map's tiles
 en_fuzz_target(dk_text en_devkit)       # the devkit's text tables: every number asked for, its text read
 # The layout's build is gated on an invented image, made by the tests' own FakeImage.

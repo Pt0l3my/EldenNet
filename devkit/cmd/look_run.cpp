@@ -74,11 +74,17 @@ int look_at_map(const GameFiles& files, const OpenGame& game, const Options& o, 
   say_fault("the list of tiles", t.fault);
   say_fault("the tiles' masks", t.mask_fault);
   say_fault("a tile, the first fault", t.refused.first);
+  say("{} pictures of tiles unpacked in {} ms; the mean step of a colour from line to line, in hundredths: {} within a "
+      "tile, {} to the right, {} to the next row, {} the wrong way round",
+      t.joins.decoded, t.joins.micros / 1'000, t.joins.inside.mean(), t.joins.right.mean(), t.joins.above.mean(),
+      t.joins.wrong_way.mean());
+  say_fault("a tile's pixels, the first fault", t.joins.refused.first);
   if (m.scripts) {
     const ScriptCheck& s = *m.scripts;
     say("event scripts: {} there, {} read; {} of {} entity numbers of the maps above are in them", s.scripts, s.read,
         s.known_found, s.known);
     say_fault("an event script, the first fault", s.refused.first);
+    if (s.proof() != ScriptProof::Good) say("so few of them that a number in 0 scripts says nothing");
     for (const NumberCount& n : s.numbers) say("number {}: in {} scripts, at {} places", n.number, n.scripts, n.places);
   }
   return put_report(write_report(m), map_vocabulary(), o.map_out);
