@@ -12,6 +12,10 @@ numbers and places them when it merges; an entry keeps its draft id here.
   all of 2^2048 passes about once in 185 on average.
 - An 80 MB file has about 40 million numbers that are odd and have their top bit set, over both byte orders: about 16
   minutes of one core, before empty stretches are skipped. The owner's PC and our own arithmetic will differ.
+- Two changes make it cheaper and wider, measured the same way. The exponents 3, 5, 17, 257 and 65537 share one chain
+  of squarings: all five take 30.0 µs, against 22.8 µs for one (537 of 20,000 then pass the first block by chance).
+  And a real key's number has no small factor: dropping what divides by a prime below 1,000 leaves 16% (319 of 2,000),
+  below 65,536 leaves 10% (194 of 2,000). With the first, about 6.5 million trials, three to four minutes of one core.
 
 ### y1.2 The DCX and BND4 layouts are confirmed by DataPiler's jobs; the archives' layouts are leads
 
