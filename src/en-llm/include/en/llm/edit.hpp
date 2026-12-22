@@ -2,9 +2,9 @@
 // Changes to providers.toml and secrets.toml (ARCH §11.1, §11.4, §11.5) made from EldenNet's AI pages: the preset in
 // use, the providers a preset names, the providers no job uses, and the keys. Each edit takes the file's text and
 // gives the new one, or why not in our own words: never a key, never the file's text. Every other key and table of the
-// file is kept with its value; comments and the layout are not, since toml++ writes the tables again (as the pages'
-// settings writes do). The caller checks the result with parse_config before it relies on it, and writes it beside
-// the file and renames it over.
+// file is kept with its value. providers.toml keeps the player's comments and layout too (en-proto's toml_keep.hpp);
+// secrets.toml does not, since toml++ writes its table again so that no copy of a key is left in memory. The caller
+// checks the result with parse_config before it relies on it, and writes it beside the file and renames it over.
 //
 // A preset never holds a key (O88): the providers it names are written to providers.toml with a key_ref of their
 // own, `secrets:<id>`, and the key goes to secrets.toml under that name, written only through edit_secrets.

@@ -16,6 +16,10 @@
 namespace en::core {
 namespace {
 
+// The replies shown without an opener before the persona may open with one again: one reply in three at most, so that
+// a model's habit of beginning every reply alike doesn't show (WHY§1500).
+constexpr std::uint8_t kOpenerRest = 2;
+
 // How many times an entry's words stand in `words`, in order and whole.
 std::size_t occurrences(const std::vector<std::string>& words, const LexiconEntry& e) {
   if (e.words.empty() || words.size() < e.words.size()) return 0;
@@ -157,11 +161,15 @@ class Reply final : public ReplyLint {
         gentle_(c.safety == Safety::Gentle),
         archaic_(c.archaic),
         last_opener_(c.tally.opener),
+        since_opener_(c.tally.since_opener),
         tics_used_(c.tally.tics),
         name_uses_(c.tally.name_uses),
         spent_(c.tally.spent),
         light_(c.light) {
-    for (const std::string& o : c.openers) openers_.push_back(lowered(o));
+    for (const std::string& o : c.openers) {  // "Hm." as "Hm": matched without its marks, as a reply's words are
+      bool marks = false;
+      openers_.push_back(lowered(core_of(o, marks)));
+    }
     for (std::size_t i = 0; i < c.tics.size() && i < tics_used_.size(); ++i) {
       tics_.push_back(entry_of(c.tics[i]));
       tic_max_.push_back(i < c.tic_max.size() && c.tic_max[i] > 0 ? c.tic_max[i] : 1);
@@ -232,7 +240,12 @@ class Reply final : public ReplyLint {
 
   [[nodiscard]] LintTally tally() const override {
     LintTally t;
-    t.opener = held_ ? std::nullopt : opener_used_;  // a held opener never showed
+    if (opener_used_ && !held_) {  // a held opener never showed
+      t.opener = opener_used_;
+    } else {
+      t.opener = last_opener_;
+      t.since_opener = static_cast<std::uint8_t>(std::min(255, since_opener_ + (passed_ > 0 ? 1 : 0)));
+    }
     t.tics = tics_used_;
     t.name_uses = name_uses_;
     t.spent = spent_;
@@ -248,9 +261,16 @@ class Reply final : public ReplyLint {
     return hit;
   }
 
-  // The reply's leading interjections (NPC §3.3's opener rule): at most one, from the persona's openers, not the last
-  // reply's; the others are stripped. A sentence of interjections alone keeps the next one leading (and check()
-  // holds it for that one).
+  // Whether the persona may open so now: neither of the last two replies shown began with one of its openers, and it is
+  // not the one used last, unless the persona has no other.
+  bool rested(std::uint8_t index) const {
+    if (!last_opener_) return true;
+    return since_opener_ >= kOpenerRest && (*last_opener_ != index || openers_.size() == 1);
+  }
+
+  // The reply's leading interjections (NPC §3.3's opener rule): at most one, from the persona's openers and rested;
+  // the others are stripped. A sentence of interjections alone keeps the next one leading (and check() holds it for
+  // that one).
   void openers(Sentence& sentence, LintVerdict& v) {
     const std::vector<std::string_view> tokens = tokens_of(sentence.text);
     std::size_t k = 0;
@@ -272,7 +292,7 @@ class Reply final : public ReplyLint {
       if (used_any_) {
         v.soft.push_back(SoftHit::Opener);  // a second one
         strip.push_back(true);
-      } else if (last_opener_ && *last_opener_ == index) {
+      } else if (!rested(index)) {
         v.soft.push_back(SoftHit::RepeatedOpener);
         strip.push_back(true);
         used_any_ = true;  // the reply began with one, though it was stripped
@@ -359,6 +379,7 @@ class Reply final : public ReplyLint {
   bool gentle_;
   bool archaic_;
   std::optional<std::uint8_t> last_opener_;
+  std::uint8_t since_opener_ = 0;
   std::array<std::uint8_t, 3> tics_used_;
   std::uint8_t name_uses_;
   std::optional<std::uint8_t> spent_;

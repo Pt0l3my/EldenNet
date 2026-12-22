@@ -292,6 +292,28 @@ TEST_CASE("edit_providers: a removed provider takes the [slots.*] that name it; 
         "not_a_table");
 }
 
+TEST_CASE("edit_providers: the player's own notes and layout stay in the file") {
+  const std::string text =
+      "# my servers\nschema = 1\n\n[[provider]]  # in the hall\nid = \"hall\"\nkind = \"local\"\nflavor = \"openai\"\n"
+      "base_url = \"http://127.0.0.1:1234/v1\"  # its usual port\n\n[slots.dialogue]\nprovider = \"hall\"\n"
+      "model = \"small\"  # quick\nfallback = \"tiny\"\n# the end\n";
+  ProvidersEdit pick;
+  pick.slots.push_back(SlotEdit{std::string(kDialogue), "hall", "large", ""});
+  const EditedText picked = edit_providers(text, pick);
+  REQUIRE(picked.ok);
+  std::string want = text;
+  want.replace(want.find("\"small\""), 7, "\"large\"");
+  CHECK(picked.text == want);
+  // A provider added and taken away again leaves the file as it was.
+  ProvidersEdit more;
+  more.add.push_back(ProviderEntry{"second", Flavor::OpenAI, ProviderKind::Cloud, "https://second.example.invalid/v1",
+                                   "secrets:second", JsonMode::None});
+  const EditedText both = edit_providers(text, more);
+  REQUIRE(both.ok);
+  CHECK(both.text.rfind(text, 0) == 0);
+  CHECK(edit_providers(both.text, ProvidersEdit{std::nullopt, {}, {"second"}, {}, {}, {}}).text == text);
+}
+
 TEST_CASE("edit_providers: a job's model chosen and reset, its fallback kept; a key's place set on an entry") {
   // kCloud's dialogue has its own [slots.dialogue] with a fallback: a new model keeps the fallback.
   ProvidersEdit pick;

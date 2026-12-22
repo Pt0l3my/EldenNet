@@ -415,6 +415,39 @@ TEST_CASE("a prepared-line batch: a row of its own, pool filled when its lines w
   CHECK(calls.traces().rows.empty());
 }
 
+TEST_CASE("a call-out's reply: a row that shows its line, or keeps what came of the answer a written line stood in for") {
+  // NPC §9.7: the call is noted as it is made, and its line as it shows; a written line in its place has no text here.
+  CallRecord calls;
+  Outputs out;
+  for (const std::uint64_t id : {41, 42, 43}) {
+    out.calls.push_back(CallNote{CallNote::What::CallOut, id, 0, 0, "bark_live", "Castle soldier", {}});
+  }
+  record_step(calls, out, 1000);
+  for (const proto::CallRow& row : calls.view().rows) {
+    CHECK(row.purpose == CallPurpose::CallOut);
+    CHECK(row.speaker == "Castle soldier");
+    CHECK(row.outcome == CallOutcome::Waiting);
+  }
+  calls.event(ended(41), 1600);
+  calls.event(ended(42), 1700);
+  calls.event(ended(43, ErrorClass::TotalTimeout), 4000);
+  out = Outputs{};
+  out.calls.push_back(CallNote{CallNote::What::Withheld, 42, 0, 0, {}, {}, {}});  // it broke a rule
+  out.calls.push_back(CallNote{CallNote::What::Shown, 41, 0, 0, {}, {}, "None that you may pass."});
+  out.calls.push_back(CallNote{CallNote::What::Shown, 42, 0, 0, {}, {}, {}});
+  out.calls.push_back(CallNote{CallNote::What::Shown, 43, 0, 0, {}, {}, {}});
+  out.calls.push_back(CallNote{CallNote::What::Shown, 99, 0, 0, {}, {}, "Nobody's."});  // no row: nothing
+  record_step(calls, out, 4100);
+  const auto& rows = calls.view().rows;
+  REQUIRE(rows.size() == 3);
+  CHECK(rows[2].outcome == CallOutcome::Shown);
+  CHECK(rows[2].text == "None that you may pass.");
+  CHECK(rows[1].outcome == CallOutcome::NotShown);
+  CHECK(rows[1].text.empty());
+  CHECK(rows[0].outcome == CallOutcome::TimedOut);
+  CHECK(rows[0].text.empty());
+}
+
 TEST_CASE("the light check's catches: counted by what came of each on the call's row, short ids only (K286 h)") {
   // O224: a reply's catch by its conversation and reply, any other call's by its request; at most three ids, sorted,
   // none twice; a note with no row, or naming no end, still counts nothing wrongly.

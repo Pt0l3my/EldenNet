@@ -72,8 +72,8 @@ struct TriggerLimits {
 };
 
 struct Trigger {
-  std::string id;                                   // the catalogue's id: a reaction, or "autonomy"
-  std::optional<Reaction> reaction;                 // empty for autonomy
+  std::string id;                                   // the catalogue's id: a reaction, "addressed" or "autonomy"
+  std::optional<Reaction> reaction;                 // empty for those two
   std::size_t kind = 0;                             // the event kind's index (events.hpp)
   std::vector<std::pair<std::string, bool>> match;  // boolean payload fields that must hold
   SpeakerRule speaker = SpeakerRule::Subject;

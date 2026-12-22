@@ -38,12 +38,12 @@ error. What happens then depends on the file:
 
 - An error in your notes on a character refuses that file alone. The character keeps EldenNet's profile. So does an
   error in a character of your own, or in your words on yourself: that file alone is left out. If the file loaded
-  earlier in the session, its version before stays in use until the file is mended.
+  earlier in the session, that earlier version stays in use until the file is mended.
 - An error in any other file refuses the whole load. If EldenNet had loaded its content earlier in the session, that
   stays in use; at the start of the game, no content is in use, and no character speaks.
 - A warning loads the file, and names what to improve.
 
-**Content packs** shows each of your files as Loaded, Refused, "Refused: its version before stays in use", "Not loaded:
+**Content packs** shows each of your files as Loaded, Refused, "Refused: the earlier version stays in use", "Not loaded:
 another file was refused" or "Not read", with a row for each problem, its line and its words. In game, the first problem
 shows as a notice naming its file, key and line. Neither ever shows a value of your file.
 

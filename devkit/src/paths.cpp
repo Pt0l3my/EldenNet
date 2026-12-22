@@ -1,0 +1,126 @@
+#include "en/dk/paths.hpp"
+
+#include <algorithm>
+#include <cstddef>
+
+namespace en::dk {
+namespace {
+
+constexpr bool digit(char c) noexcept { return c >= '0' && c <= '9'; }
+
+void two(std::string& out, std::uint8_t n) {
+  out.push_back(static_cast<char>('0' + n / 10 % 10));
+  out.push_back(static_cast<char>('0' + n % 10));
+}
+
+std::string name(MapId map) {
+  std::string out = "m";
+  two(out, map.area);
+  for (const std::uint8_t n : {map.column, map.row, map.last}) {
+    out.push_back('_');
+    two(out, n);
+  }
+  return out;
+}
+
+std::string_view without_folders(std::string_view file) noexcept {
+  const std::size_t folder = file.find_last_of("/\\");
+  return folder == std::string_view::npos ? file : file.substr(folder + 1);
+}
+
+// A name read from its front, piece by piece.
+struct Walk {
+  std::string_view rest;
+
+  bool take(std::string_view lower) noexcept {
+    if (rest.size() < lower.size()) return false;
+    for (std::size_t i = 0; i < lower.size(); ++i) {
+      const char c = rest[i];
+      if ((c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c) != lower[i]) return false;
+    }
+    rest.remove_prefix(lower.size());
+    return true;
+  }
+  bool digits(std::size_t count, std::uint8_t& out) noexcept {
+    if (rest.size() < count || !std::all_of(rest.begin(), rest.begin() + static_cast<std::ptrdiff_t>(count), digit)) {
+      return false;
+    }
+    out = 0;
+    for (std::size_t i = 0; i < count; ++i) out = static_cast<std::uint8_t>(out * 10 + (rest[i] - '0'));
+    rest.remove_prefix(count);
+    return true;
+  }
+  bool hexadecimal(std::uint32_t& out) noexcept {
+    if (rest.size() < 8) return false;
+    out = 0;
+    for (std::size_t i = 0; i < 8; ++i) {
+      const char c = rest[i];
+      const int v = digit(c) ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+      if (v < 0) return false;
+      out = out << 4 | static_cast<std::uint32_t>(v);
+    }
+    rest.remove_prefix(8);
+    return true;
+  }
+};
+
+}  // namespace
+
+std::string placement_path(MapId map) { return "/map/mapstudio/" + name(map) + ".msb.dcx"; }
+
+std::optional<std::string> piece_path(MapId map, std::string_view model) {
+  if (model.size() < 5 || model.size() > 11 || (model[0] != 'm' && model[0] != 'M') ||
+      !std::all_of(model.begin() + 1, model.end(), digit)) {
+    return std::nullopt;
+  }
+  const std::string own = name(map);
+  std::string out = "/map/" + own.substr(0, 3) + "/";
+  out += own + "/" + own + "_";
+  out += model.substr(1);
+  out += ".mapbnd.dcx";
+  return out;
+}
+
+std::string script_path(MapId map) { return "/event/" + name(map) + ".emevd.dcx"; }
+
+std::string area_image_path(MapId map) { return "/other/mapinfotex/" + name(map) + ".mapinfotexbnd.dcx"; }
+
+std::string text_path(std::string_view language, TextBinder binder, TextLayer layer) {
+  std::string out = "/msg/";
+  out += language;
+  out += binder == TextBinder::Items ? "/item" : "/menu";
+  out += layer == TextLayer::Base ? "" : layer == TextLayer::First ? "_dlc01" : "_dlc02";
+  return out + ".msgbnd.dcx";
+}
+
+std::optional<TileName> tile_name(std::string_view file) noexcept {
+  Walk w{without_folders(file)};
+  TileName out;
+  if (!w.take("menu_maptile_m") || !w.digits(2, out.sheet) || !w.take("_l") || !w.digits(1, out.level) ||
+      !w.take("_") || !w.digits(2, out.column) || !w.take("_") || !w.digits(2, out.row) || !w.take("_") ||
+      !w.hexadecimal(out.variant) || (!w.rest.empty() && w.rest[0] != '.')) {
+    return std::nullopt;
+  }
+  return out;
+}
+
+std::optional<std::uint8_t> mask_sheet(std::string_view file) noexcept {
+  Walk w{without_folders(file)};
+  std::uint8_t sheet = 0;
+  if (!w.take("menu_maptile_m") || !w.digits(2, sheet) || !w.take(".mtmsk") || !w.rest.empty()) return std::nullopt;
+  return sheet;
+}
+
+std::optional<PieceNumber> piece_number(std::string_view model) noexcept {
+  if ((model.size() != 7 && model.size() != 9) || (model[0] != 'm' && model[0] != 'M')) return std::nullopt;
+  Walk w{model.substr(1)};
+  PieceNumber out;
+  std::uint8_t before = 0;  // the tile's place in its square, on the larger squares (WHY§90)
+  if ((model.size() == 9 && !w.digits(2, before)) || !w.digits(2, out.column) || !w.digits(2, out.row) ||
+      !w.digits(2, out.piece)) {
+    return std::nullopt;
+  }
+  return out;
+}
+
+}  // namespace en::dk

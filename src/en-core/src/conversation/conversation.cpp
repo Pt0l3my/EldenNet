@@ -25,8 +25,6 @@ constexpr Mono kStruckMs = 8000;  // the "you, now" line's fight: struck in the 
 
 // ---- Words a player reads (our own; DESIGN §2.7's where it has them). Drafts until the owner approves them. ----
 constexpr std::string_view kNothingToSay = "They have nothing to say to you.";
-constexpr std::string_view kDangerNear = "Not now: danger is near.";
-constexpr std::string_view kMomentPassed = "The moment has passed.";
 constexpr std::string_view kTimedOut = "No answer: provider timed out";
 constexpr std::string_view kKeyRejected = "API key rejected: paste it again on AI › Providers";
 constexpr std::string_view kRateLimited = "Provider rate limit, try again shortly";
@@ -44,7 +42,6 @@ constexpr std::string_view kInputDanger = "Chat cannot take the keyboard: danger
 constexpr std::string_view kInputLoading = "Chat cannot take the keyboard while the game loads.";
 constexpr std::string_view kInputGameMenu = "Chat cannot take the keyboard while a game menu is open.";
 constexpr std::string_view kDegraded = "Conversation paused: part of the game EldenNet reads stopped working.";
-constexpr std::string_view kFault = "Conversation closed after a fault in EldenNet.";
 constexpr std::string_view kEllipsis = "\xE2\x80\xA6";  // the "…" page and card
 
 bool is_space(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }
@@ -56,8 +53,8 @@ bool is_mod_id(std::string_view id) {
                      [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'; });
 }
 
-// The toast for a box GraceUI refused its input (`detail` the holder's mod id) or answered not now (`detail` the
-// overlay's word for why: danger, loading, game_menu, not_ready).
+}  // namespace
+
 std::string input_refusal(proto::CloseReason why, std::string_view detail) {
   if (why == proto::CloseReason::Refused) {
     if (detail == "graceui") return std::string(kInputMenu);
@@ -73,11 +70,9 @@ std::string input_refusal(proto::CloseReason why, std::string_view detail) {
   return std::string(kInputBusy);
 }
 
-// The Tarnished's line as typed, made safe to commit and send: control characters out (C0, DEL, C1), runs of
-// whitespace as one space, none at either end, at most kLineMaxChars characters and kLineMaxBytes bytes (NPC §8.5).
-std::string clean_line(std::string_view typed) {
+std::string clean_line(std::string_view typed, std::size_t max_chars, std::size_t max_bytes) {
   std::string out;
-  out.reserve(std::min(typed.size(), proto::kLineMaxBytes));
+  out.reserve(std::min(typed.size(), max_bytes));
   std::size_t chars = 0;
   bool space = false;
   for (std::size_t i = 0; i < typed.size();) {
@@ -102,7 +97,7 @@ std::string clean_line(std::string_view typed) {
       continue;
     }
     const std::size_t extra = space ? 1 : 0;
-    if (chars + extra + 1 > proto::kLineMaxChars || out.size() + extra + len > proto::kLineMaxBytes) break;
+    if (chars + extra + 1 > max_chars || out.size() + extra + len > max_bytes) break;
     if (space) {
       out += ' ';
       ++chars;
@@ -114,6 +109,8 @@ std::string clean_line(std::string_view typed) {
   }
   return out;
 }
+
+namespace {
 
 // Block 9's time of day, in our own words, from the game clock (the hours are ours, unverified against the game).
 std::string time_word(const proto::Clock& c) {
@@ -762,15 +759,25 @@ struct Conversation::Impl {
 
   // ---- Opening ----
 
+  // Whom the talk key would speak to (NPC §5.2): rule 0's speaker, else the hint's target; none with features.chat off.
+  [[nodiscard]] std::optional<proto::ChrHandle> key_target() const {
+    if (snap() == nullptr || cast() == nullptr || !in->world.chat) return std::nullopt;
+    if (const ConversationWorld::Answer* a = answerable(); a != nullptr) return a->speaker;
+    return stable && candidate_of(*stable) ? stable : best;
+  }
+
   void on_open_chat() {
-    if (snap() == nullptr || cast() == nullptr || !in->world.chat) return;  // features.chat off: the key does nothing
+    if (snap() == nullptr) return;
+    if (cast() == nullptr || !in->world.chat) {  // features.chat off: the key speaks to no one, and may still call out
+      out->call = !conv && in->world.callout && in->world.chat_held.empty();
+      return;
+    }
     if (!in->world.chat_held.empty()) {
       toast(ToastClass::Status, proto::ToastLevel::Info, in->world.chat_held);
       return;
     }
-    std::optional<proto::ChrHandle> target = stable && candidate_of(*stable) ? stable : best;
-    const ConversationWorld::Answer* answering = answerable();
-    if (answering != nullptr) target = answering->speaker;  // rule 0: the line just addressed to the Tarnished
+    const std::optional<proto::ChrHandle> target = key_target();
+    const ConversationWorld::Answer* answering = answerable();  // rule 0: the line just addressed to the Tarnished
     if (conv) {
       if (conv->box_open || conv->ending) return;
       if (target && *target != conv->handle) {
@@ -797,7 +804,11 @@ struct Conversation::Impl {
       ++epoch;
       return;
     }
-    if (!target) {  // nobody to talk with: one who has nothing to say, or no response
+    if (!target) {  // nobody to talk with: rule 6's call-out, or one who has nothing to say, or no response
+      if (in->world.callout) {
+        out->call = true;
+        return;
+      }
       if (in->world.mute_near) toast(ToastClass::Status, proto::ToastLevel::Info, kNothingToSay, 2000);
       return;
     }
@@ -1698,7 +1709,7 @@ struct Conversation::Impl {
         if (conv->player_lines == 0) end(EndReason::Closed, true);
         return;
       case proto::CloseReason::Fault:
-        toast(ToastClass::Fault, proto::ToastLevel::Error, kFault);
+        toast(ToastClass::Fault, proto::ToastLevel::Error, kBoxFault);
         end(EndReason::Fault, true);
         return;
       case proto::CloseReason::FocusLost:
@@ -2277,6 +2288,7 @@ struct Conversation::Impl {
       calm = input.world.in_world && !input.world.loading && input.world.snapshot != nullptr && !safe_context(w);
     }
     listen();
+    o.nobody = !conv && input.world.chat_held.empty() && !key_target();
     o.ui = model();
     in = nullptr;
     out = nullptr;
@@ -2318,6 +2330,8 @@ std::optional<std::string> Conversation::queued() const {
 std::optional<Mono> Conversation::barks_quiet_until() const noexcept { return impl_->quiet_until; }
 std::uint64_t Conversation::epoch() const noexcept { return impl_->epoch; }
 bool Conversation::calm() const noexcept { return impl_->calm; }
+void Conversation::box_elsewhere() noexcept { ++impl_->epoch; }
+const Surroundings& Conversation::surroundings() const noexcept { return impl_->around; }
 std::optional<proto::RequestId> Conversation::live_request() const noexcept {
   if (!impl_->conv || !impl_->conv->reply || !impl_->conv->reply->live) return std::nullopt;
   return impl_->conv->reply->request;

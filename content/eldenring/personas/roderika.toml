@@ -49,7 +49,7 @@ allegiance = "no lord: the companions of her road, who went up to the castle wit
 cadence = "Soft and halting, trailing off when grief catches her; steadier when someone is kind."
 diction = "Gentle, well-bred words, never coarse."
 deflection = "Asks, quietly, to leave it, and falls silent."
-openers = ["Oh", "Forgive"]
+openers = ["Oh", "Ah"]
 tics = [ { text = "Forgive me", max_per_conversation = 1 } ]
 
 # The lore she holds is derived from [belongs] below (proposal 0009); words of her own alone would go in

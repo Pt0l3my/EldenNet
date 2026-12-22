@@ -176,9 +176,12 @@ std::vector<std::string> c8_problems(const Scenario& sc, const core::BarkNote& n
   const bool cleared =
       contains(sc.checks, "s3.detector." + n.kind_key) || (!card.empty() && contains(sc.scripted_none, card));
   if (seen.boss.active && !cleared) out.push_back(at + "in a boss fight, a kind not cleared by S3");
-  if (n.cls != core::LineClass::Combat && !card.empty() && !contains(sc.checks, "s8.sleep." + n.kind_key)) {
+  const bool answers = n.trigger == core::kAddressed;  // to the player's own call-out, which waits for no S8 (O44)
+  if (n.cls != core::LineClass::Combat && !answers && !card.empty() &&
+      !contains(sc.checks, "s8.sleep." + n.kind_key)) {
     out.push_back(at + "a calm line of a card before S8");
   }
+  if (answers && seen.boss.active) out.push_back(at + "an answer to a call-out in a boss fight");
   // C8's own-line rows (DESIGN §8.9; NPC §5.9): a persona's own line waits for S3's observer, never comes from a
   // hostile speaker or in a boss fight, and one addressed to the Tarnished shows only within range.talk_m.
   if (n.id >= core::kOwnViewIds) {
@@ -204,17 +207,27 @@ std::string echo_line(const proto::ChatRequest& request) {
     task.clear();
     for (const proto::Part& p : m.parts) task += p.text;
   }
+  // A call-out's (NPC §9.7): the first four words of what was called.
+  constexpr std::string_view kCalled = "calls out to the speaker: \"";
+  const auto four = [](std::string_view s) {
+    std::size_t cut = 0;
+    for (int word = 0; word < 4 && cut != std::string_view::npos; ++word) cut = s.find(' ', word == 0 ? 0 : cut + 1);
+    return std::string(s.substr(0, cut));
+  };
+  if (const std::size_t at = task.find(kCalled); at != std::string::npos) {
+    const std::string_view line = std::string_view(task).substr(at + kCalled.size());
+    std::string said = four(line.substr(0, line.find_first_of("\"?.!,")));
+    if (!said.empty() && said[0] >= 'A' && said[0] <= 'Z') said[0] = static_cast<char>(said[0] - 'A' + 'a');
+    return "You call, " + said + ".";  // no capital inside the line: the line checks read one as a name
+  }
   // A card's own live line (NPC §9.9): the first four words of its thought, when it has one, since a card's lines are
   // short.
   constexpr std::string_view kThought = "Their thoughts may turn to ";
   if (task.find("The moment: ") == 0) {
     const std::size_t at = task.find(kThought);
     if (at == std::string::npos) return "A long watch, this one.";
-    std::string subject = task.substr(at + kThought.size());
-    subject = subject.substr(0, subject.find_first_of(".,"));
-    std::size_t cut = 0;
-    for (int word = 0; word < 4 && cut != std::string::npos; ++word) cut = subject.find(' ', word == 0 ? 0 : cut + 1);
-    return "Ah, " + subject.substr(0, cut) + ".";
+    const std::string_view subject = std::string_view(task).substr(at + kThought.size());
+    return "Ah, " + four(subject.substr(0, subject.find_first_of(".,"))) + ".";
   }
   constexpr std::string_view kLead = "Your turn, unasked:\n";
   const std::size_t lead = task.find(kLead);
@@ -309,6 +322,16 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
   const auto stalled = [&](std::uint64_t t) {
     return std::any_of(stalls.begin(), stalls.end(), [&](const auto& s) { return t >= s.first && t < s.second; });
   };
+  // The player's call-outs (`at <ms> call <words>`): the talk key at the first snapshot from then on; if it opens a
+  // call-out's box, the words, and the surface's close after them; any other box is closed with Escape.
+  std::vector<std::pair<std::uint64_t, std::string>> shouts;
+  for (const Action& a : sc.actions) {
+    if (a.verb != "call") continue;
+    std::string line;
+    for (const std::string& word : a.args) line += (line.empty() ? "" : " ") + word;
+    shouts.emplace_back(a.at, std::move(line));
+  }
+  std::size_t next_shout = 0;
   std::optional<proto::WorldSnapshot> seen;  // the last snapshot the core processed
   std::vector<proto::BarkView> unacked;
   std::set<std::uint32_t> queued;
@@ -402,6 +425,19 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
       if (std::holds_alternative<proto::GameCommand::SetWatchFlags>(c.payload)) watch_seen = true;
     }
     collect(o);
+    if (snap == nullptr) continue;
+    for (; next_shout < shouts.size() && shouts[next_shout].first <= st.now; ++next_shout) {
+      const auto tell = [&](proto::UiEvent e) {
+        core::Outputs told = core.step(core::CoreInput{std::move(e)}, st.now);
+        collect(told);
+        return told.ui.chat;
+      };
+      const proto::ChatBox box = tell(proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}});
+      if (box.view != proto::BoxView::Open) continue;
+      if (box.callout) (void)tell(proto::UiEvent{proto::UiEvent::Submit{shouts[next_shout].second}});
+      (void)tell(proto::UiEvent{proto::UiEvent::Close{
+          box.callout ? proto::CloseReason::Shut : proto::CloseReason::Escape, std::string(), std::string()}});
+    }
   }
   return run;
 }

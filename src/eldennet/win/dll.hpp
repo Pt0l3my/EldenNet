@@ -210,6 +210,7 @@ struct Items {
 // ---- The task's channels (shell.cpp): C1 to C5, and the core thread ----
 class Io;
 struct OverlayLink;  // overlay.cpp: en-overlay's connection and what T6 last showed through it
+struct ConfigAgain;  // below: settings.toml, providers.toml and secrets.toml as T10 read them again
 struct AiFilesRead;  // ai.cpp: providers.toml, models.toml and secrets.toml as T1 read them, and the transport
 struct ContentRead;  // conversation.cpp: the overrides folder and the realm, as T1 read them
 struct ContentNext;  // watcher.cpp: the overrides folder read again on T10, made into the content's parts
@@ -255,6 +256,9 @@ struct Shell {
   std::atomic<bool> watch_ask{false};
   std::atomic<ContentNext*> content_next{nullptr};
   std::unique_ptr<ContentNext> content_waiting;  // T6's
+  // The config folder's files read again by T10 once a change in it has settled, the newest alone (ARCH §11.6): T6 takes
+  // what the player changed in them by hand.
+  std::atomic<ConfigAgain*> config_next{nullptr};
   std::atomic<en::core::NameTables*> names{nullptr};  // T1 publishes it after discovery; T6 takes it once
   std::string content_notice;                    // T6's: the content's first problem in words, for one notice
   std::string content_said;                      // T6's: the last such notice's words, never said twice in a row
@@ -345,6 +349,19 @@ void workshop_events(Shell& s, const std::vector<en::augur::Event>& events) noex
 const en::proto::WorkshopView* workshop_tick(Shell& s, const en::core::Core& core,
                                              const en::proto::WorldSnapshot* latest, en::overlay::Space& space,
                                              std::uint64_t now) noexcept;
+
+// ---- The config folder while the game runs (ARCH §11.6) ----
+// Its files as they were at `at_ms`; none for a file that is not there, or could not be read then.
+struct ConfigAgain {
+  std::uint64_t at_ms = 0;
+  std::optional<std::string> settings;
+  std::optional<std::string> providers;
+  std::optional<en::llm::Secret> secrets;
+};
+// T6: providers.toml and secrets.toml changed by hand, taken at once and used from the next request; the last good ones
+// stay in use for a text that is refused, which the pages say. A reading older than the pages' own last write is passed
+// over: that write brings another.
+void ai_files_again(ConfigAgain& again, Shell& s, en::overlay::Space& space) noexcept;
 
 // ---- The AI pages (ai.cpp; PAGES §4.6.2) ----
 // T1, on the main path after Safety: providers.toml and secrets.toml from the config folder, models.toml from the

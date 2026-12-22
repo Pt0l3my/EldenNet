@@ -20,8 +20,8 @@ first conversation.
 
 ## What it does not do yet
 
-- Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of their own, and cannot
-  be spoken to.
+- Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of their own, and answer
+  when you call out to them.
 - Nobody speaks up about a status such as poison or frost, or remarks on a foe they saw you defeat. Their rows on
   **Behaviour › Reactions** say so.
 - There are no voices: lines are text only.

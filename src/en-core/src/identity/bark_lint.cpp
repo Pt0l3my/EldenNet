@@ -146,7 +146,7 @@ std::vector<BarkRule> BarkLint::check(std::string_view line, const BarkKey& key)
   if (!proper_nouns_ok(line)) out.push_back(BarkRule::ProperNoun);
   if (has_signature_word(line, words_.signature)) out.push_back(BarkRule::Coined);
   const std::size_t n = bark_words(line);
-  if (n > card_.bark_words_max) out.push_back(BarkRule::Words);
+  if (n > (key.words_max != 0 ? key.words_max : card_.bark_words_max)) out.push_back(BarkRule::Words);
   if (line.size() > kBarkLineMaxBytes) out.push_back(BarkRule::Bytes);
   if (bark_sentences(line) > 2) out.push_back(BarkRule::Sentences);
   if (!context_ok(words, key)) out.push_back(BarkRule::Context);

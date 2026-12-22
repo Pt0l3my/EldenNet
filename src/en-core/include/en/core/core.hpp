@@ -438,8 +438,10 @@ class Core {
   void run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, Mono now, Outputs& out);
   void climb(Mono at, Outputs& out);
   void run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out);
-  void run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* own_ui, const proto::LlmEvent* own_llm,
-                 Outputs& out);
+  void run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* own_ui, const proto::UiEvent* callout_ui,
+                 const proto::LlmEvent* own_llm, Outputs& out);
+  void run_callout(const proto::UiEvent* ui, BarksIn& in, const BarkContext& ctx, Outputs& out);
+  void append_said(augur::Event e, Outputs& out);
   [[nodiscard]] BarkWorld bark_world(Mono at) const;
   // A persona's own lines (core_own.cpp; v0.4 slice 4): the host's answers, the session's record, the NpcSaid.
   [[nodiscard]] std::size_t persona_stage(std::size_t persona) const;
@@ -594,6 +596,12 @@ class Core {
   Triggers triggers_;
   PoolPath pools_;  // the bark pools' generated lines and their requests (NPC §9.5); its cache is barks_'s
   Barks barks_;
+  Callout callout_;  // NPC §9.7: the talk key on a common character; its reply is barks_' to show
+  // What the conversation left to it on this step (ConversationOutput::nobody, ::call).
+  struct {
+    bool nobody = false;
+    bool call = false;
+  } key_left_;
   // Speaking up (v0.4 slice 4; speak.hpp): this session's record of what the motive reads, for while the store is not
   // open (its facts answer while it is), by persona id; the journey's first flag frame; the "Forget this NPC"s.
   struct SpeakSeen {

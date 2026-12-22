@@ -76,6 +76,7 @@ struct Settings {
   CopyMode copy = CopyMode::Seh;  // gal.copy
   std::uint32_t journey_pictures = 300;  // journey.pictures: kept per journey (en-overlay's pictures.hpp, WHY§1129)
   ChatBoxSettings chat;           // chat.*: the chat box's width, rows, text size, ground and times
+  bool setup_done = false;        // setup.done: First light was finished (setup.hpp); a mark, on no page
   core::Behaviour behaviour;      // features, range, pacing, reactions, autonomy, pools and allow, for set_behaviour
   ProbeSettings probe;
 };
@@ -127,11 +128,19 @@ inline constexpr std::string_view kPoolJobsKey = "pools.max_jobs_per_session";
 // (core::check_behaviour), not checked here.
 [[nodiscard]] bool edit_behaviour(core::Behaviour& b, const SettingsEdit& e);
 
+// Every setting that can change while the game runs or waits for its next start, with its value, as the change that gives
+// it: behaviour_values, debug.panel, debug.record_sessions, debug.log_level, journey.pictures, the chat box's five and
+// each `allow.<slot>` the file has.
+[[nodiscard]] std::vector<SettingsEdit> page_values(const Settings& s);
+// What the player changed in settings.toml by hand between two readings of it (ARCH §11.6): page_values' keys whose
+// value differs, one no longer there with its default, and an `allow.<slot>` no longer there with an empty set.
+[[nodiscard]] std::vector<SettingsEdit> changed_by_hand(const Settings& before, const Settings& now);
+
 // settings.toml's text with `edits` made (D14: the pages' changes, written after 300 ms of quiet), or why not, worded
 // without a value: an empty text makes a file of its own (`schema = 2` and the edits); a text the parse refuses is
 // never written over (the player's file stays as they wrote it); every other key and table, the later increments'
-// among them, is kept with its value, and the result must be one parse_settings accepts. Comments and the file's
-// layout are not kept: toml++ writes the tables again (the slice's notes ask whether that is enough).
+// among them, is kept with its value, and the result must be one parse_settings accepts. The player's comments and the
+// file's layout are kept too, but where a change has no place in it (en-proto's toml_keep.hpp).
 struct EditedSettings {
   bool ok = false;
   std::string text;

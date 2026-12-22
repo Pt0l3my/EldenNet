@@ -20,11 +20,13 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "en/overlay/characters.hpp"
 #include "en/overlay/memory.hpp"
 #include "en/overlay/payloads.hpp"
+#include "en/overlay/setup.hpp"
 #include "en/overlay/types_page.hpp"
 #include "en/overlay/workshop.hpp"
 #include "en/proto/calls.hpp"
@@ -188,6 +190,7 @@ struct AiFacts {
   AiFiles files = AiFiles::Missing;
   AiRefusal refusal = AiRefusal::Other;  // with files Refused: why
   std::uint32_t refusal_line = 0;        // and the line, 0 when the refusal names none
+  bool kept = false;                     // with files Refused: the file as it was before is still in use
   std::uint64_t revision = 0;          // the configuration's: it changes whenever the DLL takes an edited one
   std::string preset;                  // providers.toml's, as the file names it
   std::vector<std::string> presets;    // models.toml's
@@ -216,6 +219,7 @@ struct SpaceFacts {
   std::string_view stop_text;  // en-core's banner text for `stop`: EldenNet's own words for the player
   Where where = Where::Starting;
   bool gate_open = false;
+  std::string_view talk_key = "B";  // its words as GraceUI binds it (Surfaces::key_words); empty: it has none
   Unclean gate_why = Unclean::Loading;
   bool dormant = true;
   bool badge = false;  // "paused (multiplayer)"
@@ -235,7 +239,8 @@ struct SpaceFacts {
   bool recording = false;        // and the recorder is writing
   std::uint64_t recorded = 0;    // its lines
   bool launcher = false;          // started by EldenNet's launcher (its watch block is attached)
-  bool settings_refused = false;  // settings.toml was refused at the start: the defaults are in use
+  bool settings_refused = false;  // settings.toml was refused: the defaults are in use,
+  bool settings_kept = false;     // or, refused after a hand edit while the game runs, the settings as they were
   std::uint64_t session_ms = 0;   // since T1's start
   const AiFacts* ai = nullptr;    // the AI pages' facts; null: none yet (their topics publish nothing)
   // The Characters pages' facts (characters.hpp): the profiles of the loaded content and the player's layers; null
@@ -405,6 +410,9 @@ class Space {
   // ---- The settings it describes, by key, as JSON values. The DLL sets them from settings.toml as read at the start.
   // A secret's is held and published as its status alone, "set" or "" (the AI pages' keys).
   void set_value(std::string_view key, const nlohmann::json& value);
+  // One the player wrote into the file by hand while the game runs (ARCH §11.6): shown from now on, and no change of the
+  // pages' to write. False, and nothing changed, for a key it has none of, a secret, or a value outside its description.
+  bool set_by_hand(std::string_view key, const nlohmann::json& value);
   [[nodiscard]] const nlohmann::json& values() const noexcept { return values_; }
   [[nodiscard]] bool has_setting(std::string_view key) const;
 
@@ -449,6 +457,11 @@ class Space {
   // The memory pages' forgets and transcripts the space took (memory.hpp), for the DLL to make.
   [[nodiscard]] std::vector<MemoryRequest> take_memory_requests() { return memory_.take_requests(); }
 
+  // ---- First light, the first-run setup (setup.hpp): whether settings.toml says it was done (set at the start), and
+  // true once, when the setup first asks to be shown, for the DLL's invitation.
+  void set_setup_done(bool done) noexcept { setup_.set_kept(done); }
+  [[nodiscard]] bool take_setup_invite() noexcept { return std::exchange(setup_invite_, false); }
+
   // ---- Tools › Workshop (workshop.hpp): whether Developer views are on, as the space publishes `debug.panel` (the page
   // follows it at once, GraceUI D258's shown_with); one of Augur's events for its stream, taken only while they are on;
   // and recording.set's requests, for the DLL.
@@ -484,6 +497,7 @@ class Space {
     std::string home;
     bool locked = false;
   };
+  static bool fits(const Setting& s, const nlohmann::json& value);  // whether the setting takes such a value
   struct Topic {
     std::uint64_t rev = 0;
     std::string last;           // the body last published, as text
@@ -518,6 +532,7 @@ class Space {
   std::string reset(const nlohmann::json& id, const nlohmann::json& args, const SpaceFacts& facts);
   std::string ai_command(const nlohmann::json& id, std::string_view name, nlohmann::json& args,
                          const SpaceFacts& facts);
+  [[nodiscard]] SetupFacts setup_facts(const SpaceFacts& facts) const;
   void change(const Setting& s, const nlohmann::json& value);
   nlohmann::json settings_description_json_;
   std::vector<Setting> settings_;
@@ -554,6 +569,9 @@ class Space {
   // last published, go when it is no longer watched (PV4: nothing of a payload is kept past its use).
   std::map<std::string, std::uint64_t> payload_revs_;
   std::vector<RecordingRequest> recording_requests_;
+  Setup setup_;                // First light: where the player is among its steps (setup.hpp)
+  bool setup_invite_ = false;  // it has just asked to be shown
+  bool lines_asked_ = false;   // "Prepare lines now" was taken this session
   bool valid_ = false;
 };
 

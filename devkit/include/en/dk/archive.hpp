@@ -27,8 +27,8 @@
 namespace en::dk {
 
 // The number an index knows a file by, from its path inside the game: in small letters, with '/' between the parts and
-// one in front, h = 133 h + letter over 64 bits (a lead, ER08 §4.1, until the match). Unsupported for an empty path, or
-// one with anything but printable ASCII in it.
+// one in front, h = 133 h + letter over 64 bits (0013 §9.2). Unsupported for an empty path, or one with anything
+// but printable ASCII in it.
 [[nodiscard]] proto::Expected<std::uint64_t, Fault> hash_path(std::string_view path) noexcept;
 
 // Part of a file's stored bytes, from `begin` up to `end`.
@@ -38,7 +38,7 @@ struct Range {
   friend constexpr bool operator==(const Range&, const Range&) = default;
 };
 
-// What an index gives to check a file by. What exactly it covers is not known yet; the match finds out.
+// What an index gives to check a file by: SHA-256 over the stored bytes of the ranges, then the index's salt (0013 §9.2).
 struct FileDigest {
   Sha256::Digest value{};
   std::vector<Range> ranges;  // those that are not empty
@@ -106,6 +106,11 @@ class Archive {
   // The file's first bytes, decrypted: enough to see what it is without reading it all. `bytes` of them, or what is
   // stored when that is less; the filling at the end is not taken off.
   [[nodiscard]] proto::Expected<std::vector<std::byte>, Fault> read_start(const Entry& entry, std::size_t bytes) const;
+
+  // `bytes` of the file from `at` on, decrypted, or as many as are stored there: one inner file of a large binder, read
+  // without the others. Malformed when `at` lies past the end; else the faults of read(), but for Stopped.
+  [[nodiscard]] proto::Expected<std::vector<std::byte>, Fault> read_piece(const Entry& entry, std::uint64_t at,
+                                                                          std::uint64_t bytes) const;
 
   // read()'s two halves, for a check of the bytes as they are stored.
   [[nodiscard]] proto::Expected<std::vector<std::byte>, Fault> read_stored(const Entry& entry,

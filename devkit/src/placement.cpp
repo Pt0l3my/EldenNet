@@ -1,0 +1,117 @@
+#include "en/dk/placement.hpp"
+
+#include <optional>
+#include <string_view>
+
+#include "little.hpp"
+
+namespace en::dk {
+namespace {
+
+using little::Bytes;
+using little::f32;
+using little::fits;
+using little::u32;
+using little::u64;
+
+constexpr std::uint64_t kHeaderBytes = 0x10;
+constexpr std::uint32_t kFirstVersion = 73, kLastVersion = 74;
+constexpr std::uint32_t kMostLists = 16;     // the game's files are said to have six
+constexpr std::uint64_t kModelBytes = 0x10;  // of a record, as far as it is read
+constexpr std::uint64_t kPartBytes = 0x68;
+constexpr std::string_view kModels = "MODEL_PARAM_ST", kParts = "PARTS_PARAM_ST";
+
+Point point(Bytes b, std::uint64_t at) noexcept { return {f32(b, at), f32(b, at + 4), f32(b, at + 8)}; }
+
+std::optional<Fault> read_model(Bytes b, std::uint64_t at, const PlacementLimits& limits, Placement& out) {
+  const std::uint64_t name = u64(b, at);
+  if (name > b.size() - at) return Fault{FaultKind::Malformed, at, name, b.size() - at};
+  Placement::Model m;
+  m.type = u32(b, at + 8);
+  m.name = little::wide_text(b, at + name, limits.max_name);
+  out.models.push_back(std::move(m));
+  return std::nullopt;
+}
+
+std::optional<Fault> read_part(Bytes b, std::uint64_t at, Placement& out) {
+  Placement::Part p;
+  p.type = u32(b, at + 0x0c);
+  p.model = static_cast<std::int32_t>(u32(b, at + 0x14));
+  p.position = point(b, at + 0x20);
+  p.turn = point(b, at + 0x2c);
+  p.scale = point(b, at + 0x38);
+  if (const std::uint64_t block = u64(b, at + 0x60); block != 0) {
+    if (block > b.size() - at || !fits(b, at + block, 1, 4)) {
+      return Fault{FaultKind::Malformed, at + 0x60, block, b.size() - at};
+    }
+    p.entity = u32(b, at + block);
+  }
+  out.parts.push_back(p);
+  return std::nullopt;
+}
+
+}  // namespace
+
+bool looks_like_placement(Bytes file) noexcept { return little::begins(file, "MSB "); }
+
+proto::Expected<Placement, Fault> read_placement(Bytes b, const PlacementLimits& limits) {
+  if (b.size() < kHeaderBytes || !looks_like_placement(b)) {
+    return proto::Unexpected{Fault{FaultKind::Malformed, 0, b.size(), kHeaderBytes}};
+  }
+  for (const auto& [at, value] : {std::pair{0x04, 1u}, std::pair{0x08, 0x10u}, std::pair{0x0c, 0xff01'0000u}}) {
+    if (const std::uint32_t v = u32(b, static_cast<std::uint64_t>(at)); v != value) {
+      return proto::Unexpected{Fault{FaultKind::Unsupported, static_cast<std::uint64_t>(at), v, value}};
+    }
+  }
+  Placement out;
+  bool models = false, parts = false;
+  std::uint64_t at = kHeaderBytes;
+  for (std::uint32_t list = 0; at != 0; ++list) {
+    if (list == kMostLists) return proto::Unexpected{Fault{FaultKind::TooLarge, at, list, kMostLists}};
+    if (!fits(b, at, 1, 0x10)) return proto::Unexpected{Fault{FaultKind::Malformed, at, at, b.size()}};
+    const std::uint32_t version = u32(b, at);
+    if (version < kFirstVersion || version > kLastVersion) {
+      return proto::Unexpected{Fault{FaultKind::Unsupported, at, version, kLastVersion}};
+    }
+    if (list == 0) out.version = version;
+    const std::uint32_t places = u32(b, at + 4);  // one for each record, and one for the next list
+    if (places == 0 || !fits(b, at + 0x10, places, 8)) {
+      return proto::Unexpected{Fault{FaultKind::Malformed, at + 4, places, b.size()}};
+    }
+    const std::string name = little::wide_text(b, u64(b, at + 8), 64);
+    const bool is_models = name == kModels, is_parts = name == kParts;
+    if (is_models || is_parts) {
+      bool& seen = is_models ? models : parts;
+      if (seen) return proto::Unexpected{Fault{FaultKind::Malformed, at + 8, list, 1}};
+      seen = true;
+      const std::uint32_t most = is_models ? limits.max_models : limits.max_parts;
+      const std::uint64_t each = is_models ? kModelBytes : kPartBytes;
+      if (places - 1 > most) return proto::Unexpected{Fault{FaultKind::TooLarge, at + 4, places - 1, most}};
+      if (is_models) {
+        out.models.reserve(places - 1);
+      } else {
+        out.parts.reserve(places - 1);
+      }
+      for (std::uint64_t i = 0; i + 1 < places; ++i) {
+        const std::uint64_t place = at + 0x10 + i * 8, record = u64(b, place);
+        if (!fits(b, record, 1, each)) return proto::Unexpected{Fault{FaultKind::Malformed, place, record, b.size()}};
+        if (auto fault = is_models ? read_model(b, record, limits, out) : read_part(b, record, out)) {
+          return proto::Unexpected{*fault};
+        }
+      }
+    }
+    const std::uint64_t link = at + 0x10 + (std::uint64_t{places} - 1) * 8, next = u64(b, link);
+    if (next != 0 && next <= at) return proto::Unexpected{Fault{FaultKind::Malformed, link, next, at}};
+    at = next;
+  }
+  if (!models || !parts) return proto::Unexpected{Fault{FaultKind::Malformed, kHeaderBytes, models ? 1u : 0u, 2}};
+  for (std::size_t i = 0; i < out.parts.size(); ++i) {
+    const std::int32_t model = out.parts[i].model;
+    if (model < -1 || (model >= 0 && static_cast<std::size_t>(model) >= out.models.size())) {
+      return proto::Unexpected{Fault{FaultKind::Malformed, i, static_cast<std::uint32_t>(model), out.models.size()}};
+    }
+  }
+  return out;
+}
+
+}  // namespace en::dk

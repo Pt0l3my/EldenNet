@@ -50,6 +50,30 @@ bool own_allowed(const BarkActor& sp, const Trigger& t, const Behaviour& b, cons
   return t.reaction ? speaker_allowed(sp, *t.reaction, ctx) : autonomy_allowed(sp, b, ctx);
 }
 
+// The scripted-line rule (DESIGN §8.7): no line of ours over the game's own talk, nor, before S3 can tell, near anyone
+// who may be voicing it.
+Held beside_scripted(const BarkActor& sp, const BarkWorld& w, const BarkContext& ctx) {
+  if (w.player_pos) {
+    const bool talk_near = dist3(sp.pos, *w.player_pos) <= kScriptedNearM;
+    if (talk_near && w.native_talk) return Held::NativeTalk;
+    if (talk_near && sp.is_persona() && w.native_talk_ended &&
+        w.now.mono < *w.native_talk_ended + kPersonaTalkAfterMs) {
+      return Held::NativeTalk;
+    }
+  }
+  const bool observer = passed(ctx, "s3.observer");
+  if (!observer && sp.is_persona()) return Held::BeforeS3;
+  for (const BarkActor& a : w.actors) {
+    if (!a.present || a.dead) continue;
+    const float d = dist3(a.pos, sp.pos);
+    if (!observer && a.handle != sp.handle && suppressor(a) && d <= ctx.limits.persona_suppress_m) {
+      return Held::PersonaNear;
+    }
+    if (a.voicer != Voicer::None && d <= kScriptedNearM && !scripted_ok(a, ctx)) return Held::ScriptedNear;
+  }
+  return Held::None;
+}
+
 }  // namespace
 
 std::string why_word(PaceHold h) { return std::string("pace:") + to_string(h); }
@@ -156,26 +180,7 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   if (!combat && (!sp.is_persona() || sp.character) && (!passed(ctx, "s8.sleep." + sp.kind_key) || sp.asleep != false)) {
     return Held::Sleep;
   }
-  // The scripted-line rule.
-  if (w.player_pos) {
-    const float from_tarnished = dist3(sp.pos, *w.player_pos);
-    const bool talk_near = from_tarnished <= kScriptedNearM;
-    if (talk_near && w.native_talk) return Held::NativeTalk;
-    if (talk_near && sp.is_persona() && w.native_talk_ended &&
-        w.now.mono < *w.native_talk_ended + kPersonaTalkAfterMs) {
-      return Held::NativeTalk;
-    }
-  }
-  const bool observer = passed(ctx, "s3.observer");
-  if (!observer && sp.is_persona()) return Held::BeforeS3;
-  for (const BarkActor& a : w.actors) {
-    if (!a.present || a.dead) continue;
-    const float d = dist3(a.pos, sp.pos);
-    if (!observer && a.handle != sp.handle && suppressor(a) && d <= ctx.limits.persona_suppress_m) {
-      return Held::PersonaNear;
-    }
-    if (a.voicer != Voicer::None && d <= kScriptedNearM && !scripted_ok(a, ctx)) return Held::ScriptedNear;
-  }
+  if (const Held h = beside_scripted(sp, w, ctx); h != Held::None) return h;
   if (combat) {
     if (!scripted_ok(sp, ctx)) return Held::Scripted;
     // The death gloat's speaker was in the fight within the last 30 s (its rule); every other combat line's is in it.
@@ -192,6 +197,22 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   if (ask.to_tarnished && concealed(sp, w, ctx)) return Held::Concealed;
   if (at == GateAt::Request && ask.confidence + 1e-6f < t.min_confidence) return Held::Confidence;
   return Held::None;
+}
+
+Held callout_gate(const BarkActor& sp, const BarkWorld& w, const BarkContext& ctx) {
+  if (!w.active) return Held::Inactive;
+  if (!w.hud_default) return Held::Hud;
+  if (w.banner) return Held::Banner;
+  if (!sp.present || sp.dead || sp.asleep == true) return Held::Speaker;
+  if (!sp.is_card() || sp.card == nullptr || !sp.card->replies || !sp.voice || sp.combat_only) return Held::Voice;
+  std::optional<Behaviour> none;
+  const Behaviour& b = settings(ctx, none);
+  if (!b.features.callout || ctx.types == nullptr || !allowed(*ctx.types, b.allow, sp.slots, Allow::Dialogue)) {
+    return Held::Allowed;
+  }
+  if (w.boss_active) return Held::Boss;
+  if (sp.engaged || w.player_engaged) return Held::Fight;
+  return beside_scripted(sp, w, ctx);
 }
 
 // ---- The speaker rules ----

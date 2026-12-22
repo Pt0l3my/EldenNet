@@ -119,6 +119,122 @@ def executable(data):
     return head.ljust(512, b"\0") + data
 
 
+def log_of(report):
+    """What the command said, from the log beside its report."""
+    at = report[:-len(".json")] + "-log.txt"
+    return open(at, encoding="utf-8").read() if os.path.exists(at) else ""
+
+
+def text_table(texts):
+    """A text table: one run of numbers from 100 on, each with its text."""
+    head = 0x28 + 16
+    out, at = b"", head + 8 * len(texts)
+    places = b""
+    for t in texts:
+        places += struct.pack("<Q", at + len(out))
+        out += t.encode("utf-16-le") + b"\0\0"
+    size = head + len(places) + len(out)
+    return (struct.pack("<BBBBIBBHIII", 0, 0, 2, 0, size, 1, 0xFF, 0, 1, len(texts), 0xFF) + struct.pack("<QQ", head, 0)
+            + struct.pack("<IiiI", 0, 100, 99 + len(texts), 0) + places + out)
+
+
+def binder(files):
+    """A binder of numbered and named files: flags, -1, the stored size, the own size, the place, the number, the name."""
+    record, names, data = 0x24, b"", b""
+    names_at = 0x40 + record * len(files)
+    start = names_at + sum(2 * len(name) + 2 for name, _ in files)
+    records = b""
+    for i, (name, content) in enumerate(files):
+        records += struct.pack("<B3xiQQIiI", 0x02, -1, len(content), len(content), start + len(data), i,
+                               names_at + len(names))
+        names += name.encode("utf-16-le") + b"\0\0"
+        data += content
+    head = b"BND4" + struct.pack("<8BIQ", 0, 0, 0, 0, 0, 0, 1, 0, len(files), 0x40)
+    head += b"INVENTED" + struct.pack("<QQ", record, start) + bytes([1, 0x74, 0, 0]) + bytes(12)
+    return head + records + names + data
+
+
+def check_looks(a, engine, rng, key, check):
+    """`devkit map` and `devkit text`: what a text says is nowhere in what they print, write or log, also when a file
+    that should be a table is something else, and so is no name or path."""
+    game = os.path.join(a.work, "look game")
+    exe = os.path.join(game, "lookgame.exe")
+    os.makedirs(game)
+    words = ["Quillonberry Westfennel", "Marrowfen", ""]
+    tables = [("Marrowlist.fmg", text_table(words)), ("Second.fmg", text_table(["Quillonberry"] * 40))]
+    files = {"/msg/engus/item.msgbnd.dcx": binder(tables),
+             "/msg/engus/menu.msgbnd.dcx": binder(tables + [("Odd.fmg", ("Marrowfen" * 9).encode("utf-16-le"))]),
+             "/msg/engus/item_dlc01.msgbnd.dcx": ("Quillonberry" * 30).encode("utf-16-le"),
+             "/menu/71_maptile.mtmskbnd.dcx": ("Quillonberry" * 30).encode()}
+    script = b"EVD\0" + struct.pack("<4I", 523350010, 1, 2, 523350010)
+    files.update({"/event/common.emevd.dcx": script, "/event/common_func.emevd.dcx": b"EVD\0",
+                  "/event/m60_43_36_10.emevd.dcx": script})
+    bhd, bdt = archive(rng, files, key)
+    for end, data in ((".bhd", bhd), (".bdt", bdt), (".exe", executable(der(key[0])))):
+        with open(os.path.join(game, "lookgame" + end), "wb") as f:
+            f.write(data)
+    # What was met in play, as a report of Lodestar's: number 100 is a text, and the other is in no table.
+    played = os.path.join(a.work, "played", "lodestar one")
+    os.makedirs(played)
+    with open(os.path.join(played, "lodestar-found.json"), "w", encoding="utf-8") as f:
+        json.dump({"world": {"talk_lines": [{"line_number": 100}, {"line_number": 918273645}]}}, f)
+    map_out, text_out = os.path.join(a.work, "map.json"), os.path.join(a.work, "text.json")
+    r = subprocess.run(engine + ["devkit", "map", exe, "--out", map_out, "--text", text_out, "--seconds", "5",
+                                 "--number", "523350010", "--number", "523350068", "--talk", os.path.dirname(played)],
+                       capture_output=True, text=True)
+    check("map: exit 1, as nearly nothing is there (%d) %s" % (r.returncode, r.stderr), r.returncode == 1)
+    alone = os.path.join(a.work, "alone.json")
+    one = subprocess.run(engine + ["devkit", "text", exe, "--out", alone], capture_output=True, text=True)
+    check("text: exit 1, for the odd file (%d) %s" % (one.returncode, one.stderr), one.returncode == 1)
+    texts = [open(p, encoding="utf-8").read() if os.path.exists(p) else "" for p in (map_out, text_out, alone)]
+    check("map, text: every report is written", all(texts))
+    j = json.loads(texts[1])
+    binders = {(b["binder"], b["layer"]): b for b in j["binders"]}
+    check("text: the tables", [t["numbers"] for t in binders["items", "base"]["tables"]] == [3, 40])
+    check("text: the empty one", [t["empty"] for t in binders["items", "base"]["tables"]] == [1, 0])
+    check("text: their numbers", [t["table"] for t in binders["items", "base"]["tables"]] == [0, 1])
+    check("text: the odd one is refused", sum(binders["menus", "base"]["refused"].values()) == 1)
+    check("text: what is no binder", binders["items", "first"]["fault"] == "malformed")
+    check("text: the same alone", json.loads(texts[2])["binders"] == j["binders"])
+    s = json.loads(texts[0])["scripts"]
+    check("map: the scripts %s" % s, (s["in_archives"], s["read"], s["common"]) == (3, 3, 2))
+    check("map: the numbers in them", [(n["number"], n["in_scripts"], n["common"], n["places"], n["where"])
+                                       for n in s["numbers"]] ==
+          [(523350010, 2, 1, 4, [{"map": [60, 43, 36, 10]}]), (523350068, 0, 0, 0, [])])
+    lines = j["lines"]
+    check("text: the spoken lines %s" % lines, (lines["reports"], lines["reports_with_lines"], lines["spoken"],
+                                                lines["with_text"], lines["nowhere"]) == (1, 1, 2, 1, 1))
+    check("text: none asked for", "lines" not in json.loads(texts[2]))
+    for args in (["map", exe, "--out", alone, "--talk", played], ["map", exe, "--out", alone, "--number", "0"],
+                 ["text", exe, "--out", alone, "--number", "5"]):
+        bad = subprocess.run(engine + ["devkit"] + args, capture_output=True, text=True)
+        check("map, text: exit 2, not %d, for %s" % (bad.returncode, args[4:]), bad.returncode == 2)
+    logs = [log_of(map_out), log_of(alone)]
+    check("map, text: the logs", all("devkit, build " in x and "is written" in x for x in logs))
+    check("map: the map's log has the text's lines too", "text tables" in logs[0])
+    said = "".join(texts + logs + [r.stdout, r.stderr, one.stdout, one.stderr]).lower()
+    for text in words[:2] + ["Quillonberry"]:
+        data = text.lower().encode("utf-16-le")
+        numbers = [int.from_bytes(data[i:i + n], "little") for n in (4, 8) for i in range(0, len(data) - n + 1, 2)]
+        for i in range(len(text) - 4):
+            check("map, text: a word of a text", text.lower()[i:i + 5] not in said)
+        for n in numbers:
+            check("map, text: a word of a text as a number", str(n) not in said)
+    for word in ("marrowlist", "second.fmg", "look game", "lookgame", "msgbnd", "maptile", "engus", "played",
+                 "lodestar one", "918273645", "emevd", a.work.lower()):
+        check("map, text says %r" % word, word not in said)
+    for out in (map_out, text_out, alone):
+        lint = subprocess.run(engine + ["lint", "--report", out], capture_output=True, text=True)
+        check("map, text: lint --report: " + lint.stdout.strip(), lint.returncode == 0)
+    for args in ([exe], [exe, "--out", "x.json", "--text", "x.json"], [exe, "--out", "x.json", "--seconds", "0"],
+                 [exe, "--ask", "--out", "x.json"]):
+        r = subprocess.run(engine + ["devkit", "map", *args], capture_output=True, text=True)
+        check("map: exit 2 (%d)" % r.returncode, r.returncode == 2)
+    r = subprocess.run(engine + ["devkit", "text", exe, "--out", "x.json", "--text", "y.json"], capture_output=True,
+                       text=True)
+    check("text: exit 2 (%d)" % r.returncode, r.returncode == 2)
+
+
 def check_match(a, engine, rng, key, check):
     """`devkit check` on two archives and a folder with their files, one of them changed at the end."""
     game = os.path.join(a.work, "match game")
@@ -168,7 +284,9 @@ def check_match(a, engine, rng, key, check):
     check("check: the digest", [x["held"] for x in part["digests"]][:3] == [n, 0, 0])
     check("check: oodle", j["oodle"]["loaded"] == bool(a.oodle) and part["unpacked"] == (2 if a.oodle else 0))
     check("check: no second part", j["running"] == {"ran": False} and not j["complete"])
-    said = (text + r.stdout + r.stderr).lower()
+    said = (text + log_of(out) + r.stdout + r.stderr).lower()
+    lines = [x[len("devkit: "):] for x in (r.stdout + r.stderr).splitlines() if x.startswith("devkit: ")]
+    check("check: the log has every line that was said", lines and all(x in log_of(out) for x in lines))
     for word in ("file1", "part1", "packed.dcx", "taken out here", "match game", "matchgame", a.work.lower()):
         check("check says %r" % word, word not in said)
     check("check: the disclosure is shown", "what we condemn" in said)
@@ -275,7 +393,8 @@ def main():
                                           "section": "read_only"})
 
     # Nothing of the keys, the names, the folder or the places in what is written or printed.
-    said = (text + r.stdout + r.stderr).lower()
+    said = (text + log_of(os.path.join(a.work, "report.json")) + r.stdout + r.stderr).lower()
+    check("keys: the log", "archives opened" in log_of(os.path.join(a.work, "report.json")))
     for i, (n, _) in enumerate(keys):
         for form in ("%x" % n, str(n), base64.b64encode(der(n)).decode().lower()):
             check("no part of key %d" % i, all(form[j:j + 12] not in said for j in range(0, len(form) - 12, 5)))
@@ -299,6 +418,7 @@ def main():
     check("nothing written when refused", not os.path.exists(os.path.join(a.work, "refused.json")))
 
     check_match(a, engine, rng, keys[0], check)
+    check_looks(a, engine, rng, keys[0], check)
 
     for x in problems:
         print("devkit cli: FAILED:", x)

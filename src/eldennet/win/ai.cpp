@@ -74,6 +74,7 @@ struct AiState {
   std::set<std::string, std::less<>> rejected;
   ov::AiFacts facts;
   bool values_set = false;  // the space's ai.preset from the files
+  std::uint64_t written_at = 0;  // when the pages' last change went to T11: an older reading of the files is passed over
   std::uint64_t revision = 1;  // the configuration's, each time one is taken (the space's model rows follow it)
   // What each provider listed at its newest answered list (the model list or a self-test): the pickers' choices.
   std::map<std::string, std::vector<std::string>, std::less<>> listed;
@@ -266,6 +267,7 @@ void fill_facts(AiState& st, const ov::Space& space) {
   f.files = st.refused ? ov::AiFiles::Refused : st.config ? ov::AiFiles::Ready : ov::AiFiles::Missing;
   f.refusal = st.refusal;
   f.refusal_line = st.refusal_line;
+  f.kept = st.refused && st.config.has_value();
   f.preset = st.config ? st.config->preset : std::string();
   const std::string chosen = space.values().value("ai.preset", std::string("custom"));
   if (st.dirty || chosen != st.chosen) {
@@ -478,6 +480,7 @@ bool change_providers(AiState& st, const llm::ProvidersEdit& edit, const char* w
   }
   commit(st, edited.text, llm::Secret(st.secrets.reveal()), std::move(*cfg));
   post_ai_write(AiWrite::providers(edit));
+  st.written_at = since_ms();
   log(Line("ai_change").word("what", what).flag("ok", true).num("added", edit.add.size())
           .num("removed", edit.remove.size()));
   return true;
@@ -499,6 +502,7 @@ bool edit_key(AiState& st, std::string_view name, const llm::Secret* key) {
     st.dirty = true;
   }
   post_ai_write(AiWrite::secret(std::string(name), key != nullptr ? std::optional<llm::Secret>(*key) : std::nullopt));
+  st.written_at = since_ms();
   log(Line("ai_change").word("what", "key").word("name", name).flag("set", key != nullptr).flag("ok", true));
   // A new key, or none: the providers that name it are not refused until a call says so again.
   if (st.config) {
@@ -534,6 +538,12 @@ en::core::CallStart run_start(const AiState& st, const llm::LlmEvent& e) {
     start.slot = std::string(e.id == st.selftest_first ? llm::kSelftest : llm::kMemory);
   }
   return start;
+}
+
+// The preset's row as the file has it: a choice the page offers, else Custom.
+std::string preset_shown(const AiState& st) {
+  const std::string preset = st.config ? st.config->preset : std::string("cloud-budget");
+  return preset == "cloud-budget" || preset == "cloud-nanogpt" ? preset : std::string("custom");
 }
 
 AiState* state(Shell& s) {
@@ -594,6 +604,35 @@ void read_ai_files(Shell& s, const std::optional<std::string>& settings_text) no
   });
 }
 
+void ai_files_again(ConfigAgain& again, Shell& s, en::overlay::Space& space) noexcept {
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    AiState* st = state(s);
+    if (st == nullptr || !again.providers || (st->written_at != 0 && again.at_ms <= st->written_at)) return;
+    llm::Secret secrets = again.secrets ? std::move(*again.secrets) : llm::Secret();
+    const bool same_keys = secrets.reveal() == st->secrets.reveal();
+    if (st->providers_present && *again.providers == st->providers && same_keys) {
+      if (st->refused && st->config) {  // a hand edit that was refused, taken back
+        st->refused = false;
+        st->dirty = true;
+        log(Line("ai_again").word("result", "taken_back"));
+      }
+      return;
+    }
+    std::optional<llm::Config> cfg = load(*st, *again.providers, secrets);
+    if (!cfg) {
+      st->refused = true;
+      st->dirty = true;
+      log(Line("ai_again").word("result", "refused").flag("in_use", st->config.has_value()), LogLevel::Warn);
+      return;
+    }
+    if (!same_keys) st->rejected.clear();
+    commit(*st, std::move(*again.providers), std::move(secrets), std::move(*cfg));
+    (void)space.set_by_hand("ai.preset", preset_shown(*st));
+    log(Line("ai_again").word("result", "ready").num("providers", st->config->providers.size())
+            .word("preset", st->config->preset).flag("keys", !same_keys));
+  });
+}
+
 const en::overlay::AiFacts* ai_tick(Shell& s, bool gate_open, en::overlay::Space& space) noexcept {
   const en::overlay::AiFacts* out = nullptr;
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
@@ -602,11 +641,9 @@ const en::overlay::AiFacts* ai_tick(Shell& s, bool gate_open, en::overlay::Space
     st->gate_now = gate_open;
     if (!st->values_set) {
       st->values_set = true;
-      // The preset's row as the file has it (a choice the page offers, else Custom). Each job's model row follows the
-      // facts (the space's sync); each key's status is its provider's row (the providers topic).
-      std::string preset = st->config ? st->config->preset : std::string("cloud-budget");
-      if (preset != "cloud-budget" && preset != "cloud-nanogpt" && preset != "custom") preset = "custom";
-      space.set_value("ai.preset", preset);
+      // Each job's model row follows the facts (the space's sync); each key's status is its provider's row (the
+      // providers topic).
+      space.set_value("ai.preset", preset_shown(*st));
     }
     (void)gate_open;  // the handle's gate and its events are ai_pump's, every wake
     fill_facts(*st, space);

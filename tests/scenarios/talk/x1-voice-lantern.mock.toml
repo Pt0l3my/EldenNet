@@ -14,7 +14,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hm. Travellers pass, and some of them stop. That is company enough."
+text = "Travellers pass, and some of them stop. That is company enough."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -39,7 +39,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hm. Pilgrims, pedlars and the lost. Each thinks the road was made for them alone."
+text = "Pilgrims, pedlars and the lost. Each thinks the road was made for them alone."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -59,7 +59,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hm. Travellers bring it, now and then, in return for a place by the light."
+text = "Travellers bring it, now and then, in return for a place by the light."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -79,7 +79,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hm. The wind came from the east all day. Travellers say the weather is turning."
+text = "The wind came from the east all day. Travellers say the weather is turning."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -99,7 +99,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hm. Lights that move where no lamp stands. Walk the other way from them."
+text = "Lights that move where no lamp stands. Walk the other way from them."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -119,7 +119,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hm. Only the keeper of this lamp. Names matter less than light, at a crossroads."
+text = "Only the keeper of this lamp. Names matter less than light, at a crossroads."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -139,7 +139,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hm. Cut it clean and short, so the flame stands straight. A ragged wick smokes and wastes the oil."
+text = "Cut it clean and short, so the flame stands straight. A ragged wick smokes and wastes the oil."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -154,7 +154,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hm. So you have. The lamp is still lit, and so is the keeper."
+text = "So you have. The lamp is still lit, and so is the keeper."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -174,7 +174,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hm. That is for you to judge. Mind the dark between lamps."
+text = "That is for you to judge. Mind the dark between lamps."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -194,7 +194,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hm. Once, perhaps. Now I would not know what to do with my hands."
+text = "Once, perhaps. Now I would not know what to do with my hands."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -214,7 +214,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hm. Left to shelter, right to trouble, ahead to the river. That is the only map I keep."
+text = "Left to shelter, right to trouble, ahead to the river. That is the only map I keep."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -234,7 +234,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hm. It is a great deal, at a crossroads. Few roads are kind."
+text = "It is a great deal, at a crossroads. Few roads are kind."
 first_token_ms = 600
 chunk_ms = 40
 

@@ -531,7 +531,9 @@ void Surfaces::submit_line(std::vector<proto::UiEvent>& out) {
   const std::string line = editor_.text();
   if (line.empty()) return;
   const surfaces::Addressed to = surfaces::addressed(line, heard_names_);
-  if (to.who) {
+  if (last_box_ && last_box_->callout) {
+    out.emplace_back(proto::UiEvent::Submit{line});  // NPC §9.7: to the one called, whatever it starts with
+  } else if (to.who) {
     if (to.rest.empty()) return;  // a name alone says nothing
     out.emplace_back(proto::UiEvent::Submit{std::string(to.rest), heard_keys_[*to.who]});
   } else if (const surfaces::Addressed gone = surfaces::addressed(line, known_names_); gone.who) {
@@ -967,8 +969,8 @@ void Surfaces::open_settings_page() {
 
 bool Surfaces::take_sheet(const GraceUiEvent& e) {
   if (!sheet_open_) {
-    // The pad's Y opens it; its release goes with it.
-    if (e.kind != GRACEUI_EVENT_PAD || e.button != kPadButtonY) return false;
+    // The pad's Y opens it; its release goes with it. A call-out's box has no gear (NPC §9.7).
+    if (e.kind != GRACEUI_EVENT_PAD || e.button != kPadButtonY || (last_box_ && last_box_->callout)) return false;
     if (e.pressed != 0) open_sheet(true);
     return true;
   }
@@ -1537,7 +1539,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     // §3.5: who hears, by name and id, and every name the box has shown; read again only when the model changed, not
     // on every frame.
     if (!last_box_ || *last_box_ != box) {
-      heard_names_ = box.heard_by;
+      heard_names_ = box.callout ? std::vector<std::string>() : box.heard_by;  // a call-out has one it goes to
       heard_keys_ = box.heard_keys;
       heard_keys_.resize(heard_names_.size());
       const auto know = [&](const std::string& n) {
@@ -1545,8 +1547,8 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
           known_names_.push_back(n);
         }
       };
-      for (const std::string& n : box.heard_by) know(n);
-      know(box.partner);
+      for (const std::string& n : heard_names_) know(n);
+      if (!box.callout) know(box.partner);  // a call-out's label is no one's name
       for (const proto::HistoryLine& l : box.history) {
         know(l.speaker);
         know(l.listener);
@@ -1691,8 +1693,9 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
         // The box's own panel, shown, takes the keyboard and the pad, with the holder's events (D176), and the mouse
         // too when its talk key opened it and GraceUI has the pointer (proposal 0012 §3.7, O218 (a), amending O113):
         // GraceUI's pointer then starts at the input row's right end, never at the screen's centre. Opened by the pad
-        // chord, or with a GraceUI before 0.2.139, no pointer shows and the mouse stays the game's, as before.
-        bool mouse = pointer_cap_ && pressed_ != 0 && now <= pressed_ + 1000 && pressed_by_key_;
+        // chord, or with a GraceUI before 0.2.139, no pointer shows and the mouse stays the game's, as before; and for a
+        // call-out (NPC §9.7), whose box has nothing to click, while the world does not wait: the camera is the player's.
+        bool mouse = pointer_cap_ && pressed_ != 0 && now <= pressed_ + 1000 && pressed_by_key_ && !box.callout;
         GraceUiInputRequest req{};
         req.size = sizeof req;
         req.kind = GRACEUI_HOLDER_PANEL;

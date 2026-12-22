@@ -5,35 +5,22 @@
 
 #include "devkit_cmd.hpp"
 #include "match.hpp"
+#include "words.hpp"
 
 namespace en::dk::cmd {
 namespace {
 
-using gal::report::Key;
-using gal::report::Type;
+using namespace words;
 using gal::report::Writer;
 
-// The faults' names, in FaultKind's order.
-constexpr std::array<std::string_view, 10> kFaults = {"not_found", "busy",        "io",     "malformed", "damaged",
-                                                      "too_large", "unsupported", "no_key", "no_oodle",  "stopped"};
 constexpr std::array<std::string_view, 2> kOver = {"stored", "decrypted"};
 constexpr std::array<std::string_view, 3> kSalt = {"none", "before", "after"};
-static_assert(static_cast<std::size_t>(FaultKind::Stopped) + 1 == kFaults.size());
-
-constexpr Key U(std::string_view name) { return Key{name, Type::Unsigned}; }
-constexpr Key B(std::string_view name) { return Key{name, Type::Boolean}; }
-constexpr Key O(std::string_view name) { return Key{name, Type::Object}; }
-constexpr Key A(std::string_view name, Type element = Type::Object) { return Key{name, Type::Array, element}; }
-template <std::size_t N>
-constexpr Key W(std::string_view name, const std::array<std::string_view, N>& words) {
-  return Key{name, Type::Word, Type::Object, words};
-}
 
 constexpr auto kKeys = std::to_array<Key>({
     B("complete"), O("image"), U("file_bytes"), B("has_version"), A("file_version", Type::Unsigned), U("threads"),
     U("open_millis"),
     // each archive, by our own number
-    A("archives"), U("number"), B("usable"), W("fault", kFaults), U("found"),
+    A("archives"), U("number"), B("usable"), W("fault", kFaultWords), U("found"),
     // the unpacked copy
     O("copy"), U("files"), U("odd_names"), B("cut"), U("folders_dropped"), U("folders_added"), U("tried"),
     // every file looked up
@@ -54,14 +41,6 @@ constexpr auto kKeys = std::to_array<Key>({
 });
 constexpr gal::report::Vocabulary kVocabulary{"devkit_check", 1, kKeys};
 
-void refused(Writer& w, const FaultCounts& f) {
-  w.begin_object("refused");
-  for (std::size_t i = 0; i < f.of.size(); ++i) {
-    if (f.of[i] != 0) w.number(kFaults[i], f.of[i]);
-  }
-  w.end_object();
-}
-
 void part(Writer& w, std::string_view key, const MatchPart& p) {
   w.begin_object(key);
   w.boolean("ran", p.ran);
@@ -79,7 +58,7 @@ void part(Writer& w, std::string_view key, const MatchPart& p) {
     w.number("other_both", c.other_both);
     w.number("unreadable", c.unreadable);
     w.number("too_large", c.too_large);
-    refused(w, c.refused);
+    put_refused(w, c.refused);
     w.number("read_micros", c.read_micros);
     w.number("millis", c.millis);
     w.end_object();
@@ -102,7 +81,7 @@ void part(Writer& w, std::string_view key, const MatchPart& p) {
     w.begin_object("opened_binders");
     w.number("files", c.binders);
     w.number("inner_files", c.binder_files);
-    refused(w, c.binder_refused);
+    put_refused(w, c.binder_refused);
     w.end_object();
   }
   w.end_object();
@@ -157,7 +136,7 @@ proto::Expected<std::string, gal::report::Problem> write_report(const Match& m) 
   w.number("shorter", l.shorter);
   w.number("other_size", l.other_size);
   w.number("own_over", l.own_over);
-  refused(w, l.refused);
+  put_refused(w, l.refused);
   w.boolean("cut", l.cut);
   w.number("millis", l.millis);
   w.end_object();
@@ -176,7 +155,7 @@ proto::Expected<std::string, gal::report::Problem> write_report(const Match& m) 
   w.end_object();
   w.number("odd_header", s.odd_header);
   w.number("binders", s.binders);
-  refused(w, s.refused);
+  put_refused(w, s.refused);
   w.boolean("cut", s.cut);
   w.number("millis", s.millis);
   w.end_object();

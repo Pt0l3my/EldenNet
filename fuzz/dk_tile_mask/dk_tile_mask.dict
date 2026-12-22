@@ -1,0 +1,9 @@
+# The words of a mask file.
+"<?xml "
+"?>"
+"<MapTileMaskList id=\""
+"</MapTileMaskList>"
+"<MapTileMask exists=\"1\" id=\""
+"\" mask=\""
+"\" />"
+"4294967295"

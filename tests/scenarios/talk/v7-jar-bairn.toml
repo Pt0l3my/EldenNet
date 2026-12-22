@@ -1,0 +1,46 @@
+# jar_bairn, for V7 (docs/lore/reviews/V7 on docs/lore): the second line of a talk whose first reply, ours, holds
+# the saying allowed once a talk. The set asks the second line alone, with the prompt's note that the saying has had
+# its turn and without it. Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v7-jar-bairn"
+persona = "jar_bairn"
+overrides = "pilot-overrides"
+mock = "v7-jar-bairn.mock.toml"
+
+[world]
+param = 81433
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "fresh"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is this place?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "say"
+text = "Do you like it here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0

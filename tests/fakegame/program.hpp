@@ -294,8 +294,10 @@ struct Options {
   // Own-initiative lines (v0.4 slice 3; the barks' cases): --foe-actor I puts the I-th character near (from 1) on a
   // hostile team, 6 (a number of ours that EldenNet's core counts hostile, as its teams.toml would); --hit-foe-at F has
   // the player strike it at frame F (its health a tenth of its most lower, its last hit the player's), with one
-  // `foe_hit` line; --no-camera leaves the camera's view unset, so that the camera group reads nothing.
+  // `foe_hit` line; --no-camera leaves the camera's view unset, so that the camera group reads nothing. --foe-ahead M
+  // (the call-out's case) keeps it M metres ahead of the player along the camera's view, instead of on its ring.
   std::uint32_t foe_actor = 0;
+  std::uint32_t foe_ahead = 0;
   std::uint64_t hit_foe_at = 0;
   bool no_camera = false;
   // --one-block: every character near in the player's own block (0x0A1B0000, outside the open world's areas), so that

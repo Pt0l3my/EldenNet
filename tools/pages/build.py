@@ -50,7 +50,7 @@ PROTOCOL_MINOR = 32  # the floor's (GraceUI refuses page data of a newer minor, 
 #                     and pickers (D192 to D196)
 SPACE_FIELDS = ("id", "name", "settings_schema", "commands", "slow_commands", "sensitive_commands", "quick", "scope")
 PAGE_FIELDS = ("id", "category", "name", "description", "help", "related", "increment", "tag", "actions", "master",
-               "tabs", "sections", "live", "browser_only", "shown_with", "gate", "ribbon", "pc_only", "scoped")
+               "tabs", "sections", "live", "browser_only", "shown_with", "gate", "ribbon", "pc_only", "flow", "scoped")
 SETTING_FIELDS = ("key", "type", "default", "min", "max", "step", "unit", "choices", "choices_from", "third", "label",
                   "help", "synonyms", "home", "effect", "availability", "locked", "sensitive")
 DELIMITER = ")space\""

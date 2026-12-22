@@ -59,6 +59,8 @@ class Install {
   [[nodiscard]] proto::Expected<Entry, Fault> find(std::string_view path, StopToken stop = {}) const;
   // Archive::read of the entry's archive.
   [[nodiscard]] proto::Expected<FileBytes, Fault> read(const Entry& entry, StopToken stop = {}) const;
+  [[nodiscard]] proto::Expected<std::vector<std::byte>, Fault> read_piece(const Entry& entry, std::uint64_t at,
+                                                                          std::uint64_t bytes) const;
 
  private:
   friend proto::Expected<Install, Fault> open_install(InstallFiles files, const Limits& limits, StopToken stop);

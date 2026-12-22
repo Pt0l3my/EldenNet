@@ -113,6 +113,15 @@ TEST_CASE("archive: every file is found and read back, encrypted or not") {
         CHECK(*start == Bytes(expected.begin(), expected.begin() + static_cast<std::ptrdiff_t>(
                                                                        std::min(n, expected.size()))));
       }
+      for (int i = 0; i < 12; ++i) {  // and any piece of it
+        const std::size_t from = rng() % (expected.size() + 1), n = i == 0 ? expected.size() + 9 : rng() % 70;
+        const auto piece = a.read_piece(*e, from, n);
+        REQUIRE(piece);
+        const std::size_t to = std::min(expected.size(), from + n);
+        CHECK(*piece == Bytes(expected.begin() + static_cast<std::ptrdiff_t>(from),
+                              expected.begin() + static_cast<std::ptrdiff_t>(to)));
+      }
+      CHECK(kind(a.read_piece(*e, expected.size() + 1, 1)) == FaultKind::Malformed);
     }
     CHECK(kind(a.find(hash("/invented/none"))) == FaultKind::NotFound);
   }

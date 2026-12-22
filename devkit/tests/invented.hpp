@@ -136,11 +136,13 @@ struct Inner {
 };
 struct BinderSpec {
   std::vector<Inner> files;
-  unsigned form = 0x74;        // as its bits mean it: numbers, names, own sizes, 8-byte places...
+  unsigned form = 0x74;        // as its bits mean it: 0x02 numbers, 0x04 and 0x08 names, 0x10 8-byte places, 0x20 own sizes
   bool big = false;
   bool bits_turned = true;     // the form and the flags written with their bits the other way round
   bool wide = true;            // 16-bit names
 };
 Bytes binder(const BinderSpec& spec);
+// The same in two files: the header and the names, and the bytes.
+std::pair<Bytes, Bytes> split_binder(const BinderSpec& spec);
 
 }  // namespace invented

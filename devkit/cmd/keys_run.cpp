@@ -10,6 +10,7 @@
 #include "devkit_cmd.hpp"
 #include "en/dk/file.hpp"
 #include "key_check.hpp"
+#include "say.hpp"
 #include "shared.hpp"
 
 namespace en::dk::cmd {
@@ -19,7 +20,7 @@ namespace fs = std::filesystem;
 
 constexpr std::uint64_t kMaxIndexBytes = 64ull << 20;
 
-const char* how(OpenedBy by) {
+Word how(OpenedBy by) {
   switch (by) {
     case OpenedBy::Plain: return "opened, never encrypted";
     case OpenedBy::Text: return "opened, with a key found in its text form";
@@ -70,6 +71,7 @@ int run_keys(int argc, char** argv) {
   }
   if (exe_path.has_value() == ask || out.empty()) return usage("one of <exe> and --ask, and --out, are needed");
   show_disclosure(stdout);
+  keep_log(out);
   if (ask) {
     exe_path = asked(ask_executable(), "the game's executable");
     if (!exe_path) return 2;
@@ -77,21 +79,20 @@ int run_keys(int argc, char** argv) {
 
   const auto exe = read_file(*exe_path, kMaxExeBytes);
   if (!exe) {
-    std::fputs("devkit: the executable cannot be read, or is larger than 1 GiB\n", stderr);
+    complain("the executable cannot be read, or is larger than 1 GiB");
     return 3;
   }
   const auto image = en::gal::read_image(en::gal::SpanSource(*exe), en::gal::ImageLayout::File);
   if (!image) {
-    std::fprintf(stderr, "devkit: the executable is not a PE32+ image for x64: %s\n",
-                 en::gal::describe(image.error()).c_str());
+    complain("the executable is not a PE32+ image for x64");
     return 3;
   }
 
   const FoundArchives found = find_archives(exe_path->has_parent_path() ? exe_path->parent_path() : ".");
   const std::vector<ArchivePaths>& archives = found.archives;
   if (archives.empty()) {
-    std::fputs("devkit: no archives beside the executable. Choose the eldenring.exe in the game's Game folder, where\n"
-               "the large .bdt files are.\n", stderr);
+    complain("no archives beside the executable. Choose the eldenring.exe in the game's Game folder, where\n"
+             "the large .bdt files are.");
     return 4;
   }
   std::vector<std::vector<std::byte>> indexes;
@@ -101,35 +102,34 @@ int run_keys(int argc, char** argv) {
     std::error_code ec;
     const std::uintmax_t data_bytes = fs::file_size(a.data, ec);
     if (!index || ec) {
-      std::fprintf(stderr, "devkit: archive %zu cannot be read, or its index is larger than 64 MiB\n", indexes.size());
+      complain("archive {} cannot be read, or its index is larger than 64 MiB", indexes.size());
       return 4;
     }
     indexes.push_back(std::move(*index));
     input.push_back(ArchiveInput{indexes.back(), data_bytes, a.depth});
   }
 
-  std::printf("devkit: %zu archives. Looking for their keys; this takes from a few seconds to about %u minutes.\n",
-              archives.size(), static_cast<unsigned>(options.trial_limit.count() / 60'000 + 1));
-  std::fflush(stdout);
+  say("{} archives. Looking for their keys; this takes from a few seconds to about {} minutes.",
+      archives.size(), options.trial_limit.count() / 60'000 + 1);
   const KeyCheck check = check_keys(*exe, *image, input, options);
 
   if (const int refused = put_report(write_report(check), keys_vocabulary(), out); refused != 0) return refused;
 
   for (std::size_t i = 0; i < check.archives.size(); ++i) {
     const ArchiveCheck& a = check.archives[i];
-    std::printf("devkit: archive %zu: %s", i, how(a.by));
     if (a.opened()) {
-      std::printf("; %llu entries, %s", static_cast<unsigned long long>(a.index.entries),
-                  a.index.holds() ? "its index holds" : "its index is not as expected");
+      say("archive {}: {}; {} entries, {}", i, how(a.by), a.index.entries,
+          a.index.holds() ? Word("its index holds") : Word("its index is not as expected"));
+    } else {
+      say("archive {}: {}", i, how(a.by));
     }
-    std::puts("");
   }
   if (check.trial_ran) {
-    std::printf("devkit: every number in the file was tried as a key: %llu s%s\n",
-                static_cast<unsigned long long>(check.trial_millis / 1000), check.trial_cut ? ", cut by its time limit" : "");
+    say("every number in the file was tried as a key: {} s{}",
+        check.trial_millis / 1000, check.trial_cut ? Word(", cut by its time limit") : Word(""));
   }
-  if (found.alone != 0) std::printf("devkit: %u more index files have no data file beside them\n", found.alone);
-  std::printf("devkit: %zu of %zu archives opened; the report is written\n", check.opened(), check.archives.size());
+  if (found.alone != 0) say("{} more index files have no data file beside them", found.alone);
+  say("{} of {} archives opened; the report is written", check.opened(), check.archives.size());
   return check.complete() ? 0 : 1;
 }
 

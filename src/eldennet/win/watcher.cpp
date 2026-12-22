@@ -8,6 +8,10 @@
 // - Where the files differ from the last read's, their parts are made here (content_again.hpp), away from T6, which
 //   takes the newest once no conversation is open (conversation.cpp).
 // - Nothing but the folder's own files is looked at, no link is followed, and the log has counts and times alone.
+//
+// And the config folder: once a change in it rests, settings.toml, providers.toml and secrets.toml are read again and
+// handed to T6, which takes what the player changed by hand and knows EldenNet's own writes by their values (overlay.cpp,
+// ai.cpp). A file that is not there, or can't be read then, changes nothing.
 #include <algorithm>
 #include <array>
 #include <memory>
@@ -67,8 +71,8 @@ struct Watched {
   std::wstring root;
   std::unique_ptr<ContentRead> read;
   ec::LastLoaded last;
-  ChangeSignal folder, beside;
-  en::shell::Settle settle;
+  ChangeSignal folder, beside, config;
+  en::shell::Settle settle, config_settle;
   int tries = 0;
   bool asked = false;  // T6 wants one whatever it holds
 };
@@ -95,6 +99,20 @@ void look_again(Shell& s, Watched& w) {
       ContentNext{std::move(again), w.last, now->left_out, at, now->realm});
   w.read = std::move(now);
   const std::unique_ptr<ContentNext> older(s.content_next.exchange(next.release(), std::memory_order_acq_rel));
+  SetEvent(s.wake);
+}
+
+void config_again(Shell& s) {
+  const std::wstring root = s.paths.data + L"\\config\\";
+  constexpr std::size_t kMax = 64u << 10;  // as T1 reads them (ai.cpp)
+  auto again = std::make_unique<ConfigAgain>();
+  again->at_ms = since_ms();
+  again->settings = read_text(root + L"settings.toml", en::shell::kMaxSettingsBytes);
+  again->providers = read_text(root + L"providers.toml", kMax);
+  if (std::optional<std::string> secrets = read_text(root + L"secrets.toml", kMax)) {
+    again->secrets = en::llm::Secret(std::move(*secrets));
+  }
+  const std::unique_ptr<ConfigAgain> older(s.config_next.exchange(again.release(), std::memory_order_acq_rel));
   SetEvent(s.wake);
 }
 
@@ -133,13 +151,19 @@ DWORD WINAPI watcher_main(void* param) noexcept {
           w->folder.open(w->root, true, kFileChanges);
           if (w->folder.up()) w->settle.changed(now);
         }
+        if (w && !w->config.up()) {
+          w->config.open(s.paths.data + L"\\config", false, kFileChanges);
+          if (w->config.up()) w->config_settle.changed(now);
+        }
       }
       if (std::unique_ptr<ContentRead> from{s.watch_from.exchange(nullptr, std::memory_order_acq_rel)};
           from && !s.paths.data.empty()) {
         w = std::make_unique<Watched>(s, std::move(from));
         w->beside.open(s.paths.data, false, FILE_NOTIFY_CHANGE_DIR_NAME);
         w->folder.open(w->root, true, kFileChanges);
+        w->config.open(s.paths.data + L"\\config", false, kFileChanges);
         w->settle.changed(now);  // what changed between T1's read and the signals
+        w->config_settle.changed(now);
       }
       if (w && s.watch_ask.exchange(false, std::memory_order_acq_rel)) {
         w->asked = true;
@@ -150,14 +174,19 @@ DWORD WINAPI watcher_main(void* param) noexcept {
         en::proto::ffi_guard(en::proto::Component::DllMain, [&] { look_again(s, *w); });
         now = since_ms();
       }
+      if (w && w->config_settle.take(now)) {
+        en::proto::ffi_guard(en::proto::Component::DllMain, [&] { config_again(s); });
+        now = since_ms();
+      }
 
-      std::array<HANDLE, 3> on{};
+      std::array<HANDLE, 4> on{};
       DWORD n = 0;
       if (s.watch_wake != nullptr) on[n++] = s.watch_wake;
       if (w && w->folder.up()) on[n++] = w->folder.get();
       if (w && w->beside.up()) on[n++] = w->beside.get();
+      if (w && w->config.up()) on[n++] = w->config.get();
       std::uint64_t until = next_look;
-      if (w) until = std::min(until, w->settle.due().value_or(until));
+      if (w) until = std::min({until, w->settle.due().value_or(until), w->config_settle.due().value_or(until)});
       const auto left = static_cast<DWORD>(until > now ? until - now : 0);
       if (n == 0) {
         Sleep(left);
@@ -170,10 +199,15 @@ DWORD WINAPI watcher_main(void* param) noexcept {
         w->folder.again();
         w->settle.changed(since_ms());
       } else if (w && got < n && on[got] == w->beside.get()) {
-        // The overrides folder may be new, gone or another one by now: its signal is taken anew.
+        // Either folder may be new, gone or another one by now: its signal is taken anew.
         w->beside.again();
         w->folder.open(w->root, true, kFileChanges);
+        w->config.open(s.paths.data + L"\\config", false, kFileChanges);
         w->settle.changed(since_ms());
+        w->config_settle.changed(since_ms());
+      } else if (w && got < n && on[got] == w->config.get()) {
+        w->config.again();
+        w->config_settle.changed(since_ms());
       }
     }
   });

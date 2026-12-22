@@ -9,13 +9,13 @@ moved it to GraceUI 0.2.5's ABI 1.2 (§19, §23, §24, §26 to §29, §33, §34 
 C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §33, §47 to §50): the lower third, the chat
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
-It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at f57f8b7, GraceUI
-0.2.144, ABI 1.20, protocol 1.32, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
+It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 02222be, GraceUI
+0.2.145, ABI 1.20, protocol 1.32, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
 page keys, D306, desktop of windows, G46, and capture bytes, D373, it does not use; its log, D323, its set_panel_bounds,
 D350 (one set of panels for the session, moved in place at each display), its pictures, D369, its pointer, D374
 (the box's mouse, proposal 0012 §3.7), and its open_page, D375 (the box's sheet opening its settings' page, §3.6), it
 calls behind their has_cap;
-built and tested against GraceUI 0.2.144, f57f8b7; its floor,
+built and tested against GraceUI 0.2.145, 02222be; its floor,
 0.2.141, for the space's topics past 64 (D379, protocol 1.32: 128), which an older registration refuses, with 0.2.137's
 step's picture in the Journey graph (D370, D371, protocol 1.31: a node's `image`, which an older
 registration refuses), with 0.2.135's Journey chains (D368, protocol 1.30: chains, their rows and a private detail
@@ -381,7 +381,7 @@ DLL keeps on T6 (null before the first load: an empty body, each section's own w
   none: left out); knowledge and event rules as "Included", never counted (SP5).
 - **Your overrides** (`overrides`, a table): each file of the overrides folder by its path relative to it (PV5:
   `shown_path`, checked in en-core and again here; anything else on a row "Other files"), its state (Loaded, Refused,
-  "Refused: its version before stays in use", "Not loaded: another file was refused", or Not read for a file the DLL
+  "Refused: the earlier version stays in use", "Not loaded: another file was refused", or Not read for a file the DLL
   left out), and a row per problem with its line
   and the content layer's fixed words, which name a key's path and never a value of the file.
 - **Turned off** (`off`, a key-value list): disable.toml's personas and cards by id, its knowledge entries, triggers and
@@ -604,6 +604,25 @@ Workshop alone, and no setting is homed there. **Workshop is on this PC alone, b
 and each `workshop.*` topic say `pc_only = true` (D264, protocol 1.20; the owner's O132 (a)), so GraceUI's server leaves
 the page out of a paired device's page data and refuses a device's watch of a Workshop topic with not_now, "Only on the
 PC the game runs on.", and `recording.set`, named on Workshop alone, stays sensitive.
+
+## First light, the first-run setup (`setup.hpp`, page `setup`; PAGES §4.6.10; S15.1.a; GraceUI D278)
+
+A flow page outside the rail, its six tabs its steps, which GraceUI draws in both views with Back, Skip, Next and
+Done: the launcher's four notices, how EldenNet stands and its problems, the preset with its provider and key, the
+self-test, prepared lines, and what is ready with how to talk, which names the talk key as GraceUI binds it. Each step
+shows what the pages show, by their own topics and commands, and settings as shortcuts: it homes nothing.
+
+- **`Setup`** is the state machine, without the game: the space gives it `SetupFacts` (whether conversations' provider
+  may answer, the newest self-test, how EldenNet stands), answers `wizard.step` {step, go} from it and publishes
+  `wizard` {step, done, blocked, start, sentence, checks}. A press for a step that is not the one shown is a `conflict`,
+  so one press never moves twice. The provider's, the self-test's and prepared lines' steps wait, in words, for what
+  they ask, and may be skipped; a skipped step is not checked.
+- **It asks to be shown once**, on a first run: no `setup.done` in settings.toml and no provider that may answer,
+  judged once a session when the providers' file has been read, never under the banner nor while settings.toml is
+  refused. `take_setup_invite` is true that one time, and the DLL posts `kSetupInvite` as a notice at the title or in
+  the world, for 20 s: GraceUI opens nothing by itself, and lands the menu's next opening on the flow.
+- **Done** is a change, `setup.done`, which the DLL writes to settings.toml with the session's others. Run setup again
+  (Settings › Interface, `wizard.restart`) goes back to the first step and clears no choice.
 
 ## The journey's pictures (`pictures.hpp`, `overlay.hpp`; S14.3.e; WHY§1129; GraceUI D369)
 

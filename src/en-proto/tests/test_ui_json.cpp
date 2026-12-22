@@ -131,6 +131,10 @@ TEST_CASE("the model's parts round-trip, every field away from its default") {
   for (const auto& line : sample_box().history) round_trip(line);
   round_trip(sample_box());
   round_trip(TalkHint{HintVerb::Next, "Merrit of the Ferry", ChrHandle{kBigHandle}});
+  round_trip(TalkHint{HintVerb::CallOut, "Ferry guard", ChrHandle{kBigHandle}});
+  ChatBox callout = sample_box();
+  callout.callout = true;
+  round_trip(callout);
   round_trip(Toast{1u << 30, ToastLevel::Info, "They have nothing to say to you."});
 
   // The form: words in snake_case, ids and handles as integers, exact past 2^53.
@@ -271,6 +275,7 @@ TEST_CASE("names") {
   CHECK(std::string(to_string(BoxView::Open)) == "open");
   CHECK(std::string(to_string(HistoryLine::Who::Npc)) == "npc");
   CHECK(std::string(to_string(HintVerb::Next)) == "next");
+  CHECK(std::string(to_string(HintVerb::CallOut)) == "call_out");
   CHECK(std::string(to_string(ToastLevel::Warning)) == "warning");
   CHECK(std::string(to_string(OpenVia::PadChord)) == "pad_chord");
   CHECK(std::string(to_string(CloseReason::InputLost)) == "input_lost");

@@ -36,6 +36,19 @@ from you, on a loading screen and when you die.
 > **Note.** This version shows no on-screen keyboard. On a pad, the box opens, but you type with a keyboard, or with
 > an on-screen keyboard your system or Steam offers.
 
+## Calling out
+
+Soldiers and other common fighters hold no conversations, but one who has not noticed you may answer a shout.
+
+1. With nobody near to talk with, look at a fighter between 10 and 20 metres away. A hint shows **B** and **Call out**,
+   with what they are.
+2. Press **B**. A small box with a red edge opens. The world does not wait, and the camera stays yours.
+3. Type one line, up to 80 characters, and press **Enter**. The box closes, and they call back in one line.
+
+Danger closes the box and keeps your line for a minute. While you are locked on, in a fight or too close to a foe, the
+talk key tells you that now is not the time. Nothing said this way changes anything in the game, and nobody remembers
+it. **Behaviour › Conversation** turns it off.
+
 ## In GraceUI's menu
 
 - **F5** again, or **Esc** or **B** at the top level, closes the menu. Esc and B close a pop-up first, then go back a

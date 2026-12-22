@@ -429,6 +429,7 @@ void Core::take_content(ContentParts parts) {
     }
     if (f.path.rfind("prompts/decisions/", 0) == 0) decision_prompts_.push_back(f);
     if (f.path.rfind("prompts/pool/", 0) == 0 || f.path.rfind("prompts/live/", 0) == 0 ||
+        f.path.rfind("prompts/callout/", 0) == 0 ||
         f.path.rfind("prompts/registers/", 0) == 0) {
       pool_prompts_.push_back(f);
     }
@@ -447,6 +448,7 @@ void Core::take_content(ContentParts parts) {
   pool_cards_.insert(pool_cards_.end(), identity_.persona_cards().begin(), identity_.persona_cards().end());
   pools_.set_cards(pool_cards_);
   barks_.clear();
+  callout_.clear();
   heard_.clear();
   knowledge_ = std::move(parts.knowledge);
   realm_ = parts.realm;
@@ -557,6 +559,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
         if (to == Phase::Loading || to == Phase::Title) {
           id_cache_.clear();  // handles are not kept across (NPC §2.3)
           barks_.clear();     // nor lines, rings, keys and squads (NPC §9.5)
+          callout_.clear();
           heard_.clear();     // nor what was heard
         }
         break;
@@ -635,6 +638,7 @@ Outputs Core::step(CoreInput input, Mono now) {
   const proto::UiEvent* ui = nullptr;
   const proto::UiEvent* bark_ui = nullptr;  // the bark scheduler's own: BarkShown and BarkDropped
   const proto::UiEvent* own_ui = nullptr;   // an own line's page shown (no conversation)
+  const proto::UiEvent* callout_ui = nullptr;  // the call-out's box's (callout.hpp)
   const proto::LlmEvent* llm = nullptr;
   const proto::LlmEvent* own_llm = nullptr;  // an own line's call
   std::visit(Overloaded{
@@ -670,6 +674,8 @@ Outputs Core::step(CoreInput input, Mono now) {
                    } else if (const auto* p = std::get_if<proto::UiEvent::PageShown>(&e.event);
                               p != nullptr && p->page.conv == 0) {
                      own_ui = &e;  // an own line's page: no conversation's
+                   } else if (callout_.takes(e, now)) {
+                     callout_ui = &e;
                    } else {
                      if (std::holds_alternative<proto::UiEvent::OpenChat>(e.event) &&
                          store_.mode() == StorePath::Mode::Choice) {
@@ -742,7 +748,7 @@ Outputs Core::step(CoreInput input, Mono now) {
     run_names(*last_, now, out);
   }
   run_conversation(at, snapshot != nullptr, ui, llm, out);
-  run_barks(at, bark_ui, own_ui, own_llm, out);
+  run_barks(at, bark_ui, own_ui, callout_ui, own_llm, out);
   hear(at, out);
   track_barks(out);
   run_memory(at, out);
@@ -995,8 +1001,8 @@ BarkWorld Core::bark_world(Mono at) const {
   return w;
 }
 
-void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* own_ui, const proto::LlmEvent* own_llm,
-                     Outputs& out) {
+void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* own_ui, const proto::UiEvent* callout_ui,
+                     const proto::LlmEvent* own_llm, Outputs& out) {
   speak_record(out.events);
   BarksIn in;
   in.events = &out.events;
@@ -1051,6 +1057,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
     pools_.saw(*a.card, a.ref.variant < vs.size() ? std::string_view(vs[a.ref.variant].id) : std::string_view("-"));
   }
   pools_.pump(out.db);
+  run_callout(callout_ui, in, ctx, out);
   BarksOut b = barks_.step(std::move(in), ctx);
   out.ui.barks = std::move(b.views);
   // The own line's call and display, and every persona's line shown as its own NpcSaid (P).
@@ -1070,13 +1077,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   }
   for (augur::Event& e : b.said) {
     e.id = augur_.next_id();
-    if (last_ && last_->player) e.place.block = last_->player->block;
-    if (last_ && last_->place) {
-      e.place.place_id = last_->place->place_id;
-      e.place.region = last_->place->region;
-    }
-    augur_.resolve_audience(e, view_);
-    out.events.push_back(std::move(e));
+    append_said(std::move(e), out);
   }
   // The event monitor's Decisions, before the notes move on.
   FateAt when;
@@ -1092,6 +1093,47 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   for (const Refused& r : b.own.refused) fates_.refused(r, true, when);
   out.barks = std::move(b.notes);
   for (BarkNote& n : b.own.notes) out.barks.push_back(std::move(n));
+}
+
+// A line's event where the Tarnished stands, with those who heard it.
+void Core::append_said(augur::Event e, Outputs& out) {
+  if (last_ && last_->player) e.place.block = last_->player->block;
+  if (last_ && last_->place) {
+    e.place.place_id = last_->place->place_id;
+    e.place.region = last_->place->region;
+  }
+  augur_.resolve_audience(e, view_);
+  out.events.push_back(std::move(e));
+}
+
+// The call-out (NPC §9.7), before the scheduler: its box is an input epoch and, with the reply awaited, holds the lines
+// NPCs start as a conversation does; its reply is the scheduler's to show.
+void Core::run_callout(const proto::UiEvent* ui, BarksIn& in, const BarkContext& ctx, Outputs& out) {
+  CalloutIn ci;
+  ci.snapshot = last_.get();
+  ci.around = &conversation_.surroundings();
+  ci.world = &in.world;
+  ci.ctx = &ctx;
+  ci.live = &in.live;
+  ci.said = &barks_.live();
+  ci.ui = ui;
+  ci.nobody = key_left_.nobody;
+  ci.call = key_left_.call;
+  ci.next_id = [this] { return augur_.next_id(); };
+  CalloutOut co = callout_.step(ci);
+  if (co.opened) {
+    conversation_.box_elsewhere();
+    in.world.epoch = conversation_.epoch();
+  }
+  in.world.conversation_open = in.world.conversation_open || callout_.busy();
+  in.world.quiet_until = std::max(in.world.quiet_until, callout_.quiet_until());  // none is before every time
+  callout_.show(out.ui);
+  if (co.notice) conversation_.notice(co.notice->cls, co.notice->level, std::move(co.notice->text), in.world.now.mono);
+  for (proto::LlmRequest& r : co.requests) out.requests.push_back(std::move(r));
+  for (CallNote& n : co.calls) out.calls.push_back(std::move(n));
+  for (const proto::RequestId id : co.cancels) out.cancels.push_back(id);
+  if (co.sent) append_said(std::move(*co.sent), out);
+  in.called = std::move(co.line);
 }
 
 // ARCH §6.8: L2, then L4 with a healthy dialogue model and every group up, L3 with one optional group tripped, and
@@ -1143,6 +1185,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.log = &log_;
   w.knowledge = content_loaded_ ? &known_ : nullptr;
   w.chat = behaviour_.features.chat;
+  w.callout = callout_.target();
   w.self_awareness = behaviour_.features.self_awareness;
   w.safety = behaviour_.safety;
   if (content_loaded_ && identity_.loaded()) {  // DESIGN §7.6: what the player lets each persona do
@@ -1193,6 +1236,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     w.answer = ConversationWorld::Answer{a->speaker, a->text, a->view};
   }
   ConversationOutput co = conversation_.step(in);
+  key_left_ = {co.nobody, co.call};
   if (conversation_.state() != proto::ConvState::Closed) barks_.own().answered();  // the window closes
   for (const Commit& c : co.commits) log_.apply(c);  // in the same step (NPC §8.7 item 5), and to the store below
   store_.write(out.events, directory_, content_loaded_ ? &known_ : nullptr, at);

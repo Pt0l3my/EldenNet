@@ -1,0 +1,41 @@
+# The call-out (NPC §9.7; DESIGN §9.6), in the core mode: a soldier 14 m off, unaware, is called out to and answers in one
+# line, on the live slot and from its written lines where the model says nothing or fails; another beyond 20 m, one
+# within 10 m (danger) and a fight get no box. No S8 signal is asked of an answer (O44). Our own positions and numbers.
+route callout
+mode core
+seeds 5
+step 250
+end 90000
+model echo
+card godrick_soldier verified
+card godrick_soldier scripted=none
+off idle
+off greet_npc
+
+at 0     spawn player hp=1000/1000 pos=0,0,0
+at 0     place 61001
+at 0     spawn sentry card=godrick_soldier team=6 pos=14,0,0 hp=500/500
+at 8000  call Who holds this gate tonight?
+at 16000 model silence
+at 17000 call Open it, then.
+at 25000 model fail
+at 26000 call Have you no tongue?
+at 33000 model echo
+at 34000 move sentry to=9,0,0 over=500
+at 36000 call Good evening.
+at 40000 move sentry to=22,0,0 over=500
+at 42000 call Can you hear me from here?
+at 50000 move sentry to=15,0,0 over=500
+at 52000 call One more word with you.
+at 60000 hit player -> sentry dmg=60
+at 61000 call Hold, hold!
+
+expect line trigger=addressed speaker=sentry count 4
+expect line trigger=addressed has=You_call,_who_holds_this_gate within 8000..9000
+expect line trigger=addressed within 17000..18000
+expect line trigger=addressed within 26000..27000
+expect no line trigger=addressed within 28000..51000
+expect line trigger=addressed has=You_call,_one_more_word_with within 52000..53000
+expect no line trigger=addressed within 53500..90000
+expect count 4 CalloutSent
+expect count 4 CalloutReplied

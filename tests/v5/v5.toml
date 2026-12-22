@@ -1,0 +1,21 @@
+# V5: Rennala and Aureliette with more to say (docs/lore/reviews/V5 on docs/lore), three times on every server.
+#   eldennet-engine eval --set tests/v5/v5.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/v5/v5.toml --jobrunner-results <results.jsonl> --report <local.json>
+schema = 1
+name = "v5"
+
+[[run]]
+pack = "v5-more-to-say"
+code = "ms"
+kind = "test_question"
+scenario = "../scenarios/talk/v5-rennala.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "v5-more-to-say"
+code = "ms"
+kind = "test_question"
+scenario = "../scenarios/talk/v5-aureliette.toml"
+arms = ["positive"]
+repeat = 3

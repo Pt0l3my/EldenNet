@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <functional>
 #include <map>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -76,23 +77,34 @@ std::string with(std::string text, const std::string& from, const std::string& t
   return text.replace(at, from.size(), to);
 }
 
+// Every row of a shipped character is one whose name the owner's game showed to be theirs (S14.1.b): verified, with the
+// name's id beside it, so a row the game gives to another name is seen at the resolve.
+void check_bound(const PersonaRow& row) {
+  CHECK_FALSE(row.npc_params.empty());
+  for (const NpcParamRow& r : row.npc_params) {
+    CAPTURE(r.param);
+    CHECK(r.verified);
+    CHECK(r.expect_name_id != 0);
+  }
+}
+
 }  // namespace
 
-TEST_CASE("the shipped pack loads: the pilot with its lead row, and the test persona, test_only, with its typed fields") {
+TEST_CASE("the shipped pack loads: the pilot with its rows, and the test persona, test_only, with its typed fields") {
   const auto files = builtin_content();
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
-  REQUIRE(persona_rows(pack->rows) == 44);  // Kalé, forty-two unbound drafts (S14.1.b) and the test persona
+  REQUIRE(persona_rows(pack->rows) == 44);  // Kalé, forty-two drafts (S14.1.b) and the test persona
   const PersonaRow* keeper = pack->row("lantern_keeper");
   REQUIRE(keeper != nullptr);
   CHECK(keeper->test_only);
   CHECK(keeper->npc_params.empty());
-  // The pilot (NPC §2.1, §3.4): one NpcParam row and its flag block, both leads until S1 and S6.
+  // The pilot (NPC §2.1, §3.4): his NpcParam rows, and his flag block, a lead until S6.
   const PersonaRow* kale = pack->row("kale");
   REQUIRE(kale != nullptr);
   CHECK_FALSE(kale->test_only);
-  REQUIRE(kale->npc_params.size() == 1);
-  CHECK_FALSE(kale->npc_params[0].verified);
+  check_bound(*kale);
+  CHECK(kale->npc_params[0].param == 32000000);
   CHECK(kale->entity_ids.empty());
   REQUIRE(kale->flag_block.has_value());
   CHECK(kale->flag_block->alias == "kale");
@@ -117,7 +129,7 @@ TEST_CASE("the shipped pack loads: the pilot with its lead row, and the test per
   CHECK(pack->hash != 0);
 }
 
-TEST_CASE("Boc, an unbound draft (S14.1.b): his persona loads with the shipped content, with no row to bind him") {
+TEST_CASE("Boc, a draft (S14.1.b): his persona loads with the shipped content, bound by rows of two names") {
   const auto files = builtin_content();
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
@@ -125,7 +137,10 @@ TEST_CASE("Boc, an unbound draft (S14.1.b): his persona loads with the shipped c
   REQUIRE(row != nullptr);
   CHECK(row->enabled);
   CHECK_FALSE(row->test_only);
-  CHECK(row->npc_params.empty());  // his rows bind after S1's capture
+  check_bound(*row);
+  std::set<std::uint32_t> names;
+  for (const NpcParamRow& r : row->npc_params) names.insert(r.expect_name_id);
+  CHECK(names.size() == 2);  // before and after his change of trade
   CHECK(row->entity_ids.empty());
   REQUIRE(row->flag_block.has_value());  // his block came with his stage track (S14.1.c), a lead
   CHECK(row->flag_block->alias == "boc");
@@ -172,7 +187,7 @@ TEST_CASE("NPC §3.1: every shipped persona holds 3 to 8 subjects and 2 to 6 sti
   CHECK(shipped >= 40);
 }
 
-TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags on every persona") {
+TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields and tags on every persona") {
   const auto files = builtin_content();
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
@@ -184,7 +199,7 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
     REQUIRE(row != nullptr);
     CHECK(row->enabled);
     CHECK_FALSE(row->test_only);
-    CHECK(row->npc_params.empty());  // their rows bind after S1's capture
+    check_bound(*row);
     const Persona* p = pack->persona(id);
     REQUIRE(p != nullptr);
     REQUIRE(!p->stages.empty());
@@ -275,7 +290,14 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
   CHECK(ids("shabriri") == std::vector<std::string>{"taken", "past_capital"});
   REQUIRE(pack->row("shabriri") != nullptr);
   CHECK(pack->row("shabriri")->talk_code == pack->row("yura")->talk_code);
-  CHECK(pack->row("shabriri")->npc_params.empty());
+  // One body, two names: no row is in both.
+  check_bound(*pack->row("shabriri"));
+  for (const NpcParamRow& a : pack->row("shabriri")->npc_params) {
+    for (const NpcParamRow& b : pack->row("yura")->npc_params) {
+      CHECK(a.param != b.param);
+      CHECK(a.expect_name_id != b.expect_name_id);
+    }
+  }
   CHECK(pack->persona("alexander")->title == "Iron Fist");
   CHECK(pack->persona("varre")->title == "White Mask");
   CHECK(pack->persona("blaidd")->title.empty());
