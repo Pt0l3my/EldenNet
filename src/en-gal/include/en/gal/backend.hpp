@@ -97,6 +97,16 @@ enum class ParamMiss : std::uint8_t {
 };
 [[nodiscard]] const char* to_string(ParamMiss m) noexcept;  // "none", "count", "bounds", "size", "order", "known"
 
+// What turned the text off: in what the text tables in the "loaded" form (layout.hpp's FmgLayout) are not in it.
+enum class TextMiss : std::uint8_t {
+  None,
+  Count,   // the store's count of tables is out of all bounds
+  Head,    // a table's count of groups is, or its strings' entries don't lie behind its groups
+  Order,   // the groups' ids don't rise, or a group's first entry is not the one after the last group's
+  Strings  // the first entry that is there is not the address of a string behind the entries
+};
+[[nodiscard]] const char* to_string(TextMiss m) noexcept;  // "none", "count", "head", "order", "strings"
+
 class ErBackend final : public proto::GameBackend {
  public:
   ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOptions& options = {});
@@ -403,6 +413,11 @@ class ErBackend final : public proto::GameBackend {
     return static_cast<ParamMiss>(param_miss_.load(std::memory_order_relaxed) & 0xFF);
   }
   [[nodiscard]] std::uint32_t param_missed() const noexcept { return param_miss_.load(std::memory_order_relaxed) >> 8; }
+  // Likewise the text's, and at which table (its number in the game's list; 0 for the count).
+  [[nodiscard]] TextMiss text_miss() const noexcept {
+    return static_cast<TextMiss>(text_miss_.load(std::memory_order_relaxed) & 0xFF);
+  }
+  [[nodiscard]] std::uint32_t text_missed() const noexcept { return text_miss_.load(std::memory_order_relaxed) >> 8; }
   // The characters the core tracks (SetTracked), for the render feed.
   [[nodiscard]] std::span<const proto::ChrHandle> tracked() const noexcept { return {tracked_.data(), tracked_count_}; }
 
@@ -443,6 +458,14 @@ class ErBackend final : public proto::GameBackend {
                   std::int32_t* recv_dmg, std::uint8_t* throw_state, proto::Meter* fp, proto::Meter* stamina);
   // Text and params (readers.cpp).
   bool text_lookup(const proto::GameThread& gt, std::uint32_t table, std::uint32_t id, proto::TextEntry& out);
+  // Where a text table stands: nothing on a fault of the read, 0 where there is none (yet), or none of that number.
+  std::optional<std::uint64_t> text_table(const proto::GameThread& gt, std::uint32_t table);
+  // A text table's header, its places as addresses. Nothing where it is not one, or on a fault of the read: `read` says which.
+  struct TextHead {
+    std::int64_t groups = 0;
+    std::uint64_t groups_at = 0, entries_at = 0;
+  };
+  std::optional<TextHead> text_head(const proto::GameThread& gt, std::uint64_t at, bool& read);
   // A row's fields. False on a fault of the read. `seen` says whether the game's table has the row, or that nothing
   // could be asked of it (the layout reads no such param, or the table is not there).
   enum class RowSeen : std::uint8_t { Unread, Missing, Found };
@@ -450,6 +473,8 @@ class ErBackend final : public proto::GameBackend {
                     RowSeen& seen);
   std::optional<std::uint64_t> flag_block(const proto::GameThread& gt, const ObjView& flags, std::uint32_t group);
   PhaseA text_phase_a(const proto::GameThread& gt);
+  // The "loaded" form's proof on every table of names the layout gives, some of it a tick: Failed sets text_miss_.
+  PhaseA prove_text(const proto::GameThread& gt);
   PhaseA params_phase_a(const proto::GameThread& gt);
   // The proof of every table the layout names, some of it a tick, and again where a table's block has moved: Failed
   // sets param_miss_. Nothing is looked up before it has passed.
@@ -558,6 +583,17 @@ class ErBackend final : public proto::GameBackend {
   std::vector<ParamProof> params_;  // one a table, in the layout's order
   PhaseA miss_param(std::size_t table, ParamMiss miss) noexcept;  // Failed, with the reason kept
   std::atomic<std::uint32_t> param_miss_{0};                      // the ParamMiss, and the table's place above it
+  // A text table's proof.
+  struct TextProof {
+    std::uint32_t table = 0;
+    std::int64_t done = 0;    // its groups proved so far
+    std::int64_t entries = 0;  // the entries that they hold
+    std::int32_t last = 0;    // the last one's last id
+    bool passed = false;
+  };
+  std::vector<TextProof> texts_;  // one a table of names, made with the backend ("flat": none)
+  PhaseA miss_text(std::uint32_t table, TextMiss miss) noexcept;
+  std::atomic<std::uint32_t> text_miss_{0};  // the TextMiss, and the table's number above it
   std::array<ParamAsk, 128> param_asks_{};
   std::size_t param_count_ = 0;
   std::array<proto::ChrHandle, 8> tracked_{};

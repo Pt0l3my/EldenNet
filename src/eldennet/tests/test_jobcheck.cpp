@@ -149,14 +149,12 @@ TEST_CASE("job check: a field read through the table: its own looks, and its own
   for (std::uint32_t m = 1; m <= 3; ++m) CHECK(of(m) == w::kNotGathered);
 }
 
-TEST_CASE("job check: a tables job's look is the survey's, in both stores") {
+TEST_CASE("job check: a tables job's look asks nothing of the survey, whose result is not the step's") {
   auto f = job::read_job("schema = 1\nid = \"t\"\nwhat = \"a test\"\n[seek]\ntables = true\n" + press("") +
                          press("\"line\""));
   REQUIRE(f.has_value());
   JobFacts x;
   x.marks = 2;
   x.lines = 0b10;
-  CHECK(job_verdicts(*f, x) == w::with_gathered(w::with_gathered(0, 1, w::kNotGathered), 2, w::kGathered));
-  x.tables_found = true;
   CHECK(job_verdicts(*f, x) == w::with_gathered(w::with_gathered(0, 1, w::kGathered), 2, w::kGathered));
 }

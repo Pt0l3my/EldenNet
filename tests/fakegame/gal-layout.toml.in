@@ -239,15 +239,15 @@ rtti = "FG::PhraseBookImp"
 singleton = "PhraseBook"
 copy_size = 0x20
 status = "confirmed"
-fields = { tables = { off = 0x10, ty = "ptr", group = "text" }, count = { off = 0x18, ty = "i32", group = "text" } }
+fields = { tables = { off = 0x8, ty = "ptr", group = "text" }, count = { off = 0x14, ty = "i32", group = "text" } }
 
 [class.fmg]
-copy_size = 0x20
+copy_size = 0x28
 status = "confirmed"
-fields = { group_count = { off = 0x4, ty = "u32", group = "text" }, groups_off = { off = 0x8, ty = "u64", group = "text" }, offsets_off = { off = 0x10, ty = "u64", group = "text" } }
+fields = { group_count = { off = 0xC, ty = "u32", group = "text" }, offsets_off = { off = 0x18, ty = "u64", group = "text" } }
 
 [class.fmg_group]
-stride = 0xC
+stride = 0x10
 status = "confirmed"
 fields = { offset_index = { off = 0x0, ty = "i32", group = "text" }, first_id = { off = 0x4, ty = "i32", group = "text" }, last_id = { off = 0x8, ty = "i32", group = "text" } }
 
@@ -297,8 +297,10 @@ status = "confirmed"
 fields = { name_id = { off = 0x0, ty = "i32" }, team = { off = 0x4, ty = "u8" } }
 
 [fmg]
-indexing = "flat"
-group_stride = 12
+indexing = "loaded"
+hops = [0x0]
+groups_at = 0x28
+group_stride = 16
 npc_names = [7]
 place_names = [9]
 status = "confirmed"

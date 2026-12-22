@@ -8,6 +8,7 @@
 #include <iterator>
 #include <string>
 #include <new>
+#include <span>
 #include <utility>
 
 #include "program.hpp"
@@ -271,63 +272,56 @@ FG::MarkLedgerImp* make_flag_store() {
   return marks;
 }
 
-// One text table: a group of consecutive ids from `first`, each with its string, and one more id with none.
-FG::PhraseTable* make_phrases(std::int32_t first, std::initializer_list<const char16_t*> names) {
-  const auto n = static_cast<std::uint32_t>(names.size());
+// One text table of groups of consecutive ids from their firsts, with the string `text_of` gives an id (none: its entry
+// stays nothing).
+template <class TextOf>
+FG::PhraseTable* make_phrase_table(std::span<const std::pair<std::int32_t, std::int32_t>> groups, const TextOf& text_of) {
+  std::uint32_t ids = 0;
   std::size_t strings = 0;
-  for (const char16_t* t : names) strings += 2 * (std::char_traits<char16_t>::length(t) + 1);
-  const std::size_t offsets_off = 0x30;
-  const std::size_t strings_off = offsets_off + 8 * (n + 1);
-  auto* base = static_cast<std::byte*>(alloc_block(strings_off + strings));
-  auto* table = new (base) FG::PhraseTable{0, 1, 0x20, offsets_off, 0};
-  const FG::PhraseGroup group{0, first, first + static_cast<std::int32_t>(n)};
-  std::memcpy(base + 0x20, &group, sizeof group);
-  std::size_t at = strings_off;
-  std::uint32_t i = 0;
-  for (const char16_t* t : names) {
-    const std::int64_t off = static_cast<std::int64_t>(at);
-    std::memcpy(base + offsets_off + 8 * i, &off, 8);
-    const std::size_t len = std::char_traits<char16_t>::length(t);
-    std::memcpy(base + at, t, 2 * len);
-    at += 2 * (len + 1);
-    ++i;
+  for (const auto& [first, n] : groups) {
+    ids += static_cast<std::uint32_t>(n);
+    for (std::int32_t id = first; id < first + n; ++id) strings += 2 * (text_of(id).size() + 1);
   }
-  return table;  // the last id's offset stays 0: no string
+  const std::size_t entries_at = sizeof(FG::PhraseTable) + sizeof(FG::PhraseGroup) * groups.size();
+  auto* base = static_cast<std::byte*>(alloc_block(entries_at + 8 * std::size_t{ids} + strings));
+  auto** entries = reinterpret_cast<const char16_t**>(base + entries_at);
+  auto* table = new (base) FG::PhraseTable{{}, static_cast<std::uint32_t>(groups.size()), ids, 0, entries, 0};
+  std::byte* at = base + entries_at + 8 * std::size_t{ids};
+  std::int32_t index = 0;
+  std::size_t g = 0;
+  for (const auto& [first, n] : groups) {
+    const FG::PhraseGroup group{index, first, first + n - 1, 0};
+    std::memcpy(base + sizeof(FG::PhraseTable) + sizeof group * g++, &group, sizeof group);
+    for (std::int32_t id = first; id < first + n; ++id, ++index) {
+      const std::u16string s = text_of(id);
+      if (s.empty()) continue;
+      entries[index] = reinterpret_cast<const char16_t*>(at);
+      std::memcpy(at, s.data(), 2 * s.size());
+      at += 2 * (s.size() + 1);
+    }
+  }
+  return table;
+}
+
+// A table of one group of consecutive ids from `first`, each with its string, and one more id with none.
+FG::PhraseTable* make_phrases(std::int32_t first, std::initializer_list<const char16_t*> names) {
+  const std::pair<std::int32_t, std::int32_t> group{first, static_cast<std::int32_t>(names.size()) + 1};
+  return make_phrase_table(std::span(&group, 1), [&](std::int32_t id) {
+    const auto i = static_cast<std::size_t>(id - first);
+    return i < names.size() ? std::u16string(names.begin()[i]) : std::u16string();
+  });
 }
 
 // A text table of several groups (for the tables' survey, which learns a table's shape from its
 // groups): each a first id and how many; every seventh id has no string, the others an invented one.
 FG::PhraseTable* make_phrase_groups(std::initializer_list<std::pair<std::int32_t, std::int32_t>> groups) {
-  std::size_t ids = 0;
-  for (const auto& [first, n] : groups) ids += static_cast<std::size_t>(n);
-  const auto text_of = [](std::int32_t id) {
-    std::u16string s = u"Invented phrase";
+  return make_phrase_table(std::span(groups.begin(), groups.size()), [](std::int32_t id) {
+    std::u16string s;
+    if (id % 7 == 0) return s;
+    s = u"Invented phrase";
     for (std::int32_t i = 0; i < id % 5; ++i) s += u" and more";
     return s;
-  };
-  const std::size_t offsets_off = (0x20 + sizeof(FG::PhraseGroup) * groups.size() + 7) & ~std::size_t{7};
-  std::size_t at = offsets_off + 8 * ids;
-  std::size_t size = at;
-  for (const auto& [first, n] : groups) {
-    for (std::int32_t id = first; id < first + n; ++id) size += 2 * (text_of(id).size() + 1);
-  }
-  auto* base = static_cast<std::uint8_t*>(alloc_block(size));
-  auto* table = new (base) FG::PhraseTable{0, static_cast<std::uint32_t>(groups.size()), 0x20, offsets_off, 0};
-  std::int32_t index = 0;
-  std::size_t g = 0;
-  for (const auto& [first, n] : groups) {
-    const FG::PhraseGroup group{index, first, first + n - 1};
-    std::memcpy(base + 0x20 + sizeof group * g++, &group, sizeof group);
-    for (std::int32_t id = first; id < first + n; ++id, ++index) {
-      if (id % 7 == 0) continue;  // its offset stays 0: no string
-      const std::uint64_t off = at;
-      std::memcpy(base + offsets_off + 8 * static_cast<std::size_t>(index), &off, 8);
-      const std::u16string s = text_of(id);
-      std::memcpy(base + at, s.data(), 2 * s.size());
-      at += 2 * (s.size() + 1);
-    }
-  }
-  return table;
+  });
 }
 
 FG::PhraseBookImp* make_phrase_book() {
@@ -341,7 +335,9 @@ FG::PhraseBookImp* make_phrase_book() {
   tables[4] = make_phrase_groups({{10, 5}, {20, 5}, {90, 20}});
   tables[12] = make_phrase_groups({{5000, 2}, {5010, 2}, {5020, 2}, {5030, 300}, {9000, 1}});
   tables[20] = make_phrase_groups({{7000, 64}, {8000, 64}, {9100, 64}});  // the last: the bars' numbers (9100 on)
-  book->tables = tables;
+  book->shelves = static_cast<void**>(alloc_block(sizeof(void*)));
+  book->shelves[0] = tables;
+  book->shelf_count = 1;
   book->count = static_cast<std::int32_t>(FG::kPhraseTables);
   return book;
 }

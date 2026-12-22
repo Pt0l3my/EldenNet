@@ -6,8 +6,10 @@
 //   text: a list of pointers behind a word of the store's object; behind each entry (straight, or one or two
 //     pointers further, or through one more list) a block whose groups pass the check: each group holds an index, a
 //     first id and a last id; the last is not below the first, each first is above the last before it, and each
-//     index is the sum of the sizes of the groups before it. Then the block's list of string offsets: as many
-//     entries as the groups hold ids, each nothing or a place in the block.
+//     index is the sum of the sizes of the groups before it. Then the block's list of strings: as many entries as
+//     the groups hold ids, each nothing, or a place in the block, or the string's address (the game's own form, as
+//     package 51 showed: it turns a table's places into addresses when it loads one). The list of tables may itself
+//     stand behind the one entry of a list (the same package).
 //   params: pointers in the store's object (or in an object behind one word of it); behind each (straight, or one
 //     or two pointers further) a block with row references: ids strictly rising, each with a reference to its
 //     row's bytes, the references a constant step apart (the row's size), as offsets from the block or as addresses.
@@ -102,7 +104,9 @@ struct TablesSeek::Impl {
     std::uint32_t list = 0, slot = 0, group = 0;
     std::uint64_t at = 0;
     std::uint32_t offsets_at = 0, width = 8;
+    bool absolute = false;                // the entries of its strings are addresses, not places in the block
     std::vector<Group3> groups;
+    [[nodiscard]] std::uint64_t string_at(std::uint64_t e) const { return absolute ? e : at + e; }
   };
   struct ParamKept {
     std::uint32_t list = 0, slot = 0;
@@ -426,34 +430,54 @@ struct TablesSeek::Impl {
     const auto strings = static_cast<std::uint32_t>(sum);
     // The offsets: where they stand, and how wide one is.
     const std::uint32_t after = shape->rows_at + gc * shape->stride;
+    // (`by`: what the header stores of the list, its place in the block or its address.)
     struct Cand {
-      std::uint32_t at, width, stored_at;
+      std::uint32_t at, width, stored_at, by;
+      bool absolute = false;  // the entries' own form, as the look at them tells it
     };
     std::vector<Cand> cands;
+    const auto from_address = [&](std::uint32_t h) -> std::optional<std::uint32_t> {
+      const std::uint64_t v = q_at(head, h);
+      if (!heap_like(v) || v < a + after || v - a >= 0x7FFF'FFFF) return std::nullopt;
+      return static_cast<std::uint32_t>(v - a);
+    };
     for (const auto& v : s.stored) {
       if (v[0] == kStoredOffsets && v[3] >= 2) {
         if (v[1] == kNoPlace) {
-          cands.push_back({v[2] == 8 ? (after + 7) & ~7u : after, v[2], kNoPlace});
+          cands.push_back({v[2] == 8 ? (after + 7) & ~7u : after, v[2], kNoPlace, kStoredOffsets});
         } else {
-          cands.push_back({v[2] == 8 ? static_cast<std::uint32_t>(q_at(head, v[1])) : d_at(head, v[1]), v[2], v[1]});
+          cands.push_back(
+              {v[2] == 8 ? static_cast<std::uint32_t>(q_at(head, v[1])) : d_at(head, v[1]), v[2], v[1], kStoredOffsets});
         }
+      }
+      if (v[0] == kStoredListAt && v[3] >= 2) {
+        if (const auto at = from_address(v[1])) cands.push_back({*at, 8, v[1], kStoredListAt});
       }
     }
     const bool learned = !cands.empty();
     if (!learned) {
-      // A place the header names comes first (a header that stores it says so), then right after the groups.
+      // An address or a place the header names comes first (a header that stores it says so), then right after the
+      // groups.
+      for (std::uint32_t h = 0; h + 8 <= 0x80 && h + 8 <= head.size() && h + 8 <= shape->rows_at; h += 8) {
+        if (const auto at = from_address(h)) cands.push_back({*at, 8, h, kStoredListAt});
+      }
       for (const std::uint32_t width : {8u, 4u}) {
         for (std::uint32_t h = 0; h + 8 <= 0x80 && h + 8 <= head.size(); h += 4) {
           const std::uint64_t v = width == 8 ? q_at(head, h) : d_at(head, h);
-          if (v >= after && v < 0x7FFF'FFFF && v % 4 == 0) cands.push_back({static_cast<std::uint32_t>(v), width, h});
+          if (v >= after && v < 0x7FFF'FFFF && v % 4 == 0) {
+            cands.push_back({static_cast<std::uint32_t>(v), width, h, kStoredOffsets});
+          }
         }
-        cands.push_back({after, width, kNoPlace});
-        if (((after + 7) & ~7u) != after) cands.push_back({(after + 7) & ~7u, width, kNoPlace});
+        cands.push_back({after, width, kNoPlace, kStoredOffsets});
+        if (((after + 7) & ~7u) != after) cands.push_back({(after + 7) & ~7u, width, kNoPlace, kStoredOffsets});
       }
     }
+    // An entry as a string's place in the block, or as its address: whether it may be one. A string has an even place.
+    const auto a_place = [](std::uint64_t e) { return e >= 0x10 && e < 0x7FFF'FFFF && e % 2 == 0; };
+    const auto an_address = [this](std::uint64_t e) { return e % 2 == 0 && heap_like(e & ~std::uint64_t{7}); };
     std::optional<Cand> offsets;
     if (strings == 0) {
-      offsets = Cand{after, 8, kNoPlace};
+      offsets = Cand{after, 8, kNoPlace, kStoredOffsets};
     }
     for (const Cand& c : cands) {
       if (offsets) break;
@@ -465,18 +489,22 @@ struct TablesSeek::Impl {
       }
       std::uint32_t there = 0, rising = 0;
       std::uint64_t before = 0;
-      bool ok = true;
-      for (std::uint32_t i = 0; i < n && ok; ++i) {
+      bool places = true, addresses = c.width == 8;
+      for (std::uint32_t i = 0; i < n && (places || addresses); ++i) {
         const std::uint64_t e = c.width == 8 ? q_at(chunk, std::size_t{i} * 8) : d_at(chunk, std::size_t{i} * 4);
         if (e == 0) continue;
-        if (e < 0x10 || e >= 0x7FFF'FFFF || e % 2 != 0) ok = false;
+        places = places && a_place(e);
+        addresses = addresses && an_address(e);
         ++there;
         if (e > before) ++rising;
         before = e;
       }
       // Nine in ten of the entries that are there rise: strings lie in the order of their ids. A list with none
       // there says nothing, and is taken only where other blocks have already said where the offsets stand.
-      if (ok && (there != 0 ? rising * 10 >= there * 9 : learned)) offsets = c;
+      if ((places || addresses) && (there != 0 ? rising * 10 >= there * 9 : learned)) {
+        offsets = c;
+        offsets->absolute = there != 0 && !places;
+      }
     }
     if (!offsets) return 0;
     // Every offset, in chunks: how many are there, the first and the last of them, and the lowest.
@@ -494,19 +522,21 @@ struct TablesSeek::Impl {
         const std::uint64_t e =
             offsets->width == 8 ? q_at(chunk, std::size_t{i} * 8) : d_at(chunk, std::size_t{i} * 4);
         if (e == 0) continue;
-        if (e >= 0x7FFF'FFFF) return 0;
+        if (!offsets->absolute ? e >= 0x7FFF'FFFF : !an_address(e)) return 0;
         ++present;
-        if (first_e == 0) first_e = e;
-        last_e = e;
-        lowest = std::min(lowest, e);
+        // (From here on a string's address, whichever form its entry has.)
+        const std::uint64_t string = offsets->absolute ? e : a + e;
+        if (first_e == 0) first_e = string;
+        last_e = string;
+        if (string > a) lowest = std::min(lowest, string - a);
       }
       done += n;
     }
     std::uint32_t first_units = 0xFFFF, last_units = 0xFFFF;
     if (present != 0) {
-      first_units = units_at(a + first_e);
+      first_units = units_at(first_e);
       if (cut) return -1;
-      last_units = units_at(a + last_e);
+      last_units = units_at(last_e);
       if (cut) return -1;
     }
     // It is a table. What the header stores, by the places whose numbers say so.
@@ -516,7 +546,8 @@ struct TablesSeek::Impl {
       if (v == strings && strings > 2 && strings != gc) add_vote(s.stored, kStoredStrings, h, 4);
       if (v == shape->rows_at) add_vote(s.stored, kStoredGroups, h, 4);
     }
-    add_vote(s.stored, kStoredOffsets, offsets->stored_at, offsets->width);
+    add_vote(s.stored, offsets->by, offsets->stored_at, offsets->width);
+    if (present != 0) add_vote(s.stored, kStoredEntries, offsets->absolute ? 1 : 0, offsets->width);
     bool voted = false;
     for (auto& k : s.text_shapes) {
       if (k.what == *shape) {
@@ -535,6 +566,7 @@ struct TablesSeek::Impl {
     kept.at = a;
     kept.offsets_at = offsets->at;
     kept.width = offsets->width;
+    kept.absolute = offsets->absolute;
     // A sample's bounds: the header up to its fourth group, and never as far as its first string.
     sample.block = a;
     sample.rows = a + shape->rows_at;
@@ -949,7 +981,7 @@ struct TablesSeek::Impl {
       if (got < 0x800) break;
     }
     const auto there = static_cast<std::uint32_t>(std::count_if(entries.begin(), entries.end(), [](auto e) { return e != 0; }));
-    if (entries.size() < 4 || there < 4) return true;
+    if (entries.size() < 4 || there < 4) return u.sub ? true : short_list(u, entries);
     // Trailing nothings are no entries of the list: memory that happens to read nothing after it.
     while (!entries.empty() && entries.back() == 0) entries.pop_back();
     std::uint32_t list = u.list;
@@ -975,6 +1007,51 @@ struct TablesSeek::Impl {
       e.group = u.sub ? static_cast<std::uint32_t>(i) + 1 : 0;
       e.sub = u.sub;
       units.push_back(e);
+    }
+    return true;
+  }
+
+  // Whether a list of tables may stand at `at`: of its first entries (as far as memory goes, 64 at most) every one
+  // nothing or an address, and four or more of them addresses. The game's own begins with a nothing and has three
+  // tables among its first eight entries (package 51). Nothing: the step was cut.
+  std::optional<bool> list_at(std::uint64_t at) {
+    std::array<std::byte, 0x200> first{};
+    const std::size_t got = copy_most(at, first, 0x40);
+    if (cut) return std::nullopt;
+    std::uint32_t there = 0;
+    for (std::size_t i = 0; i + 8 <= got; i += 8) {
+      const std::uint64_t e = q_at(first, i);
+      if (e != 0 && !heap_like(e)) return false;
+      if (e != 0) ++there;
+    }
+    return there >= 4;
+  }
+
+  // Text: a word of the store's that leads to fewer than four pointers. The list of tables may stand behind one of
+  // them: the game's does, behind the one entry of a list whose count the store holds beside it.
+  bool short_list(const Unit& u, std::span<const std::uint64_t> entries) {
+    StoreState& s = st[u.store];
+    std::vector<std::uint32_t> lead;
+    for (std::size_t i = 0; i < entries.size() && i < 4; ++i) {
+      if (entries[i] == 0 || entries[i] == s.at || entries[i] == u.at) continue;
+      const auto is = list_at(entries[i]);
+      if (!is) return false;
+      if (*is) lead.push_back(static_cast<std::uint32_t>(i));
+    }
+    if (lead.empty() || s.lists.size() >= kMaxLists) return true;
+    StoreState::ListNow now;
+    now.behind = u.slot;
+    now.entries = static_cast<std::uint32_t>(entries.size());
+    now.level = 2;
+    s.lists.push_back(now);
+    const auto list = static_cast<std::uint32_t>(s.lists.size() - 1);
+    for (const std::uint32_t i : lead) {
+      add_row(s, list, i, 0, kListRow, 0, 0, 0, 0, 0, 0);
+      Unit sub{uList, kText, entries[i]};
+      sub.list = list;
+      sub.slot = i;
+      sub.sub = true;
+      units.push_back(sub);
     }
     return true;
   }
@@ -1072,7 +1149,7 @@ struct TablesSeek::Impl {
     if (resolve(kText, u.at, r)) {
       vote_path(s, r.path);
       ++list.tables;
-      list.last_table = std::max(list.last_table, u.slot);
+      list.last_table = std::max(list.last_table, u.sub ? u.group - 1 : u.slot);
       add_row(s, u.list, u.slot, u.group, kTable, r.text.groups, r.text.strings, r.text.present, r.text.first_id,
               r.text.last_id, r.text.units);
       if (s.samples.size() < kMaxSamples && r.text_sample.header != 0) {
@@ -1093,27 +1170,17 @@ struct TablesSeek::Impl {
     if (cut) return false;
     if (!u.sub) {
       // One more list behind this entry: the tables by groups. Looked at only where the entry is no table.
-      std::array<std::byte, 0x40> first{};
-      if (copy(u.at, first)) {
-        std::uint32_t there = 0;
-        bool all = true;
-        for (std::size_t at = 0; at < first.size(); at += 8) {
-          const std::uint64_t e = q_at(first, at);
-          if (e != 0 && !heap_like(e)) all = false;
-          if (e != 0) ++there;
-        }
-        if (all && there >= 4) {
-          list.level = 2;
-          add_row(s, u.list, u.slot, 0, kListRow, 0, 0, 0, 0, 0, 0);
-          Unit sub{uList, kText, u.at};
-          sub.list = u.list;
-          sub.slot = u.slot;
-          sub.sub = true;
-          units.push_back(sub);
-          return true;
-        }
-      } else if (cut) {
-        return false;
+      const auto is = list_at(u.at);
+      if (!is) return false;
+      if (*is) {
+        list.level = 2;
+        add_row(s, u.list, u.slot, 0, kListRow, 0, 0, 0, 0, 0, 0);
+        Unit sub{uList, kText, u.at};
+        sub.list = u.list;
+        sub.slot = u.slot;
+        sub.sub = true;
+        units.push_back(sub);
+        return true;
       }
     }
     ++list.failed;
@@ -1205,8 +1272,8 @@ struct TablesSeek::Impl {
     s.told.samples.push_back(std::move(told));
   }
 
-  // Where no table was found in a store: what stands behind its first pointers, two steps deep by values of the
-  // first bytes alone (0x30: before any row or string could begin) and three by the words' classes.
+  // Where no table was found in a store: what stands behind its first pointers, three steps deep, by values of the
+  // first bytes alone (0x30: before any row or string could begin) and by the words' classes.
   bool describe(StoreState& s, std::uint64_t at, std::uint32_t depth, std::uint32_t slot) {
     std::array<std::byte, 0x100> raw{};
     const std::size_t got = copy_most(at, raw, 0x40);
@@ -1214,7 +1281,7 @@ struct TablesSeek::Impl {
     if (got == 0) return true;
     const std::span<const std::byte> bytes(raw.data(), got);
     classes_of(s, depth, slot, bytes);
-    if (depth <= 2) {
+    if (got >= 0x30) {
       std::vector<std::byte> first(raw.begin(), raw.begin() + 0x30);
       (void)sample_of(s, kSampleValues, depth, slot, first);
     }
@@ -1433,7 +1500,7 @@ struct TablesSeek::Impl {
       std::uint32_t units = 0xFFFF;
       if (copy(t.at + t.offsets_at + index * t.width, std::span<std::byte>(raw.data(), t.width))) {
         const std::uint64_t e = t.width == 8 ? q_at(raw, 0) : d_at(raw, 0);
-        units = e == 0 ? 0xFFFE : units_at(t.at + e);  // 0xFFFE: the id is in a group and has no string
+        units = e == 0 ? 0xFFFE : units_at(t.string_at(e));  // 0xFFFE: the id is in a group and has no string
       }
       if (cut) return false;
       ++hits;
@@ -1643,7 +1710,7 @@ struct TablesSeek::Impl {
       std::array<std::byte, 8> raw{};
       if (copy(t.at + t.offsets_at + std::uint64_t{index} * t.width, std::span<std::byte>(raw.data(), t.width))) {
         const std::uint64_t e = t.width == 8 ? q_at(raw, 0) : d_at(raw, 0);
-        if (e != 0) units = units_at(t.at + e, &marks);
+        if (e != 0) units = units_at(t.string_at(e), &marks);
       }
       if (cut) return false;
     }

@@ -77,6 +77,15 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
   for (const ParamLayout& p : discovery.layout().params()) {
     params_.push_back(ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0});
   }
+  if (const auto& fmg = discovery.layout().fmg(); fmg && fmg->loaded()) {
+    for (const auto* tables : {&fmg->npc_names, &fmg->place_names}) {
+      for (const std::uint32_t t : *tables) {
+        if (std::none_of(texts_.begin(), texts_.end(), [&](const TextProof& p) { return p.table == t; })) {
+          texts_.push_back(TextProof{t, 0, 0, 0, false});
+        }
+      }
+    }
+  }
 }
 
 ErBackend::~ErBackend() = default;
@@ -959,6 +968,7 @@ PhaseA ErBackend::phase_a(const GameThread& gt) {
   // text: at least 20 tables; params: each table proved the layout's, and the known rows found.
   if (book_.state(Group::Text) == proto::GroupState::Untested) {
     const PhaseA t = text_phase_a(gt);
+    if (text_miss() != TextMiss::None) trip(Group::Text, GroupWhy::Proof);
     settle(Group::Text, t == PhaseA::Running ? std::nullopt : std::optional<bool>(t == PhaseA::Passed));
   }
   if (book_.state(Group::Params) == proto::GroupState::Untested) {

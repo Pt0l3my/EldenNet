@@ -471,7 +471,19 @@ TEST_CASE("the task, the provenance and the self-test ids keep to their forms") 
   CHECK(has_error(refusal(changed("npc_param_ids = [7]", "npc_param_ids = [-7]")),
                   "layout.toml: selftest.npc_param_ids[0]", "must be between 0 and 4294967295"));
   CHECK(has_error(refusal(changed("indexing = \"flat\"", "indexing = \"nested\"")), "layout.toml: fmg.indexing",
-                  "must be flat"));
+                  "must be flat or loaded"));
+  // The loaded form has two keys of its own; the flat one neither.
+  const auto loaded = [](const std::string& more) { return changed("indexing = \"flat\"\n", "indexing = \"loaded\"\n" + more); };
+  const auto text = load_layout(gated(), loaded("hops = [0x0]\ngroups_at = 0x28\n"), kNeeds, LayoutMode::Release);
+  REQUIRE(text.has_value());
+  CHECK(text->fmg()->loaded());
+  CHECK(text->fmg()->hops == std::vector<std::uint32_t>{0});
+  CHECK(text->fmg()->groups_at == 0x28);
+  CHECK(has_error(refusal(loaded("groups_at = 0x28\n")), "layout.toml: fmg.hops", "is missing"));
+  CHECK(has_error(refusal(loaded("hops = [0]\n")), "layout.toml: fmg.groups_at", "is missing"));
+  CHECK(has_error(refusal(loaded("hops = [4]\ngroups_at = 0x28\n")), "layout.toml: fmg.hops[0]", "must be a multiple of 8"));
+  CHECK(has_error(refusal(changed("indexing = \"flat\"\n", "indexing = \"flat\"\nhops = []\n")), "layout.toml: fmg",
+                  "has an unknown key \"hops\""));
   CHECK(has_error(refusal(changed("schema = 1", "schema = 3")), "layout.toml: schema", "must be between 1 and 2"));
   // Schema 2 is the build's table (test_table.cpp): it needs its provenance.
   CHECK(has_error(refusal(changed("schema = 1", "schema = 2")), "layout.toml: provenance", "is missing"));

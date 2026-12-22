@@ -139,7 +139,7 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Messages, "tables", Kind::Ptr, kText, false},
     {Cls::Messages, "count", Kind::Int, kText, false},
     {Cls::Fmg, "group_count", Kind::Int, kText, false},
-    {Cls::Fmg, "groups_off", Kind::Int, kText, false},
+    {Cls::Fmg, "groups_off", Kind::Int, kText, true},  // the flat form's alone (gap() asks for it there)
     {Cls::Fmg, "offsets_off", Kind::Int, kText, false},
     {Cls::FmgGroup, "offset_index", Kind::Int, kText, false},
     {Cls::FmgGroup, "first_id", Kind::Int, kText, false},
@@ -332,7 +332,8 @@ std::span<const Item> items_of(Group g) noexcept {
   return {};
 }
 
-Bound::Bound(const Layout& layout) noexcept : param_list_(layout.param_list().has_value()) {
+Bound::Bound(const Layout& layout) noexcept
+    : param_list_(layout.param_list().has_value()), text_loaded_(layout.fmg() && layout.fmg()->loaded()) {
   for (std::size_t c = 0; c < kClsCount; ++c) cls_[c] = layout.find_class(kClasses[c]);
   for (std::size_t f = 0; f < kFldCount; ++f) {
     const ClassLayout* c = cls_[static_cast<std::size_t>(kFields[f].cls)];
@@ -384,6 +385,9 @@ std::optional<Bound::Gap> Bound::gap(Group g) const noexcept {
   }
   for (const Fld f : also_of(g)) {
     if (auto gap = check_field(*this, f)) return gap;
+  }
+  if (g == Group::Text && !text_loaded_) {
+    if (auto gap = check_field(*this, Fld::FmgGroupsOff)) return gap;
   }
   if (g == Group::Params) {
     if (!param_list_) return Gap{"param_list", "is missing: where the param tables' list is"};

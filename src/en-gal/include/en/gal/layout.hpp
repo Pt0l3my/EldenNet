@@ -163,8 +163,16 @@ struct TaskLayout {
   bool partial = false;
 };
 
+// The text tables. `indexing` says in which form the game holds them (package 51):
+//   "flat": the word class.messages gives leads to the tables' list; a table's header says where its groups and its
+//     strings' entries begin, and an entry where its string is, each as a place from the table's start;
+//   "loaded": from that word a pointer at each of `hops` in turn leads to the list; a table's groups begin at
+//     `groups_at`, always; and its header's word for the strings' entries, and each entry, is an address.
 struct FmgLayout {
-  std::string indexing;  // "flat"
+  std::string indexing;
+  std::vector<std::uint32_t> hops;  // "loaded" alone
+  std::uint32_t groups_at = 0;      // likewise
+  [[nodiscard]] bool loaded() const noexcept { return indexing == "loaded"; }
   std::uint32_t group_stride = 0;
   std::vector<std::uint32_t> npc_names;    // the tables of NPC names, in the order they are searched (ARCH §6.9)
   std::vector<std::uint32_t> place_names;  // the tables of place names, likewise
@@ -180,7 +188,7 @@ struct ParamList {
   std::uint32_t refs_off = 0;
   LayoutStatus status = LayoutStatus::Lead;
 };
-inline constexpr std::uint32_t kMaxParamHops = 4;
+inline constexpr std::uint32_t kMaxHops = 4;
 
 struct DlrfLayout {
   std::uint32_t name_ptr_off = 0;

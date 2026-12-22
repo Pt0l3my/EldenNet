@@ -58,7 +58,6 @@ class JobSigns {
 struct JobFacts {
   std::uint32_t marks = 0;                   // seen so far
   std::span<const std::uint32_t> looks_by;   // the tape's looks by span; empty: no tape was made
-  bool tables_found = false;                 // the survey has found tables in both stores
   std::uint32_t lines = 0, bars = 0;
   std::span<const std::uint32_t> moved;      // by [[watch]], in the file's order: it read differently (none: no tape)
   std::span<const std::uint32_t> fields;     // by [seek] fields, likewise: it read differently through the table
@@ -66,7 +65,9 @@ struct JobFacts {
 };
 // The block's word (watch.hpp's kGather*) for the job's marks passed. A step that asks nothing is asked `looks`.
 // `looks`: what the job reads was read in the step's span: the tape where the job has watches, the fields where it names
-// some, and the tables where it asks for them; a job with neither has the round's own watch alone, which runs or the round has stopped.
+// some; a job with neither has the round's own watch alone, which runs or the round has stopped. What the survey of the
+// tables found is not asked: it is the search's own result, the same whatever the step did, and the round tells it by itself
+// (in packages 50 and 51 it was asked, the search found no text, and eight steps done well were said to be not gathered).
 [[nodiscard]] std::uint32_t job_verdicts(const gal::job::JobFile& job, const JobFacts& facts);
 
 }  // namespace en::shell

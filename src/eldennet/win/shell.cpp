@@ -487,6 +487,10 @@ DWORD WINAPI core_main(void* param) noexcept {
           if (const auto miss = task->backend().param_miss(); miss != en::gal::ParamMiss::None) {
             f.word("params_off", en::gal::to_string(miss)).num("params_table", task->backend().param_missed());
           }
+          // Likewise the text tables (the table's number in the game's list).
+          if (const auto miss = task->backend().text_miss(); miss != en::gal::TextMiss::None) {
+            f.word("text_off", en::gal::to_string(miss)).num("text_table", task->backend().text_missed());
+          }
           log(f);
         }
         store_status();          // the store's counts

@@ -586,6 +586,16 @@ void FakeWorld::build_image(const WorldOptions& options) {
     constexpr std::string_view rows = "rows = 3\n";
     layout.replace(layout.find(rows), rows.size(), "rows = " + std::to_string(options.param_rows) + "\n");
   }
+  if (options.loaded_texts) {
+    const auto put = [&](std::string_view was, std::string_view now) { layout.replace(layout.find(was), was.size(), now); };
+    put("[class.fmg]\ncopy_size = 0x20", "[class.fmg]\ncopy_size = 0x28");
+    put("fields = { group_count = { off = 0x4, ty = \"u32\", group = \"text\" }, groups_off = { off = 0x8, ty = \"u64\", "
+        "group = \"text\" }, offsets_off = { off = 0x10, ty = \"u64\", group = \"text\" } }",
+        "fields = { group_count = { off = 0xC, ty = \"u32\", group = \"text\" }, "
+        "offsets_off = { off = 0x18, ty = \"u64\", group = \"text\" } }");
+    put("[class.fmg_group]\nstride = 0xC", "[class.fmg_group]\nstride = 0x10");
+    put("indexing = \"flat\"\ngroup_stride = 12\n", "indexing = \"loaded\"\nhops = [0x8]\ngroups_at = 0x28\ngroup_stride = 16\n");
+  }
   if (options.clock_bits) {
     const std::string bytes = "fields = { hour = { off = 0x10, ty = \"u8\", group = \"place\" }, "
                               "minute = { off = 0x11, ty = \"u8\", group = \"place\" } }";
@@ -744,6 +754,7 @@ void FakeWorld::build_heap(const WorldOptions& options) {
   const std::uint64_t words = obj("messages", 0x20, "words");
   if (options.texts) {
     const std::uint64_t tables = mem.alloc(24 * 8);
+    // One table: a group of two ids, of which the first has a string.
     const auto fmg = [&](std::uint32_t first, std::u16string_view text) {
       const std::uint64_t f = mem.alloc(0x200);
       mem.put<std::uint32_t>(f + 0x4, 1);      // one group
@@ -757,10 +768,36 @@ void FakeWorld::build_heap(const WorldOptions& options) {
       mem.put_utf16(f + 0x100, text);
       return f;
     };
-    mem.put<std::uint64_t>(tables + 8 * 5, fmg(7001, u"Odd Lantern"));
-    mem.put<std::uint64_t>(tables + 8 * 1, fmg(7101, u"Other Lantern"));
-    mem.put<std::uint64_t>(tables + 8 * 6, fmg(8001, u"Quiet Vale"));
-    mem.put<std::uint64_t>(words + 0x8, tables);
+    // The loaded form: the groups from +0x28, sixteen bytes each; the header's word at +0x18 and the entries addresses.
+    const auto loaded = [&](std::uint32_t first, std::u16string_view text, std::uint32_t groups) {
+      const std::uint64_t entries = 0x28 + 0x10 * std::uint64_t{groups}, strings = entries + 0x10 * std::uint64_t{groups};
+      const std::uint64_t f = mem.alloc(strings + 0x100);
+      mem.put<std::uint32_t>(f + 0xC, groups);
+      mem.put<std::uint64_t>(f + 0x18, f + entries);
+      for (std::uint32_t g = 0; g < groups; ++g) {
+        mem.put<std::int32_t>(f + 0x28 + g * 0x10ull, static_cast<std::int32_t>(2 * g));
+        mem.put<std::int32_t>(f + 0x28 + g * 0x10ull + 4, static_cast<std::int32_t>(first + 10 * g));
+        mem.put<std::int32_t>(f + 0x28 + g * 0x10ull + 8, static_cast<std::int32_t>(first + 10 * g + 1));
+        mem.put<std::uint64_t>(f + entries + g * 0x10ull, f + strings);
+      }
+      mem.put_utf16(f + strings, text);
+      return f;
+    };
+    const auto put = [&](std::uint32_t table, std::uint32_t first, std::u16string_view text, std::uint32_t groups = 1) {
+      const std::uint64_t f = options.loaded_texts ? loaded(first, text, groups) : fmg(first, text);
+      mem.put<std::uint64_t>(tables + 8ull * table, f);
+      return f;
+    };
+    text_block = put(5, 7001, u"Odd Lantern", options.text_groups);
+    put(1, 7101, u"Other Lantern");
+    put(6, 8001, u"Quiet Vale");
+    if (options.loaded_texts) {
+      text_list = mem.alloc(0x20);
+      mem.put<std::uint64_t>(text_list + 0x8, tables);
+      mem.put<std::uint64_t>(words + 0x8, text_list);
+    } else {
+      mem.put<std::uint64_t>(words + 0x8, tables);
+    }
     mem.put<std::int32_t>(words + 0x10, 24);
   }
   // The param tables: a list of eight entries in the store itself, and two pointers on from an entry's word the table's

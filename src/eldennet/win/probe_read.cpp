@@ -3728,7 +3728,6 @@ class Round {
     if (job_ && marks_seen_ != 0) {
       // A job file's own questions (jobcheck.hpp).
       const lodestar::TapeFound taped = tape_ != nullptr ? tape_->found() : lodestar::TapeFound{};
-      const lodestar::TablesFound tables = tables_ != nullptr ? tables_->found() : lodestar::TablesFound{};
       std::vector<std::uint32_t> moved(job_watch_roots_.size(), 0);
       for (std::size_t i = 0; i < moved.size(); ++i) {
         for (const std::uint32_t r : job_watch_roots_[i]) moved[i] |= by(taped.moved, r);
@@ -3736,7 +3735,6 @@ class Round {
       en::shell::JobFacts facts;
       facts.marks = marks_seen_;
       facts.looks_by = taped.looks_by;
-      facts.tables_found = tables.passes != 0 && tables.text.tables != 0 && tables.params.tables != 0;
       facts.lines = body_ != nullptr ? body_->job_signs().lines() : 0;
       facts.bars = body_ != nullptr ? body_->job_signs().bars() : 0;
       facts.moved = moved;
@@ -3746,6 +3744,14 @@ class Round {
       facts.fields = fields;
       facts.fields_by = read.looks_by;
       word = en::shell::job_verdicts(*job_, facts);
+      // The survey's own result, which is no step's: told on the log at each of its passes.
+      if (tables_ != nullptr) {
+        const lodestar::TablesFound t = tables_->found();
+        if (t.passes != tables_said_) {
+          tables_said_ = t.passes;
+          log(Line("read").word("stage", "tables").num("pass", t.passes).num("text", t.text.tables).num("params", t.params.tables));
+        }
+      }
     }
     // Whatever the tasks gathered: a report the round could not write at its last try holds none of it.
     if (report_failed_) word |= w::kGatherReportFailed;
@@ -5349,6 +5355,7 @@ class Round {
   lodestar::TapeSeek* tape_ = nullptr;              // the tape's plan: the tape, its bytes not yet in the file,
   std::vector<std::byte> tape_unwritten_;           //   whether the file was made, and the writes it refused
   bool tape_file_ = false;
+  std::uint32_t tables_said_ = 0;                   // the survey's passes told on the log
   lodestar::TablesSeek* tables_ = nullptr;          // the tables' job (plan 20): the survey of the two stores
   lodestar::LayoutWatch* layout_watch_ = nullptr;   // a job's fields, read through the build's table
   lodestar::SmallWatch* small_ = nullptr;           // the place's job (plan 21): the watch of small numbers

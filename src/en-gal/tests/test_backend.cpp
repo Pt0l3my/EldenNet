@@ -305,7 +305,10 @@ TEST_CASE("backend: the main player's death is its health at nothing; the dead b
 }
 
 TEST_CASE("backend: the core's text and param look-ups are answered in the snapshot") {
-  Running r;
+  WorldOptions o;
+  SUBCASE("the text tables with places in the block") {}
+  SUBCASE("the text tables as the game loads them, with addresses") { o.loaded_texts = true; }
+  Running r(o);
   r.start();
   r.w.world();
   r.run(0.3, 60);
@@ -365,6 +368,65 @@ std::vector<en::proto::ParamRowInfo> rows_of(Running& r, std::initializer_list<s
   return out;
 }
 }  // namespace
+
+TEST_CASE("backend: loaded text tables are proved to be in that form first, or the text is off with a reason") {
+  // Table 5's block: its groups' count, the entries' address, the first two groups (from 0x28, sixteen bytes each).
+  constexpr std::uint64_t kCount = 0xC, kEntries = 0x18, kGroups = 0x28, kStep = 0x10;
+  constexpr std::uint32_t kMany = 300;  // several stretches of groups
+  WorldOptions o;
+  o.loaded_texts = true;
+  o.text_groups = kMany;
+  const auto started = [&](const auto& change) {
+    auto r = std::make_unique<Running>(o);
+    change(r->w, r->w.text_block);
+    r->start();
+    CHECK(r->task.status().state.load() == TaskState::Running);
+    return r;
+  };
+  const auto off = [&](TextMiss miss, const auto& change, std::uint32_t table = 5) {
+    CAPTURE(to_string(miss));
+    const auto r = started(change);
+    CHECK(state_of(*r, Group::Text) == GroupState::Tripped);  // the text is off alone
+    CHECK(state_of(*r, Group::Params) != GroupState::Tripped);
+    CHECK(r->task.backend().book().why(Group::Text) == GroupWhy::Proof);
+    CHECK(r->task.backend().text_miss() == miss);
+    CHECK(r->task.backend().text_missed() == table);
+  };
+  const auto put32 = [](std::uint64_t at, std::uint32_t v) {
+    return [=](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint32_t>(t + at, v); };
+  };
+  const std::uint64_t entries = kGroups + kStep * kMany;
+  {
+    const auto r = started([](FakeWorld&, std::uint64_t) {});
+    CHECK(state_of(*r, Group::Text) != GroupState::Tripped);
+    CHECK(r->task.backend().text_miss() == TextMiss::None);
+    CHECK(r->task.status().abandoned.load() == 0);
+  }
+  off(TextMiss::Head, put32(kCount, 0x7FFF'FFFF));
+  off(TextMiss::Head, put32(kCount, kMany + 1));  // the entries would begin among the groups
+  off(TextMiss::Head, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + kEntries, entries); });  // a place
+  off(TextMiss::Head, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + kEntries, t + entries + 4); });
+  off(TextMiss::Head, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + kEntries, t + 0x8000'0000ull); });
+  off(TextMiss::Order, put32(kGroups + 299 * kStep + 4, 7001 + 2980));  // the last group's first id, among the ones before
+  off(TextMiss::Order, put32(kGroups + 299 * kStep, 599));              // its first entry is not the next one
+  off(TextMiss::Order, put32(kGroups + 8, 7000));                       // a last id below the first
+  off(TextMiss::Strings, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + entries, entries + 0x1000); });
+  off(TextMiss::Strings, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + entries, t + entries + 0x20); });
+  off(TextMiss::Count, [](FakeWorld& w, std::uint64_t) { w.mem.put<std::int32_t>(w.mem.get<std::uint64_t>(w.at("st_messages")) + 0x10, 3); }, 0);
+  // A table that is not there is passed over: the names' other tables hold. None there at all is not another form.
+  {
+    const auto r = started([](FakeWorld& w, std::uint64_t) {
+      const auto list = w.mem.get<std::uint64_t>(w.text_list + 0x8);
+      w.mem.put<std::uint64_t>(list + 8 * 1, 0);
+    });
+    CHECK(state_of(*r, Group::Text) != GroupState::Tripped);
+  }
+  {
+    const auto r = started([](FakeWorld& w, std::uint64_t) { w.mem.put<std::uint64_t>(w.text_list + 0x8, 0); });
+    CHECK(r->task.backend().book().why(Group::Text) == GroupWhy::PhaseA);
+    CHECK(r->task.backend().text_miss() == TextMiss::None);
+  }
+}
 
 TEST_CASE("backend: a param table is proved the layout's before its first look-up, or the params are off with a reason") {
   // Where the one block's numbers lie: its count, where the data begin and end, and the second row's reference.

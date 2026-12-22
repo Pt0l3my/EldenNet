@@ -591,6 +591,21 @@ std::vector<std::uint32_t> read_ids(Table& t, std::string_view key, Errors& erro
   return out;
 }
 
+// The places of the pointers on a way through the game's objects, in turn.
+std::vector<std::uint32_t> read_hops(Table& t, Errors& errors) {
+  std::vector<std::uint32_t> out;
+  const toml::array* hops = t.array("hops", true);
+  if (hops == nullptr) return out;
+  if (hops->size() > kMaxHops) errors.add(t.where("hops"), "has more than " + std::to_string(kMaxHops) + " steps");
+  for (std::size_t i = 0; i < hops->size() && i < kMaxHops; ++i) {
+    const std::string where = toml_read::indexed(t.where("hops"), i);
+    const auto hop = toml_read::integer_of(*hops->get(i), where, errors, 0, 0xFFFF);
+    if (hop && *hop % 8 != 0) errors.add(where, "must be a multiple of 8");
+    if (hop) out.push_back(static_cast<std::uint32_t>(*hop));
+  }
+  return out;
+}
+
 // ---- The build's table (schema 2) ----
 
 template <class E, std::size_t N>
@@ -1023,8 +1038,13 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     Table f(*fmg, "fmg", errors);
     FmgLayout out;
     if (const auto indexing = f.text("indexing", true)) {
-      if (*indexing != "flat") errors.add(f.where("indexing"), "must be flat");
+      if (*indexing != "flat" && *indexing != "loaded") errors.add(f.where("indexing"), "must be flat or loaded");
       out.indexing = *indexing;
+    }
+    if (out.loaded()) {
+      out.hops = read_hops(f, errors);
+      if (const auto at = f.integer("groups_at", true, 0, 0x1000)) out.groups_at = static_cast<std::uint32_t>(*at);
+      if (out.groups_at % 4 != 0) errors.add(f.where("groups_at"), "must be a multiple of 4");
     }
     if (const auto stride = f.integer("group_stride", true, 1, 256))
       out.group_stride = static_cast<std::uint32_t>(*stride);
@@ -1044,15 +1064,7 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     if (const auto len = l.integer("len", true, 1, 4096)) out.len = static_cast<std::uint32_t>(*len);
     if (const auto refs = l.integer("refs_off", true, 0, 0x1000)) out.refs_off = static_cast<std::uint32_t>(*refs);
     if (out.off % 8 != 0 || out.step % 8 != 0) errors.add("param_list", "holds pointers: off and step are multiples of 8");
-    if (const toml::array* hops = l.array("hops", true)) {
-      if (hops->size() > kMaxParamHops) errors.add(l.where("hops"), "has more than " + std::to_string(kMaxParamHops) + " steps");
-      for (std::size_t i = 0; i < hops->size() && i < kMaxParamHops; ++i) {
-        const std::string where = toml_read::indexed(l.where("hops"), i);
-        const auto hop = toml_read::integer_of(*hops->get(i), where, errors, 0, 0xFFFF);
-        if (hop && *hop % 8 != 0) errors.add(where, "must be a multiple of 8");
-        if (hop) out.hops.push_back(static_cast<std::uint32_t>(*hop));
-      }
-    }
+    out.hops = read_hops(l, errors);
     out.status = read_status(l, errors).value_or(LayoutStatus::Lead);
     l.done();
     layout.param_list_ = std::move(out);

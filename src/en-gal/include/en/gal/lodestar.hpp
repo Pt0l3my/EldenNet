@@ -1479,8 +1479,9 @@ struct FollowFound {
 //   paths (4): the entries that took it; the pointers followed from an entry to its block (0 to 2), and where each
 //     stands in its object.
 //   stored (4): what a block's header stores (1 the groups' count, 2 the strings' count, 3 the groups' place, 4 the
-//     offsets' place, 5 the rows' count, 6 the rows' place), where (0xFFFFFFFF: not stored, it follows what is
-//     before it), how wide, and the blocks that agreed.
+//     offsets' place, 5 the rows' count, 6 the rows' place, 7 the address of the list of strings; and 8, of that
+//     list's own entries: 1 they are the strings' addresses, 0 their places in the block), where (0xFFFFFFFF: not
+//     stored, it follows what is before it), how wide, and the blocks that agreed.
 //   rows (10): the list's row, the entry (its place in the list; params: its word's place), the group (text, in a
 //     list of lists: the entry within, from 1), the state (0 nothing, 1 a table, 2 no table by any shape, 3 not
 //     readable, 4 a list); then of a text table its groups, its ids, the ids that have a string, its first and its

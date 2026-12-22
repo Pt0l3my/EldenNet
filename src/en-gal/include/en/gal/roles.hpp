@@ -171,7 +171,8 @@ class Bound {
   std::array<const ClassLayout*, kClsCount> cls_{};
   std::array<const FieldLayout*, kFldCount> fld_{};
   std::array<const EnumTable*, kEnumCount> enum_{};
-  bool param_list_ = false;  // the layout says where the param tables' list is (params needs it)
+  bool param_list_ = false;   // the layout says where the param tables' list is (params needs it)
+  bool text_loaded_ = false;  // the text tables are in the "loaded" form, whose headers don't say where the groups begin
 };
 
 }  // namespace en::gal::roles
