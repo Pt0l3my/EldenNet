@@ -81,7 +81,7 @@ page ai.providers:
   NOW
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   PROVIDERS
-  Each key is written to this PC only, and never shown again.
+  Each key is kept on this PC, sent to its provider alone, and never shown again.
   PROVIDER KIND SERVER TYPE ADDRESS KEY REQUESTS AT ONCE JSON ANSWERS
   ACTIONS
   openrouter Cloud OpenAI-compatible https://router.example.invalid/api/v1
@@ -749,7 +749,7 @@ page ai.providers:
   NOW
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   PROVIDERS
-  Each key is written to this PC only, and never shown again.
+  Each key is kept on this PC, sent to its provider alone, and never shown again.
   PROVIDER KIND SERVER TYPE ADDRESS KEY REQUESTS AT ONCE JSON ANSWERS
   ACTIONS
   openrouter Cloud OpenAI-compatible https://router.example.invalid/api/v1
@@ -1335,6 +1335,13 @@ page settings.developer:
   Whether EldenNet is healthy on this PC and game build, and if not, why.
 page docs: present
 page content: present
+== this PC's browser, its flows
+page setup#notices: present
+page setup#status: present
+page setup#provider: present
+page setup#selftest: present
+page setup#lines: present
+page setup#ready: present
 == this PC's browser, debug.panel on
 rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
@@ -1417,7 +1424,7 @@ page ai.providers:
   NOW
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   PROVIDERS
-  Each key is written to this PC only, and never shown again.
+  Each key is kept on this PC, sent to its provider alone, and never shown again.
   PROVIDER KIND SERVER TYPE ADDRESS KEY REQUESTS AT ONCE JSON ANSWERS
   ACTIONS
   openrouter Cloud OpenAI-compatible https://router.example.invalid/api/v1
