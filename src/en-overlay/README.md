@@ -9,13 +9,13 @@ moved it to GraceUI 0.2.5's ABI 1.2 (§19, §23, §24, §26 to §29, §33, §34 
 C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §33, §47 to §50): the lower third, the chat
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
-It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 02222be, GraceUI
-0.2.145, ABI 1.20, protocol 1.32, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
+It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 5bf2f87, GraceUI
+0.2.147, ABI 1.21, protocol 1.32, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
 page keys, D306, desktop of windows, G46, and capture bytes, D373, it does not use; its log, D323, its set_panel_bounds,
 D350 (one set of panels for the session, moved in place at each display), its pictures, D369, its pointer, D374
-(the box's mouse, proposal 0012 §3.7), and its open_page, D375 (the box's sheet opening its settings' page, §3.6), it
-calls behind their has_cap;
-built and tested against GraceUI 0.2.145, 02222be; its floor,
+(the box's mouse, proposal 0012 §3.7), its open_page, D375 (the box's sheet opening its settings' page, §3.6), and its
+menu key in a notice, D393 (the setup's invitation), it calls behind their has_cap;
+built and tested against GraceUI 0.2.147, 5bf2f87; its floor,
 0.2.141, for the space's topics past 64 (D379, protocol 1.32: 128), which an older registration refuses, with 0.2.137's
 step's picture in the Journey graph (D370, D371, protocol 1.31: a node's `image`, which an older
 registration refuses), with 0.2.135's Journey chains (D368, protocol 1.30: chains, their rows and a private detail
@@ -619,8 +619,9 @@ shows what the pages show, by their own topics and commands, and settings as sho
   they ask, and may be skipped; a skipped step is not checked.
 - **It asks to be shown once**, on a first run: no `setup.done` in settings.toml and no provider that may answer,
   judged once a session when the providers' file has been read, never under the banner nor while settings.toml is
-  refused. `take_setup_invite` is true that one time, and the DLL posts `kSetupInvite` as a notice at the title or in
-  the world, for 20 s: GraceUI opens nothing by itself, and lands the menu's next opening on the flow.
+  refused. `take_setup_invite` is true that one time, and the DLL posts `setup_invite` as a notice at the title or in
+  the world, for 20 s, naming the menu's key as GraceUI has it (F5 in words where GraceUI does not say, D393): GraceUI
+  opens nothing by itself, and lands the menu's next opening on the flow.
 - **Done** is a change, `setup.done`, which the DLL writes to settings.toml with the session's others. Run setup again
   (Settings › Interface, `wizard.restart`) goes back to the first step and clears no choice.
 

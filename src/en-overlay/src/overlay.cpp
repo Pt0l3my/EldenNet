@@ -124,6 +124,7 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   }
   if (!usable(report.outcome)) return nullptr;
   auto* o = new Overlay(api, answer.consumer, report.outcome == Outcome::NoticesOnly, report.graceui_version);
+  o->caps_menu_key_ = api.has_cap(GRACEUI_CAP_NOTICE_KEYS);  // D393, ABI 1.21: a notice's, the notice-only mode's too
   if (o->notices_only_) {
     report.view = options.view ? "no_caps" : "off";
     return o;  // in the notice-only mode nothing but notices works (D88)

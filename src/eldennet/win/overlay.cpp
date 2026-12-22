@@ -866,7 +866,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     // asked to be shown. GraceUI's menu then opens on it.
     using In = en::overlay::WorldInputs::Where;
     if (link->invite && (where_of(cs.phase) == In::Title || where_of(cs.phase) == In::World)) {
-      const GraceUiStatus st = o.note(en::overlay::kSetupKey, en::overlay::kSetupInvite, 20000);
+      const GraceUiStatus st =
+          o.note(en::overlay::kSetupKey, en::overlay::setup_invite(o.names_menu_key()), 20000);
       if (st != GRACEUI_FULL) {
         log(Line("notice").word("what", "setup").num("status", st));
         link->invite = false;

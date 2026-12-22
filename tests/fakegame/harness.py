@@ -2150,10 +2150,10 @@ WORKSHOP_GATE = ("Workshop shows EldenNet's raw workings: the text sent to the m
 
 # First light, the first-run setup (PAGES §4.6.10; GraceUI D278's flow; en-overlay's setup.hpp), on a PC with neither a
 # providers file nor the mark in settings.toml: at the title EldenNet's invitation is posted once, and F5 opens GraceUI's
-# menu on the setup instead of Home. F5 closes it, and the browser walks the setup as a player would: Next and Next, Next
-# refused in words on the provider's step, the three steps that may wait skipped, Finish; the mark is in settings.toml,
-# the player's own keys kept, and the setup asks no more. (The browser comes once the menu is closed: GraceUI 0.2.145
-# gives a view that watches a topic the menu watches already nothing until the topic changes; told to GraceUI in K386.)
+# menu on the setup instead of Home. A browser opens the same page beside it, is given where the setup stands at once
+# (GraceUI D392), and walks it as a player would: Next and Next, Next refused in words on the provider's step, the three
+# steps that may wait skipped, Finish; the mark is in settings.toml, the player's own keys kept, and the setup asks no
+# more. F5 closes the menu.
 SETUP_KEYS = "700:f5,960:f5"
 SETUP_REPORTS = "360,660,840,1080"
 SETUP_WALK = (("notices", "next"), ("status", "next"), ("provider", "next"), ("provider", "skip"), ("selftest", "skip"),
@@ -2161,8 +2161,8 @@ SETUP_WALK = (("notices", "next"), ("status", "next"), ("provider", "next"), ("p
 
 
 def browse_setup(paths, out):
-    """The browser's part: once the fake game's reports show the menu open on the setup and then closed, the flow walked
-    to its end, each answer and the state after it kept in `out`."""
+    """The browser's part: once a report of the fake game's shows the menu open on the setup, the flow walked to its end
+    beside it, each answer and the state after it kept in `out`."""
     deadline = time.monotonic() + 120
     port = None
     while time.monotonic() < deadline and port is None:
@@ -2171,16 +2171,15 @@ def browse_setup(paths, out):
                 text = f.read()
         except OSError:
             text = ""
-        for line in text.partition("menu_page=setup")[2].splitlines()[1:]:
-            if "menu_open=0" not in line:
-                continue
-            m = re.search(r"^FAKEGAME grace .* server=1 port=([0-9]+) spaces=([1-9])", line)
+        for line in text.splitlines():
+            m = re.search(r"^FAKEGAME grace .* menu_open=1 menu_page=setup .* server=1 port=([0-9]+) spaces=([1-9])",
+                          line)
             if m:
                 port = int(m.group(1))
         if port is None:
             time.sleep(0.25)
     if port is None:
-        out["error"] = "no report showed the menu on the setup and then closed, with the server running"
+        out["error"] = "no report showed the menu open on the setup, with the server running"
         return
     view = None
     try:

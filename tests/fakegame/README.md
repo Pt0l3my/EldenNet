@@ -264,7 +264,7 @@ talk with, a common character 15 m ahead (`--foe-ahead`): the hint, T, the call-
 the player's, a line sent and the soldier's answer as a line of its own; then, locked on, T opens nothing and says why.
  `launcher-eldennet-graceui-setup` (S15.1.a; GraceUI D278):
 a first run, with neither a providers file nor `setup.done` in settings.toml (every other case has the mark): at the
-title the invitation is posted once and F5 opens GraceUI's menu on the setup; a browser then walks it, Next refused in
+title the invitation is posted once and F5 opens GraceUI's menu on the setup; a browser beside it walks it, Next refused in
 words on the provider's step, three steps skipped, and its end is kept in settings.toml beside the player's keys.
  `launcher-eldennet-graceui-menu-blow`: GraceUI's menu open in
 the world and the player struck (`--hit-at-s`): EldenNet claims danger for three seconds, the menu closes at once, F5

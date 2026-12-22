@@ -7,7 +7,7 @@
 // - **It asks to be shown once**: on a first run (setup.done not in settings.toml, and no provider ready to answer),
 //   judged once a session, when the providers' file has been read; never on the banner path, nor while settings.toml is
 //   refused, since Done could not be kept. GraceUI lands the menu's next opening on it, once a session; a notice of
-//   EldenNet's invites the player to open the menu (kSetupInvite), since GraceUI opens nothing by itself.
+//   EldenNet's invites the player to open the menu (setup_invite), since GraceUI opens nothing by itself.
 // - **A step that waits says for what** (`blocked`): the provider's step for a provider that may answer, the self-test's
 //   for a run that passed, Prepared lines' for "Prepare lines now". Each may be skipped, and a skipped step is not
 //   checked. The steps before and after them ask for nothing.
@@ -29,7 +29,15 @@ inline constexpr std::string_view kSetupStep = "wizard.step";
 inline constexpr std::string_view kSetupAgain = "wizard.restart";
 inline constexpr std::string_view kSetupDone = "setup.done";  // the change for the DLL to keep: true
 // The invitation, posted once by the DLL when the setup first asks to be shown (draft words, for the owner).
-inline constexpr std::string_view kSetupInvite = "EldenNet is ready to be set up. Press F5: it takes a few minutes.";
+// GraceUI writes the menu's key for {menu_key}, whichever the player chose (D393); one that does not (Overlay's
+// names_menu_key) would show the braces, so it is told the key's default in words.
+inline constexpr std::string_view kSetupInvite =
+    "EldenNet is ready to be set up. Press {menu_key}: it takes a few minutes.";
+inline constexpr std::string_view kSetupInviteF5 =
+    "EldenNet is ready to be set up. Press F5: it takes a few minutes.";
+[[nodiscard]] constexpr std::string_view setup_invite(bool names_menu_key) noexcept {
+  return names_menu_key ? kSetupInvite : kSetupInviteF5;
+}
 
 // The flow's steps, in order: the ids of the page's tabs.
 inline constexpr std::array<std::string_view, 6> kSetupSteps = {"notices",  "status", "provider",
