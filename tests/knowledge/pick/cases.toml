@@ -17,6 +17,29 @@ state  = "fresh"
 region = "limgrave"
 player = ["What is that castle up on the cliffs?"]
 
+# Asked of the place itself, which names nothing: the words of the speaker's own `where` choose among the lines of its
+# region (aliases.toml's `here`), below what a line does name.
+[[case]]
+name   = "kale_asked_of_this_place"
+npc    = "kale"
+state  = "fresh"
+region = "limgrave"
+player = ["What is this place?"]
+
+[[case]]
+name   = "boggart_asked_where_they_are"
+npc    = "boggart"
+state  = "lake_no_rune"
+region = "liurnia"
+player = ["Where are we?"]
+
+[[case]]
+name   = "boggart_asked_of_the_academy_and_these_parts"
+npc    = "boggart"
+state  = "lake_no_rune"
+region = "liurnia"
+player = ["Is the academy anywhere in these parts?"]
+
 # One asked of his own people: the library's lines of them are his from inside, and rank with his own text.
 [[case]]
 name   = "kale_asked_of_his_people"

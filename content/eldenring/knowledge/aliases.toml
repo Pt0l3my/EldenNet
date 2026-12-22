@@ -3,6 +3,13 @@
 # A plural's `s` or `es` and a possessive's ending are set aside on both sides, so only other forms are listed.
 schema = 1
 
+# Asked in one of these ways, of the place the two stand in: it names nothing, so the words of the speaker's own `where`
+# (their profile's active stage) choose among what they know of its region.
+here = [
+  "this place", "these parts", "around here", "round here", "hereabouts", "happened here", "what is here",
+  "where are we", "where am I",
+]
+
 [[alias]]
 says  = ["forest", "trees"]
 topic = "woods"
