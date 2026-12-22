@@ -1,0 +1,62 @@
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "You ask much, for one so newly come."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Another time, perhaps."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I shall think on that a while."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You ask much, for one so newly come."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Another time, perhaps."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I shall think on that a while."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "You ask much, for one so newly come."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "Hello! I'm waiting for my sister. Have you seen her?"
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "It's where you see the stars best. My sister and I promised to come."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "The stars. We're going to watch them, when my sister comes."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I don't know. She's only late, that's all."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "She'll be here soon. I'm sure of it."
+first_token_ms = 600
+chunk_ms = 40
