@@ -8,6 +8,7 @@
 
 #include "en/core/core.hpp"
 #include "en/core/speech_sanitizer.hpp"
+#include "content_once.hpp"
 #include "eval_run.hpp"
 
 namespace en::tools {
@@ -237,10 +238,11 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
   if (!sc.core) return proto::Unexpected{std::string("the scenario is not in the core mode")};
   auto files = core_content(sc, folder);
   if (!files) return proto::Unexpected{files.error()};
+  std::vector<core::ContentError> errors;
+  const auto content = content_once(*files, core::Realm::Eval, errors);
+  if (!content) return proto::Unexpected{"the content does not load: " + core::describe(errors.front())};
   core::Core core;
-  if (const auto errors = core.load_content(*files, core::Realm::Eval); !errors.empty()) {
-    return proto::Unexpected{"the content does not load: " + core::describe(errors.front())};
-  }
+  core.take_content(*content);
   core.set_game_build(std::string(kBuild));
   core::Behaviour behaviour;
   for (const std::string& id : sc.off) {

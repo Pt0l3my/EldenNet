@@ -167,6 +167,7 @@ class Identity {
   [[nodiscard]] const Checks& checks() const noexcept { return checks_; }
   [[nodiscard]] Realm realm() const noexcept { return realm_; }
   [[nodiscard]] std::uint32_t gen() const noexcept { return gen_; }
+  void set_gen(std::uint32_t gen) noexcept { gen_ = gen; }  // the core's, as it takes the content
   [[nodiscard]] bool loaded() const noexcept { return loaded_; }
 
   // Rule (f): whether a character profile may bind this character at all (never a spirit summon or the mount).

@@ -289,6 +289,8 @@ struct BuiltinFile {
 // the throw states of a critical hit, §6.5; the open world's areas, ARCH §8.8). teams.toml joins with content.
 [[nodiscard]] augur::WorldFacts world_facts();
 
+struct ContentParts;  // content_parts.hpp
+
 // The speech parts the core uses when it is given none: part A's sanitizer, lint, pager and prompt, the lint and the
 // prompt over the loaded content's lexicon and templates (speech_content.hpp). Defined in core.cpp.
 struct BuiltinSpeech;
@@ -323,6 +325,8 @@ class Core {
   // a pack whose prompts or lexicon fail is refused; the built-in speech's lint and prompt then read the new ones.
   // Before any load the core knows no persona, so no conversation opens.
   std::vector<ContentError> load_content(std::span<const ContentFile> files, Realm realm);
+  // The same with the parts made already (content_parts.hpp): what load_content does once they are.
+  void take_content(ContentParts parts);
   // The last load's warnings: disable.toml's ids that name nothing (S11.3.g), then the player's own records whose block 2
   // passes its cap (WHY§388), which still render.
   [[nodiscard]] const std::vector<ContentError>& content_warnings() const noexcept { return content_warnings_; }

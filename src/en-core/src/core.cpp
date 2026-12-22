@@ -10,6 +10,7 @@
 
 #include "content/wording.hpp"  // the lexicon's banned words, for the memory job's hygiene
 #include "en/core/choice.hpp"
+#include "en/core/content_parts.hpp"
 #include "en/core/facts.hpp"
 #include "en/core/profile.hpp"
 #include "en/core/speech_content.hpp"
@@ -347,49 +348,68 @@ std::vector<ContentFile> builtin_content() {
   return files;
 }
 
-std::vector<ContentError> Core::load_content(std::span<const ContentFile> files, Realm realm) {
-  auto pack = core::load_content(files);
-  if (!pack) return pack.error();  // the old content stays
+proto::Expected<ContentParts, std::vector<ContentError>> make_content(std::span<const ContentFile> files, Realm realm) {
+  ContentParts parts;
+  parts.realm = realm;
+  auto pack = load_content(files);
+  if (!pack) return proto::Unexpected{std::move(pack.error())};
   // The pack's prompts and lexicon, and block 2's content lint: any error refuses the pack (WHY§388). The pack is
   // checked whole whichever speech parts the core was given.
   auto speech = load_speech(*pack);
-  if (!speech) return speech.error();
+  if (!speech) return proto::Unexpected{std::move(speech.error())};
   // The player's layers (profile.hpp): their wording and block 4 checked with the pack's speech parts, then each that
   // holds no error merged into its persona. A layer's errors refuse that layer alone.
-  std::vector<LayerFinding> layer_findings = pack->layer_findings;
-  apply_layers(*pack, *speech->prompt, speech->lint->lexicon(), layer_findings);
+  parts.layer_findings = pack->layer_findings;
+  apply_layers(*pack, *speech->prompt, speech->lint->lexicon(), parts.layer_findings);
   // Quest and world awareness: the world files and every predicate compiled (knowledge.hpp); errors refuse the pack.
   auto knowledge = Knowledge::build(*pack);
-  if (!knowledge) return knowledge.error();
+  if (!knowledge) return proto::Unexpected{std::move(knowledge.error())};
   // Who may speak (who.hpp): the speech table, the cards and their seed lints, the types and the checks records; errors
   // refuse the pack.
   std::vector<ContentError> identity_warnings;
-  auto identity = Identity::build(*pack, speech->lint->lexicon(), realm, hostile_teams_, content_gen_ + 1,
-                                  identity_warnings);
-  if (!identity) return identity.error();
-  identity->layer_cards(pack->layers, speech->lint->lexicon(), layer_findings);
+  auto identity =
+      Identity::build(*pack, speech->lint->lexicon(), realm, world_facts().hostile_teams, 0, identity_warnings);
+  if (!identity) return proto::Unexpected{std::move(identity.error())};
+  identity->layer_cards(pack->layers, speech->lint->lexicon(), parts.layer_findings);
   // The own-initiative triggers (triggers.hpp), checked against Augur's registry; errors refuse the pack.
   auto triggers = Triggers::from(pack->others);
-  if (!triggers) return triggers.error();
-  content_warnings_ = pack->warnings;  // disable.toml's, then block 2's, then who.hpp's, then the player's layers'
-  content_warnings_.insert(content_warnings_.end(), speech->warnings.begin(), speech->warnings.end());
-  content_warnings_.insert(content_warnings_.end(), identity_warnings.begin(), identity_warnings.end());
-  for (const LayerFinding& f : layer_findings) content_warnings_.push_back(to_content_error(f));
+  if (!triggers) return proto::Unexpected{std::move(triggers.error())};
+  parts.warnings = pack->warnings;
+  parts.warnings.insert(parts.warnings.end(), speech->warnings.begin(), speech->warnings.end());
+  parts.warnings.insert(parts.warnings.end(), identity_warnings.begin(), identity_warnings.end());
+  for (const LayerFinding& f : parts.layer_findings) parts.warnings.push_back(to_content_error(f));
   // Knowledge's notes: ties left inert by a persona the player turned off.
   for (const Knowledge::Note& n : knowledge->notes()) {
-    if (!n.unheld) content_warnings_.push_back(n.at);
+    if (!n.unheld) parts.warnings.push_back(n.at);
   }
-  layer_findings_ = std::move(layer_findings);
-  pool_lint_ = speech->lint;
-  light_ = speech->light;
+  parts.pack = std::move(*pack);
+  parts.speech = std::move(*speech);
+  parts.knowledge = std::move(*knowledge);
+  parts.identity = std::move(*identity);
+  parts.triggers = std::move(*triggers);
+  return parts;
+}
+
+std::vector<ContentError> Core::load_content(std::span<const ContentFile> files, Realm realm) {
+  auto parts = make_content(files, realm);
+  if (!parts) return std::move(parts.error());  // the old content stays
+  take_content(std::move(*parts));
+  return {};
+}
+
+void Core::take_content(ContentParts parts) {
+  content_warnings_ = std::move(parts.warnings);
+  layer_findings_ = std::move(parts.layer_findings);
+  pool_lint_ = parts.speech.lint;
+  light_ = parts.speech.light;
   if (builtin_) {
-    builtin_->lint.current = std::move(speech->lint);
-    builtin_->prompt.current = std::move(speech->prompt);
+    builtin_->lint.current = std::move(parts.speech.lint);
+    builtin_->prompt.current = std::move(parts.speech.prompt);
   }
   memory_prompts_.clear();
   decision_prompts_.clear();
   pool_prompts_.clear();
-  for (const ContentFile& f : pack->others) {
+  for (const ContentFile& f : parts.pack.others) {
     if (f.path.rfind("prompts/memory/", 0) == 0 || f.path.rfind("prompts/lived/", 0) == 0) {
       memory_prompts_.push_back(f);
     }
@@ -399,14 +419,14 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
       pool_prompts_.push_back(f);
     }
   }
-  directory_ = Directory::build(std::move(*pack), realm, predicates_);
-  identity_ = std::move(*identity);
-  ++content_gen_;
+  directory_ = Directory::build(std::move(parts.pack), parts.realm, predicates_);
+  identity_ = std::move(parts.identity);
+  identity_.set_gen(++content_gen_);
   shown_by_.assign(directory_.size(), ShownBy{});
   pack_ = PackCheck{};
   pack_done_ = false;
   id_cache_.clear();
-  triggers_ = std::move(*triggers);
+  triggers_ = std::move(parts.triggers);
   // The pools' cards: the content load's, then its personas' who fight (part e). The cache empties, and each card's
   // lines of an older hash retire (a persona's when it or the player's layer changed).
   pool_cards_.assign(identity_.cards().cards.begin(), identity_.cards().cards.end());
@@ -414,13 +434,12 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
   pools_.set_cards(pool_cards_);
   barks_.clear();
   heard_.clear();
-  knowledge_ = std::move(*knowledge);
-  realm_ = realm;
-  watch_ = knowledge_.watch(realm, ++watch_version_);
+  knowledge_ = std::move(parts.knowledge);
+  realm_ = parts.realm;
+  watch_ = knowledge_.watch(realm_, ++watch_version_);
   watch_pending_ = !watch_.ids.empty();
   forget_flags();
   content_loaded_ = true;
-  return {};
 }
 
 std::optional<std::string> Core::set_behaviour(const Behaviour& b) {
