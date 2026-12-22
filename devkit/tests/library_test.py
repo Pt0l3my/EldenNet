@@ -4,6 +4,7 @@ ctypes, as DataPiler's helper process does. Every text has to come back as it wa
 
 With --wine the Windows build's library_check runs under it, and the ctypes half is left out."""
 import argparse
+import collections
 import ctypes
 import importlib.util
 import os
@@ -13,9 +14,11 @@ import struct
 import subprocess
 import sys
 
-OK, NOT_FOUND, MALFORMED, UNSUPPORTED, NO_OODLE, STOPPED, WRONG_CALL = 0, 1, 4, 7, 9, 10, 100
+OK, NOT_FOUND, MALFORMED, UNSUPPORTED, TOO_LARGE, NO_OODLE, STOPPED, WRONG_CALL = 0, 1, 4, 7, 6, 9, 10, 100
 MASK = 2 ** 64 - 1
-MAP, BAD_MAP, LATER_MAP, OTHER_MAP = 60433900, 11000000, 12050000, 12060000
+MAP, BAD_MAP, LATER_MAP, OTHER_MAP, OLDER_MAP = 60433900, 11000000, 12050000, 12060000, 12070000
+ONLY_MAP, WHOLE = 0, 1                                                                  # what of a tile
+FIRST, SECOND = (0xF800, 0x07E0, 0x001F, 0xFFFF), (0x8410, 0x0000, 0x4208, 0x1234)  # the colours of two tiles
 
 
 def helpers():
@@ -38,7 +41,11 @@ class Place(ctypes.Structure):
 
 
 class PlaceCount(ctypes.Structure):
-    _fields_ = [(n, ctypes.c_uint32) for n in ("version", "parts", "given", "odd")]
+    _fields_ = [(n, ctypes.c_uint32) for n in (
+        "version", "parts", "given", "odd", "through", "models", "characters", "models_amiss", "parts_amiss", "strange")]
+
+    def numbers(self):
+        return tuple(int(getattr(self, n)) for n, _ in self._fields_)
 
 
 TAKE_PLACE = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Place))
@@ -49,12 +56,18 @@ def placement(models, parts, version=73):
     def wide(text):
         return text.encode("utf-16-le") + b"\0\0"
 
+    turns = collections.Counter()
+
+    def turn_of(what, type_):
+        turns[what, type_] += 1
+        return turns[what, type_] - 1
+
     def record(model):
-        return struct.pack("<QIIQIIQ", 0x28, 2, 0, 0, 1, 0, 0) + wide(model)
+        return struct.pack("<QIIQIIQ", 0x28, 2, turn_of("model", 2), 0, 1, 0, 0) + wide(model)
 
     def part(p):
         type_, model, entity, character, position, turn = p
-        out = struct.pack("<QIIIiQ", 0xB8, 7, type_, 0, model, 0) + struct.pack("<9f", *position, *turn, 1, 1, 1)
+        out = struct.pack("<QIIIiQ", 0xB8, 7, type_, turn_of("part", type_), model, 0) + struct.pack("<9f", *position, *turn, 1, 1, 1)
         out += bytes(0x60 - len(out)) + struct.pack("<QQ", 0xC8, 0xD0 if character else 0)
         out += bytes(0xB8 - len(out)) + wide("part")
         out += bytes(0xC8 - len(out)) + struct.pack("<II", entity, 0)
@@ -72,6 +85,63 @@ def placement(models, parts, version=73):
         places.append(len(out) if i == 0 else 0)
         struct.pack_into("<IIQ%dQ" % (len(records) + 1), out, at, version, len(records) + 1, name_at, *places[1:])
     return bytes(out)
+
+
+class Mask(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("sheet", "level", "column", "row", "exists", "pieces")]
+
+
+class MaskCount(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("sheets", "refused", "why", "given")]
+
+
+class Picture(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("width", "height", "bytes", "seen")]
+
+
+TAKE_MASK = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Mask))
+
+
+def masks_of(rows):
+    """A sheet's list of masks: (level, column, row, exists, pieces) each."""
+    return ("<MapTileMaskList id=\"0\">\r\n" + "".join(
+        "<MapTileMask exists=\"%d\" id=\"%d\" mask=\"%d\" />\r\n" % (e, 10000 * l + 100 * c + r, p)
+        for l, c, r, e, p in rows) + "</MapTileMaskList>").encode()
+
+
+def split_binder(files):
+    """A binder in two files, as binder() of cli_test.py writes one."""
+    record, names, second = 0x24, b"", bytearray(b"BDF4".ljust(0x10, b"\0") + b"\x30".ljust(0x20, b"\0"))
+    names_at, records = 0x40 + record * len(files), b""
+    for i, (name, content) in enumerate(files):
+        records += struct.pack("<B3xiQQIiI", 0x02, -1, len(content), len(content), len(second), i,
+                               names_at + len(names))
+        names += name.encode("utf-16-le") + b"\0\0"
+        second += content + bytes(-len(content) % 16)
+    head = b"BHF4" + struct.pack("<8BIQ", 0, 0, 0, 0, 0, 0, 1, 0, len(files), 0x40)
+    head += b"INVENTED" + struct.pack("<QQ", record, 0) + bytes([1, 0x74, 0, 0]) + bytes(12)
+    return head + records + names, bytes(second)
+
+
+def tile(colours, wide=2):
+    """A tile's file: a texture pack of one BC1 image, `wide` blocks across, each block of one 16-bit colour."""
+    dds = b"DDS " + struct.pack("<7I", 124, 0x1007, 4 * (len(colours) // wide), 4 * wide, 0, 0, 1) + bytes(44)
+    dds += struct.pack("<II4s5I", 32, 4, b"DXT1", 0, 0, 0, 0, 0) + struct.pack("<5I", 0x1000, 0, 0, 0, 0)
+    dds += b"".join(struct.pack("<HHI", c, 0, 0) for c in colours)
+    name = "tile".encode("utf-16-le") + b"\0\0"
+    head = b"TPF\0" + struct.pack("<IIBBBB", len(dds), 1, 0, 3, 1, 0)
+    return head + struct.pack("<IIBBBBII", 36 + len(name), len(dds), 0, 0, 1, 0, 36, 0) + name + dds
+
+
+def pixels_of(colours, wide=2):
+    """The pixels of tile(colours): red, green, blue and alpha."""
+    def plain(c):
+        return bytes([((c >> 11) * 255 * 2 + 31) // 62, ((c >> 5 & 63) * 255 * 2 + 63) // 126,
+                      ((c & 31) * 255 * 2 + 31) // 62, 255])
+    out = b""
+    for down in range(0, len(colours), wide):
+        out += b"".join(plain(c) * 4 for c in colours[down:down + wide]) * 4
+    return out
 
 
 class Count(ctypes.Structure):
@@ -92,6 +162,9 @@ def load(path):
                                ctypes.c_void_p, ctypes.POINTER(Count)]
     lib.en_dk_places.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, TAKE_PLACE, ctypes.c_void_p,
                                  ctypes.POINTER(PlaceCount)]
+    lib.en_dk_masks.argtypes = [ctypes.c_void_p, TAKE_MASK, ctypes.c_void_p, ctypes.POINTER(MaskCount)]
+    lib.en_dk_tile.argtypes = [ctypes.c_void_p, *[ctypes.c_uint32] * 7, ctypes.c_void_p, ctypes.c_uint32,
+                               ctypes.POINTER(Picture)]
     return lib
 
 
@@ -113,9 +186,9 @@ def digest(rows):
     return "%016x" % s
 
 
-def from_python(library, exe, wants, placed, check):
+def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 2 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 4 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -159,20 +232,79 @@ def from_python(library, exe, wants, placed, check):
         got, rows, count = places(MAP, types)
         check("places %#x: %d" % (types, got), got == OK and rows == want)
         check("counts of places",
-              (count.version, count.parts, count.given, count.odd) == (73, len(placed), len(want), 0))
+              count.numbers() == (73, len(placed), len(want), 0, 1, 3, 2, 0, 0, 1))
     got, rows, count = places(MAP, 1 << 2, stop_after=1)
     check("stops at a place", got == STOPPED and len(rows) == 1 and count.given == 1)
-    # A version nobody checked the reader against: its number, and what it reads as, but never as a good answer. A file
-    # whose head is another's gives nothing.
+    # A version nobody checked the reader against. One of its characters has no model, so the file doesn't bear the form
+    # out: its number, and what it reads as, but never as a good answer. Without that one it is read like any other. A
+    # file whose head is another's gives nothing.
     got, rows, count = places(LATER_MAP, 1 << 2 | 1 << 10)
     check("a later version: %d" % got, got == UNSUPPORTED and rows == [w for w in placed if w[0] in (2, 10)] and
-          (count.version, count.parts, count.given) == (75, len(placed), 3))
+          count.numbers() == (75, len(placed), 3, 0, 1, 3, 2, 0, 0, 1))
+    got, rows, count = places(OLDER_MAP, 1 << 2 | 1 << 10)
+    check("an older version: %d" % got, got == OK and rows == [w for w in placed[:3] if w[0] in (2, 10)] and
+          count.numbers() == (51, 3, 2, 0, 1, 3, 2, 0, 0, 0))
     got, rows, count = places(OTHER_MAP, 1 << 2)
-    check("another head: %d" % got, got == UNSUPPORTED and not rows and (count.version, count.given) == (73, 0))
+    check("another head: %d" % got, got == UNSUPPORTED and not rows and count.numbers() == (73,) + (0,) * 9)
     for map_, types, want in ((MAP + 1, 4, NOT_FOUND), (BAD_MAP, 4, MALFORMED), (100_000_000, 4, WRONG_CALL),
                               (MAP, 0, WRONG_CALL)):
         got, rows, count = places(map_, types)
         check("no places %d %d: %d" % (map_, types, got), got == want and not rows and count.given == 0)
+    def masks(stop_after=0):
+        rows, count = [], MaskCount()
+
+        def take(_context, mask):
+            m = mask.contents
+            rows.append((m.sheet, m.level, m.column, m.row, m.exists, m.pieces))
+            return 1 if len(rows) == stop_after else 0
+
+        return lib.en_dk_masks(game, TAKE_MASK(take), None, ctypes.byref(count)), rows, count
+
+    got, rows, count = masks()
+    check("masks: %d %s" % (got, rows), got == OK and rows == masked)
+    check("counts of masks", (count.sheets, count.refused, count.why, count.given) == (2, 1, MALFORMED, len(masked)))
+    got, rows, count = masks(2)
+    check("stops at a mask", got == STOPPED and rows == masked[:2] and count.given == 2)
+    check("masks for nobody", lib.en_dk_masks(None, TAKE_MASK(lambda _c, _m: 0), None, None) == WRONG_CALL)
+
+    def picture(place, pieces, shrink, room=None, what=WHOLE):
+        p = Picture()
+        size = lib.en_dk_tile(game, *place, pieces, what, shrink, None, 0, ctypes.byref(p))
+        room = p.bytes if room is None else room
+        out = ctypes.create_string_buffer(b"\xAA" * (room + 4), room + 4)
+        got = lib.en_dk_tile(game, *place, pieces, what, shrink, out, room, ctypes.byref(p))
+        check("keeps to its room", out.raw[room:] == b"\xAA" * 4)
+        seen = sum(a != 0 for a in out.raw[3:room:4]) if got == OK else 0
+        check("counts what can be seen: %d of %d" % (p.seen, seen), p.seen == seen)
+        return size, got, (p.width, p.height, p.bytes), out.raw[:room]
+
+    for place, pieces, colours in (((0, 0, 3, 7), 5, FIRST), ((0, 0, 3, 7), 0, SECOND), ((10, 1, 0, 2), 0, SECOND)):
+        want = pixels_of(colours)
+        check("a tile", picture(place, pieces, 1) == (TOO_LARGE, OK, (8, 8, 256), want))
+        # Each block has one colour, so a picture four times smaller has one pixel of each.
+        four = b"".join(want[(y * 8 + x) * 4:][:4] for y in (0, 4) for x in (0, 4))
+        check("four times smaller", picture(place, pieces, 4) == (TOO_LARGE, OK, (2, 2, 16), four))
+        size, got, shape, out = picture(place, pieces, 8)
+        check("eight times smaller", (size, got, shape) == (TOO_LARGE, OK, (1, 1, 4)) and out == bytes(
+            (2 * sum(four[i::4]) + 4) // 8 for i in range(4)))
+    # The map alone: the base sheet's tile lies within it, the expansion's outside, and level 9 nobody measured.
+    check("a tile of the map",
+          picture((0, 0, 3, 7), 5, 1, what=ONLY_MAP) == (TOO_LARGE, OK, (8, 8, 256), pixels_of(FIRST)))
+    check("a tile outside", picture((10, 1, 0, 2), 0, 1, what=ONLY_MAP) == (TOO_LARGE, OK, (8, 8, 256), bytes(256)))
+    size, got, shape, out = picture((0, 9, 3, 7), 0, 1, what=ONLY_MAP)
+    check("a level nobody measured", (got, shape) == (UNSUPPORTED, (8, 8, 256)) and out == b"\xAA" * 256)
+    size, got, shape, out = picture((0, 0, 3, 7), 5, 1, 255)
+    check("too little room", (got, shape) == (TOO_LARGE, (8, 8, 256)) and out == b"\xAA" * 255)
+    for place, pieces, shrink, want in (((0, 0, 3, 7), 1, 1, NOT_FOUND), ((0, 0, 7, 3), 5, 1, NOT_FOUND),
+                                        ((0, 0, 3, 8), 0, 1, MALFORMED), ((100, 0, 3, 7), 5, 1, WRONG_CALL),
+                                        ((0, 10, 3, 7), 5, 1, WRONG_CALL), ((0, 0, 100, 7), 5, 1, WRONG_CALL),
+                                        ((0, 0, 3, 100), 5, 1, WRONG_CALL), ((0, 0, 3, 7), 5, 0, WRONG_CALL),
+                                        ((0, 0, 3, 7), 5, 3, WRONG_CALL)):
+        got = picture(place, pieces, shrink)
+        check("no tile: %s" % (got,), got == (want, want, (0, 0, 0), b""))
+    check("no pixels to write to", lib.en_dk_tile(game, 0, 0, 3, 7, 5, WHOLE, 1, None, 256, None) == WRONG_CALL)
+    check("neither the map nor the whole",
+          picture((0, 0, 3, 7), 5, 1, what=2) == (WRONG_CALL, WRONG_CALL, (0, 0, 0), b""))
     lib.en_dk_close(game)
     lib.en_dk_close(None)
 
@@ -223,6 +355,9 @@ def main():
              (2, -1, 0xFFFFFFFF, None, (0, 0, 0), (0, 0, 0))]
     placed = [(t, {0: 1230, 2: 0}.get(m, -1), e, c, p, r) for t, m, e, c, p, r in parts]
 
+    sheets = [(0, [(0, 3, 7, 1, 5), (0, 3, 8, 0, 0)]), (10, [(1, 0, 2, 1, 0x80000001)])]
+    masked = [(sheet, *m) for sheet, rows_ in sheets for m in rows_]
+
     game = os.path.join(a.work, "a gäme folder")
     if not a.only_python:
         shutil.rmtree(a.work, ignore_errors=True)
@@ -234,9 +369,18 @@ def main():
                  "/map/mapstudio/m60_43_39_00.msb.dcx": placement(models, parts),
                  "/map/mapstudio/m11_00_00_00.msb.dcx": placement(models, parts)[:-0x18],
                  "/map/mapstudio/m12_05_00_00.msb.dcx": placement(models, parts, 75),
+                 "/map/mapstudio/m12_07_00_00.msb.dcx": placement(models, parts[:3], 51),
                  "/map/mapstudio/m12_06_00_00.msb.dcx": b"MSB \2" + placement(models, parts)[5:],
                  "/msg/engus/item_dlc01.msgbnd.dcx": b"no binder at all" * 9,
                  "/msg/engus/item_dlc02.msgbnd.dcx": h.dcx(h.binder([("A.fmg", h.text_table(first))]))}
+        files["/menu/71_maptile.mtmskbnd.dcx"] = h.binder(
+            [("x\\MENU_MapTile_M%02d.mtmsk" % sheet, masks_of(rows_)) for sheet, rows_ in sheets] +
+            [("x\\MENU_MapTile_M11.mtmsk", b"no list"), ("x\\Other.txt", b"none")])
+        files["/menu/71_maptile.tpfbhd"], files["/menu/71_maptile.tpfbdt"] = split_binder(
+            [("x\\MENU_MapTile_%s.tpf.dcx" % name, content) for name, content in (
+                ("M10_L1_00_02_00000000", tile(SECOND)), ("M00_L9_03_07_00000000", tile(SECOND)),
+                ("M00_L0_03_07_00000005", tile(FIRST)),
+                ("M00_L0_03_07_00000000", tile(SECOND)), ("M00_L0_03_08_00000000", b"none"))])
         bhd, bdt = h.archive(rng, files, key)
         for end, data in ((".bhd", bhd), (".bdt", bdt), (".exe", h.executable(h.der(key[0])))):
             with open(os.path.join(game, "agame" + end), "wb") as f:
@@ -245,7 +389,7 @@ def main():
             shutil.copy(a.oodle, os.path.join(game, "oo2core_6_win64.dll"))
     exe = os.path.abspath(os.path.join(game, "agame.exe"))
     if a.only_python:
-        from_python(os.path.abspath(a.library), exe, wants, placed, check)
+        from_python(os.path.abspath(a.library), exe, wants, placed, masked, check)
         print("\n".join(problems), end="")
         return 1 if problems else 0
 
@@ -261,7 +405,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 2 label 0."))
+            check("loads", lines[0].startswith("abi 4 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want
@@ -272,12 +416,25 @@ def main():
     given = [w for w in placed if w[0] in (2, 10)]
     data = b"".join(struct.pack("<IiIIii6f", t, m, e, 1 if c else 0, *(c or (0, 0)), *p, *r)
                     for t, m, e, c, p, r in given)
-    args = [a.checker, os.path.abspath(a.library), exe, "places", str(MAP), str(1 << 2 | 1 << 10)]
-    if a.wine:
-        args = [a.wine, args[0], "Z:" + args[1].replace("/", "\\"), *args[2:]]
-    lines = subprocess.run(args, capture_output=True, text=True).stdout.split("\n")
-    check("the places twice: %s" % lines[2:4], lines[2:4] == ["places 0 version 73 parts 4 given 3 odd 0 calls 3 sum " +
-                                                             digest_bytes(data)] * 2)
+    whole = pixels_of(FIRST)
+    small = b"".join(whole[(y * 8 + x) * 4:][:4] for y in (0, 4) for x in (0, 4))
+    for what, want in (
+            (("places", MAP, 1 << 2 | 1 << 10), "places 0 version 73 parts 4 given 3 odd 0 through 1 models 3 "
+             "characters 2 amiss 0 0 strange 1 calls 3 sum " +
+             digest_bytes(data)),
+            (("masks", 0, 0), "masks 0 sheets 2 refused 1 why 4 given 3 calls 3 sum " +
+             digest_bytes(b"".join(struct.pack("<6I", *m) for m in masked))),
+            (("tile", 307, 5), "tile 6 then 0 size 8x8 bytes 256 seen 64 sum " + digest_bytes(whole)),
+            (("tile", 307, 5, 4), "tile 6 then 0 size 2x2 bytes 16 seen 4 sum " + digest_bytes(small)),
+            (("tile", 10010002, 0), "tile 6 then 0 size 8x8 bytes 256 seen 0 sum " + digest_bytes(bytes(256))),
+            (("tile", 10010002, 0, 1, WHOLE),
+             "tile 6 then 0 size 8x8 bytes 256 seen 64 sum " + digest_bytes(pixels_of(SECOND))),
+            (("tile", 308, 5), "tile 1 then 1 size 0x0 bytes 0 seen 0 sum " + digest_bytes(b""))):
+        args = [a.checker, os.path.abspath(a.library), exe, *map(str, what)]
+        if a.wine:
+            args = [a.wine, args[0], "Z:" + args[1].replace("/", "\\"), *args[2:]]
+        lines = subprocess.run(args, capture_output=True, text=True).stdout.split("\n")
+        check("%s twice: %s" % (what, lines[2:4]), lines[2:4] == [want] * 2)
     if not a.wine and not a.only_checker:
         r = subprocess.run([sys.executable, "-I", os.path.abspath(__file__), "--only-python", "--library", a.library,
                             "--checker", a.checker, "--work", a.work], capture_output=True, text=True)

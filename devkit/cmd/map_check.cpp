@@ -9,6 +9,7 @@
 #include <random>
 
 #include "en/dk/bnd4.hpp"
+#include "en/dk/map_tiles.hpp"
 #include "en/dk/model.hpp"
 #include "en/dk/pixels.hpp"
 #include "en/dk/placement.hpp"
@@ -280,12 +281,6 @@ ImageCount check_images(const GameFiles& files, std::uint8_t area, const MapPlan
   return out;
 }
 
-// A tile's place and variant as one number that sorts by sheet, level, place and variant.
-constexpr std::uint64_t key(const TileName& t) noexcept {
-  return std::uint64_t{t.sheet} << 56 | std::uint64_t{t.level} << 48 | std::uint64_t{t.column} << 40 |
-         std::uint64_t{t.row} << 32 | t.variant;
-}
-
 struct Sheets {
   std::vector<SheetCount>& all;
   SheetCount& of(std::uint8_t sheet, std::uint8_t level) {
@@ -300,7 +295,7 @@ struct Sheets {
 };
 
 struct Masked {
-  std::uint64_t place = 0;  // key() without the variant
+  std::uint64_t place = 0;  // tile_key without the variant
   std::uint32_t pieces = 0;
 };
 
@@ -336,7 +331,7 @@ void check_masks(const GameFiles& files, const std::vector<std::uint64_t>& keys,
       SheetCount& s = sheets.of(*sheet, m.level);
       last_level[*sheet] = std::max(last_level[*sheet], m.level);
       ++s.entries;
-      const std::uint64_t place = key({*sheet, m.level, m.column, m.row, 0});
+      const std::uint64_t place = tile_key({*sheet, m.level, m.column, m.row, 0});
       masked.push_back({place, m.exists ? m.pieces : 0});
       if (!m.exists) continue;
       ++s.existing;
@@ -370,9 +365,9 @@ void check_masks(const GameFiles& files, const std::vector<std::uint64_t>& keys,
   }
 }
 
-void look_at_tiles(const GameFiles& files, const Binder& list, const Entry& data, const MapOptions& options,
-                   TileCheck& out) {
+void look_at_tiles(const GameFiles& files, const MapTiles& tiles, const MapOptions& options, TileCheck& out) {
   const Clock::time_point deadline = Clock::now() + options.tiles;
+  const Binder& list = tiles.list();
   std::vector<std::uint32_t> order(list.files().size());
   std::iota(order.begin(), order.end(), 0u);
   std::mt19937_64 rng(options.seed);
@@ -381,8 +376,7 @@ void look_at_tiles(const GameFiles& files, const Binder& list, const Entry& data
   for (const std::uint32_t n : order) {
     if (out.looked >= options.most_tiles || Clock::now() >= deadline) break;
     ++out.looked;
-    const Binder::File& f = list.files()[n];
-    const auto bytes = files.read_inner(data, f.at, f.stored);
+    const auto bytes = tiles.bytes(files, n);
     if (!bytes) {
       out.refused.add(bytes.error());
       continue;
@@ -392,7 +386,7 @@ void look_at_tiles(const GameFiles& files, const Binder& list, const Entry& data
       out.refused.add(pack.error());
       continue;
     }
-    const auto own = tile_name(list.name(f));
+    const auto own = tile_name(list.name(list.files()[n]));
     for (const Texture& t : *pack) {
       ++out.textures;
       out.same_name += own && tile_name(t.name) == own ? 1 : 0;
@@ -455,28 +449,24 @@ void compare(const Line& a, const Line& b, std::uint32_t dx, std::uint32_t dy, s
   }
 }
 
-void check_joins(const GameFiles& files, const Binder& list, const Entry& data, std::vector<std::uint64_t> whole,
+TileName tile_of(std::uint64_t key) noexcept {
+  return {static_cast<std::uint8_t>(key >> 56), static_cast<std::uint8_t>(key >> 48),
+          static_cast<std::uint8_t>(key >> 40), static_cast<std::uint8_t>(key >> 32),
+          static_cast<std::uint32_t>(key)};
+}
+
+void check_joins(const GameFiles& files, const MapTiles& tiles, std::vector<std::uint64_t> whole,
                  const MapOptions& options, JoinCheck& out) {
   const Clock::time_point deadline = Clock::now() + options.tiles;
-  std::vector<std::pair<std::uint64_t, std::uint32_t>> places;
-  for (std::uint32_t i = 0; i < list.files().size(); ++i) {
-    if (const auto name = tile_name(list.name(list.files()[i]))) places.emplace_back(key(*name), i);
-  }
-  std::sort(places.begin(), places.end());
   const auto picture = [&](std::uint64_t tile) -> std::optional<Picture> {
-    const auto at = std::lower_bound(places.begin(), places.end(), std::pair{tile, 0u});
-    if (at == places.end() || at->first != tile) return std::nullopt;
-    const Binder::File& f = list.files()[at->second];
+    if (!tiles.has(tile_of(tile))) return std::nullopt;
     const auto refuse = [&](const Fault& fault) {
       out.refused.add(fault);
       return std::nullopt;
     };
-    const auto bytes = files.read_inner(data, f.at, f.stored);
-    if (!bytes) return refuse(bytes.error());
-    const auto pack = open_textures(*bytes);
-    if (!pack || pack->empty()) return refuse(pack ? Fault{FaultKind::NotFound, 0, 0, 1} : pack.error());
-    const auto image = read_dds(pack->front().file);
-    if (!image) return refuse(image.error());
+    const auto read = tiles.read(files, tile_of(tile));
+    if (!read) return refuse(read.error());
+    const Image* const image = &read->image;
     const Clock::time_point begin = Clock::now();
     auto pixels = to_rgba(*image);
     out.micros += static_cast<std::uint64_t>(
@@ -522,27 +512,16 @@ void check_joins(const GameFiles& files, const Binder& list, const Entry& data, 
 
 TileCheck check_tiles(const GameFiles& files, const MapOptions& options) {
   TileCheck out;
-  const auto list_bytes = files.read(kTilesPath);
-  const auto data = files.find(kTileBytesPath);
-  if (!list_bytes || !data) {
-    out.fault = list_bytes ? data.error() : list_bytes.error();
+  const auto tiles = MapTiles::open(files);
+  if (!tiles) {
+    out.fault = tiles.error();
     return out;
   }
-  const auto list = open_split_binder(*list_bytes, data->stored());
-  if (!list) {
-    out.fault = list.error();
-    return out;
-  }
-  out.files = list->files().size();
+  out.files = tiles->list().files().size();
+  out.odd_names = out.files - tiles->places().size();
   std::vector<std::uint64_t> keys;
-  for (const Binder::File& f : list->files()) {
-    if (const auto name = tile_name(list->name(f))) {
-      keys.push_back(key(*name));
-    } else {
-      ++out.odd_names;
-    }
-  }
-  std::sort(keys.begin(), keys.end());
+  keys.reserve(tiles->places().size());
+  for (const MapTiles::Place& p : tiles->places()) keys.push_back(p.key);
   Sheets sheets{out.sheets};
   std::uint64_t last = ~std::uint64_t{0};
   for (const std::uint64_t k : keys) {
@@ -556,8 +535,8 @@ TileCheck check_tiles(const GameFiles& files, const MapOptions& options) {
   std::sort(out.sheets.begin(), out.sheets.end(), [](const SheetCount& a, const SheetCount& b) {
     return a.sheet != b.sheet ? a.sheet < b.sheet : a.level < b.level;
   });
-  look_at_tiles(files, *list, *data, options, out);
-  check_joins(files, *list, *data, std::move(whole), options, out.joins);
+  look_at_tiles(files, *tiles, options, out);
+  check_joins(files, *tiles, std::move(whole), options, out.joins);
   return out;
 }
 

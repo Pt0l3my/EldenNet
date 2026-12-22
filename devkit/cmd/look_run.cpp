@@ -9,8 +9,8 @@
 #include <utility>
 #include <vector>
 
-#include "ask_file.hpp"
 #include "devkit_cmd.hpp"
+#include "installed.hpp"
 #include "map_check.hpp"
 #include "say.hpp"
 #include "shared.hpp"
@@ -144,7 +144,7 @@ int run(const Options& o) {
 int look(int argc, char** argv, bool map) {
   Options o;
   std::string out;
-  bool ask = false;
+  Given given;
   for (int i = 0; i < argc; ++i) {
     const std::string a = argv[i];
     if (a == "--help" || a == "-h") {
@@ -152,7 +152,9 @@ int look(int argc, char** argv, bool map) {
       return 0;
     }
     if (a == "--ask") {
-      ask = true;
+      given.ask = true;
+    } else if (a == "--installed") {
+      given.installed = true;
     } else if (a == "--out" || a == "--talk" || (map && (a == "--text" || a == "--seconds" || a == "--number"))) {
       if (i + 1 >= argc) return usage("an option needs a value");
       const std::string value = argv[++i];
@@ -171,19 +173,20 @@ int look(int argc, char** argv, bool map) {
       }
     } else if (a.rfind("--", 0) == 0) {
       return usage("an option it does not know");
-    } else if (!o.exe) {
-      o.exe = fs::path(a);
+    } else if (!given.exe) {
+      given.exe = fs::path(a);
     } else {
       return usage("one executable at a time");
     }
   }
-  if (o.exe.has_value() == ask || out.empty()) return usage("one of <exe> and --ask, and --out, are needed");
+  if (given.ways() != 1 || out.empty()) return usage("one of <exe>, --installed and --ask, and --out, are needed");
   if (out == o.text_out) return usage("the two reports need a file each");
   (map ? o.map_out : o.text_out) = out;
   if (o.talk && o.text_out.empty()) return usage("--talk goes with the text's report, --text");
   show_disclosure(stdout);
   keep_log(out);
-  if (ask && !(o.exe = asked(ask_executable(), "the game's executable"))) return 2;
+  if (const int none = find_executable(given); none != 0) return none;
+  o.exe = std::move(given.exe);
   return run(o);
 }
 
