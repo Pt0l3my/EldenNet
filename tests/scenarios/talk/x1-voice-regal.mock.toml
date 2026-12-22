@@ -169,7 +169,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hark, the courteous wanderer returns. Thou art welcome in my hall, such as it is."
+text = "The courteous wanderer returns. Thou art welcome in my hall, such as it is."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -209,7 +209,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hark, nothing they would wish to hear. Let them wonder, as I did, what was owed and to whom."
+text = "Nothing they would wish to hear. Let them wonder, as I did, what was owed and to whom."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -237,7 +237,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hark, my treasury is a bowl of buttons and a broken sceptre. Thou art welcome to admire them."
+text = "My treasury is a bowl of buttons and a broken sceptre. Thou art welcome to admire them."
 first_token_ms = 600
 chunk_ms = 40
 
@@ -257,7 +257,7 @@ first_token_ms = 600
 chunk_ms = 40
 
 [[reply]]
-text = "Hark, that a crown may fall without its wearer bowing. Remember that, and thou hast learned the whole of me."
+text = "That a crown may fall without its wearer bowing. Remember that, and thou hast learned the whole of me."
 first_token_ms = 600
 chunk_ms = 40
 
