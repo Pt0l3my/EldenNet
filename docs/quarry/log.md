@@ -164,3 +164,18 @@ S7.11.c
   one each half minute, where the rule allows two. Alone it passed twice.
 - A case started by hand in a lane needs the lane's folder in its `--prefix` argument. The harness takes that one and
   not `WINEPREFIX`, so without it the cases share one Wine prefix and stop each other in their first second.
+
+### y1.13 The guard refused the names job's share file over our own table name; the answers were 92 yes and 12 no
+
+`2026-12-22` · FACT (the run's log, the rehearsal) · `#datapiler` `#roster` · refs: DP38, en-0046, en-0047, DataPiler S25, S49
+
+- en-0046 read 7,045 rows on the owner's PC and answered its 104 questions: 92 yes, 12 no, none about a number without a
+  text. Which 12 is not known yet: the guard wrote no file. Its third check found that the table's name, `answers`, is
+  part of one of the game's names, or holds one. It compares with the names DataPiler reads, not with every text.
+- The guard is right and stays as it is. en-0047 is the same job with a table name that can be in no name, `t_dp38`, and
+  a share file of its own, as a job's id and its share file are each used once. Rehearsed on invented names of which one
+  held the old word: en-0046 was refused at the same place, and en-0047 passed all six checks.
+- The jobs from en-0016 on call their tables `t_…` or `ct_…`, and none was refused. The rehearsal before the release used
+  `answers` and an invented set in which no name held it, so it could not show this.
+- For DataPiler's next version: compare a job's own names with the names on the PC when the job is added, before a minute
+  of reading.

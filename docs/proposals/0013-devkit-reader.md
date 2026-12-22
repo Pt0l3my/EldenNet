@@ -265,6 +265,8 @@ devkit still carries no list of paths.
 - *Decoding pictures.* No one has recorded which formats the tiles use. In the game the graphics card reads the usual
   block formats as they are; the browser needs them decoded. The run counts the formats, and a decoder is written only
   for one that is met.
+  *Later (2026-12-22, K372):* true of the graphics card, not of GraceUI, which takes four bytes a pixel and nothing
+  else (sides of at most 4,096, 8 MiB a mod). So a block format would need decoding for the game's view as well.
 - *The data tables* (the conversion between maps, the keys of the area image). In the game EldenNet reads them from the
   running game already. Reading them from the file needs another key, and no user of the devkit needs that yet.
 - *The relief and the floor rule* (WHY§92 to §94). They belong to the map (S7.9.c). The check has only the few sums it
