@@ -289,8 +289,10 @@ branch does not have the line until whoever keeps it takes it.
    test-only fix (the foes case checks the named rows, which schema 40 had added). SHA-256 81b0a3b3...; 22 files
    and four jobs checked against their hashes. GCC 57 of 57; lint clean; clang-cl Release and Debug, 10 unit
    suites and 18 checks each; the fake game 146 of 146 in Release and 44 of 44 in Debug; Clang, and ASan with
-   UBSan, 6 of 6 each; no warnings. GraceUI's own cases are not among them. The build without the probe and MinGW
-   were still under way when it went. Not yet run by the owner.
+   UBSan, 6 of 6 each; no warnings. GraceUI's own cases are not among them. The build without
+   the probe and MinGW ended after it went, both clean: no warnings, 10 unit suites each under Wine, and 18 and 17
+   checks (`eldennet_dll_checks` is clang-cl's alone; MinGW's `en_gal_tests` has 288 cases against 303, the guarded
+   copy's 15 left out as always). So the whole verification of 6ba85482 has passed. Not yet run by the owner.
    **When a package goes out** (K314, 2026-12-22, replacing K310's condition; the owner the same night: "okay do
    what's best to speed things up but proper data gathering and research is still priority, so don't do anything
    that deteriorates the packs and the chance of getting the data we need"): once every check that bears on the
