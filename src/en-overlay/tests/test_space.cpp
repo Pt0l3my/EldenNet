@@ -427,8 +427,8 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
     CHECK(p["increment"].get<std::string>() <= std::string(kIncrement));
   }
   CHECK(ids == std::vector<std::string>{"home", "system.status", "system.performance", "system.traces", "system.logs",
-                                        "settings.interface", "settings.developer", "ai.providers", "ai.models", "ai.selftest",
-                                        "ai.requests", "ai.payloads", "characters.journey", "characters.playthrough",
+                                        "settings.interface", "setup", "settings.developer", "ai.providers", "ai.models",
+                                        "ai.selftest", "ai.requests", "ai.payloads", "characters.journey", "characters.playthrough",
                                         "characters.named", "characters.types", "history.events",
                                         "history.conversations", "history.memories", "history.world",
                                         "content", "behaviour.conversation", "behaviour.speaking", "behaviour.combat",
@@ -3179,10 +3179,7 @@ TEST_CASE("space: First light, the setup's flow: its steps, what each waits for,
   CHECK(text.find("\"kind\":\"settings\"") == std::string::npos);
 
   // A first run: no providers file, no mark. It asks once EldenNet knows its files, once, and lands on the first step.
-  AiFacts ai = *title().ai;
-  ai.files = AiFiles::Missing;
-  ai.providers.clear();
-  ai.selftest = {};
+  AiFacts ai = ai_first_run();
   SpaceFacts f = title();
   f.ai = nullptr;
   Space s;
@@ -3212,7 +3209,7 @@ TEST_CASE("space: First light, the setup's flow: its steps, what each waits for,
   CHECK(press("notices", "done")["error"] == "invalid_value");
   CHECK(press("notices", "jump")["error"] == "invalid_value");
   CHECK(press("status", "next")["error"] == "conflict");
-  CHECK(frame(s.command(cmd(json::array(), "wizard.step"), f))["ok"] == false);
+  CHECK(frame(s.command(cmd(json::array(), "wizard.step"), f))["error"] == "conflict");  // names no step at all
   CHECK(s.body("wizard", f)["step"] == "notices");
   CHECK(press("notices", "next")["ok"] == true);
   CHECK(press("notices", "next")["error"] == "conflict");  // the same press twice moves once
@@ -3226,7 +3223,7 @@ TEST_CASE("space: First light, the setup's flow: its steps, what each waits for,
   json r = press("provider", "next");
   CHECK(r["error"] == "not_now");
   CHECK(r["detail"] == b["blocked"]);
-  ai = *title().ai;
+  ai = ai_ready();
   ai.selftest = {};
   const std::string id = [&] {
     for (const AiSlot& a : ai.slots) {

@@ -7494,6 +7494,38 @@
       }
     ]
   },
+  "wizard": {
+    "checks": [
+      {
+        "detail": "AI is paused for this session.",
+        "label": "EldenNet on this game",
+        "state": "pass"
+      },
+      {
+        "detail": "openrouter",
+        "label": "Your provider",
+        "state": "pass"
+      },
+      {
+        "detail": "Quick",
+        "label": "The self-test",
+        "state": "pass"
+      },
+      {
+        "detail": "They are prepared as you play.",
+        "label": "Prepared lines",
+        "state": "pass"
+      }
+    ],
+    "done": [
+      "notices",
+      "status",
+      "reading"
+    ],
+    "sentence": "Walk up to somebody listed on Characters › Named NPCs. When the hint names them, press B, type a line and press Enter.",
+    "start": false,
+    "step": "ready"
+  },
   "workshop.events": [
     {
       "class": "T",

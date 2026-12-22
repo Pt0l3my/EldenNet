@@ -1466,6 +1466,34 @@
       }
     ]
   },
+  "wizard": {
+    "checks": [
+      {
+        "detail": "Finding what it reads in the game",
+        "label": "EldenNet on this game",
+        "state": "warn"
+      },
+      {
+        "detail": "Not ready yet: add it and paste its key on AI › Providers.",
+        "label": "Your provider",
+        "state": "warn"
+      },
+      {
+        "detail": "Not run this session: AI › Self-test.",
+        "label": "The self-test",
+        "state": "warn"
+      },
+      {
+        "detail": "They are prepared as you play.",
+        "label": "Prepared lines",
+        "state": "pass"
+      }
+    ],
+    "done": [],
+    "sentence": "Without a provider nobody can hold a conversation yet. Soldiers and passers-by still say the short lines EldenNet ships with.",
+    "start": false,
+    "step": "notices"
+  },
   "world": {
     "changes": {
       "items": []
