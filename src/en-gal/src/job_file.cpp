@@ -1,0 +1,288 @@
+// The job files' one reader (job_file.hpp).
+#include "en/gal/job_file.hpp"
+
+#include <algorithm>
+#include <array>
+#include <charconv>
+#include <optional>
+#include <utility>
+
+#include "toml_reader.hpp"
+
+namespace en::gal::job {
+
+using proto::Unexpected;
+using toml_read::Errors;
+using toml_read::Table;
+
+namespace {
+
+// The extents are what the rounds have read of each object so far and no more: a file that wants more is a new kind of
+// reading, which changes this table and is verified whole (JOB-FILES.md, section 8).
+constexpr std::array<ObjectRule, kObjects> kRules{{
+    {Object::Menus, "menus", 0x4000, 1, 0x1000, false, false},
+    {Object::Hud, "hud", 0x10000, 1, 0x1000, false, false},
+    {Object::Loading, "loading", 0x200, 1, 0x200, false, false},
+    {Object::GameState, "game_state", 0x1000, 1, 0, false, false},
+    {Object::WorldClock, "world_clock", 0x1000, 1, 0, false, false},
+    {Object::TalkRecord, "talk_record", 0x800, 1, 0, false, false},
+    {Object::SaveData, "save_data", 0x4000, 1, 0, true, true},
+    {Object::Sheet, "sheet", 0x4000, 1, 0, true, true},
+    {Object::Player, "player", 0x2000, 1, 0, false, false},
+    {Object::Parts, "parts", 0x1000, 32, 0, false, false},
+}};
+
+const ObjectRule* find_rule(std::string_view label) noexcept {
+  for (const ObjectRule& r : kRules) {
+    if (r.label == label) return &r;
+  }
+  return nullptr;
+}
+
+bool printable(std::string_view s) noexcept {
+  return std::all_of(s.begin(), s.end(), [](char c) { return c >= 0x20 && c < 0x7F; });
+}
+
+// "line 12: step[2]": where a table begins, for a person to find.
+std::string placed(const toml::node& node, const std::string& path) {
+  return "line " + std::to_string(node.source().begin.line) + (path.empty() ? "" : ": " + path);
+}
+
+// Words the tester reads: printable, not blank at either end, at most `max` bytes.
+std::string words(Table& t, std::string_view key, bool required, std::size_t max) {
+  auto s = t.text(key, required);
+  if (!s) return {};
+  if (s->empty() || s->size() > max) {
+    t.errors().add(t.where(key), "must be 1 to " + std::to_string(max) + " characters");
+    return {};
+  }
+  if (!printable(*s) || s->front() == ' ' || s->back() == ' ') {
+    t.errors().add(t.where(key), "must be plain printable text, with no space at either end");
+    return {};
+  }
+  return std::move(*s);
+}
+
+std::optional<Object> object_of(std::string_view label, const std::string& where, Errors& errors) {
+  if (const ObjectRule* r = find_rule(label)) return r->object;
+  errors.add(where, "is no object a job may name");
+  return std::nullopt;
+}
+
+void read_seek(const toml::table& t, const std::string& path, Errors& errors, JobFile& out) {
+  Table seek(t, path, errors);
+  out.tables = seek.boolean("tables", false).value_or(false);
+  if (const toml::array* small = seek.array("small", false)) {
+    const auto labels = toml_read::strings_of(*small, seek.where("small"), errors, 3, 32);
+    for (std::size_t i = 0; labels && i < labels->size(); ++i) {
+      const std::string where = toml_read::indexed(seek.where("small"), i);
+      const auto object = object_of((*labels)[i], where, errors);
+      if (!object) continue;
+      if (rule_of(*object).small_span == 0) {
+        errors.add(where, "is not an object whose small numbers are watched");
+      } else if (std::find(out.small.begin(), out.small.end(), *object) != out.small.end()) {
+        errors.add(where, "is named twice");
+      } else {
+        out.small.push_back(*object);
+      }
+    }
+  }
+  seek.done();
+}
+
+void read_watch(const toml::table& t, const std::string& path, Errors& errors, const ReadOptions& options,
+                JobFile& out) {
+  Table w(t, path, errors);
+  const auto label = w.text("object", true);
+  const auto from = w.integer("from", false, 0, 0xFFFF'FFFF);
+  const auto span = w.integer("span", true, 0, 0xFFFF'FFFF);
+  w.done();
+  const auto object = label ? object_of(*label, w.where("object"), errors) : std::nullopt;
+  if (!object || !span || (w.has("from") && !from)) return;
+  const ObjectRule& rule = rule_of(*object);
+  if (rule.needs_word && !options.allow_sheet) {
+    errors.add(w.where("object"), "needs the owner's word: the start file does not carry --allow-sheet");
+    return;
+  }
+  const std::uint64_t begin = static_cast<std::uint64_t>(from.value_or(0)), size = static_cast<std::uint64_t>(*span);
+  if (begin % kSpanStep != 0 || size % kSpanStep != 0) {
+    errors.add(path, "must begin and end at a multiple of " + std::to_string(kSpanStep));
+    return;
+  }
+  if (size < kLeastSpan) {
+    errors.add(w.where("span"), "must be at least " + std::to_string(kLeastSpan));
+    return;
+  }
+  if (begin + size > rule.extent) {
+    errors.add(path, "goes past what may be read of this object, " + std::to_string(rule.extent) + " bytes");
+    return;
+  }
+  const Watch watch{*object, static_cast<std::uint32_t>(begin), static_cast<std::uint32_t>(size)};
+  for (const Watch& other : out.watches) {
+    if (other.object == watch.object && begin < std::uint64_t{other.from} + other.span && other.from < begin + size) {
+      errors.add(path, "overlaps another watch of the same object");
+      return;
+    }
+  }
+  out.watches.push_back(watch);
+}
+
+std::optional<Ask> ask_of(std::string_view text) {
+  if (text == "looks") return Ask{Expect::Looks, 0};
+  if (text == "line") return Ask{Expect::Line, 0};
+  if (text == "bar") return Ask{Expect::Bar, 0};
+  constexpr std::string_view changed = "changed:";
+  if (text.substr(0, changed.size()) != changed) return std::nullopt;
+  text.remove_prefix(changed.size());
+  std::uint32_t n = 0;
+  const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), n);
+  if (error != std::errc() || end != text.data() + text.size() || text.front() == '0' || n == 0) return std::nullopt;
+  return Ask{Expect::Changed, n - 1};
+}
+
+void read_step(const toml::table& t, const std::string& path, Errors& errors, JobFile& out) {
+  Table s(t, path, errors);
+  Step step;
+  step.wait = s.has("wait");
+  if (step.wait == s.has("do")) {
+    errors.add(path, "must have one of do and wait");
+    return;
+  }
+  if (step.wait) {
+    step.seconds = static_cast<std::uint32_t>(s.integer("wait", true, 1, kMaxWaitS).value_or(0));
+    step.title = words(s, "title", true, kMaxTitle);
+    step.detail = words(s, "detail", false, kMaxDetail);  // none: the program's own words for standing still
+    step.mark = s.boolean("mark", false).value_or(false);
+  } else {
+    step.title = words(s, "do", true, kMaxTitle);
+    step.detail = words(s, "detail", true, kMaxDetail);
+    step.button = words(s, "button", true, kMaxButton);
+    step.mark = true;
+  }
+  if (const toml::array* asked = s.array("expect", false)) {
+    const auto list = toml_read::strings_of(*asked, s.where("expect"), errors, 4, 16);
+    for (std::size_t i = 0; list && i < list->size(); ++i) {
+      const std::string where = toml_read::indexed(s.where("expect"), i);
+      const auto ask = ask_of((*list)[i]);
+      if (!ask) {
+        errors.add(where, "must be looks, line, bar or changed:N");
+      } else if (std::find(step.expect.begin(), step.expect.end(), *ask) != step.expect.end()) {
+        errors.add(where, "is asked twice");
+      } else {
+        step.expect.push_back(*ask);
+      }
+    }
+    if (!step.mark) errors.add(s.where("expect"), "is only for a step that ends with a mark");
+  }
+  s.done();
+  out.steps.push_back(std::move(step));
+}
+
+// An array of tables, each read by `one`, with its line; none when the key is absent and not required.
+template <class One>
+void each(Table& root, std::string_view key, bool required, std::size_t max, Errors& errors, const One& one) {
+  const toml::array* a = root.array(key, required);
+  if (a == nullptr) return;
+  if (a->empty() || a->size() > max) {
+    errors.add(root.where(key), "must be 1 to " + std::to_string(max) + " tables");
+    return;
+  }
+  for (std::size_t i = 0; i < a->size(); ++i) {
+    const toml::node& n = *a->get(i);
+    const std::string path = placed(n, toml_read::indexed(key, i + 1));  // counted from 1, as "changed:N" is
+    if (const auto* t = n.as_table()) {
+      one(*t, path);
+    } else {
+      errors.add(path, "must be a table");
+    }
+  }
+}
+
+}  // namespace
+
+std::span<const ObjectRule> object_rules() noexcept { return kRules; }
+
+const ObjectRule& rule_of(Object object) noexcept {
+  for (const ObjectRule& r : kRules) {
+    if (r.object == object) return r;
+  }
+  return kRules.front();  // every object has its row (a test holds the table to that)
+}
+
+std::uint32_t JobFile::marks() const noexcept {
+  return static_cast<std::uint32_t>(std::count_if(steps.begin(), steps.end(), [](const Step& s) { return s.mark; }));
+}
+
+bool JobFile::needs_word() const noexcept {
+  return std::any_of(watches.begin(), watches.end(), [](const Watch& w) { return rule_of(w.object).needs_word; });
+}
+
+bool is_job_id(std::string_view id) noexcept {
+  const auto plain = [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); };
+  if (id.empty() || id.size() > kMaxId || !plain(id.front()) || !plain(id.back())) return false;
+  return std::all_of(id.begin(), id.end(), [&](char c) { return plain(c) || c == '-'; });
+}
+
+std::string folder_of(std::string_view id) { return is_job_id(id) ? "job-" + std::string(id) : std::string(); }
+
+proto::Expected<JobFile, SchemaErrors> read_job(std::string_view text, const ReadOptions& options) {
+  Errors errors("job file");
+  if (text.size() > kMaxFileBytes) {
+    errors.add("", "is larger than " + std::to_string(kMaxFileBytes >> 10) + " KiB");
+    return Unexpected{errors.take()};
+  }
+  std::size_t line = 1;
+  for (const char c : text) {
+    if (c == '\n') ++line;
+    if ((c < 0x20 && c != '\n' && c != '\r' && c != '\t') || c >= 0x7F) {
+      errors.add("line " + std::to_string(line), "holds a byte that is not printable ASCII");
+      return Unexpected{errors.take()};
+    }
+  }
+  const auto document = toml_read::parse(text, errors);
+  if (!document) return Unexpected{errors.take()};
+  JobFile out;
+  Table root(*document, "", errors);
+  (void)root.integer("schema", true, 1, 1);
+  if (const auto id = root.text("id", true)) {
+    if (is_job_id(*id)) {
+      out.id = *id;
+    } else {
+      errors.add("id", "must be 1 to " + std::to_string(kMaxId) + " of a-z, 0-9 and '-', with no '-' at either end");
+    }
+  }
+  out.what = words(root, "what", true, kMaxWhat);
+  if (const toml::table* seek = root.table("seek", false)) read_seek(*seek, placed(*seek, "seek"), errors, out);
+  each(root, "watch", false, kMaxWatches, errors,
+       [&](const toml::table& t, const std::string& path) { read_watch(t, path, errors, options, out); });
+  each(root, "step", true, kMaxSteps, errors,
+       [&](const toml::table& t, const std::string& path) { read_step(t, path, errors, out); });
+  if (const toml::table* end = root.table("end", false)) {
+    Table e(*end, placed(*end, "end"), errors);
+    out.end_title = words(e, "title", true, kMaxTitle);
+    out.end_detail = words(e, "detail", true, kMaxDetail);
+    e.done();
+  }
+  root.done();
+  if (!errors.empty()) return Unexpected{errors.take()};
+  // The totals, once every part is right by itself.
+  if (const std::uint32_t marks = out.marks(); marks == 0 || marks > kMaxMarks) {
+    errors.add("step", "must have 1 to " + std::to_string(kMaxMarks) + " steps that end with a mark");
+  }
+  std::uint64_t look = 0;
+  for (const Watch& w : out.watches) look += std::uint64_t{w.span} * rule_of(w.object).copies;
+  if (look > kMaxLookBytes) {
+    errors.add("watch", "asks for more than " + std::to_string(kMaxLookBytes) + " bytes a look in all");
+  }
+  for (std::size_t i = 0; i < out.steps.size(); ++i) {
+    for (const Ask& a : out.steps[i].expect) {
+      if (a.what == Expect::Changed && a.watch >= out.watches.size()) {
+        errors.add(toml_read::indexed("step", i + 1) + ".expect", "names a watch the job does not have");
+      }
+    }
+  }
+  if (!errors.empty()) return Unexpected{errors.take()};
+  return out;
+}
+
+}  // namespace en::gal::job

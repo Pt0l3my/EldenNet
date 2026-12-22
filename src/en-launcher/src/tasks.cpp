@@ -1165,6 +1165,7 @@ std::vector<Task> foes_tasks() {
 namespace {
 
 constexpr const char* kStill = "Hands off the keyboard and the mouse until the time is up.";
+constexpr const char* kJobEndTitle = "Stand a few seconds, then quit the game";
 constexpr const char* kJobEnd =
     "Stand still for about five seconds, then quit the game as you usually do. Whatever happened on the way, this "
     "job's files are kept in its own folder: go on with the next job.";
@@ -1199,7 +1200,7 @@ std::vector<Task> tables_tasks() {
        true, "His menu is open"},
       {K::Do, "Close his menu", "Close it without changing anything. When you can move again, press Pause.", 0,
        true, "Closed, I can move"},
-      {K::End, "Stand a few seconds, then quit the game", kJobEnd, 0, false, ""},
+      {K::End, kJobEndTitle, kJobEnd, 0, false, ""},
   };
 }
 
@@ -1317,9 +1318,31 @@ std::vector<Task> great_tasks() {
        "has fallen, or you stand in the world again after falling), press Pause.",
        0, true, "The fight is over"},
       {K::Wait, "Stand still", kStill, 15, false, ""},
-      {K::End, "Stand a few seconds, then quit the game", kJobEnd, 0, false, ""},
+      {K::End, kJobEndTitle, kJobEnd, 0, false, ""},
   };
 }
+
+}  // namespace
+
+// A job file's steps (job_file.hpp), between the wait at the title and the closing step, which are the program's own
+// words unless the file has an [end]. A wait with no words of its own is a stand.
+std::vector<Task> job_tasks(const en::gal::job::JobFile& job) {
+  std::vector<Task> tasks;
+  tasks.reserve(job.steps.size() + 2);
+  tasks.push_back(title_wait());
+  for (const en::gal::job::Step& s : job.steps) {
+    if (s.wait) {
+      tasks.push_back({TaskKind::Wait, s.title, s.detail.empty() ? std::string(kStill) : s.detail, s.seconds, s.mark, ""});
+    } else {
+      tasks.push_back({TaskKind::Do, s.title, s.detail, 0, true, s.button});
+    }
+  }
+  tasks.push_back({TaskKind::End, job.end_title.empty() ? std::string(kJobEndTitle) : job.end_title,
+                   job.end_detail.empty() ? std::string(kJobEnd) : job.end_detail, 0, false, ""});
+  return tasks;
+}
+
+namespace {
 
 // The body's run (plan 15), a run of its own beside the thirty-second round, on another character: fifteen seconds
 // by a body the game left where a quest's character died, then fifteen beside a living NPC. Plan 14's reading.

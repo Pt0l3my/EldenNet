@@ -18,6 +18,7 @@ set(EN_GAL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/patterns.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/builds.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/ids.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/job_file.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/layout.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/resolve.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/toml_reader.cpp
@@ -98,6 +99,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_scan.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_builds.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ids.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_job_file.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_layout.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_table.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_x86.cpp
@@ -135,6 +137,16 @@ if(EN_BUILD_TESTS)
   configure_file(${CMAKE_CURRENT_SOURCE_DIR}/tests/gal_ids_text.hpp.in
     ${CMAKE_CURRENT_BINARY_DIR}/gen/gal_ids_text.hpp @ONLY)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/gal/ids.toml)
+  # Package 50's four jobs as job files (tests/jobs/), compiled in the same way; en-launcher's tests hold them to the
+  # compiled lists.
+  foreach(job TABLES PLACE GREAT SETTINGS)
+    string(TOLOWER ${job} _en_job)
+    file(READ ${PROJECT_SOURCE_DIR}/tests/jobs/p50-${_en_job}.toml EN_JOB_${job})
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+      ${PROJECT_SOURCE_DIR}/tests/jobs/p50-${_en_job}.toml)
+  endforeach()
+  configure_file(${CMAKE_CURRENT_SOURCE_DIR}/tests/job_files_text.hpp.in
+    ${CMAKE_CURRENT_BINARY_DIR}/gen/job_files_text.hpp @ONLY)
   target_include_directories(en_gal_tests PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/gen)
   target_link_libraries(en_gal_tests PRIVATE en_gal_game_probe en_gal en_doctest)
   target_include_directories(en_gal_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)  # the derivation's internals

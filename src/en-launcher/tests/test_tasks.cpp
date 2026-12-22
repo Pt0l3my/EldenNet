@@ -1,8 +1,10 @@
 // The tester's task list (tasks.hpp): the order, the timers, the key, the Marks.
 #include <doctest.h>
 
+#include "en/gal/job_file.hpp"
 #include "en/launcher/tasks.hpp"
 #include "en/proto/watch.hpp"
+#include "job_files_text.hpp"
 
 using namespace en::launcher;
 
@@ -1073,6 +1075,33 @@ TEST_CASE("tasks: a package's focused jobs (plans 20 to 23): each its own list, 
   // Each job has a folder of its own name, and no two share one.
   CHECK((w::job_folder(w::kPlanTables) != w::job_folder(w::kPlanPlace)));
   CHECK(read_tasks(w::kPlanCount).size() == read_tasks(0).size());  // an unknown plan is the first rounds'
+}
+
+TEST_CASE("tasks: package 50's four jobs as job files are the compiled lists, word for word") {
+  namespace w = en::proto::watch;
+  namespace job = en::gal::job;
+  const struct {
+    std::uint32_t plan;
+    std::string_view text;
+  } jobs[] = {{w::kPlanTables, kP50Tables}, {w::kPlanPlace, kP50Place}, {w::kPlanGreat, kP50Great},
+              {w::kPlanSettings, kP50Settings}};
+  for (const auto& j : jobs) {
+    CAPTURE(j.plan);
+    const auto file = job::read_job(j.text, job::ReadOptions{true});
+    REQUIRE(file.has_value());
+    CHECK(file->marks() == w::job_marks(j.plan));
+    const std::vector<Task> from_file = job_tasks(*file), compiled = read_tasks(j.plan);
+    REQUIRE(from_file.size() == compiled.size());
+    for (std::size_t i = 0; i < compiled.size(); ++i) {
+      CAPTURE(i);
+      CHECK(from_file[i].kind == compiled[i].kind);
+      CHECK(from_file[i].title == compiled[i].title);
+      CHECK(from_file[i].detail == compiled[i].detail);
+      CHECK(from_file[i].seconds == compiled[i].seconds);
+      CHECK(from_file[i].mark == compiled[i].mark);
+      CHECK(from_file[i].button == compiled[i].button);
+    }
+  }
 }
 
 TEST_CASE("tasks: the reader (plan 16): three talks, the third with subtitles off, eight marks, nothing after") {

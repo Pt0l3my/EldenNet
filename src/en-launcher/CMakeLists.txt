@@ -87,6 +87,8 @@ if(EN_BUILD_TESTS)
   string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," _en_bytes "${_en_bytes}")
   file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/fixtures/graceui_manifest.inc CONTENT "${_en_bytes}\n" @ONLY)
   target_include_directories(en_launcher_tests PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/fixtures)
+  # Package 50's four jobs as job files (tests/jobs/), which en-gal's tests compile in too (job_files_text.hpp).
+  target_include_directories(en_launcher_tests PRIVATE ${PROJECT_BINARY_DIR}/src/en-gal/gen)
 endif()
 
 # Only the probe option's launcher can take a picture of the game's window (O221, K264): the sources name the capture

@@ -1,0 +1,8 @@
+#pragma once
+// Package 50's four jobs as job files, from tests/jobs/, compiled in as they are.
+#include <string_view>
+
+inline constexpr std::string_view kP50Tables = R"en_job(@EN_JOB_TABLES@)en_job";
+inline constexpr std::string_view kP50Place = R"en_job(@EN_JOB_PLACE@)en_job";
+inline constexpr std::string_view kP50Great = R"en_job(@EN_JOB_GREAT@)en_job";
+inline constexpr std::string_view kP50Settings = R"en_job(@EN_JOB_SETTINGS@)en_job";
