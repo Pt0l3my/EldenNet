@@ -34,4 +34,4 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["out of the cave on the shore"]
+prompt_has = ["still in the cave on the shore"]

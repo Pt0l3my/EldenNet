@@ -1,5 +1,5 @@
 # V10: what they offer to tell, and where they send one, after B32 and B33 (docs/lore/reviews/V10 on
-# docs/lore), twice on every server.
+# docs/lore), 2 times on every server.
 #   eldennet-engine eval --set tests/v10/v10.toml --jobpack <folder>
 schema = 1
 name = "v10"

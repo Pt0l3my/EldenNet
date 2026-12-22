@@ -34,4 +34,4 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["hidden treasure of Nokron"]
+prompt_has = ["lies in Nokron, the Eternal City"]

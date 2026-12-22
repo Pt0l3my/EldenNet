@@ -34,4 +34,4 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["He wants another to bring it"]
+prompt_has = ["send this Tarnished to Gurranq"]

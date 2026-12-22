@@ -192,6 +192,17 @@ review  = "B32-the-shardbearers"
 text    = "The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake."
 
   [[entry.part]]
+  id      = "godrick"
+  topics  = ["godrick", "lord of stormveil", "shardbearer"]
+  lexicon = ["Godrick", "Stormveil", "Castle", "Limgrave", "Great", "Rune"]
+    [[entry.part.version]]
+    when    = ["runes >= 1"]
+    text    = "Godrick is lord of Stormveil Castle, north of Limgrave, and the nearest of them."
+    [[entry.part.version]]
+    when    = ["world('castle_fallen')"]
+    text    = "Godrick, who held a Great Rune at Stormveil, is dead."
+
+  [[entry.part]]
   id      = "radahn"
   topics  = ["radahn", "general", "shardbearer"]
   lexicon = ["Radahn", "Caelid", "Limgrave"]

@@ -34,7 +34,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["the way into Nokron, a hidden city"]
+prompt_has = ["lies in Nokron, the Eternal City"]
 
 [[step]]
 do = "esc"

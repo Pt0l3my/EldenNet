@@ -529,6 +529,8 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
+    Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#radahn
     General Radahn is thought to be in Caelid still, east of Limgrave, where the last of his soldiers burn back the rot.
     Few expect him to be the man he was.
@@ -839,6 +841,8 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
+    Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
     General Radahn, who held a Great Rune in Caelid, has fallen.
 + known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
@@ -1126,6 +1130,8 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
+    Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
     General Radahn, who held a Great Rune in Caelid, has fallen.
 + known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
@@ -1379,6 +1385,8 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
+    Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
     General Radahn, who held a Great Rune in Caelid, has fallen.
 + known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
@@ -1632,6 +1640,8 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
+    Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#radahn
     General Radahn is thought to be in Caelid still, east of Limgrave, where the last of his soldiers burn back the rot.
     Few expect him to be the man he was.
@@ -1980,6 +1990,8 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
+    Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
     General Radahn, who held a Great Rune in Caelid, has fallen.
 + known topic fact s2 v1 lore.figures.golden_lineage.shardbearers#rykard
@@ -2244,6 +2256,8 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
+    Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#radahn
     General Radahn is thought to be in Caelid still, east of Limgrave, where the last of his soldiers burn back the rot.
     Few expect him to be the man he was.
@@ -2576,6 +2590,8 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
+    Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
     General Radahn, who held a Great Rune in Caelid, has fallen.
 + known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
@@ -2777,6 +2793,8 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
+    Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#radahn
     General Radahn is thought to be in Caelid still, east of Limgrave, where the last of his soldiers burn back the rot.
     Few expect him to be the man he was.
@@ -2981,6 +2999,8 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.figures.golden_lineage.shardbearers
     The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
     on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#godrick
+    Godrick, who held a Great Rune at Stormveil, is dead.
 + known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#radahn
     General Radahn is thought to be in Caelid still, east of Limgrave, where the last of his soldiers burn back the rot.
     Few expect him to be the man he was.

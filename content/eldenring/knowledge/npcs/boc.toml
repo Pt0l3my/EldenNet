@@ -31,7 +31,7 @@ id      = "robbed"
 block   = "self"
 when    = ["during('hiding')"]
 spoiler = 0
-text    = "Your own kind threw you out of the cave on the shore where you lived, and kept all you had. You mean to creep back in for your sewing things, once you find the courage."
+text    = "Your sewing things are still in the cave on the shore where you lived, until your own kind threw you out and kept all you had. You mean to creep back in for them, once you find the courage."
 
 # What the beating left him (level 0: shown at the cave). If he cannot speak there (NPC §3.6), it is never shown.
 [[segment]]

@@ -66,8 +66,8 @@ id      = "searching"
 block   = "self"
 when    = ["during('searching')"]
 spoiler = 2
-lexicon = ["Nokron"]
-text    = "Your lady has sent you under the earth to find the way into Nokron, a hidden city, and you have found none, though you can see it above you. You wait by the river below for word."
+lexicon = ["Nokron", "Eternal", "City"]
+text    = "Your lady wants a thing that lies in Nokron, the Eternal City, and has sent you under the earth to find the way in. You have found none, though you can see the city above you. You wait by the river below for word."
 
 [[segment]]
 id      = "festival"
@@ -81,8 +81,8 @@ id      = "way_open"
 block   = "self"
 when    = ["during('after_star')"]
 spoiler = 2
-lexicon = ["Nokron"]
-text    = "The general has fallen and a star with him, and where the star struck, the way into Nokron, the hidden city, lies open. You are going there on your lady's business."
+lexicon = ["Nokron", "Eternal", "City"]
+text    = "The general has fallen and a star with him, and where the star struck, the way into Nokron, the Eternal City, lies open. You are going there on your lady's business."
 
 [[segment]]
 id      = "gaoled"

@@ -34,4 +34,4 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["Asked about Nokron"]
+prompt_has = ["The one to ask is Sellen"]

@@ -10,8 +10,8 @@
 known always fact s0 text craft
     A seamster mends and alters clothes with needle and thread.
 self - - s0 text robbed
-    Your own kind threw you out of the cave on the shore where you lived, and kept all you had. You mean to creep back
-    in for your sewing things, once you find the courage.
+    Your sewing things are still in the cave on the shore where you lived, until your own kind threw you out and kept
+    all you had. You mean to creep back in for them, once you find the courage.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great

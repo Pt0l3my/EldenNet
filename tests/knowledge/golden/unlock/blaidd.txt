@@ -933,7 +933,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + news - fact s2 text star
     A star came down when the general fell, and with that your lady's errand could move at last.
 + self - - s2 text way_open
-    The general has fallen and a star with him, and where the star struck, the way into Nokron, the hidden city, lies
+    The general has fallen and a star with him, and where the star struck, the way into Nokron, the Eternal City, lies
     open. You are going there on your lady's business.
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.

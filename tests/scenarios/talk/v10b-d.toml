@@ -1,0 +1,66 @@
+# d's questions of V10b: what they offer to tell, and where they send one
+# (docs/lore/reviews/V10 on docs/lore), each at a first meeting, a restart before it. The prompt must hold the words
+# asked for (prompt_has). The replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v10b-d"
+persona = "d"
+overrides = "pilot-overrides"
+mock = "v10b-d.mock.toml"
+
+[world]
+param = 81421
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v10b_d_taker"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who takes the Deathroot?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["send this Tarnished to Gurranq"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v10b_d_way"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who takes the Deathroot?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["You have sent this Tarnished to Gurranq"]

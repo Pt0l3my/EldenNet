@@ -61,8 +61,8 @@ id      = "task"
 block   = "self"
 when    = ["since('in_service') && !since('gone_ahead')"]
 spoiler = 2
-lexicon = ["Nokron"]
-text    = "This Tarnished's task is to find the hidden treasure of Nokron, a city under the earth. You have not said what the treasure is for."
+lexicon = ["Nokron", "Eternal", "City"]
+text    = "The treasure you want lies in Nokron, the Eternal City, under the earth; to find it is this Tarnished's task. You tell them where, and not why."
 
 # The body (level 3): from the climb until she tells her past; not that she knows of the climb.
 [[segment]]
