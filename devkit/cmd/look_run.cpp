@@ -3,14 +3,18 @@
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
+#include <limits>
 #include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "ask_file.hpp"
 #include "devkit_cmd.hpp"
 #include "map_check.hpp"
 #include "say.hpp"
 #include "shared.hpp"
+#include "talk_lines.hpp"
 #include "text_check.hpp"
 
 namespace en::dk::cmd {
@@ -22,7 +26,10 @@ struct Options {
   std::optional<fs::path> exe;
   std::string map_out, text_out;  // empty for what is not asked
   unsigned seconds = 60;
+  std::vector<std::uint32_t> numbers;     // to look for in the event scripts
+  std::optional<fs::path> talk;           // Lodestar's reports: one of them, or a folder with them
 };
+constexpr std::size_t kMostNumbers = 64;
 
 // What the log has beyond the report: where in a file its reader stopped, and at what number. Of the text only where:
 // what stands there may be a letter.
@@ -39,6 +46,10 @@ int look_at_map(const GameFiles& files, const OpenGame& game, const Options& o, 
   options.tell = [](Word what) { say("{}", what); };
   MapCheck m = check_map(files, usual_plan(), options);
   m.game = &game;
+  if (!o.numbers.empty()) {
+    say("looking for {} numbers in the event scripts", o.numbers.size());
+    m.scripts = check_scripts(*game.install, files, script_maps(), o.numbers, m.entities, usual_threads());
+  }
   complete = m.complete();
   for (const MapCount& c : m.maps) {
     const Word file = c.fault ? Word("its file could not be read") : Word("its file was read");
@@ -63,12 +74,26 @@ int look_at_map(const GameFiles& files, const OpenGame& game, const Options& o, 
   say_fault("the list of tiles", t.fault);
   say_fault("the tiles' masks", t.mask_fault);
   say_fault("a tile, the first fault", t.refused.first);
+  if (m.scripts) {
+    const ScriptCheck& s = *m.scripts;
+    say("event scripts: {} there, {} read; {} of {} entity numbers of the maps above are in them", s.scripts, s.read,
+        s.known_found, s.known);
+    say_fault("an event script, the first fault", s.refused.first);
+    for (const NumberCount& n : s.numbers) say("number {}: in {} scripts, at {} places", n.number, n.scripts, n.places);
+  }
   return put_report(write_report(m), map_vocabulary(), o.map_out);
 }
 
 int look_at_text(const GameFiles& files, const OpenGame& game, const Options& o, bool& complete) {
   say("reading the English text tables");
-  TextCheck t = check_text(files);
+  std::optional<TalkLines> lines;
+  if (o.talk) {
+    say("looking for Lodestar's reports");
+    lines = find_talk_lines(*o.talk);
+    say("reports: {} there, {} of them can't be read, {} tell a line; {} different lines", lines->files, lines->refused,
+        lines->with_lines, lines->numbers.size());
+  }
+  TextCheck t = check_text(files, std::move(lines));
   t.game = &game;
   complete = t.complete();
   std::uint64_t binders = 0, tables = 0, numbers = 0, without = 0;
@@ -83,6 +108,13 @@ int look_at_text(const GameFiles& files, const OpenGame& game, const Options& o,
     say_text_fault(b.refused.first);
   }
   say("text: {} tables in {} files; {} numbers, {} without a text", tables, binders, numbers, without);
+  if (t.lines) {
+    say("lines: {} of {} have a text, {} are in no table", t.lines->with_text, t.lines->found.numbers.size(),
+        t.lines->nowhere);
+    for (const LineCheck::Table& table : t.lines->tables) {
+      say("table {}: {} lines with a text, {} without", table.number, table.with_text, table.without_text);
+    }
+  }
   return put_report(write_report(t), text_vocabulary(), o.text_out);
 }
 
@@ -114,13 +146,19 @@ int look(int argc, char** argv, bool map) {
     }
     if (a == "--ask") {
       ask = true;
-    } else if (a == "--out" || (map && (a == "--text" || a == "--seconds"))) {
+    } else if (a == "--out" || a == "--talk" || (map && (a == "--text" || a == "--seconds" || a == "--number"))) {
       if (i + 1 >= argc) return usage("an option needs a value");
       const std::string value = argv[++i];
       if (a == "--seconds") {
         const std::optional<unsigned> v = number(value, 3600);
         if (!v || *v == 0) return usage("a number is outside its range");
         o.seconds = *v;
+      } else if (a == "--number") {
+        const std::optional<unsigned> v = number(value, std::numeric_limits<unsigned>::max());
+        if (!v || *v == 0 || o.numbers.size() == kMostNumbers) return usage("a number is outside its range");
+        o.numbers.push_back(*v);
+      } else if (a == "--talk") {
+        o.talk = fs::path(value);
       } else {
         (a == "--out" ? out : o.text_out) = value;
       }
@@ -135,6 +173,7 @@ int look(int argc, char** argv, bool map) {
   if (o.exe.has_value() == ask || out.empty()) return usage("one of <exe> and --ask, and --out, are needed");
   if (out == o.text_out) return usage("the two reports need a file each");
   (map ? o.map_out : o.text_out) = out;
+  if (o.talk && o.text_out.empty()) return usage("--talk goes with the text's report, --text");
   show_disclosure(stdout);
   keep_log(out);
   if (ask && !(o.exe = asked(ask_executable(), "the game's executable"))) return 2;

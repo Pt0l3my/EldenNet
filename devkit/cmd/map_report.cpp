@@ -38,6 +38,9 @@ constexpr auto kKeys = std::to_array<Key>({
     U("places"), U("entries"), U("existing"), U("wanted"), U("there"), U("left_over"), U("left_over_places"),
     U("looked"), U("textures"), U("same_name"), U("bytes"), U("most_levels"), A("kinds"), W("format", kFormats),
     U("code"), U("width"), U("height"), U("count"), U("other_kinds"),
+    // the event scripts that hold the numbers that were asked about
+    O("scripts"), U("asked"), U("in_archives"), U("common"), U("known"), U("known_found"), A("numbers"), U("number"),
+    U("in_scripts"), U("odd_places"), A("where"),
     // faults by their kind
     U("not_found"), U("busy"), U("io"), U("malformed"), U("damaged"), U("too_large"), U("unsupported"), U("no_key"),
     U("no_oodle"), U("stopped"),
@@ -152,6 +155,38 @@ void put(Writer& w, const TileCheck& t) {
   w.end_object();
 }
 
+void put(Writer& w, const ScriptCheck& s) {
+  w.begin_object("scripts");
+  w.number("asked", s.asked);
+  w.number("in_archives", s.scripts);
+  w.number("read", s.read);
+  w.number("common", s.common);
+  put_refused(w, s.refused);
+  w.number("bytes", s.bytes);
+  w.number("millis", s.millis);
+  w.number("known", s.known);
+  w.number("known_found", s.known_found);
+  w.begin_array("numbers");
+  for (const NumberCount& n : s.numbers) {
+    w.begin_object();
+    w.number("number", n.number);
+    w.number("in_scripts", n.scripts);
+    w.number("common", n.common);
+    w.number("places", n.places);
+    w.number("odd_places", n.odd_places);
+    w.begin_array("where");
+    for (const MapId map : n.maps) {
+      w.begin_object();
+      put_map(w, map);
+      w.end_object();
+    }
+    w.end_array();
+    w.end_object();
+  }
+  w.end_array();
+  w.end_object();
+}
+
 }  // namespace
 
 const gal::report::Vocabulary& map_vocabulary() noexcept { return kVocabulary; }
@@ -205,6 +240,7 @@ proto::Expected<std::string, gal::report::Problem> write_report(const MapCheck& 
   }
   w.end_array();
   put(w, m.tiles);
+  if (m.scripts) put(w, *m.scripts);
   return w.finish();
 }
 

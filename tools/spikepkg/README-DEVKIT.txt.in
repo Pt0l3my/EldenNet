@@ -1,12 +1,12 @@
-EldenNet, the devkit's look at the map and the text (package @LABEL@)
+EldenNet, the devkit's second look at the map and the text (package @LABEL@)
 @UNDERLINE@
 
-The comparison passed: EldenNet reads your game's files exactly as Smithbox unpacked them. This run goes one step
-further. It opens some of those files and shows whether we understand what is in them: the ground of the map, the map's
-pictures, and the game's text tables.
+The first look passed for the base game's map, its pictures and all the text. This one does the rest:
 
-To check that, it measures a few things that we measured once before by other means, such as how high the ground lies
-and how closely two pieces of it meet. If the numbers agree, the reading is right.
+  - The expansion's map. Its placement files have a newer version number, and the first look refused them.
+  - Six characters that no map file places. Do the game's event scripts bring them in?
+  - The lines that characters spoke while you played with Lodestar's packages. Does the game's own text have each of
+    them? EldenNet needs that to know what was said.
 
 Built from EldenNet's devkit branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
 alone, labelled @LABEL@.
@@ -34,8 +34,10 @@ What comes back, and what does not
 The folder send-back holds three files. You can open each in Notepad.
 
   devkit-map.json      The map: how many pieces, triangles, characters and pictures each file holds, how high the ground
-                       lies, and how far apart the edges of two pieces are.
-  devkit-text.json     The text: how many numbers and texts each table holds. Never a text.
+                       lies, and how far apart the edges of two pieces are. For the thirteen numbers that check.cmd
+                       asks about, how many event scripts hold each, and the numbers of those maps.
+  devkit-text.json     The text: how many numbers and texts each table holds, and how many of the spoken lines have a
+                       text there. Never a text, and not which lines they were.
   devkit-map-log.txt   What the console said, with the time of each line. Where a file could not be read, it says at
                        which place, and for the map's files also which number stood there.
 
@@ -44,8 +46,10 @@ picture or shape of the game, no key, and no path, user name or machine name of 
 before it writes them, and it is built so that its log can take nothing but its own fixed words and whole numbers.
 
 What the tool does: it reads the game's executable and the archives, and changes none of them. It uses the game's own
-Oodle library, from your game's folder, to unpack. It never opens the game's process or reads its memory, and it does
-not go online. It writes only into send-back, in this folder.
+Oodle library, from your game's folder, to unpack. For the spoken lines it reads the reports of Lodestar's packages,
+where those left them: in %APPDATA%\EldenNet\probe it opens only files whose name begins with lodestar-found. If they
+are no longer there, that part is left out. It never opens the game's process or reads its memory, and it does not go
+online. It writes only into send-back, in this folder.
 
 
 What is in the package

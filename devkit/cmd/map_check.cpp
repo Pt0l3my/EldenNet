@@ -63,7 +63,8 @@ void count_part(const Placement::Part& part, const Placement& placement, MapId m
 
 // Reads a map's placement file and the pieces it names; of the far view's only those for which `wanted` answers yes.
 template <class Wanted>
-std::vector<Loaded> load(const GameFiles& files, MapId map, MapCount& out, const Wanted& wanted) {
+std::vector<Loaded> load(const GameFiles& files, MapId map, MapCount& out, std::vector<std::uint32_t>& entities,
+                         const Wanted& wanted) {
   std::vector<Loaded> loaded;
   out.map = map;
   const auto bytes = files.read(placement_path(map));
@@ -81,6 +82,7 @@ std::vector<Loaded> load(const GameFiles& files, MapId map, MapCount& out, const
   out.parts = placement->parts.size();
   for (const Placement::Part& p : placement->parts) {
     ++out.by_type[std::min<std::size_t>(p.type, kPartTypes - 1)];
+    if (p.entity != 0) entities.push_back(p.entity);
     if (p.type == kPiece) count_part(p, *placement, map, out.placed);
   }
   for (const Placement::Model& m : placement->models) {
@@ -119,8 +121,8 @@ std::vector<Loaded> load(const GameFiles& files, MapId map, MapCount& out, const
   return loaded;
 }
 
-std::vector<Loaded> load(const GameFiles& files, MapId map, MapCount& out) {
-  return load(files, map, out, [](std::string_view) { return true; });
+std::vector<Loaded> load(const GameFiles& files, MapId map, MapCount& out, std::vector<std::uint32_t>& entities) {
+  return load(files, map, out, entities, [](std::string_view) { return true; });
 }
 
 // The nearest of the heights to `y`, as a difference.
@@ -479,13 +481,13 @@ MapCheck check_map(const GameFiles& files, const MapPlan& plan, const MapOptions
     tell("reading a square of the open world, a tile of it and the far view");
     const auto read = [&](MapId map) {
       out.maps.push_back({});
-      return load(files, map, out.maps.back());
+      return load(files, map, out.maps.back(), out.entities);
     };
     const std::vector<Loaded> large = read(s.large), small = read(s.small);
     const std::vector<Loaded> middle = s.middle ? read(*s.middle) : std::vector<Loaded>{};
     out.maps.push_back({});
     // The far view's own piece of this square: 90, the column and the row.
-    const auto far = load(files, s.far, out.maps.back(), [&](std::string_view name) {
+    const auto far = load(files, s.far, out.maps.back(), out.entities, [&](std::string_view name) {
       const auto n = piece_number(name);
       return n && n->column == 90 && n->row == s.large.column && n->piece == s.large.row;
     });
@@ -496,7 +498,7 @@ MapCheck check_map(const GameFiles& files, const MapPlan& plan, const MapOptions
   for (const MapId map : plan.others) {
     tell("reading a map under the ground");
     out.maps.push_back({});
-    (void)load(files, map, out.maps.back());
+    (void)load(files, map, out.maps.back(), out.entities);
   }
   tell("reading the images of the areas");
   for (const std::uint8_t area : plan.image_areas) out.images.push_back(check_images(files, area, plan));
@@ -515,7 +517,8 @@ bool MapCheck::complete() const noexcept {
   const auto pictures = [](const ImageCount& i) { return i.images != 0 && i.odd == 0 && i.refused.all() == 0; };
   return !maps.empty() && std::all_of(maps.begin(), maps.end(), whole) &&
          std::all_of(squares.begin(), squares.end(), ground) && std::all_of(images.begin(), images.end(), pictures) &&
-         !tiles.fault && !tiles.mask_fault && tiles.looked != 0 && tiles.refused.all() == 0;
+         !tiles.fault && !tiles.mask_fault && tiles.looked != 0 && tiles.refused.all() == 0 &&
+         (!scripts || scripts->complete());
 }
 
 }  // namespace en::dk::cmd

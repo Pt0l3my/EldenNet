@@ -1,6 +1,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <array>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -342,6 +343,156 @@ TEST_CASE("text check: how many numbers and texts, and never a text") {
   REQUIRE(text);
   CHECK(clean(*text, cmd::text_vocabulary()));
   for (const char* part : {"uill", "berry", "msg", "engus", "fmg"}) CHECK(text->find(part) == std::string::npos);
+}
+
+TEST_CASE("scripts: which hold a number, whole and at its place, and which are none") {
+  const auto script = [](std::initializer_list<std::uint32_t> numbers, std::size_t shift = 0) {
+    Bytes b = {std::byte{'E'}, std::byte{'V'}, std::byte{'D'}, std::byte{0}};
+    b.resize(4 + shift);
+    for (const std::uint32_t n : numbers) {
+      for (int i = 0; i < 4; ++i) b.push_back(static_cast<std::byte>(n >> (8 * i) & 0xff));
+    }
+    return b;
+  };
+  constexpr std::uint32_t kOne = 523'350'010, kTwo = 33'209'000, kNone = 523'350'011, kEntity = 1'043'360'700;
+  const std::vector<MapId> maps = {{12, 3, 0, 0}, {60, 43, 36, 0}, {60, 43, 36, 10}, {61, 1, 1, 0}, {10, 0, 0, 0}};
+  Game g;
+  g.put(script_path(maps[0]), script({kOne, 7, kOne, kEntity}));
+  g.put(script_path(maps[1]), script({kOne, kTwo}, 1));  // at places where no script has a number
+  g.put(script_path(maps[2]), script({kTwo}));
+  g.put(std::string(kCommonScriptPath), script({kTwo, kTwo}));
+  g.put(std::string(kSharedScriptPath), script({}));
+  const std::array<std::uint32_t, 5> numbers = {kTwo, kOne, kNone, kOne, 0};
+  const auto check = [&](unsigned threads) {
+    const cmd::GameFiles files = g.open();
+    return cmd::check_scripts(*g.install, files, maps, numbers, {kEntity, kEntity, 7, kNone, 0}, threads);
+  };
+  for (const unsigned threads : {1u, 4u}) {
+    const cmd::ScriptCheck s = check(threads);
+    CHECK(s.complete());
+    CHECK(s.asked == 7);
+    CHECK(s.scripts == 5);
+    CHECK(s.read == 5);
+    CHECK(s.common == 2);
+    REQUIRE(s.numbers.size() == 3);  // each once, the lowest first
+    CHECK(s.numbers[0].number == kTwo);
+    CHECK(s.numbers[0].scripts == 2);
+    CHECK(s.numbers[0].common == 1);
+    CHECK(s.numbers[0].places == 3);
+    CHECK(s.numbers[0].odd_places == 1);
+    CHECK(s.numbers[0].maps == std::vector<MapId>{maps[2]});
+    CHECK(s.numbers[1].number == kOne);
+    CHECK(s.numbers[1].scripts == 1);
+    CHECK(s.numbers[1].places == 2);
+    CHECK(s.numbers[1].odd_places == 1);
+    CHECK(s.numbers[1].maps == std::vector<MapId>{maps[0]});
+    CHECK(s.numbers[2].scripts == 0);
+    CHECK(s.known == 2);  // 7 is too short to look for
+    CHECK(s.known_found == 1);
+  }
+  g.put(script_path(maps[4]), Bytes(40, std::byte{'x'}));
+  g.put(script_path(maps[3]), Bytes(2));
+  cmd::MapCheck m;
+  m.scripts = check(2);
+  CHECK(m.scripts->scripts == 7);
+  CHECK(m.scripts->read == 5);
+  CHECK(m.scripts->refused.of[static_cast<std::size_t>(FaultKind::Malformed)] == 2);
+  CHECK_FALSE(m.scripts->complete());
+  const auto text = cmd::write_report(m);
+  REQUIRE(text);
+  CHECK(clean(*text, cmd::map_vocabulary()));
+  CHECK(text->find("523350010") != std::string::npos);   // asked about, so it is ours to say
+  CHECK(text->find("1043360700") == std::string::npos);  // read from the game's files
+}
+
+TEST_CASE("scripts: the maps asked for are each asked for once") {
+  std::vector<MapId> maps = cmd::script_maps();
+  const auto number = [](const MapId& m) { return m.area << 24 | m.column << 16 | m.row << 8 | m.last; };
+  std::vector<int> all;
+  for (const MapId& m : maps) all.push_back(number(m));
+  std::sort(all.begin(), all.end());
+  CHECK(std::adjacent_find(all.begin(), all.end()) == all.end());
+  for (const MapId want : {MapId{12, 3, 0, 0}, MapId{60, 12, 16, 2}, MapId{61, 48, 40, 0}, MapId{60, 45, 36, 10}}) {
+    CHECK(std::find(maps.begin(), maps.end(), want) != maps.end());
+  }
+}
+
+namespace {
+
+struct Folder {
+  std::filesystem::path path;
+  explicit Folder(const char* name) : path(std::filesystem::temp_directory_path() / name) {
+    std::filesystem::remove_all(path);
+    std::filesystem::create_directories(path);
+  }
+  ~Folder() {
+    std::error_code ec;
+    std::filesystem::remove_all(path, ec);
+  }
+  Folder(const Folder&) = delete;
+  Folder& operator=(const Folder&) = delete;
+  std::filesystem::path put(const std::filesystem::path& name, const std::string& text) const {
+    std::filesystem::create_directories((path / name).parent_path());
+    std::ofstream(path / name, std::ios::binary) << text;
+    return path / name;
+  }
+};
+
+}  // namespace
+
+TEST_CASE("talk lines: the reports of a folder, and nothing of any other file") {
+  const Folder f("en-devkit-talk");
+  const auto one = f.put("a/lodestar-found.json",
+                         R"({"world":{"talk_lines":[{"line_number":905},{"line_number":7},{"line_number":905}]}})");
+  f.put("b/c/Lodestar-Found (2).JSON", R"({"world":{"talk_lines":[{"line_number":4294967295},{"line_number":-3},
+    {"line_number":"6"},{"other":1},8,{"line_number":5}]}})");
+  f.put("d/lodestar-found.json", R"({"world":{"state_frames":3}})");
+  f.put("e/lodestar-found.json", "{");
+  f.put("e/other.json", R"({"world":{"talk_lines":[{"line_number":11}]}})");
+  f.put("1/2/3/4/5/6/7/lodestar-found.json", R"({"world":{"talk_lines":[{"line_number":12}]}})");
+  const cmd::TalkLines all = cmd::find_talk_lines(f.path);
+  CHECK(all.files == 4);
+  CHECK(all.refused == 1);
+  CHECK(all.with_lines == 2);
+  CHECK(all.odd == 1);
+  CHECK_FALSE(all.cut);
+  CHECK(all.numbers == std::vector<std::int32_t>{5, 7, 905});
+  CHECK(cmd::find_talk_lines(one).numbers == std::vector<std::int32_t>{7, 905});
+  const cmd::TalkLines none = cmd::find_talk_lines(f.path / "nothing here");
+  CHECK(none.files == 0);
+  CHECK(none.numbers.empty());
+
+  // Against the tables: 5 has a text, 6 a number alone and 905 nothing, and the last layer's binder is the one asked.
+  Game g;
+  invented::BinderSpec old, menus;
+  old.form = menus.form = 0x2e;
+  old.files = {{1, "a.fmg", invented::text_table({{1, {u"x"}}}), false}};
+  menus.files = {{1, "a.fmg", invented::text_table({{5, {u"Quillonberry", std::nullopt}}}), false},
+                 {360, "b.fmg", invented::text_table({{5, {std::nullopt, std::nullopt}}}), false},
+                 {2, "c.fmg", invented::text_table({{80, {u"x"}}}), false}};
+  for (const TextBinder b : {TextBinder::Items, TextBinder::Menus}) {
+    g.put(text_path("engus", b, TextLayer::Base), invented::binder(old));
+  }
+  g.put(text_path("engus", TextBinder::Menus, TextLayer::First), invented::binder(menus));
+  const cmd::GameFiles files = g.open();
+  cmd::TalkLines spoken = all;
+  spoken.numbers = {5, 6, 905};
+  const cmd::TextCheck t = cmd::check_text(files, spoken);
+  REQUIRE(t.lines);
+  CHECK(t.lines->layer == TextLayer::First);
+  CHECK(t.lines->with_text == 1);
+  CHECK(t.lines->nowhere == 1);
+  REQUIRE(t.lines->tables.size() == 2);
+  CHECK(t.lines->tables[0].number == 1);
+  CHECK(t.lines->tables[0].with_text == 1);
+  CHECK(t.lines->tables[0].without_text == 1);
+  CHECK(t.lines->tables[1].number == 360);
+  CHECK(t.lines->tables[1].without_text == 2);
+  const auto text = cmd::write_report(t);
+  REQUIRE(text);
+  CHECK(clean(*text, cmd::text_vocabulary()));
+  CHECK(text->find("905") == std::string::npos);
+  CHECK_FALSE(cmd::check_text(files).lines);
 }
 
 template <class T>
