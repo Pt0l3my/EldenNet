@@ -313,7 +313,11 @@ TEST_CASE("browse: listing and looking change no byte of any file, a log left by
     l.list();
   }
   CHECK(bytes_under(s.dir.path()) == before);
-  for (const auto& [name, t] : times) CHECK(fs::last_write_time(s.dir.path() / name) == t);
+  for (const auto& [name, t] : times) {
+    CAPTURE(name);
+    const bool same = fs::last_write_time(s.dir.path() / name) == t;  // a file time, printed, brings the time-zone
+    CHECK(same);                                                      // database and Advapi32 in on MSVC (files.cpp)
+  }
   // The game's next open goes on as if nobody had looked: its rows, its start backup, its next id.
   StoreCore store{s.cfg};
   proto::DbRequest r;
