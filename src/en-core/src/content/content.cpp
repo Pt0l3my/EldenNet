@@ -152,7 +152,7 @@ constexpr std::array<Field, 9> kRow = {
     required(text("file", 0, 96)),
     integer("talk_code", 0, 0xFFFF),
     table("flag_block", &kFlagBlockSpec),
-    tables("npc_params", 0, 16, &kNpcParamSpec),
+    tables("npc_params", 0, 32, &kNpcParamSpec),
     tables("entity_ids", 0, 16, &kEntitySpec),
     boolean("enabled"),
     boolean("test_only"),

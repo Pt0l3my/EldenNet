@@ -109,7 +109,7 @@ constexpr std::array<Field, 8> kBinding = {
 };
 constexpr Spec kBindingSpec{kBinding};
 constexpr std::array<Field, 6> kRow = {
-    required(text("id", 0, 32)), required(text("file", 0, 96)), tables("bindings", 0, 16, &kBindingSpec),
+    required(text("id", 0, 32)), required(text("file", 0, 96)), tables("bindings", 0, 32, &kBindingSpec),
     boolean("enabled"),          boolean("test_only"),          boolean("boss"),
 };
 constexpr Spec kRowSpec{kRow};
