@@ -134,7 +134,7 @@ Each is one zip and a double-click, which opens Windows' file window to point at
 run show the disclosure (proposal 0002 §2.4). One small file comes back, written and checked by the numbers-only
 report code; nothing is sent by itself.
 
-### 9.1 The key check (new, before the reader is finished)
+### 9.1 The key check (first, before the reader is finished; §11)
 
 The game closed; at most five minutes. Per archive, by our own number: which search found its key, or none; whether the
 index opened whole; how many entries it has. Also how long each search took, and whether the trial was cut.
@@ -167,6 +167,7 @@ the packings met, plus whether Oodle opened a sample to the size its header give
 
 **For the owner:** whether the key check runs first, as a run of its own. *Recommended: yes.* It costs one more short
 run, and it tells us whether the reader can work at all before the rest is built.
+*Decided 2026-12-22: yes, as recommended.* Owner's words: "Run key check first".
 
 **For Engine:**
 
