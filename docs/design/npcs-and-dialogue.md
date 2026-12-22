@@ -1481,7 +1481,8 @@ profiles of the player's own for any named NPC, boss or invader the Tarnished ha
 character id is `p<param>`, or `b<bar>` for a bar-only sighting, from its first sighting. It may also hold
 `tarnished.toml`, the Tarnished's own bio (O46): `public.summary` (≤ 60 words) and `public.appearance` (≤ 40 words)
 only, written by the player and validated like the player's other files; NPCs see the Tarnished through it as they see
-any stranger (block 8, §7.3).
+any stranger (block 8, §7.3). *As built (2026-12-22, WHY§1503):* `tarnished.toml` at the top of the overrides folder,
+with `schema`, `rev` and `drafted` before its `[public]` table, and the first row of Named NPCs, "You, the Tarnished".
 
 ```toml
 # %APPDATA%\EldenNet\profiles\layers\persona-kale.toml (the player's own; invented example)
@@ -1536,7 +1537,8 @@ bar = 0
   before and after its file is written, `<id>` being `p<param>` or, for a great foe's bar, `b<bar>`; its tag says
   "Met", then "Yours". The file is `characters/<id>.toml` in the overrides folder, its header `seen` the numbers of
   each meeting (≤ 8), and eleven fields, of which `identity` alone is required. Not in it yet: `knows_when`, seeds,
-  `base`, ties, `stirs`, `voice.diction`, the companion fields, and the Tarnished's own bio.
+  `base`, ties, `stirs` and `voice.diction`, nor the companion
+  fields.
 - **What it shows of a shipped profile:** its on-screen name, a persona's or character's `public.summary` and
   `public.role`, a card's label, our labels for kind and register, and the shipped `subjects` (reviewed at the opening
   state, PL11); never a private field, stage, gist, road, knowledge entry, `knows`/`knows_when`, tie, `stirs`,
@@ -2180,7 +2182,8 @@ Answer as {{ name }}, in {{ possessive }} own voice, in at most {{ n }} words.{{
 ```
 
 A clause whose field is empty is left out whole (§7.1); `tarnished_seen` is the Tarnished's own bio, "As anyone sees
-them: …", empty when the player has written none (§4.7). **The lived layer** (O46; MEM §13): this journey's version
+them: …", empty when the player has written none (§4.7); it is never trimmed, and opens the block without the store too
+(WHY§1503). **The lived layer** (O46; MEM §13): this journey's version
 renders in block 8, after the disposition and before the summary, under the fixed line "Since then, in your own words:",
 in at most 100 of the block's 450 tokens, the lowest-weight keepsakes giving way to it (MEM §13.6). Block 3 leaves out
 what it supersedes: the `private.seeks` entry an aim replaces, and the first-meeting tie of a person it has a `towards`
@@ -2879,7 +2882,7 @@ expect none from dead speakers
 | `status_edges.scn` (new, S8 fixtures) | Each verified status's events within 0.5 s; none before S8; an asleep NPC silent |
 | `autonomy_subjects.scn` (new) | The Lantern-Keeper (persona) and a card squad: consecutive autonomy ticks offer consecutive subjects (§4.6); a "." answer spends the slot and the next tick offers the next subject; an empty list renders no subject clause; with S8 unverified no generic autonomy or idle line plays, while combat lines do (O44) |
 | `character_profile.scn` (new; `test_tollwarden`) | Binding unverified: no line, and the NPC resolves to the fallback; verified with its `[[boss]]` record absent: held; recorded: while its bar shows, combat lines only (rule (a)), from seeds and pools, none live, and no calm line during `boss.active`; with the row bindings removed from the scenario's index, the bar binds alone and the NPC is unbound once the bar hides; no call-out opens on it, in the boss fight or out of it (cards only, §5.2 rule 6); others' prompts show its `brief`, never its runtime name |
-| `player_profiles.scn` (new) | A layer edit applies at the next request; a refused file keeps its last good version and names file, field and line; a stale `rev` is refused; reset per field and per slot work; a `[[seen]]` record that disagrees with the live row keeps the NPC unbound; canary strings never appear in logs, toasts or the bundle |
+| `player_profiles.scn` (new) | A layer edit applies at the next request; a refused file keeps its last good version and names file, field and line; a stale `rev` is refused; reset per field and per slot work; a `[[seen]]` record that disagrees with the live row keeps the NPC unbound; canary strings never appear in logs, toasts or the bundle. *As built (2026-12-22, WHY§1521):* by the fake game's cases `-graceui-editor`, `-graceui-own` and `-graceui-hand` and the content's own tests, not by a scenario of its own |
 
 If a density assertion fails, the fix is in data (pacing values and cooldowns), never in code.
 

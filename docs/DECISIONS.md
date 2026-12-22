@@ -5260,3 +5260,35 @@ query is ready from you, forward the request and plan to Lore."
 *Later (2026-12-22, Lore's e276, WHY§1455):* the list is in. The base game's roster is 126: the 43 written, and 83 to
 write, one of them as a persona with stages. The two characters of the pack that came with the game's 2026 patches wait
 for v1.1 with the expansion's, since O46 puts paid content there.
+
+## O227
+
+**Should two of the roster's calm talkers stay as narrow as they are?** · *2026-12-22 · Decided by the owner*
+
+**Question.** In the run V2 two of the roster's calm talkers came back to the same thing whatever they were asked. In
+the game both are written narrow: each has one place and one thing on their mind. **Options:** (a) leave them narrow;
+(b) **give them more to say**, from facts a player may already have.
+**Recommended:** (a), by Lore.
+
+**Decision.** (b). Lore widens both profiles from its own notes, with nothing a player should not have yet, and a small
+run (V5) reads them again.
+
+**Owner's words.** "Give them more to say" (to the Lore session).
+
+**Follows from.** O43; O46; O226.
+
+## O228
+
+**A package sent to the owner writes its own log** · *2026-12-22 · Decided by the owner*
+
+**Question.** The packages the sessions send for a run on the owner's PC wrote their results to files, and some of their
+READMEs asked for lines copied out of the console when a run ended badly.
+
+**Decision.** Every package, from every session, writes a log file of its own beside its report, and its README asks for
+files, never for console lines. The sessions add: a log that is asked for passes the same guard as the share file, so it
+holds no path, no name and no text of the game's; a log that can't is kept beside it, and the README says that it is for
+the owner's eyes alone.
+
+**Owner's words.** "do you not make your packs compile log? do that from now on" (to the Quarry session).
+
+**Follows from.** O170; O225; DataPiler DP3.

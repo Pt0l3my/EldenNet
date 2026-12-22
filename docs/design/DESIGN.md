@@ -1170,9 +1170,8 @@ filter checks its lines (§10.4; MEM §7).
 every shown line is an audience-tagged `NpcSaid` event (O34), and every profiled NPC in its audience may remember it,
 each witness writing its own first-person memory (§10.3; MEM §3). An NPC-to-NPC exchange in which a profiled NPC spoke
 or was addressed merges into that NPC's next memory job (MEM §3.1), which may write keepsakes `about` the other NPC by
-its profile id, as `said` or `seen` (MEM §2.5 today accepts `said` only on a `PlayerSaid` line and renders it as the
-Tarnished's claim; the basis and rendering of a keepsake drawn from another NPC's line are designed with the rest
-below). O34's rule stands: a heard line spreads no news, so a keepsake about another NPC is never a world fact and
+its profile id, on the other's word (`heard`) or as `seen` (MEM §2.5, §4.3; built 2026-12-22, WHY§1509). O34's rule
+stands: a heard line spreads no news, so a keepsake about another NPC is never a world fact and
 never unlocks anything, and the job, grounded like dialogue, writes it as any keepsake. Their caps, and recall across a
 roster of about 140, are designed with our own engine (below; MEM §4).
 
@@ -1289,14 +1288,15 @@ game's data (its ids and such) is researched and documented ahead of the tools.
 DLL, and the owner chose an engine of our own, MIT, following SkyrimNet's proven logic and structure but not its
 prompts (O84). These parts are stated above as principles and designed with that engine; what is already settled for
 it is noted where it applies:
-- how memories of other NPCs are capped and recalled across a roster of about 140, and relations between NPCs. Settled
+- how memories of other NPCs are recalled across a roster of about 140, and relations between NPCs (their caps, and
+  how one NPC has come to see another, are built: MEM §2.3, §13.1; WHY§1513). Settled
   for it: each witness writes its own memory, as keepsakes with schema-bound fields (`emotion`, `tags`, `type`,
   `actors`, `place`; MEM §2.3), and recall, after v1, gathers candidates in code and asks a gate behind the `Recall`
   seam (MEM §4.5);
-- the memory job's trigger, evidence and prompt for NPC-to-NPC exchanges (provisional in MEM §3.1: a job for a witness
-  that overheard ≥ 2 player lines or saw an attack, a death or a boss victory, at most one per NPC per 10 minutes of
-  play);
-- the basis and rendering of a keepsake drawn from another NPC's line (MEM §2.5, §4.3);
+- the memory job's trigger for a witness (provisional in MEM §3.1: one that overheard ≥ 2 player lines or saw an attack,
+  a death or a boss victory, at most one per NPC per 10 minutes of play). Its trigger, evidence and prompt for
+  NPC-to-NPC exchanges, and the keepsake drawn from another NPC's line, were built on 2026-12-22 (MEM §2.5, §3.1, §4.3;
+  WHY§1509, WHY§1510);
 - context assembly for a non-persona conversation: block caps, cache breakpoints and which knowledge entries a
   character reads; its lived layer renders in block 8, as a persona's does (MEM §13.6);
 - the prompt templates themselves (the template engine is built: en-prompt on inja, with its rules in §8.3 and NPC
@@ -2887,4 +2887,6 @@ table.
 | [O224](../DECISIONS.md#o224) | Build the light check as planned, or run its fair test first? | (a) build it with the switch, its default open until the fair test | Decided 2026-12-20 |
 | [O225](../DECISIONS.md#o225) | A session of its own for the devkit? | (a) yes: Quarry, which takes DataPiler over as well | Decided 2026-12-22 |
 | [O226](../DECISIONS.md#o226) | Who writes the rest of the roster's profiles? | (b) Lore, all of them; no second writer | Decided 2026-12-22 |
+| [O227](../DECISIONS.md#o227) | Should two of the roster's calm talkers stay narrow? | (b) No: more to say, from facts a player may have | Decided 2026-12-22 |
+| [O228](../DECISIONS.md#o228) | How does a package for the owner's PC report? | It writes its own log; the README asks for files, never console lines | Decided 2026-12-22 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

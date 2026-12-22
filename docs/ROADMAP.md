@@ -758,7 +758,8 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
   - needs: a
   - refs: O74, O75, O78, O79, O48
   - gives: decided 2026-11-15: the devkit works with the game closed, within safe limits and with a disclosure (O75); its browser tools include viewers, never exporting (O78); it ships as part of EldenNet, its features behind Developer mode (O79).
-- c The devkit's first check: a file read through it matching Smithbox's copy byte for byte, and the archives read with the game closed and while it runs, on the owner's PC through DataPiler [active]
+- c The devkit's first check: a file read through it matching Smithbox's copy byte for byte, and the archives read with
+  the game closed and while it runs, on the owner's PC through DataPiler [done]
   - needs: b
   - refs: O74, O225, WHY§56
   - gives: begun 2026-12-22 by the session Quarry: a short design first (proposal 0013), then the reader on invented
@@ -767,7 +768,12 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
     Later (2026-12-22, WHY§1481): passed whole on the owner's PC, with the game closed: every archive opened, and the
     index's layout holds. Left: one file's look-up and read on invented files, then the match with Smithbox's copy.
     The key check is merged (engine 3fd172a2).
-- d The devkit's first version: archives, map models, placement files and map textures (the map's run-time read, S7.9.c), then text [planned]
+    Later (2026-12-22, engine 00236723): the reader and the match are merged, checked on three toolchains and fuzzed.
+    The match's package is with the owner, with the names job of S13.2.e beside it.
+    Later (2026-12-22, WHY§1525): done. 130,397 files compared, all the same, with the game closed; 19,201 more while it
+    ran.
+- d The devkit's first version: archives, map models, placement files and map textures (the map's run-time read,
+  S7.9.c), then text [active]
   - needs: c
   - refs: O74, G27
   - gives: a lead to try, from two loaders read for context (2026-12-11, WHY§1165): a player's mod folders can replace
@@ -897,6 +903,11 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     the exchange job's trigger and numbers, the keepsake from another NPC's line and context assembly stay here.
     Settled since by proposals 0009 and 0010 (O199 to O202, 2026-12-05): which knowledge entries a character reads
     (the deriver at load, the pick by keys and rules) and a keepsake's subject keys for later recall (MEM §2.3).
+    Later (2026-12-22, engine e6a7ded1; WHY§1509 to WHY§1513): built are the memory job for talks between NPCs, their
+    word as a basis of its own, the caps on memories of others, their part in block 8 and how one NPC has come to see
+    another. A witness's own job is built too (engine e6a7ded1, WHY§1515): a blow at another, a death, a boss brought
+    down, or two lines of the Tarnished's overheard; `wren_and_kale` plays it to the first talk with the witness
+    (WHY§1516). Left here: recall across the roster after v1 (MEM §4.5), and the numbers once play measures them.
 - c The TTS and STT seams, and the bio's file format
   - needs: a
   - refs: DESIGN§13, DESIGN§7.8
@@ -946,9 +957,11 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
     `ffi_guard`, its casts carry their notes, its net threads run on 2 MB stacks and ARCH §10.2's caps hold; Clang
     refuses a dynamic initialiser or an exit-time destructor in every module the DLL links. GCC, Clang and Wine pass
     every test.
-- k The template engine's last caps: output at most 64 KB and a bound on render steps (ARCH §10.2)
+- k The template engine's last caps: output at most 64 KB and a bound on render steps (ARCH §10.2) [done]
   - needs: j
-  - refs: ARCH§10.2, NPC§7.1
+  - refs: ARCH§10.2, NPC§7.1, WHY§1514
+  - gives: built 2026-12-22 (engine e6a7ded1): 20,000 steps a render, a value of 256 KB and 32 levels, 64 KB of text,
+    each refused with its place in the template; the longest shipped part takes about 150 steps.
 - l The handle's give-way test failed twice in about twenty runs of the suite under heavy load, and in none of about 1,000 since: find the race, from what the test now reports when it fails
   - needs: j
   - refs: ARCH§11.3, WHY§106
@@ -3564,7 +3577,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     the live game (WHY§1469). Left: the player's own characters made in the editor, and the sightings they start from
     (MEM §8.7).
     Later (2026-12-22, engine cb61beac; WHY§1494, WHY§1495): both built, with S15.1.c. The roster's 82 bios are in (WHY§1498), unbound until
-    the names check. Left: a player's own later truths (`knows_when`), seeds and ties, and the Tarnished's own bio.
+    the names check. Left: a player's own later truths (`knows_when`), seeds and ties.
+    Later (2026-12-22, engine 00236723; WHY§1503): the Tarnished's own bio is in, on the same page.
 - f The roster index, once the census has run [done]
   - needs: S9.2.a, e
   - refs: DESIGN§7.8
@@ -4509,6 +4523,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-19, WHY§1357): built (engine 13b75806). A failed case whose sessions logged the gate closing on a gap
     runs once more from its own setup, and the output prints the first try's failures under RERUN; a second failure
     stands, and CTest gives each case twice its time.
+- s The overrides folder edited by hand while the game runs, taken without a restart [done]
+  - refs: ARCH§11.6, DESIGN§11.4, NPC§4.7, WHY§1520, WHY§1521
+  - gives: promised by DESIGN §11.4 and in no part until 2026-12-22. Built that day (engine e6a7ded1): the watcher
+    thread follows the folder and makes what it now holds; the core takes it once no conversation is open; a slip in one
+    of the player's own files keeps its version before, and any other broken file keeps the content before.
 
 ### S14.2 The roster's first batch
 
@@ -4531,6 +4550,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     For 78 of them and the personas together the rows are known by number, so a yes or no on each name, on the owner's
     PC, can take the place of most captures. The owner allowed it the same day (DataPiler's DP38, 0.2.43, job
     en-0046); it travels with S7.11.c's match.
+    Later (2026-12-22, WHY§1526): 92 of the 102 numbers are a yes and carry 416 rows; ten wait for a second job.
 - c The first roster captures in game, binding by binding
   - needs: b
   - refs: O163
@@ -4555,6 +4575,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     which needs the text table read before a world loads (DATA §3.1 gap 1, S2's title case) and an NpcName cache.
     Later (2026-12-22, engine 1a6e31d9; WHY§1468): the names the game shows are read in a loaded world and stand on the
     memory pages, and a foe felled is named on the Journey page. It waits in game for the text tables in the layout.
+    Later (2026-12-22, engine 00236723; WHY§1506): History › World is in, and Has heard of on Playthrough's card. Both
+    stay empty in game until a world stage's flag is verified. Left: names at the title.
 - S14.3.b Playthrough as a 3D graph of the journey, the browser first, then in game [done]
   - refs: O210, WHY§1104, PAGES§4.6.4
   - gives: the owner's ask of 2026-12-06 (O210, the recommended option on all three points). The people met, the
@@ -4844,6 +4866,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     camera's matrix); a place's look; the scene at a talk's start; blocks 2, 8 and 9 of the dialogue prompt; the page
     with Lock, Edit, Refresh and Delete; the question asked once before a picture goes to a cloud provider; V1's model
     as the presets' `vision`. Items and readable texts wait for the devkit's renders (S17.3.i).
+- f A hand edit of settings.toml or providers.toml, taken without a restart
+  - refs: ARCH§11.6, DESIGN§11.4, WHY§1520
+  - gives: the overrides folder is followed since S14.1.s. These two are read at the start alone, and the pages change
+    them in the meantime. A key's file (`secrets.toml`) stays read at the start.
 
 ### S15.2 GraceUI 0.6
 

@@ -1525,6 +1525,31 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1500 | 2026-12-22 | "You may open with one of these" gives a set opening in nearly every first reply | FACT | `#lore` `#voice` `#eval` |
 | 1501 | 2026-12-22 | A manner of speaking says how the words sound, and names no act | METHOD | `#lore` `#voice` `#profiles` |
 | 1502 | 2026-12-22 | A run that leaves a family of cases out says so, or a stale case goes out green | METHOD | `#tests` `#fakegame` |
+| 1503 | 2026-12-22 | The Tarnished's own bio is one file of the player's, and its words come first in block 8 | DECIDED | `#content` `#prompts` `#pages` |
+| 1504 | 2026-12-22 | The page tests name the GraceUI they draw with, by its version as well as its files | METHOD | `#pages` `#graceui` `#tests` |
+| 1505 | 2026-12-22 | A switch the engine obeys and no page shows is a setting only a file reader has | DECIDED | `#pages` `#settings` `#memory` |
+| 1506 | 2026-12-22 | History › World tells the changes that hold and who met has heard, and stays empty until a flag is verified | DECIDED | `#pages` `#knowledge` `#spoilers` |
+| 1507 | 2026-12-22 | A page kept empty by a setting names the setting, not the remedy that would not help | METHOD | `#pages` `#settings` `#memory` |
+| 1508 | 2026-12-22 | A spare word of the stand-in's memory given a meaning runs every case that surveys that memory | METHOD | `#lodestar` `#tests` `#fakegame` |
+| 1509 | 2026-12-22 | What characters say to each other is remembered as somebody's word, about the one the record names | DECIDED | `#memory` `#prompts` `#spoilers` |
+| 1510 | 2026-12-22 | A talk between two characters makes a job for the two alone, at its first answer | DECIDED | `#memory` `#cost` |
+| 1511 | 2026-12-22 | A sight rewritten with nothing new cited had become a claim | FACT | `#memory` |
+| 1512 | 2026-12-22 | One open job an NPC needs the first save's answer before the second | FACT | `#memory` `#store` |
+| 1513 | 2026-12-22 | How a character sees another stands with what it remembers of them | DECIDED | `#memory` `#prompts` |
+| 1514 | 2026-12-22 | A template's cost is counted in the render, not timed | DECIDED | `#prompts` `#safety` |
+| 1515 | 2026-12-22 | One who only stood by has a memory job of its own, under one limit with the talks | DECIDED | `#memory` `#cost` |
+| 1516 | 2026-12-22 | A witness was told nothing: its prompt said "told you" to one who had never spoken with the Tarnished | FACT | `#memory` `#prompt` |
+| 1517 | 2026-12-22 | A scripted reply may name the request it answers, or one character's job takes another's | METHOD | `#tests` `#memory` |
+| 1518 | 2026-12-22 | "His" after the name of the one struck is not the Tarnished's | FACT | `#memory` |
+| 1519 | 2026-12-22 | A job made by a moment is rolled back with it | FACT | `#store` `#memory` |
+| 1520 | 2026-12-22 | The overrides folder is watched while the game runs, and T10 makes what it holds | DECIDED | `#engine` `#content` |
+| 1521 | 2026-12-22 | A slip in one of the player's files keeps its version before | DECIDED | `#content` `#pages` |
+| 1522 | 2026-12-22 | The editor and the watcher take turns by the time of the read | FACT | `#engine` `#threads` |
+| 1523 | 2026-12-22 | Two calm talkers of the roster get more to say | DECIDED | `#owner` `#lore` `#voice` |
+| 1524 | 2026-12-22 | Who goes in circles may have it written into them: look there before adding facts | METHOD | `#lore` `#voice` |
+| 1525 | 2026-12-22 | Every file read through our reader is the same as Smithbox's copy, with the game closed and running | FACT | `#quarry` `#devkit` |
+| 1526 | 2026-12-22 | Ninety-two of the roster's 102 name numbers hold the name we expected | FACT | `#quarry` `#identity` `#lore` |
+| 1527 | 2026-12-22 | "Friendly names for people" leaves a model room to guess what the Tarnished is | LIKELY | `#lore` `#voice` `#profiles` |
 
 ## Entries
 
@@ -21534,6 +21559,11 @@ Lore's e280.1
   3 to 5 in 100. A model reads a permission as an order.
 - So the sentence is reworded and measured (run V4, with the owner). If words don't do it, the engine gives the openings
   to one reply in three, never to two in a row, and never the one used last.
+- Later (2026-12-22, Lore e309; docs/lore's V4 result): the reworded sentence fails too, 43 of 48 on both models. With
+  no sentence the set words go (8 and 15 of 48, nearly all from two frightened people) and the sameness stays: a
+  person's commonest first word still returns in about 70 in 100 replies. All of this counts first replies, asked many
+  times over. A running talk, with the earlier replies before the model, is not measured yet: run V6 asks. Until then
+  nothing changes.
 
 ### 1501. A manner of speaking says how the words sound, and names no act
 
@@ -21550,3 +21580,268 @@ Lore's e280.1
   asks two rows, so it now counts two answers; its case still wanted one, and 12 of the `gal-*` cases failed.
 - Two sessions found it on their own full suites. The engine's check had passed twice since: its run of the fake game
   took the cases of GraceUI and the DLL, and never the others. It takes `gal-*` too from now on.
+
+### 1503. The Tarnished's own bio is one file of the player's, and its words come first in block 8
+
+`2026-12-22` · DECIDED · `#content` `#prompts` `#pages` · refs: O46; NPC§4.7, §7.3; PAGES§4.6.4; S15.1.c
+
+`tarnished.toml`, at the top of the overrides folder, holds two fields and nothing else: who the Tarnished appears to be
+(60 words) and how they look (40). It is read, checked, saved, restored and drafted by the same code as the player's
+notes, as a third kind of layer; a shipped one is refused, for nobody is given a look by us. Both fields join into one
+paragraph after "As anyone sees them:", which every persona's block 8 opens with, before the facts of their meetings; it
+counts towards the block's 450 tokens and is never trimmed, so a long one costs the lightest keepsakes. Without a store
+the block holds that line alone. On the page it is the list's first row, "You, the Tarnished", so that a player finds it
+without having met anybody.
+
+### 1504. The page tests name the GraceUI they draw with, by its version as well as its files
+
+`2026-12-22` · METHOD · `#pages` `#graceui` `#tests` · refs: WHY§1492; S14.2.a
+
+The Linux tree's page tests went on drawing with GraceUI 0.2.142 through a whole landing pinned at 0.2.143, and passed:
+the five files the page lint holds to their hashes were the same in both, and nothing drawn had changed. At 0.2.144 the
+drawings did change, and 20 of 50 goldens failed for a tree's setting, not a fault. The lint, which takes the same
+checkout as the preview and the browser check, now holds its `CMakeLists.txt` too, where the version is: a tree left on
+an older copy fails there, by that file's name, at the first run after the pin moves.
+
+### 1505. A switch the engine obeys and no page shows is a setting only a file reader has
+
+`2026-12-22` · DECIDED · `#pages` `#settings` `#memory` · refs: PAGES§4.5, §4.6.5, §4.6.6; WHY§1445; NPC§10.4
+
+`features.memory` and `features.labels` worked since they were read and stood on no page. The first is on Behaviour ›
+Awareness, as They remember you, and not on Memories as D45 had it: that page is a list whose sections belong to the
+person chosen, and a header switch wants a command of its own beside the settings' one. Off closes the character's file
+at once, and every page read from it is empty meanwhile, which the row says. On opens the file at the next load and no
+sooner, because a file is opened where a playthrough starts, with its check for an earlier time. The second is on
+Settings › Interface as Lines above heads, below the chat box so that the focus order there is unmoved, until the Voice
+page has more to hold than one switch. The guides still told players to set three keys by hand that have had rows since
+the Behaviour pages; the shell's test that counts the rows now names the two switches left without one.
+
+### 1506. History › World tells the changes that hold and who met has heard, and stays empty until a flag is verified
+
+`2026-12-22` · DECIDED · `#pages` `#knowledge` `#spoilers` · refs: PAGES§4.6.5; MEM§12.6, §12.7; O28, O30; S14.3.a
+
+The core works the page out from the same sets a prompt is made from: the world stages that read true, by rank, less one
+that another holding one makes redundant; and for each person met on the journey what their grounding knows of them,
+what they were told at an earlier meeting included. The page can so never tell of somebody's knowledge what their own
+replies would not. It asks again only when the flags' reading moves or the people met change, since the whole roster's
+knowledge is too much for every wake. Somebody not met is neither named nor counted, though the core was asked about
+them, and somebody seen to fall hears nothing more. The nine stages' flags are leads until play verifies them, so in
+game the page says that there is no great change to tell of. Left out on purpose: the switch `ui.show_world`, which
+would hide a page that holds no spoiler, and Playthrough's World now card, for that page is a list whose sections are
+the chosen person's; that person's own card tells what they have heard of.
+
+### 1507. A page kept empty by a setting names the setting, not the remedy that would not help
+
+`2026-12-22` · METHOD · `#pages` `#settings` `#memory` · refs: PAGES§4.4, §4.6.6; S14.3.a
+
+With They remember you off, the journey's pages were greyed with "Load a character to see this.", which a player with a
+character loaded had already done. The words now follow the cause. The same check is due on every greyed page: for each
+way it can be empty, whether its words name something the player can do about that one.
+
+### 1508. A spare word of the stand-in's memory given a meaning runs every case that surveys that memory
+
+`2026-12-22` · METHOD · `#lodestar` `#tests` `#fakegame` · refs: S10.1.a; engine 985d02f5; WHY§1483
+
+The stand-in enemy began to name who felled it in a word of the character that had been spare. The cases of the feature
+passed; the survey, which looks for whatever changes when a character dies, rightly found the new word and failed a
+check that still wanted one bit alone, hours into the full check of a package. The commit had run the cases thought to
+be touched. A case that surveys or compares a structure's memory is touched by every field given to it, so such a commit
+runs those by rule. The package went out from the same build once the corrected check had passed on it: the check was at
+fault, and the program the same to the byte.
+
+### 1509. What characters say to each other is remembered as somebody's word, about the one the record names
+
+`2026-12-22` · DECIDED · `#memory` `#prompts` `#spoilers` · refs: MEM§2.3, §2.5, §3.1 to §3.4, §4.3; O34, O45; S8.1.b
+
+The design left open what a memory drawn from another NPC's line rests on, how it shows and how many there may be. It
+is a third basis, `heard`: not a sight, for nothing was seen, and not the Tarnished's claim, for they said nothing.
+Code sets it from the lines a memory cites, whatever the model wrote. Whom a memory is about is code's too: the model
+says "other" alone, and the record's own actors give the NPC, so no name is ever matched to a person by the model. News
+of the land in such a line is kept as something its teller said, since a heard line spreads no news. The others have a
+room of their own beside the eight memories (six in all, two of any one), so that a talkative neighbour never pushes
+out what the Tarnished did, and they show only while the one they are about is near or spoken of, in what room block 8
+has left. The rules about others are in the prompt only when the job holds some: a job on the Tarnished's own talk
+sends what it sent before, byte for byte.
+
+### 1510. A talk between two characters makes a job for the two alone, at its first answer
+
+`2026-12-22` · DECIDED · `#memory` `#cost` · refs: MEM§3.1; NPC§9.8; S8.1.b, S13.2.n
+
+One who only overheard a talk gets no job of its own for it: the lines stay above its watermark and come into its next
+job, whatever makes that one. A camp of five would otherwise buy five jobs for two spare lines. The two who talked have
+one from the first answer on, which reaches further with each line while it waits, and at most one that a talk made in
+ten minutes of play. A job put off or parked after its tries is not tried again for a talk, as it is for a
+conversation: it only reaches further. The numbers are guesses until play measures them, the ten minutes above all.
+
+### 1511. A sight rewritten with nothing new cited had become a claim
+
+`2026-12-22` · FACT · `#memory` · refs: MEM§2.5; S8.1.f, S8.1.b
+
+A rewrite may leave its `refs` empty, since the old ones stay. The basis was judged on the new ones alone, so a memory
+of something seen, only reworded, cited nothing seen and fell to "said"; and since a claim never becomes a sight again,
+for good. It then stood under "their word only, not proof", as if the Tarnished had told of a blow the NPC had felt. A
+rewrite that cites nothing new now keeps its basis. Found by reading the code for the third basis; no test had a
+rewrite without a ref.
+
+### 1512. One open job an NPC needs the first save's answer before the second
+
+`2026-12-22` · FACT · `#memory` `#store` · refs: MEM§3.1; S8.1.b
+
+A new job has no id until the store answers its first save. A second save sent before that carries none either, and the
+store would make a second job of it, over the same lines. Two conversations with one NPC never end so close together,
+but two lines of a talk come within a frame or two of the store's queue. What comes meanwhile now waits for the answer
+and goes in under the id, as what comes while a job runs waits for its end.
+
+### 1513. How a character sees another stands with what it remembers of them
+
+`2026-12-22` · DECIDED · `#memory` `#prompts` · refs: MEM§13.1, §13.3, §13.6; O45, O46; S8.1.b
+
+The lived layer was designed for everyone an NPC deals with, and built for the Tarnished alone. Its job now lists each
+other NPC its memories are about, by a letter, and may write how it has come to see them, with a trust of their own
+that moves one step an update. Those lines left the layer's 100 tokens for the part on the others in block 8, first in
+it: there they show only when the one they are about is near or spoken of, and never take room from the Tarnished's
+own. With four entries held, a new person takes the place of the one whose newest memory is the oldest, never the
+Tarnished's.
+
+### 1514. A template's cost is counted in the render, not timed
+
+`2026-12-22` · DECIDED · `#prompts` `#safety` · refs: ARCH§10.2, ARCH§1.1, NPC§7.1; S8.1.k
+
+A player's or a plugin's template runs on the core thread, which runs the safety step too, so one that loops in a loop
+or doubles a text must stop early and in the same place each time: a time limit would refuse on a slow PC what it
+passes on a fast one, and break the goldens' byte-for-byte rule. So every callback the compiler binds counts a step
+and weighs its value, each turn of a loop counts one more, and the renders inside a render share its count. Measured
+over the core suite's 14,129 renders: the longest shipped part, the history, takes 151 steps, so 20,000 leaves over a
+hundred times that. Two functions could multiply a text inside one call, before any value was weighed (`replace`, and
+`join` by its separator); they check as they grow.
+
+### 1515. One who only stood by has a memory job of its own, under one limit with the talks
+
+`2026-12-22` · DECIDED · `#memory` `#cost` · refs: MEM§2.6, §3.1; S8.1.f, S8.1.b; WHY§99
+
+The design gave a witness its own job (a blow struck at another, a death, a boss brought down, or two of the
+Tarnished's lines overheard in one conversation), and the engine had built none: such notes waited for the NPC's own
+next talk, so a bystander nobody spoke to never kept what it saw. Built, with two choices. The limit of ten minutes of
+play is one for both kinds, a talk's and a sight's, where the design gave each its own: the two together are what a
+busy camp costs, and what a refused job would have held stays above the watermark for the next. And an overheard
+conversation makes its jobs at its end, not at its second line, so that the memory is of the whole talk. A sight makes
+its job at once, since a job waits for ten seconds of calm: a fight's later blows and deaths reach into it by then.
+
+### 1516. A witness was told nothing: its prompt said "told you" to one who had never spoken with the Tarnished
+
+`2026-12-22` · FACT · `#memory` `#prompt` · refs: DESIGN§8.8; MEM§2.8, §4.3; S8.1.f
+
+MEM §2.8's step G, the first talk with one who had only stood by, could not run until a witness had a job of its own.
+Played now, it showed two faults. The journal keeps whether a name was told or only heard, and block 8 never read it:
+"They told you their name is Wren. You have never spoken with this Tarnished." And what was overheard stood under "The
+Tarnished told you". Block 8 now says "You heard them give their name as Wren", and, while the two have never spoken,
+"You overheard the Tarnished say". A name once told stays told when it is overheard again; one only heard becomes told
+when the Tarnished gives it to the NPC itself, by the lines, whatever the model's reply says. The Memory page's row says
+"The name they overheard".
+
+### 1517. A scripted reply may name the request it answers, or one character's job takes another's
+
+`2026-12-22` · METHOD · `#tests` `#memory` · refs: MEM§2.8; S8.1.f
+
+The eval's scripted model gave each slot its replies in order. With a witness's jobs beside the partner's, the order is
+the scheduler's, so eight checks of two scenarios failed on replies meant for someone else; and a job cut off by a
+reload runs again and takes the next reply. A reply may now say `holds = "..."`: it answers only a request whose
+messages hold that text, and such a request takes only the replies that say so. The eval command exits 0 with failed
+expectations: read its count, not its exit code (the unit tests check the count).
+
+### 1518. "His" after the name of the one struck is not the Tarnished's
+
+`2026-12-22` · FACT · `#memory` · refs: MEM§2.8, §3.4, §3.6; S8.1.f
+
+A keepsake about the Tarnished that says "he" or "she" is dropped, since nobody knows what the player is. The rule read
+the whole sentence, so it dropped MEM §2.8's own example, "I saw the Tarnished strike Kalé in his own shop", and a
+witness's sights are mostly of that shape. Now a sight keeps such a word when it comes after the name of an NPC its
+lines involve. A told line has no such pardon: in "told Kalé he would come", "he" is the Tarnished.
+
+### 1519. A job made by a moment is rolled back with it
+
+`2026-12-22` · FACT · `#store` `#memory` · refs: MEM§3.1, §3.7, §9.6; S8.1.f
+
+An older save trims the file to its own moment, and the trim shortens an open memory job to the evidence that is left.
+That is right for a conversation's job. A witness's job stands on the sight that made it: with the blow rolled back, a
+job was left over two overheard lines that would have made none, and the oracle, which compares the trimmed file with a
+replay up to the same moment, found it. A job that no conversation made now goes when it was made after the cut, in the
+timeline cut into; what it would have read waits above the watermark for the next.
+
+### 1520. The overrides folder is watched while the game runs, and T10 makes what it holds
+
+`2026-12-22` · DECIDED · `#engine` `#content` · refs: ARCH§1.2, §11.6; DESIGN§11.4; NPC§4.7; S14.1.s
+
+DESIGN §11.4 promised that a file edited by hand is taken while the game runs; it was read once a session, and no
+roadmap part said so. Now T10 waits on Windows' change signal for the overrides folder and all below it, and on one for
+the data folder, so that an overrides folder made, renamed or deleted later is followed too. Half a second after the
+last change, five seconds after the first at most, it reads the whole folder again as T1 did. The signal says no name
+and needs none, so `FindFirstChangeNotificationW` does in place of `ReadDirectoryChangesW`, with no buffer that can
+overflow. T10 also makes the content's parts, which is nearly all of a load's time, and T6 only takes them, once no
+conversation is open. `content/` in developer builds, `settings.toml` and `providers.toml` stay read at the start.
+
+### 1521. A slip in one of the player's files keeps its version before
+
+`2026-12-22` · DECIDED · `#content` `#pages` · refs: NPC§4.7; ARCH§11.6; PAGES§4.6.9; S14.1.s
+
+A layer, a character of the player's own or their own bio that is refused as it stands now stays in use at the version
+that loaded last, and Content packs says so on its row ("Refused: its version before stays in use"), with what is wrong
+in the file as it is. A file refused already at the start is no version to go back to: it is checked before it is
+called one. Any other file refuses the whole load, as at the start, and the content before stays. Either is told in one
+notice, never twice in a row for the same words. The editor's own loads keep the same versions, so that a save of one
+character never drops the good version of another.
+
+### 1522. The editor and the watcher take turns by the time of the read
+
+`2026-12-22` · FACT · `#engine` `#threads` · refs: ARCH§11.6; NPC§4.7; S14.1.s
+
+The editor's save is written by T11, taken by T6 and seen by T10 as a change like any other. A read of the folder made
+before T6 took the save would put the older text back, and dropping it could lose another file changed in the same
+second. So each read carries the time it was made: while a save or its load is on its way it waits, one made before the
+save was taken is dropped and the folder is read once more, and one that holds what is in use is dropped in silence.
+
+### 1523. Two calm talkers of the roster get more to say
+
+`2026-12-22` · DECIDED · `#owner` `#lore` `#voice` · refs: O227; NPC§4.5; S9.2.a
+
+By Lore's drafts. The run V2 showed two of the roster's calm talkers going in circles: whatever they were asked, they
+came back to the one thing beside them. Lore's advice was to leave them so, since both are written narrow in the game.
+The owner decided otherwise (O227). Both have five new facts each from Lore's notes, none of them something a player
+should not have yet, with new words for how they answer (feat/lore 718830bd). A small run (V5) reads them again.
+
+### 1524. Who goes in circles may have it written into them: look there before adding facts
+
+`2026-12-22` · METHOD · `#lore` `#voice` · refs: O227; NPC§4.5
+
+By Lore. The two who circled had been told to: one "answers a gentler question than the one she was asked", the other
+"goes back to her sister". A model does what cadence and deflection say, however much the character knows. So when a
+character says little, read those two fields first, and add facts after.
+
+### 1525. Every file read through our reader is the same as Smithbox's copy, with the game closed and running
+
+`2026-12-22` · FACT · `#quarry` `#devkit` · refs: O74, O225; 0013§3 to §9; WHY§1481; S7.11.c
+
+By Quarry (QY24), on the owner's PC, game 2.7.2.0. 130,400 files of the unpacked folder were looked up in the archives
+and all were found. 130,397 were compared and were the same to the last byte; three were left out for their size. With
+the game running, 19,201 more, all the same. 103,279 packed files opened with the player's own Oodle, and 74,390
+binders with 613,617 files in them, none failing. The index's check sums are SHA-256 over the stored bytes, then the
+index's salt: 91,521 of 91,521. So the layouts of proposal 0013 §3 to §8 are facts for this version of the game. Those
+of its §12 (map models, placement files, textures and text) still wait for their run.
+
+### 1526. Ninety-two of the roster's 102 name numbers hold the name we expected
+
+`2026-12-22` · FACT · `#quarry` `#identity` `#lore` · refs: O163, O226; WHY§1478; DESIGN§7.8; S9.2.b
+
+By Quarry (QY24), as yes or no answers on the owner's PC: no name left it. 92 numbers hold a word the list expects, and
+they carry 416 rows. None is without a name. Ten hold none of the words, so the game shows another name for them;
+whether our number or our word is wrong is not known. Five of the ten follow each other, which looks like a list
+shifted by one (LIKELY). The next batch binds the 92 as verified. The ten wait for a second job, with the exact names
+from Lore.
+
+### 1527. "Friendly names for people" leaves a model room to guess what the Tarnished is
+
+`2026-12-22` · LIKELY · `#lore` `#voice` `#profiles` · refs: Lore e309, docs/lore's V4 result; NPC§4.6
+
+One timid character calls the Tarnished "sir" in 8 of 30 replies on model B and never on A. Nothing in the profile says
+what the Tarnished is; its friendly names for people leave room for a guess. The next batch says instead that everyone
+is a friend to them. Not measured yet: V6's replies will show it.
