@@ -86,6 +86,9 @@ combat only, sixteen never speak. Goldmask's note exists already (`goldmask.md`)
   crystal-grown man".
 - **`greyll`** [W s1]: a grey dragon that keeps the long bridge on the way to the beast's sanctum. `brief`: "the
   bridge's dragon".
+- **`greyoll`** [W s1], added on 2026-12-22: a dragon of enormous size and age on the ground by the fort in
+  Dragonbarrow, who never rises; smaller ones keep about her. That they are her brood is the library's to tell
+  (`lore.places.dragonbarrow`). `brief`: "the vast old dragon".
 - **`ekzykes`** [W s1]: a dragon rotting alive where it lies by the road in Caelid; it breathes what is killing it.
   `brief`: "the rotting dragon".
 - **`regal_ancestor`** [W s2]: the carcass of a great antlered beast, alight with spirit, that walks on air in a
