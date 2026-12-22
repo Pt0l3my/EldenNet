@@ -3563,6 +3563,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     types; the lints PL4 and PL6; the names the game shows, on screen alone; and the pack's check of each row against
     the live game (WHY§1469). Left: the player's own characters made in the editor, and the sightings they start from
     (MEM §8.7).
+    Later (2026-12-22, engine cb61beac; WHY§1494, WHY§1495): both built, with S15.1.c. The roster's 82 bios are in (WHY§1498), unbound until
+    the names check. Left: a player's own later truths (`knows_when`), seeds and ties, and the Tarnished's own bio.
 - f The roster index, once the census has run [done]
   - needs: S9.2.a, e
   - refs: DESIGN§7.8
@@ -4519,6 +4521,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     it comes, is checked against it by a lint rather than written twice.
     The table is built (knowledge/bosses.toml, c5c76d1; WHY§1048) and ships with no row: each row waits for S6 to
     verify its bar's id in game (O48), from S6.3.p's leads.
+    Later (2026-12-22, engine cb61beac; WHY§1498): the whole of Lore's list of 83 is written, reviewed and linted, and seven of its
+    first meetings were read blind on two models. Left: binding them, by b.
 - b The roster index, once the census has run
   - needs: S9.2.a, S13.2.e
   - refs: DESIGN§7.8, O163
@@ -4791,6 +4795,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-22, engine 1a6e31d9; WHY§1470): pinned at 0.2.142 (main edaf53d6), whose menu shows words whole, by
     way of 0.2.141 with its 128 topics a space, which is the floor.
     Later (2026-12-22, engine 3fd172a2; WHY§1492): pinned at 0.2.143 (main 438be15e), for long lists and tables.
+    Later (2026-12-22, engine cb61beac): pinned at 0.2.144 (main f57f8b7a), whose editor offers nothing to press where
+    nothing can be written, and whose focus ring stands clear of the words it marks.
 
 ### S14.4 v0.5's exit checks
 
@@ -4815,7 +4821,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     rule 6 (NPC §5.2), which the first conversation left out.
 - b The compatibility matrix and the patch drill, with the JP build as the "new" one
   - refs: ARCH§12.4, O5
-- c The sightings list and the player's own characters
+- c The sightings list and the player's own characters [done]
   - needs: S7.2.b
   - refs: DESIGN§7.7, WHY§521
   - gives: title narrowed (audit of 2026-12-05) from "The profile editor, the sightings list and the draft helper", as
@@ -4824,6 +4830,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     personas (S7.2.b). Left for here: the sightings list and the player's own characters it makes (`mine.<id>` rows,
     WHY§521). From S7.3 (2026-12-05, WHY§1021): whether a nomadic merchant the Tarnished met is a sighting, and the
     bark pool key of a player's own character, beside NPC §9.5's `character:` keys.
+    Built early (2026-12-22, engine cb61beac; WHY§1494, WHY§1495, WHY§1496): people met are kept with the journey, and Named NPCs lists them
+    for the player to write; a file of theirs is read, checked, drafted and spoken from, by a case that meets somebody,
+    writes them in the browser and talks to them. A merchant is a sighting like any other, and the pool key is the
+    persona's form. A player's own later truths, seeds and ties wait in S13.2.e.
 - d The rest of the base game's roster bios
   - needs: S9.2.c, S14.2.a
 - e Vision, the job: what NPCs, the Tarnished and places look like, and a look at the scene, put into the prompts
