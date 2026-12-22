@@ -1,0 +1,37 @@
+# seluvis's questions of V10: what they offer to tell, and where they send one
+# (docs/lore/reviews/V10 on docs/lore), each at a first meeting, a restart before it. The prompt must hold the words
+# asked for (prompt_has). The replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v10-seluvis"
+persona = "seluvis"
+overrides = "pilot-overrides"
+mock = "v10-seluvis.mock.toml"
+
+[world]
+param = 81435
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v10_seluvis_city"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you know of Nokron?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Asked about Nokron"]

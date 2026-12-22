@@ -1,0 +1,66 @@
+# sellen's questions of V10: what they offer to tell, and where they send one
+# (docs/lore/reviews/V10 on docs/lore), each at a first meeting, a restart before it. The prompt must hold the words
+# asked for (prompt_has). The replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v10-sellen"
+persona = "sellen"
+overrides = "pilot-overrides"
+mock = "v10-sellen.mock.toml"
+
+[world]
+param = 81422
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v10_sellen_lusat"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where is Master Lusat?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["went home to Sellia"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v10_sellen_body"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where is your true body?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["under the Witchbane Ruins"]

@@ -1,0 +1,125 @@
+# V10: what they offer to tell, and where they send one, after B32 and B33 (docs/lore/reviews/V10 on
+# docs/lore), twice on every server.
+#   eldennet-engine eval --set tests/v10/v10.toml --jobpack <folder>
+schema = 1
+name = "v10"
+
+[[run]]
+pack = "v10-what-they-offer"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v10-gideon-ofnir.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v10-what-they-offer"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v10-sellen.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v10-what-they-offer"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v10-yura.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v10-what-they-offer"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v10-boggart.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v10-what-they-offer"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v10-bernahl.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v10-what-they-offer"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v10-hyetta.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v10-what-they-offer"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v10-gowry.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v10-what-they-offer"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v10-ranni.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v10-what-they-offer"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v10-blaidd.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v10-what-they-offer"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v10-iji.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v10-what-they-offer"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v10-seluvis.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v10-what-they-offer"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v10-latenna.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v10-what-they-offer"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v10-d.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v10-what-they-offer"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v10-boc.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v10-what-they-offer"
+code = "of"
+kind = "test_question"
+scenario = "../scenarios/talk/v10-rya.toml"
+arms = ["positive"]
+repeat = 2
