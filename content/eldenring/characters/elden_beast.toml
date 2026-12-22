@@ -1,0 +1,18 @@
+# The Elden Beast: what rises when the broken figure falls. Seen fields only.
+id = "elden_beast"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
+review = "P37-the-rosters-fifth-batch"
+brief = "the beast of stars"
+speech = "silent"
+pronouns = "it"
+display_name_fallback = "the beast of stars"
+
+[public]
+summary = "A vast shape of stars and gold light, that rises from the water within the Erdtree."
+appearance = "A great, long-necked shape of darkness filled with stars, with fins of gold light and a sword."
+role = "a beast within the Erdtree"
+
+[belongs]
+ground = []
+kinds = []

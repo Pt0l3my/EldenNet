@@ -372,3 +372,101 @@ id = "fortissax"
 file = "characters/fortissax.toml"
 bindings = []
 boss = true
+
+# The fifth batch (the same note): the Mountaintops to the ashen capital.
+
+[[character]]
+id = "okina"
+file = "characters/okina.toml"
+bindings = []
+
+[[character]]
+id = "juno_hoslow"
+file = "characters/juno_hoslow.toml"
+bindings = []
+
+[[character]]
+id = "niall"
+file = "characters/niall.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "borealis"
+file = "characters/borealis.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "fire_giant"
+file = "characters/fire_giant.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "phillia"
+file = "characters/phillia.toml"
+bindings = []
+
+[[character]]
+id = "theodorix"
+file = "characters/theodorix.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "astel_dark"
+file = "characters/astel_dark.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "mary"
+file = "characters/mary.toml"
+bindings = []
+
+[[character]]
+id = "maureen"
+file = "characters/maureen.toml"
+bindings = []
+
+[[character]]
+id = "amy"
+file = "characters/amy.toml"
+bindings = []
+
+[[character]]
+id = "malenia"
+file = "characters/malenia.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "placidusax"
+file = "characters/placidusax.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "maliketh"
+file = "characters/maliketh.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "godfrey"
+file = "characters/godfrey.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "radagon"
+file = "characters/radagon.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "elden_beast"
+file = "characters/elden_beast.toml"
+bindings = []
+boss = true

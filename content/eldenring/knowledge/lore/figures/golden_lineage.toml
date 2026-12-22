@@ -82,6 +82,7 @@ review  = "B10-the-queens-house"
 # Tells where the Tarnished come from by name, so it waits until the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.figures.golden_lineage.godfrey"
+about   = "godfrey"
 audience = ["kind:learned", "kind:far~rumour"]
 when    = ["runes >= 1"]
 spoiler = 1
@@ -141,6 +142,7 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
 # level 3 and are not here.
 [[entry]]
 id      = "lore.figures.golden_lineage.malenia"
+about   = "malenia"
 audience = ["home:caelid", "kind:warrior~rumour", "kind:learned~rumour"]
 when    = ["runes >= 1"]
 spoiler = 1

@@ -8,8 +8,10 @@
 @ unlock/albus.txt
 @ unlock/alecto.txt
 @ unlock/alexander.txt
+@ unlock/amy.txt
 @ unlock/anastasia.txt
 @ unlock/astel.txt
+@ unlock/astel_dark.txt
 @ unlock/aureliette.txt
 @ unlock/azur.txt
 @ unlock/bernahl.txt
@@ -17,6 +19,7 @@
 @ unlock/boc.txt
 @ unlock/boggart.txt
 @ unlock/bols.txt
+@ unlock/borealis.txt
 @ unlock/corhyn.txt
 @ unlock/d.txt
 @ unlock/darriwil.txt
@@ -25,12 +28,14 @@
 @ unlock/dung_eater.txt
 @ unlock/edgar.txt
 @ unlock/ekzykes.txt
+@ unlock/elden_beast.txt
 @ unlock/elemer.txt
 @ unlock/eleonora.txt
 @ unlock/enia.txt
 @ unlock/ensha.txt
 @ unlock/esgar.txt
 @ unlock/fia.txt
+@ unlock/fire_giant.txt
 @ unlock/fortissax.txt
 @ unlock/garris.txt
 @ unlock/ghiza.txt
@@ -38,6 +43,7 @@
 @ unlock/gilika.txt
 @ unlock/god_serpent.txt
 @ unlock/godefroy.txt
+@ unlock/godfrey.txt
 @ unlock/godfrey_shade.txt
 @ unlock/godrick.txt
 @ unlock/goldmask.txt
@@ -55,6 +61,7 @@
 @ unlock/istvan.txt
 @ unlock/jar_bairn.txt
 @ unlock/jerren.txt
+@ unlock/juno_hoslow.txt
 @ unlock/kale.txt
 @ unlock/kenneth_haight.txt
 @ unlock/lansseax.txt
@@ -67,8 +74,12 @@
 @ unlock/magnus.txt
 @ unlock/makar.txt
 @ unlock/maleigh_marais.txt
+@ unlock/malenia.txt
+@ unlock/maliketh.txt
 @ unlock/margit.txt
 @ unlock/margot.txt
+@ unlock/mary.txt
+@ unlock/maureen.txt
 @ unlock/melina.txt
 @ unlock/millicent.txt
 @ unlock/miriam.txt
@@ -78,11 +89,16 @@
 @ unlock/morgott.txt
 @ unlock/nepheli_loux.txt
 @ unlock/nerijus.txt
+@ unlock/niall.txt
+@ unlock/okina.txt
 @ unlock/oneil.txt
 @ unlock/ordovis.txt
 @ unlock/patches.txt
+@ unlock/phillia.txt
 @ unlock/pidia.txt
+@ unlock/placidusax.txt
 @ unlock/polyanna.txt
+@ unlock/radagon.txt
 @ unlock/radahn.txt
 @ unlock/ranni.txt
 @ unlock/ravenmount.txt
@@ -100,6 +116,7 @@
 @ unlock/smarag.txt
 @ unlock/tanith.txt
 @ unlock/tanith_knight.txt
+@ unlock/theodorix.txt
 @ unlock/therolina.txt
 @ unlock/thops.txt
 @ unlock/tragoth.txt
