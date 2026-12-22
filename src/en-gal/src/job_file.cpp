@@ -72,6 +72,26 @@ std::optional<Object> object_of(std::string_view label, const std::string& where
 void read_seek(const toml::table& t, const std::string& path, Errors& errors, JobFile& out) {
   Table seek(t, path, errors);
   out.tables = seek.boolean("tables", false).value_or(false);
+  if (const toml::array* names = seek.array("names", false)) {
+    const std::string path_of = seek.where("names");
+    if (names->empty() || names->size() > kMaxNames) {
+      errors.add(path_of, "must be 1 to " + std::to_string(kMaxNames) + " numbers");
+    } else if (!out.tables) {
+      errors.add(path_of, "needs tables = true");
+    } else {
+      for (std::size_t i = 0; i < names->size(); ++i) {
+        const std::string where = toml_read::indexed(path_of, i);
+        const auto n = toml_read::integer_of(*names->get(i), where, errors, 0, kMaxNameEntry);
+        if (!n) continue;
+        const auto entry = static_cast<std::uint32_t>(*n);
+        if (std::find(out.names.begin(), out.names.end(), entry) != out.names.end()) {
+          errors.add(where, "is named twice");
+        } else {
+          out.names.push_back(entry);
+        }
+      }
+    }
+  }
   if (const toml::array* small = seek.array("small", false)) {
     const auto labels = toml_read::strings_of(*small, seek.where("small"), errors, 3, 32);
     for (std::size_t i = 0; labels && i < labels->size(); ++i) {

@@ -1494,6 +1494,27 @@ struct FollowFound {
 //   text (6): the id, the list's row (0xFFFFFFFF: in no table), the entry, the group, which of the table's groups
 //     holds it, and its string's length in units (0xFFFE: in a group, with no string; 0xFFFF: not read).
 //   params (3): the id, the list's row (0xFFFFFFFF: in no table) and the entry.
+// The names' search (a job's `names`, Engine's K336), once a pass has told its tables: where in a kind's row the
+// number of its name stands, and in which tables of text the names lie. The job names the text's entries to search,
+// in the order EldenNet would. The sheets of rows that hold the kinds near are read whole, and of every 32-bit field
+// it is counted how many rows hold nothing, a number one of those tables has a string for, or another number: a
+// name's field is the one whose numbers are nearly all names. No value of a row is kept but the name's number of a
+// kind that stood near, and of a string only its length and two yes-or-no answers.
+//   tables (6): the text's entry, whether a table is there, its ids, those with a string, its first and its last id.
+//   sheets (6): the params' list and the entry, its rows, a row's size, the rows read, and the kinds near it holds.
+//   fields (9): the sheet, the field's place; the rows that hold nothing (nought or less), a number with a string,
+//     one in a group with none, and one no table has; its different numbers (at most 1024, a little under the true
+//     count); and the first and the last of the job's tables that gave a string (their places in the job's order).
+//   by (4): the sheet, the field's place, the table (its place in the job's order) and the rows it gave a string for.
+//   answers (8): 1 a kind near, by its row, or 2 a foe's bar, by its own number; the kind (0 for a bar); the sheet
+//     and the field's place (0xFFFFFFFF for a bar); the name's number; the table that gave it (its place in the job's
+//     order; 0xFFFFFFFF: none did); its string's length in units (0xFFFF: none); and what stands in the string (1 a
+//     "<", 2 a line's end, 4 another unit below a blank).
+struct TablesNames {
+  std::vector<std::uint32_t> tables, sheets, fields, by, answers;
+  std::uint32_t bars_wanted = 0;
+  std::uint32_t left = 0;            // sheets not read to their end, and kinds and bars not answered yet
+};
 struct TablesSample {
   std::uint32_t what = 0, list = 0, slot = 0;
   std::vector<std::uint32_t> words, runs;
@@ -1520,6 +1541,7 @@ struct TablesFound {
   TablesStore text, params;
   std::vector<std::uint32_t> text_lookups, param_lookups;
   std::uint32_t text_wanted = 0, param_wanted = 0;
+  std::optional<TablesNames> names;  // where the job asks for the names' search
 };
 
 // The watch of small numbers (plan 21, the place's job; lodestar_trial.hpp's SmallWatch). Of a few statics' objects,

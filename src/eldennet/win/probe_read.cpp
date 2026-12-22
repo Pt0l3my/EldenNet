@@ -884,6 +884,17 @@ class Body final : public en::gal::TaskBody {
           if (auto* tables = tables_.load(std::memory_order_acquire)) {
             for (std::uint32_t i = 0; i < alone.near_one_n; ++i) tables->want_param(alone.near_ones[i].param);
             if (alone.talk.line) tables->want_text(*alone.talk.line);
+            // And, for its names' search, the number of a name beside a bar that names a character near: a word the
+            // look has already copied, and taken text out of.
+            const std::int32_t beside = job_bar_name_.load(std::memory_order_acquire);
+            const std::uint32_t to = job_bars_to_.load(std::memory_order_acquire);
+            const std::uint32_t from = job_bars_from_.load(std::memory_order_relaxed);
+            for (std::uint32_t i = 0; beside >= 0 && i < foes_look_->hit_n; ++i) {
+              const auto& hit = foes_look_->hits[i];
+              const std::uint32_t bit = 1u << beside;
+              if (hit.behind >= 0 || hit.at < from || hit.at >= to || (hit.words_have & ~hit.words_out & bit) == 0) continue;
+              tables->want_bar(hit.words[static_cast<std::size_t>(beside)]);
+            }
           }
           {
             const std::uint32_t to = job_bars_to_.load(std::memory_order_acquire);
@@ -1035,7 +1046,12 @@ class Body final : public en::gal::TaskBody {
   void set_job(const std::array<std::uint32_t, en::shell::kJobSpans>& late_ms) noexcept { job_signs_.late(late_ms); }
   [[nodiscard]] const en::shell::JobSigns& job_signs() const noexcept { return job_signs_; }
   // Where the HUD's object holds a foe's bars, by the layout: a place that names a character there is a bar.
-  void set_job_bars(std::uint32_t from, std::uint32_t to) noexcept {
+  // `name_after`: the bytes from a bar's handle to the number of its name; the look keeps the words from 0x40 bytes
+  // before a handle to 0x40 after it.
+  void set_job_bars(std::uint32_t from, std::uint32_t to, std::optional<std::int64_t> name_after) noexcept {
+    if (name_after && *name_after >= -0x40 && *name_after < 0x40 && *name_after % 4 == 0) {
+      job_bar_name_.store(static_cast<std::int32_t>((*name_after + 0x40) / 4), std::memory_order_relaxed);
+    }
     job_bars_from_.store(from, std::memory_order_relaxed);
     job_bars_to_.store(to, std::memory_order_release);
   }
@@ -1799,6 +1815,7 @@ class Body final : public en::gal::TaskBody {
   std::atomic<bool> foes_on_{false};
   en::shell::JobSigns job_signs_;                       // a job file's round: the spans that met a line, a foe's bar
   std::atomic<std::uint32_t> job_bars_from_{0}, job_bars_to_{0};  // the bars' bytes in the HUD's object (0, 0: unknown)
+  std::atomic<std::int32_t> job_bar_name_{-1};  // which of a look's words beside a bar's handle is its name's number
   std::atomic<std::uint32_t> foes_subtitle_bit_{0};  // the open kinds' bit for a talk's subtitle, by the layout's table
   std::atomic<std::uint32_t> foes_system_bit_{0};    // and for the main menu's system page (K279)
   std::uint32_t foes_looks_told_ = 0;                // the looks told to the launcher (the reader thread's)
@@ -2749,10 +2766,12 @@ class Round {
         o.image_size = s_.sys->image().size();
         o.text_rva = text;
         o.params_rva = params;
+        o.names = job_->names;
         tables_ = new lodestar::TablesSeek(std::move(o));  // lives for the process
         tables_->again();
         body_->set_tables(tables_);
         log(Line("read").word("stage", "tables").flag("text", text != 0).flag("params", params != 0)
+                .num("names", job_->names.size())
                 .num("marks", marks_seen_));
       }
     }
@@ -3878,7 +3897,11 @@ class Round {
         body_->set_foes_subtitle_bit(subtitle_bit);
         body_->set_foes_system_bit(system_bit);
         if (const en::gal::FieldLayout* bars = discovery_->bound().field(en::gal::roles::Fld::BossBars)) {
-          body_->set_job_bars(bars->off, bars->off + bars->size);
+          std::optional<std::int64_t> name_after;
+          const en::gal::FieldLayout* handle = discovery_->bound().field(en::gal::roles::Fld::BarHandle);
+          const en::gal::FieldLayout* name = discovery_->bound().field(en::gal::roles::Fld::BarNameId);
+          if (handle != nullptr && name != nullptr) name_after = std::int64_t{name->off} - std::int64_t{handle->off};
+          body_->set_job_bars(bars->off, bars->off + bars->size, name_after);
         } else if (job_) {
           log(Line("read").word("stage", "job_bars").flag("placed", false));
         }

@@ -183,6 +183,7 @@ std::string job_line(const CheckedJob& checked) {
          " marks=" + std::to_string(checked.job.marks()) + " waits=" + std::to_string(waits) +
          " wait_s=" + std::to_string(seconds) + " watches=" + std::to_string(checked.job.watches.size()) +
          " small=" + std::to_string(checked.job.small_numbers.size()) + " tables=" + (checked.job.tables ? "1" : "0") +
+         " names=" + std::to_string(checked.job.names.size()) +
          " expects=" + std::to_string(asks) + " sheet=" + (checked.job.needs_word() ? "1" : "0") +
          " sha256=" + checked.sha256;
 }

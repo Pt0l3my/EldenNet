@@ -294,7 +294,7 @@ FG::PhraseTable* make_phrases(std::int32_t first, std::initializer_list<const ch
   return table;  // the last id's offset stays 0: no string
 }
 
-// A text table of several groups (for the tables' survey, --read-plan 20, which learns a table's shape from its
+// A text table of several groups (for the tables' survey, which learns a table's shape from its
 // groups): each a first id and how many; every seventh id has no string, the others an invented one.
 FG::PhraseTable* make_phrase_groups(std::initializer_list<std::pair<std::int32_t, std::int32_t>> groups) {
   std::size_t ids = 0;
@@ -339,7 +339,7 @@ FG::PhraseBookImp* make_phrase_book() {
   tables[1] = make_phrase_groups({{100, 12}, {200, 1}, {300, 40}, {1000, 3}});
   tables[4] = make_phrase_groups({{10, 5}, {20, 5}, {90, 20}});
   tables[12] = make_phrase_groups({{5000, 2}, {5010, 2}, {5020, 2}, {5030, 300}, {9000, 1}});
-  tables[20] = make_phrase_groups({{7000, 64}, {8000, 64}, {9000, 64}});
+  tables[20] = make_phrase_groups({{7000, 64}, {8000, 64}, {9100, 64}});  // the last: the bars' numbers (9100 on)
   book->tables = tables;
   book->count = static_cast<std::int32_t>(FG::kPhraseTables);
   return book;
@@ -349,8 +349,9 @@ FG::TableVaultImp* make_table_vault() {
   auto* vault = make<FG::TableVaultImp>();
   constexpr std::uint32_t kRows = 6;
   auto* rows = static_cast<FG::ParamRowRef*>(alloc_block(sizeof(FG::ParamRowRef) * kRows));
+  auto* data = static_cast<FG::NpcRow*>(alloc_block(sizeof(FG::NpcRow) * kRows));  // one after another, as a sheet's are
   for (std::uint32_t i = 0; i < kRows; ++i) {
-    auto* row = make<FG::NpcRow>();
+    auto* row = new (data + i) FG::NpcRow{};
     row->name_id = static_cast<std::int32_t>(1100 + (i + 1) % 3);
     row->team = static_cast<std::uint8_t>(10 + (i + 1) % 3);
     rows[i] = FG::ParamRowRef{81000 + 100 * (i + 1), 0, row};  // the actors' npc_param_ids (fill_actor)
@@ -359,7 +360,7 @@ FG::TableVaultImp* make_table_vault() {
   *sheet = FG::ParamSheet{rows, static_cast<std::uint16_t>(kRows), static_cast<std::uint16_t>(sizeof(FG::NpcRow)), 0, 0};
   auto** tables = static_cast<FG::ParamSheet**>(alloc_block(sizeof(void*) * 8));
   tables[FG::kNpcSheetSlot] = sheet;
-  // Five more, for the tables' survey alone (--read-plan 20): invented rows of a constant size, by rising ids.
+  // Five more, for the tables' survey alone: invented rows of a constant size, by rising ids.
   const std::array<std::array<std::uint32_t, 4>, 5> more{{
       {0, 12, 0x20, 10}, {1, 200, 0x40, 1000}, {2, 9, 0x18, 70000}, {4, 64, 0x30, 1}, {7, 700, 0x10, 500000}}};
   for (const auto& [slot, n, size, first] : more) {

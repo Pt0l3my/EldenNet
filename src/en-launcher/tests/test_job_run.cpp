@@ -64,7 +64,7 @@ TEST_CASE("job run: the file is the one the package names, or it is refused") {
   CHECK_FALSE(check_job(kP50Settings, "", false).has_value());
   CHECK(check_job(kP50Settings, "", true).has_value());
   CHECK(job_line(c).find("job ok=1 id=p50-place steps=16 marks=11 waits=7 wait_s=175 watches=5 small=3 tables=0 "
-                         "expects=10 sheet=0 sha256=") == 0);
+                         "names=0 expects=10 sheet=0 sha256=") == 0);
 }
 
 TEST_CASE("job run: a second run adds and never touches the first; another file under the id is refused") {

@@ -1422,7 +1422,7 @@ class SmallWatch {
 // Engine's K303). A walker of the probe's own, which shares no code with EldenNet's reader of text and params: it
 // assumes no shape and finds one by strict checks of the numbers themselves, so that what it finds is a second
 // reading of what the reader reads (WHY§614). Read-only, through the guarded reader; of a string only its length
-// is taken, and of a param row's bytes nothing.
+// is taken, and of a param row's bytes nothing, unless the job asks for the names' search (TablesNames).
 class TablesSeek {
  public:
   static constexpr std::size_t kChunk = 0x4000, kTextHead = 0x480, kTextStore = 0x400, kParamStore = 0x4000,
@@ -1433,6 +1433,12 @@ class TablesSeek {
                                  kLearned = 3, kSearches = 64, kShapeSearches = 4096, kStepCopies = 1024,
                                  kWayBytes = 0x100, kNoPlace = 0xFFFF'FFFFu;
   static constexpr std::uint64_t kPassCopies = 2'000'000, kMaxIdsKept = 4'000'000;
+  // The names' search: the job's tables; the sheets read whole, and those looked for at a time; the bytes of a row
+  // whose fields are counted; the fields told, and those a kind is answered by; the least rows a field must name.
+  static constexpr std::size_t kMaxNameTables = 8, kMaxSheets = 8, kSheetsAtOnce = 3, kNameChunks = 2,
+                               kMaxFieldsTold = 24, kFieldsAnswered = 3, kMaxNameAnswers = 1024;
+  static constexpr std::uint32_t kRowBytes = 0x1000, kLeastNamed = 4, kMaxNameIds = 1u << 20;
+  static constexpr std::uint32_t kAKind = 1, kABar = 2, kMarkup = 1, kLineEnd = 2, kLowUnit = 4;
   // A row's state; what a header stores; what a sample is.
   static constexpr std::uint32_t kNull = 0, kTable = 1, kFailed = 2, kUnreadable = 3, kListRow = 4;
   static constexpr std::uint32_t kStoredGroupCount = 1, kStoredStrings = 2, kStoredGroups = 3, kStoredOffsets = 4,
@@ -1443,6 +1449,7 @@ class TablesSeek {
     const ByteSource* image = nullptr;
     std::uint64_t image_base = 0, image_size = 0;
     std::uint32_t text_rva = 0, params_rva = 0;  // the two stores' statics (0: none)
+    std::vector<std::uint32_t> names;            // the text's entries searched for names (none: no search)
   };
   explicit TablesSeek(Options options);
   ~TablesSeek();
@@ -1452,6 +1459,7 @@ class TablesSeek {
   void again() noexcept;              // one more pass over both stores; any thread
   void want_text(std::uint32_t id);   // an id to look up in the tables found; the stepping thread's
   void want_param(std::uint32_t id);  // likewise
+  void want_bar(std::uint32_t id);    // a foe's bar's own number of a name; likewise
   [[nodiscard]] bool busy() const noexcept;  // a pass is under way or asked for; the stepping thread's
   void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
   [[nodiscard]] TablesFound found() const;

@@ -11154,13 +11154,14 @@ def job_tables(result, d, foes, pictured, folder):
          t.get("table_dropped") == 0, "the walks: %s" % {k: v for k, v in t.items() if not isinstance(v, (list, dict))},
          failures)
     # The stores as world.cpp makes them: seven text tables (three of one group), six sheets of rows.
+    need("names_search" not in t, "a job that names no names searched for them", failures)
     need(text.get("there") is True and text.get("tables_found") == 7 and text.get("failed") == 0,
          "the text's store: %s" % {k: v for k, v in text.items() if k != "samples"}, failures)
-    need(params.get("there") is True and params.get("tables_found") == 6 and params.get("failed") == 0 and
-         params.get("items") == 12 + 200 + 9 + 64 + 12 + 700,
+    need(params.get("there") is True and params.get("tables_found") == 7 and params.get("failed") == 0 and
+         params.get("items") == 12 + 200 + 9 + 64 + 12 + 700 + 6,
          "the params' store: %s" % {k: v for k, v in params.items() if k != "samples"}, failures)
     looked = rows_by(t.get("param_lookups") or [], 3)
-    need(any(81100 <= r[0] <= 81600 for r in looked), "the near characters' kinds looked up: %s" % looked[:6], failures)
+    need(any(81100 <= r[0] <= 81600 and r[2] == 6 * 8 for r in looked), "the near characters' kinds looked up: %s" % looked[:6], failures)
     need(t.get("text_wanted", 0) >= 1, "a line's number was asked for: %s" % t.get("text_wanted"), failures)
     # No text: no two units of the invented strings stand together in any sample's words.
     letters = {ord(a) | (ord(b) << 16) for a, b in zip("Invented phrase", "nvented phrase")}
@@ -11245,6 +11246,10 @@ OWN_JOB = """schema = 1
 id = "own-again"
 what = "the harness's own"
 
+[seek]
+tables = true
+names = [20, 7]
+
 [[watch]]
 object = "menus"
 span = 0x40
@@ -11321,7 +11326,7 @@ def own_job_args(text, word=True, frames=3300):
                      "--read-job-sha256", sha_of(text)] + (["--allow-sheet"] if word else []) +
             ["--read-pace-s", "5"] + PACE_MS +
             game(*JOB_GAME, "--talk-spans", "14,17", "--talk-lines", "--talk-who", "0", "--voice", "--menu-spans", "5,11",
-                 "--bar-span", "10,17,0",
+                 "--bar-span", "10,17,1",
                  "--close-window-at", str(frames), frames=frames + 120))
 
 
@@ -11346,6 +11351,29 @@ def between_own_runs(paths, n):
         put_job(paths, OWN_CHANGED)
 
 
+def check_names_search(folder):
+    """The names' search (Engine's K336) on the fake game's tables: the field of the kinds' rows that holds their name's
+    number, each kind near by it, and the bar by its own number; each with its table and its string's length."""
+    failures = []
+    with open(os.path.join(folder, "lodestar-found.json")) as f:
+        n = (json.load(f).get("tables") or {}).get("names_search") or {}
+    tables = rows_by(n.get("name_tables") or [], 6)
+    need(tables == [[20, 1, 192, 192 - 29, 7000, 9163], [7, 1, 4, 3, 1100, 1103]], "the tables of names: %s" % tables, failures)
+    sheets = rows_by(n.get("name_sheets") or [], 6)
+    need(len(sheets) == 1 and sheets[0][1:5] == [48, 6, 16, 6] and sheets[0][5] >= 1, "the sheet of kinds: %s" % sheets, failures)
+    need(rows_by(n.get("name_fields") or [], 9) == [[0, 0, 0, 6, 0, 0, 3, 1, 1]] and
+         n.get("name_fields_by") == [0, 0, 1, 6], "the name's field: %s" % n.get("name_fields"), failures)
+    lengths = {1100: 10, 1101: 12, 1102: 11}  # world.cpp's three invented names
+    answers = rows_by(n.get("name_answers") or [], 8)
+    near, bars = [a for a in answers if a[0] == 1], [a for a in answers if a[0] == 2]
+    need(near and all(a[2:4] == [0, 0] and a[4] == 1100 + (a[1] - 81000) // 100 % 3 and
+                      a[5:] == [1, lengths[a[4]], 0] for a in near), "the kinds near: %s" % near, failures)
+    need(len(bars) == 1 and bars[0][4] == 9101 and bars[0][5] == 0 and bars[0][7] == 0 and
+         bars[0][6] == len("Invented phrase and more"), "the bar: %s" % bars, failures)
+    need(n.get("name_bars_wanted") == 1 and n.get("names_left") == 0, "the search was not done: %s" % n, failures)
+    return failures
+
+
 def check_own_again(result):
     """One id, one file (K315, c; K326): a second run of the same file goes into again-1 and leaves the first run's
     files as they were; the runs' list names both, with the hashes their files have; and another file under the same
@@ -11359,6 +11387,7 @@ def check_own_again(result):
                              sheet=1, sha=sha_of(OWN_JOB)[:8])
         failures += any_line(run, "LAUNCHER", "read", job_summary=1)
         failures += ["run %d: %s" % (again, f) for f in check_job_run(run, folder, OWN_JOB, OWN_GATHERED)]
+        failures += ["run %d: %s" % (again, f) for f in check_names_search(folder)]
     changed = {n for n in kept if n != "job-runs.json" and after.get(n) != kept[n]}
     need(kept and not changed and all(n in kept or n.startswith("again-1/") for n in after),
          "the first run's files after the second: changed %s, new %s" % (

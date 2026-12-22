@@ -708,6 +708,14 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
       t.param_lookups = {81'100, 6, 0};
       t.text_wanted = 12;
       t.param_wanted = 13;
+      t.names.emplace();
+      t.names->tables = {18, 1, 700, 650, 1000, 99'000};
+      t.names->sheets = {1, 48, 7000, 0x300, 7000, 13};
+      t.names->fields = {0, 0x20, 5000, 1990, 4, 6, 400, 0, 0};
+      t.names->by = {0, 0x20, 0, 1990};
+      t.names->answers = {1, 81'100, 0, 0x20, 1101, 0, 12, 0, 2, 0, 0xFFFFFFFFu, 0xFFFFFFFFu, 9100, 0xFFFFFFFFu, 0xFFFF, 0};
+      t.names->bars_wanted = 14;
+      t.names->left = 15;
       with.tables = t;
       lodestar::SmallFound small;
       small.looks = 700;
@@ -738,7 +746,11 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
             "\"strings\": 5000000000", "\"present\": 4999999000", "\"searches\": 10",
             "\"shape_searches\": 11", "\"param_store\"", "\"there\": false",
             "\"text_lookups\": [1, 9000, 0, 7, 2, 1]", "\"param_lookups\": [81100, 6, 0]",
-            "\"text_wanted\": 12", "\"param_wanted\": 13", "\"small_watch\"", "\"small_looks\": 700",
+            "\"text_wanted\": 12", "\"param_wanted\": 13", "\"names_search\"",
+            "\"name_tables\": [18, 1, 700, 650, 1000, 99000]", "\"name_sheets\": [1, 48, 7000, 768, 7000, 13]",
+            "\"name_fields\": [0, 32, 5000, 1990, 4, 6, 400, 0, 0]", "\"name_fields_by\": [0, 32, 0, 1990]",
+            "\"name_answers\": [1, 81100, 0, 32, 1101, 0, 12, 0, 2, 0, 4294967295, 4294967295, 9100, 4294967295, 65535, 0]",
+            "\"name_bars_wanted\": 14", "\"names_left\": 15", "\"small_watch\"", "\"small_looks\": 700",
             "\"small_absent\": 2", "\"small_looks_by\": [600, 100]", "\"small_words\": [0, 192, 10, 1, 3, 0]",
             "\"small_events\": [200, 0, 0, 192, 1, 3]", "\"small_events_more\": 9"}) {
         CAPTURE(word);

@@ -12,7 +12,8 @@
 //     or two pointers further) a block with row references: ids strictly rising, each with a reference to its
 //     row's bytes, the references a constant step apart (the row's size), as offsets from the block or as addresses.
 // Of a string only its length is taken (the units before the zero unit), and of a row's bytes nothing: the walk ends
-// at the row references. The raw samples (the store's first bytes, a block's header up to where its first string
+// at the row references. (A job may ask for the names' search besides, lodestar.hpp's TablesNames: that reads rows, and
+// keeps counts of their fields and one number of a kind that stood near.) The raw samples (the store's first bytes, a block's header up to where its first string
 // or its first row may begin, four groups or row references, the objects on the way) go through the tape's own
 // rule against text first (TapeSeek::scrub), so that a label of the developers' in a header is zeroed and only its
 // place and length stay.
@@ -21,6 +22,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <cstring>
 #include <deque>
 #include <mutex>
@@ -104,7 +106,28 @@ struct TablesSeek::Impl {
   };
   struct ParamKept {
     std::uint32_t list = 0, slot = 0;
+    std::uint64_t at = 0;                 // the first row's bytes; the rows stand `step` bytes apart
+    std::uint32_t step = 0;
     std::vector<std::uint32_t> ids;
+  };
+  // The names' search: a table of names (which of its ids have a string), a field's counts, and a sheet of rows.
+  struct NameTable {
+    const TextKept* kept = nullptr;       // the pass's own, until the next
+    std::vector<std::uint8_t> there;      // an id's place: a string stands there
+    std::uint32_t ids = 0, present = 0, done = 0;
+  };
+  struct FieldCount {
+    std::uint32_t nothing = 0, named = 0, empty = 0, missing = 0;
+    std::array<std::uint32_t, kMaxNameTables> by{};
+    std::array<std::uint64_t, 16> seen{};  // of 1024 bits, one by each different number
+  };
+  struct Sheet {
+    std::size_t kept = 0;                 // its row in param_kept
+    std::uint32_t kinds = 0, done = 0;    // the kinds near it holds; the rows read
+    std::size_t answered = 0;             // of param_wanted
+    bool failed = false;                  // a part of it did not read
+    std::vector<FieldCount> fields;
+    std::vector<std::uint32_t> best;      // the places of the fields that name, best first; when it is read
   };
   struct SampleOf {
     std::uint32_t list = 0, slot = 0, group = 0;
@@ -140,7 +163,12 @@ struct TablesSeek::Impl {
   std::vector<TextKept> text_kept;
   std::vector<ParamKept> param_kept;
   std::uint64_t ids_kept = 0;
-  std::vector<std::uint32_t> text_wanted, param_wanted;   // the stepping thread's
+  std::vector<std::uint32_t> text_wanted, param_wanted, bar_wanted;   // the stepping thread's
+  std::vector<NameTable> name_tables;       // one for each of the job's entries, once looked at
+  std::vector<Sheet> sheets;
+  std::size_t sheets_by = 0;                // the kinds wanted when the sheets were last chosen
+  std::size_t bars_answered = 0;
+  std::vector<std::uint32_t> name_answers;
   std::size_t text_answered = 0, param_answered = 0;
   std::vector<std::uint32_t> text_lookups, param_lookups;
   std::vector<std::uint32_t> rows_before[2];
@@ -307,7 +335,8 @@ struct TablesSeek::Impl {
 
   // A string's length in UTF-16 units before its zero unit (kMaxUnits at most; 0xFFFF: no end found, or not
   // readable). Its bytes are looked at here, for the zero unit alone, and kept nowhere.
-  std::uint32_t units_at(std::uint64_t at) {
+  // `marks`: what stands in it besides (kMarkup, kLineEnd, kLowUnit), for the names' search.
+  std::uint32_t units_at(std::uint64_t at, std::uint32_t* marks = nullptr) {
     std::array<std::byte, 64> piece{};
     std::uint32_t units = 0;
     while (units < kMaxUnits) {
@@ -326,7 +355,13 @@ struct TablesSeek::Impl {
       if (got < 2) return 0xFFFF;
       const std::size_t n_read = got;
       for (std::size_t i = 0; i < n_read; i += 2) {
-        if (w_at(piece, i) == 0) return units;
+        const std::uint16_t unit = w_at(piece, i);
+        if (unit == 0) return units;
+        if (marks != nullptr) {
+          if (unit == u'<') *marks |= kMarkup;
+          if (unit == u'\n' || unit == u'\r') *marks |= kLineEnd;
+          else if (unit < 0x20) *marks |= kLowUnit;
+        }
         ++units;
       }
       at += n_read;
@@ -1001,7 +1036,8 @@ struct TablesSeek::Impl {
               r.param.rows != 0 ? 1u : 0u, walk.first_id, walk.last_id, 0);
       if (keep) {
         ids_kept += walk.ids.size();
-        param_kept.push_back({u.list, u.slot, std::move(walk.ids)});
+        const std::uint64_t rows_from = r.param.shape.absolute ? walk.first_ref : r.block + walk.first_ref;
+        param_kept.push_back({u.list, u.slot, rows_from, walk.step, std::move(walk.ids)});
       }
       if (s.samples.size() < kMaxSamples && walk.rows >= 64) {
         SampleOf sample;
@@ -1230,6 +1266,10 @@ struct TablesSeek::Impl {
     units.clear();
     text_kept.clear();
     param_kept.clear();
+    name_tables.clear();
+    sheets.clear();
+    name_answers.clear();
+    sheets_by = bars_answered = 0;
     ids_kept = 0;
     pass_copies = 0;
     units.push_back({uStore, kText});
@@ -1387,9 +1427,273 @@ struct TablesSeek::Impl {
       for (const std::uint32_t v : {id, kNoPlace, 0u}) param_lookups.push_back(v);
     }
   }
+
+  // ---- names ----
+
+  // The next of the job's tables of names: which of its ids have a string, from its offsets. False: cut.
+  bool load_names() {
+    if (name_tables.empty() || name_tables.back().done == name_tables.back().ids) {
+      NameTable next;
+      const std::uint32_t slot = o.names[name_tables.size()];
+      for (const TextKept& t : text_kept) {
+        // (In a list of lists the entry within is the one meant, of the first list that has it.)
+        if ((t.group == 0 ? t.slot : t.group - 1) == slot && !t.groups.empty()) {
+          next.kept = &t;
+          const Group3& last = t.groups.back();
+          next.ids = std::min(static_cast<std::uint32_t>(last.index + (last.last - last.first) + 1), kMaxNameIds);
+          next.there.assign(next.ids, 0);
+          break;
+        }
+      }
+      name_tables.push_back(std::move(next));
+    }
+    NameTable& t = name_tables.back();
+    while (t.done < t.ids) {
+      const std::uint32_t width = t.kept->width;
+      const std::uint32_t n = std::min(static_cast<std::uint32_t>(kChunk / width), t.ids - t.done);
+      const std::span<std::byte> chunk(buf.data(), std::size_t{n} * width);
+      if (!copy(t.kept->at + t.kept->offsets_at + std::uint64_t{t.done} * width, chunk)) {
+        if (cut) return false;
+        t.ids = t.done;  // it no longer reads: what was read of it stands
+        break;
+      }
+      for (std::uint32_t i = 0; i < n; ++i) {
+        const std::uint64_t e = width == 8 ? q_at(chunk, std::size_t{i} * 8) : d_at(chunk, std::size_t{i} * 4);
+        if (e == 0) continue;
+        t.there[t.done + i] = 1;
+        ++t.present;
+      }
+      t.done += n;
+    }
+    return true;
+  }
+
+  enum class Named : std::uint8_t { Yes, Empty, Missing };
+  // The first of the job's tables that has a string for `id`: which, and where among its strings.
+  Named name_of(std::int32_t id, std::uint32_t& which, std::uint32_t& index) const {
+    Named out = Named::Missing;
+    for (std::uint32_t k = 0; k < name_tables.size(); ++k) {
+      const NameTable& t = name_tables[k];
+      if (t.kept == nullptr) continue;
+      const auto& groups = t.kept->groups;
+      if (id < groups.front().first || id > groups.back().last) continue;
+      const auto it = std::partition_point(groups.begin(), groups.end(), [&](const Group3& g) { return g.last < id; });
+      if (it == groups.end() || it->first > id) continue;
+      const std::uint32_t place = static_cast<std::uint32_t>(it->index + (id - it->first));
+      if (place >= t.ids) continue;
+      if (t.there[place] == 0) {
+        out = Named::Empty;
+        continue;
+      }
+      which = k;
+      index = place;
+      return Named::Yes;
+    }
+    return out;
+  }
+
+  // The sheets that hold the kinds near: looked for again whenever another kind has come. The one with the most of
+  // them is among the first; a tie goes to the longer, as the sheet of all kinds is a long one.
+  void choose_sheets() {
+    sheets_by = param_wanted.size();
+    std::vector<std::array<std::size_t, 3>> held;  // the kinds held, the rows, the row in param_kept
+    std::size_t most = 0;
+    for (std::size_t i = 0; i < param_kept.size(); ++i) {
+      const ParamKept& t = param_kept[i];
+      if (t.step < 4 || t.ids.size() < 3) continue;
+      const bool twice = std::any_of(held.begin(), held.end(), [&](const auto& h) { return param_kept[h[2]].at == t.at; });
+      if (twice) continue;  // the same rows by another list's word
+      std::size_t n = 0;
+      for (const std::uint32_t id : param_wanted) n += std::binary_search(t.ids.begin(), t.ids.end(), id) ? 1 : 0;
+      for (Sheet& s : sheets) {
+        if (param_kept[s.kept].at == t.at) s.kinds = static_cast<std::uint32_t>(n);
+      }
+      if (n == 0) continue;
+      most = std::max(most, n);
+      held.push_back({n, t.ids.size(), i});
+    }
+    std::sort(held.begin(), held.end(), [](const auto& x, const auto& y) {
+      return x[0] != y[0] ? x[0] > y[0] : x[1] != y[1] ? x[1] > y[1] : x[2] < y[2];
+    });
+    for (std::size_t i = 0; i < held.size() && i < kSheetsAtOnce && sheets.size() < kMaxSheets; ++i) {
+      if (held[i][0] * 4 < most * 3) break;
+      const ParamKept& t = param_kept[held[i][2]];
+      if (std::any_of(sheets.begin(), sheets.end(), [&](const Sheet& s) { return param_kept[s.kept].at == t.at; })) continue;
+      Sheet s;
+      s.kept = held[i][2];
+      s.kinds = static_cast<std::uint32_t>(held[i][0]);
+      s.fields.resize(std::min(t.step, kRowBytes) / 4);
+      sheets.push_back(std::move(s));
+    }
+  }
+
+  // One chunk of a sheet's rows, every field of each counted. False: cut.
+  bool count_rows(Sheet& s) {
+    const ParamKept& t = param_kept[s.kept];
+    const std::uint32_t rows = static_cast<std::uint32_t>(t.ids.size());
+    const std::uint32_t n = std::min(std::max(static_cast<std::uint32_t>(kChunk / t.step), 1u), rows - s.done);
+    const std::span<std::byte> chunk(buf.data(), std::min<std::size_t>(std::size_t{n} * t.step, buf.size()));
+    if (!copy(t.at + std::uint64_t{s.done} * t.step, chunk)) {
+      if (cut) return false;
+      s.failed = true;
+      return true;
+    }
+    for (std::uint32_t r = 0; r < n; ++r) {
+      for (std::size_t f = 0; f < s.fields.size(); ++f) {
+        const auto v = static_cast<std::int32_t>(d_at(chunk, std::size_t{r} * t.step + f * 4));
+        FieldCount& c = s.fields[f];
+        if (v <= 0) {
+          ++c.nothing;
+          continue;
+        }
+        const std::uint32_t bit = (static_cast<std::uint32_t>(v) * 0x9E37'79B1u) >> 22;
+        c.seen[bit / 64] |= std::uint64_t{1} << (bit % 64);
+        std::uint32_t which = 0, index = 0;
+        switch (name_of(v, which, index)) {
+          case Named::Yes: ++c.named; ++c.by[which]; break;
+          case Named::Empty: ++c.empty; break;
+          case Named::Missing: ++c.missing; break;
+        }
+      }
+    }
+    s.done += n;
+    return true;
+  }
+  static std::uint32_t different(const FieldCount& c) {
+    std::uint32_t n = 0;
+    for (const std::uint64_t w : c.seen) n += static_cast<std::uint32_t>(std::popcount(w));
+    return n;
+  }
+  [[nodiscard]] bool read_whole(const Sheet& s) const { return s.failed || s.done >= param_kept[s.kept].ids.size(); }
+  // The fields that name, best first: most different numbers, then most rows.
+  void rank_fields(Sheet& s) const {
+    s.best.clear();
+    for (std::uint32_t f = 0; f < s.fields.size(); ++f) {
+      const FieldCount& c = s.fields[f];
+      if (c.named >= kLeastNamed && c.named >= c.empty + c.missing) s.best.push_back(f * 4);
+    }
+    std::stable_sort(s.best.begin(), s.best.end(), [&](std::uint32_t x, std::uint32_t y) {
+      const FieldCount &a = s.fields[x / 4], &b = s.fields[y / 4];
+      const std::uint32_t da = different(a), db = different(b);
+      return da != db ? da > db : a.named > b.named;
+    });
+    if (s.best.size() > kMaxFieldsTold) s.best.resize(kMaxFieldsTold);
+  }
+
+  // One answer: the string `id` names, in the first of the job's tables that has one. False: cut.
+  bool answer_name(std::uint32_t what, std::uint32_t kind, std::uint32_t sheet, std::uint32_t field, std::uint32_t id) {
+    std::uint32_t which = kNoPlace, index = 0, units = 0xFFFF, marks = 0;
+    if (static_cast<std::int32_t>(id) > 0 && name_of(static_cast<std::int32_t>(id), which, index) == Named::Yes) {
+      const TextKept& t = *name_tables[which].kept;
+      std::array<std::byte, 8> raw{};
+      if (copy(t.at + t.offsets_at + std::uint64_t{index} * t.width, std::span<std::byte>(raw.data(), t.width))) {
+        const std::uint64_t e = t.width == 8 ? q_at(raw, 0) : d_at(raw, 0);
+        if (e != 0) units = units_at(t.at + e, &marks);
+      }
+      if (cut) return false;
+    }
+    if (name_answers.size() < kMaxNameAnswers * 8) {
+      for (const std::uint32_t v : {what, kind, sheet, field, id, which, units, marks}) name_answers.push_back(v);
+    }
+    return true;
+  }
+  // A kind near, by its row's fields that name. False: cut.
+  bool answer_kind(std::uint32_t sheet, std::uint32_t kind) {
+    const Sheet& s = sheets[sheet];
+    const ParamKept& t = param_kept[s.kept];
+    const auto it = std::lower_bound(t.ids.begin(), t.ids.end(), kind);
+    if (it == t.ids.end() || *it != kind) return true;
+    const std::uint64_t row = t.at + static_cast<std::uint64_t>(it - t.ids.begin()) * t.step;
+    const std::size_t before = name_answers.size();
+    for (std::size_t i = 0; i < s.best.size() && i < kFieldsAnswered; ++i) {
+      std::array<std::byte, 4> raw{};
+      if (!copy(row + s.best[i], raw)) {
+        if (!cut) continue;
+        name_answers.resize(before);
+        return false;
+      }
+      if (!answer_name(kAKind, kind, sheet, s.best[i], d_at(raw, 0))) {
+        name_answers.resize(before);
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // One step's share of the names' search, once a pass has told its tables. True: something new to tell.
+  bool names_step() {
+    if (name_tables.size() < o.names.size() || name_tables.back().done < name_tables.back().ids) return load_names();
+    if (sheets_by != param_wanted.size()) choose_sheets();
+    bool told = false;
+    for (std::size_t n = 0; n < kNameChunks; ++n) {
+      const auto s = std::find_if(sheets.begin(), sheets.end(), [&](const Sheet& x) { return !read_whole(x); });
+      if (s == sheets.end()) break;
+      if (!count_rows(*s)) return told;
+      told = true;
+      if (read_whole(*s)) rank_fields(*s);
+    }
+    std::size_t made = 0;
+    for (std::uint32_t k = 0; k < sheets.size(); ++k) {
+      Sheet& s = sheets[k];
+      while (read_whole(s) && s.answered < param_wanted.size() && made < 8) {
+        if (!answer_kind(k, param_wanted[s.answered])) return told;
+        ++s.answered;
+        ++made;
+        told = true;
+      }
+    }
+    while (bars_answered < bar_wanted.size() && made < 8) {
+      if (!answer_name(kABar, 0, kNoPlace, kNoPlace, bar_wanted[bars_answered])) return told;
+      ++bars_answered;
+      ++made;
+      told = true;
+    }
+    return told;
+  }
+  [[nodiscard]] TablesNames names_told() const {
+    TablesNames t;
+    for (std::size_t k = 0; k < name_tables.size(); ++k) {
+      const NameTable& n = name_tables[k];
+      const bool is = n.kept != nullptr;
+      for (const std::uint32_t v : {o.names[k], is ? 1u : 0u, n.ids, n.present,
+                                    is ? static_cast<std::uint32_t>(n.kept->groups.front().first) : 0u,
+                                    is ? static_cast<std::uint32_t>(n.kept->groups.back().last) : 0u}) {
+        t.tables.push_back(v);
+      }
+    }
+    for (std::uint32_t k = 0; k < sheets.size(); ++k) {
+      const Sheet& s = sheets[k];
+      const ParamKept& p = param_kept[s.kept];
+      for (const std::uint32_t v : {p.list, p.slot, static_cast<std::uint32_t>(p.ids.size()), p.step, s.done, s.kinds}) {
+        t.sheets.push_back(v);
+      }
+      if (!read_whole(s)) ++t.left;
+      t.left += static_cast<std::uint32_t>(param_wanted.size() - s.answered);
+      for (const std::uint32_t at : s.best) {
+        const FieldCount& c = s.fields[at / 4];
+        std::uint32_t first = kNoPlace, last = kNoPlace;
+        for (std::uint32_t b = 0; b < c.by.size(); ++b) {
+          if (c.by[b] == 0) continue;
+          if (first == kNoPlace) first = b;
+          last = b;
+          for (const std::uint32_t v : {k, at, b, c.by[b]}) t.by.push_back(v);
+        }
+        for (const std::uint32_t v : {k, at, c.nothing, c.named, c.empty, c.missing, different(c), first, last}) {
+          t.fields.push_back(v);
+        }
+      }
+    }
+    t.answers = name_answers;
+    t.bars_wanted = static_cast<std::uint32_t>(bar_wanted.size());
+    t.left += static_cast<std::uint32_t>(bar_wanted.size() - bars_answered);
+    return t;
+  }
 };
 
-TablesSeek::TablesSeek(Options options) : impl_(std::make_unique<Impl>(std::move(options))) {}
+TablesSeek::TablesSeek(Options options) : impl_(std::make_unique<Impl>(std::move(options))) {
+  if (impl_->o.names.size() > kMaxNameTables) impl_->o.names.resize(kMaxNameTables);
+  if (!impl_->o.names.empty()) impl_->found.names.emplace();
+}
 TablesSeek::~TablesSeek() = default;
 
 void TablesSeek::again() noexcept { impl_->again.fetch_add(1, std::memory_order_acq_rel); }
@@ -1403,6 +1707,11 @@ void TablesSeek::want_param(std::uint32_t id) {
   Impl& m = *impl_;
   if (id == 0 || id == 0xFFFF'FFFFu || m.param_wanted.size() >= kMaxWanted) return;
   if (std::find(m.param_wanted.begin(), m.param_wanted.end(), id) == m.param_wanted.end()) m.param_wanted.push_back(id);
+}
+void TablesSeek::want_bar(std::uint32_t id) {
+  Impl& m = *impl_;
+  if (static_cast<std::int32_t>(id) <= 0 || m.bar_wanted.size() >= kMaxWanted) return;
+  if (std::find(m.bar_wanted.begin(), m.bar_wanted.end(), id) == m.bar_wanted.end()) m.bar_wanted.push_back(id);
 }
 
 bool TablesSeek::busy() const noexcept {
@@ -1484,6 +1793,12 @@ void TablesSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::u
       const std::lock_guard lock(m.mutex);
       m.found.text_lookups = m.text_lookups;
       m.found.param_lookups = m.param_lookups;
+    }
+    // The names' search, a share of it a step.
+    if (!m.o.names.empty() && !m.cut && m.names_step()) {
+      TablesNames names = m.names_told();
+      const std::lock_guard lock(m.mutex);
+      m.found.names = std::move(names);
     }
   }
   const std::lock_guard lock(m.mutex);

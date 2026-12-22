@@ -92,9 +92,13 @@ struct Step {
   friend bool operator==(const Step&, const Step&) = default;
 };
 
+inline constexpr std::size_t kMaxNames = 8;       // entries of the text's store in [seek] names
+inline constexpr std::int64_t kMaxNameEntry = 4095;
+
 struct JobFile {
   std::string id, what;
   bool tables = false;           // [seek] tables
+  std::vector<std::uint32_t> names;  // [seek] names: entries of the text's store searched for names, in their order
   std::vector<Object> small_numbers;  // [seek] small, in the file's order (`small` is a word of the Windows headers)
   std::vector<Watch> watches;
   std::vector<Step> steps;
