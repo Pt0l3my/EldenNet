@@ -3,13 +3,15 @@
 // layer may set", NPC §4.7, §4.8; S7.2.b, WHY§377). Pure (ARCH §2.3): the shell reads and writes the files; this
 // parses, checks, merges and writes their text.
 //
-// - **The file.** `layers/persona-<id>.toml`, or `layers/character-<id>.toml` over a character's bio (NPC §4.5), in the
-//   player's overrides folder (the brief's S7.2.b: the overrides folder the load already reads, in NPC §4.7's file
-//   name), never shipped: `schema` (1), `target` ("persona:<id>" or "character:<id>", the path's), `rev` (+1 on every save; a save on an older one is a conflict), `base_hash` (the shipped record's hash when
-//   it was saved, so that the editor can say the shipped profile changed since), `drafted` ("assisted" once a draft of
-//   the helper's was taken, PL12's provenance; "hand" or absent otherwise), and the fields a layer may set:
-//   `instructions`, `subjects` (replacing the shipped list), `register` and `reply_words_max`. Nothing else: a layer
-//   never sets identity, the public or private fields, stages, knowledge or anything the editor does not show.
+// - **The file.** `layers/persona-<id>.toml`, `layers/character-<id>.toml` over a character's bio or
+//   `layers/card-<id>.toml` over an archetype card (NPC §4.5), in the player's overrides folder (the brief's S7.2.b: the
+//   overrides folder the load already reads, in NPC §4.7's file name), never shipped: `schema` (1), `target`
+//   ("persona:<id>", "character:<id>" or "card:<id>", the path's), `rev` (+1 on every save; a save on an older one is a
+//   conflict), `base_hash` (the shipped record's hash when it was saved, so that the editor can say the shipped profile
+//   changed since), `drafted` ("assisted" once a draft of the helper's was taken, PL12's provenance; "hand" or absent
+//   otherwise), and the fields a layer may set: `instructions`, `subjects` (replacing the shipped list), `register` and
+//   `reply_words_max`, for a card `bark_words_max` in its place. Nothing else: a layer never sets identity, the public
+//   or private fields, stages, knowledge or anything the editor does not show.
 // - **The checks** (NPC §4.8's player rules, the same the load runs): PL1's schema and caps are errors (the file is
 //   refused and the shipped profile stands alone); PL5's template marks and the safety list are errors; a banned word,
 //   a quoted sample line, an effect adjective, a subject that is no noun phrase (PL4) and block 4 past its cap with the
@@ -19,7 +21,8 @@
 //   once the speech parts are loaded, runs the wording and block 4 checks (apply_layers) and merges each layer that
 //   holds no error into its persona (`Persona::layer`): the typed register and reply length take its values, and
 //   `Persona::resolved` renders its instructions and register. The shipped record (`Persona::record`) stays as shipped,
-//   so the shipped content's own lints never see the player's text.
+//   so the shipped content's own lints never see the player's text. A card's layer is merged once the cards are read and
+//   linted (apply_card_layers): the card then renders, validates and hashes with it, so its pool lines are written anew.
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -38,6 +41,7 @@
 namespace en::core {
 
 class DialoguePrompt;
+struct CardSet;
 struct Lexicon;
 
 inline constexpr std::string_view kLayerFolder = "layers/";
@@ -50,24 +54,30 @@ inline constexpr std::size_t kLayerInstructionWords = 35;
 inline constexpr std::size_t kLayerInstructionChars = 210;
 inline constexpr int kLayerReplyWordsMin = 10;
 inline constexpr int kLayerReplyWordsMax = 60;
+inline constexpr int kLayerBarkWordsMin = 6;  // a card's (NPC §4.1)
+inline constexpr int kLayerBarkWordsMax = 12;
 
-// The fields a layer may set, by the ids the editor names them with (NPC §4.5).
+// The fields a layer may set, by the ids the editor names them with (NPC §4.5): a persona's and a character's, and a
+// card's, whose lines are one breath.
 inline constexpr std::array<std::string_view, 4> kLayerFields = {"instructions", "subjects", "register",
                                                                  "reply_words_max"};
+inline constexpr std::array<std::string_view, 4> kCardLayerFields = {"instructions", "subjects", "register",
+                                                                     "bark_words_max"};
+[[nodiscard]] std::span<const std::string_view> layer_fields(LayerOf of) noexcept;
 // The registers, in NPC §3.3's order, as a layer's `register` names them.
 [[nodiscard]] std::span<const std::string_view> register_names() noexcept;
 
-// The profile a layer stands over: a persona, or a character (NPC §4.5). One id names one of the two.
+// The profile a layer stands over (NPC §4.5). One id names one of a persona or a character; a card may share it.
 struct LayerTarget {
   std::string id;
-  bool character = false;
+  LayerOf of = LayerOf::Persona;
 
   friend bool operator==(const LayerTarget&, const LayerTarget&) = default;
 };
 
-// "layers/persona-<id>.toml" or "layers/character-<id>.toml", and the profile such a path names (nothing for any other
-// path).
-[[nodiscard]] std::string layer_path(std::string_view id, bool character = false);
+// "layers/persona-<id>.toml", "layers/character-<id>.toml" or "layers/card-<id>.toml", and the profile such a path names
+// (nothing for any other path).
+[[nodiscard]] std::string layer_path(std::string_view id, LayerOf of = LayerOf::Persona);
 [[nodiscard]] std::optional<LayerTarget> layer_target(std::string_view path);
 
 // A shipped record's hash as a layer's `base_hash` holds it: FNV-1a 64 of the file's text, 16 lower-case hex digits.
@@ -97,9 +107,14 @@ struct LayerTarget {
 // `pack.layers`, its persona (a layer whose persona the pack lacks is a Target warning and is left out), the wording of
 // its instructions and subjects against `lexicon` (template marks and safety errors; banned words, quotes, effect words
 // and noun phrases warnings) and block 4 rendered with it (a warning past the cap). A layer with no error is merged into
-// its persona; its findings join `findings`.
+// its persona; its findings join `findings`. A card's layer is left to apply_card_layers.
 void apply_layers(ContentPack& pack, const DialoguePrompt& prompt, const Lexicon& lexicon,
                   std::vector<LayerFinding>& findings);
+
+// The same for the cards' layers, once load_cards has read and linted the shipped cards: each merged into its card
+// (`Card::layer`; its fields, its record and its hash), or a Target warning where the set lacks the card.
+void apply_card_layers(CardSet& cards, std::span<const PersonaLayer> layers, const Lexicon& lexicon,
+                       std::vector<LayerFinding>& findings);
 
 // The editor's check (S7.2.b): the content load run again, as the core runs it, over `files` (the shipped pack and the
 // overrides as the shell holds them) with `candidate` in place of the file of its path, and its findings alone. With

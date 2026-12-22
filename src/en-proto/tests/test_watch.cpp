@@ -61,7 +61,37 @@ TEST_CASE("watch block: the read round's plan is appended, zero until the launch
   CHECK(kPlanEvents == 17);
   CHECK(kPlanFamilies == 18);
   CHECK(kPlanFoes == 19);
-  CHECK(kPlanCount == 20);
+  CHECK(kPlanTables == 20);
+  CHECK(kPlanPlace == 21);
+  CHECK(kPlanSettings == 22);
+  CHECK(kPlanGreat == 23);
+  CHECK(kPlanCount == 24);
+}
+
+TEST_CASE("watch block: a focused job has a folder of its own label, and the other plans have none") {
+  CHECK(job_folder(kPlanTables) == "job1-tables");
+  CHECK(job_folder(kPlanPlace) == "job2-place");
+  CHECK(job_folder(kPlanSettings) == "job4-settings");
+  CHECK(job_folder(kPlanGreat) == "job3-great");
+  for (std::uint32_t plan = 0; plan < kPlanTables; ++plan) {
+    CHECK(job_folder(plan).empty());
+    CHECK_FALSE(is_job(plan));
+    CHECK(is_pictured(plan) == (plan == kPlanFoes));
+  }
+  CHECK(job_folder(kPlanCount).empty());
+  CHECK_FALSE(is_job(kPlanCount));
+  CHECK_FALSE(is_pictured(kPlanCount));
+  for (std::uint32_t plan = kPlanTables; plan < kPlanCount; ++plan) {
+    CHECK(is_job(plan));
+    CHECK(is_pictured(plan));
+    // A label of ours: lower-case letters, digits and a hyphen, no separator and no dot.
+    for (const char c : job_folder(plan)) CHECK(((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'));
+  }
+  CHECK(job_marks(kPlanTables) == 4);
+  CHECK(job_marks(kPlanPlace) == 11);
+  CHECK(job_marks(kPlanSettings) == 7);
+  CHECK(job_marks(kPlanGreat) == 5);
+  CHECK(job_marks(kPlanFoes) == 0);
 }
 
 TEST_CASE("watch block: the moments for a picture are appended, and the launcher's counts after them") {
@@ -97,6 +127,7 @@ TEST_CASE("watch block: a moment's kind has our own label, and a number that is 
   CHECK(moment_label(kMomentLead) == "lead");
   CHECK(moment_label(kMomentAfter) == "after");
   CHECK(moment_label(kMomentSteady) == "steady");
+  CHECK(moment_label(kMomentPress) == "press");
   CHECK(moment_label(kMomentNone) == "moment");
   CHECK(moment_label(kMomentKinds) == "moment");
   CHECK(moment_label(0xFFFF'FFFFu) == "moment");
@@ -121,6 +152,7 @@ TEST_CASE("watch block: the looks' bits and the pictures' cost are appended, and
   l = last_look(*b);
   CHECK(l.looks == 7);
   CHECK(l.bits == kLookSystem);
+  CHECK((kLookSystem & kLookBlind) == 0);
   set_look(*b, 8, 0);
   CHECK(last_look(*b).looks == 8);
   CHECK(last_look(*b).bits == 0);
@@ -282,4 +314,29 @@ TEST_CASE("watch block: names") {
   CHECK(std::string(to_string(ProbeRequest::RetiredR1)) == "retired");
   CHECK(std::string(to_string(ProbeRequest::RetiredAbsent)) == "retired");
   CHECK(std::string(to_string(ThreadKind::Reader)) == "reader");
+}
+
+TEST_CASE("watch block: a picture's name is the time and our label, and nothing else passes the rule") {
+  using namespace en::proto::watch;
+  CHECK(shot_name(12'345, kMomentFlag) == "shot-000012345-flag.jpg");
+  CHECK(shot_name(1'234'567'890'123ull, kMomentSteady) == "shot-1234567890123-steady.jpg");
+  for (std::uint32_t kind = 0; kind < kMomentKinds; ++kind) {
+    const auto parts = shot_parts(shot_name(98'765, kind));
+    REQUIRE(parts.has_value());
+    CHECK(parts->ms == 98'765);
+    CHECK(parts->kind == kind);
+  }
+  CHECK(shot_parts("shot-0000000000000012-after.jpg")->ms == 12);  // more noughts than we write: still ours
+  CHECK(is_shot_name("shot-9999999999999999999-menu.jpg"));         // nineteen digits
+  CHECK_FALSE(is_shot_name("shot-10000000000000000000-menu.jpg"));  // twenty: more than a time holds
+  for (const char* name : {"shot-000012345-flag.png", "shot-12345-flag.jpg", "shot-000012345-holiday.jpg",
+                           "shot-000012345-.jpg", "photo-000012345-flag.jpg", "lodestar-found.json", "",
+                           "../shot-000012345-flag.jpg", "shots/shot-000012345-flag.jpg",
+                           "shot-000012345-flag.jpg/", "shot-000012345-..jpg", "shot-000012345-flag.jpg ",
+                           " shot-000012345-flag.jpg", "shot-000012345-flag\\x.jpg", "shot-000012345-FLAG.jpg",
+                           "shot-00001234a-flag.jpg", "shot-000012345-flag.jpg.exe", "shot-000012345-flag\".jpg",
+                           "shot-000012345-<b>.jpg"}) {
+    CAPTURE(name);
+    CHECK_FALSE(is_shot_name(name));
+  }
 }

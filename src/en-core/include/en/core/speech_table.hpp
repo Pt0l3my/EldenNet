@@ -7,8 +7,10 @@
 // `[default]`. An entry applies to every character it matches, whatever it resolved to (a persona inside a silent
 // family speaks only through an entry of its own, DESIGN §7.5); `[default]` applies only to a character that resolved
 // to nothing. With no entry, a persona is perceived, speaks and remembers, and a card is perceived and speaks as its
-// `speech` says, and never remembers. The built-in rules (a) to (f) run in code after the file and no entry overrides
-// them (who.hpp).
+// `speech` says, and never remembers. A character profile speaks as its own file says, and no entry stands over it but
+// a `persona_row` naming one of its forms: one man can be a foe the game voices and, under another row or a boss bar (the
+// form "boss"), one it never does (O217). The built-in rules (a) to (f) run in code after the file and no entry
+// overrides them (who.hpp).
 //
 // Load lints (errors): two entries of equal specificity for the same key (the same persona, the same row and form, the
 // same param, the same model, or two ranges of the same width that overlap); a range whose ends are reversed; a
@@ -74,6 +76,8 @@ class SpeechTable {
 
   // The most specific entry that matches, or none (then the caller's base values, or `[default]` when unresolved).
   [[nodiscard]] const SpeechEntry* find(const SpeechKey& key) const noexcept;
+  // A character's: the `persona_row` entry for this form of it, or none (then its own file's `speech`).
+  [[nodiscard]] const SpeechEntry* find_form(std::string_view character, std::string_view form) const noexcept;
   [[nodiscard]] const SpeechEntry& fallback() const noexcept { return default_; }  // `[default]`
   [[nodiscard]] std::span<const SpeechEntry> entries() const noexcept { return entries_; }
 

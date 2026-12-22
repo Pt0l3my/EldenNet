@@ -15,8 +15,8 @@
 // by the boss bar it holds now; an unverified binding of a character's binds no one, as if there were no profile
 // (nothing speaks on an unverified binding). The player's mount is never one (built-in rule (f), who.hpp).
 //
-// v0.2 reads no text and no params, so `expect_name_id` is not checked (row_ok, NPC §2.3) and the name is the
-// record's `display_name_fallback` (the runtime NpcName wins once text is read, §2.7).
+// A row that names its `expect_name_id` is held to the live row's (pack_check.hpp, NPC §2.6): one that misses binds no
+// one, and one not answered yet leaves its character silent. The name on screen is the game's own (names.hpp, §2.7).
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -27,6 +27,7 @@
 
 #include "en/augur/rules.hpp"  // PredicateId
 #include "en/core/content.hpp"
+#include "en/core/pack_check.hpp"
 #include "en/core/predicates.hpp"
 #include "en/proto/snapshot.hpp"
 
@@ -62,6 +63,13 @@ class IdentityIndex {
   // The character bound to the boss bar this one holds (`name_id`, the bar's), whose row agrees where the binding
   // names one.
   [[nodiscard]] std::optional<Binding> resolve_bar(const proto::Chr& chr, std::int32_t name_id) const;
+  // The rows that name a name id, in the file's order, and what their check found (NPC §2.6), which the two above
+  // follow from then on.
+  [[nodiscard]] const std::vector<CheckedRow>& checks() const noexcept { return checks_; }
+  void apply(const PackCheck& check);
+  // Whether a persona or a character of the files would be here but for the check: held while its row waits for its
+  // answer, or a persona of a failed pack. No card stands in for one.
+  [[nodiscard]] bool silenced(const proto::Chr& chr) const;
   [[nodiscard]] Realm realm() const noexcept { return realm_; }
   [[nodiscard]] std::size_t rows() const noexcept {
     return by_param_.size() + by_entity_.size() + character_by_param_.size() + character_by_entity_.size() +
@@ -80,6 +88,10 @@ class IdentityIndex {
     Binding binding;
   };
   std::vector<Bar> by_bar_;  // in the index's order
+  std::vector<CheckedRow> checks_;
+  std::vector<std::uint32_t> refused_;  // sorted: rows that bind no one
+  std::vector<std::uint32_t> held_;     // sorted: rows whose answer is awaited
+  bool personas_off_ = false;           // a failed pack
 };
 
 // What the core knows of its personas: the content pack, the index built from it for a realm, and each stage's `when`
@@ -91,6 +103,7 @@ class Directory {
 
   [[nodiscard]] const ContentPack& pack() const noexcept { return pack_; }
   [[nodiscard]] const IdentityIndex& index() const noexcept { return index_; }
+  void apply(const PackCheck& check) { index_.apply(check); }
   [[nodiscard]] std::size_t size() const noexcept { return pack_.personas.size(); }
   [[nodiscard]] const Persona& persona(std::size_t i) const { return pack_.personas[i]; }
   [[nodiscard]] std::optional<std::size_t> find(std::string_view id) const noexcept;

@@ -440,6 +440,7 @@ bool parse_options(int argc, wchar_t** argv, Options& o, std::string& error) {
     else if (n == L"--wide-leads") o.wide_leads = true;
     else if (n == L"--level-both") o.level_both = true;
     else if (n == L"--menu-kinds") ok = p.numbers(o.menu_kinds);
+    else if (n == L"--system-on-file") ok = p.value(o.system_on_file);
     else if (n == L"--camera-follow") o.camera_follow = true;
     else if (n == L"--cam-turn") ok = p.numbers(o.cam_turn) && o.cam_turn.size() == 2;
     else if (n == L"--cam-look") ok = p.numbers(o.cam_look) && o.cam_look.size() == 2;
@@ -731,6 +732,7 @@ void print_usage() {
       "  --game-filter  --game-filter-at F  --game-filter-result execute|continue",
       "  --load [boot|window|ready|title|world:]PATH  --selftest-task  --selftest-abi published|swapped",
       "  --selftest-object-size N  --selftest-group N  --press-pause-at F  --status-file PATH  --exit-code N",
+      "  --system-on-file PATTERN",
       "  --d3d12  --press-f11-at F,F...  --grace-report F,F...  --grace-probe x0,y0,x1,y1,r,g,b[,tol] (up to 3 times)",
       "  --grace-take-pause  --grace-lan  --press-keys F:f5|next|prior|up|down|left|right|return|escape|t|tab|f11,...",
       "  --calm  --type-at F:TEXT,...  --grace-copy-at F,...  --pad-chord-at F,...  --lock-on-at F[,G]",

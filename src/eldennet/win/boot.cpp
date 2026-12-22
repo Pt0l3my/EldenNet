@@ -56,6 +56,25 @@ void enter(w::InitState s) {
   log(Line("init").word("state", w::to_string(s)));
 }
 
+// Where this build keeps its NPCs' names (en-core's names.hpp), for T6: the layout's text tables of names, and the name
+// id's place among the fields it reads of an NpcParam row. A layout that has not found both gives nothing, and every name
+// on screen stays the record's own.
+void publish_names(Shell& s, const en::gal::Layout& layout) {
+  auto t = std::make_unique<en::core::NameTables>();
+  if (const auto& fmg = layout.fmg()) {
+    for (const std::uint32_t id : fmg->npc_names) {
+      if (id <= 0xFFFF) t->npc.push_back(static_cast<std::uint16_t>(id));
+    }
+  }
+  if (const en::gal::ParamLayout* p = layout.find_param("NpcParam")) {
+    for (std::size_t i = 0; i < p->fields.size() && i < 8; ++i) {
+      if (p->fields[i].name == "name_id") t->npc_name_id = static_cast<std::uint8_t>(i);
+    }
+  }
+  log(Line("names").num("tables", t->npc.size()).flag("name_id", t->npc_name_id.has_value()));
+  if (t->any()) s.names.store(t.release(), std::memory_order_release);
+}
+
 // Why a start that stopped short of its reading stopped, for an S0 run's report (spike.cpp): the spike that needs the
 // reading waits for what is missing, and nothing is counted against it.
 en::shell::SpikeWaits waits_of(std::optional<BannerReason> reason, std::string_view detail) noexcept {
@@ -419,6 +438,7 @@ void run(HMODULE module) {
           .num("fd4_names", r.fd4_names).num("getter_calls", r.getter_calls).num("rtti_classes", r.rtti_classes)
           .num("pass_us", r.pass_us).num("ms", since_ms()));
   if (!r.ready) return stop_at(s, BannerReason::DiscoveryFailed, r.failure);
+  publish_names(s, d->layout());
 
   // ---- WaitEngine: a static the game sets as it starts is non-null (ARCH §3.2), ≤ 120 s from T1's start ----
   // The task hub's instance where discovery has it, else the module handle's static; with neither, there is nothing

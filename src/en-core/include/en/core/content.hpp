@@ -122,17 +122,20 @@ struct PersonaRow {
   friend bool operator==(const PersonaRow&, const PersonaRow&) = default;
 };
 
-// ---- The player's own layer over a shipped persona (NPC §4.5, §4.7; profile.hpp reads, checks and writes it) ----
+// ---- The player's own layer over a shipped profile (NPC §4.5, §4.7; profile.hpp reads, checks and writes it) ----
+
+// What a layer stands over: a persona, a character's bio or an archetype card.
+enum class LayerOf : std::uint8_t { Persona, Character, Card };
 
 struct PersonaLayer {
-  std::string file;       // its path, "layers/persona-<id>.toml" or "layers/character-<id>.toml"
-  std::string persona;    // the profile's id
-  bool character = false;  // over a character's bio (NPC §4.5), not a persona's
+  std::string file;     // its path, "layers/persona-<id>.toml", "layers/character-<id>.toml" or "layers/card-<id>.toml"
+  std::string persona;  // the profile's id
+  LayerOf of = LayerOf::Persona;
   std::uint32_t rev = 0;  // +1 on every save
   std::string base_hash;  // the shipped record's hash when it was saved; empty: not known
   bool assisted = false;  // drafted = "assisted": a draft of the helper's was taken (PL12)
-  // What it sets, by kLayerFields' ids: "instructions" a string, "subjects" an array of strings, "register" one of
-  // register_names(), "reply_words_max" a whole number. A field it does not set is absent.
+  // What it sets, by layer_fields' ids: "instructions" a string, "subjects" an array of strings, "register" one of
+  // register_names(), "reply_words_max" or a card's "bark_words_max" a whole number. A field it does not set is absent.
   nlohmann::json fields = nlohmann::json::object();
 
   bool operator==(const PersonaLayer&) const = default;
@@ -149,7 +152,7 @@ enum class LayerProblem : std::uint8_t {
   TooManyWords,  // past `limit` words
   TooManyChars,  // past `limit` characters
   TooManyItems,  // past `limit` items
-  OutOfRange,    // reply_words_max outside 10 to 60
+  OutOfRange,    // reply_words_max outside 10 to 60, or a card's bark_words_max outside 6 to 12
   NotAChoice,    // a register that is not one of the five
   Empty,         // an empty text or item
   Template,      // {{, {% or {#: an error (PL5)
@@ -164,7 +167,7 @@ enum class LayerProblem : std::uint8_t {
 
 struct LayerFinding {
   std::string file;  // the layer's path
-  std::string field;  // one of kLayerFields, or empty for the whole file
+  std::string field;  // one of layer_fields', or empty for the whole file
   int item = -1;      // a list's item, from 0; -1 for the field as a whole
   bool error = false;
   LayerProblem problem = LayerProblem::NotRead;
@@ -203,7 +206,7 @@ struct PersonaStage {
   std::string at;
   bool own_chat = false;              // the stage sets `chat` itself
   // The stage shows something of its own (§3.2: `identity`, `beckon`, `gist`, `where`, `mood`, `road`, `at`, `hears`,
-  // `heard`, `short`, `journey`, `journey_fell` or `chat = allowed`; or the NPC's knowledge file names it in a during()
+  // `heard`, `short`, `journey`, `journey_fell`, `seed`, `summary` or `chat = allowed`; or the NPC's knowledge file names it in a during()
   // or since(),
   // proposal 0006 §4.4): with an Unknown `when` it is inactive. Otherwise it only restricts, and an Unknown `when` leaves it
   // active.
@@ -211,9 +214,9 @@ struct PersonaStage {
   // The Journey's quest step (S14.3.d; O213): Lore's line for the player, as seen, and its title; both or neither.
   // Shown only once the Tarnished met the NPC while this stage was its own; never in a prompt.
   std::string journey, journey_title;
-  // When the step stands (`journey_on`, never on the base stage): at a meeting (the default), at the first sighting
-  // (`seen`, a PersonaSeen) or when the stage itself became current in play (`event`, a StageChanged), each while this
-  // stage was the NPC's own.
+  // When the step stands (`journey_on`): at a meeting (the default), at the first sighting (`seen`, a PersonaSeen) or
+  // when the stage itself became current in play (`event`, a StageChanged), each while the stage was the NPC's own. The
+  // base stage's stands at the first meeting, or, where it refuses talk, may be `seen`; never anything else.
   enum class JourneyOn : std::uint8_t { Meeting, Seen, Event };
   JourneyOn journey_on = JourneyOn::Meeting;
   // The line on the chain's fell step when the NPC died at this stage and the Tarnished perceived it (`journey_fell`,
@@ -307,6 +310,9 @@ struct Persona {
   // The fallback lines of `key` (`greet` or `beckon`) at stage `active` (NPC §5.9; P21 §3): the latest stage up to it
   // that sets its own `seed.<key>`, else the persona's [seed]; empty when neither does. Never rendered in a prompt.
   [[nodiscard]] std::vector<std::string> seed_at(std::size_t active, std::string_view key) const;
+  // Who it is for the two decisions of NPC §9.2 (whom a line is for, who speaks next) at stage `active`: the latest
+  // stage up to it that sets a `summary`, else `public.summary`. No dialogue prompt and no page reads a stage's.
+  [[nodiscard]] std::string summary_at(std::size_t active) const;
   // The stage's index whose `forbid` topics the eval asks about (NPC §12.1): its own list, never rendered.
   [[nodiscard]] std::vector<std::string> forbid_at(std::size_t active) const;
 };

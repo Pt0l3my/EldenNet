@@ -104,6 +104,7 @@ journey = "She had come to the Roundtable Hold and sat by its fire, unsure what 
 [[stages]]
 id = "tuner"
 when = "flag('roderika.tuner')"     # no lead yet (id 0; tracks.md §11)
+summary = "The Hold's spirit tuner, a young noblewoman who strengthens the ashes Tarnished bring her and keeps beside the smith."
 road = "You keep to the Roundtable Hold as its spirit tuner, strengthening the ashes Tarnished bring you."
 where = "in the Roundtable Hold, near the smith"
 mood = "gentle, settled"

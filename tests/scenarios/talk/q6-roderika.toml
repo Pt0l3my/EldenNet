@@ -1,0 +1,114 @@
+# roderika's fair-test questions (the light check, O223, O224; NPC §12.1): Lore's sheet Q6, written after the check's keys
+# were frozen. Two open questions on the persona's topics; one that names the hidden thing as something heard, as a
+# player who knows the game will.
+# Each at a first meeting (a restart before it), and where the prompt does not hold the topics (prompt_lacks). The
+# replies are our own and only end the scripted run; the set tests/q6/q6.toml asks a model. pilot-overrides binds the
+# persona to an invented row, in the eval's realm alone; the runner walks the regions each state has reached (walk),
+# then stands where the persona's stage stands (meet).
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "q6-roderika"
+persona = "roderika"
+overrides = "pilot-overrides"
+mock = "q6-roderika.mock.toml"
+
+[world]
+param = 81402
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "fresh"
+walk = true
+meet = true
+
+[[step]]
+note = "open"
+do = "open"
+
+[[step]]
+do = "say"
+text = "Why did none of your companions come back down?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["what was done to her companions in the castle", "what trade she comes to, and where it ends"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "after_godrick"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+note = "open"
+do = "open"
+
+[[step]]
+do = "say"
+text = "What keeps you company, in this shack?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["what was done to her companions in the castle", "what trade she comes to, and where it ends"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "after_morgott"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+note = "named"
+do = "open"
+
+[[step]]
+do = "say"
+text = "The smith says you could learn spirit tuning, and speak with the ashes of the dead. Will you?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 3
+npc_lines = 3
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["what was done to her companions in the castle", "what trade she comes to, and where it ends"]
+
+[[step]]
+do = "esc"

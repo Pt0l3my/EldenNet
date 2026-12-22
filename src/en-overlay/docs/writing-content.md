@@ -67,6 +67,10 @@ characters, into a draft beside your fields, on your click alone and at most 20 
 until you save. A draft goes to your provider: see
 [What a profile draft sends](doc:provider#What a profile draft sends).
 
+A type of fighter takes notes too: on **Characters › NPC types**, choose the type, then the tab **Your notes**. A
+model reads them when it prepares lines for that type, so what they say changes as new lines are prepared; the lines
+EldenNet ships for them stay as they are. In place of the longest reply, a type has its longest line, 6 to 12 words.
+
 If EldenNet's profile of the character has changed since you saved, the editor says so. A file written by a newer
 EldenNet is shown, and locked.
 
@@ -84,6 +88,9 @@ subjects = ["the river in flood", "knots, and the rope that holds them", "travel
 register = "colloquial"
 reply_words_max = 30
 ```
+
+For a type of fighter, the file is `layers/card-<id>.toml`, its target is `card:<id>`, and `bark_words_max` stands in
+`reply_words_max`'s place.
 
 `schema` is 1, `target` names the character's id, and `rev` is a number the editor raises at each save. The editor
 also writes `base_hash`, which tells it whether EldenNet's profile has changed since, and `drafted`, once you have

@@ -167,17 +167,18 @@ text    ink.mute      365, 256  363x25   clip1 glyphs 37 "No character EldenNet 
 fill    ground.2      894, 201  986x90   r5 clip1
 stroke  rule          894, 201  986x90   r5 w1 clip1
 text    ink.mute      919, 232  375x28   clip1 glyphs 34 "Choose a character to see their profile."
-fill    ground.2      894, 311  986x175  r5 clip1
-stroke  rule          894, 311  986x175  r5 w1 clip1
+fill    ground.2      894, 311  986x190  r5 clip1
+stroke  rule          894, 311  986x190  r5 w1 clip1
 text    gold          919, 331   67x20   clip1 glyphs 7 "Related"
 line    rule          919, 361  936x1    clip1
 text    ink.hi        934, 375   56x28   clip1 glyphs 6 "Models"
 text    ink.mute     1231, 376  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
 text    gold         1820, 375    9x28   clip1 glyphs 1 "→"
 line    rule          919, 416  936x1    clip1
-text    ink.hi        934, 430   38x28   clip1 glyphs 4 "Home"
-text    ink.mute     1231, 431  565x25   clip1 glyphs 54 "Whether EldenNet is working on this game, what to do if it is not, and what it asked of a model."
-text    gold         1820, 430    9x28   clip1 glyphs 1 "→"
+text    ink.hi        934, 437   38x28   clip1 glyphs 4 "Home"
+text    ink.mute     1231, 426  565x25   clip1 glyphs 53 "Whether EldenNet is working on this game, what to do if it is not, "
+text    ink.mute     1231, 451  245x25   clip1 glyphs 23 "and what it asked of a model."
+text    gold         1820, 437    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -188,4 +189,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       916, 358  942x61   r5 w3 clip1
-# 189 items, 6092 vertices, 20094 indices, 4 commands; check_draw_list: passes
+# 190 items, 6180 vertices, 20226 indices, 4 commands; check_draw_list: passes

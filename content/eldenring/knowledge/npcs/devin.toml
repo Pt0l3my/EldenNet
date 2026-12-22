@@ -1,0 +1,18 @@
+# The hunter's twin's knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, at the one stage that talks.
+# Lore's line (docs/authoring/lore/tracks.md §33), in our own words. The lore he holds is derived from his persona's
+# `[belongs]` (proposal 0009).
+schema = 1
+npc    = "devin"
+drafted = "assisted"
+review  = "tracks-33-the-hunters-twin"
+
+# ---- Block 3, his own road (tracks.md §33): opened by a stage of his persona's track ----
+
+# Whose brother he was, and the deed (level 3). He never says who carried the blade: he does not know it.
+[[segment]]
+id      = "avenged"
+block   = "self"
+when    = ["during('over_her_body')"]
+spoiler = 3
+lexicon = ["Darian"]
+text    = "Your twin brother was Darian, whom others knew as D, a hunter of the dead. Fia killed him: she who kept company with the dying, and took the part of those who live in death. This Tarnished brought you his armour, and you wear it. You have done what you owed him, and you want nothing more."

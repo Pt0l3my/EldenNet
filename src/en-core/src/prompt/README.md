@@ -22,6 +22,7 @@ unset. The fields read, each type-checked (a wrong type refuses the render, nami
 | `title` (optional: a title kept apart from the name, O196; block 2 says so only when it is set) | `persona.title` |
 | `public.role`, `public.summary`, `public.appearance`, `public.what_they_are` (O193: block 2's "What you are") | `persona.role`, `.summary`, `.appearance`, `.what_they_are` |
 | `private.personality`, `.honesty`, `.claims`, `.seeks` (list), `.ties` (list), `.allegiance` (O193: block 3's "Whom you serve"), `.ground` (a character's `home`, NPC §4.5: "Your ground") | `persona.…` |
+| `young` (true for a child, or one who speaks as one: block 3 keeps courting out of its talk) | `persona.young` |
 | `voice.cadence`, `.diction`, `.deflection`, `.openers` (list), `.tics` (`[{text, max_per_conversation}]`, or texts) | `persona.…`; `persona.tics` holds the texts |
 | `instructions`, `address_forms` (list: the first, then the others) | `persona.instructions`, `persona.address`, `persona.address_also` |
 | `stage.identity` | `persona.identity` |

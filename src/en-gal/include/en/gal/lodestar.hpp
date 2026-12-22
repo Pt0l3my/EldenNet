@@ -1464,6 +1464,79 @@ struct FollowFound {
 // stretch equal to the character's name, which the tape reads for this and never writes, is zeroed with no length.
 // Then, for each target, the 32-bit fields that changed since its last look go on the tape with their new values.
 // These are the tape's own counts; the tape itself is a file of records beside the report (TapeSeek's format).
+// The survey of the game's two stores of tables (plan 20, the first focused job; Engine's K303): what a walker of
+// the probe's own found there, by counts, ids and lengths. The rows are flat lists of numbers, so many columns a
+// row (TablesSeek's constants name them):
+//   lists (8): the word of the store's object the list stands behind (0xFFFFFFFF: the store's own object); where its
+//     first table's word stands and the step between tables' words (params), 0 and 8 (text); its entries; its level
+//     (2: its entries are lists themselves); and the tables, the nothings and the failures among its entries.
+//   counts (3): a list's row, a place in the store's object, and the number there, where it may be the list's count.
+//   shapes (9): the blocks that agreed on it; then, of a text block, where its groups' count stands, where its
+//     groups begin, 0, a group's size and the order of its three numbers (0 to 5: the places of index, first id and
+//     last id); of a param block, 0xFFFFFFFF, where its row references begin (or the word they stand behind), 1 for
+//     behind, a reference's size, 0, where in it the row's place stands and how wide, and 1 for an address.
+//   paths (4): the entries that took it; the pointers followed from an entry to its block (0 to 2), and where each
+//     stands in its object.
+//   stored (4): what a block's header stores (1 the groups' count, 2 the strings' count, 3 the groups' place, 4 the
+//     offsets' place, 5 the rows' count, 6 the rows' place), where (0xFFFFFFFF: not stored, it follows what is
+//     before it), how wide, and the blocks that agreed.
+//   rows (10): the list's row, the entry (its place in the list; params: its word's place), the group (text, in a
+//     list of lists: the entry within, from 1), the state (0 nothing, 1 a table, 2 no table by any shape, 3 not
+//     readable, 4 a list); then of a text table its groups, its ids, the ids that have a string, its first and its
+//     last id, and the lengths of its first and last strings in units (the first in the high half; 0xFFFF: none);
+//     of a param table the pointers followed, its rows, a row's size, whether the block says its rows itself, its
+//     first and its last id, 0.
+//   a sample: bytes as numbers of four bytes, after the tape's rule against text (its runs: a place, a length and a
+//     kind each): 1 the store's first bytes, 2 a block's header (never as far as a string or a row), 3 its first
+//     four groups or row references, 4 and 5 the objects on the way to it (to the pointer followed), 6 the classes
+//     of an object's words (no values), 7 the first bytes of an object where no table was found.
+// A look-up: an id the game named in the run (a line spoken, a kind of character near), and every table that holds it.
+//   text (6): the id, the list's row (0xFFFFFFFF: in no table), the entry, the group, which of the table's groups
+//     holds it, and its string's length in units (0xFFFE: in a group, with no string; 0xFFFF: not read).
+//   params (3): the id, the list's row (0xFFFFFFFF: in no table) and the entry.
+struct TablesSample {
+  std::uint32_t what = 0, list = 0, slot = 0;
+  std::vector<std::uint32_t> words, runs;
+};
+struct TablesStore {
+  bool there = false;                // the store's static held an object
+  std::uint32_t span = 0;            // bytes of it that were copied
+  std::vector<std::uint32_t> lists, counts, shapes, paths, stored, rows;
+  std::uint32_t rows_more = 0;       // rows beyond the cap
+  std::vector<TablesSample> samples;
+  std::uint32_t tables = 0, nulls = 0, failed = 0;
+  std::uint64_t items = 0;           // text: groups; params: rows
+  std::uint64_t strings = 0, present = 0;  // text: ids, and ids with a string
+  std::uint32_t searches = 0, shape_searches = 0;  // whole searches of a way, and of a shape, that found nothing
+};
+struct TablesFound {
+  std::uint32_t passes = 0, asked = 0;
+  std::vector<std::uint32_t> pass_ms, pass_copies;  // each pass: its end since the walker's first step, its copies
+  std::uint64_t copies = 0, refused = 0, cuts = 0;
+  std::uint64_t dropped = 0;         // parts of the walk that did not fit one step's share of copies, left out
+  std::uint32_t differ = 0;          // rows of the last pass that differ from the pass before
+  bool capped = false;               // the last pass ended at its cap of copies
+  std::uint32_t ids_kept = 0;        // param ids held for the look-ups
+  TablesStore text, params;
+  std::vector<std::uint32_t> text_lookups, param_lookups;
+  std::uint32_t text_wanted = 0, param_wanted = 0;
+};
+
+// The watch of small numbers (plan 21, the place's job; lodestar_trial.hpp's SmallWatch). Of a few statics' objects,
+// their first bytes as 32-bit words, looked at from the round's start, the title and the loading screens among them,
+// where the tape may not look (no name to take out). Only a word that reads below kSmall, or all ones, is told:
+// no letter of any text is such a number, so nothing of a name or of the game's text can stand in a row.
+//   words: rows of 6: the object (its place among the round's), the word's offset, the values seen (bit n: n),
+//     whether it read all ones, its changes, and the looks in which it read anything else (never told what).
+//   events: rows of 6: milliseconds since the first look, the marks passed, the object, the offset, from, to
+//     (all ones as it is). A word's changes beyond its share, and all beyond the cap, are counted in `events_more`.
+struct SmallFound {
+  std::uint32_t looks = 0, absent = 0;  // looks; and an object that was not there or did not read, each time
+  std::vector<std::uint32_t> looks_by;  // looks, by the marks passed
+  std::vector<std::uint32_t> words, events;
+  std::uint32_t events_more = 0;
+};
+
 struct TapeFound {
   std::uint32_t looks = 0;          // looks taken
   std::uint32_t held = 0;           // looks not taken: the name was not read (fail closed)
@@ -1616,6 +1689,8 @@ struct Found {
   std::optional<TalkFound> talk;               // the talk's number and the line's text
   std::optional<FollowFound> follow;           // the follow (the twenty-eighth round)
   std::optional<TapeFound> tape;               // the tape (the twenty-ninth round)
+  std::optional<TablesFound> tables;
+  std::optional<SmallFound> small;   // the watch of small numbers (plan 21)           // the survey of the two stores of tables (plan 20)
   std::optional<SummonsFound> summons;         // the summoned spirits through the layout
   std::vector<KindTold> subtitle_talk, subtitle_event;  // the subtitles' two states, as kinds are told
   std::optional<CostFound> cost;

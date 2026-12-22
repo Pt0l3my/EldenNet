@@ -10,6 +10,7 @@
 # Every field waits for Lore's field-by-field reading (O43, O45, O46, O194).
 id = "jar_bairn"
 schema = 1
+young = true                        # a child of its kind: courting stays out of its talk
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
 # P10-the-jar-child-and-the-knight read the first meeting, P21-the-voice-and-the-next-ten the fields read at every stage
 # against this track ahead of it, and P25-batches-sixteen-and-seventeen the stage track (S14.1.c).

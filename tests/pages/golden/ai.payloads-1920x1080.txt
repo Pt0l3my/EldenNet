@@ -209,13 +209,14 @@ text    ink.mute      919,1190    9x28   clip1 glyphs 1 "•"
 text    ink.body      954,1190  422x28   clip1 glyphs 36 "Time: first words after 0.38 s; 1.02 s in all"
 text    ink.mute      919,1223    9x28   clip1 glyphs 1 "•"
 text    ink.body      954,1223  150x28   clip1 glyphs 15 "Ended: Answered."
-fill    ground.2      894,1304  986x120  r5 clip1
-stroke  rule          894,1304  986x120  r5 w1 clip1
+fill    ground.2      894,1304  986x135  r5 clip1
+stroke  rule          894,1304  986x135  r5 w1 clip1
 text    gold          919,1324   67x20   clip1 glyphs 7 "Related"
 line    rule          919,1354  936x1    clip1
-text    ink.hi        934,1368   75x28   clip1 glyphs 8 "Requests"
-text    ink.mute     1231,1368  565x25   clip1 glyphs 55 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
-text    gold         1820,1368    9x28   clip1 glyphs 1 "→"
+text    ink.hi        934,1374   75x28   clip1 glyphs 8 "Requests"
+text    ink.mute     1231,1364  572x25   clip1 glyphs 55 "Every model call this session and what it cost. AI › Payloads shows "
+text    ink.mute     1231,1388  270x25   clip1 glyphs 27 "what each one sent and received."
+text    gold         1820,1374    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1

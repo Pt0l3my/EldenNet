@@ -1,7 +1,7 @@
 #pragma once
-// The wording checks of NPC §4.8's PL4 and PL5 that need the lexicon, shared by the shipped content's lint
-// (speech_content.cpp) and the player's layers (layer.cpp), so that both read one list of effect words and imperatives
-// and match a lint entry the same way. Internal to en-core.
+// The wording checks of NPC §4.8's PL4 to PL6 that need the lexicon, shared by the shipped content's lint
+// (speech_content.cpp), the knowledge's (units_lint.cpp) and the player's layers (layer.cpp), so that all read one list
+// of effect words and imperatives, and match a lint entry and find a name the same way. Internal to en-core.
 #include <algorithm>
 #include <array>
 #include <string>
@@ -60,6 +60,51 @@ inline bool noun_phrase(std::string_view t) {
     return std::find(kImperatives.begin(), kImperatives.end(), w) != kImperatives.end();
   });
   return !(last == '.' || last == '!' || t.find('?') != std::string_view::npos || has_quote(t) || imperative);
+}
+
+// "I" and its contractions, with either apostrophe, are no names.
+inline bool first_person(std::string_view word) {
+  return word == "I" || word.rfind("I'", 0) == 0 || word.rfind("I\xE2\x80\x99", 0) == 0;
+}
+
+// W6 and PL6: the capitalised words of a text that do not begin a sentence, without punctuation and possessive. With
+// `from_start`, the first word counts too (a name's words).
+inline std::vector<std::string> proper_words(std::string_view text, bool from_start = false) {
+  std::vector<std::string> out;
+  bool initial = !from_start;
+  std::size_t i = 0;
+  while (i < text.size()) {
+    while (i < text.size() && text[i] == ' ') ++i;
+    std::size_t j = i;
+    while (j < text.size() && text[j] != ' ') ++j;
+    std::string_view token = text.substr(i, j - i);
+    i = j;
+    if (token.empty()) continue;
+    const char last = token.back();
+    const auto word = [](char c) {
+      return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') ||
+             static_cast<unsigned char>(c) >= 0x80;
+    };
+    while (!token.empty() && !word(token.front())) token.remove_prefix(1);
+    while (!token.empty() && std::string_view(".,;:!?)\"").find(token.back()) != std::string_view::npos) {
+      token.remove_suffix(1);
+    }
+    if (token.size() > 2 && token.substr(token.size() - 2) == "'s") token.remove_suffix(2);
+    if (!token.empty() && token.front() >= 'A' && token.front() <= 'Z' && !initial) out.emplace_back(token);
+    initial = last == '.' || last == '!' || last == '?' || last == ':';
+  }
+  return out;
+}
+
+// PL4: whether two subjects of one profile share four words in a row, so that they would read as one said twice.
+inline bool share_four(std::string_view a, std::string_view b) {
+  const std::vector<std::string> x = lint_words(a);
+  const std::vector<std::string> y = lint_words(b);
+  constexpr std::ptrdiff_t kRun = 4;
+  for (auto i = x.begin(); x.end() - i >= kRun; ++i) {
+    if (std::search(y.begin(), y.end(), i, i + kRun) != y.end()) return true;
+  }
+  return false;
 }
 
 // PL5's template marks: text a prompt's template would read as its own.

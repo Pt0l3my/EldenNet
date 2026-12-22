@@ -11,7 +11,8 @@ does; then grace-dev serves it on loopback, and a browser of our own (browser.py
 space at the slice's increment, every topic watched comes back as the fixture holds it, and a settings command is
 answered by the settings description's rules (one accepted, one refused). Then each page's in-game structure
 (`grace-dev --dump eldennet <page> --size 1920x1080`) is compared with tests/pages/golden/<page>-1920x1080.txt
-(EN_UPDATE_GOLDENS=1 writes them anew). Exit 0 when everything matches.
+(EN_UPDATE_GOLDENS=1 writes them anew). Last, every page's words over every state are shown whole in game, at the menu's
+own size and at the largest (`--cut-words`, GraceUI D380). Exit 0 when everything matches.
 """
 import argparse
 import json
@@ -76,6 +77,7 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
          ("behaviour.conversation", "world"), ("behaviour.speaking", "world"), ("behaviour.combat", "world"),
          ("behaviour.awareness", "world"), ("behaviour.reactions", "world"), ("behaviour.pacing", "world"))
 SIZE = "1920x1080"
+SCALES = ("1.25", "1.5")  # the menu's own size (GraceUI's ui.scale) and its largest, where words have the least room
 INCREMENT = "0.4"  # en-overlay's kIncrement: the event monitor's
 
 
@@ -203,10 +205,20 @@ def main(argv):
         if done.returncode == 0 or "it has no page tools.workshop" not in done.stderr:
             failures.append("--dump tools.workshop over %s: exit %d, %r: it is in game" %
                             (state, done.returncode, done.stderr.strip()[:200]))
+    # Every text of every page shown whole, in GraceUI's own faces (their folder is beside grace-dev).
+    fonts = pathlib.Path(args.grace_dev).resolve().parent / "fonts"
+    for state in states:
+        for scale in SCALES:
+            done = subprocess.run([args.grace_dev, "--cut-words", "eldennet", "--space-dir", str(args.work / state),
+                                   "--increment", INCREMENT, "--fonts", str(fonts), "--size", SIZE, "--scale", scale],
+                                  capture_output=True, text=True, encoding="utf-8")
+            if done.returncode != 0:
+                failures.append("--cut-words over %s at %s: exit %d:\n%s%s" %
+                                (state, scale, done.returncode, done.stdout, done.stderr))
     for f in failures:
         print("preview: " + f, file=sys.stderr)
     if not failures:
-        print("preview: %d states served, %d pages match their goldens" % (len(states), len(PAGES)))
+        print("preview: %d states served, %d pages match their goldens, no words cut short" % (len(states), len(PAGES)))
     return 1 if failures else 0
 
 

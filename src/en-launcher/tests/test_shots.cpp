@@ -115,6 +115,8 @@ TEST_CASE("shots: no picture while the round reads the system page, counted by a
   plan.waited(2, ShotVerdict::Private);
   CHECK(plan.counts().kept_back == 7);
   CHECK_FALSE(shot_kept_back_text().empty());
+  CHECK(shot_blind_text().find("No picture is taken in this run") != std::string::npos);
+  CHECK(shot_blind_text() != shot_kept_back_text());
 }
 
 TEST_CASE("shots: a picture is held until the round's next look, and deleted if that look reads the system page") {

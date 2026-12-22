@@ -9,6 +9,7 @@
 @ unlock/boggart.txt
 @ unlock/corhyn.txt
 @ unlock/d.txt
+@ unlock/devin.txt
 @ unlock/diallos.txt
 @ unlock/dung_eater.txt
 @ unlock/edgar.txt

@@ -5,8 +5,8 @@
 # does not emit yet (FoeKilled waits for S7) loads, and its rows wait with it. The status rows come with S8's checks
 # (slice 8), `addressed` with the call-out. A persona's own lines (slice 4) are the `live_then_seed` rows: the bark
 # scheduler leaves them to its own-line path (own_lines.hpp), which reads `on`, `class`, `priority` and `expiry_s` from
-# them, and sends each on its own edges. `answer` and `greet_npc` are a persona's own for now, outside a fight (NPC
-# §9.8); the generic answers and greetings from pools, and the combat row, come with their pools.
+# them, and sends each on its own edges. `answer` and `greet_npc` are for a persona's own live line and, between two
+# cards at rest, for a card's generated lines and then its seeds (NPC §9.8); no one answers a line in a fight.
 schema = 1
 
 [limits]
@@ -176,10 +176,10 @@ expiry_s = 8.0
 class = "autonomous"
 lines = "live_then_seed"
 
-# A greeting between two personas of one side that have just come near each other (NPC §9.8; the scheduler's pair
+# A greeting between two personas, or two cards, of one side that have just come near each other (NPC §9.8; the pair
 # detector, pair_near.hpp): the one nearer the Tarnished greets the other, addressed to it, or the other way round where
 # it may not speak; the Tarnished within range.hear_m of the speaker. The pair's cooldown (`reactions.greet_npc`,
-# 300 s) holds either way round. Dropped 8 s after the arrival; no seed.
+# 300 s) holds either way round. Dropped 8 s after the arrival; a persona has no seed for it.
 [[trigger]]
 id = "greet_npc"
 on = "CameNear"
@@ -191,8 +191,9 @@ class = "autonomous"
 lines = "live_then_seed"
 
 # An answer to a heard line (NPC §9.8): the addressee alone, or the personas that heard a line to no one, within 16 m
-# of its speaker and on its side; two or more legal pairs go to the next-speaker decision (§9.2). Dropped 8 s after the
-# line it answers; no seed.
+# of its speaker and on its side; two or more legal pairs go to the next-speaker decision (§9.2). Where no persona of
+# that side heard it, the nearest card of it answers, by the rule. Dropped 8 s after the line it answers; a persona has
+# no seed for it.
 [[trigger]]
 id = "answer"
 on = "NpcSaid"

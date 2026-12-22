@@ -102,7 +102,7 @@ struct ProfileWrite {
   enum class Op : std::uint8_t { Write, Remove, ReadBak };
   Op op = Op::Write;
   std::wstring folder;  // the overrides folder
-  std::string rel;      // "layers/persona-<id>.toml"
+  std::string rel;      // "layers/persona-<id>.toml", "layers/character-<id>.toml" or "layers/card-<id>.toml"
   std::string text;     // Write: the file's new text
   std::uint64_t token = 0;
 };
@@ -243,6 +243,7 @@ struct Shell {
   std::atomic<OverlayLink*> overlay{nullptr};  // T1 publishes it once connected; T6 alone uses it after
   std::atomic<AiFilesRead*> ai_files{nullptr};  // T1 publishes it on the main path; T6 alone uses it after
   std::atomic<ContentRead*> content{nullptr};   // T1 publishes it on the main path; T6 takes it once
+  std::atomic<en::core::NameTables*> names{nullptr};  // T1 publishes it after discovery; T6 takes it once
   std::string content_notice;                    // T6's: the content's first problem in words, for one notice
   en::proto::ContentView content_view;           // T6's: Content packs' projection, each load recorded (en-core's)
   std::atomic<SpikeState*> spike{nullptr};       // an S0 run's (spike.cpp); null in every other start
@@ -413,7 +414,7 @@ void store_status() noexcept;
 
 // ---- The memory pages (memory.cpp; S12.2.a, S12.2.b; PAGES §4.6.1, §4.6.4, §4.6.5) ----
 // T6, each wake before the space's step: the pages' facts from the core, and the store read again when due.
-void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexcept;
+void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept;
 // T6: one of T9's answers to the pages' own queries (kPageSeq up), taken into the facts; false for the core's.
 bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r) noexcept;
 // T6, after the space's step: its forgets for the core (Shell::forgets_asked) and its transcripts for T9.

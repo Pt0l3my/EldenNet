@@ -101,6 +101,7 @@ journey = "He sat in a shack on the storm hill, an old soldier who traded in bat
 [[stages]]
 id = "at_manor"
 when = "flag('bernahl.at_manor')"    # no lead yet (id 0; tracks.md §14): the Tarnished has joined the house
+summary = "A veteran knight, one of the Volcano Manor's recusants, who teaches the arts of battle there for runes."
 at = "volcano_manor"
 road = "You are one of the Volcano Manor's recusants, of long standing among them, and you trade in the arts of battle there."
 where = "in the Volcano Manor"

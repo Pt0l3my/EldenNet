@@ -1458,6 +1458,7 @@
           "Choose a kind, a type or a named character in the list.",
           "Under What they may do, set each row on or off, or leave it: a row left alone follows its type, then its kind, then EldenNet's own choice, and says which.",
           "Under What moves them, choose which moments they may react to.",
+          "Under Your notes, write how a type of fighter speaks, in your own words: a model reads it when it prepares their lines.",
           "Save keeps your choices; Reset clears yours for the row chosen."
         ]
       },
@@ -1523,6 +1524,32 @@
                   "editor": {
                     "save": "allow.save",
                     "reset": "allow.reset"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "notes",
+          "name": "Your notes",
+          "sections": [
+            {
+              "id": "yours",
+              "title": "Your notes",
+              "description": "Your own layer over EldenNet's words for this type, kept in a file of your own. Left unset, a field keeps EldenNet's.",
+              "blocks": [
+                {
+                  "kind": "editor",
+                  "topic": "types.notes",
+                  "editor": {
+                    "save": "profile.save",
+                    "check": "profile.check",
+                    "reset": "profile.reset",
+                    "restore": "profile.restore",
+                    "draft": "profile.draft",
+                    "notes_label": "Your rough notes for a draft",
+                    "notes_max": 400
                   }
                 }
               ]
@@ -2388,6 +2415,7 @@
         ]
       },
       "related": [
+        "history.events",
         "behaviour.reactions",
         "behaviour.pacing",
         "ai.requests"
@@ -2982,6 +3010,11 @@
     },
     {
       "id": "types.moments",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "types.notes",
       "shape": "state",
       "family": true
     },

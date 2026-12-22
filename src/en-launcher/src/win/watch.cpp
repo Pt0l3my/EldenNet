@@ -164,7 +164,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
   const auto read_tell = [&](ReadStep step, std::uint32_t named, std::uint32_t of) {
     read_said = step;
     say("read step=%s named=%u of=%u", read_word(step), named, of);
-    console_line(read_text(step, named, of, plan.read_plan != w::kPlanFoes), "EldenNet read: ");
+    console_line(read_text(step, named, of, !w::is_pictured(plan.read_plan)), "EldenNet read: ");
   };
   if (plan.read) read_tell(ReadStep::Asked, 0, 0);
   // The tester's tasks (--read; an S0 run's, s0.hpp; a run of GraceUI's observer, observer_tasks.hpp): the list, its
@@ -270,7 +270,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     std::uint32_t next_id = 0;
   };
   std::optional<Shots> shots;
-  if (plan.read && plan.read_plan == w::kPlanFoes && plan.shots_dir) {
+  if (plan.read && w::is_pictured(plan.read_plan) && plan.shots_dir) {
     shots.emplace();
     shots->dir = *plan.shots_dir;
     const std::uint32_t cleared = clear_shots(shots->dir);
@@ -297,11 +297,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     b.shots_state.store(shots->state, std::memory_order_release);
   };
   // Said once: why a picture was kept back.
-  const auto kept_back_say = [&](Shots& s) {
+  const auto kept_back_say = [&](Shots& s, bool blind) {
     if (s.kept_back_said) return;
     s.kept_back_said = true;
-    say("shot kept_back=1 said=1");
-    console_line(shot_kept_back_text(), "EldenNet read: ");
+    say("shot kept_back=1 said=1 blind=%d", blind ? 1 : 0);
+    console_line(blind ? shot_blind_text() : shot_kept_back_text(), "EldenNet read: ");
   };
   const auto shots_turn = [&](std::uint64_t now, bool window_shown) {
     Shots& s = *shots;
@@ -376,7 +376,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
       }
       std::erase_if(s.held_files, [&](const Shots::HeldFile& f) { return f.look != look.looks; });
       if (n != 0) {
-        kept_back_say(s);
+        kept_back_say(s, (look.bits & w::kLookBlind) != 0);
         shots_tell();
       }
     }
@@ -412,7 +412,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
         s.plan.failed();
       }
     }
-    if (verdict == ShotVerdict::Private) kept_back_say(s);
+    if (verdict == ShotVerdict::Private) kept_back_say(s, (look.bits & w::kLookBlind) != 0);
     shots_tell();
   };
 #endif

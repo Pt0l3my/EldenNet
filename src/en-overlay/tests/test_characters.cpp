@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "characters_fixture.hpp"
+#include "types_fixture.hpp"
 #include "en/overlay/space.hpp"
 
 using namespace en::overlay;
@@ -75,9 +76,9 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   CHECK(editor["editor"]["notes_max"] == 400);
   int families = 0;
   for (const json& t : pages["topics"]) families += t.value("family", false) ? 1 : 0;
-  // named and profiles; NPC types' two (types_page.hpp); Docs' documents (docs.hpp); the memory pages' seven, the
+  // named and profiles; NPC types' three (types_page.hpp); Docs' documents (docs.hpp); the memory pages' seven, the
   // journey graph's two and its step family (memory.hpp); and AI › Payloads' payload
-  CHECK(families == 16);
+  CHECK(families == 17);
   // The Journey's step details hold the player's and the NPCs' words and the memory job's (WHY§1126, GraceUI D368):
   // private, so they are drawn only in their own blocks (D274).
   bool step_private = false;
@@ -202,6 +203,56 @@ TEST_CASE("characters: the editor's document: the four fields, null where left t
   CHECK(newer["state"]["word"] == "Newer file");
   for (const json& field : newer["fields"]) CHECK(field.contains("locked"));
   CHECK(Characters::document_body(&odd, "persona.weaver")["state"]["word"] == "Not loaded");
+}
+
+TEST_CASE("characters: a kind's notes: its own document on NPC types, and why any other row takes none") {
+  Space s;
+  SpaceFacts f = facts_with(test::characters_fixture("world"));
+  f.types = test::types_fixture("world");
+  const json doc = s.body("types.notes/card.river_warden", f);
+  CHECK(doc["target"] == "card.river_warden");
+  CHECK(doc["rev"] == 2);
+  CHECK(doc["state"]["line"] == "Your notes shape the lines a model prepares for them from now on.");
+  std::vector<std::string> ids;
+  for (const json& field : doc["fields"]) ids.push_back(field["id"]);
+  CHECK(ids == std::vector<std::string>{"instructions", "subjects", "register", "bark_words_max"});
+  CHECK(doc_of(doc, "subjects")["reference"].size() == 2);
+  CHECK(doc_of(doc, "subjects")["value"].is_null());
+  const json words = doc_of(doc, "bark_words_max");
+  CHECK(words["value"] == 7);
+  CHECK(words["reference"] == "10");
+  CHECK(words["min"] == 6);
+  CHECK(words["max"] == 12);
+  // A kind's card is no named NPC: it stands in neither of that page's lists.
+  CHECK(Characters::list_body(f.characters)["rows"].size() == 2);
+  CHECK(Characters::notes_body(f.characters, "persona.ferryman").empty());
+  // Every other row: no field, and why.
+  for (const auto& [key, why] : std::vector<std::pair<std::string, std::string>>{
+           {"unknown", "EldenNet cannot tell who this is, so there is nothing to write."},
+           {"persona.ferryman", "Their notes are on Named NPCs."},
+           {"kind.humanoid", "Notes are written for one type at a time: choose one of the types below."},
+           {"summon.spirit", "Nothing gives them lines in this version, so notes would change nothing."}}) {
+    CAPTURE(key);
+    const json none = s.body("types.notes/" + key, f);
+    CHECK(none["fields"].empty());
+    CHECK(none["state"]["line"] == why);
+  }
+  CHECK(s.body("types.notes/card.nobody", f).empty());
+  // Its commands take its own fields alone, and a persona's never its longest line.
+  const auto error_of = [&](std::string_view key, const json& doc_in) {
+    const std::string r =
+        s.command(cmd("profile.save", {{"target", key}, {"rev", 2}, {"doc", doc_in}}), f, 77);
+    return r.empty() ? std::string("deferred") : json::parse(r).value("error", std::string("ok"));
+  };
+  CHECK(error_of("card.river_warden", {{"instructions", "Speaks low."}, {"subjects", json::array({"the river"})},
+                                       {"register", nullptr}, {"bark_words_max", 8}}) == "deferred");
+  CHECK(error_of("card.river_warden", {{"reply_words_max", 20}}) == "invalid_value");
+  CHECK(error_of("persona.weaver", {{"bark_words_max", 8}}) == "invalid_value");
+  const std::vector<ProfileRequest> rs = s.take_profile_requests();
+  REQUIRE(rs.size() == 1);
+  CHECK(rs[0].key == "card.river_warden");
+  CHECK(rs[0].doc["bark_words_max"] == 8);
+  CHECK(rs[0].doc["subjects"] == json::array({"the river"}));
 }
 
 TEST_CASE("characters: the spoiler golden: nothing but the projected fields reaches a view (PAGES §3, SP1)") {

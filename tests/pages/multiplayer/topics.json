@@ -2351,6 +2351,10 @@
           {
             "label": "Your notes on characters",
             "value": "1 character"
+          },
+          {
+            "label": "Your notes on types of fighter",
+            "value": "1 type"
           }
         ],
         "id": "content",
@@ -3806,6 +3810,158 @@
       "word": "As shipped"
     },
     "target": "summon.spirit"
+  },
+  "types.notes/card.river_warden": {
+    "draft_blocked": "Drafts wait while AI is paused for this session.",
+    "fields": [
+      {
+        "help": "One paragraph in your own words: how they speak and carry themselves. A model reads it when it prepares lines for them; their shipped lines stay as they are.",
+        "id": "instructions",
+        "kind": "prose",
+        "label": "Your notes on how they speak",
+        "max_chars": 210,
+        "max_words": 35,
+        "nullable": true,
+        "value": "Speaks low, as though the river might carry it."
+      },
+      {
+        "help": "Short phrases, not sentences or questions: what a quiet moment may turn them to. Yours take the place of the shipped list.",
+        "id": "subjects",
+        "kind": "list",
+        "label": "What they like to talk about",
+        "max_chars": 50,
+        "max_items": 8,
+        "max_words": 10,
+        "nullable": true,
+        "reference": [
+          "the cold off the water",
+          "boats that never came back"
+        ],
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "Old and stately",
+            "value": "archaic-regal"
+          },
+          {
+            "label": "Formal and measured",
+            "value": "formal"
+          },
+          {
+            "label": "Everyday, with old idiom",
+            "value": "colloquial"
+          },
+          {
+            "label": "Broken, in fragments",
+            "value": "broken"
+          },
+          {
+            "label": "Chanting, in refrains",
+            "value": "chant"
+          }
+        ],
+        "help": "The manner of their speech. Left unset, they keep their own.",
+        "id": "register",
+        "kind": "choice",
+        "label": "How they speak",
+        "nullable": true,
+        "reference": "Everyday, with old idiom",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "help": "The most words a prepared line of theirs may have.",
+        "id": "bark_words_max",
+        "kind": "number",
+        "label": "Longest line, in words",
+        "max": 12,
+        "min": 6,
+        "nullable": true,
+        "reference": "10",
+        "reference_label": "As shipped",
+        "value": 7
+      }
+    ],
+    "rev": 2,
+    "state": {
+      "line": "Your notes shape the lines a model prepares for them from now on.",
+      "tone": "moss",
+      "word": "Saved"
+    },
+    "target": "card.river_warden"
+  },
+  "types.notes/kind.humanoid": {
+    "fields": [],
+    "rev": 1,
+    "state": {
+      "line": "Notes are written for one type at a time: choose one of the types below.",
+      "tone": "mute",
+      "word": "No notes here"
+    },
+    "target": "kind.humanoid"
+  },
+  "types.notes/kind.named": {
+    "fields": [],
+    "rev": 1,
+    "state": {
+      "line": "Notes are written for one type at a time: choose one of the types below.",
+      "tone": "mute",
+      "word": "No notes here"
+    },
+    "target": "kind.named"
+  },
+  "types.notes/kind.summon": {
+    "fields": [],
+    "rev": 1,
+    "state": {
+      "line": "Notes are written for one type at a time: choose one of the types below.",
+      "tone": "mute",
+      "word": "No notes here"
+    },
+    "target": "kind.summon"
+  },
+  "types.notes/persona.ferryman": {
+    "fields": [],
+    "rev": 1,
+    "state": {
+      "line": "Their notes are on Named NPCs.",
+      "tone": "mute",
+      "word": "No notes here"
+    },
+    "target": "persona.ferryman"
+  },
+  "types.notes/persona.weaver": {
+    "fields": [],
+    "rev": 1,
+    "state": {
+      "line": "Their notes are on Named NPCs.",
+      "tone": "mute",
+      "word": "No notes here"
+    },
+    "target": "persona.weaver"
+  },
+  "types.notes/summon.spirit": {
+    "fields": [],
+    "rev": 1,
+    "state": {
+      "line": "Nothing gives them lines in this version, so notes would change nothing.",
+      "tone": "mute",
+      "word": "No notes here"
+    },
+    "target": "summon.spirit"
+  },
+  "types.notes/unknown": {
+    "fields": [],
+    "rev": 1,
+    "state": {
+      "line": "EldenNet cannot tell who this is, so there is nothing to write.",
+      "tone": "mute",
+      "word": "No notes here"
+    },
+    "target": "unknown"
   },
   "types/card.river_warden": {
     "fields": [

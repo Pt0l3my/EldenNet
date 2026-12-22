@@ -158,6 +158,12 @@ npc_params = []
 enabled = true
 
 [[persona]]
+id = "devin"
+file = "personas/devin.toml"              # the hunter's twin (O226): the game names both alike, so rows alone tell them apart
+npc_params = []
+enabled = true
+
+[[persona]]
 id = "sellen"
 file = "personas/sellen.toml"
 talk_code = 316                           # metadata only; never used to resolve (ER04 §1)
