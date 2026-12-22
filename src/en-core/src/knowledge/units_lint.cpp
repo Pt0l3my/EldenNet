@@ -353,10 +353,17 @@ struct UnitLint {
     }
     // KN7: what is open together. Words are counted by spaces, as the schema's caps and block 3's cut in play count
     // them (WHY§1243): a hyphenated word is one.
+    // KN14: a character's later truths (`knows_when`) that hold together: a prompt shows the last kKnowsWhenMax, so any
+    // before them goes unsaid. Each is named once, at the first state it falls out at.
+    std::set<std::string> unsaid;
     for (std::size_t s = 0; s < states.size(); ++s) {
       std::size_t always_open = 0;
       std::size_t self_words = 0;
+      std::vector<std::string> later;
       for (const OpenUnit& u : k.open_units(*subject, states[s].state, views[s], {}, kRecallFavour)) {
+        if (u.bio && u.block == UnitBlock::Known && u.via.rfind(kBioKnowsWhen, 0) == 0) {
+          later.push_back("knows_when[" + std::string(u.via.substr(kBioKnowsWhen.size())) + "]");
+        }
         if (u.block == UnitBlock::Known && u.mode == UnitMode::Always && !u.bio) ++always_open;
         if (u.block == UnitBlock::Self) self_words += schema::words_of(u.text);
       }
@@ -365,6 +372,12 @@ struct UnitLint {
       }
       if (self_words > kSelfWordsMax) {
         add("KN7", LintLevel::Error, n.file, 0, "the open self units pass 80 words at " + states[s].name);
+      }
+      for (std::size_t i = 0; i + kKnowsWhenMax < later.size(); ++i) {
+        if (!unsaid.insert(later[i]).second) continue;
+        add("KN14", LintLevel::Warn, n.file, 0,
+            later[i] + ": left out at " + states[s].name + ", where " + std::to_string(later.size()) +
+                " hold and a prompt shows the last " + std::to_string(kKnowsWhenMax));
       }
     }
     walk_stages(n, *subject);
