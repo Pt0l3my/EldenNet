@@ -1,6 +1,7 @@
 # Proposal 0013: the devkit's reader
 
-**Status: draft for Engine's reading, 2026-12-22 (roadmap S7.11.c and d; O73 to O75, O79, O102). Nothing is built.**
+**Status: accepted by Engine with the changes now in it, 2026-12-22 (roadmap S7.11.c and d; O73 to O75, O79, O102).
+Nothing is built yet.**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48).
 
@@ -19,7 +20,7 @@ its reader is built. Every layout named here is a lead until the owner's own fil
 |---|---|
 | Code | `devkit/include/en/dk/`, `devkit/src/`, `devkit/tests/`; fuzz targets as `fuzz/dk_*/` beside the others |
 | Library | `en_devkit`, namespace `en::dk`, under `en_dll_module`'s rules and `en-gal`'s lints (ARCH §2.4): `Expected`, nothing thrown |
-| May link | `en_proto` and `en_gal`'s offline part (the PE reader, the report writer). A configure-time link rule holds it there, so it cannot link `en_gal_game`: "never the game's memory" is a property of the build |
+| May link | `en_proto` and `en_gal`'s offline part (the PE reader, the report writer). A configure-time link rule holds it there, so it cannot link `en_gal_game`: "never the game's memory" is a property of the build. Casts only for the Oodle export's address and Win32's own handles |
 | Linked by | `en-tools` now; `eldennet` and `en-launcher` when they use it |
 | Commands | `eldennet-engine devkit keys`, `devkit check`, in the pattern of `lodestar`. This replaces the separate `eldennet-dk` of proposal 0002 §2.5 |
 
@@ -36,8 +37,9 @@ its reader is built. Every layout named here is a lead until the owner's own fil
 | `bnd4` | A binder's list of inner files, as views into the caller's bytes |
 
 ```cpp
-Expected<Install, Fault> open_install(const FolderSource&, const Limits&, StopToken);  // keys: searches 1 and 2 only
-const InstallState&      Install::state() const;          // per archive: opened, absent, or the Fault
+Expected<Install, Fault> open_install(const FolderSource&, const Limits&, StopToken);  // finds the keys, opens no index
+ArchiveState             Install::state(unsigned archive) const;  // absent, not opened yet, opened, or the Fault
+void                     Install::drop(unsigned archive);         // lets its index go; the next look-up opens it again
 Expected<Entry, Fault>   Install::find(std::string_view path) const;       // sizes and the archive's number
 Expected<Bytes, Fault>   Install::read(const Entry&, StopToken) const;     // decrypted, still packed
 Expected<Bytes, Fault>   unpack(std::span<const std::byte> dcx, Unpacker&, const Limits&);
@@ -63,19 +65,39 @@ be read from several.
 public key that opens them (a lead, ER08 §4.1). Three searches of the executable file, the cheapest first, none with a
 byte of the game in it:
 
-1. the usual text form of an RSA public key (PEM), in 8-bit or 16-bit letters;
+1. the usual text form of an RSA public key (PEM), with its label or without, in 8-bit or 16-bit letters;
 2. the usual binary form (DER, as PKCS #1 publishes it: a sequence of two whole numbers, the first of 2048 bits);
 3. if neither gives a key, a trial: every 256-byte number in the file that could be such a key, in either byte order,
-   is tried on the first index. One trial takes 24 µs in this container, so an 80 MB file is about 16 minutes of one
-   core, or two shared by eight. After one hit, only its surroundings are searched for the others.
+   is tried on the first index still closed. After a hit, its surroundings are searched for the others' keys; then the
+   next index still closed is tried, while time is left.
+
+**The exponent.** An RSA key is that long number and a second, short one, the exponent. Searches 1 and 2 take whatever
+exponent the key carries. The trial finds long numbers only, so it has to assume one: it tries 3, 5, 17, 257 and
+65537, which share one chain of squarings.
+
+**The trial's time.** A real key's number has no small factor and looks random, so a number that divides by a prime
+below 256, or holds one byte value more than 12 times, is dropped first. The rest take about 65 µs each with our own
+arithmetic, measured in this container on a busy machine. An 80 MB file of random bytes, the worst case, would take
+some 13 minutes of one core, or three to four shared by four. Samples of a large real program (a browser) came to 24
+seconds of one core for the same size.
 
 The trial exists in the `keys` command alone, never in the DLL or the launcher. If it is the only search that finds the
 keys, the run says how they lie (byte order, alignment, even spacing or not), and I write a quick search from that
 before going on.
 
+**What "none found" means.** Only this: the file holds no key in either usual form, and no 2048-bit number, written
+plainly in one of the two byte orders, that opens an index with one of those five exponents. A key that is packed,
+encrypted, split up, made while the game runs, of another length or with another exponent would be missed. The index's
+own blocks are read as big-endian numbers, as RSA's standard writes them. The report says which searches ran to their
+end, and whether each index's size is a whole number of 256-byte blocks, which is the sign that the length is right.
+
 **The proof.** A candidate is a key only if it opens an index whole: every block comes out with the leading zero that a
-right key gives (a wrong one passes a block about once in 185), the result begins as an index does, and every entry
-lies inside its `.bdt`. We hold no key to compare with, and need none.
+right key gives (a wrong one passes a block about once in 185, for each exponent), the result begins as an index does,
+and every entry lies inside its `.bdt`. We hold no key to compare with, and need none.
+
+**When.** `open_install` finds the keys once, by searches 1 and 2, and pairs each with its archive on that index's first
+blocks. An index is opened and proven whole when a path is first looked up in it, and the caller may drop it again.
+Only the commands open them all.
 
 **What happens to a key.** It lives in one object with no way to read, print or copy it out, is wiped when the install
 is closed, and is found again at each start. No file, log or report holds a key, a digest of one, or its place.
@@ -89,7 +111,8 @@ there, for its own use, which would amend O75. Built-in keys are not an option.
 | | Limit |
 |---|---|
 | Index | 64 MiB, 500,000 entries (the whole game is said to have about 131,000 files, ER08 §4.1) |
-| One file | 512 MiB stored, 1 GiB unpacked; a caller sets its own, lower. In the game: 64 MiB until the map's reading is measured |
+| One file | 512 MiB stored, 1 GiB unpacked; a caller sets its own, lower |
+| In the game | One file in flight, 64 MiB a file, 192 MiB in all (stored, unpacked and views together), until the map's reading is measured. The caller is one worker of the shell's own, below normal priority, started when the map needs a file and ended afterwards; never the store's thread |
 | Binder | 50,000 inner files, names of 1,024 characters, 4 binders deep (DataPiler's own limits) |
 | Time | Every read checks the caller's stop token at least once per MiB. The trial stops at 4 minutes and says that it was cut |
 
@@ -139,6 +162,10 @@ report code; nothing is sent by itself.
 The game closed; at most five minutes. Per archive, by our own number: which search found its key, or none; whether the
 index opened whole; how many entries it has. Also how long each search took, and whether the trial was cut.
 
+One lead is checked on the way: the index is said to hold a hash of each file's stored bytes. The report says whether
+the field is there and whether its shape holds (its size, and its place inside the index), in numbers only. If it
+does, the reader can later prove each read by itself, and the match leans less on Smithbox's copy.
+
 - **Pass:** every archive present opened. The rest of the reader is then built.
 - **Some opened:** I report which searches worked, and we decide on that.
 - **None:** the work stops (§5).
@@ -151,7 +178,8 @@ The owner also points at the folder that Smithbox unpacked in DataPiler's worksp
 that folder as its path, so no path of the game is in the package. It looks up every one of them, then compares the
 bytes of an even sample for three minutes. After that it asks for the game to be started, offline as in the earlier
 rounds, and repeats a short part. The file that comes back holds counts only: looked up, found, matched, missed, and
-the packings met, plus whether Oodle opened a sample to the size its header gives.
+the packings met, plus whether Oodle opened a sample to the size its header gives. The README asks whether the
+unpacked folder is still there, and the run says so plainly when it is empty.
 
 - **Pass:** every file compared matches, with the game closed and again while it runs.
 - A miss whose size also differs is counted apart: if the game was updated after the unpacking, that is the likely
@@ -169,9 +197,10 @@ the packings met, plus whether Oodle opened a sample to the size its header give
 run, and it tells us whether the reader can work at all before the rest is built.
 *Decided 2026-12-22: yes, as recommended.* Owner's words: "Run key check first".
 
-**For Engine:**
+**For Engine**, ruled the same day and written into the sections above: the layering and its casts (§2); keys found
+once, an index opened at its first look-up (§3, §5); the exponents and the trial's time (§5); the limits in the game
+and the thread that reads (§6). The two report kinds, `devkit_keys` and `devkit_check`, keep their vocabularies in
+`devkit/`, and only `en-tools`' lint has to know them.
 
-- `devkit` in ARCH §2.3's table and the link rules, as §2 has it.
-- Two report kinds, `devkit-keys` and `devkit-check`, in `en-gal`'s report vocabularies: a change in Lodestar's files.
-- The limit in the game (§6), and which of EldenNet's threads will read.
-- Whether Smithbox's unpacked copy is still on the owner's PC, and from which version of the game.
+Whether Smithbox's unpacked copy is still on the owner's PC is asked in the match's README (§9.2). The game has been on
+2.7.2.0 in every round since 22 November; no update is known between the unpacking and then, which is not proof.
