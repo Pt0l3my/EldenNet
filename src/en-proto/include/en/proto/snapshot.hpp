@@ -117,6 +117,9 @@ struct ReadHealth {
   std::array<GroupHealth, kGroupCount> groups{};  // by Group's value
   std::uint32_t task_us_last = 0;                 // the last task invocation's time, µs
   std::uint32_t task_us_p99 = 0;                  // the 99th percentile of the C13 histogram, µs
+  // Whether this build has a place for last_hit_by. Where it has none, an empty last_hit_by is "not known", never "no
+  // one" (Engine's K355).
+  bool strikers_known = true;
 
   [[nodiscard]] constexpr GroupHealth& of(Group g) noexcept { return groups[static_cast<std::size_t>(g)]; }
   [[nodiscard]] constexpr const GroupHealth& of(Group g) const noexcept { return groups[static_cast<std::size_t>(g)]; }

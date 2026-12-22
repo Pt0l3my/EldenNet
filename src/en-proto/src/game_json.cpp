@@ -181,7 +181,8 @@ void read(const json& j, const At& at, std::array<GroupHealth, kGroupCount>& out
 
 void read(const json& j, const At& at, ReadHealth& out) {
   out = ReadHealth{};
-  Fields(j, at)("groups", out.groups)("task_us_last", out.task_us_last)("task_us_p99", out.task_us_p99).done();
+  Fields(j, at)("groups", out.groups)("task_us_last", out.task_us_last)("task_us_p99", out.task_us_p99)(
+      "strikers_known", out.strikers_known).done();
 }
 
 void read(const json& j, const At& at, Capabilities& out) {
@@ -524,7 +525,10 @@ void to_json(json& j, const GroupHealth& v) {
 void from_json(const json& j, GroupHealth& v) { detail::read_root(j, "GroupHealth", v); }
 
 void to_json(json& j, const ReadHealth& v) {
-  j = {{"groups", health_groups(v.groups)}, {"task_us_last", v.task_us_last}, {"task_us_p99", v.task_us_p99}};
+  j = {{"groups", health_groups(v.groups)},
+       {"task_us_last", v.task_us_last},
+       {"task_us_p99", v.task_us_p99},
+       {"strikers_known", v.strikers_known}};
 }
 void from_json(const json& j, ReadHealth& v) { detail::read_root(j, "ReadHealth", v); }
 

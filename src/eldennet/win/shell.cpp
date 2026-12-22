@@ -483,6 +483,10 @@ DWORD WINAPI core_main(void* param) noexcept {
           }
           f.num("stale_stacks", reader.stale_stacks()).num("vtable_skips", task->backend().vtable_skips()).num("soft_world", task->backend().soft_skips(en::proto::Group::World));
           f.word("mode", en::gal::to_string(task->status().mode.load())).flag("throttled", task->status().throttled.load());
+          // The param tables, where one of them is not the layout's: in what, and which one (its place in the layout).
+          if (const auto miss = task->backend().param_miss(); miss != en::gal::ParamMiss::None) {
+            f.word("params_off", en::gal::to_string(miss)).num("params_table", task->backend().param_missed());
+          }
           log(f);
         }
         store_status();          // the store's counts

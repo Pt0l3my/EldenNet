@@ -1,6 +1,6 @@
 // ErBackend's readers of the flags, the text tables and the params (backend.hpp; ARCH §6.9, DESIGN §4.5): the flag
-// tree's descent and its 125-byte blocks, the text tables' binary search and their strings, the param tables' binary
-// search and their rows; and their self-tests (ARCH §6.7). Pure reads, no game function called, nothing allocated.
+// tree's descent and its 125-byte blocks, the text tables' binary search and their strings, the param tables' proof and
+// their rows; and their self-tests (ARCH §6.7). Pure reads, no game function called, nothing allocated.
 #include <algorithm>
 #include <string_view>
 
@@ -19,6 +19,10 @@ using namespace slots;
 namespace {
 
 constexpr std::uint64_t kPage = 4096;
+constexpr std::int64_t kMaxParamBlock = 0x1000'0000;  // a param table's block is shorter than this (256 MiB)
+constexpr std::uint32_t kProofBytes = 64u << 10;      // of the params' proof, a tick, within what the tick's budget
+constexpr std::uint32_t kProofSpare = 32u << 10;      //   leaves: these bytes and copies stay for the look-ups
+constexpr std::uint32_t kProofCopies = 96;
 
 // UTF-16 to sanitised UTF-8 (R13's spirit): printable characters only, surrogate pairs joined, a lone surrogate dropped.
 void to_utf8(std::span<const char16_t> units, proto::FixedString<256>& out) {
@@ -268,6 +272,98 @@ bool ErBackend::text_phase_b(const GameThread& gt) {
 
 // ---- Params ----
 
+const char* to_string(ParamMiss m) noexcept {
+  switch (m) {
+    case ParamMiss::None: return "none";
+    case ParamMiss::Count: return "count";
+    case ParamMiss::Bounds: return "bounds";
+    case ParamMiss::Size: return "size";
+    case ParamMiss::Order: return "order";
+    case ParamMiss::Known: return "known";
+  }
+  return "?";
+}
+
+std::optional<std::uint64_t> ErBackend::param_block(const GameThread& gt, const ParamLayout& pl) {
+  const auto& list = d_.layout().param_list();
+  if (!list || !item_object(gt, Group::Params, Item::ParamStore)) {
+    if (tick_[roles::index(Item::ParamStore)] == kNull) return 0;
+    return std::nullopt;
+  }
+  // The list stands in the store itself: an entry's word, then the pointer at each hop.
+  std::uint64_t at = inst_[roles::index(Item::ParamStore)] + list->off + std::uint64_t{list->step} * pl.slot;
+  for (std::size_t i = 0; i <= list->hops.size(); ++i) {
+    const auto next = reader_.copy<std::uint64_t>(gt, Group::Params, at);
+    if (!next) {
+      fault(Group::Params);
+      return std::nullopt;
+    }
+    if (*next == 0) return 0;
+    at = i < list->hops.size() ? *next + list->hops[i] : *next;
+  }
+  return at;
+}
+
+PhaseA ErBackend::miss_param(std::size_t table, ParamMiss miss) noexcept {
+  param_miss_.store(static_cast<std::uint32_t>(table) << 8 | static_cast<std::uint32_t>(miss), std::memory_order_relaxed);
+  return PhaseA::Failed;
+}
+
+PhaseA ErBackend::prove_params(const GameThread& gt) {
+  const std::uint32_t stride = b_.stride_of(Cls::ParamRow);
+  if (stride == 0 || !d_.layout().param_list()) return PhaseA::Failed;
+  const std::uint32_t refs_off = d_.layout().param_list()->refs_off;
+  std::uint32_t read = 0;
+  for (std::size_t t = 0; t < params_.size(); ++t) {
+    ParamProof& p = params_[t];
+    const ParamLayout& pl = *p.layout;
+    const auto block = param_block(gt, pl);
+    if (!block || *block == 0) return PhaseA::Running;
+    if (*block != p.block) {
+      p.block = 0;
+      p.done = 0;
+      const auto head = object(gt, Group::Params, Cls::ParamTable, *block, kParamTable);
+      if (!head) return PhaseA::Running;
+      const auto n = head->integer(b_.field(Fld::PtRowCount));
+      const auto first = head->integer(b_.field(Fld::PtDataOff)), end = head->integer(b_.field(Fld::PtDataEnd));
+      if (!n || *n != pl.rows) return miss_param(t, ParamMiss::Count);
+      if (!first || !end || *first < std::int64_t{refs_off} + std::int64_t{stride} * pl.rows ||
+          *end > kMaxParamBlock || *first + std::int64_t{pl.row_size} * pl.rows > *end) {
+        return miss_param(t, ParamMiss::Bounds);
+      }
+      p.block = *block;
+      p.first = static_cast<std::uint32_t>(*first);
+    }
+    // The row references, a stretch a copy: each id above the one before, and each row's data one row's size on from
+    // the last one's, the first at the place that the header gives. (So each lies in the block, by the header's end.)
+    while (p.done < pl.rows) {
+      const std::span<std::byte> room = scratch_->refs();
+      const std::uint32_t take = std::min<std::uint32_t>(static_cast<std::uint32_t>(room.size()) / stride, pl.rows - p.done);
+      if (take == 0) return PhaseA::Failed;
+      if (read + take * stride > kProofBytes || reader_.bytes() + take * stride + kProofSpare > opts_.budget.bytes ||
+          reader_.copies() + kProofCopies > opts_.budget.copies) {
+        return PhaseA::Running;
+      }
+      read += take * stride;
+      const std::span<std::byte> refs = room.first(std::size_t{take} * stride);
+      if (!reader_.copy_into(gt, Group::Params, p.block + refs_off + std::uint64_t{p.done} * stride, refs, 4)) {
+        fault(Group::Params);
+        return PhaseA::Running;
+      }
+      for (std::uint32_t k = 0; k < take; ++k, ++p.done) {
+        const ObjView ref(refs.subspan(std::size_t{k} * stride, stride));
+        const auto id = ref.integer(b_.field(Fld::PrId)), at = ref.integer(b_.field(Fld::PrData));
+        if (!id || *id < 0 || *id > 0xFFFF'FFFFLL || (p.done != 0 && *id <= p.ids[p.done - 1])) {
+          return miss_param(t, ParamMiss::Order);
+        }
+        if (!at || *at != std::int64_t{p.first} + std::int64_t{pl.row_size} * p.done) return miss_param(t, ParamMiss::Size);
+        p.ids[p.done] = static_cast<std::uint32_t>(*id);
+      }
+    }
+  }
+  return PhaseA::Passed;
+}
+
 bool ErBackend::param_lookup(const GameThread& gt, proto::ParamKind kind, std::uint32_t id, proto::ParamRowInfo& out,
                              RowSeen& seen) {
   seen = RowSeen::Unread;
@@ -275,76 +371,55 @@ bool ErBackend::param_lookup(const GameThread& gt, proto::ParamKind kind, std::u
   out.id = id;
   out.fields.clear();
   const ParamLayout* pl = d_.layout().find_param(proto::to_string(kind));
-  if (pl == nullptr) return true;  // the layout reads no such param: answered with nothing
-  const auto store = item_object(gt, Group::Params, Item::ParamStore);
-  if (!store) return false;
-  const auto tables = store->ptr(b_.field(Fld::PsTables));
-  const auto count = store->integer(b_.field(Fld::PsCount));
-  if (!tables || !count || *count < 0 || *count > 4096) {
+  const auto p = std::find_if(params_.begin(), params_.end(), [&](const ParamProof& q) { return q.layout == pl; });
+  if (pl == nullptr || p == params_.end()) return true;  // the layout reads no such param: answered with nothing
+  if (p->block == 0 || p->done != pl->rows) return false;  // not proved: prove_params comes first
+  const auto at = std::lower_bound(p->ids.begin(), p->ids.end(), id);
+  if (at == p->ids.end() || *at != id) {
+    seen = RowSeen::Missing;
+    return true;
+  }
+  // Its reference is read again, and still says what the proof read; then the row.
+  const auto row = static_cast<std::uint32_t>(at - p->ids.begin());
+  const auto ref = object(gt, Group::Params, Cls::ParamRow,
+                          p->block + d_.layout().param_list()->refs_off + std::uint64_t{row} * b_.stride_of(Cls::ParamRow),
+                          kParamRow);
+  if (!ref) return false;
+  const std::int64_t data = std::int64_t{p->first} + std::int64_t{pl->row_size} * row;
+  if (ref->integer(b_.field(Fld::PrId)) != std::optional<std::int64_t>(id) ||
+      ref->integer(b_.field(Fld::PrData)) != std::optional<std::int64_t>(data)) {
+    p->block = 0;  // the table is another by now: proved again before the next look-up
+    return false;
+  }
+  const std::span<std::byte> bytes = scratch_->slot(kRowData, pl->row_size);
+  if (bytes.size() != pl->row_size ||
+      !reader_.copy_into(gt, Group::Params, p->block + static_cast<std::uint64_t>(data), bytes)) {
     fault(Group::Params);
     return false;
   }
-  if (pl->slot >= *count || *tables == 0) return true;
-  const auto table_addr = reader_.copy<std::uint64_t>(gt, Group::Params, *tables + 8ull * pl->slot);
-  if (!table_addr) {
-    fault(Group::Params);
-    return false;
+  const ObjView view(bytes);
+  for (std::size_t k = 0; k < pl->fields.size() && k < 8; ++k) {
+    (void)out.fields.try_push_back(
+        proto::ParamField{static_cast<std::uint8_t>(k), view.integer(&pl->fields[k]).value_or(0)});
   }
-  if (*table_addr == 0) return true;
-  const auto table = object(gt, Group::Params, Cls::ParamTable, *table_addr, kParamTable);
-  if (!table) return false;
-  const auto rows = table->ptr(b_.field(Fld::PtRows));
-  const auto n = table->integer(b_.field(Fld::PtRowCount));
-  const std::uint32_t stride = b_.stride_of(Cls::ParamRow);
-  if (!rows || !n || *n < 0 || *n > 0x10000 || stride == 0) {
-    fault(Group::Params);
-    return false;
-  }
-  // A row size that disagrees with the layout's (the paramdef's) fails the group (ARCH §6.9).
-  if (const auto size = table->integer(b_.field(Fld::PtRowSize)); size && *size != pl->row_size) {
-    fault(Group::Params);
-    return false;
-  }
-  std::int64_t lo = 0, hi = *n;
-  while (lo < hi) {
-    const std::int64_t mid = lo + (hi - lo) / 2;
-    const auto row = object(gt, Group::Params, Cls::ParamRow, *rows + static_cast<std::uint64_t>(mid) * stride, kParamRow);
-    if (!row) return false;
-    const auto rid = row->integer(b_.field(Fld::PrId));
-    if (!rid) return false;
-    if (static_cast<std::int64_t>(id) < *rid) {
-      hi = mid;
-    } else if (static_cast<std::int64_t>(id) > *rid) {
-      lo = mid + 1;
-    } else {
-      const auto data = row->ptr(b_.field(Fld::PrData));
-      if (!data || *data == 0) return true;
-      const std::span<std::byte> bytes = scratch_->slot(kRowData, pl->row_size);
-      if (bytes.size() != pl->row_size || !reader_.copy_into(gt, Group::Params, *data, bytes)) {
-        fault(Group::Params);
-        return false;
-      }
-      const ObjView view(bytes);
-      for (std::size_t k = 0; k < pl->fields.size() && k < 8; ++k) {
-        (void)out.fields.try_push_back(
-            proto::ParamField{static_cast<std::uint8_t>(k), view.integer(&pl->fields[k]).value_or(0)});
-      }
-      seen = RowSeen::Found;
-      return true;
-    }
-  }
-  seen = RowSeen::Missing;
+  seen = RowSeen::Found;
   return true;
 }
 
 PhaseA ErBackend::params_phase_a(const GameThread& gt) {
-  const auto store = item_object(gt, Group::Params, Item::ParamStore);
-  if (!store) return tick_[roles::index(Item::ParamStore)] == kNull ? PhaseA::Running : PhaseA::Failed;
-  // The known rows are found (ids only, never text: the layout's [selftest]), and each read reads its row's size.
+  if (const PhaseA proved = prove_params(gt); proved != PhaseA::Passed) return proved;
+  // The known rows are found (ids only, never text: the layout's [selftest]).
   for (const std::uint32_t id : d_.layout().selftest().npc_param_ids) {
     proto::ParamRowInfo row;
     RowSeen seen = RowSeen::Unread;
-    if (!param_lookup(gt, proto::ParamKind::NpcParam, id, row, seen) || seen != RowSeen::Found) return PhaseA::Failed;
+    if (!param_lookup(gt, proto::ParamKind::NpcParam, id, row, seen)) return PhaseA::Running;
+    if (seen != RowSeen::Found) {
+      const auto& tables = d_.layout().params();
+      const auto npc = std::find_if(tables.begin(), tables.end(), [](const ParamLayout& p) {
+        return p.name == proto::to_string(proto::ParamKind::NpcParam);
+      });
+      return miss_param(static_cast<std::size_t>(npc - tables.begin()), ParamMiss::Known);
+    }
   }
   return PhaseA::Passed;
 }
@@ -370,7 +445,10 @@ void ErBackend::read_requests(const GameThread& gt, proto::WorldSnapshot& out) {
   text_count_ -= done;
 
   done = 0;
+  const PhaseA proved = param_count_ != 0 && book_.live(Group::Params) ? prove_params(gt) : PhaseA::Running;
+  if (proved == PhaseA::Failed) trip(Group::Params, GroupWhy::Proof);
   if (book_.live(Group::Params)) {
+    if (proved != PhaseA::Passed) return;  // the asks wait for the proof
     const std::size_t take = std::min<std::size_t>({param_count_, opts_.params_per_tick, proto::kMaxNewParams});
     for (; done < take; ++done) {
       proto::ParamRowInfo row;

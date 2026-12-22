@@ -10,6 +10,7 @@
 // back, never freed here (C5).
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -84,6 +85,17 @@ struct GroupCheck {
 
 // The outcome of a tick of phase A.
 enum class PhaseA : std::uint8_t { Running, Passed, Failed };
+
+// What turned the params off (Engine's K351): in what the table at the place the layout gives is not the one it means.
+enum class ParamMiss : std::uint8_t {
+  None,
+  Count,   // its count of rows is not the layout's
+  Bounds,  // its rows' data begin among the row references, or end past the place where the block says they do
+  Size,    // two neighbours' data lie another step apart than the layout's row size
+  Order,   // the ids don't rise from row to row
+  Known    // a known id has no row (the layout's [selftest])
+};
+[[nodiscard]] const char* to_string(ParamMiss m) noexcept;  // "none", "count", "bounds", "size", "order", "known"
 
 class ErBackend final : public proto::GameBackend {
  public:
@@ -385,6 +397,12 @@ class ErBackend final : public proto::GameBackend {
   // The near list's elements at the last snapshot, by its bounds; at most kWalkEntries of them are walked.
   [[nodiscard]] std::uint32_t near_all() const noexcept { return near_all_; }
   [[nodiscard]] std::uint64_t vtable_skips() const noexcept { return vtable_skips_; }
+  // Where the params are off with GroupWhy::Proof: in what, and at which table (its place among the layout's params).
+  // (Set once, on the game thread; any thread may read them.)
+  [[nodiscard]] ParamMiss param_miss() const noexcept {
+    return static_cast<ParamMiss>(param_miss_.load(std::memory_order_relaxed) & 0xFF);
+  }
+  [[nodiscard]] std::uint32_t param_missed() const noexcept { return param_miss_.load(std::memory_order_relaxed) >> 8; }
   // The characters the core tracks (SetTracked), for the render feed.
   [[nodiscard]] std::span<const proto::ChrHandle> tracked() const noexcept { return {tracked_.data(), tracked_count_}; }
 
@@ -433,6 +451,11 @@ class ErBackend final : public proto::GameBackend {
   std::optional<std::uint64_t> flag_block(const proto::GameThread& gt, const ObjView& flags, std::uint32_t group);
   PhaseA text_phase_a(const proto::GameThread& gt);
   PhaseA params_phase_a(const proto::GameThread& gt);
+  // The proof of every table the layout names, some of it a tick, and again where a table's block has moved: Failed
+  // sets param_miss_. Nothing is looked up before it has passed.
+  PhaseA prove_params(const proto::GameThread& gt);
+  // A table's block, down the layout's path: nothing on a fault of the read, 0 where it is not there (yet).
+  std::optional<std::uint64_t> param_block(const proto::GameThread& gt, const ParamLayout& pl);
   bool text_phase_b(const proto::GameThread& gt);
   void push_lifecycle(const proto::Lifecycle& l) noexcept;
   void trip(proto::Group g, GroupWhy why) noexcept;
@@ -440,6 +463,7 @@ class ErBackend final : public proto::GameBackend {
   void remember(std::uint64_t address, std::uint64_t value) noexcept;
   [[nodiscard]] bool structure_held(const proto::GameThread& gt);
   void count_fault(proto::Group g) noexcept;
+  void fill_health(proto::ReadHealth& out) const noexcept;
 
   SysLayer& sys_;
   const Discovery& d_;
@@ -522,6 +546,18 @@ class ErBackend final : public proto::GameBackend {
   };
   std::array<TextAsk, 64> text_asks_{};
   std::size_t text_count_ = 0;
+  // A param table's proof, and the ids of its rows as it read them: a look-up searches them here, and reads the one
+  // row's reference and its data in the game.
+  struct ParamProof {
+    const ParamLayout* layout = nullptr;
+    std::uint64_t block = 0;
+    std::uint32_t first = 0;         // where the first row's data begin
+    std::vector<std::uint32_t> ids;  // room for the layout's rows, made with the backend
+    std::uint32_t done = 0;          // the rows proved so far
+  };
+  std::vector<ParamProof> params_;  // one a table, in the layout's order
+  PhaseA miss_param(std::size_t table, ParamMiss miss) noexcept;  // Failed, with the reason kept
+  std::atomic<std::uint32_t> param_miss_{0};                      // the ParamMiss, and the table's place above it
   std::array<ParamAsk, 128> param_asks_{};
   std::size_t param_count_ = 0;
   std::array<proto::ChrHandle, 8> tracked_{};

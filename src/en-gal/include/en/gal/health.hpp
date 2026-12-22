@@ -65,6 +65,7 @@ enum class GroupWhy : std::uint8_t {
   PhaseB,         // a phase-B self-test failed
   Breaker,        // three hard faults in 60 s
   Off,            // off by design (status, until S8)
+  Proof,          // a param table is not the one the layout means (ErBackend::param_miss says in what)
 };
 [[nodiscard]] const char* to_string(GroupWhy w) noexcept;
 

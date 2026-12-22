@@ -73,6 +73,10 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     const GroupWhy why = discovery.report().groups[g];
     if (why != GroupWhy::None) book_.trip(static_cast<Group>(g), why);
   }
+  params_.reserve(discovery.layout().params().size());
+  for (const ParamLayout& p : discovery.layout().params()) {
+    params_.push_back(ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0});
+  }
 }
 
 ErBackend::~ErBackend() = default;
@@ -93,6 +97,11 @@ void ErBackend::fault(Group g) noexcept {
     return;
   }
   count_fault(g);
+}
+
+void ErBackend::fill_health(proto::ReadHealth& out) const noexcept {
+  book_.fill(out);
+  out.strikers_known = b_.field(Fld::ChrLastHit) != nullptr;
 }
 
 void ErBackend::count_fault(Group g) noexcept {
@@ -260,7 +269,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
     ++counter;
     building_ = false;
     faulted_before_ = 0;  // the next reading is judged on its own
-    book_.fill(out.health);
+    fill_health(out.health);
     return Unexpected{proto::ReadError::Unsteady};
   };
   out.session = proto::Session{};
@@ -351,7 +360,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
     }
     faulted_before_ = faulted_now_;
   }
-  book_.fill(out.health);
+  fill_health(out.health);
   if (reader_.spent()) return Unexpected{proto::ReadError::BudgetSpent};
   if (inert_) return Unexpected{proto::ReadError::Faulted};
   return {};
@@ -947,13 +956,14 @@ PhaseA ErBackend::phase_a(const GameThread& gt) {
     settle(Group::Place, !a || !b ? std::nullopt : std::optional<bool>(*a && *b));
   }
   if (book_.state(Group::Camera) == proto::GroupState::Untested) settle(Group::Camera, inst_ok(Group::Camera, Item::Camera));
-  // text: at least 20 tables; params: the known rows found, their sizes the layout's.
+  // text: at least 20 tables; params: each table proved the layout's, and the known rows found.
   if (book_.state(Group::Text) == proto::GroupState::Untested) {
     const PhaseA t = text_phase_a(gt);
     settle(Group::Text, t == PhaseA::Running ? std::nullopt : std::optional<bool>(t == PhaseA::Passed));
   }
   if (book_.state(Group::Params) == proto::GroupState::Untested) {
     const PhaseA t = params_phase_a(gt);
+    if (param_miss() != ParamMiss::None) trip(Group::Params, GroupWhy::Proof);
     settle(Group::Params, t == PhaseA::Running ? std::nullopt : std::optional<bool>(t == PhaseA::Passed));
   }
   if (inert_) {

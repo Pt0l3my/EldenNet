@@ -88,8 +88,17 @@ values = { 0 = "Alpha", 1 = "Beta", 2 = "Gamma", 3 = "Delta", -1 = "Alpha" }
 [bits.kinds]
 values = { 4 = "modal", 16 = "main", 256 = "map" }
 
+[param_list]
+off = 0x40
+step = 0x10
+len = 5
+hops = [0x18]
+refs_off = 0x20
+status = "confirmed"
+
 [param.InventedParam]
 slot = 4
+rows = 12
 row_size = 0x20
 status = "confirmed"
 fields = { name_id = { off = 0x0, ty = "i32" }, team = { off = 0x4, ty = "u8" } }
@@ -200,6 +209,13 @@ TEST_CASE("a layout reads for the build the gate matched, with every table") {
   const ParamLayout* param = layout->find_param("InventedParam");
   REQUIRE(param != nullptr);
   CHECK(param->row_size == 0x20);
+  CHECK(param->rows == 12);
+  REQUIRE(layout->param_list().has_value());
+  CHECK(layout->param_list()->off == 0x40);
+  CHECK(layout->param_list()->step == 0x10);
+  CHECK(layout->param_list()->len == 5);
+  CHECK(layout->param_list()->hops == std::vector<std::uint32_t>{0x18});
+  CHECK(layout->param_list()->refs_off == 0x20);
   CHECK(param->fields.size() == 2);
   CHECK(layout->fmg()->group_stride == 12);
   CHECK(layout->dlrf()->name_ptr_off == 8);
@@ -400,6 +416,26 @@ TEST_CASE("everything the read groups need must be there, with its type") {
   without_task.erase(task_at, task_end - task_at);
   CHECK(load_layout(gated(), without_task, no_task, LayoutMode::Release).has_value());
   CHECK(has_error(refusal(without_task), "layout.toml: task", "is missing"));
+}
+
+TEST_CASE("the param tables' list keeps to its form, and a table to its place in it") {
+  CHECK(has_error(refusal(changed("slot = 4\nrows = 12", "slot = 5\nrows = 12")), "layout.toml: param.InventedParam.slot",
+                  "is past the end of param_list"));
+  CHECK(has_error(refusal(changed("rows = 12\n", "")), "layout.toml: param.InventedParam.rows", "is missing"));
+  // A table of one row has no neighbours to measure a row's size between.
+  CHECK(refusal(changed("rows = 12", "rows = 1")).size() == 1);
+  CHECK(has_error(refusal(changed("hops = [0x18]", "hops = [0x1C]")), "layout.toml: param_list.hops[0]",
+                  "must be a multiple of 8"));
+  CHECK(has_error(refusal(changed("hops = [0x18]", "hops = [8, 8, 8, 8, 8]")), "layout.toml: param_list.hops",
+                  "has more than 4 steps"));
+  CHECK(has_error(refusal(changed("step = 0x10\nlen = 5", "step = 0x14\nlen = 5")), "layout.toml: param_list",
+                  "off and step are multiples of 8"));
+  CHECK(has_error(refusal(changed("refs_off = 0x20\nstatus = \"confirmed\"", "refs_off = 0x20\nstatus = \"lead\"")),
+                  "layout.toml: param_list", "is a lead, which a release build refuses"));
+  // No step at all: the entry's word is the block's own place.
+  const auto flat = load_layout(gated(), changed("hops = [0x18]", "hops = []"), kNeeds, LayoutMode::Release);
+  REQUIRE(flat.has_value());
+  CHECK(flat->param_list()->hops.empty());
 }
 
 TEST_CASE("the task, the provenance and the self-test ids keep to their forms") {

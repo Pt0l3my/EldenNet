@@ -258,6 +258,7 @@ const char* to_string(GroupWhy w) noexcept {
     case GroupWhy::PhaseB: return "phase_b";
     case GroupWhy::Breaker: return "breaker";
     case GroupWhy::Off: return "off";
+    case GroupWhy::Proof: return "proof";
   }
   return "none";
 }

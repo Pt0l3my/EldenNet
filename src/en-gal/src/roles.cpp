@@ -70,7 +70,7 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Character, "block_id", Kind::Int, kWorld, false},
     {Cls::Character, "on_screen", Kind::Bit, kWorld, false},
     {Cls::Character, "dead", Kind::Bit, kWorld, false},
-    {Cls::Character, "last_hit_by", Kind::Int, kCombat, false},
+    {Cls::Character, "last_hit_by", Kind::Int, kCombat, true},  // without it, ReadHealth::strikers_known is false
     {Cls::Character, "parts", Kind::Ptr, kWorld, false},
     {Cls::PlayerCharacter, "locked_on", Kind::Int, kCombat, true},
     {Cls::PlayerCharacter, "ride_state", Kind::Int, kPlayer, true},
@@ -144,13 +144,13 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::FmgGroup, "offset_index", Kind::Int, kText, false},
     {Cls::FmgGroup, "first_id", Kind::Int, kText, false},
     {Cls::FmgGroup, "last_id", Kind::Int, kText, false},
-    {Cls::ParamStore, "tables", Kind::Ptr, kParams, false},
-    {Cls::ParamStore, "count", Kind::Int, kParams, false},
-    {Cls::ParamTable, "rows", Kind::Ptr, kParams, false},
+    // A param table's block (package 50): how many rows it has, where the first one's data begin and where the last
+    // one's have ended; and a row's reference, its id and where its data begin. Every place is from the block's start.
     {Cls::ParamTable, "row_count", Kind::Int, kParams, false},
-    {Cls::ParamTable, "row_size", Kind::Int, kParams, true},
+    {Cls::ParamTable, "data_off", Kind::Int, kParams, false},
+    {Cls::ParamTable, "data_end", Kind::Int, kParams, false},
     {Cls::ParamRow, "id", Kind::Int, kParams, false},
-    {Cls::ParamRow, "data", Kind::Ptr, kParams, false},
+    {Cls::ParamRow, "data", Kind::Int, kParams, false},
     // The state of the subtitle of a talk's line and of an event's line (the twenty-seventh round; Engine's names,
     // WHY§1005): a byte each, leads. What a value says is the layout's to note, a build at a time.
     {Cls::Menus, "subtitle_talk", Kind::Int, kUi, true},
@@ -332,7 +332,7 @@ std::span<const Item> items_of(Group g) noexcept {
   return {};
 }
 
-Bound::Bound(const Layout& layout) noexcept {
+Bound::Bound(const Layout& layout) noexcept : param_list_(layout.param_list().has_value()) {
   for (std::size_t c = 0; c < kClsCount; ++c) cls_[c] = layout.find_class(kClasses[c]);
   for (std::size_t f = 0; f < kFldCount; ++f) {
     const ClassLayout* c = cls_[static_cast<std::size_t>(kFields[f].cls)];
@@ -384,6 +384,10 @@ std::optional<Bound::Gap> Bound::gap(Group g) const noexcept {
   }
   for (const Fld f : also_of(g)) {
     if (auto gap = check_field(*this, f)) return gap;
+  }
+  if (g == Group::Params) {
+    if (!param_list_) return Gap{"param_list", "is missing: where the param tables' list is"};
+    if (size_of(Cls::ParamStore) == 0) return Gap{label(Cls::ParamStore), "has no copy size or stride"};
   }
   for (std::size_t e = 0; e < kEnumCount; ++e) {
     const FieldSpec& s = kFields[index(kEnums[e].field)];

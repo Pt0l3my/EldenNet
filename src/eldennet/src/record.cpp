@@ -45,7 +45,7 @@ constexpr std::array<std::string_view, 6> kChanges = {"phase", "gate_opened", "g
 constexpr std::array<std::string_view, 5> kCommands = {"noop", "set_watch_flags", "set_tracked", "resolve_text",
                                                        "resolve_params"};
 
-constexpr std::array<Key, 93> kKeys = {{
+constexpr std::array<Key, 94> kKeys = {{
     {"t", Type::Unsigned},
     {"k", Type::Word, Type::Object, kKinds},
     // header
@@ -69,6 +69,7 @@ constexpr std::array<Key, 93> kKeys = {{
     {"faults", Type::Unsigned},
     {"task_us_last", Type::Unsigned},
     {"task_us_p99", Type::Unsigned},
+    {"strikers_known", Type::Boolean},
     {"session", Type::Object},
     {"role", Type::Word, Type::Object, kRoles},
     {"is_my_world", Type::Boolean},
@@ -254,6 +255,7 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
   w.end_array();
   w.number("task_us_last", s.health.task_us_last);
   w.number("task_us_p99", s.health.task_us_p99);
+  w.boolean("strikers_known", s.health.strikers_known);
   w.end_object();
   w.begin_object("session");
   w.word("role", name_of(s.session.role, kRoles));
@@ -553,6 +555,7 @@ bool read_snap(const Json& j, RecordedLine& out) {
   }
   s->health.task_us_last = narrow<std::uint32_t>(unsigned_of(*health, "task_us_last"));
   s->health.task_us_p99 = narrow<std::uint32_t>(unsigned_of(*health, "task_us_p99"));
+  if (health->contains("strikers_known")) s->health.strikers_known = bool_of(*health, "strikers_known");
   if (const auto session = j.find("session"); session != j.end() && session->is_object()) {
     s->session.role = static_cast<proto::MultiplayRole>(index_of(*session, "role", kRoles).value_or(0));
     s->session.is_my_world = bool_of(*session, "is_my_world");

@@ -168,6 +168,7 @@ bool Layout::has_leads() const noexcept {
   const auto lead = [](LayoutStatus s) { return s == LayoutStatus::Lead; };
   if (task_ && lead(task_->status)) return true;
   if (fmg_ && lead(fmg_->status)) return true;
+  if (param_list_ && lead(param_list_->status)) return true;
   if (dlrf_ && lead(dlrf_->status)) return true;
   // A field's own status counts where it states one: a lead field in a confirmed class is a lead all the same.
   const auto lead_field = [&](const std::vector<FieldLayout>& fields) {
@@ -509,6 +510,8 @@ void read_param(const toml::table& t, std::string name, const std::string& path,
   Table p(t, path, errors);
   out.name = std::move(name);
   if (const auto slot = p.integer("slot", true, 0, 1023)) out.slot = static_cast<std::uint32_t>(*slot);
+  // (Two rows at the least: a row's size is measured between neighbours, and a table of one row has none.)
+  if (const auto rows = p.integer("rows", true, 2, 0xFFFF)) out.rows = static_cast<std::uint32_t>(*rows);
   const auto row = p.integer("row_size", true, 1, kMaxCopySize);
   if (row) out.row_size = static_cast<std::uint32_t>(*row);
   out.status = read_status(p, errors).value_or(LayoutStatus::Lead);
@@ -1033,6 +1036,30 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     f.done();
     layout.fmg_ = std::move(out);
   }
+  if (const toml::table* list = root.table("param_list", false)) {
+    Table l(*list, "param_list", errors);
+    ParamList out;
+    if (const auto off = l.integer("off", true, 0, kMaxFarOffset - 1)) out.off = static_cast<std::uint32_t>(*off);
+    if (const auto step = l.integer("step", true, 8, 0x1000)) out.step = static_cast<std::uint32_t>(*step);
+    if (const auto len = l.integer("len", true, 1, 4096)) out.len = static_cast<std::uint32_t>(*len);
+    if (const auto refs = l.integer("refs_off", true, 0, 0x1000)) out.refs_off = static_cast<std::uint32_t>(*refs);
+    if (out.off % 8 != 0 || out.step % 8 != 0) errors.add("param_list", "holds pointers: off and step are multiples of 8");
+    if (const toml::array* hops = l.array("hops", true)) {
+      if (hops->size() > kMaxParamHops) errors.add(l.where("hops"), "has more than " + std::to_string(kMaxParamHops) + " steps");
+      for (std::size_t i = 0; i < hops->size() && i < kMaxParamHops; ++i) {
+        const std::string where = toml_read::indexed(l.where("hops"), i);
+        const auto hop = toml_read::integer_of(*hops->get(i), where, errors, 0, 0xFFFF);
+        if (hop && *hop % 8 != 0) errors.add(where, "must be a multiple of 8");
+        if (hop) out.hops.push_back(static_cast<std::uint32_t>(*hop));
+      }
+    }
+    out.status = read_status(l, errors).value_or(LayoutStatus::Lead);
+    l.done();
+    layout.param_list_ = std::move(out);
+    for (const ParamLayout& p : layout.params_) {
+      if (p.slot >= layout.param_list_->len) errors.add("param." + p.name + ".slot", "is past the end of param_list");
+    }
+  }
   if (const toml::table* dlrf = root.table("dlrf", false)) {
     Table d(*dlrf, "dlrf", errors);
     DlrfLayout out;
@@ -1138,6 +1165,7 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     const auto refuse = [&](const std::string& path) { errors.add(path, "is a lead, which a release build refuses"); };
     if (layout.task_ && layout.task_->status == LayoutStatus::Lead) refuse("task");
     if (layout.fmg_ && layout.fmg_->status == LayoutStatus::Lead) refuse("fmg");
+    if (layout.param_list_ && layout.param_list_->status == LayoutStatus::Lead) refuse("param_list");
     if (layout.dlrf_ && layout.dlrf_->status == LayoutStatus::Lead) refuse("dlrf");
     // A lead class is refused whole, whatever its fields say of themselves; in a confirmed one, each field that
     // says it is a lead.

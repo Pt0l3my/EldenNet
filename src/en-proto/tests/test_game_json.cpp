@@ -67,6 +67,7 @@ ReadHealth sample_health() {
   h.of(Group::Status) = {GroupState::Untested, false, 0};
   h.task_us_last = 187;
   h.task_us_p99 = 412;
+  h.strikers_known = false;
   return h;
 }
 

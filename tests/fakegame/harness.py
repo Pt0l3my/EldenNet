@@ -10526,7 +10526,6 @@ TEMPLATE_TRUTH = {
     "view.aspect": lambda L, T: L["EyeRigImp"]["view_aspect"]["off"],
     "event_flags.map": lambda L, T: L["MarkLedgerImp"]["map_head"]["off"],
     "event_flags.holder_base": lambda L, T: L["MarkLedgerImp"]["holder"]["off"],
-    "param_store.count": lambda L, T: L["TableVaultImp"]["table_count"]["off"],
 }
 # Fields whose names the template and --describe share, by class: template class -> describe class.
 SAME_NAMES = {"character": "Actor", "character_parts": "ActorParts", "vitals": "VitalsPart",
@@ -11247,8 +11246,8 @@ def job_tables(result, d, foes, pictured, folder):
     need(params.get("there") is True and params.get("tables_found") == 7 and params.get("failed") == 0 and
          params.get("items") == 12 + 200 + 9 + 64 + 12 + 700 + 24,
          "the params' store: %s" % {k: v for k, v in params.items() if k != "samples"}, failures)
-    looked = rows_by(t.get("param_lookups") or [], 3)
-    need(any(81100 <= r[0] <= 81600 and r[2] == 6 * 8 for r in looked), "the near characters' kinds looked up: %s" % looked[:6], failures)
+    looked, listed = rows_by(t.get("param_lookups") or [], 3), result.paths["truth"]["layout"]["TableVaultImp"]["list"]
+    need(any(81100 <= r[0] <= 81600 and r[2] == listed["off"] + 6 * listed["step"] for r in looked), "the near characters' kinds looked up: %s" % looked[:6], failures)
     need(t.get("text_wanted", 0) >= 1, "a line's number was asked for: %s" % t.get("text_wanted"), failures)
     # No text: no two units of the invented strings stand together in any sample's words.
     letters = {ord(a) | (ord(b) << 16) for a, b in zip("Invented phrase", "nvented phrase")}

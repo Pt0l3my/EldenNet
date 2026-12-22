@@ -767,31 +767,46 @@ class MarkLedgerImp {  // CSEventFlagMan's role
   std::uint8_t* holder = nullptr;   // 0x20: the blocks of mode 1
 };
 
-// The param tables (our own layout): a table per slot, each a sorted list of row references, each row's bytes.
-struct ParamRowRef {   // stride 0x10
+// The param tables (our own layout, of the shape the game's has: package 50): the store holds its list of entries in
+// itself; from an entry's word two pointers on lies a table's one block: its header, its rows' references by rising
+// ids, and the rows' data, one after another. Every place in a block is from its start.
+struct ParamRowRef {   // stride 0x18
   std::uint32_t id;    // 0x00
   std::uint32_t spare;
-  const void* data;    // 0x08
+  std::uint64_t data;  // 0x08
+  std::uint64_t end;   // 0x10: where the rows' data end, in each reference alike
 };
-struct ParamSheet {
-  const ParamRowRef* rows;   // 0x00
-  std::uint16_t row_count;   // 0x08
-  std::uint16_t row_size;    // 0x0A
-  std::uint32_t spare;
-  std::uint64_t spare1;      // to 0x18
+struct ParamSheet {         // a block's header; its references follow it
+  std::uint32_t names_off;  // 0x00: where the data end, in 32 bits
+  std::uint16_t spare;
+  std::uint16_t row_count;  // 0x06
+  std::uint64_t spare1;
+  std::uint64_t data_end;   // 0x10
+  std::uint32_t data_off;   // 0x18
+  std::uint32_t spare2[5];  // to 0x30
+};
+struct SheetCase {          // what an entry's shelf points to, and what that points to: two objects of one shape
+  std::uint64_t spare[5];
+  const void* next;         // 0x28
+  std::uint64_t spare1[2];  // to 0x40
 };
 struct NpcRow {              // 0x10 bytes
   std::int32_t name_id;      // 0x00
   std::uint8_t team;         // 0x04
   std::uint8_t spare[11];
 };
-inline constexpr std::uint32_t kNpcSheetSlot = 6;
+inline constexpr std::uint32_t kNpcSheetSlot = 6, kSheets = 8;
 class TableVaultImp {  // SoloParamRepository's role
  public:
   virtual std::uint32_t vault_kind() const;
   std::uint32_t table_count = 0;  // 0x08
   std::uint32_t spare = 0;
-  ParamSheet** tables = nullptr;  // 0x10
+  std::uint64_t spare1[2]{};
+  struct Entry {                  // stride 0x30
+    SheetCase* shelf = nullptr;   // 0x00
+    std::uint64_t spare[5]{};
+  };
+  Entry list[kSheets];            // 0x20
 };
 
 // The text tables (our own layout): a header, its groups of consecutive ids, an offset per id (0: none), and the

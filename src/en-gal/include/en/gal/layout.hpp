@@ -130,8 +130,9 @@ struct BitsTable {
 
 struct ParamLayout {
   std::string name;
-  std::uint32_t slot = 0;
-  std::uint32_t row_size = 0;
+  std::uint32_t slot = 0;      // its place in the store's list
+  std::uint32_t rows = 0;      // with the row's size, the proof that this place holds the table meant (K351): both are
+  std::uint32_t row_size = 0;  // tested before the first use
   LayoutStatus status = LayoutStatus::Lead;
   std::vector<FieldLayout> fields;
 };
@@ -169,6 +170,17 @@ struct FmgLayout {
   std::vector<std::uint32_t> place_names;  // the tables of place names, likewise
   LayoutStatus status = LayoutStatus::Lead;
 };
+
+// The way to the game's param tables (package 50; Engine's K351), all of it the build's: a list that stands in the store
+// itself, a word an entry; from that word a pointer at each of `hops` in turn, the last of them the table's block; and
+// in the block the row references, from `refs_off` on (their step is class.param_row's).
+struct ParamList {
+  std::uint32_t off = 0, step = 0, len = 0;
+  std::vector<std::uint32_t> hops;
+  std::uint32_t refs_off = 0;
+  LayoutStatus status = LayoutStatus::Lead;
+};
+inline constexpr std::uint32_t kMaxParamHops = 4;
 
 struct DlrfLayout {
   std::uint32_t name_ptr_off = 0;
@@ -287,6 +299,7 @@ class Layout {
   [[nodiscard]] const std::vector<EnumTable>& enums() const noexcept { return enums_; }
   [[nodiscard]] const std::vector<ParamLayout>& params() const noexcept { return params_; }
   [[nodiscard]] const std::optional<FmgLayout>& fmg() const noexcept { return fmg_; }
+  [[nodiscard]] const std::optional<ParamList>& param_list() const noexcept { return param_list_; }
   [[nodiscard]] const std::optional<DlrfLayout>& dlrf() const noexcept { return dlrf_; }
   [[nodiscard]] const SelfTestIds& selftest() const noexcept { return selftest_; }
   // Schema 2: the build's table and where it came from. A schema 1 file has neither.
@@ -333,6 +346,7 @@ class Layout {
   std::vector<BitsTable> bits_;
   std::vector<ParamLayout> params_;
   std::optional<FmgLayout> fmg_;
+  std::optional<ParamList> param_list_;
   std::optional<DlrfLayout> dlrf_;
   SelfTestIds selftest_;
   std::uint32_t schema_ = 1;

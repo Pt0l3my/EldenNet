@@ -346,35 +346,50 @@ FG::PhraseBookImp* make_phrase_book() {
   return book;
 }
 
+// One sheet's block, with room for `n` rows of `size` bytes: its header, and its references as `id_of` gives the ids.
+template <class IdOf>
+std::uint8_t* make_sheet(std::uint32_t n, std::uint32_t size, IdOf&& id_of) {
+  const std::uint32_t data = sizeof(FG::ParamSheet) + n * sizeof(FG::ParamRowRef), end = data + n * size;
+  auto* block = static_cast<std::uint8_t*>(alloc_block(end));
+  auto* head = new (block) FG::ParamSheet{};
+  head->names_off = end;
+  head->row_count = static_cast<std::uint16_t>(n);
+  head->data_end = end;
+  head->data_off = data;
+  auto* refs = reinterpret_cast<FG::ParamRowRef*>(block + sizeof(FG::ParamSheet));
+  for (std::uint32_t i = 0; i < n; ++i) refs[i] = FG::ParamRowRef{id_of(i), 0, data + std::uint64_t{size} * i, end};
+  return block;
+}
+
 FG::TableVaultImp* make_table_vault() {
   auto* vault = make<FG::TableVaultImp>();
+  const auto put = [&](std::uint32_t slot, const std::uint8_t* block) {
+    auto* inner = make<FG::SheetCase>();
+    inner->next = block;
+    auto* shelf = make<FG::SheetCase>();
+    shelf->next = inner;
+    vault->list[slot].shelf = shelf;
+  };
   constexpr std::uint32_t kRows = 24;  // six of the actors' kinds (fill_actor), and more that never stand anywhere
-  auto* rows = static_cast<FG::ParamRowRef*>(alloc_block(sizeof(FG::ParamRowRef) * kRows));
-  auto* data = static_cast<FG::NpcRow*>(alloc_block(sizeof(FG::NpcRow) * kRows));  // one after another, as a sheet's are
+  std::uint8_t* npcs = make_sheet(kRows, sizeof(FG::NpcRow), [](std::uint32_t i) {
+    return i < 6 ? 81000 + 100 * (i + 1) : 90000 + i;  // the actors' npc_param_ids first
+  });
   for (std::uint32_t i = 0; i < kRows; ++i) {
-    auto* row = new (data + i) FG::NpcRow{};
+    auto* row = new (npcs + sizeof(FG::ParamSheet) + kRows * sizeof(FG::ParamRowRef) + i * sizeof(FG::NpcRow)) FG::NpcRow{};
     row->name_id = static_cast<std::int32_t>(i < 6 ? 1100 + (i + 1) % 3 : 8000 + i);  // (8008, 8015, 8022: no string)
     row->team = static_cast<std::uint8_t>(10 + (i + 1) % 3);
-    rows[i] = FG::ParamRowRef{i < 6 ? 81000 + 100 * (i + 1) : 90000 + i, 0, row};  // the actors' npc_param_ids first
   }
-  auto* sheet = make<FG::ParamSheet>();
-  *sheet = FG::ParamSheet{rows, static_cast<std::uint16_t>(kRows), static_cast<std::uint16_t>(sizeof(FG::NpcRow)), 0, 0};
-  auto** tables = static_cast<FG::ParamSheet**>(alloc_block(sizeof(void*) * 8));
-  tables[FG::kNpcSheetSlot] = sheet;
+  put(FG::kNpcSheetSlot, npcs);
   // Five more, for the tables' survey alone: invented rows of a constant size, by rising ids.
   const std::array<std::array<std::uint32_t, 4>, 5> more{{
       {0, 12, 0x20, 10}, {1, 200, 0x40, 1000}, {2, 9, 0x18, 70000}, {4, 64, 0x30, 1}, {7, 700, 0x10, 500000}}};
   for (const auto& [slot, n, size, first] : more) {
-    auto* refs = static_cast<FG::ParamRowRef*>(alloc_block(sizeof(FG::ParamRowRef) * n));
-    auto* bytes = static_cast<std::uint8_t*>(alloc_block(std::size_t{size} * n));
-    for (std::uint32_t i = 0; i < n; ++i) refs[i] = FG::ParamRowRef{first + i * (1 + i % 3), 0, bytes + std::size_t{size} * i};
-    for (std::uint32_t i = 1; i < n; ++i) refs[i].id = std::max(refs[i].id, refs[i - 1].id + 1);
-    auto* one = make<FG::ParamSheet>();
-    *one = FG::ParamSheet{refs, static_cast<std::uint16_t>(n), static_cast<std::uint16_t>(size), 0, 0};
-    tables[slot] = one;
+    std::uint32_t last = first - 1;
+    put(slot, make_sheet(n, size, [&, begin = first](std::uint32_t i) {
+          return last = std::max(begin + i * (1 + i % 3), last + 1);
+        }));
   }
-  vault->tables = tables;
-  vault->table_count = 8;
+  vault->table_count = FG::kSheets;
   return vault;
 }
 

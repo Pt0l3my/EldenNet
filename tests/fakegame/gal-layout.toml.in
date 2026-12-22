@@ -256,17 +256,25 @@ rtti = "FG::TableVaultImp"
 singleton = "TableVault"
 copy_size = 0x18
 status = "confirmed"
-fields = { count = { off = 0x8, ty = "u32", group = "params" }, tables = { off = 0x10, ty = "ptr", group = "params" } }
+fields = {}
 
 [class.param_table]
-copy_size = 0x18
+copy_size = 0x30
 status = "confirmed"
-fields = { rows = { off = 0x0, ty = "ptr", group = "params" }, row_count = { off = 0x8, ty = "u16", group = "params" }, row_size = { off = 0xA, ty = "u16", group = "params" } }
+fields = { row_count = { off = 0x6, ty = "u16", group = "params" }, data_off = { off = 0x18, ty = "u32", group = "params" }, data_end = { off = 0x10, ty = "u64", group = "params" } }
 
 [class.param_row]
-stride = 0x10
+stride = 0x18
 status = "confirmed"
-fields = { id = { off = 0x0, ty = "u32", group = "params" }, data = { off = 0x8, ty = "ptr", group = "params" } }
+fields = { id = { off = 0x0, ty = "u32", group = "params" }, data = { off = 0x8, ty = "u64", group = "params" } }
+
+[param_list]
+off = 0x20
+step = 0x30
+len = 8
+hops = [0x28, 0x28]
+refs_off = 0x30
+status = "confirmed"
 
 [enum.lobby]
 values = { 10 = "None", 11 = "Hosting", 12 = "Joined" }
@@ -283,6 +291,7 @@ values = { 0 = "OnFoot", 3 = "Riding" }
 
 [param.NpcParam]
 slot = 6
+rows = 24
 row_size = 0x10
 status = "confirmed"
 fields = { name_id = { off = 0x0, ty = "i32" }, team = { off = 0x4, ty = "u8" } }

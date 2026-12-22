@@ -99,7 +99,7 @@ enum class Fld : std::uint8_t {
   View, ViewMatrix, ViewFov, ViewAspect,
   Divisor, FlagMap, HolderBase, NodeLeft, NodeParent, NodeRight, NodeKey, NodeMode, NodeValue,
   MsgTables, MsgCount, FmgGroupCount, FmgGroupsOff, FmgOffsetsOff, FgOffsetIndex, FgFirst, FgLast,
-  PsTables, PsCount, PtRows, PtRowCount, PtRowSize, PrId, PrData,
+  PtRowCount, PtDataOff, PtDataEnd, PrId, PrData,
   SubtitleTalk, SubtitleEvent,
   SummonList, SummonGroups, SummonCount, SummonHead, SummonSlots, SummonChr,
   TalkRecordPtr, TalkSpeaker, TalkLastSpeaker, TalkLine,
@@ -171,6 +171,7 @@ class Bound {
   std::array<const ClassLayout*, kClsCount> cls_{};
   std::array<const FieldLayout*, kFldCount> fld_{};
   std::array<const EnumTable*, kEnumCount> enum_{};
+  bool param_list_ = false;  // the layout says where the param tables' list is (params needs it)
 };
 
 }  // namespace en::gal::roles
