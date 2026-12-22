@@ -256,10 +256,10 @@ TEST_CASE("one load names every error: a prompt's cap and a seed's rule together
     REQUIRE(at != std::string::npos);
     f->text.replace(at, from.size(), to);
   };
-  std::string words;
-  for (int i = 0; i < 13; ++i) words += "immeasurably ";  // few words, many tokens: past block 2's cap
-  change("personas/bernahl.toml", "summary = \"A veteran knight", "summary = \"A " + words + "veteran knight");
-  change("archetypes/demi_human.toml", "engaged = [", "engaged = [\n  \"One. Two. Three.\",");
+  std::string words;  // few words and many tokens: within the field's own limit, past block 2's
+  for (int i = 0; i < 13; ++i) words += "immeasurably-immeasurably-immeasurably ";
+  change("personas/bernahl.toml", "appearance = \"", "appearance = \"" + words);
+  change("archetypes/demi_human.toml", "\"Shiny one! Get it!\"", "\"One. Two. Three.\"");
   const auto parts = make_content(files, Realm::Game);
   REQUIRE_FALSE(parts.has_value());
   const auto names = [&](std::string_view file, std::string_view problem) {
