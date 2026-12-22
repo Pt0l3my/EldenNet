@@ -3,6 +3,7 @@
 // data is invented.
 #include <doctest.h>
 
+#include <algorithm>
 #include <array>
 #include <memory>
 #include <string>
@@ -95,13 +96,21 @@ TEST_CASE("every shipped character's rows resolve to them alone, in either realm
   REQUIRE(shipped.row("boc") != nullptr);
   CHECK(shipped.row("boc")->entity_ids.empty());
   for (const Realm realm : {Realm::Game, Realm::Eval}) {
-    const IdentityIndex ix = IdentityIndex::build(shipped, realm);
+    IdentityIndex ix = IdentityIndex::build(shipped, realm);
     std::size_t rows = 0;
     for (const PersonaRow& r : shipped.rows) {
       if (r.test_only) continue;
+      const std::vector<PersonaStage>& stages = shipped.persona(r.id)->stages;
       for (const NpcParamRow& n : r.npc_params) {
         CAPTURE(n.param);
         ++rows;
+        // A body the persona takes on later is no one's until that stage.
+        const auto from =
+            std::find_if(stages.begin(), stages.end(), [&](const PersonaStage& x) { return x.id == n.from_stage; });
+        const std::size_t stage = n.from_stage.empty() ? 0 : static_cast<std::size_t>(from - stages.begin());
+        ix.at_stages([](std::size_t) { return std::size_t{0}; });
+        CHECK(ix.resolve(chr(n.param)).has_value() == (stage == 0));
+        ix.at_stages([&](std::size_t) { return stage; });
         const auto b = ix.resolve(chr(n.param));
         REQUIRE(b.has_value());
         CHECK(shipped.personas[b->persona].id == r.id);
@@ -109,6 +118,7 @@ TEST_CASE("every shipped character's rows resolve to them alone, in either realm
       }
     }
     CHECK(ix.rows() == rows);  // no row under two characters
+    ix.at_stages([](std::size_t) { return std::size_t{0}; });
     const auto kale = ix.resolve(chr(32000000));
     REQUIRE(kale.has_value());
     CHECK(shipped.personas[kale->persona].id == "kale");
