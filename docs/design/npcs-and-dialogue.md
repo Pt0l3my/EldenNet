@@ -612,7 +612,8 @@ character profile, are an **error** (a warning in the player's own files, §4.7)
 **Opener rule (code):**
 - a reply may begin with at most one interjection, and a second leading interjection is stripped;
 - an interjection from the global set (*Oh, Ah, Ahh, Hm, Hmm, Well, Heh*) that is not in the persona's `openers` is stripped;
-- the same opener in two consecutive replies is stripped the second time;
+- an opener is stripped unless the last two replies shown had none, and the one used last is always stripped, unless the
+  persona has no other (since 2026-12-22, WHY§1538; before, only the same opener in two consecutive replies);
 - a sentence left with interjections alone is never shown alone: it leads the next sentence that passes, its trailing comma, semicolon, colon or dash a full stop; it is not the reply's first sentence for §8.4, so a hard hit in the next is the first sentence's (regenerate, then deflect); a reply of interjections alone is a hard hit of the first sentence (WHY§805, §809).
 
 **Tic counters:** each tic is counted per conversation. When a tic reaches `max_per_conversation`, block 11 adds: "'{tic}' has had its turn in this talk; say the rest in other words." A later repeat is a soft-lint record, counted against C10.
@@ -2888,7 +2889,10 @@ If a density assertion fails, the fix is in data (pacing values and cooldowns), 
 
 ### 9.7 Call-out (DESIGN §9.6; ships in v0.6)
 
-- **Gate** (at open and at send): the target's `dialogue` allowance holds (§1.4); no boss fight; not in combat; no engaged (≥ 0.6) hostile ≤ 25 m; **no hostile ≤ 10 m, the target included** (J1 #18). The target must be a card with `replies`, chosen by lock-on or by cone ≤ 20 m (§5.2 rule 6), so the usable window is 10–20 m; a non-hostile character converses instead (O45). An unaware sentry is fair game.
+- **Gate** (at open and at send): the target's `dialogue` allowance holds (§1.4); no boss fight; not in combat; no
+  engaged (≥ 0.6) hostile ≤ 25 m; **no hostile ≤ 10 m, the target included** (J1 #18). The target must be a card with
+  `replies`, chosen by lock-on or by cone ≤ 20 m (§5.2 rule 6; as built, by the cone: below), so the usable window is
+  10–20 m; a non-hostile character converses instead (O45). An unaware sentry is fair game.
 - **Box:** "Call out to {label}". 80 chars, with a red edge reading "the world does not wait". The same input capture as chat. Danger closes it and keeps the draft.
 - **Rules:**
   - each call is one exchange, and the player may call again (O31);
@@ -2920,6 +2924,21 @@ sequenceDiagram
 *Since 2026-11-22 (WHY§364 (5), WHY§399, WHY§420):* the call-out box waits for v0.6 with the rest of the call-out,
 though the roadmap had it beside the chat box in v0.2 (S11.4.c, now S15.1.a). The first conversation takes no target by
 §5.2's rule 6, and its UI model has no call-out verb or `OpenCallout` event until then.
+
+*As built (2026-12-22, S15.1.a; WHY§1528 to WHY§1531):* the talk key asks the conversation first and the call-out only
+when that finds nobody.
+
+- **Target:** by the camera's cone, within 20 m. A lock-on counts as danger to both gates, so the key says "Not now:
+  danger is near." The hint, "Call out" with the card's label, shows once the same character has led for 500 ms and the
+  moment is safe. A card's character that is no foe may be called out to at any distance up to 20 m.
+- **Box:** the chat box's surface with a flag, at the foot of its panel; it takes the keys and leaves the mouse to the
+  game. It closes with Enter, not with the reply. It also closes when the character is gone or 24 m off, and keeps the
+  draft for a minute for the same character. While it is open or an answer is awaited, no NPC starts a line of its own.
+- **Reply:** the card's block and the pools' frame first, then `prompts/callout/02_task.j2`. The line is checked as a
+  pool line of 12 words at most. After 3.5 s, or with no model for the job, a written `addressed` line is said. It waits
+  for no sleep signal (O44) and no pacing, and no NPC starts a line within 3 s of it, as after a conversation. A new
+  call-out takes the place of one still awaited.
+- **Kept:** nothing but `CalloutSent` and `CalloutReplied`, for the session, and the call's row in AI › Requests.
 
 ### 9.8 NPC-to-NPC exchanges (O34, O39)
 

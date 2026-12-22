@@ -994,6 +994,8 @@ C14 keeps all 5.5 lines chosen on average (3.4 under 280). Trimming it back wait
   place reached (it brings its gate; `region()` does not), and KN12 also reports a `reached()` whose region has no
   gate in `knowledge/floors.toml` yet.
   *Since 2026-12-22 (WHY§1499):* KN13 warns of a world stage whose `boss` has a profile and which names no `about`.
+  *Since 2026-12-22 (WHY§1532):* KN14 warns of each later truth (`knows_when`) of a character that a prompt leaves out
+  at one of the test states, where more than four hold.
 - **`eldennet-engine kb-draft --persona boc --export <the player's own FMG export>`** (an addition to DESIGN §2.2's
   tool list) is offline and deterministic:
   1. it reads the persona's catalogue block and the aliases' `note`s, the persona file, and the **author's own local export** through `fmg-import`'s database (ARCH §12.3);

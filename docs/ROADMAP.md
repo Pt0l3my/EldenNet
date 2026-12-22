@@ -781,9 +781,19 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
     say which it read.
     Later (2026-12-12, K155; WHY§1265): once it reads text, a check on the owner's PC of the talk record's line
     numbers against the game's own tables, counts only, the values staying in the report there (K27).
-- e DataPiler reads through the devkit (its DP35, amending its DP28) and keeps a local index of the game's data [planned]
+    Later (2026-12-22, Quarry's QY25; engine 10ecc158): built and tested on invented files: map models, placement files,
+    the map's textures and its tile mask, then the text tables (`devkit map`, `devkit text`), each parser fuzzed. Its
+    run on the owner's PC gave the numbers measured before (WHY§1550). The second package, with the owner since the same
+    day (Quarry's QY28), shows whether the expansion's placement files (version 74) read, holds the talk lines against
+    the tables, and looks for the open entity numbers in the event scripts. Quarry writes the decoder for the tiles' BC7
+    and BC1 pictures (QY29).
+- e DataPiler reads through the devkit (its DP35, amending its DP28) and keeps a local index of the game's data [active]
   - needs: d
-  - refs: O74
+  - refs: O74, O75, O79, WHY§1556
+  - gives: designed on 2026-12-22 by Quarry (DataPiler's design 0003) and passed the same day (K389): a library with a C
+    interface that hands over what a reader made of a file, in a package for the owner's PC alone, loaded by DataPiler
+    in a process of its own. In slices, each with one check on the owner's PC: the text, then where characters stand
+    with their row and talk number, then the map's tiles.
 - f DataPiler imports EldenNet's play recordings [planned]
   - needs: S10.1.a
   - refs: O73
@@ -791,7 +801,9 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
     S10.1.a, 2026-11-16).
 - g DataPiler's replay harness: recordings replayed through EldenNet's engine outside the game, with the owner's model services [planned]
   - needs: f, S8
-  - refs: O74
+  - refs: O74, WHY§1556
+  - gives: a question for the owner first. Recommended (K389, QY32): DataPiler gains no network, and live runs stay
+    jobpacks for LLM Jobrunner, which the engine's own tool writes and reads back.
 - h DataPiler runs the derivation's offline round with EldenNet's devkit tool on the game's executable, checks that the result holds only numbers and wildcarded patterns, and packs it to send (DataPiler DP36) [done]
   - needs: S10.1.a
   - refs: O89, O73
@@ -985,10 +997,10 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
 - needs: S6.2
 - refs: DESIGN§7.8, O43, O45, O46
 
-126 profiles for the base game by the list of 2026-12-22, 43 of them written (O226, WHY§1455; the plan had said about
-140, and about 170 hours of authoring and capture), on v1.0's critical path (DESIGN §7.8, risk K29). Drafts come from our own notes,
-never from game text, and every field is reviewed by hand. Batches go by region or hub, so that
-a batch's captures share a stretch of play.
+128 profiles for the base game by the list of 2026-12-22, 43 of them written before it (O226, WHY§1455, WHY§1555; the
+plan had said about 140, and about 170 hours of authoring and capture), on v1.0's critical path (DESIGN §7.8, risk K29).
+Drafts come from our own notes, never from game text, and every field is reviewed by hand. Batches go by region or hub,
+so that a batch's captures share a stretch of play.
 
 ### S9.1 The roster's tools
 
@@ -1688,6 +1700,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-20, Lodestar's 223 and 224, K303; WHY§1437): the first focused package (50) carries four jobs in
     one sitting and one verification, the tables by a survey walker of the probe's own, place and talk, the great foe
     with the combat fields, and the sheet; package 51 confirms through the corrected layout what they found.
+    Later (2026-12-22, Lodestar's 242, K387; WHY§1551, WHY§1552, WHY§1554): package 51 confirmed the screens, the sheet,
+    the gear, a great foe's bar and felled_by. The text tables were missed again, their shape in memory being another;
+    the striker and the weapon in hand are leads. Package 52, a short one, takes these up.
 ### S10.2 EldenNet v0.1
 
 - S10.2.a The launcher, the DLL load contract, and the offline and session gates [active]
@@ -4551,6 +4566,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     PC, can take the place of most captures. The owner allowed it the same day (DataPiler's DP38, 0.2.43, job
     en-0046); it travels with S7.11.c's match.
     Later (2026-12-22, WHY§1526): 92 of the 102 numbers are a yes and carry 416 rows; ten wait for a second job.
+    Later (2026-12-22, engine 10ecc158; WHY§1547): 415 of 441 are bound, verified and with their name numbers. Left: the
+    four numbers no word has fitted yet, and a look in play at Lore's rows left unbound.
 - c The first roster captures in game, binding by binding
   - needs: b
   - refs: O163
@@ -4841,6 +4858,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - refs: O13, O11, O88, DESIGN§11.5, NPC§9.7, WHY§364, WHY§420
   - gives: since 2026-11-22 also the call-out box as a panel, which S11.4.c leaves to v0.6 (WHY§364 (5)), and target
     rule 6 (NPC §5.2), which the first conversation left out.
+    The call-out was built early (2026-12-22, engine 10ecc158; WHY§1528 to WHY§1531): the box, its hint, the one live
+    answer or a written line, `features.callout`, a scenario and a fake-game case. So was the first-run setup, the
+    same day (PAGES §4.6.10). Left: the pad gesture, and a look in game at a camp.
 - b The compatibility matrix and the patch drill, with the JP build as the "new" one
   - refs: ARCH§12.4, O5
 - c The sightings list and the player's own characters [done]
@@ -4866,10 +4886,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     camera's matrix); a place's look; the scene at a talk's start; blocks 2, 8 and 9 of the dialogue prompt; the page
     with Lock, Edit, Refresh and Delete; the question asked once before a picture goes to a cloud provider; V1's model
     as the presets' `vision`. Items and readable texts wait for the devkit's renders (S17.3.i).
-- f A hand edit of settings.toml or providers.toml, taken without a restart
+- f A hand edit of settings.toml or providers.toml, taken without a restart [done]
   - refs: ARCH§11.6, DESIGN§11.4, WHY§1520
   - gives: the overrides folder is followed since S14.1.s. These two are read at the start alone, and the pages change
     them in the meantime. A key's file (`secrets.toml`) stays read at the start.
+    Later (2026-12-22, engine 10ecc158; WHY§1543): built, for all three files, `secrets.toml` among them.
 
 ### S15.2 GraceUI 0.6
 
@@ -4888,6 +4909,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: GraceUI's side is built (audit of 2026-12-05): the home-network switch and pairing in GraceUI 0.2.25
     (S11.2.al), First light as a flow page in 0.2.71 (S11.2.ce). Left: EldenNet's First light, Settings, the call-out
     page and the WIP pages.
+    Later (2026-12-22): EldenNet's First light is built (S15.1.a). The call-out needs no page: it is a box of its own.
 
 ### S15.3 The public test
 

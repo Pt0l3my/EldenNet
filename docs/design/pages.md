@@ -1116,6 +1116,10 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   (words for the owner when built) and clears `start` at Done. "Run setup again" is EldenNet's reset action whose
   `opens` names the flow. The flow homes no setting: its steps show EldenNet's settings as shortcut rows, and GraceUI's
   own text size and browser view by Related links.
+  *As built (2026-12-22, S15.1.a; WHY§1534 to WHY§1537):* page `setup`, topic `wizard`, commands `wizard.step` and
+  `wizard.restart`. Its steps: Before you begin, This game, Your provider, A short test, Prepared lines, Ready;
+  the third to the fifth can be skipped. Finish writes `[setup] done` in `settings.toml`. "Run setup again" is a section
+  of Settings › Interface; Home has no Setup card.
 - **Modals**: the Forget confirmations, Reset page or Reset all, key capture, the Workshop spoiler confirmation, and
   from 1.1 the plugins-stopped pop-up (D105).
 - **Search** (GraceUI §4.3) is a modal scope over the page.

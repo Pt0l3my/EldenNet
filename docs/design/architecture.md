@@ -2879,7 +2879,10 @@ rules    = []                   # only rules marked disable_ok = true in their f
 files too, by `FindFirstChangeNotificationW`, and the data folder for one made or renamed later. Half a second after the
 last change it reads the whole folder and makes the content's parts; T6 takes them once no conversation is open. A
 refused file of the player's own keeps its version before, and Content packs says so. The editor's saves are T11's, on
-their own path. Not yet: `config/`, read at the start (roadmap S15.1.f), and `content/` in developer builds.
+their own path. Not yet: `content/` in developer builds. `config/` is followed too since the same day (WHY§1543): T10
+reads `settings.toml`, `providers.toml` and `secrets.toml` again, and T6 applies each value that differs as if its page
+had set it. A refused file keeps the version before. A page's own change to `settings.toml` or `providers.toml` leaves
+the player's comments and layout in it (WHY§1544).
 
 When each change takes effect:
 

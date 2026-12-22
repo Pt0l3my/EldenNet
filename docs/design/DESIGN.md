@@ -1139,7 +1139,7 @@ DLC's roster follows in v1.1 (O46). The census below settles the numbers; the re
 | Named bosses (one individual on the bar) | about 40–60, about a third of a voiceless kind | ER04 §2.5; ER04 §1 (about 210 boss defeat definitions in TGA, base game and DLC, most of them kinds met many times); ER07 §3; our estimate |
 | Overlap (one NPC in two groups) | about −5 to −10 | ER04 §2.2, §2.5, §2.6 |
 | **Total** | **about 105–135 by these rows (about 145 if all 58 NPC flag-block slots hold named questline NPCs); planning figure 140, the six personas included, as a margin for the census** | ER00 (TL;DR, §1.4, §3.3) and ER06 §5.4 give about 60–100 talkable named NPCs (ER00's figure counts the base game's and the DLC's questline NPCs together); the roster adds bosses and invaders, who mostly speak only in combat |
-| **Counted** (2026-12-22, O226, WHY§1455) | **126: 43 written, 83 to write.** Of the 83, 4 converse, 32 speak in combat (8 of them bosses; 4 are also shown calm once and take a short first meeting) and 47 never speak, among them the 16 bosses of a speaking people whom the game never voices (O217) | `docs/authoring/lore/roster.md`; where this document says "about 140", 126 holds |
+| **Counted** (2026-12-22, O226, WHY§1455, WHY§1555) | **128: 43 written before, 85 to write.** Of the 85, 4 converse, 33 speak in combat (8 of them bosses; 4 are also shown calm once and take a short first meeting) and 48 never speak, among them the 16 bosses of a speaking people whom the game never voices (O217) | `docs/authoring/lore/roster.md`; where this document says "about 140", 128 holds |
 | DLC (v1.1) | about 40–55 more | ER04 §2.1, §2.3, §2.6 |
 
 **Matching the speaker by ID** (O45: "identify the NPC that is selected to speak, then match it by ID").
@@ -1674,6 +1674,9 @@ The talk key on a card with `replies` opens a one-line **call-out** box: "Call o
 
 Send makes one `bark_live` call (1.5 s to first token, 3 s total, ≤ 12 words). On a miss, an `addressed` seed is used. The reply appears as the target's label. Each call is one exchange, and the player may call again (O31): nothing is remembered and nothing changes in the game, and the soldier attacks when its AI decides to. Danger closes the box. Ships in v0.6 (J2 §5).
 
+*As built (2026-12-22; NPC §9.7, WHY§1528):* the box closes as the line goes, the target is found by the camera, and
+`features.callout` turns it off.
+
 ### 9.7 Greetings and NPC-to-NPC exchanges
 
 NPCs may greet the Tarnished or each other to start a dialogue, and react to each other's lines, limited only by pacing and allowances (O34, O39).
@@ -2064,6 +2067,10 @@ The wizard opens at the title screen, where the gate's title clause permits its 
    in words and figures (P3 §8.6, P2 §8.5): the estimated first page (TTFT + 15 tokens ÷ tokens per second) is "quick"
    at ≤ 1.6 s, "acceptable" at ≤ 3.0 s and "slow" beyond, matching C5's cloud targets (ARCH §11.7);
 5. an optional bark pre-bake.
+
+*As built (2026-12-22, S15.1.a; PAGES §4.6.10; WHY§1534 to WHY§1537):* a flow page of six steps on F5 and in the
+browser. The preset comes before the key, which says whose key is needed, and a local server is added on AI › Providers,
+since no probe is built. The menu opens on it once a session until it is finished, where no provider is ready.
 
 The self-test also runs silently at every start, and `eldennet-engine selftest` runs it outside the game.
 
