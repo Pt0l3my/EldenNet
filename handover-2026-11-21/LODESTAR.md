@@ -285,6 +285,12 @@ branch does not have the line until whoever keeps it takes it.
    only. In the fake game the survey finds the two invented stores whole and both passes alike; a press under the
    menus' system page has no picture. The old container was lost on 2026-12-21 with its build trees and scripts;
    nothing of the work was, but the scripts were written anew.
+   **Package 50 went to the owner on 2026-12-22**, built from 6ba85482: 17fe98cc's code, then the README and one
+   test-only fix (the foes case checks the named rows, which schema 40 had added). SHA-256 81b0a3b3...; 22 files
+   and four jobs checked against their hashes. GCC 57 of 57; lint clean; clang-cl Release and Debug, 10 unit
+   suites and 18 checks each; the fake game 146 of 146 in Release and 44 of 44 in Debug; Clang, and ASan with
+   UBSan, 6 of 6 each; no warnings. GraceUI's own cases are not among them. The build without the probe and MinGW
+   were still under way when it went. Not yet run by the owner.
    **When a package goes out** (K314, 2026-12-22, replacing K310's condition; the owner the same night: "okay do
    what's best to speed things up but proper data gathering and research is still priority, so don't do anything
    that deteriorates the packs and the chance of getting the data we need"): once every check that bears on the

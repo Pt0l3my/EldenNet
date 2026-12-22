@@ -100,9 +100,9 @@ The start file passes the file's SHA-256, `JOBS.json` carries the same, and the 
 the hash, so that the data can always be laid beside the exact job it came from.
 
 One id, one file (K315, c): where `job-<id>` already holds data of a file with another SHA-256, the launcher refuses
-and says so. A rerun of the same file adds to the folder. Lodestar's reading of "adds": the first run's files stay as
-they are and each rerun writes into a folder of its own inside (`again-1`, `again-2`), so that a second try never
-costs the first. (Today a rerun writes over that job's files.)
+and says so. A rerun of the same file adds to the folder: the first run's files stay as they are and each rerun writes
+into a folder of its own inside (`again-1`, `again-2`), so that a second try never costs the first; the summary sent
+back names which run each file came from (K326). (Package 50 still writes over a job's files on a rerun.)
 
 ## 6. How the dry run proves a new file
 
