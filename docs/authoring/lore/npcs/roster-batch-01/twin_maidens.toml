@@ -11,7 +11,7 @@ display_name_fallback = "the silent twins"
 tags = { faction = "roundtable" }
 
 [public]
-summary = "Two aged, shrunken figures who share one staff and sell from a side room of the Roundtable Hold, without a word."
+summary = "Two aged, shrunken figures who share one staff and sell without a word, from a side room of the hall where the Tarnished gather."
 appearance = "Two small, dried figures in heavy hoods, side by side, their hands on the same staff."
 role = "sellers who never speak"
 
