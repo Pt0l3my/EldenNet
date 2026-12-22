@@ -30,7 +30,12 @@ en_fuzz_target(pager en_core)      # en-core's pager: the caps, the page splitte
 en_fuzz_target(dk_keys en_devkit)  # the devkit's quick searches for public keys, over arbitrary files
 en_fuzz_target(dk_index en_devkit) # the devkit's survey of an archive's index, its blocks, and look-ups and reads in it
 en_fuzz_target(dk_dcx en_devkit)   # the devkit's packed files: the header, and the unpacking behind a stand-in
-en_fuzz_target(dk_bnd4 en_devkit)  # the devkit's binders: their headers, inner files and names
+en_fuzz_target(dk_bnd4 en_devkit)  # the devkit's binders, in one file and in two: their headers, inner files and names
+en_fuzz_target(dk_model en_devkit) # the devkit's models of the map's pieces: corners, and triangles that name them
+en_fuzz_target(dk_placement en_devkit)  # the devkit's placement files: a map's models and parts
+en_fuzz_target(dk_texture en_devkit)    # the devkit's texture packs, and the images in them
+en_fuzz_target(dk_tile_mask en_devkit)  # the devkit's masks of the map's tiles
+en_fuzz_target(dk_text en_devkit)       # the devkit's text tables: every number asked for, its text read
 # The layout's build is gated on an invented image, made by the tests' own FakeImage.
 target_sources(en_fuzz_galtoml PRIVATE ${PROJECT_SOURCE_DIR}/src/en-gal/tests/fake_image.cpp)
 target_include_directories(en_fuzz_galtoml PRIVATE ${PROJECT_SOURCE_DIR}/src/en-gal/tests)

@@ -492,7 +492,9 @@ bool StandInKraken::unpack(en::dk::Packing, std::span<const std::byte> in, std::
   return unsqueeze(in, out.first(size));
 }
 
-Bytes binder(const BinderSpec& s) {
+namespace {
+
+Bytes binder_into(const BinderSpec& s, const char* magic, Bytes* second) {
   Bytes out(0x40);
   const auto put = [&](std::size_t at, std::uint64_t v, unsigned n) {
     if (out.size() < at + n) out.resize(at + n);
@@ -509,7 +511,7 @@ Bytes binder(const BinderSpec& s) {
              sizes = (s.form & 0x20) != 0, id_last = s.form == 0x04;
   const std::size_t record = 0x10u + (far_places ? 8u : 4u) + (sizes ? 8u : 0u) + (ids ? 4u : 0u) + (names ? 4u : 0u) +
                              (id_last ? 8u : 0u);
-  for (std::size_t i = 0; i < 4; ++i) out[i] = static_cast<std::byte>("BND4"[i]);
+  for (std::size_t i = 0; i < 4; ++i) out[i] = static_cast<std::byte>(magic[i]);
   out[0x09] = static_cast<std::byte>(s.big ? 1 : 0);
   out[0x0a] = static_cast<std::byte>(s.bits_turned ? 1 : 0);
   put(0x0c, s.files.size(), 4);
@@ -530,7 +532,9 @@ Bytes binder(const BinderSpec& s) {
   }
   extra = (extra + 15) / 16 * 16;
   out.resize(extra);
-  put(0x28, extra, 8);
+  put(0x28, second == nullptr ? extra : 0, 8);
+  Bytes& bytes = second == nullptr ? out : *second;
+  extra = bytes.size();
   for (std::size_t i = 0; i < s.files.size(); ++i) {
     const Inner& f = s.files[i];
     std::size_t at = 0x40 + record * i;
@@ -547,10 +551,22 @@ Bytes binder(const BinderSpec& s) {
     if (ids) next(static_cast<std::uint32_t>(f.id), 4);
     if (names) next(name_at[i], 4);
     if (id_last) next(static_cast<std::uint32_t>(f.id), 4);
-    append(out, f.bytes);
-    extra = out.size();
+    append(bytes, f.bytes);
+    extra = bytes.size();
   }
   return out;
+}
+
+}  // namespace
+
+Bytes binder(const BinderSpec& s) { return binder_into(s, "BND4", nullptr); }
+
+std::pair<Bytes, Bytes> split_binder(const BinderSpec& s) {
+  Bytes second(0x30);
+  for (std::size_t i = 0; i < 4; ++i) second[i] = static_cast<std::byte>("BDF4"[i]);
+  second[0x10] = std::byte{0x30};
+  Bytes first = binder_into(s, "BHF4", &second);
+  return {std::move(first), std::move(second)};
 }
 
 }  // namespace invented

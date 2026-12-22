@@ -130,3 +130,32 @@ TEST_CASE("binder: names past ASCII, halves of a pair, and ones that never end")
   bytes.resize(name + 3);
   CHECK(read() == "A");
 }
+
+TEST_CASE("binder: in two files, the records give places in the second") {
+  invented::Rng rng(119);
+  for (const unsigned form : {0x74u, 0x2eu, 0x54u}) {
+    invented::BinderSpec s = some(rng, 9);
+    s.form = form;
+    const auto [first, second] = invented::split_binder(s);
+    CHECK(looks_like_first(first));
+    CHECK(looks_like_second(second));
+    CHECK(kind(open_binder(first)) == FaultKind::Malformed);  // it is no whole binder
+    CHECK(kind(open_split_binder(second, second.size())) == FaultKind::Malformed);
+    const auto b = open_split_binder(first, second.size());
+    REQUIRE(b);
+    REQUIRE(b->files().size() == s.files.size());
+    for (std::size_t i = 0; i < s.files.size(); ++i) {
+      const Binder::File& f = b->files()[i];
+      CHECK(f.bytes.empty());
+      REQUIRE(f.at + f.stored <= second.size());
+      const auto from = second.begin() + static_cast<std::ptrdiff_t>(f.at);
+      CHECK(Bytes(from, from + static_cast<std::ptrdiff_t>(f.stored)) == s.files[i].bytes);
+      CHECK(b->name(f) == s.files[i].name);
+      CHECK(f.packed == s.files[i].packed);
+    }
+    s.files.back().bytes = invented::random_bytes(rng, 5);
+    const auto shorter = invented::split_binder(s);
+    CHECK(open_split_binder(shorter.first, shorter.second.size()));
+    CHECK(kind(open_split_binder(shorter.first, shorter.second.size() - 1)) == FaultKind::Malformed);
+  }
+}

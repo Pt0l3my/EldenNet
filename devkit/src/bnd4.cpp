@@ -1,7 +1,9 @@
 #include "en/dk/bnd4.hpp"
 
 #include <algorithm>
-#include <array>
+#include <optional>
+
+#include "little.hpp"
 
 namespace en::dk {
 namespace {
@@ -30,40 +32,31 @@ unsigned reversed(unsigned byte) noexcept {
   return r;
 }
 
-void append_utf8(std::string& out, std::uint32_t c) {
-  const auto put = [&](std::uint32_t v) { out.push_back(static_cast<char>(v)); };
-  if (c < 0x80) {
-    put(c);
-  } else if (c < 0x800) {
-    put(0xc0 | (c >> 6));
-    put(0x80 | (c & 0x3f));
-  } else if (c < 0x10000) {
-    put(0xe0 | (c >> 12));
-    put(0x80 | ((c >> 6) & 0x3f));
-    put(0x80 | (c & 0x3f));
-  } else {
-    put(0xf0 | (c >> 18));
-    put(0x80 | ((c >> 12) & 0x3f));
-    put(0x80 | ((c >> 6) & 0x3f));
-    put(0x80 | (c & 0x3f));
-  }
-}
-
-constexpr std::uint32_t kNoText = 0xfffd;
-
 }  // namespace
 
-bool looks_like_binder(Bytes file) noexcept {
-  constexpr std::array<char, 4> kMagic = {'B', 'N', 'D', '4'};
-  return file.size() >= kMagic.size() &&
-         std::equal(kMagic.begin(), kMagic.end(), file.begin(),
-                    [](char c, std::byte b) { return static_cast<std::byte>(c) == b; });
-}
+bool looks_like_binder(Bytes file) noexcept { return little::begins(file, "BND4"); }
+bool looks_like_first(Bytes file) noexcept { return little::begins(file, "BHF4"); }
+bool looks_like_second(Bytes file) noexcept { return little::begins(file, "BDF4"); }
+
+struct BinderReader {
+  static proto::Expected<Binder, Fault> read(Bytes b, std::optional<std::uint64_t> second, const Limits& limits);
+};
 
 proto::Expected<Binder, Fault> open_binder(Bytes b, const Limits& limits) {
   if (b.size() < kHeaderBytes || !looks_like_binder(b)) {
     return proto::Unexpected{Fault{FaultKind::Malformed, 0, b.size(), kHeaderBytes}};
   }
+  return BinderReader::read(b, std::nullopt, limits);
+}
+
+proto::Expected<Binder, Fault> open_split_binder(Bytes b, std::uint64_t second_bytes, const Limits& limits) {
+  if (b.size() < kHeaderBytes || !looks_like_first(b)) {
+    return proto::Unexpected{Fault{FaultKind::Malformed, 0, b.size(), kHeaderBytes}};
+  }
+  return BinderReader::read(b, second_bytes, limits);
+}
+
+proto::Expected<Binder, Fault> BinderReader::read(Bytes b, std::optional<std::uint64_t> second, const Limits& limits) {
   const auto byte = [&](std::size_t at) { return std::to_integer<unsigned>(b[at]); };
   for (const std::size_t at : {std::size_t{0x09}, std::size_t{0x0a}, std::size_t{0x30}}) {
     if (byte(at) > 1) return proto::Unexpected{Fault{FaultKind::Unsupported, at, byte(at), 1}};
@@ -120,10 +113,13 @@ proto::Expected<Binder, Fault> open_binder(Bytes b, const Limits& limits) {
       f.name_at = static_cast<std::uint32_t>(name);
     }
     if (id_last) f.id = static_cast<std::int32_t>(static_cast<std::uint32_t>(take(4)));
-    if (place > b.size() || stored > b.size() - place) {
-      return proto::Unexpected{Fault{FaultKind::Malformed, begin + 8, place, b.size()}};
+    const std::uint64_t all = second.value_or(b.size());
+    if (place > all || stored > all - place) {
+      return proto::Unexpected{Fault{FaultKind::Malformed, begin + 8, place, all}};
     }
-    f.bytes = b.subspan(static_cast<std::size_t>(place), static_cast<std::size_t>(stored));
+    f.at = place;
+    f.stored = stored;
+    if (!second) f.bytes = b.subspan(static_cast<std::size_t>(place), static_cast<std::size_t>(stored));
     out.files_.push_back(f);
   }
   return out;
@@ -138,21 +134,11 @@ std::string Binder::name(const File& file) const {
   const auto letter = [&](std::size_t i) {
     return static_cast<std::uint32_t>(number(from, i * each, each, big_));
   };
+  if (wide_) return utf8_of(most, letter);
   for (std::size_t i = 0; i < most; ++i) {
-    std::uint32_t c = letter(i);
+    const std::uint32_t c = letter(i);
     if (c == 0) break;
-    if (!wide_) {
-      if (c >= 0x80) c = kNoText;
-    } else if (c >= 0xd800 && c < 0xe000) {  // half of a pair: both halves make one letter
-      const std::uint32_t low = c < 0xdc00 && i + 1 < most ? letter(i + 1) : 0;
-      if (low >= 0xdc00 && low < 0xe000) {
-        c = 0x10000 + ((c - 0xd800) << 10) + (low - 0xdc00);
-        ++i;
-      } else {
-        c = kNoText;
-      }
-    }
-    append_utf8(out, c);
+    append_utf8(out, c < 0x80 ? c : kNoText);
   }
   return out;
 }

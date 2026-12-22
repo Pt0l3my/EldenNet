@@ -5,8 +5,8 @@
 // opens; a right key gives a number whose first byte is zero every time, a wrong one about once in 185 blocks. That
 // holds whatever the index's format is.
 //
-// The format itself is a lead (ER08 §4.1, O48) until the owner's files confirm it, so survey_index() refuses nothing:
-// it says, in numbers, which of the lead's statements hold. In the lead an index is
+// The format was a lead (ER08 §4.1, O48) until the owner's files confirmed it (0013 §9.1), so survey_index() refuses
+// nothing: it says, in numbers, which of the lead's statements hold. In it an index is
 //
 //   header   "BHD5", a byte for the byte order (0xff little-endian, 0 big-endian), 3 bytes, a number, the index's size,
 //            the count of buckets, where they start, the salt's length, the salt
@@ -81,6 +81,7 @@ struct IndexFacts {
   bool size_holds = false;         // the size it gives reaches into the last block, and only zeros follow it
   std::uint64_t tail = 0;          // the bytes after that size
   std::uint32_t salt_length = 0;
+  bool salt_in = false;            // the salt lies within that size
   std::uint32_t buckets = 0;
   std::uint64_t buckets_in = 0;    // buckets whose entries lie in the index
   std::uint32_t entry_bytes = 0;   // an entry's length by the distance between buckets' entries alone; 0 when uneven
@@ -97,8 +98,8 @@ struct IndexFacts {
 
   // The lead holds: the index is what it says, and every entry lies inside its .bdt.
   [[nodiscard]] bool holds() const noexcept {
-    return magic && order != ByteOrder::Other && size_holds && buckets != 0 && buckets_in == buckets && entries != 0 &&
-           !cut && in_bucket == entries && same_hash == 0 && data_in == entries;
+    return magic && order != ByteOrder::Other && size_holds && salt_in && buckets != 0 && buckets_in == buckets &&
+           entries != 0 && !cut && in_bucket == entries && same_hash == 0 && data_in == entries;
   }
   friend constexpr bool operator==(const IndexFacts&, const IndexFacts&) = default;
 };

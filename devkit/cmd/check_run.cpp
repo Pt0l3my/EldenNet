@@ -15,6 +15,7 @@
 #include "en/dk/oodle.hpp"
 #include "match.hpp"
 #include "running.hpp"
+#include "say.hpp"
 #include "shared.hpp"
 
 namespace en::dk::cmd {
@@ -37,13 +38,6 @@ struct Options {
   unsigned threads = 1;
 };
 
-unsigned long long n(std::uint64_t v) { return static_cast<unsigned long long>(v); }
-
-void say(const char* line) {
-  std::printf("devkit: %s\n", line);
-  std::fflush(stdout);
-}
-
 // Opens the install anew and compares; the first time, everything that comes before the comparison too.
 std::optional<Fault> open_and_compare(const Options& o, const MatchOptions& options, const Unpacked& copy,
                                       std::vector<Known>& known, Match& m, MatchPart& part, bool first) {
@@ -61,29 +55,25 @@ std::optional<Fault> open_and_compare(const Options& o, const MatchOptions& opti
       usable += m.archives.back() ? 0 : 1;
     }
     if (!oodle) m.oodle = oodle.error();
-    std::printf("devkit: %zu of %zu archives can be read; the game's Oodle library is %s\n", usable, game->archives(),
-                oodle ? "loaded" : "not loaded");
+    say("{} of {} archives can be read; the game's Oodle library is {}", usable, game->archives(),
+        oodle ? Word("loaded") : Word("not loaded"));
     m.shift = find_shift(*game, copy);
-    std::printf("devkit: looking up %zu files; at most %u seconds\n", copy.files.size(), o.seconds);
-    std::fflush(stdout);
+    say("looking up {} files; at most {} seconds", copy.files.size(), o.seconds);
     m.look_ups = look_up_all(*game, copy, m.shift, options, known);
-    std::printf("devkit: %llu looked up: %llu found, %llu in no archive, %llu refused\n", n(m.look_ups.asked),
-                n(m.look_ups.found), n(m.look_ups.missing), n(m.look_ups.refused.all()));
-    std::printf("devkit: looking at where their sizes come from; at most %u seconds\n", (o.seconds + 1) / 2);
-    std::fflush(stdout);
+    say("{} looked up: {} found, {} in no archive, {} refused", m.look_ups.asked,
+        m.look_ups.found, m.look_ups.missing, m.look_ups.refused.all());
+    say("looking at where their sizes come from; at most {} seconds", (o.seconds + 1) / 2);
     m.sizes = look_at_sizes(*game, known, options);
   }
-  std::printf("devkit: comparing files with the unpacked copy; at most %u seconds\n",
-              static_cast<unsigned>(options.compare.count() / 1000));
-  std::fflush(stdout);
+  say("comparing files with the unpacked copy; at most {} seconds",
+      static_cast<unsigned>(options.compare.count() / 1000));
   part.game_running = is_running(*o.exe);
   part.compared = compare(*game, copy, known, oodle ? oodle->get() : nullptr, options);
   part.ran = true;
   const Compared& c = part.compared;
-  std::printf("devkit: %llu files compared: %llu the same, %llu differ, %llu refused, %llu left out; %llu unpacked, %llu "
-              "not\n", n(c.files), n(c.same + c.same_filled), n(c.other_size + c.other_bytes + c.other_both),
-              n(c.refused.all() + c.unreadable), n(c.too_large), n(c.unpacked), n(c.not_unpacked));
-  std::fflush(stdout);
+  say("{} files compared: {} the same, {} differ, {} refused, {} left out; {} unpacked, {} not",
+      c.files, c.same + c.same_filled, c.other_size + c.other_bytes + c.other_both,
+      c.refused.all() + c.unreadable, c.too_large, c.unpacked, c.not_unpacked);
   return std::nullopt;
 }
 
@@ -94,14 +84,13 @@ bool wait_for_game(const Options& o) {
     if (Clock::now() >= deadline) return false;
     std::this_thread::sleep_for(std::chrono::milliseconds(500));
   }
-  std::printf("devkit: the game is running; going on in %u seconds\n", o.settle_seconds);
-  std::fflush(stdout);
+  say("the game is running; going on in {} seconds", o.settle_seconds);
   std::this_thread::sleep_for(std::chrono::seconds(o.settle_seconds));
   return is_running(*o.exe);
 }
 
 int refused(const Fault& fault) {
-  std::fprintf(stderr, "devkit: the game's files can't be read: %s\n", describe(fault).c_str());
+  complain_of("the game's files can't be read", fault);
   return fault.kind == FaultKind::NotFound ? 4 : 3;
 }
 
@@ -113,7 +102,7 @@ int run(const Options& o) {
     if (!exe) return refused(exe.error());
     const auto image = gal::read_image(**exe, gal::ImageLayout::File);
     if (!image || (*exe)->size() > kMaxExeBytes) {
-      std::fputs("devkit: the file chosen is not a 64-bit Windows program\n", stderr);
+      complain("the file chosen is not a 64-bit Windows program");
       return 3;
     }
     m.file_bytes = (*exe)->size();
@@ -128,8 +117,8 @@ int run(const Options& o) {
   m.copy_unsupported = copy.unsupported;
   m.copy_cut = copy.cut;
   if (copy.files.empty()) {
-    std::fputs("devkit: the folder chosen for the unpacked files holds no file. Is it the one Smithbox unpacked the game\n"
-               "into, and is it still there? Nothing was compared.\n", stderr);
+    complain("the folder chosen for the unpacked files holds no file. Is it the one Smithbox unpacked the game\n"
+             "into, and is it still there? Nothing was compared.");
     return 7;
   }
 
@@ -147,9 +136,8 @@ int run(const Options& o) {
   if (known.empty()) {
     say("no file of that folder is in the game's archives, so there is nothing to repeat while the game runs");
   } else if (o.wait_seconds != 0) {
-    std::printf("devkit: the first part is written. NOW START THE GAME, offline, as the README says. This goes on by itself\n"
-                "devkit: when it sees the game, and ends without it after %u minutes.\n", (o.wait_seconds + 59) / 60);
-    std::fflush(stdout);
+    say("the first part is written. NOW START THE GAME, offline, as the README says. This goes on by itself\n"
+        "when it sees the game, and ends without it after {} minutes.", (o.wait_seconds + 59) / 60);
     if (wait_for_game(o)) {
       options.threads = std::min(m.threads, kThreadsBesideGame);
       options.compare /= 4;
@@ -162,8 +150,8 @@ int run(const Options& o) {
       say("the game was not seen, so the second part is left out");
     }
   }
-  std::printf("devkit: %s; the report is written\n",
-              m.complete() ? "everything matches" : "there is something for us to read");
+  say("{}; the report is written",
+      m.complete() ? Word("everything matches") : Word("there is something for us to read"));
   return m.complete() ? 0 : 1;
 }
 
@@ -206,6 +194,7 @@ int run_check(int argc, char** argv) {
     return usage("<exe> and --unpacked, or --ask for what is not given, and --out are needed");
   }
   show_disclosure(stdout);
+  keep_log(o.out);
   if (!o.exe && !(o.exe = asked(ask_executable(), "the game's executable"))) return 2;
   if (!o.unpacked && !(o.unpacked = asked(ask_folder(), "the unpacked folder"))) return 2;
   return run(o);

@@ -8,12 +8,13 @@ later, plugin authors. The decisions are O73 to O75, O79 and O102; the plan is
 
 | Part | Where | What it does |
 |---|---|---|
-| `en_devkit` | `include/en/dk`, `src` | The reader: finds the archives' keys, looks a path up in them, decrypts a file, unpacks it with the player's own Oodle library and opens a binder. `install.hpp` is the way in |
+| `en_devkit` | `include/en/dk`, `src` | The reader: finds the archives' keys, looks a path up in them, decrypts a file, unpacks it with the player's own Oodle library and opens a binder. `install.hpp` is the way in. Then the map's files and the text, each a pure reader of bytes: `model`, `placement`, `texture`, `tile_mask`, `text`, and `paths` for where they lie |
 | `en_devkit_trial` | `include/en/dk/trial.hpp`, `src/trial.cpp` | The key trial. Only the command links it |
-| `en_devkit_cmd` | `cmd` | `eldennet-engine devkit keys`, the key check, and `eldennet-engine devkit check`, which compares what the reader gives with files that another tool unpacked. Their reports are of the kinds `devkit_keys` and `devkit_check` |
+| `en_devkit_cmd` | `cmd` | `eldennet-engine devkit keys`, the key check; `devkit check`, which compares what the reader gives with files that another tool unpacked; `devkit map` and `devkit text`, which read some of the map's files and the English text tables and answer in counts and measures. Their reports are of the kinds `devkit_keys`, `devkit_check`, `devkit_map` and `devkit_text`. What a command says also goes into a log beside its report (`say.hpp`) |
 
-The key check passed on the owner's PC on 2026-12-22: the keys, the indexes and their layout are facts. How a path
-becomes its hash, how a file is encrypted and what its digest covers are leads until `devkit check` has run there.
+The key check and the match passed on the owner's PC on 2026-12-22, on game 2.7.2.0: the keys, the indexes, the paths,
+the encryption, the digests, the packing and the binders are facts for that version (0013 §9). The map's files, the
+binder in two files and the text tables are leads until `devkit map` and `devkit text` have run there.
 
 A look-up opens only the few blocks of an index it needs, and reading waits for the disk, so neither belongs on a
 thread of the game's.
@@ -23,7 +24,8 @@ thread of the game's.
 - It reads files, never the game's memory: the link rules in `CMakeLists.txt` stop a build that would let it.
 - A key is taken from the player's own game when used. It is never stored, printed or logged, nor is where it lies.
 - Nothing of the game is in here: no file, text, key, path list or byte of its code. The tests invent all they read.
-- Commands print counts, numbers and checks only.
+- Commands print, log and report counts, numbers and checks only. A text goes from the reader to its caller and nowhere
+  else: `cli_test.py` looks for one in everything that `devkit text` says.
 - Every reader treats its input as hostile, and has a fuzz target (`fuzz/dk_*`).
 
 ## Tests

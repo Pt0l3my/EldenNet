@@ -240,7 +240,8 @@ int run_lint(int argc, char** argv) {
   const en::gal::report::Vocabulary* reports[] = {&en::gal::derive::vocabulary(), &en::gal::lodestar::vocabulary(),
                                                    &rec_stats_vocabulary(), &replay_vocabulary(), &spike_vocabulary(),
                                                    &en::shell::spike_run_vocabulary(), &en::dk::cmd::keys_vocabulary(),
-                                                   &en::dk::cmd::check_vocabulary()};
+                                                   &en::dk::cmd::check_vocabulary(), &en::dk::cmd::map_vocabulary(),
+                                                   &en::dk::cmd::text_vocabulary()};
   const en::gal::report::Vocabulary* recordings[] = {&en::shell::recording_vocabulary()};
   const auto result = recording ? en::gal::report::lint_lines(text, recordings) : en::gal::report::lint(text, reports);
   const char* what = recording ? "recording" : "report";
