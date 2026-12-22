@@ -14,7 +14,8 @@ namespace {
 
 constexpr std::uint64_t kPlayerHandle = 0x10;
 constexpr std::uint64_t kFirstHandle = 0x1000;
-constexpr std::size_t kMaxActors = 32;
+constexpr std::size_t kMaxActors = 32;       // present at once, as a snapshot holds them
+constexpr std::size_t kMaxNamed = 4096;      // over a whole scenario, those gone again included
 constexpr std::uint64_t kMaxEnd = 4ull * 3600 * 1000;
 
 bool is_name(std::string_view s) {
@@ -438,12 +439,15 @@ std::optional<std::string> apply(World& w, const Action& a, std::uint64_t t, con
     if (!is_name(name)) return "spawn takes a name of lower-case letters, digits and '_'";
     Actor* x = who(name);
     if (x == nullptr) {
-      if (w.actors.size() >= kMaxActors) return "more than 32 characters";
+      if (w.actors.size() >= kMaxNamed) return "more than 4,096 characters";
       Actor fresh;
       fresh.name = std::string(name);
       fresh.handle = kFirstHandle + 0x10 * w.actors.size();
       w.actors.push_back(fresh);
       x = &w.actors.back();
+    }
+    if (!x->present && std::ranges::count_if(w.actors, &Actor::present) >= std::ptrdiff_t{kMaxActors}) {
+      return "more than 32 characters at once";
     }
     x->present = true;
     if (const auto v = opt(a.args, "team")) {
@@ -648,42 +652,50 @@ std::string name_of(const Names& names, std::uint64_t handle) {
 proto::Expected<Simulated, ScnError> simulate(const Scenario& sc, unsigned drop_percent, std::uint64_t drop_seed,
                                               const CardRow* cards) {
   Simulated out;
+  if (auto e = simulate_each(sc, drop_percent, drop_seed, cards, out.names,
+                             [&](Step s) { out.steps.push_back(std::move(s)); })) {
+    return proto::Unexpected{std::move(*e)};
+  }
+  return out;
+}
+
+std::optional<ScnError> simulate_each(const Scenario& sc, unsigned drop_percent, std::uint64_t drop_seed,
+                                      const CardRow* cards, Names& names, const std::function<void(Step)>& play) {
   World w;
   w.player.name = "player";
   w.player.handle = kPlayerHandle;
   w.player.present = true;
-  set_name(out.names, kPlayerHandle, "player");
+  set_name(names, kPlayerHandle, "player");
   Rng rng{drop_seed ^ (sc.seed * 0x2545F4914F6CDD1Dull)};
   // The lifecycle messages a session starts with: DataReady, then the playthrough (an invented stand-in for a name).
   proto::Capabilities caps;
   caps.groups = proto::FlagSetTraits<proto::GroupSet>::all;
-  out.steps.push_back(Step{0, core::CoreInput{proto::Lifecycle{proto::Lifecycle::DataReady{proto::BuildKey{0}, caps}}}});
+  play(Step{0, core::CoreInput{proto::Lifecycle{proto::Lifecycle::DataReady{proto::BuildKey{0}, caps}}}});
   proto::Lifecycle::PlaythroughReady pr;
   pr.slot = 0;
   (void)pr.name.try_assign("x");
   pr.archetype = 1;
   pr.play_time_ms = sc.play_time;
-  out.steps.push_back(Step{0, core::CoreInput{proto::Lifecycle{pr}}});
+  play(Step{0, core::CoreInput{proto::Lifecycle{pr}}});
   std::size_t next = 0;
+  std::size_t named = 0;  // how many of the actors have their name in `names`
   std::uint64_t seq = 0;
   for (std::uint64_t t = 0; t <= sc.end; t += sc.step) {
     for (; next < sc.actions.size() && sc.actions[next].at <= t; ++next) {
       if (const auto e = apply(w, sc.actions[next], t, cards)) {
-        return proto::Unexpected{ScnError{sc.actions[next].line, *e}};
+        return ScnError{sc.actions[next].line, *e};
       }
     }
-    for (const Actor& a : w.actors) set_name(out.names, a.handle, a.name);
-    for (Actor* a : [&] {
-           std::vector<Actor*> all{&w.player};
-           for (Actor& x : w.actors) all.push_back(&x);
-           return all;
-         }()) {
-      if (!a->motion.on) continue;
-      const float f = t >= a->motion.t1 ? 1.0f
-                                        : static_cast<float>(t - a->motion.t0) / static_cast<float>(a->motion.t1 - a->motion.t0);
-      for (std::size_t k = 0; k < 3; ++k) a->pos[k] = a->motion.from[k] + (a->motion.to[k] - a->motion.from[k]) * f;
-      if (t >= a->motion.t1) a->motion.on = false;
-    }
+    for (; named < w.actors.size(); ++named) set_name(names, w.actors[named].handle, w.actors[named].name);
+    const auto walk = [t](Actor& a) {
+      if (!a.motion.on) return;
+      const float f = t >= a.motion.t1 ? 1.0f
+                                       : static_cast<float>(t - a.motion.t0) / static_cast<float>(a.motion.t1 - a.motion.t0);
+      for (std::size_t k = 0; k < 3; ++k) a.pos[k] = a.motion.from[k] + (a.motion.to[k] - a.motion.from[k]) * f;
+      if (t >= a.motion.t1) a.motion.on = false;
+    };
+    walk(w.player);
+    for (Actor& a : w.actors) walk(a);
     const bool loading = t < w.loading_until;
     if (!loading && w.revive_after_load && w.loading_until != 0) {
       w.player.dead = false;
@@ -709,13 +721,13 @@ proto::Expected<Simulated, ScnError> simulate(const Scenario& sc, unsigned drop_
     if (w.title) {
       s->life.screen = proto::Screen::Title;
       s->health.groups[static_cast<std::size_t>(proto::Group::Player)].phase_b = false;
-      out.steps.push_back(Step{t, core::CoreInput{std::move(s)}});
+      play(Step{t, core::CoreInput{std::move(s)}});
       continue;
     }
     s->life.load_counter = w.counter;
     if (loading) {
       s->life.screen = proto::Screen::Loading;
-      out.steps.push_back(Step{t, core::CoreInput{std::move(s)}});
+      play(Step{t, core::CoreInput{std::move(s)}});
       continue;
     }
     s->life.main_player = true;
@@ -774,9 +786,9 @@ proto::Expected<Simulated, ScnError> simulate(const Scenario& sc, unsigned drop_
       }
     }
     s->boss.active = !s->boss.bars.empty();
-    out.steps.push_back(Step{t, core::CoreInput{std::move(s)}});
+    play(Step{t, core::CoreInput{std::move(s)}});
   }
-  return out;
+  return std::nullopt;
 }
 
 std::vector<std::string> check_expects(const Scenario& sc, const std::vector<augur::Event>& events,

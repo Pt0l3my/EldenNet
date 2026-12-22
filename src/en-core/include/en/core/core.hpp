@@ -373,10 +373,9 @@ class Core {
   [[nodiscard]] std::uint64_t forgets() const noexcept { return forgets_; }
   // Whether a memory job is in flight (its input asked for, or its request out).
   [[nodiscard]] bool memory_busy() const noexcept { return memory_run_.has_value(); }
-  // Whether a lived update is due and waits for its quiet moment (MEM §13.2).
-  [[nodiscard]] bool lived_waiting() const noexcept {
-    return std::any_of(lived_due_.begin(), lived_due_.end(), [](const auto& d) { return d.second.due(); });
-  }
+  // Whether a lived update is due and waits for its quiet moment (MEM §13.2). One that is due but held by the two hours
+  // of play between a person's updates, or by a failed one's wait, is not waiting.
+  [[nodiscard]] bool lived_waiting() const noexcept;
   [[nodiscard]] const Conversation& conversation() const noexcept { return conversation_; }
   [[nodiscard]] proto::NetHealth net() const noexcept { return net_; }
 
@@ -556,6 +555,7 @@ class Core {
   // The lived layer's due counts, last updates and failed attempts, per persona (MEM §13.2), in RAM.
   std::map<std::string, LivedDue> lived_due_;
   std::map<std::string, proto::Pt> lived_next_;  // the earliest play time of its next update
+  [[nodiscard]] bool lived_may(const std::string& persona) const noexcept;  // whether that time has come
   std::map<std::string, int> lived_attempts_;
   std::optional<MemoryRun> memory_run_;
   std::optional<Mono> calm_since_;

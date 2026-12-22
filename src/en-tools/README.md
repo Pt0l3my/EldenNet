@@ -862,6 +862,13 @@ line and key, the recorded model with the live ids, and every conversation scena
 regeneration, the deflection and the pager's cap in their scenarios' turns; and the pilot at two states, the same
 scenario failing by index with the world left fresh, and an unknown state named as the scenario's error.
 
+CTest's `en_tools_long_play` (`tests/long_play_test.py`) is a long play on the runners' clock, for what must not grow
+with the hours played: 3 and 30 hours of talk with the store (a visit every half hour, its journal and longer record
+written by a scripted model), and 1 and 4 hours of fights (a camp of five every two minutes, new handles each time).
+Every run must hold its expectations and leave no memory job waiting, and the longer of each two may hold only a few
+megabytes more than the shorter and take no longer for an hour of play. `--talk` and `--fights` take other lengths, in
+hours.
+
 Its `test_probes.cpp` holds C11's and C14's sets: the shipped sets' lint and what each prompt rendered (C14's counts,
 36 cued and 60 uncued replies, 18 with a since-line; each cue slot's cue; the arm's six cue slots, each right after
 its own, the cue's line in the shipped words its prompt's last; C11's keys found in every prompt after the reload, arm

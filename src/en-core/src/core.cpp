@@ -1569,11 +1569,9 @@ void Core::run_memory(Mono at, Outputs& out) {
     // MEM §13.2: the lived layer at quiet moments only: no journal job waits, 30 s of calm, no conversation with the
     // NPC open, and at most one update per NPC per 2 h of play.
     if (at < *calm_since_ + 30000) return;
-    const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
     const std::optional<std::string> partner = conversation_.partner();
     for (const auto& [persona, due] : lived_due_) {
-      if (!due.due() || (partner && *partner == persona)) continue;
-      if (const auto next = lived_next_.find(persona); next != lived_next_.end() && pt < next->second) continue;
+      if (!due.due() || (partner && *partner == persona) || !lived_may(persona)) continue;
       MemoryRun run;
       run.lived = true;
       run.job.persona = persona;
@@ -1592,6 +1590,16 @@ void Core::run_memory(Mono at, Outputs& out) {
   store_.want_job_input(run.job.id);
   memory_run_ = std::move(run);
   store_.pump(at, out.db);
+}
+
+bool Core::lived_may(const std::string& persona) const noexcept {
+  const auto next = lived_next_.find(persona);
+  const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+  return next == lived_next_.end() || pt >= next->second;
+}
+
+bool Core::lived_waiting() const noexcept {
+  return std::ranges::any_of(lived_due_, [this](const auto& d) { return d.second.due() && lived_may(d.first); });
 }
 
 void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& out) {

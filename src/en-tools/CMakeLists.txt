@@ -140,6 +140,10 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     add_test(NAME en_tools_speed
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/speed_cli_test.py
         --engine $<TARGET_FILE:eldennet-engine> --work ${CMAKE_CURRENT_BINARY_DIR}/speed_cli)
+    # What must not grow with the hours played: 30 hours of talk with the store and 4 of fights, on the runners' clock.
+    add_test(NAME en_tools_long_play
+      COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/long_play_test.py
+        --engine $<TARGET_FILE:eldennet-engine> --root ${PROJECT_SOURCE_DIR} --work ${CMAKE_CURRENT_BINARY_DIR}/long_play)
     # Its package for the owner's PC (tools/speedpkg): an invented build tree and a stand-in engine.
     add_test(NAME en_tools_speed_package
       COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/speedpkg/test_build.py)

@@ -272,10 +272,7 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
     if (!c->match.ranges.empty()) return c->match.ranges.front().first;
     return std::nullopt;
   };
-  auto sim = simulate(sc, 0, 0, &rows);
-  if (!sim) return proto::Unexpected{"line " + std::to_string(sim.error().line) + ": " + sim.error().problem};
   CoreRun run;
-  run.names = sim->names;
   // C7 over every seed of every card loaded.
   for (const core::Card& card : core.identity().cards().cards) {
     for (const auto& [key, lines] : card.seed) {
@@ -366,7 +363,7 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
     }
   };
   bool watch_seen = false;  // the core asked for its flags (`flags on`)
-  for (Step& st : sim->steps) {
+  const auto play = [&](Step st) {
     now_t = st.now;
     auto* snap = std::get_if<std::unique_ptr<proto::WorldSnapshot>>(&st.input.payload);
     if (snap != nullptr && *snap) {
@@ -425,7 +422,7 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
       if (std::holds_alternative<proto::GameCommand::SetWatchFlags>(c.payload)) watch_seen = true;
     }
     collect(o);
-    if (snap == nullptr) continue;
+    if (snap == nullptr) return;
     for (; next_shout < shouts.size() && shouts[next_shout].first <= st.now; ++next_shout) {
       const auto tell = [&](proto::UiEvent e) {
         core::Outputs told = core.step(core::CoreInput{std::move(e)}, st.now);
@@ -438,6 +435,9 @@ proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc, const fs
       (void)tell(proto::UiEvent{proto::UiEvent::Close{
           box.callout ? proto::CloseReason::Shut : proto::CloseReason::Escape, std::string(), std::string()}});
     }
+  };
+  if (const auto e = simulate_each(sc, 0, 0, &rows, run.names, play)) {
+    return proto::Unexpected{"line " + std::to_string(e->line) + ": " + e->problem};
   }
   return run;
 }
