@@ -899,6 +899,11 @@ void grace_report(std::uint64_t frame) {
          menu_part, server_part, shows_part, pages_part, pairing_part, tail);
 }
 
+// Wine's loader remembers the module it was last asked about, and answers a look by name with it before it looks in the
+// order of loading. Having asked the other mod's copy, the look of EldenNet, a moment later, would now
+// and then be given that copy by name, and GraceUI's own would never be asked. Another module asked about undoes it.
+static void forget_asked_copy() { (void)GetModuleHandleW(L"kernel32.dll"); }
+
 void grace_copy(std::uint64_t frame) {
   // Another mod's private copy: the first copy loaded that is not the game's own GraceUI\graceui.dll. Asked for ABI 1's
   // table as that mod would ask it (an idle copy answers null, D72); the mod then connects once, to that table if it
@@ -933,6 +938,7 @@ void grace_copy(std::uint64_t frame) {
     connected = st == GRACEUI_OK;
     std::snprintf(connect, sizeof connect, "%u", st);
   }
+  forget_asked_copy();
   status("grace_copy frame=%llu found=1 name=%s table=%d look=%s connect=%s copies=%zu",
          static_cast<unsigned long long>(frame), own->name.c_str(), table != nullptr ? 1 : 0, look, connect,
          copies.size());
