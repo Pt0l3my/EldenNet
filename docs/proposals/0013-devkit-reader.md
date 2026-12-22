@@ -2,10 +2,10 @@
 
 **Status: accepted by Engine with the changes now in it, 2026-12-22 (roadmap S7.11.c and d; O73 to O75, O79, O102).
 The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
-version (§12) ran there too, and all but the expansion's placement files is confirmed (§12.3).**
+version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is a draft put to Engine.**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
-are confirmed, and so are those of §12 but for one: a placement file of version 74.
+and of §12 are confirmed.
 
 ## 1. In short
 
@@ -358,3 +358,116 @@ nothing to read, as no report of Lodestar's lay in its folder.
 
 Models and placement files first, then the tiles, masks and area images, then the text: each on invented files, with a
 fuzz target each, before the one run for all three.
+
+## 13. The reader's own process for the dashboard (proposal 0014, step 6)
+
+*Draft by Quarry, 2026-12-22, for Engine (K437). Nothing of it is built, and nothing is before Engine agrees.*
+
+The dashboard's devkit tools read the game off game alone, in a process of their own: a child of the dashboard's
+program, started when one of the tools is opened and ended when the last is closed. It parses the game's files, loads the
+player's Oodle and holds the archives' keys, and none of that shares a process with the open store and the providers'
+keys. The child and the messages are the devkit's; the pages and the side in `eldennet.dll` are EldenNet's.
+
+### 13.1 Which file
+
+**Recommended: a program of its own, `eldennet-devkit.exe`,** beside `eldennet.dll`.
+
+| | A program of its own | A word of `eldennet-engine.exe` |
+|---|---|---|
+| Size | About 0.8 MB (the library for DataPiler, which holds the same reader, has 0.77 MB) | 13.9 MB |
+| What is in the process | The reader and the messages | Also the store, the model client and its network code, the key trial and every developer command |
+| In the player's package | One small file more | DESIGN's list of the install folder doesn't have it today |
+
+So a build rule, not care, keeps the network and the store out of the process that parses the game: it may link
+`en_devkit`, `en_proto`, `en_gal`'s offline part and the messages' library, and nothing else. The package's check also
+refuses one that imports a network library of Windows.
+
+### 13.2 How it starts and ends
+
+What `eldennet.dll` does:
+
+- It starts the file by its full path, without a window, with two anonymous pipes as its standard input and output. The
+  child inherits those two handles and no other.
+- **The command line holds nothing:** the game's path goes through the pipe, so no list of running programs shows it.
+- **The environment is a new one** with what Windows itself needs (`SystemRoot`) alone. A provider's key may stand in an
+  environment variable, and the child must not be given it.
+- A job object holds it: ended with its last handle, no process of its own, 1 GiB of memory at most.
+- It never does any of this in the game.
+
+What the child does:
+
+- One thread reads the messages and another answers them, one at a time and in the order they came, 16 waiting at most.
+- **When its input closes, it ends at once,** in the middle of a file too: it has nothing to save. That holds without the
+  job as well, so nothing is left running after a crash of the dashboard's program.
+- Before it opens a file it lowers its own rights (Windows' low integrity level), so that Windows itself refuses it every
+  write to the player's files. *A lead: whether Oodle and the archives still open then is for the owner's PC to show; if
+  not, this falls away.*
+- It turns Windows' error reports off for itself, since a crash dump would hold keys and the game's data. It writes no
+  file and no log.
+- Its exit codes: 0 its input closed; 1 the game could not be opened, which it has said; 2 started without the pipes;
+  3 a message broke the rules of §13.3.
+
+If it dies or doesn't answer in time (30 s for `open`, 10 s for the rest), the page says that the devkit's tool has
+stopped and offers to start it again. Nothing starts it again by itself.
+
+### 13.3 A message
+
+Two lengths of four bytes, low byte first, then the **head** and the **body** of those lengths.
+
+- **The head** is one JSON object, at most 16 KiB. It holds words of ours, whole numbers and booleans, and nothing else.
+- **The body** is bytes, often none: at most 128 KiB to the child, 1 MiB from it. All that is the player's or the game's
+  goes there: the path, a text, a picture.
+
+So a head may be logged as it is, and a body never is: it goes to the page that asked and nowhere else. Each side checks
+the lengths before it asks for memory, and takes an unknown word, a missing or a second field, or a number outside its
+range as a broken rule: the child ends with 3, and `eldennet.dll` ends the child.
+
+### 13.4 The questions
+
+Every question but `open` has an `id` of the asker's. It gets one answer with that `id`: `done`, or `fault` with one of
+§7's words.
+
+| To the child | Fields | `done` |
+|---|---|---|
+| `open` | `v`: the messages' version, 1. Body: the full path of the game's executable | `ready`, with `v`, the build's `label`, the game's `version` (four numbers, or none), the `archives` found and those `usable`, and `oodle` (`ok` or a fault's word). It comes first and once; after a `fault` the child ends |
+| `check` | | The install's self-test. `parts`: for each kind of file the tools need, `ok` or a fault's word: the tiles' list, a tile, the masks, the two text binders, a placement file, a model |
+| `maps` | | `base`, `under` and `expansion`: how many places of the finest level have a tile; 0 for a map that isn't there |
+| `tile` | `map` (one of those words), `level` (0 to 2), `column` and `row`, from the top left | `seen`: how many of its pixels are map. Body: 256 by 256 pixels, four bytes each, rows top first; none when `seen` is 0 |
+| `tables` | `binder` (`items` or `menus`) | For each table its number, and how many numbers and texts it holds |
+| `text` | `binder`, `table`, `number` | `has`: whether the number has a text; `layer`: where it stands (`base`, `first`, `second`); `before` and `after`: the nearest numbers in the table. Body: the text as UTF-8 |
+
+- **A tile** is the one the game draws there with every piece of the map found (WHY§73), cut to the map (O231). Its
+  format is the one GraceUI's map block takes, so `eldennet.dll` hands the body on as it is. The three levels are the
+  game's own, at 1, 0.74857 and 0.19875 of the finest (WHY§76), which GraceUI's maps allow (WHY§734).
+- **A text** is looked for in the newest layer first, which holds the older ones' tables too. English at first.
+- `before` and `after` let the page step through a table without a list of it: one text at a time, and none in advance.
+- **There is no question that takes a path or names a file,** none that answers with more than one text or picture, and
+  none for the keys.
+- Later pieces add questions of their own and raise `v`: a content plugin's ids (1.1), pictures, models. The two sides
+  come in one package, so another `v` or `label` than its own makes `eldennet.dll` refuse the child.
+
+**Time and memory.** On the owner's PC, opening the install takes 0.1 s, the text tables 0.05 s and the 3,000 tiles of
+the map's check under 1.5 s, so a tile is far inside GraceUI's 10 s. The files' limits are those of §6 for the game: one
+file at a time, 64 MiB a file, 192 MiB in all. The tiles' list and the last text binder stay in memory while it runs.
+
+### 13.5 One library for both sides
+
+`en_dk_messages` (`devkit/messages`): the frame, the heads and their checks, written and read, over `en_proto` and the JSON
+library alone. The child links it, and so may `eldennet.dll`: it holds not a line of the reader. With one text of the
+rules the two sides can't part. *For Engine to rule, since `eldennet.dll` is to link no devkit code for this step (K437).
+If it stays so, this section is the contract and each side is written from it.*
+
+### 13.6 Tests, with no game file
+
+- The heads: every word, every bound, every field left out or given twice. A fuzz target for each direction (`dk_messages`).
+- The child whole, on the invented game the devkit's tests make, driven through its pipes on Linux and under Wine: each
+  question; two messages in one write and one message in many; lengths too large; nonsense; 17 questions at once.
+- It is gone within a second when its input closes while it reads, and when the process that started it is killed.
+- No word of a text, no path and no name in any head, as `cli_test.py` looks for them in the commands' reports.
+- One short run on the owner's PC, with the first tool: does it start with its lowered rights, and read.
+
+### 13.7 For the player
+
+On the map's page and the texts' page, beside the disclosure (O75):
+
+> This page shows all that your game holds, places and words you haven't met yet among them.
