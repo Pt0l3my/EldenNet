@@ -364,3 +364,21 @@ refs: O73, O75, O79, DP39, 0002§2.4, DataPiler's design 0003 and S101, K389, y1
   the game no longer shows.
 - **The check on the owner's PC** is the import itself: Smithbox's export gives way only when every text is the same. The
   file that comes back holds counts for each table.
+
+### y1.25 Who stands where, read from the placement files by the reader and kept in DataPiler's index
+
+`2026-12-22` · METHOD (tested on invented installs), LEAD (where the two numbers lie) · `#devkit` `#datapiler` `#roster` ·
+refs: O48, O59, DP8, DP39, DataPiler's S102 and DP40, en-0013, en-0050, y1.24
+
+- **A character part's block** starts at the offset that the part record holds at 0x68. In it, the character's row is at
+  0x0c and the talk number at 0x10. Both are leads. Job en-0050 reads the 699 rows that have a name number, and its
+  answer is compared here with what Smithbox's link gave (`leads/named-census.json`, 546 placements on 174 maps).
+- **A second check that needs no Smithbox:** in that census, every talk number above 0 (341 of 341) ends in four digits
+  that follow from its map: the first four digits of a dungeon map's number, 6000 for m60 and 6100 for m61.
+- **The library** (interface 2, feat/quarry 57081bd4) gives one map's characters when it is asked for that map, and still
+  lists nothing. DataPiler 0.2.45 finds the maps by asking for each of the 32,216 numbers a map could have. On an invented
+  install that takes under 3 seconds; the owner's real one will take longer.
+- **Rejected: a job that lists every slot number of a few maps**, to learn who stands there. DP8 allows an explicit list
+  of ids, but such a list is a pick by map under another name. It waits for the owner's answer to DP40.
+- **Lodestar's spoken-line numbers are not used here.** The owner's condition of 6 December keeps those reports' values
+  between their PC and Lodestar's own folder. The check runs on the PC, from the owner's files, and reports counts only.
