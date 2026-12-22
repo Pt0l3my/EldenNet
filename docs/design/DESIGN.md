@@ -1139,6 +1139,7 @@ DLC's roster follows in v1.1 (O46). The census below settles the numbers; the re
 | Named bosses (one individual on the bar) | about 40–60, about a third of a voiceless kind | ER04 §2.5; ER04 §1 (about 210 boss defeat definitions in TGA, base game and DLC, most of them kinds met many times); ER07 §3; our estimate |
 | Overlap (one NPC in two groups) | about −5 to −10 | ER04 §2.2, §2.5, §2.6 |
 | **Total** | **about 105–135 by these rows (about 145 if all 58 NPC flag-block slots hold named questline NPCs); planning figure 140, the six personas included, as a margin for the census** | ER00 (TL;DR, §1.4, §3.3) and ER06 §5.4 give about 60–100 talkable named NPCs (ER00's figure counts the base game's and the DLC's questline NPCs together); the roster adds bosses and invaders, who mostly speak only in combat |
+| **Counted** (2026-12-22, O226, WHY§1455) | **126: 43 written, 83 to write.** Of the 83, 4 are met calm and converse, 50 speak in combat, 29 never speak; which of the 50 are ever shown calm is being marked | `docs/authoring/lore/roster.md`; where this document says "about 140", 126 holds |
 | DLC (v1.1) | about 40–55 more | ER04 §2.1, §2.3, §2.6 |
 
 **Matching the speaker by ID** (O45: "identify the NPC that is selected to speak, then match it by ID").

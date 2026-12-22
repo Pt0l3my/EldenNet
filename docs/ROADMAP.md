@@ -969,8 +969,8 @@ part in its quest, is the one spoiler mechanism, and that the design's extra gua
 - needs: S6.2
 - refs: DESIGN§7.8, O43, O45, O46
 
-About 140 profiles for the base game, the six personas included: about 170 hours of authoring
-and capture on v1.0's critical path (DESIGN §7.8, risk K29). Drafts come from our own notes,
+126 profiles for the base game by the list of 2026-12-22, 43 of them written (O226, WHY§1455; the plan had said about
+140, and about 170 hours of authoring and capture), on v1.0's critical path (DESIGN §7.8, risk K29). Drafts come from our own notes,
 never from game text, and every field is reviewed by hand. Batches go by region or hub, so that
 a batch's captures share a stretch of play.
 
@@ -1001,7 +1001,8 @@ a batch's captures share a stretch of play.
     sheet (WHY§1253, WHY§1255). Their sheet, P27, applied on 2026-12-12 (engine 51ae6464; WHY§1258).
     The rest of the base game, as character profiles, is Lore's to write (O226), from its own notes (b), in batches
     by region or hub, once the format (S13.2.e) is on the shared branch; the Engine session is the second reader. The
-    plan and the format are in docs/authoring/roster.md; the list of who is missing comes first.
+    plan and the format are in docs/authoring/roster.md. The list is in and accepted (2026-12-22; WHY§1455): 83 to
+    write. The first ten follow.
 
 ## S10 v0.1 Eyes
 

@@ -1477,6 +1477,8 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1452 | 2026-12-22 | A trial of one number as an RSA key takes about 24 µs, so trying every number in the executable is affordable | FACT, LIKELY | `#devkit` |
 | 1453 | 2026-12-22 | The DCX and BND4 layouts are confirmed by DataPiler's jobs; the archives' layouts are leads | FACT | `#devkit` `#datapiler` |
 | 1454 | 2026-12-22 | The quick search for keys finds the ordinary ones in a real program, in a third of a second | FACT | `#devkit` |
+| 1455 | 2026-12-22 | The base game's roster is 126, not 140, and few of those left can converse | FACT | `#identity` `#lore` `#roster` |
+| 1456 | 2026-12-22 | A check of a whole prompt first asserts that the question's own line was in what it read | METHOD | `#eval` `#lightcheck` |
 
 ## Entries
 
@@ -20903,3 +20905,24 @@ S13.3.a; NPC§9.1
   game's executable would say something about the game, not about a search that finds nothing anywhere.
 - Our own arithmetic takes about 65 µs for the five exponents, against 30 µs with OpenSSL's: twice as slow, and fast
   enough. It agreed with OpenSSL on 15,000 results and with Python on 1,240.
+
+### 1455. The base game's roster is 126, not 140, and few of those left can converse
+
+`2026-12-22` · FACT (the count, against the wiki's indexes and our census) · `#identity` `#lore` `#roster` · refs: Lore e276.1; O226, O45, O46, O59; DESIGN§7.8
+
+- 43 are written and 83 are to write: 4 who converse, 50 who speak in combat and 29 who never speak; 48 of the 83 are
+  bosses. The questline characters and the services were nearly all written already.
+- All but three of the census's 163 name numbers for the base game fall in a group of the list. Those three, and six
+  numbers placed nowhere, are questions for the devkit (counts and ids only).
+- "Speaks in combat" is not enough for the gates: a profiled NPC who stands calm, holds no bar and is not hostile
+  converses (O45). So whoever the game ever shows calm needs a first meeting too, and the list gets a mark for it.
+- `boss = true` is a tag on a page, shown from the first meeting. On someone met first as an invader it would tell that
+  they come back as a boss, so it follows the first form met (SP3).
+
+### 1456. A check of a whole prompt first asserts that the question's own line was in what it read
+
+`2026-12-22` · METHOD · `#eval` `#lightcheck` · refs: Lore e276.2; WHY§1428
+
+- A helper that saved the system message alone passed twice for a check of the whole prompt. A check that takes the
+  Tarnished's line out before it compares must first find that line in what it read; if it is not there, the check has
+  read the wrong thing.

@@ -1,8 +1,8 @@
 # The rest of the roster: the plan and the format
 
 **The Engine session's request to the Lore session, 2026-12-22 (O226).** It covers every named character of the base
-game who has no persona file yet: about a hundred by DESIGN §7.8's planning figure of 140, with 43 written. Lore writes
-them all, each from a research note in our own words. The design is NPC §4.5 to §4.8 and DESIGN §7.8; where this page
+game who has no persona file yet: 83 by Lore's list of the same day (`docs/authoring/lore/roster.md`), with 43 written,
+126 in all, where DESIGN §7.8 had planned on 140. Lore writes them all, each from a research note in our own words. The design is NPC §4.5 to §4.8 and DESIGN §7.8; where this page
 and the design differ, the design holds. This page names no character; Lore's lists do.
 
 ## 1. The order
@@ -27,6 +27,14 @@ and the design differ, the design holds. This page names no character; Lore's li
 | Never speaks: named bosses of a voiceless kind | `silent` | The seen fields alone: `brief`, `public`, `pronouns`, `title`, `tags`, `belongs` |
 
 A merchant or service without a story of its own takes a short first meeting (about 200 words).
+
+**"Speaks only in combat" means that the game never shows them calm where the player can stand before them.** The gates
+let every profiled NPC converse who is not hostile, holds no bar and is in no fight (O45), so anyone shown calm, even
+once, takes a short first meeting as well: a fighter waiting in a court before a battle, a boss who lies beaten. A
+state that comes later (beaten, freed) is a later truth, in `knows_when`.
+
+**`boss = true` is a tag on the Named NPCs page and nothing else.** It is seen from the first meeting on, so it follows
+the first form met: someone met first as an invader and later as a boss has no tag, or the page would tell (SP3).
 
 ## 3. The files
 

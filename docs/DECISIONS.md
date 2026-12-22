@@ -5256,3 +5256,7 @@ by a second reader, the Engine session for Lore's drafts.
 query is ready from you, forward the request and plan to Lore."
 
 **Follows from.** O43; O45; O46; O170; O194.
+
+*Later (2026-12-22, Lore's e276, WHY§1455):* the list is in. The base game's roster is 126: the 43 written, and 83 to
+write, one of them as a persona with stages. The two characters of the pack that came with the game's 2026 patches wait
+for v1.1 with the expansion's, since O46 puts paid content there.
