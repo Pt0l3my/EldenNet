@@ -134,12 +134,14 @@ constexpr Spec kPersonaSpec{kPersona};
 
 // ---- identity/personas.toml ----
 
-constexpr std::array<Field, 5> kNpcParam = {
+constexpr std::array<Field, 7> kNpcParam = {
     required(integer("param", 1, 0xFFFFFFFF)),
     required(text("form", 0, 32)),
     integer("expect_name_id", 0, 0xFFFFFFFF),
     boolean("verified"),
     text("reveal_stage", 0, 32),
+    text("from_stage", 0, 32),
+    text("until_stage", 0, 32),
 };
 constexpr Spec kNpcParamSpec{kNpcParam};
 constexpr std::array<Field, 3> kEntity = {required(integer("id", 1, 0xFFFFFFFF)), boolean("verified"), text("note", 0, 200)};
@@ -273,6 +275,8 @@ std::vector<PersonaRow> read_index(const ContentFile& file, Errors& errors) {
           row.expect_name_id = static_cast<std::uint32_t>(pt["expect_name_id"].value_or(std::int64_t{0}));
           row.verified = pt["verified"].value_or(false);
           row.reveal_stage = pt["reveal_stage"].value_or(std::string());
+          row.from_stage = pt["from_stage"].value_or(std::string());
+          row.until_stage = pt["until_stage"].value_or(std::string());
           const auto [it, fresh] = params.emplace(row.param, r.id);
           if (!fresh && it->second != r.id) {
             errors.add(file.path, line_of(p), "persona.npc_params: a param row is bound to two personas");
@@ -660,7 +664,26 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
       const auto card = by_path.find("archetypes/" + p->character->base + ".toml");
       if (card != by_path.end()) join_base(*p, *card->second);  // one that is no card fails with the cards (who.cpp)
     }
-    if (p) pack.personas.push_back(std::move(*p));
+    if (!p) continue;
+    for (const NpcParamRow& r : row.npc_params) {
+      const auto at = [&](const std::string& stage) {
+        std::size_t i = 0;
+        while (i < p->stages.size() && p->stages[i].id != stage) ++i;
+        if (i == p->stages.size()) {
+          errors.add(index->second->path, row.line,
+                     "persona.npc_params: row " + std::to_string(r.param) + " names no stage of its persona: " + shown(stage));
+        }
+        return i;
+      };
+      if (!r.reveal_stage.empty()) at(r.reveal_stage);
+      const std::size_t from = r.from_stage.empty() ? 0 : at(r.from_stage);
+      const std::size_t until = r.until_stage.empty() ? p->stages.size() : at(r.until_stage);
+      if (from >= until && from < p->stages.size()) {
+        errors.add(index->second->path, row.line,
+                   "persona.npc_params: row " + std::to_string(r.param) + " is the persona's at no stage");
+      }
+    }
+    pack.personas.push_back(std::move(*p));
   }
   // A stage the persona's knowledge file names shows something of its own (stages_named), and so does one a
   // membership of its own [belongs] names (WHY§1091): what either opens waits for the stage's flags.

@@ -2,6 +2,7 @@
 #include "en/core/identity.hpp"
 
 #include <algorithm>
+#include <iterator>
 
 namespace en::core {
 
@@ -40,6 +41,14 @@ IdentityIndex IdentityIndex::build(const ContentPack& pack, Realm realm) {
     for (const NpcParamRow& p : row.npc_params) {
       ix.by_param_.emplace(p.param, Binding{*at, p.form, p.verified, Binding::Path::Param});
       if (p.expect_name_id != 0) ix.checks_.push_back(CheckedRow{p.param, p.expect_name_id, false});
+      if (p.from_stage.empty() && p.until_stage.empty()) continue;
+      const std::vector<PersonaStage>& stages = pack.personas[*at].stages;
+      const auto place = [&](const std::string& stage) {  // load_content refuses a row that names no stage of its own
+        return static_cast<std::size_t>(std::distance(
+            stages.begin(), std::find_if(stages.begin(), stages.end(), [&](const PersonaStage& x) { return x.id == stage; })));
+      };
+      const std::size_t from = p.from_stage.empty() ? 0 : place(p.from_stage);
+      ix.staged_.push_back(Staged{p.param, *at, from, p.until_stage.empty() ? stages.size() : place(p.until_stage), from != 0});
     }
     for (const EntityRow& e : row.entity_ids) {
       ix.by_entity_.emplace(e.id, Binding{*at, "default", e.verified, Binding::Path::Entity});
@@ -58,6 +67,9 @@ void IdentityIndex::apply(const PackCheck& check) {
 
 bool IdentityIndex::silenced(const proto::Chr& chr) const {
   if (chr.param != 0 && has(held_, chr.param)) return true;
+  if (std::any_of(staged_.begin(), staged_.end(), [&](const Staged& r) { return r.away && r.param == chr.param; })) {
+    return true;
+  }
   if (!personas_off_) return false;
   return (chr.param != 0 && by_param_.contains(chr.param)) || (chr.entity != 0 && by_entity_.contains(chr.entity));
 }

@@ -67,8 +67,23 @@ class IdentityIndex {
   // follow from then on.
   [[nodiscard]] const std::vector<CheckedRow>& checks() const noexcept { return checks_; }
   void apply(const PackCheck& check);
+  // The rows a persona has only between two of its stages (NpcParamRow's from_stage and until_stage: a body it takes on
+  // or leaves behind). `stage_of` gives a persona's active stage; true when a row was gained or lost. Before the first
+  // call every persona stands at its first stage, so a body still to come is no one's.
+  template <class StageOf>
+  bool at_stages(StageOf&& stage_of) {
+    bool moved = false;
+    for (Staged& r : staged_) {
+      const std::size_t now = stage_of(r.persona);
+      const bool away = now < r.from || now >= r.until;
+      moved = moved || away != r.away;
+      r.away = away;
+    }
+    return moved;
+  }
   // Whether a persona or a character of the files would be here but for the check: held while its row waits for its
-  // answer, or a persona of a failed pack. No card stands in for one.
+  // answer, or a persona of a failed pack. So is a body that is not its persona's at this stage. No card stands in for
+  // one.
   [[nodiscard]] bool silenced(const proto::Chr& chr) const;
   [[nodiscard]] Realm realm() const noexcept { return realm_; }
   [[nodiscard]] std::size_t rows() const noexcept {
@@ -92,6 +107,13 @@ class IdentityIndex {
   std::vector<std::uint32_t> refused_;  // sorted: rows that bind no one
   std::vector<std::uint32_t> held_;     // sorted: rows whose answer is awaited
   bool personas_off_ = false;           // a failed pack
+  struct Staged {
+    std::uint32_t param = 0;
+    std::size_t persona = 0;
+    std::size_t from = 0, until = 0;  // the stages' places in the file: at `from`, no more at `until`
+    bool away = false;                // not the persona's at the stage last told
+  };
+  std::vector<Staged> staged_;  // few: only the rows that name a stage
 };
 
 // What the core knows of its personas: the content pack, the index built from it for a realm, and each stage's `when`
@@ -104,6 +126,8 @@ class Directory {
   [[nodiscard]] const ContentPack& pack() const noexcept { return pack_; }
   [[nodiscard]] const IdentityIndex& index() const noexcept { return index_; }
   void apply(const PackCheck& check) { index_.apply(check); }
+  template <class StageOf>
+  bool at_stages(StageOf&& stage_of) { return index_.at_stages(stage_of); }
   [[nodiscard]] std::size_t size() const noexcept { return pack_.personas.size(); }
   [[nodiscard]] const Persona& persona(std::size_t i) const { return pack_.personas[i]; }
   [[nodiscard]] std::optional<std::size_t> find(std::string_view id) const noexcept;

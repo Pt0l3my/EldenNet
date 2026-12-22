@@ -450,6 +450,7 @@ class Core {
   void choice_model(Mono now, Outputs& out);
   // The names of those in the snapshot who have one of ours to show (names.hpp).
   void check_identity(Mono now);
+  void follow_bodies();
   void run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out);
   void run_memory(Mono at, Outputs& out);
   // The bark pools' job (pool_path.hpp): its calm, and what it reads.

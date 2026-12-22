@@ -157,6 +157,8 @@ class Identity {
   // The identity pack's check (pack_check.hpp), which every resolution follows from then on; the cache is the caller's
   // to empty.
   void apply(const PackCheck& check) { personas_.apply(check); }
+  template <class StageOf>
+  bool at_stages(StageOf&& stage_of) { return personas_.at_stages(stage_of); }
   // The player's layers over the cards, merged after the shipped cards' lints (profile.hpp's apply_card_layers).
   void layer_cards(std::span<const PersonaLayer> layers, const Lexicon& lexicon, std::vector<LayerFinding>& findings);
   // The cards of the personas who fight (cards.hpp's persona_bark_card), in the pack's persona order, their seeds held

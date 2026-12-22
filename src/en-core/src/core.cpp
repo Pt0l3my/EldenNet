@@ -732,6 +732,7 @@ Outputs Core::step(CoreInput input, Mono now) {
   climb(at, out);
   out.ai_allowed = state_.gate_open && state_.level >= Level::L2;
   out.state = state_;
+  follow_bodies();
   run_augur(snapshot, lifecycle, now, out);
   if (snapshot != nullptr) {
     auto& held = std::get<std::unique_ptr<proto::WorldSnapshot>>(input.payload);
@@ -789,6 +790,14 @@ void Core::check_identity(Mono now) {
   if (pack_.state == PackCheck::State::Failed) {
     conversation_.notice(ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kPackFailed), now);
   }
+}
+
+// A persona's body for some of its stages alone (NPC §2.1; WHY§1193): before anything of the step asks who someone is.
+void Core::follow_bodies() {
+  if (!content_loaded_) return;
+  const auto stage = [this](std::size_t persona) { return persona_stage(persona); };
+  const bool directory = directory_.at_stages(stage), identity = identity_.at_stages(stage);
+  if (directory || identity) id_cache_.clear();
 }
 
 std::string Core::shown_name(std::size_t persona) const {
