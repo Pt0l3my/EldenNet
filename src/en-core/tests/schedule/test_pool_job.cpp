@@ -526,3 +526,52 @@ TEST_CASE("pool job: the cache's counts by card, for the Prepared lines card") {
   CHECK(lines == 9);
   CHECK(r.path.cache().counts("demi_human@x/") == std::pair<std::size_t, std::size_t>{0, 0});
 }
+
+TEST_CASE("pool job: a kind's greeting for its own, and its answers once the line answered has lines of its own") {
+  Rig r;
+  r.max_jobs = 60;
+  std::vector<db::PoolKeyState> done;  // every key before them, held as filled
+  for (const Trigger& t : r.triggers.rows()) {
+    if (t.lines == LineSource::LiveThenSeed) continue;
+    for (const char* ctx : {"vs:tarnished", "vs:other"}) {
+      done.push_back(db::PoolKeyState{r.key(t.id, ctx), "ok", 1, std::nullopt, std::nullopt, std::nullopt});
+    }
+  }
+  done.push_back(db::PoolKeyState{r.key("idle", r.idle), "ok", 1, std::nullopt, std::nullopt, std::nullopt});
+  r.ready(done);
+  r.step(1000);
+  REQUIRE(r.llm.size() == 1);
+  CHECK(r.path.running() == r.key("greet_npc", "-:-:-"));
+  CHECK(r.user_text(0).find("the speaker greets them") != std::string::npos);
+  CHECK(r.user_text(0).find("The foe in this fight") == std::string::npos);
+  // Its lines kept, and the mutters' of another hour: an answer to each is next, and then nothing.
+  const auto kept = [&](std::vector<std::string> with_lines) {
+    r.answer(r.llm.size() * 1000 + 100, reply_of(kGood));
+    REQUIRE(std::holds_alternative<db::PoolQuery>(r.db.back().op));
+    db::PoolRows rows;
+    rows.card = "vulgar_militia";
+    rows.card_hash = r.militia().hash;
+    rows.variant = "cutthroat";
+    rows.keys = done;
+    for (const std::string& k : with_lines) {
+      rows.lines.push_back(db::PoolLineRow{static_cast<std::int64_t>(rows.lines.size() + 1), k, kGood[0]});
+      rows.keys.push_back(db::PoolKeyState{k, "ok", 1, std::nullopt, std::nullopt, std::nullopt});
+    }
+    CHECK(r.path.on_result(proto::DbResult{r.db.back().seq, rows}, 0));
+  };
+  const std::string greet = r.key("greet_npc", "-:-:-");
+  const std::string idle = r.key("idle", "-:day:-");
+  const std::string to_idle = r.key("answer:idle", "-:-:-");
+  const std::string to_greet = r.key("answer:greet_npc", "-:-:-");
+  kept({greet, idle});
+  r.step(2000);
+  CHECK(r.path.running() == to_idle);
+  CHECK(r.user_text(1).find("just muttered something") != std::string::npos);
+  kept({greet, idle, to_idle});
+  r.step(3000);
+  CHECK(r.path.running() == to_greet);
+  CHECK(r.user_text(2).find("has just come near and greeted the speaker") != std::string::npos);
+  kept({greet, idle, to_idle, to_greet});
+  r.step(4000);
+  CHECK(r.llm.size() == 3);
+}

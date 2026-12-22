@@ -1,0 +1,38 @@
+# Three soldiers of one camp at rest (NPC §9.8's example; §9.6's chatter), in the core mode, idle remarks off, S8's
+# sleep signal for the card verified by the scenario's own ci: record and every soldier read awake. The Tarnished
+# stands 15 m from A, unseen. B walks up to A from 30 m: A greets B, B answers, A answers back, and the exchange ends
+# there, since the one to answer next is still cooling down (20 s against a heard line's 6 s). C, 14 m from A, is
+# spoken to by no one and says nothing. B leaves and comes back within the pair's 300 s: no greeting; and again after
+# them: one more. Our own camp and numbers.
+route chatter
+mode core
+seeds 5
+step 250
+end 420000
+card godrick_soldier verified
+card godrick_soldier scripted=none
+check s8.sleep.card:godrick_soldier
+off idle
+
+at 0       spawn player hp=1000/1000 pos=0,0,0
+at 0       place 61001
+at 0       spawn a card=godrick_soldier team=1 pos=15,0,0 hp=500/500 asleep=false
+at 0       spawn b card=godrick_soldier team=1 pos=15,0,30 hp=500/500 asleep=false
+at 0       spawn c card=godrick_soldier team=1 pos=15,0,-14 hp=500/500 asleep=false
+at 10000   move b to=15,0,4 over=10000
+at 60000   move b to=15,0,30 over=10000
+at 90000   move b to=15,0,4 over=10000
+at 200000  move b to=15,0,30 over=10000
+at 340000  move b to=15,0,4 over=10000
+
+expect line trigger=greet_npc count 2
+expect line trigger=greet_npc speaker=a count 2
+expect line trigger=greet_npc within 15000..28000
+expect line trigger=greet_npc within 345000..358000
+expect line trigger=answer speaker=b count 2
+expect line trigger=answer speaker=a count 2
+expect no line speaker=c
+expect no line within 40000..344000
+expect lines window 60000 max 4 class=autonomous
+expect lines gap 2500
+expect lines expiry

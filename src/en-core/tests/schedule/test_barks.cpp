@@ -48,6 +48,8 @@ struct Fight {
   std::vector<std::uint32_t> to_ack;
   std::uint64_t steps = 0;
   OwnHost host;  // a persona's stage, when a case sets it
+  Heard heard;           // NPC §9.8: the lines of earlier steps, as the core keeps them
+  bool hearing = false;  // a case that lets the lines shown be heard
 
   Fight() {
     // A persona ally with combat seeds of its own, built by hand (the persona files' combat seeds are slice 8's).
@@ -160,6 +162,8 @@ struct Fight {
     in.events = &events;
     in.world = world();
     in.own.host = host;
+    heard.expire(now);
+    if (hearing) in.own.heard = &heard;
     take(barks.step(std::move(in), ctx));
   }
   void take(BarksOut out) {
@@ -167,7 +171,13 @@ struct Fight {
       notes.push_back(n);
       if (n.what == BarkNote::What::Admitted && ack) to_ack.push_back(n.id);
     }
-    for (augur::Event& e : out.said) said.push_back(std::move(e));
+    for (augur::Event& e : out.said) {
+      e.id = augur::EventId{1000000 + said.size(), 0};
+      const auto& s = std::get<augur::NpcSaid>(e.kind);
+      heard.add(HeardLine{e, who(s.speaker.handle.raw).name, s.to ? who(s.to->handle.raw).name : std::string(), now,
+                          now + 6000});
+      said.push_back(std::move(e));
+    }
     refused = std::move(out.refused);
     views = std::move(out.views);
   }
@@ -608,4 +618,133 @@ TEST_CASE("barks: a persona at a stage that bars its combat keys says none; at a
     const nlohmann::json& set = stage == 2 ? own_set.at("struck_hard") : f.personas.persona(0).record["seed"]["struck_hard"];
     CHECK(std::find(set.begin(), set.end(), said[0]->text) != set.end());
   }
+}
+
+namespace {
+
+// Three soldiers of one camp at rest, the Tarnished 12 m off and unseen, their sleep signal verified and reading them
+// awake (S8): A stands at its post, C 14 m from it, and B walks up to A.
+struct Camp : Fight {
+  enum : std::uint64_t { A = 0x101, B = 0x102, C = 0x103 };
+  Camp() {
+    checks.s8_sleep["card:godrick_soldier"] = ci();
+    hearing = true;
+    card(A, "godrick_soldier", {12, 0, 0}, 1);
+    card(B, "godrick_soldier", {12, 30, 0}, 1);
+    card(C, "godrick_soldier", {12, -14, 0}, 1);
+    for (BarkActor& a : actors) {
+      a.engaged = false;
+      a.asleep = false;
+    }
+    step();
+  }
+  void meet() {
+    who(B).pos = {12, 3, 0};
+    who(B).dist_m = dist3(who(B).pos, {0, 0, 0});
+  }
+  const Card& soldier() const { return *id.cards().find("godrick_soldier"); }
+  bool seed_of(const std::string& key, const std::string& text) const {
+    const auto& lines = soldier().seed.at(key);
+    return std::find(lines.begin(), lines.end(), text) != lines.end();
+  }
+};
+
+}  // namespace
+
+TEST_CASE("barks: a camp at rest (NPC §9.8): one greets the one who came near, who answers, and it ends by itself") {
+  Camp f;
+  f.meet();
+  f.run_to(30000);
+  const auto lines = f.admitted();
+  // The example's three lines: A greets B, B answers, A answers back, and B is still cooling down.
+  REQUIRE(lines.size() == 3);
+  CHECK(lines[0]->trigger == "greet_npc");
+  CHECK(lines[0]->speaker.raw == Camp::A);  // the nearer the Tarnished
+  CHECK(f.seed_of("greet_npc", lines[0]->text));
+  CHECK(lines[1]->trigger == "answer");
+  CHECK(lines[1]->speaker.raw == Camp::B);
+  CHECK(f.seed_of("answer", lines[1]->text));
+  CHECK(lines[2]->trigger == "answer");
+  CHECK(lines[2]->speaker.raw == Camp::A);
+  CHECK(lines[2]->text != lines[1]->text);
+  CHECK(lines[1]->at - lines[0]->at >= 2500);  // the pacing's gap
+  REQUIRE(f.said.size() == 3);
+  for (std::size_t i = 0; i < 3; ++i) {
+    const auto& s = std::get<augur::NpcSaid>(f.said[i].kind);
+    REQUIRE(s.to);
+    CHECK(s.to->handle.raw == (s.speaker.handle.raw == Camp::A ? Camp::B : Camp::A));
+    CHECK(f.said[i].object == s.to);
+  }
+  // The pair greets again only after its 300 s, whoever comes near whom.
+  f.who(Camp::B).pos = {12, 30, 0};
+  f.run_to(60000);
+  f.meet();
+  f.run_to(90000);
+  CHECK(f.admitted().size() == 3);
+}
+
+TEST_CASE("barks: a greeting or an answer waits for no fight, S8's word, the ambient kinds and the player's switch") {
+  const auto silent = [](auto change) {
+    Camp f;
+    change(f);
+    f.meet();
+    f.run_to(12000);
+    return f.admitted().empty();
+  };
+  CHECK_FALSE(silent([](Camp&) {}));
+  CHECK(silent([](Camp& f) { f.checks.s8_sleep.clear(); }));                        // S8 not verified
+  CHECK(silent([](Camp& f) { f.who(Camp::A).asleep = f.who(Camp::B).asleep = true; }));
+  CHECK(silent([](Camp& f) { f.who(Camp::C).engaged = true; }));                    // a fight beside them
+  CHECK(silent([](Camp& f) { f.behaviour.features.npc_to_npc = false; }));
+  CHECK(silent([](Camp& f) { f.behaviour.reactions.at(Reaction::GreetNpc).on = false; }));
+  CHECK(silent([](Camp& f) { f.who(Camp::A).side.value += 1; }));                    // not of one side
+  // One asleep: the other way round, and no answer from a sleeper.
+  Camp f;
+  f.who(Camp::A).asleep = true;
+  f.meet();
+  f.run_to(12000);
+  REQUIRE(f.admitted().size() == 1);
+  CHECK(f.admitted()[0]->speaker.raw == Camp::B);
+}
+
+TEST_CASE("barks: a mutter to no one is answered by the nearest card of its side, unless a persona of it heard") {
+  Camp f;
+  const auto mutter = [&] {
+    augur::Event e;
+    e.id = augur::EventId{500000 + f.steps, 0};
+    e.t_mono_ms = f.now;
+    e.kind = augur::NpcSaid{f.who(Camp::C).ref, std::nullopt, std::make_shared<const std::string>("Long night."),
+                            std::nullopt, 1, motive_of(Reaction::Idle), std::nullopt};
+    f.heard.add(HeardLine{e, "Soldier", "", f.now, f.now + 6000});
+  };
+  mutter();
+  f.run_to(3000);
+  REQUIRE(f.admitted().size() == 1);
+  CHECK(f.admitted()[0]->trigger == "answer");
+  CHECK(f.admitted()[0]->speaker.raw == Camp::A);
+  CHECK(f.said.size() == 1);
+  // Its generated lines for a mutter come first, from the key of their own.
+  PoolCache pools;
+  f.barks.set_pools(&pools);
+  proto::db::PoolRows r;
+  r.card = f.soldier().id;
+  r.card_hash = f.soldier().hash;
+  r.variant = f.soldier().variants[0].id;
+  r.lines = {{21, r.card + "@" + r.card_hash + "/" + r.variant + "/answer:idle/-:-:-", "Longer than the last one."}};
+  pools.fill(r);
+  f.run_to(40000);
+  mutter();
+  f.run_to(43000);
+  REQUIRE(f.admitted().size() >= 2);
+  CHECK(f.admitted()[1]->text == "Longer than the last one.");
+  CHECK_FALSE(f.admitted()[1]->seed);
+  // A persona of the camp's side within hearing: its own to answer, or to leave.
+  f.run_to(80000);
+  const std::size_t before = f.admitted().size();
+  BarkActor& p = f.ally(0x301, {12, -10, 0});
+  p.engaged = false;
+  p.side = f.who(Camp::C).side;
+  mutter();
+  f.run_to(83000);
+  CHECK(f.admitted().size() == before);
 }

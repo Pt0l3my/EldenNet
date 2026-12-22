@@ -434,8 +434,8 @@ never a line's text; exit 1 on any failure. ctest runs each scenario as `en_scn.
 
 The scenarios (tests/scenarios/barks/, our own numbers): `camp_of_five` (three lines at the defaults; the window, the
 gap, the group gap, expiry and the p95), `sentry_lockon` (#771), `player_death`, `late_draw`, `ambient_walk` (ten
-minutes past camps, S8 verified in the scenario), `persona_near` (the 15 m rule before S3), `boss_lines` and
-`boss_lines_held`. NPC §9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7:
+minutes past camps, S8 verified in the scenario), `chatter` (NPC §9.8's exchange of three lines between two soldiers
+at rest, and its end), `persona_near` (the 15 m rule before S3), `boss_lines` and `boss_lines_held`. NPC §9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7:
 it runs line for line on the scheduler in en-core's tests (tests/schedule/test_barks.cpp), and joins the DSL with
 NPC-pair engagement (slice 8). `epoch` and `conversation_end` need a conversation and run in en-core's
 tests/schedule/test_core_barks.cpp.

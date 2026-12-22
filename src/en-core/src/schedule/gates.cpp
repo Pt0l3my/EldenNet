@@ -137,6 +137,14 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
       if (a.present && !a.dead && a.hostile && a.engaged && dist3(a.pos, sp.pos) <= kIdleCalmM) return Held::Fight;
     }
   }
+  // A line between cards (NPC §9.8) is for a camp at rest: a kind with no ambient lines says none, and no fight is on.
+  if (!own && !combat && (t.reaction == Reaction::Answer || t.reaction == Reaction::GreetNpc)) {
+    if (sp.card != nullptr && !sp.card->ambient) return Held::Voice;
+    if (sp.engaged || w.player_engaged) return Held::Fight;
+    for (const BarkActor& a : w.actors) {
+      if (a.present && !a.dead && a.hostile && a.engaged && dist3(a.pos, sp.pos) <= kIdleCalmM) return Held::Fight;
+    }
+  }
   // A calm line of a card or a character: S8's sleep signal for its kind, reading it awake (O44).
   if (!combat && (!sp.is_persona() || sp.character) && (!passed(ctx, "s8.sleep." + sp.kind_key) || sp.asleep != false)) {
     return Held::Sleep;
