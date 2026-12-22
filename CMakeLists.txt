@@ -8,7 +8,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(EN_BUILD_TESTS "Build the unit tests" ON)
 # The version the programs report: eldennet-launcher's log, eldennet-engine version, eldennet.dll's version resource and
-# log. A spike package is labelled 0.1.0-spikes.N, 0.1.0-lodestar.N or 0.1.0-s0.N (the plan's part 10; tools/spikepkg):
+# log. A spike package is labelled 0.1.0-spikes.N, 0.1.0-lodestar.N, 0.1.0-s0.N or 0.1.0-devkit.N (the plan's part 10;
+# tools/spikepkg):
 # the word after the dash is a letter, then letters or digits.
 set(EN_VERSION_LABEL "${PROJECT_VERSION}" CACHE STRING "The build's version label")
 if(NOT EN_VERSION_LABEL MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z][a-z0-9]*(\\.[0-9]+)?)?$")
@@ -170,6 +171,7 @@ add_subdirectory(src/en-gal)
 # builds.
 add_subdirectory(src/en-overlay)
 add_subdirectory(src/eldennet)  # eldennet.dll (part 6) and its portable shell, en_shell, which en-tools' lint reads
+add_subdirectory(devkit)  # the devkit's reader, its trial and its commands (proposal 0013), which en-tools dispatches to
 add_subdirectory(src/en-tools)
 add_subdirectory(src/en-launcher)  # eldennet-launcher and its crash watcher (part 7)
 # The Windows headers define `near` and `far` as nothing, and the DLL includes them before ours, so a name of ours so

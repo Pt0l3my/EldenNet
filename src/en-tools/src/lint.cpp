@@ -9,7 +9,7 @@
 //
 // --report reads the file's "report" key and checks the file against that kind's closed vocabulary (en-gal's
 // report.hpp): `derive` (derive.json), `lodestar` (lodestar-found.json), spike.cpp's `rec_stats`, `replay` and
-// `spike`, or eldennet.dll's report of an S0 run, `spike_run` (eldennet-spike.json; en_shell's spikerun.hpp): every key
+// `spike`, the devkit's `devkit_keys` (devkit/cmd), or eldennet.dll's report of an S0 run, `spike_run` (eldennet-spike.json; en_shell's spikerun.hpp): every key
 // known, every
 // value of its key's type, strings only as fixed words, labels or patterns of at most 64 bytes in canonical form; no
 // path, no free string, no byte run longer than a pattern, no float or null, no key given twice. --recording checks a
@@ -33,6 +33,7 @@
 #include <optional>
 #include <string>
 
+#include "devkit_cmd.hpp"
 #include "en/gal/builds.hpp"
 #include "en/gal/derive.hpp"
 #include "en/gal/ids.hpp"
@@ -238,7 +239,7 @@ int run_lint(int argc, char** argv) {
   }
   const en::gal::report::Vocabulary* reports[] = {&en::gal::derive::vocabulary(), &en::gal::lodestar::vocabulary(),
                                                    &rec_stats_vocabulary(), &replay_vocabulary(), &spike_vocabulary(),
-                                                   &en::shell::spike_run_vocabulary()};
+                                                   &en::shell::spike_run_vocabulary(), &en::dk::cmd::keys_vocabulary()};
   const en::gal::report::Vocabulary* recordings[] = {&en::shell::recording_vocabulary()};
   const auto result = recording ? en::gal::report::lint_lines(text, recordings) : en::gal::report::lint(text, reports);
   const char* what = recording ? "recording" : "report";

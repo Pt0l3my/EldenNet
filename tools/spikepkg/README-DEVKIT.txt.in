@@ -1,0 +1,88 @@
+EldenNet, the devkit's key check (package @LABEL@)
+@UNDERLINE@
+
+EldenNet needs to read a few of your game's own files, such as the map's shapes. They lie in the game's archives, and
+each archive is locked with a key. EldenNet may never carry those keys, so it has to find them in your own copy of the
+game each time. Nobody has tried whether that works. This run finds out, before the rest of the reader is built.
+
+It reads the game's executable file and the small index file of each archive, and only those. The game stays closed.
+It writes one small file of numbers, devkit-keys.json, into this folder, and that file is what comes back to us.
+
+Built from EldenNet's devkit branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
+alone, labelled @LABEL@.
+
+
+How long it takes
+-----------------
+
+About 5 minutes in all. The run itself takes a few seconds if the keys are written in a usual form. If not, it tries
+every number in the executable as a key, on most of your processor's threads, and stops after 4 minutes at the latest.
+The PC may be slow meanwhile.
+
+
+The steps
+---------
+
+  1. Close the game.
+  2. Unzip this package into a folder of its own, not inside the game's folder.
+  3. Double-click keys.cmd. A console window opens, shows the devkit's rules of safe use, then opens a file window.
+  4. In the file window, go to the game's install folder, open its Game folder, choose eldenring.exe and press Open.
+  5. Wait for the line that ends "the report is written", then "lint: the report is clean". Press a key to close it.
+  6. Send back, in Quarry's chat: the file devkit-keys.json from this folder, and the console's lines that start
+     "devkit:".
+
+Any result is worth sending. If no archive opened, that is the answer we need before we build more.
+
+
+What comes back, and what does not
+----------------------------------
+
+devkit-keys.json holds whole numbers, true and false, and a few fixed words (such as "text" or "not_run"). You can open
+it in Notepad. It says:
+
+  - the size and version number of the game's executable;
+  - how many archives there are, by a number of our own, with their sizes and how many files each holds;
+  - which archives opened, by which search, and in what general way a key is written (for example, which end first);
+  - which of the statements we have read about the archives' format turned out true;
+  - how long the run took, and on how many processor threads.
+
+It holds no key and no part of one, and does not say where in the file a key lies. It holds no name, text or other
+content of the game, and no path, user name or machine name of your PC. The tool checks this before it writes the file.
+
+The run does not start the game, change any file of the game, go online or read any running program's memory. Keys are
+in its memory while it runs and nowhere else. The only file it writes is devkit-keys.json, in this folder.
+
+
+What is in the package
+----------------------
+
+  keys.cmd                The run.
+  eldennet-engine.exe     EldenNet's command-line tool, which does the reading (its devkit command) and checks the
+                          report (its lint command).
+  README-DEVKIT.txt       This file.
+  SHA256SUMS              The SHA-256 of every other file in this package.
+  LICENSE.txt             EldenNet's licence (MIT).
+  THIRD_PARTY.md          What EldenNet is built with, and its credits.
+  THIRD-PARTY-NOTICES.txt The licences of the libraries inside the program.
+
+
+If something goes wrong
+-----------------------
+
+The console's last lines give the tool's exit code:
+
+  0   written: every archive opened.
+  1   written, with something for us to read first: send the file all the same.
+  2   the file window was closed without choosing a file: start again.
+  3   the file chosen is not the game's executable, or cannot be read. Is the game closed?
+  4   no archives beside the file chosen: choose the eldenring.exe in the Game folder, where the large .bdt files are.
+  5   the report was refused by its own check: a defect of ours. Send the console's lines.
+  6   devkit-keys.json could not be written: is this folder writable?
+
+Send the console's lines in any of these cases. They name no path of your PC.
+
+
+Safe use
+--------
+
+@DISCLOSURE@

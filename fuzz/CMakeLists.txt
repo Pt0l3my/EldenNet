@@ -27,6 +27,8 @@ en_fuzz_target(derive en_gal)      # en-gal's derivation over arbitrary executab
 en_fuzz_target(config en_llm)      # en-llm's readers of the player's TOML files, checked before toml++ reads them
 en_fuzz_target(sanitize en_core)   # en-core's sanitizer on a reply streamed in pieces (NPC 8.2, the first conversation)
 en_fuzz_target(pager en_core)      # en-core's pager: the caps, the page splitter and lazy sealing (NPC 8.5, 8.6)
+en_fuzz_target(dk_keys en_devkit)  # the devkit's quick searches for public keys, over arbitrary files
+en_fuzz_target(dk_index en_devkit) # the devkit's survey of an archive's index, and the opening of its blocks
 # The layout's build is gated on an invented image, made by the tests' own FakeImage.
 target_sources(en_fuzz_galtoml PRIVATE ${PROJECT_SOURCE_DIR}/src/en-gal/tests/fake_image.cpp)
 target_include_directories(en_fuzz_galtoml PRIVATE ${PROJECT_SOURCE_DIR}/src/en-gal/tests)
