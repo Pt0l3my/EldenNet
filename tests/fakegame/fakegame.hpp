@@ -813,7 +813,9 @@ class TableVaultImp {  // SoloParamRepository's role
 // an entry per id, and the UTF-16 strings, all in one block. As the game does when it loads one, the header's word for
 // the entries and each entry are addresses (nothing: the id has no string).
 struct PhraseTable {
-  std::uint32_t spare[3];        // 0x00
+  std::uint32_t spare;           // 0x00
+  std::uint32_t size;            // 0x04: of the whole block
+  std::uint32_t spare0;          // 0x08
   std::uint32_t group_count;     // 0x0C
   std::uint32_t id_count;        // 0x10
   std::uint32_t spare1;          // 0x14

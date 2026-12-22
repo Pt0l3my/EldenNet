@@ -305,10 +305,7 @@ TEST_CASE("backend: the main player's death is its health at nothing; the dead b
 }
 
 TEST_CASE("backend: the core's text and param look-ups are answered in the snapshot") {
-  WorldOptions o;
-  SUBCASE("the text tables with places in the block") {}
-  SUBCASE("the text tables as the game loads them, with addresses") { o.loaded_texts = true; }
-  Running r(o);
+  Running r;
   r.start();
   r.w.world();
   r.run(0.3, 60);
@@ -369,12 +366,11 @@ std::vector<en::proto::ParamRowInfo> rows_of(Running& r, std::initializer_list<s
 }
 }  // namespace
 
-TEST_CASE("backend: loaded text tables are proved to be in that form first, or the text is off with a reason") {
+TEST_CASE("backend: the text tables are proved to be the layout's before the first look-up, or the text is off with a reason") {
   // Table 5's block: its groups' count, the entries' address, the first two groups (from 0x28, sixteen bytes each).
-  constexpr std::uint64_t kCount = 0xC, kEntries = 0x18, kGroups = 0x28, kStep = 0x10;
+  constexpr std::uint64_t kLength = 0x4, kCount = 0xC, kEntries = 0x18, kGroups = 0x28, kStep = 0x10;
   constexpr std::uint32_t kMany = 300;  // several stretches of groups
   WorldOptions o;
-  o.loaded_texts = true;
   o.text_groups = kMany;
   const auto started = [&](const auto& change) {
     auto r = std::make_unique<Running>(o);
@@ -403,6 +399,10 @@ TEST_CASE("backend: loaded text tables are proved to be in that form first, or t
     CHECK(r->task.status().abandoned.load() == 0);
   }
   off(TextMiss::Head, put32(kCount, 0x7FFF'FFFF));
+  off(TextMiss::Head, put32(kLength, 0));
+  off(TextMiss::Head, put32(kLength, static_cast<std::uint32_t>(entries - 8)));  // the entries begin past its end
+  off(TextMiss::Head, put32(kLength, static_cast<std::uint32_t>(entries + 16 * kMany - 8)));  // or end there
+  off(TextMiss::Strings, put32(kLength, static_cast<std::uint32_t>(entries + 16 * kMany)));   // the strings do
   off(TextMiss::Head, put32(kCount, kMany + 1));  // the entries would begin among the groups
   off(TextMiss::Head, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + kEntries, entries); });  // a place
   off(TextMiss::Head, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + kEntries, t + entries + 4); });
@@ -761,7 +761,8 @@ TEST_CASE("backend: the first tick checks the group by name, and phase A's struc
     r.start();
     CHECK(r.task.status().state.load() == TaskState::Running);
     CHECK(state_of(r, Group::Text) == GroupState::Tripped);
-    CHECK(r.task.backend().book().why(Group::Text) == GroupWhy::PhaseA);
+    CHECK(r.task.backend().book().why(Group::Text) == GroupWhy::Proof);
+    CHECK(r.task.backend().text_miss() == TextMiss::Count);
   }
 }
 

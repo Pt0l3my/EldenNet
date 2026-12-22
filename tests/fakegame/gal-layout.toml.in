@@ -244,7 +244,7 @@ fields = { tables = { off = 0x8, ty = "ptr", group = "text" }, count = { off = 0
 [class.fmg]
 copy_size = 0x28
 status = "confirmed"
-fields = { group_count = { off = 0xC, ty = "u32", group = "text" }, offsets_off = { off = 0x18, ty = "u64", group = "text" } }
+fields = { size = { off = 0x4, ty = "u32", group = "text" }, group_count = { off = 0xC, ty = "u32", group = "text" }, offsets_off = { off = 0x18, ty = "u64", group = "text" } }
 
 [class.fmg_group]
 stride = 0x10

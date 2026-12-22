@@ -1447,7 +1447,8 @@ class TablesSeek {
   // A row's state; what a header stores; what a sample is.
   static constexpr std::uint32_t kNull = 0, kTable = 1, kFailed = 2, kUnreadable = 3, kListRow = 4;
   static constexpr std::uint32_t kStoredGroupCount = 1, kStoredStrings = 2, kStoredGroups = 3, kStoredOffsets = 4,
-                                 kStoredRows = 5, kStoredData = 6, kStoredListAt = 7, kStoredEntries = 8;
+                                 kStoredRows = 5, kStoredData = 6, kStoredListAt = 7, kStoredEntries = 8,
+                                 kStoredLength = 9;
   static constexpr std::uint32_t kSampleStore = 1, kSampleHeader = 2, kSampleRows = 3, kSampleWay = 4,
                                  kSampleClasses = 6, kSampleValues = 7;
   struct Options {

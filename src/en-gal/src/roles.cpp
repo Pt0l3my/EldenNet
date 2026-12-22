@@ -139,7 +139,7 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Messages, "tables", Kind::Ptr, kText, false},
     {Cls::Messages, "count", Kind::Int, kText, false},
     {Cls::Fmg, "group_count", Kind::Int, kText, false},
-    {Cls::Fmg, "groups_off", Kind::Int, kText, true},  // the flat form's alone (gap() asks for it there)
+    {Cls::Fmg, "size", Kind::Int, kText, true},  // the table's own length: the bound of its strings, where it stands
     {Cls::Fmg, "offsets_off", Kind::Int, kText, false},
     {Cls::FmgGroup, "offset_index", Kind::Int, kText, false},
     {Cls::FmgGroup, "first_id", Kind::Int, kText, false},
@@ -211,6 +211,11 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     // a field of its own, so that a death reads it and a blow only last_hit_by). Of the world's group, beside `dead`:
     // a lead, read where the build's table binds it.
     {Cls::Character, "felled_by", Kind::Int, kWorld, true},
+    // Round 39's leads, which nothing of the snapshot reads yet: the slot each hand uses, 0 to 2 of its three among the
+    // gear; and in the talk record the handle of who struck the player last, the player alone.
+    {Cls::PlayerData, "left_slot", Kind::Int, kPlayer, true},
+    {Cls::PlayerData, "right_slot", Kind::Int, kPlayer, true},
+    {Cls::TalkRecord, "player_struck_by", Kind::Int, kCombat, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};
@@ -333,7 +338,7 @@ std::span<const Item> items_of(Group g) noexcept {
 }
 
 Bound::Bound(const Layout& layout) noexcept
-    : param_list_(layout.param_list().has_value()), text_loaded_(layout.fmg() && layout.fmg()->loaded()) {
+    : param_list_(layout.param_list().has_value()), fmg_(layout.fmg().has_value()) {
   for (std::size_t c = 0; c < kClsCount; ++c) cls_[c] = layout.find_class(kClasses[c]);
   for (std::size_t f = 0; f < kFldCount; ++f) {
     const ClassLayout* c = cls_[static_cast<std::size_t>(kFields[f].cls)];
@@ -386,9 +391,7 @@ std::optional<Bound::Gap> Bound::gap(Group g) const noexcept {
   for (const Fld f : also_of(g)) {
     if (auto gap = check_field(*this, f)) return gap;
   }
-  if (g == Group::Text && !text_loaded_) {
-    if (auto gap = check_field(*this, Fld::FmgGroupsOff)) return gap;
-  }
+  if (g == Group::Text && !fmg_) return Gap{"fmg", "is missing: the way to the text tables, and where their groups begin"};
   if (g == Group::Params) {
     if (!param_list_) return Gap{"param_list", "is missing: where the param tables' list is"};
     if (size_of(Cls::ParamStore) == 0) return Gap{label(Cls::ParamStore), "has no copy size or stride"};

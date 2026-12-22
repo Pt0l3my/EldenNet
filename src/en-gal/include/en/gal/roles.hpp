@@ -98,7 +98,7 @@ enum class Fld : std::uint8_t {
   Screen, OpenKinds, Popup, PopupTalk, LoadCounter, Hour, Minute,
   View, ViewMatrix, ViewFov, ViewAspect,
   Divisor, FlagMap, HolderBase, NodeLeft, NodeParent, NodeRight, NodeKey, NodeMode, NodeValue,
-  MsgTables, MsgCount, FmgGroupCount, FmgGroupsOff, FmgOffsetsOff, FgOffsetIndex, FgFirst, FgLast,
+  MsgTables, MsgCount, FmgGroupCount, FmgSize, FmgOffsetsOff, FgOffsetIndex, FgFirst, FgLast,
   PtRowCount, PtDataOff, PtDataEnd, PrId, PrData,
   SubtitleTalk, SubtitleEvent,
   SummonList, SummonGroups, SummonCount, SummonHead, SummonSlots, SummonChr,
@@ -109,8 +109,10 @@ enum class Fld : std::uint8_t {
   MenuUp, NpcMenu, HudLeadState,
   // Who felled a character: a death's, never a blow's (package 50's lead; roles.cpp).
   ChrFelledBy,
+  // Round 39's leads: which of its three slots each hand uses, and who struck the player last (roles.cpp).
+  LeftSlot, RightSlot, PlayerStruckBy,
 };
-inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::ChrFelledBy) + 1;
+inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::PlayerStruckBy) + 1;
 inline constexpr std::size_t kMenuLeadCount =
     static_cast<std::size_t>(Fld::HudLeadState) - static_cast<std::size_t>(Fld::MenuUp) + 1;
 
@@ -171,8 +173,8 @@ class Bound {
   std::array<const ClassLayout*, kClsCount> cls_{};
   std::array<const FieldLayout*, kFldCount> fld_{};
   std::array<const EnumTable*, kEnumCount> enum_{};
-  bool param_list_ = false;   // the layout says where the param tables' list is (params needs it)
-  bool text_loaded_ = false;  // the text tables are in the "loaded" form, whose headers don't say where the groups begin
+  bool param_list_ = false;  // the layout says where the param tables' list is (params needs it)
+  bool fmg_ = false;         // it has the text tables' own table (text needs it)
 };
 
 }  // namespace en::gal::roles

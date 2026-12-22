@@ -77,7 +77,8 @@ std::uint64_t text_other(FakeWorld& w, const std::vector<Group>& groups) {
     for (std::int32_t id = g.first; id <= g.last; ++id) size += (line_of(id).size() + 1) * 2;
   }
   const std::uint64_t at = w.mem.alloc(std::max<std::uint64_t>(size, 0x480));
-  w.mem.put<std::uint32_t>(at + 4, 1);  // a small number before the count: no count of groups
+  w.mem.put<std::uint32_t>(at + 0, 1);  // a small number before the count: no count of groups
+  w.mem.put<std::uint32_t>(at + 4, static_cast<std::uint32_t>(size));  // the block's length
   w.mem.put<std::uint32_t>(at + 0xC, static_cast<std::uint32_t>(groups.size()));
   w.mem.put<std::uint32_t>(at + 0x10, ids);
   w.mem.put<std::uint64_t>(at + 0x18, offsets_at);
@@ -773,14 +774,16 @@ TEST_CASE("the tables' survey: the game's own shape: a list of one entry, tables
     const auto shapes = rows_of(f.text.shapes, 9);
     REQUIRE(shapes.size() == 1);
     CHECK(shapes[0] == std::vector<std::uint32_t>{9, 0xC, 0x28, 0, 16, 0, 0, 0, 0});
-    bool list_stored = false, addresses = false, places = false;
+    bool list_stored = false, addresses = false, places = false, length = false;
     for (const auto& v : rows_of(f.text.stored, 4)) {
       if (v[0] == Seek::kStoredListAt && v[1] == 0x18 && v[2] == 8) list_stored = v[3] == 9;
       if (v[0] == Seek::kStoredEntries && v[1] == 1) addresses = v[3] == 9;
+      if (v[0] == Seek::kStoredLength && v[1] == 0x4) length = v[3] == 9;
       if (v[0] == Seek::kStoredOffsets || (v[0] == Seek::kStoredEntries && v[1] == 0)) places = true;
     }
     CHECK(list_stored);
     CHECK(addresses);
+    CHECK(length);
     CHECK_FALSE(places);
     std::vector<std::uint32_t> found_at;
     for (const auto& r : rows_of(f.text.rows, Seek::kRowColumns)) {

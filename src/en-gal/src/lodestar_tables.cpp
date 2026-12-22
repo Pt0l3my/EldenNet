@@ -509,7 +509,7 @@ struct TablesSeek::Impl {
     if (!offsets) return 0;
     // Every offset, in chunks: how many are there, the first and the last of them, and the lowest.
     std::uint32_t present = 0;
-    std::uint64_t first_e = 0, last_e = 0, lowest = ~std::uint64_t{0};
+    std::uint64_t first_e = 0, last_e = 0, lowest = ~std::uint64_t{0}, highest = 0;
     const std::uint32_t per_e = static_cast<std::uint32_t>(kChunk / offsets->width);
     for (std::uint32_t done = 0; done < strings;) {
       const std::uint32_t n = std::min(per_e, strings - done);
@@ -528,6 +528,7 @@ struct TablesSeek::Impl {
         const std::uint64_t string = offsets->absolute ? e : a + e;
         if (first_e == 0) first_e = string;
         last_e = string;
+        highest = std::max(highest, string);
         if (string > a) lowest = std::min(lowest, string - a);
       }
       done += n;
@@ -539,12 +540,20 @@ struct TablesSeek::Impl {
       last_units = units_at(last_e);
       if (cut) return -1;
     }
+    // Where the table ends, by its last string: a number of the header's just past it may be the table's own length.
+    std::uint64_t past = 0;
+    if (highest > a && highest - a < 0x7FFF'0000) {
+      const std::uint32_t units = highest == last_e ? last_units : units_at(highest);
+      if (cut) return -1;
+      if (units != 0xFFFF) past = highest - a + 2 * (std::uint64_t{units} + 1);
+    }
     // It is a table. What the header stores, by the places whose numbers say so.
     for (std::uint32_t h = 0; h + 4 <= 0x80 && h + 4 <= head.size(); h += 4) {
       const std::uint32_t v = d_at(head, h);
       if (h != shape->count_at && v == gc && gc > 2) add_vote(s.stored, kStoredGroupCount, h, 4);
       if (v == strings && strings > 2 && strings != gc) add_vote(s.stored, kStoredStrings, h, 4);
       if (v == shape->rows_at) add_vote(s.stored, kStoredGroups, h, 4);
+      if (past != 0 && v >= past && v < past + 0x40) add_vote(s.stored, kStoredLength, h, 4);
     }
     add_vote(s.stored, offsets->by, offsets->stored_at, offsets->width);
     if (present != 0) add_vote(s.stored, kStoredEntries, offsets->absolute ? 1 : 0, offsets->width);

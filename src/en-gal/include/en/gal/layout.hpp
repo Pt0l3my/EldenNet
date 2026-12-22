@@ -163,16 +163,13 @@ struct TaskLayout {
   bool partial = false;
 };
 
-// The text tables. `indexing` says in which form the game holds them (package 51):
-//   "flat": the word class.messages gives leads to the tables' list; a table's header says where its groups and its
-//     strings' entries begin, and an entry where its string is, each as a place from the table's start;
-//   "loaded": from that word a pointer at each of `hops` in turn leads to the list; a table's groups begin at
-//     `groups_at`, always; and its header's word for the strings' entries, and each entry, is an address.
+// The text tables, as the game holds them once loaded (package 51; Engine's K387): from the word class.messages gives a
+// pointer at each of `hops` in turn leads to the tables' list; a table's groups begin at `groups_at`, always; and its
+// header's word for the strings' entries, and each entry, is an address (0: no text).
 struct FmgLayout {
-  std::string indexing;
-  std::vector<std::uint32_t> hops;  // "loaded" alone
-  std::uint32_t groups_at = 0;      // likewise
-  [[nodiscard]] bool loaded() const noexcept { return indexing == "loaded"; }
+  std::string indexing;             // "loaded"
+  std::vector<std::uint32_t> hops;
+  std::uint32_t groups_at = 0;
   std::uint32_t group_stride = 0;
   std::vector<std::uint32_t> npc_names;    // the tables of NPC names, in the order they are searched (ARCH §6.9)
   std::vector<std::uint32_t> place_names;  // the tables of place names, likewise

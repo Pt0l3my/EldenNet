@@ -77,7 +77,7 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
   for (const ParamLayout& p : discovery.layout().params()) {
     params_.push_back(ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0});
   }
-  if (const auto& fmg = discovery.layout().fmg(); fmg && fmg->loaded()) {
+  if (const auto& fmg = discovery.layout().fmg()) {
     for (const auto* tables : {&fmg->npc_names, &fmg->place_names}) {
       for (const std::uint32_t t : *tables) {
         if (std::none_of(texts_.begin(), texts_.end(), [&](const TextProof& p) { return p.table == t; })) {

@@ -1038,14 +1038,12 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     Table f(*fmg, "fmg", errors);
     FmgLayout out;
     if (const auto indexing = f.text("indexing", true)) {
-      if (*indexing != "flat" && *indexing != "loaded") errors.add(f.where("indexing"), "must be flat or loaded");
+      if (*indexing != "loaded") errors.add(f.where("indexing"), "must be loaded");
       out.indexing = *indexing;
     }
-    if (out.loaded()) {
-      out.hops = read_hops(f, errors);
-      if (const auto at = f.integer("groups_at", true, 0, 0x1000)) out.groups_at = static_cast<std::uint32_t>(*at);
-      if (out.groups_at % 4 != 0) errors.add(f.where("groups_at"), "must be a multiple of 4");
-    }
+    out.hops = read_hops(f, errors);
+    if (const auto at = f.integer("groups_at", true, 0, 0x1000)) out.groups_at = static_cast<std::uint32_t>(*at);
+    if (out.groups_at % 4 != 0) errors.add(f.where("groups_at"), "must be a multiple of 4");
     if (const auto stride = f.integer("group_stride", true, 1, 256))
       out.group_stride = static_cast<std::uint32_t>(*stride);
     out.npc_names = read_ids(f, "npc_names", errors);

@@ -24,12 +24,12 @@ constexpr std::int64_t kMaxParamBlock = 0x1000'0000;  // a param table's block i
 constexpr std::uint32_t kProofBytes = 64u << 10;      // of a group's proof, a tick, within what the tick's budget
 constexpr std::uint32_t kProofSpare = 32u << 10;      //   leaves: these bytes and copies stay for the look-ups
 constexpr std::uint32_t kProofCopies = 96;
-constexpr std::uint64_t kMaxTextBlock = 0x7FFF'FFFF;  // every place in a text table is nearer to its start
+constexpr std::uint64_t kMaxTextBlock = 0x7FFF'FFFF;  // a text table is shorter, where the layout has no place for its length
 constexpr std::int64_t kMaxGroups = 1 << 20;
 
-// Whether an entry of a loaded text table may be a string's address: behind the entries, at an even place, in the block.
-bool a_string(std::uint64_t block, std::uint64_t entries_at, std::uint64_t entry) noexcept {
-  return entry % 2 == 0 && entry > entries_at && entry - block <= kMaxTextBlock;
+// Whether a text table's entry may be a string's address: at an even place, from `from` on, with room for its end.
+bool a_string(std::uint64_t from, std::uint64_t end, std::uint64_t entry) noexcept {
+  return entry % 2 == 0 && entry >= from && entry < end && end - entry >= 2;
 }
 
 // UTF-16 to sanitised UTF-8 (R13's spirit): printable characters only, surrogate pairs joined, a lone surrogate dropped.
@@ -187,7 +187,7 @@ std::optional<std::uint64_t> ErBackend::text_table(const GameThread& gt, std::ui
     fault(Group::Text);
     return std::nullopt;
   };
-  if (const auto& fmg = d_.layout().fmg(); fmg && fmg->loaded()) {
+  if (const auto& fmg = d_.layout().fmg()) {
     for (const std::uint32_t hop : fmg->hops) {
       const auto next = step(at + hop);
       if (!next || *next == 0) return next;
@@ -204,22 +204,19 @@ std::optional<ErBackend::TextHead> ErBackend::text_head(const GameThread& gt, st
   const auto& form = d_.layout().fmg();
   const std::uint32_t stride = b_.stride_of(Cls::FmgGroup);
   const auto groups = fmg->integer(b_.field(Fld::FmgGroupCount));
-  if (!groups || *groups < 0 || *groups > kMaxGroups || stride == 0) return std::nullopt;
-  if (form && form->loaded()) {
-    // The entries' address: behind the groups, and less than 2 GiB from the table's start.
-    const auto word = fmg->integer(b_.field(Fld::FmgOffsetsOff));
-    const auto entries = static_cast<std::uint64_t>(word.value_or(0));
-    const std::uint64_t behind = form->groups_at + static_cast<std::uint64_t>(*groups) * stride;
-    if (entries % 8 != 0 || entries < at + behind || entries - at > kMaxTextBlock) return std::nullopt;
-    return TextHead{*groups, at + form->groups_at, entries};
+  if (!form || !groups || *groups < 0 || *groups > kMaxGroups || stride == 0) return std::nullopt;
+  // The length the table gives itself, where the layout has a place for it.
+  std::uint64_t size = kMaxTextBlock;
+  if (const FieldLayout* f = b_.field(Fld::FmgSize)) {
+    const auto said = fmg->integer(f);
+    if (!said || *said <= 0 || static_cast<std::uint64_t>(*said) > kMaxTextBlock) return std::nullopt;
+    size = static_cast<std::uint64_t>(*said);
   }
-  const auto groups_off = fmg->integer(b_.field(Fld::FmgGroupsOff));
-  const auto entries_off = fmg->integer(b_.field(Fld::FmgOffsetsOff));
-  if (!groups_off || !entries_off || *groups_off < 0 || *entries_off < 0 ||
-      static_cast<std::uint64_t>(*groups_off) > kMaxTextBlock || static_cast<std::uint64_t>(*entries_off) > kMaxTextBlock) {
-    return std::nullopt;
-  }
-  return TextHead{*groups, at + static_cast<std::uint64_t>(*groups_off), at + static_cast<std::uint64_t>(*entries_off)};
+  // The entries' address: behind the groups, and in the table.
+  const auto entries = static_cast<std::uint64_t>(fmg->integer(b_.field(Fld::FmgOffsetsOff)).value_or(0));
+  const std::uint64_t behind = form->groups_at + static_cast<std::uint64_t>(*groups) * stride;
+  if (entries % 8 != 0 || entries < at + behind || entries - at > size) return std::nullopt;
+  return TextHead{*groups, at + form->groups_at, entries, at + size};
 }
 
 bool ErBackend::text_lookup(const GameThread& gt, std::uint32_t table, std::uint32_t id, proto::TextEntry& out) {
@@ -265,26 +262,21 @@ bool ErBackend::text_lookup(const GameThread& gt, std::uint32_t table, std::uint
     fault(Group::Text);
     return false;
   }
-  if (*entry == 0) return true;  // no entry
-  std::uint64_t at = 0;
-  if (const auto& fmg = d_.layout().fmg(); fmg && fmg->loaded()) {
-    if (!a_string(*block, head->entries_at, *entry)) {
-      fault(Group::Text);
-      return false;
-    }
-    at = *entry;
-  } else {
-    if (*entry > kMaxTextBlock) return true;
-    at = *block + *entry;
+  if (*entry == 0) return true;  // no text
+  if (!a_string(head->entries_at + 8, head->end, *entry)) {
+    fault(Group::Text);
+    return false;
   }
+  const std::uint64_t at = *entry;
   // The string, copied a page at a time at most (a string near a page's end must not make a copy run past it), up to
   // its NUL, at most 512 bytes.
   const std::span<std::byte> buf = scratch_->text();
+  const std::size_t most = static_cast<std::size_t>(std::min<std::uint64_t>(buf.size(), head->end - at));
   std::size_t have = 0;
   std::optional<std::size_t> units;
-  while (have < buf.size() && !units) {
+  while (have < most && !units) {
     const std::uint64_t page_left = kPage - (at + have) % kPage;
-    const std::size_t take = static_cast<std::size_t>(std::min<std::uint64_t>({64, page_left, buf.size() - have}));
+    const std::size_t take = static_cast<std::size_t>(std::min<std::uint64_t>({64, page_left, most - have}));
     if (!reader_.copy_into(gt, Group::Text, at + have, buf.subspan(have, take))) {
       fault(Group::Text);
       return false;
@@ -315,10 +307,8 @@ PhaseA ErBackend::text_phase_a(const GameThread& gt) {
   const auto msgs = item_object(gt, Group::Text, Item::Messages);
   if (!msgs) return tick_[roles::index(Item::Messages)] == kNull ? PhaseA::Running : PhaseA::Failed;
   const auto count = msgs->integer(b_.field(Fld::MsgCount));
-  const auto& fmg = d_.layout().fmg();
-  const bool loaded = fmg && fmg->loaded();
-  if (!count || *count < kMinTextTables || *count > 4096) return loaded ? miss_text(0, TextMiss::Count) : PhaseA::Failed;
-  return loaded ? prove_text(gt) : PhaseA::Passed;
+  if (!count || *count < kMinTextTables || *count > 4096) return miss_text(0, TextMiss::Count);
+  return prove_text(gt);
 }
 
 PhaseA ErBackend::prove_text(const GameThread& gt) {
@@ -363,6 +353,7 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
         p.last = static_cast<std::int32_t>(*last);
       }
     }
+    if (static_cast<std::uint64_t>(p.entries) > (head->end - head->entries_at) / 8) return miss_text(p.table, TextMiss::Head);
     // The first of its entries that is there, among the first 64: the address of a string behind them all.
     if (reader_.bytes() + kProofSpare > opts_.budget.bytes || reader_.copies() + kProofCopies > opts_.budget.copies) {
       return PhaseA::Running;
@@ -373,12 +364,12 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
       fault(Group::Text);
       return PhaseA::Running;
     }
-    const std::uint64_t behind = head->entries_at + 8 * static_cast<std::uint64_t>(p.entries) - 1;
+    const std::uint64_t behind = head->entries_at + 8 * static_cast<std::uint64_t>(p.entries);
     for (std::size_t i = 0; i < n; ++i) {
       std::uint64_t entry = 0;
       std::memcpy(&entry, firsts.data() + i * 8, 8);
       if (entry == 0) continue;
-      if (!a_string(*block, behind, entry)) return miss_text(p.table, TextMiss::Strings);
+      if (!a_string(behind, head->end, entry)) return miss_text(p.table, TextMiss::Strings);
       break;
     }
     p.passed = true;

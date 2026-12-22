@@ -104,8 +104,10 @@ status = "confirmed"
 fields = { name_id = { off = 0x0, ty = "i32" }, team = { off = 0x4, ty = "u8" } }
 
 [fmg]
-indexing = "flat"
-group_stride = 12
+indexing = "loaded"
+hops = [0x0]
+groups_at = 0x28
+group_stride = 16
 npc_names = [40, 30, 4]
 place_names = [41]
 status = "confirmed"
@@ -217,7 +219,9 @@ TEST_CASE("a layout reads for the build the gate matched, with every table") {
   CHECK(layout->param_list()->hops == std::vector<std::uint32_t>{0x18});
   CHECK(layout->param_list()->refs_off == 0x20);
   CHECK(param->fields.size() == 2);
-  CHECK(layout->fmg()->group_stride == 12);
+  CHECK(layout->fmg()->group_stride == 16);
+  CHECK(layout->fmg()->hops == std::vector<std::uint32_t>{0});
+  CHECK(layout->fmg()->groups_at == 0x28);
   CHECK(layout->dlrf()->name_ptr_off == 8);
   CHECK(layout->selftest().npc_name_ids == std::vector<std::uint32_t>{101, 102});
   CHECK(layout->max_copy_size() == 0x118);  // the largest copy and its far fields' bytes
@@ -470,20 +474,15 @@ TEST_CASE("the task, the provenance and the self-test ids keep to their forms") 
       "layout.toml: probe_record", "must be a relative path"));
   CHECK(has_error(refusal(changed("npc_param_ids = [7]", "npc_param_ids = [-7]")),
                   "layout.toml: selftest.npc_param_ids[0]", "must be between 0 and 4294967295"));
-  CHECK(has_error(refusal(changed("indexing = \"flat\"", "indexing = \"nested\"")), "layout.toml: fmg.indexing",
-                  "must be flat or loaded"));
-  // The loaded form has two keys of its own; the flat one neither.
-  const auto loaded = [](const std::string& more) { return changed("indexing = \"flat\"\n", "indexing = \"loaded\"\n" + more); };
-  const auto text = load_layout(gated(), loaded("hops = [0x0]\ngroups_at = 0x28\n"), kNeeds, LayoutMode::Release);
-  REQUIRE(text.has_value());
-  CHECK(text->fmg()->loaded());
-  CHECK(text->fmg()->hops == std::vector<std::uint32_t>{0});
-  CHECK(text->fmg()->groups_at == 0x28);
-  CHECK(has_error(refusal(loaded("groups_at = 0x28\n")), "layout.toml: fmg.hops", "is missing"));
-  CHECK(has_error(refusal(loaded("hops = [0]\n")), "layout.toml: fmg.groups_at", "is missing"));
-  CHECK(has_error(refusal(loaded("hops = [4]\ngroups_at = 0x28\n")), "layout.toml: fmg.hops[0]", "must be a multiple of 8"));
-  CHECK(has_error(refusal(changed("indexing = \"flat\"\n", "indexing = \"flat\"\nhops = []\n")), "layout.toml: fmg",
-                  "has an unknown key \"hops\""));
+  for (const char* other : {"flat", "nested"}) {
+    CHECK(has_error(refusal(changed("indexing = \"loaded\"", std::string("indexing = \"") + other + "\"")),
+                    "layout.toml: fmg.indexing", "must be loaded"));
+  }
+  const std::string way = "hops = [0x0]\ngroups_at = 0x28\n";
+  CHECK(has_error(refusal(changed(way, "groups_at = 0x28\n")), "layout.toml: fmg.hops", "is missing"));
+  CHECK(has_error(refusal(changed(way, "hops = [0]\n")), "layout.toml: fmg.groups_at", "is missing"));
+  CHECK(has_error(refusal(changed(way, "hops = [4]\ngroups_at = 0x28\n")), "layout.toml: fmg.hops[0]",
+                  "must be a multiple of 8"));
   CHECK(has_error(refusal(changed("schema = 1", "schema = 3")), "layout.toml: schema", "must be between 1 and 2"));
   // Schema 2 is the build's table (test_table.cpp): it needs its provenance.
   CHECK(has_error(refusal(changed("schema = 1", "schema = 2")), "layout.toml: provenance", "is missing"));
