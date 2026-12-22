@@ -494,7 +494,13 @@ enabled = true
 id = "boggart"
 file = "personas/boggart.toml"
 talk_code = 331                           # metadata only; never used to resolve (ER04 §1)
-npc_params = []
+npc_params = [
+  { param = 523310000, form = "default", expect_name_id = 133100, verified = true },
+  { param = 523310020, form = "default", expect_name_id = 133100, verified = true },
+  { param = 523310033, form = "default", expect_name_id = 133100, verified = true, from_stage = "dying" },
+  { param = 523310133, form = "default", expect_name_id = 133100, verified = true, until_stage = "dying" },
+  { param = 533310000, form = "default", expect_name_id = 133100, verified = true },
+]
 enabled = true
 
 [[persona]]

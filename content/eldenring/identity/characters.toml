@@ -236,6 +236,10 @@ id = "polyanna"
 file = "characters/polyanna.toml"
 bindings = [
   { param = 533900040, form = "default", expect_name_id = 139001, verified = true },
+  { param = 523900000, form = "default", expect_name_id = 139000, verified = true },
+  { param = 523900056, form = "default", expect_name_id = 139000, verified = true },
+  { param = 533900000, form = "default", expect_name_id = 139000, verified = true },
+  { param = 533900056, form = "default", expect_name_id = 139000, verified = true },
 ]
 
 [[character]]
@@ -322,12 +326,18 @@ bindings = [
 [[character]]
 id = "magnus"
 file = "characters/magnus.toml"
-bindings = []
+bindings = [
+  { param = 523910000, form = "default", expect_name_id = 139100, verified = true },
+  { param = 523910030, form = "default", expect_name_id = 139100, verified = true },
+]
 
 [[character]]
 id = "maleigh_marais"
 file = "characters/maleigh_marais.toml"
-bindings = []
+bindings = [
+  { param = 523720000, form = "default", expect_name_id = 137200, verified = true },
+  { param = 523720030, form = "default", expect_name_id = 137200, verified = true },
+]
 
 [[character]]
 id = "elemer"
@@ -556,17 +566,32 @@ boss = true
 [[character]]
 id = "mary"
 file = "characters/mary.toml"
-bindings = []
+bindings = [
+  { param = 523870000, form = "default", expect_name_id = 138700, verified = true },
+  { param = 523870056, form = "default", expect_name_id = 138700, verified = true },
+  { param = 533870000, form = "default", expect_name_id = 138700, verified = true },
+  { param = 533870056, form = "default", expect_name_id = 138700, verified = true },
+]
 
 [[character]]
 id = "maureen"
 file = "characters/maureen.toml"
-bindings = []
+bindings = [
+  { param = 523880000, form = "default", expect_name_id = 138800, verified = true },
+  { param = 523880056, form = "default", expect_name_id = 138800, verified = true },
+  { param = 533880000, form = "default", expect_name_id = 138800, verified = true },
+  { param = 533880056, form = "default", expect_name_id = 138800, verified = true },
+]
 
 [[character]]
 id = "amy"
 file = "characters/amy.toml"
-bindings = []
+bindings = [
+  { param = 523890000, form = "default", expect_name_id = 138900, verified = true },
+  { param = 523890056, form = "default", expect_name_id = 138900, verified = true },
+  { param = 533890000, form = "default", expect_name_id = 138900, verified = true },
+  { param = 533890056, form = "default", expect_name_id = 138900, verified = true },
+]
 
 [[character]]
 id = "malenia"
