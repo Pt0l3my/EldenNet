@@ -10935,7 +10935,8 @@ def probe_exe(args, c, env):
     truth = describe_truth(args, env)
     leads = read_leads(args.set_paths["leads"])
     as_win = lambda p: windows_path(p, args.native)
-    out = os.path.join(args.work, "derive-%s.json" % args.toolchain)
+    # Each case's own file: two of them may run side by side in one work folder.
+    out = os.path.join(args.work, "derive-%s-%s.json" % (args.toolchain, c.name))
     base = ["probe-exe", as_win(args.exe), "--derive", "--out", as_win(out)]
     if c.name == "probe-exe":
         code, stdout, stderr = run_engine(args, env, base + ["--leads", as_win(args.set_paths["leads"])])
@@ -10950,7 +10951,7 @@ def probe_exe(args, c, env):
         return failures, stdout + stderr
     if c.name == "probe-exe-slots":
         # The leads without the decoys, and the AOB statics' slots as an in-game round finds them.
-        clean = os.path.join(args.work, "derive-leads-clean.toml")
+        clean = os.path.join(args.work, "derive-leads-clean-%s.toml" % args.toolchain)
         with open(args.set_paths["leads"]) as f:
             text = "".join(l for l in f if not re.match(r"^(duplicata|strayling|rockbound) ", l))
         with open(clean, "w") as f:
