@@ -10,7 +10,7 @@ later, plugin authors. The decisions are O73 to O75, O79 and O102; the plan is
 |---|---|---|
 | `en_devkit` | `include/en/dk`, `src` | The reader: finds the archives' keys, looks a path up in them, decrypts a file, unpacks it with the player's own Oodle library and opens a binder. `install.hpp` is the way in. Then the map's files and the text, each a pure reader of bytes: `model`, `placement`, `texture`, `tile_mask`, `text`, and `paths` for where they lie; `pixels`, which makes plain pixels of the two packed formats the map's pictures have, BC1 and BC7; `map_tiles`, which gives one of those pictures by its numbers; and `map_area`, which leaves of a picture what is map |
 | `en_devkit_trial` | `include/en/dk/trial.hpp`, `src/trial.cpp` | The key trial. Only the command links it |
-| `en_devkit_cmd` | `cmd` | `eldennet-engine devkit keys`, the key check; `devkit check`, which compares what the reader gives with files that another tool unpacked; `devkit map` and `devkit text`, which read some of the map's files and the English text tables and answer in counts and measures; `devkit map` also says which event scripts hold a given number, and `devkit text` how many of the lines that Lodestar's reports tell of have a text. Their reports are of the kinds `devkit_keys`, `devkit_check`, `devkit_map` and `devkit_text`. What a command says also goes into a log beside its report (`say.hpp`) |
+| `en_devkit_cmd` | `cmd` | `eldennet-engine devkit keys`, the key check; `devkit check`, which compares what the reader gives with files that another tool unpacked; `devkit map` and `devkit text`, which read some of the map's files and the English text tables and answer in counts and measures; `devkit map` also says which event scripts hold a given number, and `devkit text` how many of the lines that Lodestar's reports tell of have a text. Their reports are of the kinds `devkit_keys`, `devkit_check`, `devkit_map` and `devkit_text`. What a command says also goes into a log beside its report (`say.hpp`). The executable is given by its path, chosen in a window (`--ask`) or found (`--installed`, `installed.hpp`) |
 | `en_devkit_library` | `library` | `eldennet-devkit.dll`, the reader behind a plain C interface, for DataPiler's own helper process on the player's PC (DataPiler DP39). It opens an install and hands over texts, each with its table and number, the characters a map places, each with its numbers and its place, the places on the map's sheets with their masks, and one tile's pixels at a time, the map alone unless the whole tile is asked for; it has no call that gives a file, takes a path within the archives or lists one. `eldennet_devkit.h` is the interface. The default build leaves it out, and no other package may hold it |
 
 The key check and the match passed on the owner's PC on 2026-12-22, on game 2.7.2.0: the keys, the indexes, the paths,
@@ -33,6 +33,10 @@ thread of the game's.
 - Commands print, log and report counts, numbers and checks only. A text goes from the reader to its caller and nowhere
   else: `cli_test.py` looks for one in everything that `devkit text` says.
 - Every reader treats its input as hostile, and has a fuzz target (`fuzz/dk_*`).
+- `--installed` finds the game as EldenNet's launcher does, with the launcher's own code: the one `launcher.toml`
+  remembers, else the one in Steam's libraries. It only reads them, writes nothing there, opens no window and says which
+  of the two it was, never where. With no game to find, the command says so in one line and ends with 8. Only
+  `en_devkit_cmd` links the launcher's code: the reader and DataPiler's library do not.
 
 ## Tests
 
