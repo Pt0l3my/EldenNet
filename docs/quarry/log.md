@@ -617,3 +617,20 @@ en-0055, en-0056
 - **Checked:** on invented settings and an invented Steam folder, on Linux and with both Windows compilers under Wine:
   every file there is the same afterwards, to the time it was written. Under Wine also the whole command, with the Steam
   folder's place in the registry and an accent in its name.
+
+### y1.39 A spoken line's number is no text's number, and the game's loaded texts are the files' texts
+
+`2026-12-22` · FACT (the counts), LIKELY (that the tables are the same) · `#devkit` `#lodestar` `#talk` · refs: S7.11.d,
+WHY§24, WHY§1265, y1.20, y1.22; Lodestar's message 5
+
+- **From the game's memory** (Lodestar, package 52, one talk): of its four lines, none has a number that is an id of any
+  text table the game has loaded. Those are 129 tables with 130,992 ids.
+- **From the game's files** (`devkit text`, the owner's PC, the same game version): the newest layer of the two English
+  text binders, which holds the older layers' tables too, has 78 and 50 tables with 37,428 and 93,529 numbers: 128
+  tables, 130,957 numbers. So the game has one table more loaded, with the 35 ids between, if the rest are the same.
+- **So the check that y1.20 built has its answer:** against the files it would find those four lines no more than
+  Lodestar did in memory. Nothing is left to run for it. It rests on four lines of one talk.
+- **Where the number leads,** as a lead for Lodestar: to a row of the talk sheet, which has 10,309 rows, all but one with
+  a message's number (WHY§24). The field that holds it can be found without anybody's layout: it is the one whose
+  values are ids of the talk table (number 1, 59,587 numbers) in all rows but one.
+- The devkit can't do that step from the files: it doesn't read the data tables (0013 §12.1).

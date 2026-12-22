@@ -353,6 +353,8 @@ The levels differ a little more than in the log, as the edges did in the first r
 
 The event scripts opened as well: 587 of them, by the path that was a lead until now. The check of the spoken lines had
 nothing to read, as no report of Lodestar's lay in its folder.
+*Later the same day:* answered from the game's memory. The numbers of four lines are in none of its text tables, whose
+count agrees with the files' (y1.39), so a line's number is no text's number, and this check has no run to come.
 
 ### 12.4 The order
 
