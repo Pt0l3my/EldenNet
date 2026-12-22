@@ -272,3 +272,50 @@ TEST_CASE("block 6 (a): the header says things have moved on; T5: blocks 1 to 5 
   }
   CHECK(systems >= 1);
 }
+
+TEST_CASE("block 8: what others said stands apart, and what the NPC remembers of those near comes last (MEM §4.3)") {
+  Shipped s;
+  Journal j = example();
+  using Basis = Keepsake::Basis;
+  j.keepsakes.push_back(keep("k4", "Oda says the Tarnished mended a lamp.", Basis::Heard, 0.5, 210 * kMin));
+  Keepsake oda = keep("k5", "Oda grumbles about the bridge.", Basis::Heard, 0.4, 211 * kMin);
+  oda.about = "npc:oda";
+  Keepsake bram = keep("k6", "Bram let his forge go cold.", Basis::Heard, 0.9, 212 * kMin);
+  bram.about = "npc:bram";
+  j.keepsakes.push_back(oda);
+  j.keepsakes.push_back(bram);
+  proto::JournalVersion v;
+  v.version = j.version;
+  v.keepsakes = keepsakes_json(j.keepsakes);
+  REQUIRE(journal_of(v).has_value());
+  CHECK(journal_of(v)->keepsakes == j.keepsakes);  // "heard" and "npc:" round-trip
+  CHECK(j.keepsakes[*protected_keepsake(j)].id == "k3");  // never one about another NPC, however heavy
+  const proto::PersonaFacts f = example_facts();
+  BlockNow now;
+  now.pt = 202 * kMin;
+  TarnishedBlock b = tarnished_block(&f, &j, now);
+  REQUIRE(b.heard.size() == 1);
+  CHECK(b.others.empty());
+  const std::string alone = all_text(s.render(&b));
+  CHECK(alone.find("Others told you of the Tarnished (their word only, not proof):\n"
+                   "- Oda says the Tarnished mended a lamp.") != std::string::npos);
+  CHECK(alone.find("grumbles") == std::string::npos);  // nobody it remembers is near
+  const std::vector<std::string> near = {"oda"};
+  const std::vector<std::string> towards = {"Of Oda, in your own words: \"She has a dry tongue.\""};
+  add_others(b, j, near, towards);
+  const std::string with = all_text(s.render(&b));
+  CHECK(with.find("[Others, as you remember them]\n- Of Oda, in your own words: \"She has a dry tongue.\"\n"
+                  "- Oda grumbles about the bridge.") != std::string::npos);
+  CHECK(with.find("forge") == std::string::npos);
+  // Only in the room left: a full block takes none, and four at most.
+  for (int i = 0; i < 6; ++i) {
+    Keepsake k = keep("k" + std::to_string(20 + i), "Oda, once more.", Basis::Heard, 0.3, 0);
+    k.about = "npc:oda";
+    j.keepsakes.push_back(k);
+  }
+  add_others(b, j, near);
+  CHECK(b.others.size() == kOthersShown);
+  b.disposition = std::string(4 * 450, 'x');
+  add_others(b, j, near);
+  CHECK(b.others.empty());
+}

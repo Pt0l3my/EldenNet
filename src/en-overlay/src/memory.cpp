@@ -16,6 +16,9 @@ using nlohmann::json;
 
 namespace {
 
+const char* learned_word(Learned how) noexcept {
+  return how == Learned::Told ? "You told them" : how == Learned::Heard ? "Heard from others" : "Seen";
+}
 
 std::optional<std::uint64_t> digits(std::string_view s) {
   if (s.empty() || s.size() > 19) return std::nullopt;
@@ -713,7 +716,7 @@ json journey_step(const JourneyFacts& j, const MemoryFacts& f, const StepKey& k)
     });
     if (!from) continue;
     kept.push_back(json{{"id", std::to_string(++i)}, {"when", play_clock(ks.pt)}, {"keepsake", ks.text},
-                        {"basis", ks.told ? "You told them" : "Seen"}, {"about", ks.about}});
+                        {"basis", learned_word(ks.how)}, {"about", ks.about}});
   }
   if (!kept.empty()) {
     body["memories"] = table(json::array({column("when", "When"), column("keepsake", "Keepsake"),
@@ -1189,7 +1192,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
       const int w = static_cast<int>(k.weight * 10 + 0.5);
       keepsakes.push_back(json{{"id", std::to_string(++i)}, {"when", play_clock(k.pt)}, {"keepsake", k.text},
                                {"weight", std::to_string(w / 10) + "." + std::to_string(w % 10)},
-                               {"basis", k.told ? "You told them" : "Seen"}, {"about", k.about},
+                               {"basis", learned_word(k.how)}, {"about", k.about},
                                {"kept", k.kept ? "Kept" : ""}});
     }
     std::string work = "None waiting";

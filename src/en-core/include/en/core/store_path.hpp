@@ -203,6 +203,9 @@ class StorePath {
                                           const KnowledgeView* known) const;
   void add(Op op);
   void emit(Op& op);
+  // A line one NPC said to another outside any conversation, just appended as `ev`: once both have spoken, each of the
+  // two has a job up to it (MEM §3.1). One who only overheard it keeps it for its next job.
+  void note_exchange(const std::string& from, const std::string& to, proto::EventId ev, proto::Pt pt);
   void lift();
   void send(proto::DbRequest::Op op, bool speech);
   void fail(proto::db::Fault cause, Effect& e);
@@ -256,7 +259,17 @@ class StorePath {
   std::uint64_t lived_seq_ = 0;                                // the LivedInput in flight
   std::string lived_persona_;
   std::map<std::string, std::vector<std::pair<std::string, std::string>>, std::less<>> news_;  // item, certainty
-  std::map<std::string, proto::EventId, std::less<>> merge_after_;  // a running job's persona: the newer upto
+  // The newer upto of a persona's job that is running, or whose first save the store has not answered yet.
+  std::map<std::string, proto::EventId, std::less<>> merge_after_;
+  // The talks between NPCs going on (MEM §3.1), by the two in order: the newest line's play time, who spoke first, and
+  // whether the other has answered; and when each NPC last had a job a talk made.
+  struct Exchange {
+    proto::Pt pt = 0;
+    std::string first;
+    bool answered = false;
+  };
+  std::map<std::pair<std::string, std::string>, Exchange> exchanges_;
+  std::map<std::string, proto::Pt, std::less<>> exchange_job_pt_;
   std::vector<Op> held_;
   std::vector<proto::DbRequest> queued_;
   bool urgent_ = false;  // speech is queued

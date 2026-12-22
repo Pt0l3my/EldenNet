@@ -617,6 +617,9 @@ struct Conversation::Impl {
     std::vector<KnowledgeText> texts;
     std::vector<std::string> self;
     std::vector<std::string> keys;  // the turn's resolved subject keys (O202), when the world gives them
+    // The NPCs the moment is about, by profile id: those near, then those the turn's keys name. What the speaker
+    // remembers of them is block 8's last part (add_others).
+    std::vector<std::string> people;
   };
   [[nodiscard]] KnowledgeTurn knowledge(const DialogueContext& ctx, const ReplyRun& r) const {
     KnowledgeTurn t;
@@ -654,6 +657,11 @@ struct Conversation::Impl {
     }
     t.lines = model->knowledge_lines(conv->persona, fs, k->world, talk, seen, conv->recall);
     if (in->world.turn_keys) t.keys = in->world.turn_keys(conv->persona, fs, k->world, talk, seen, conv->recall);
+    t.people = situation.nearby;
+    for (const std::string_view key : t.keys) {
+      constexpr std::string_view kNpc = "npc:";
+      if (key.starts_with(kNpc)) t.people.emplace_back(key.substr(kNpc.size()));
+    }
     for (const KnowledgeLine& l : t.lines) t.texts.push_back(KnowledgeText{to_string(l.certainty), l.text, l.topic});
     t.self = model->self_lines(conv->persona, fs, k->world, seen, conv->recall);
     return t;
@@ -1162,6 +1170,16 @@ struct Conversation::Impl {
     const KnowledgeTurn known = knowledge(ctx, r);
     ctx.knowledge = known.texts;
     ctx.self_lines = known.self;
+    if (tarnished && bundle != nullptr && bundle->journal) {  // what it remembers of the others (MEM §4.3)
+      std::vector<std::string> towards;
+      if (const auto l = bundle->lived ? lived_of(*bundle->lived) : std::nullopt) {
+        towards = lived_towards(*l, known.people, [this](std::string_view id) {
+          const auto i = cast()->find(id);
+          return i ? cast()->persona(*i).display_name_fallback : std::string();
+        });
+      }
+      add_others(*tarnished, *bundle->journal, known.people, towards);
+    }
     auto rendered = parts.prompt.render(ctx);
     if (!rendered) return false;
     // The light check (O224): the persona's keys that this prompt, the Tarnished's quoted lines left out, holds no

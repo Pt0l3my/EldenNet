@@ -124,7 +124,10 @@ std::optional<Journal> journal_of(const proto::JournalVersion& v) {
     Keepsake s;
     s.id = k.value("id", std::string());
     s.text = k.value("text", std::string());
-    s.basis = k.value("basis", std::string("said")) == "seen" ? Keepsake::Basis::Seen : Keepsake::Basis::Said;
+    const std::string basis = k.value("basis", std::string("said"));
+    s.basis = basis == "seen"    ? Keepsake::Basis::Seen
+              : basis == "heard" ? Keepsake::Basis::Heard
+                                 : Keepsake::Basis::Said;
     s.weight = rounded(k.value("weight", 0.5));
     s.about = k.value("about", std::string("tarnished"));
     if (k.contains("check_key") && k["check_key"].is_string()) s.check_key = k["check_key"].get<std::string>();
@@ -148,12 +151,35 @@ std::optional<Journal> journal_of(const proto::JournalVersion& v) {
   return j;
 }
 
+const char* to_string(Keepsake::Basis b) noexcept {
+  switch (b) {
+    case Keepsake::Basis::Seen:
+      return "seen";
+    case Keepsake::Basis::Heard:
+      return "heard";
+    case Keepsake::Basis::Said:
+      break;
+  }
+  return "said";
+}
+
+std::string_view persona_of(std::string_view actor) noexcept {
+  constexpr std::string_view kPersona = "persona:";
+  return actor.starts_with(kPersona) ? actor.substr(kPersona.size()) : std::string_view();
+}
+
+std::string_view about_npc(const Keepsake& k) noexcept {
+  constexpr std::string_view kNpc = "npc:";
+  const std::string_view about = k.about;
+  return about.starts_with(kNpc) ? about.substr(kNpc.size()) : std::string_view();
+}
+
 std::string keepsakes_json(const std::vector<Keepsake>& keepsakes) {
   json a = json::array();
   for (const Keepsake& k : keepsakes) {
     json o = {{"id", k.id},
               {"text", k.text},
-              {"basis", k.basis == Keepsake::Basis::Seen ? "seen" : "said"},
+              {"basis", to_string(k.basis)},
               {"weight", rounded(k.weight)},
               {"about", k.about},
               {"refs", k.refs},
@@ -175,7 +201,7 @@ std::optional<std::size_t> protected_keepsake(const Journal& j) noexcept {
   std::optional<std::size_t> best;
   for (std::size_t i = 0; i < j.keepsakes.size(); ++i) {
     const Keepsake& k = j.keepsakes[i];
-    if (k.about != "tarnished" || k.weight < 0.7 - 1e-9) continue;
+    if (k.about != "tarnished" || k.basis == Keepsake::Basis::Heard || k.weight < 0.7 - 1e-9) continue;
     if (!best) {
       best = i;
       continue;
@@ -185,6 +211,25 @@ std::optional<std::size_t> protected_keepsake(const Journal& j) noexcept {
   }
   return best;
 }
+
+namespace {
+
+constexpr std::string_view kOthersHead = "[Others, as you remember them]";
+
+// The journal's keepsakes by weight descending, then the newer first (MEM §4.3).
+std::vector<std::size_t> heaviest_first(const Journal& j) {
+  std::vector<std::size_t> order(j.keepsakes.size());
+  for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
+  std::stable_sort(order.begin(), order.end(), [&](std::size_t x, std::size_t y) {
+    const Keepsake& a = j.keepsakes[x];
+    const Keepsake& c = j.keepsakes[y];
+    if (std::abs(a.weight - c.weight) > 1e-9) return a.weight > c.weight;
+    return a.updated_pt > c.updated_pt;
+  });
+  return order;
+}
+
+}  // namespace
 
 std::uint32_t block_tokens(const TarnishedBlock& b) noexcept {
   std::size_t bytes = std::string_view("[The Tarnished, as you know them]\n").size();
@@ -202,6 +247,8 @@ std::uint32_t block_tokens(const TarnishedBlock& b) noexcept {
   group(b.seen, "You saw for yourself:");
   group(b.proved, "The Tarnished told you, and it has proved true:");
   group(b.said, "The Tarnished told you (their word only, not proof):");
+  group(b.heard, "Others told you of the Tarnished (their word only, not proof):");
+  group(b.others, kOthersHead);
   return estimate_tokens(bytes);
 }
 
@@ -217,20 +264,14 @@ TarnishedBlock tarnished_block(const proto::PersonaFacts* facts, const Journal* 
     b.disposition = disposition_words(journal->disposition, met);
     b.summary = journal->summary;
     const auto prot = protected_keepsake(*journal);
-    std::vector<std::size_t> order(journal->keepsakes.size());
-    for (std::size_t i = 0; i < order.size(); ++i) order[i] = i;
-    // Inside a group: weight descending, then the newer first.
-    std::stable_sort(order.begin(), order.end(), [&](std::size_t x, std::size_t y) {
-      const Keepsake& a = journal->keepsakes[x];
-      const Keepsake& c = journal->keepsakes[y];
-      if (std::abs(a.weight - c.weight) > 1e-9) return a.weight > c.weight;
-      return a.updated_pt > c.updated_pt;
-    });
-    for (const std::size_t i : order) {
+    for (const std::size_t i : heaviest_first(*journal)) {
       const Keepsake& k = journal->keepsakes[i];
+      if (!about_npc(k).empty()) continue;  // the others' own part (add_others)
       TarnishedBlock::Line line{k.text, k.weight, prot && *prot == i, k.check_key.value_or(std::string()), {}};
       if (k.basis == Keepsake::Basis::Seen) {
         b.seen.push_back(std::move(line));
+      } else if (k.basis == Keepsake::Basis::Heard) {
+        b.heard.push_back(std::move(line));
       } else if (k.check_key && verified(facts, *k.check_key, now)) {
         b.proved.push_back(std::move(line));
       } else {
@@ -242,7 +283,7 @@ TarnishedBlock tarnished_block(const proto::PersonaFacts* facts, const Journal* 
   const auto drop_lightest = [&b]() -> bool {
     std::vector<TarnishedBlock::Line>* group = nullptr;
     std::size_t at = 0;
-    for (auto* g : {&b.seen, &b.proved, &b.said}) {
+    for (auto* g : {&b.seen, &b.proved, &b.said, &b.heard}) {
       for (std::size_t i = g->size(); i-- > 0;) {
         if ((*g)[i].protect) continue;
         if (group == nullptr || (*g)[i].weight < (*group)[at].weight) {
@@ -257,7 +298,7 @@ TarnishedBlock tarnished_block(const proto::PersonaFacts* facts, const Journal* 
     return true;
   };
   // The 6 heaviest and the protected one, at most 7 (MEM §4.2).
-  while (b.seen.size() + b.proved.size() + b.said.size() > 7 && drop_lightest()) {
+  while (b.seen.size() + b.proved.size() + b.said.size() + b.heard.size() > 7 && drop_lightest()) {
   }
   // MEM §4.4: keepsakes by lowest weight down to the protected one, then the fact sentences other than the core ones.
   while (block_tokens(b) > kBlock8Cap) {
@@ -269,6 +310,22 @@ TarnishedBlock tarnished_block(const proto::PersonaFacts* facts, const Journal* 
     break;
   }
   return b;
+}
+
+void add_others(TarnishedBlock& b, const Journal& journal, std::span<const std::string> people,
+                std::span<const std::string> towards) {
+  b.others.clear();
+  const auto add = [&b](const std::string& text, double weight) {
+    if (b.others.size() >= kOthersShown) return;
+    b.others.push_back(TarnishedBlock::Line{text, weight, false, {}, {}});
+    if (block_tokens(b) > kBlock8Cap) b.others.pop_back();  // a shorter one may still fit
+  };
+  for (const std::string& t : towards) add(t, 1.0);
+  for (const std::size_t i : heaviest_first(journal)) {
+    const Keepsake& k = journal.keepsakes[i];
+    const std::string_view who = about_npc(k);
+    if (!who.empty() && std::find(people.begin(), people.end(), who) != people.end()) add(k.text, k.weight);
+  }
 }
 
 }  // namespace en::core

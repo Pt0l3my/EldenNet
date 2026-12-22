@@ -231,6 +231,19 @@ TEST_CASE("memory pages: Memories' card, keepsakes and work, from MEM 2.2's rend
   CHECK(j["keepsakes"]["rows"][0]["kept"] == "Kept");
   CHECK(j["keepsakes"]["rows"][0]["weight"] == "0.8");
   CHECK(j["keepsakes"]["rows"][0]["basis"] == "Seen");
+  // How they came by it, in words: from the Tarnished, or from others (MEM §2.5).
+  const auto basis = [](Learned how) {
+    MemoryFacts f = *world();
+    for (JourneyFacts& g : f.journeys) {
+      for (MemberFacts& m : g.members) {
+        for (KeepsakeFacts& k : m.keepsakes) k.how = how;
+      }
+    }
+    const json card = MemoryPages::body("journal/1.lantern_keeper", &f);
+    return card["keepsakes"]["rows"][0]["basis"].get<std::string>();
+  };
+  CHECK(basis(Learned::Told) == "You told them");
+  CHECK(basis(Learned::Heard) == "Heard from others");
   CHECK(j["forget"]["rows"][0]["id"] == "1.lantern_keeper");
   const std::string text = j.dump();
   for (const char* never : {"stage_seen", "world_seen", "spoke_pt", "verified:", "world_cued"}) {
