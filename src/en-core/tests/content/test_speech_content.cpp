@@ -242,8 +242,19 @@ TEST_CASE("O193: block 2 says what it is, in the summary's place; block 3 whom i
   CHECK(text.find("You are a child.") == std::string::npos);
   record["young"] = true;
   CHECK(text_of(record).find("You are a child. Talk of courting or of the body is no talk of yours") != std::string::npos);
-  CHECK(pack->persona("jar_bairn")->resolved(0).value("young", false));
   CHECK(text.find("A patient fisher of the river bend.") != std::string::npos);
+}
+
+TEST_CASE("the shipped child says so in its own prompt, and no other shipped persona does") {
+  auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  const Persona* bairn = pack->persona("jar_bairn");
+  REQUIRE(bairn != nullptr);
+  CHECK(bairn->resolved(0).value("young", false));
+  for (const Persona& p : pack->personas) {
+    CAPTURE(p.id);
+    CHECK(p.resolved(0).value("young", false) == (p.id == "jar_bairn"));
+  }
 }
 
 TEST_CASE("the shipped light check's keys: every persona a row of the shipped index, each with a key (O224)") {

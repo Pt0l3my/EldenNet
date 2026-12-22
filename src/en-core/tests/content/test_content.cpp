@@ -456,6 +456,7 @@ pronouns = "she"
 instructions = "Speak of the ford and the nets, and of little else, whoever asks, and keep it short."
 deflections = ["Not today.", "Ask the wind.", "That is mine to keep."]
 subjects = ["the ford"]
+young = true
 tags = { race = "human", faction = "ford_folk" }
 [public]
 summary = "A net-mender at the ford."
