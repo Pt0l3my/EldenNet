@@ -3168,7 +3168,7 @@ TEST_CASE("space: First light, the setup's flow: its steps, what each waits for,
   // The page's tabs are the machine's steps, in its order, and what may be skipped agrees; no category lists it, and it
   // homes no setting.
   REQUIRE((*page)["tabs"].size() == kSetupSteps.size());
-  for (std::size_t i = 0; i < kSetupSteps.size(); ++i) CHECK((*page)["tabs"][i]["id"] == kSetupSteps[i]);
+  for (std::size_t i = 0; i < kSetupSteps.size(); ++i) CHECK((*page)["tabs"][i]["id"] == std::string(kSetupSteps[i]));
   CHECK((*page)["flow"]["topic"] == "wizard");
   CHECK((*page)["flow"]["command"] == "wizard.step");
   CHECK((*page)["flow"]["optional"] == json::array({"provider", "selftest", "lines"}));
