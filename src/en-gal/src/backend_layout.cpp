@@ -233,4 +233,97 @@ void ErBackend::layout_look(const GameThread& gt, std::span<const LayoutAsk> ask
   menu_leads_ = menu_leads_asked;
 }
 
+StoreProofs ErBackend::stores_proof(const GameThread& gt, const StoreProofs& before) {
+  StoreProofs now = before;
+  if (inert_) return now;
+  reader_.begin_tick();
+  book_.begin_tick();
+  tick_.fill(kUnread);
+  read_statics(gt);
+  const auto one = [&](StoreProofs::One& p, Group g, Item item, const auto& proof, const auto& why) {
+    if (p.state == StoreProofs::kPassed || p.state == StoreProofs::kFailed) return;
+    if (d_.report().groups[static_cast<std::size_t>(g)] != GroupWhy::None || !d_.address(item)) {
+      p = {};
+      return;
+    }
+    // (Off since: reads of it were refused, tick after tick.)
+    const PhaseA done = book_.live(g) ? proof() : PhaseA::Failed;
+    p.state = done == PhaseA::Passed ? StoreProofs::kPassed : done == PhaseA::Failed ? StoreProofs::kFailed : StoreProofs::kLater;
+    if (done == PhaseA::Failed) why(p);
+  };
+  one(now.text, Group::Text, Item::Messages, [&] { return text_phase_a(gt); }, [&](StoreProofs::One& p) {
+    p.miss = static_cast<std::uint8_t>(text_miss());
+    p.table = text_missed();
+  });
+  one(now.params, Group::Params, Item::ParamStore, [&] { return params_phase_a(gt); }, [&](StoreProofs::One& p) {
+    p.miss = static_cast<std::uint8_t>(param_miss());
+    p.table = param_missed();
+  });
+  return now;
+}
+
+StoreName ErBackend::name_of(const GameThread& gt, std::int32_t number) {
+  StoreName n;
+  n.number = number;
+  if (number <= 0) {
+    n.state = StoreName::kNoNumber;
+    return n;
+  }
+  const auto& fmg = d_.layout().fmg();
+  if (!fmg || !book_.live(Group::Text)) return n;
+  for (const std::uint32_t t : fmg->npc_names) {
+    proto::TextEntry e;
+    if (!text_lookup(gt, t, static_cast<std::uint32_t>(number), e)) return n;  // a later tick's
+    if (!e.text) continue;
+    n.state = StoreName::kFound;
+    n.table = t;
+    for (const char c : e.text->view()) {
+      const auto u = static_cast<unsigned char>(c);
+      n.units += u >= 0xF0 ? 2 : (u & 0xC0) != 0x80 ? 1 : 0;  // UTF-16 units, by the UTF-8 text's leading bytes
+    }
+    return n;
+  }
+  n.state = StoreName::kNoText;
+  return n;
+}
+
+StoreName ErBackend::number_name(const GameThread& gt, std::int32_t number) {
+  if (inert_) return {};
+  reader_.begin_tick();
+  book_.begin_tick();
+  tick_.fill(kUnread);
+  read_statics(gt);
+  return name_of(gt, number);
+}
+
+StoreName ErBackend::kind_name(const GameThread& gt, std::uint32_t kind) {
+  StoreName n;
+  if (inert_ || !book_.live(Group::Params)) return n;
+  const ParamLayout* pl = d_.layout().find_param(proto::to_string(proto::ParamKind::NpcParam));
+  const auto field = pl == nullptr ? std::size_t{0}
+                                   : static_cast<std::size_t>(std::find_if(pl->fields.begin(), pl->fields.end(), [](const FieldLayout& f) {
+                                       return f.name == "name_id";
+                                     }) - pl->fields.begin());
+  if (pl == nullptr || field >= pl->fields.size()) {
+    n.state = StoreName::kNoField;
+    return n;
+  }
+  reader_.begin_tick();
+  book_.begin_tick();
+  tick_.fill(kUnread);
+  read_statics(gt);
+  proto::ParamRowInfo row;
+  RowSeen seen = RowSeen::Unread;
+  if (prove_params(gt) != PhaseA::Passed || !param_lookup(gt, proto::ParamKind::NpcParam, kind, row, seen)) return n;
+  if (seen != RowSeen::Found) {
+    n.state = StoreName::kNoRow;
+    return n;
+  }
+  for (const proto::ParamField& f : row.fields) {
+    if (f.index == field) return name_of(gt, static_cast<std::int32_t>(f.value));
+  }
+  n.state = StoreName::kNoField;  // (a field beyond those that a look-up tells)
+  return n;
+}
+
 }  // namespace en::gal

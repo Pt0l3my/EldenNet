@@ -149,6 +149,7 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::ParamTable, "row_count", Kind::Int, kParams, false},
     {Cls::ParamTable, "data_off", Kind::Int, kParams, false},
     {Cls::ParamTable, "data_end", Kind::Int, kParams, false},
+    {Cls::ParamTable, "type", Kind::Int, kParams, true},  // where its own name stands
     {Cls::ParamRow, "id", Kind::Int, kParams, false},
     {Cls::ParamRow, "data", Kind::Int, kParams, false},
     // The state of the subtitle of a talk's line and of an event's line (the twenty-seventh round; Engine's names,

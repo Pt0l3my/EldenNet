@@ -646,6 +646,39 @@ struct TablesSeek::Impl {
     return out.rows >= least && (most == 0 || out.rows == most);
   }
 
+  // The mark of a param table's own name (Engine's K358): FNV-1a in 32 bits, of the 3 to 63 letters, digits and _ that a
+  // place of its header leads to, at the end of its rows' data or behind it. The name goes nowhere but into the mark.
+  // 0: none there. Of a table of one row the end is not known: only a place that other tables have shown is asked.
+  std::uint32_t type_of(StoreState& s, std::uint64_t block, std::span<const std::byte> head, const ParamWalk& walk) {
+    const std::uint64_t end = walk.first_ref + std::uint64_t{walk.step} * walk.rows;
+    std::uint32_t mark = 0;
+    for (const bool exact : {true, false}) {
+      for (std::uint32_t h = 0; h < 0x40; h += 4) {
+        const std::uint32_t v = d_at(head, h);
+        if (v < end || v > 0x7FFF'0000 || (walk.step != 0 && (exact ? v != end : v == end || v >= end + 0x10))) continue;
+        if (walk.step == 0 && (!exact || !std::any_of(s.stored.begin(), s.stored.end(), [&](const auto& k) {
+              return k[0] == kStoredType && k[1] == h && k[3] >= kLearned;
+            }))) {
+          continue;
+        }
+        std::array<std::byte, 64> name{};
+        const std::size_t got = copy_most(block + v, name, 1);
+        if (cut) return 0;
+        std::uint32_t hash = 0x811C'9DC5u;
+        std::size_t n = 0;
+        for (; n < got; ++n) {
+          const auto c = std::to_integer<std::uint8_t>(name[n]);
+          if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_')) break;
+          hash = (hash ^ c) * 0x0100'0193u;
+        }
+        if (n < 3 || n >= got || name[n] != std::byte{0}) continue;
+        if (walk.step != 0) add_vote(s.stored, kStoredType, h, 4);
+        if (mark == 0) mark = hash;
+      }
+    }
+    return mark;
+  }
+
   struct ParamBlock {
     ParamShape shape;
     std::uint64_t rows_at = 0;            // the address of the row references
@@ -1097,9 +1130,12 @@ struct TablesSeek::Impl {
       if (walk.rows == 0) return true;
       // What the header stores: a number of two or four bytes equal to the rows.
       std::array<std::byte, 0x80> head{};
+      std::uint32_t type = 0;
       if (!copy(r.block, head)) {
         if (cut) return false;
       } else {
+        if (!r.param.shape.absolute) type = type_of(s, r.block, head, walk);
+        if (cut) return false;
         for (std::uint32_t h = 0; h + 2 <= 0x80; h += 2) {
           if (walk.rows > 2 && walk.rows <= 0xFFFF && w_at(head, h) == walk.rows) add_vote(s.stored, kStoredRows, h, 2);
           if (h % 4 == 0 && walk.rows > 2 && d_at(head, h) == walk.rows) add_vote(s.stored, kStoredRows, h, 4);
@@ -1124,7 +1160,7 @@ struct TablesSeek::Impl {
       ++list.tables;
       list.table_at.push_back(u.slot);
       add_row(s, u.list, u.slot, r.path.steps, kTable, walk.rows, walk.step,
-              r.param.rows != 0 ? 1u : 0u, walk.first_id, walk.last_id, 0);
+              r.param.rows != 0 ? 1u : 0u, walk.first_id, walk.last_id, type);
       if (keep) {
         ids_kept += walk.ids.size();
         const std::uint64_t rows_from = r.param.shape.absolute ? walk.first_ref : r.block + walk.first_ref;

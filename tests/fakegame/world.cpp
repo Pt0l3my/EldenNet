@@ -344,15 +344,17 @@ FG::PhraseBookImp* make_phrase_book() {
   return book;
 }
 
-// One sheet's block, with room for `n` rows of `size` bytes: its header, and its references as `id_of` gives the ids.
+// One sheet's block, with room for `n` rows of `size` bytes: its header, its references as `id_of` gives the ids, and
+// behind the rows its own name.
 template <class IdOf>
-std::uint8_t* make_sheet(std::uint32_t n, std::uint32_t size, IdOf&& id_of) {
+std::uint8_t* make_sheet(std::uint32_t n, std::uint32_t size, std::string_view name, IdOf&& id_of) {
   const std::uint32_t data = sizeof(FG::ParamSheet) + n * sizeof(FG::ParamRowRef), end = data + n * size;
-  auto* block = static_cast<std::uint8_t*>(alloc_block(end));
+  auto* block = static_cast<std::uint8_t*>(alloc_block(end + name.size() + 1));
   auto* head = new (block) FG::ParamSheet{};
-  head->names_off = end;
   head->row_count = static_cast<std::uint16_t>(n);
   head->data_end = end;
+  head->type_off = end;
+  std::memcpy(block + end, name.data(), name.size());
   head->data_off = data;
   auto* refs = reinterpret_cast<FG::ParamRowRef*>(block + sizeof(FG::ParamSheet));
   for (std::uint32_t i = 0; i < n; ++i) refs[i] = FG::ParamRowRef{id_of(i), 0, data + std::uint64_t{size} * i, end};
@@ -369,7 +371,7 @@ FG::TableVaultImp* make_table_vault() {
     vault->list[slot].shelf = shelf;
   };
   constexpr std::uint32_t kRows = 24;  // six of the actors' kinds (fill_actor), and more that never stand anywhere
-  std::uint8_t* npcs = make_sheet(kRows, sizeof(FG::NpcRow), [](std::uint32_t i) {
+  std::uint8_t* npcs = make_sheet(kRows, sizeof(FG::NpcRow), "ACTOR_KIND_ROWS", [](std::uint32_t i) {
     return i < 6 ? 81000 + 100 * (i + 1) : 90000 + i;  // the actors' npc_param_ids first
   });
   for (std::uint32_t i = 0; i < kRows; ++i) {
@@ -383,7 +385,7 @@ FG::TableVaultImp* make_table_vault() {
       {0, 12, 0x20, 10}, {1, 200, 0x40, 1000}, {2, 9, 0x18, 70000}, {4, 64, 0x30, 1}, {7, 700, 0x10, 500000}}};
   for (const auto& [slot, n, size, first] : more) {
     std::uint32_t last = first - 1;
-    put(slot, make_sheet(n, size, [&, begin = first](std::uint32_t i) {
+    put(slot, make_sheet(n, size, "INVENTED_SHEET_ST", [&, begin = first](std::uint32_t i) {
           return last = std::max(begin + i * (1 + i % 3), last + 1);
         }));
   }

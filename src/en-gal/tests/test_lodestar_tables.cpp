@@ -133,10 +133,21 @@ std::uint64_t param_assumed(FakeWorld& w, std::uint32_t first_id, std::uint16_t 
 
 // Another shape: one block. A header of 0x40 bytes with a label of the developers' at 0x10 and the rows' count at
 // 0xA; the row references from 0x40, twenty-four bytes each (the id, a spare, the row's place from the block's
-// start, a spare of eight bytes); the rows right after the references.
+// start, a spare of eight bytes); the rows right after the references; and behind them the table's own name, whose
+// place the header's first word gives.
+std::string name_of(std::uint32_t first_id) { return "INVENTED_ROWS_" + std::to_string(first_id); }
+std::uint32_t mark_of(std::string_view name) {
+  std::uint32_t mark = 0x811C'9DC5u;
+  for (const char c : name) mark = (mark ^ static_cast<std::uint8_t>(c)) * 0x0100'0193u;
+  return mark;
+}
 std::uint64_t param_block(FakeWorld& w, std::uint32_t first_id, std::uint16_t rows, std::uint16_t row_size) {
   const std::uint64_t data_at = 0x40 + std::uint64_t{rows} * 24;
-  const std::uint64_t at = w.mem.alloc(std::max<std::uint64_t>(data_at + std::uint64_t{rows} * row_size, 0x900));
+  const std::uint64_t at = w.mem.alloc(std::max<std::uint64_t>(data_at + std::uint64_t{rows} * row_size + 0x40, 0x900));
+  const std::uint64_t end = data_at + std::uint64_t{rows} * row_size;
+  const std::string name = name_of(first_id);
+  w.mem.put<std::uint32_t>(at, static_cast<std::uint32_t>(end));
+  w.mem.write(at + end, std::as_bytes(std::span<const char>(name.data(), name.size())));
   w.mem.put<std::uint16_t>(at + 0xA, rows);
   const std::string_view label = "INVENTED_PARAM_ST";
   w.mem.write(at + 0x10, std::as_bytes(std::span<const char>(label.data(), label.size())));
@@ -448,13 +459,15 @@ TEST_CASE("the tables' survey: another shape, behind objects on the way; a label
   const auto ppaths = rows_of(f.params.paths, 4);
   REQUIRE(ppaths.size() == 1);
   CHECK(ppaths[0] == std::vector<std::uint32_t>{10, 2, 0x70, 0x68});
-  bool rows_stored = false, data_follows = false;
+  bool rows_stored = false, data_follows = false, named = false;
   for (const auto& v : rows_of(f.params.stored, 4)) {
     if (v[0] == Seek::kStoredRows && v[1] == 0xA && v[2] == 2) rows_stored = v[3] >= 7;
     if (v[0] == Seek::kStoredData && v[1] == Seek::kNoPlace) data_follows = v[3] == 10;
+    if (v[0] == Seek::kStoredType && v[1] == 0) named = v[3] == 9;  // (of the table of one row the end is not known)
   }
   CHECK(rows_stored);
   CHECK(data_follows);
+  CHECK(named);
   std::uint32_t tables = 0;
   for (const auto& r : rows_of(f.params.rows, Seek::kRowColumns)) {
     if (r[0] != 1 || r[3] != Seek::kTable) continue;
@@ -466,6 +479,7 @@ TEST_CASE("the tables' survey: another shape, behind objects on the way; a label
     CHECK(r[5] == (counts[i] > 1 ? 0x10 + 4 * i : 0u));
     CHECK(r[6] == 1);  // the block says its rows itself: its first row begins where its references end
     CHECK(r[7] == 100'000 * (i + 1));
+    CHECK(r[9] == mark_of(name_of(r[7])));  // its own name's mark, and never the name
   }
   CHECK(tables == 10);
   CHECK(f.params.items == 100 + 9 + 30 + 2 + 64 + 2000 + 12 + 1 + 500 + 8);

@@ -133,6 +133,9 @@ struct ParamLayout {
   std::uint32_t slot = 0;      // its place in the store's list
   std::uint32_t rows = 0;      // with the row's size, the proof that this place holds the table meant (K351): both are
   std::uint32_t row_size = 0;  // tested before the first use
+  // The mark of the table's own name (FNV-1a, 32 bits), where the build's table gives it and says where the name stands
+  // (param_table's `type`): tested too (Engine's K358). The name itself is written nowhere.
+  std::optional<std::uint32_t> type_mark;
   LayoutStatus status = LayoutStatus::Lead;
   std::vector<FieldLayout> fields;
 };

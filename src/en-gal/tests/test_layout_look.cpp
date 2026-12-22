@@ -374,3 +374,105 @@ TEST_CASE("layout watch: whom the characters near name as who felled them, a row
   CHECK(watch.found().felled.size() == 9 * Watch::kMaxFelled);
   CHECK(watch.found().felled_more == 4);
 }
+
+// ---- The two stores of tables through EldenNet's own reader (package 52) ----
+
+namespace {
+
+// Ticks until both proofs are answered, 60 at the most.
+StoreProofs proved(Rig& r) {
+  StoreProofs p{{StoreProofs::kLater, 0, 0}, {StoreProofs::kLater, 0, 0}};
+  for (int i = 0; i < 60 && (p.text.state == StoreProofs::kLater || p.params.state == StoreProofs::kLater); ++i) {
+    p = r.backend->stores_proof(r.gt, p);
+  }
+  return p;
+}
+
+// Where the invented table's rows begin (fake_world.cpp's make_params), sixteen bytes each, the name's number first.
+constexpr std::uint64_t kRows = 0x28 + 3 * 0x18;
+
+}  // namespace
+
+TEST_CASE("stores: the reader proves the two stores alone, and finds a name by its number and by a kind's row") {
+  Rig r;
+  CHECK(proved(r) == StoreProofs{{StoreProofs::kPassed, 0, 0}, {StoreProofs::kPassed, 0, 0}});
+  CHECK(r.backend->number_name(r.gt, 7001) == StoreName{StoreName::kFound, 7001, 5, 11});  // "Odd Lantern"
+  CHECK(r.backend->number_name(r.gt, 7101) == StoreName{StoreName::kFound, 7101, 1, 13});  // the second of the names' tables
+  CHECK(r.backend->number_name(r.gt, 7002).state == StoreName::kNoText);  // in a group, with no string
+  CHECK(r.backend->number_name(r.gt, 8001).state == StoreName::kNoText);  // a place's name is no character's
+  CHECK(r.backend->number_name(r.gt, 0).state == StoreName::kNoNumber);
+  CHECK(r.backend->number_name(r.gt, -1) == StoreName{StoreName::kNoNumber, -1, 0, 0});
+  r.w.mem.put<std::int32_t>(r.w.param_block + kRows + 0x10, 7101);
+  r.w.mem.put<std::int32_t>(r.w.param_block + kRows + 0x20, 0);
+  CHECK(r.backend->kind_name(r.gt, 4000) == StoreName{StoreName::kNoText, 9000, 0, 0});
+  CHECK(r.backend->kind_name(r.gt, 4100) == StoreName{StoreName::kFound, 7101, 1, 13});
+  CHECK(r.backend->kind_name(r.gt, 4200).state == StoreName::kNoNumber);
+  CHECK(r.backend->kind_name(r.gt, 4300).state == StoreName::kNoRow);
+}
+
+TEST_CASE("stores: a store that is not as the layout says is refused with its reason, and the other goes on") {
+  {
+    Rig r;
+    r.w.mem.put<std::uint32_t>(r.w.text_block + 0xC, 0x7FFF'FFFF);
+    CHECK(proved(r) == StoreProofs{{StoreProofs::kFailed, static_cast<std::uint8_t>(TextMiss::Head), 5}, {StoreProofs::kPassed, 0, 0}});
+  }
+  {
+    Rig r;
+    r.w.mem.put<std::uint64_t>(r.w.param_block + 0x8, 0);
+    CHECK(proved(r) == StoreProofs{{StoreProofs::kPassed, 0, 0}, {StoreProofs::kFailed, static_cast<std::uint8_t>(ParamMiss::Type), 0}});
+    CHECK(r.backend->kind_name(r.gt, 4000).state == StoreName::kLater);  // nothing is looked up in it
+  }
+  {
+    // A store that is not there yet is no miss: it is proved once it comes.
+    Rig r;
+    const std::uint64_t list = r.w.mem.get<std::uint64_t>(r.w.text_list + 0x8);
+    r.w.mem.put<std::uint64_t>(r.w.text_list + 0x8, 0);
+    StoreProofs p = proved(r);
+    CHECK(p == StoreProofs{{StoreProofs::kLater, 0, 0}, {StoreProofs::kPassed, 0, 0}});
+    r.w.mem.put<std::uint64_t>(r.w.text_list + 0x8, list);
+    CHECK(r.backend->stores_proof(r.gt, p).text.state == StoreProofs::kPassed);
+  }
+}
+
+TEST_CASE("stores: what the build's table does not place is told so, field by field") {
+  Rig fields({{"name_id = { off = 0x0, ty = \"i32\" }, ", ""}});
+  CHECK(proved(fields).params.state == StoreProofs::kPassed);
+  CHECK(fields.backend->kind_name(fields.gt, 4000).state == StoreName::kNoField);
+  CHECK(fields.backend->number_name(fields.gt, 7001).state == StoreName::kFound);
+}
+
+TEST_CASE("stores watch: names wait for the proofs, are answered once each, and the report's rows say all of it") {
+  lodestar::StoresWatch w;
+  w.want_kind(4100);
+  w.want_kind(4100);
+  w.want_kind(0);
+  w.want_bar(7001, 4000);
+  w.want_bar(7001, 4000);
+  w.want_bar(7002, 4000);
+  CHECK(w.due(1));
+  CHECK_FALSE(w.next().has_value());
+  w.ticked(1, {{StoreProofs::kPassed, 0, 0}, {StoreProofs::kLater, 0, 0}});
+  CHECK_FALSE(w.due(2));
+  CHECK(w.due(1 + lodestar::StoresWatch::kEveryUs));
+  auto next = w.next();
+  REQUIRE(next.has_value());  // a bar's number needs the text alone
+  CHECK((next->bar && next->number == 7001 && next->kind == 4000));
+  w.answer(next->row, {StoreName::kFound, 7001, 5, 11});
+  next = w.next();
+  REQUIRE(next.has_value());
+  CHECK(next->number == 7002);
+  w.answer(next->row, {});  // not this tick
+  CHECK(w.next()->number == 7002);
+  w.answer(next->row, {StoreName::kNoText, 7002, 0, 0});
+  CHECK_FALSE(w.next().has_value());
+  w.ticked(100'000, {{StoreProofs::kPassed, 0, 0}, {StoreProofs::kFailed, 3, 0}});
+  CHECK_FALSE(w.due(1'000'000));  // nothing more can be answered
+  const lodestar::StoresFound f = w.found();
+  CHECK(f.ticks == 2);
+  CHECK(f.proofs == std::vector<std::uint32_t>{2, 0, 0, 3, 3, 0});
+  CHECK(f.names == std::vector<std::uint32_t>{1, 4100, 0, 0, 0, 0, 0,  //
+                                              2, 4000, 5, 7001, 5, 11, 1,  //
+                                              2, 4000, 4, 7002, 0, 0, 2});
+  for (std::uint32_t i = 0; i < lodestar::StoresWatch::kMaxNames; ++i) w.want_kind(10'000 + i);
+  CHECK(w.found().names_more == 3);
+}

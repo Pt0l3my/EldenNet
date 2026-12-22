@@ -410,6 +410,7 @@ const char* to_string(ParamMiss m) noexcept {
     case ParamMiss::Size: return "size";
     case ParamMiss::Order: return "order";
     case ParamMiss::Known: return "known";
+    case ParamMiss::Type: return "type";
   }
   return "?";
 }
@@ -460,6 +461,29 @@ PhaseA ErBackend::prove_params(const GameThread& gt) {
       if (!first || !end || *first < std::int64_t{refs_off} + std::int64_t{stride} * pl.rows ||
           *end > kMaxParamBlock || *first + std::int64_t{pl.row_size} * pl.rows > *end) {
         return miss_param(t, ParamMiss::Bounds);
+      }
+      if (const FieldLayout* type = b_.field(Fld::PtType); type != nullptr && pl.type_mark) {
+        // Its own name, by its mark: read as far as its end, 64 bytes at the most, and kept nowhere.
+        const auto at = head->integer(type);
+        if (!at || *at < *first + std::int64_t{pl.row_size} * pl.rows || *at > kMaxParamBlock) {
+          return miss_param(t, ParamMiss::Type);
+        }
+        std::uint32_t mark = 0x811C'9DC5u;
+        bool ended = false;
+        for (std::uint64_t from = *block + static_cast<std::uint64_t>(*at), n = 0; n < 64 && !ended;) {
+          std::array<std::byte, 16> piece{};
+          const std::size_t take = static_cast<std::size_t>(std::min<std::uint64_t>(16 - (from + n) % 16, 64 - n));
+          if (!reader_.copy_into(gt, Group::Params, from + n, std::span(piece).first(take))) {
+            fault(Group::Params);
+            return PhaseA::Running;
+          }
+          for (std::size_t i = 0; i < take && !ended; ++i) {
+            ended = piece[i] == std::byte{0};
+            if (!ended) mark = (mark ^ std::to_integer<std::uint32_t>(piece[i])) * 0x0100'0193u;
+          }
+          n += take;
+        }
+        if (!ended || mark != *pl.type_mark) return miss_param(t, ParamMiss::Type);
       }
       p.block = *block;
       p.first = static_cast<std::uint32_t>(*first);

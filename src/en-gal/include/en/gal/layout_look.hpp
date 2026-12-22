@@ -13,6 +13,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <span>
 #include <string>
@@ -79,7 +80,89 @@ struct LayoutFelled {
   std::uint32_t who_kind = 0;              // kNear: the number of its kind
 };
 
+// EldenNet's own reader on the game's two stores of tables, through the build's table alone (package 52): how far the
+// proof of each has come, which a snapshot makes before its first look-up there, and what refused it.
+struct StoreProofs {
+  enum State : std::uint8_t {
+    kUnplaced = 0,  // the build's table places too little of the store, or its group is off
+    kLater = 1,     // not proved yet: the store is not there, or the proof goes on
+    kPassed = 2,
+    kFailed = 3,
+  };
+  struct One {
+    std::uint8_t state = kUnplaced;
+    std::uint8_t miss = 0;    // TextMiss or ParamMiss
+    std::uint32_t table = 0;  // at which table (a text's number in the game's list; a param's place in the layout)
+    friend bool operator==(const One&, const One&) = default;
+  };
+  One text, params;
+  friend bool operator==(const StoreProofs&, const StoreProofs&) = default;
+};
+
+// A name looked up there by its number, and the number by a kind's row where the layout says which field holds it.
+struct StoreName {
+  enum State : std::uint8_t {
+    kLater = 0,     // not answered yet
+    kNoField = 1,   // the build's table does not place the field that holds a kind's name's number
+    kNoRow = 2,     // the kind has no row
+    kNoNumber = 3,  // the number is nothing or less: it has no name
+    kNoText = 4,    // none of the layout's tables of names has a string for it
+    kFound = 5,
+  };
+  std::uint8_t state = kLater;
+  std::int32_t number = 0;
+  std::uint32_t table = 0;  // kFound: the table's number in the game's list
+  std::uint32_t units = 0;  // kFound: the string's length in UTF-16 units; the string itself is let go at once
+  friend bool operator==(const StoreName&, const StoreName&) = default;
+};
+
 namespace lodestar {
+
+// What StoresWatch tells (the report's `store_reads`). `proofs`: 6 numbers, the text's state, miss and table and the
+// params'. `names`: 7 numbers each: 1 a kind that stood near, 2 a foe's bar; the kind; the answer (StoreName::State);
+// the name's number; the table; the string's length; and the ticks that it took.
+struct StoresFound {
+  std::uint32_t ticks = 0;
+  std::vector<std::uint32_t> proofs, names;
+  std::uint32_t names_more = 0;  // names asked beyond the watch's room
+};
+
+// The names a job's round asks EldenNet's own reader for. The reading thread's, but for found().
+class StoresWatch {
+ public:
+  static constexpr std::size_t kMaxNames = 128;
+  static constexpr std::uint64_t kEveryUs = 50'000;
+  struct Ask {
+    std::size_t row = 0;
+    bool bar = false;
+    std::uint32_t kind = 0;
+    std::int32_t number = 0;  // of a bar
+  };
+  void want_kind(std::uint32_t kind) noexcept;
+  void want_bar(std::int32_t number, std::uint32_t kind) noexcept;
+  // Whether a tick is due: while a store's proof goes on, or a name waits for one that has passed.
+  [[nodiscard]] bool due(std::uint64_t now_us) const noexcept;
+  // The next name to look up, once the stores it needs are proved; nothing where none waits.
+  [[nodiscard]] std::optional<Ask> next() const noexcept;
+  void ticked(std::uint64_t now_us, const StoreProofs& proofs) noexcept;
+  void answer(std::size_t row, const StoreName& name) noexcept;
+  [[nodiscard]] StoresFound found() const;
+
+ private:
+  struct Row {
+    bool bar = false;
+    std::uint32_t kind = 0;
+    StoreName name;
+    std::uint32_t ticks = 0;
+  };
+  void want(const Row& row) noexcept;
+  std::array<Row, kMaxNames> rows_{};
+  std::size_t n_ = 0;
+  std::uint32_t more_ = 0, ticks_ = 0;
+  std::uint64_t due_us_ = 0;
+  StoreProofs proofs_{{StoreProofs::kLater, 0, 0}, {StoreProofs::kLater, 0, 0}};
+  mutable std::mutex mutex_;
+};
 
 // What the watch tells (the report's `layout_reads`). `rows`: 9 numbers a field asked, in the job's order: its number
 // in the contract (roles::Fld), the element, its state at the last look, the looks that read it, that found nothing,

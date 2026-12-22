@@ -514,6 +514,7 @@ void read_param(const toml::table& t, std::string name, const std::string& path,
   if (const auto rows = p.integer("rows", true, 2, 0xFFFF)) out.rows = static_cast<std::uint32_t>(*rows);
   const auto row = p.integer("row_size", true, 1, kMaxCopySize);
   if (row) out.row_size = static_cast<std::uint32_t>(*row);
+  if (const auto mark = p.integer("type_mark", false, 1, 0xFFFF'FFFFLL)) out.type_mark = static_cast<std::uint32_t>(*mark);
   out.status = read_status(p, errors).value_or(LayoutStatus::Lead);
   if (const toml::table* fields = p.table("fields", true)) {
     out.fields = read_fields(*fields, p.where("fields"), errors,

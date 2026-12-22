@@ -93,9 +93,10 @@ enum class ParamMiss : std::uint8_t {
   Bounds,  // its rows' data begin among the row references, or end past the place where the block says they do
   Size,    // two neighbours' data lie another step apart than the layout's row size
   Order,   // the ids don't rise from row to row
-  Known    // a known id has no row (the layout's [selftest])
+  Known,   // a known id has no row (the layout's [selftest])
+  Type     // the table's own name has not the layout's mark
 };
-[[nodiscard]] const char* to_string(ParamMiss m) noexcept;  // "none", "count", "bounds", "size", "order", "known"
+[[nodiscard]] const char* to_string(ParamMiss m) noexcept;  // "none", "count", "bounds", "size", "order", "known", "type"
 
 // What turned the text off: in what the text tables are not in the form the layout means (layout.hpp's FmgLayout).
 enum class TextMiss : std::uint8_t {
@@ -343,6 +344,12 @@ class ErBackend final : public proto::GameBackend {
   // within a tick's budget of its own; a refused copy charges no group. Read only where a job asks.
   void layout_look(const proto::GameThread& gt, std::span<const LayoutAsk> asks, std::span<const LayoutNear> near,
                    std::span<LayoutValue> out);
+  // The two stores of tables alone, in ticks of their own (package 52; layout_look.hpp): the proofs that phase A makes,
+  // a stretch a call, of what `before` does not hold as answered already; and one name, by a kind's row or by its
+  // number, as a snapshot looks it up. For a build whose other groups are not whole yet. Read only where a job asks.
+  StoreProofs stores_proof(const proto::GameThread& gt, const StoreProofs& before);
+  StoreName kind_name(const proto::GameThread& gt, std::uint32_t kind);
+  StoreName number_name(const proto::GameThread& gt, std::int32_t number);
   // The game's talk record through the layout, as world_alone and snapshot() read it: three guarded copies at the
   // most, and nothing asked where the build places no static for it or the layout binds no row.
   WorldAlone::TalkRead talk_record(const proto::GameThread& gt);
@@ -458,6 +465,7 @@ class ErBackend final : public proto::GameBackend {
                   std::int32_t* recv_dmg, std::uint8_t* throw_state, proto::Meter* fp, proto::Meter* stamina);
   // Text and params (readers.cpp).
   bool text_lookup(const proto::GameThread& gt, std::uint32_t table, std::uint32_t id, proto::TextEntry& out);
+  StoreName name_of(const proto::GameThread& gt, std::int32_t number);  // in the layout's tables of names, in their order
   // Where a text table stands: nothing on a fault of the read, 0 where there is none (yet), or none of that number.
   std::optional<std::uint64_t> text_table(const proto::GameThread& gt, std::uint32_t table);
   // A text table's header, its places as addresses. Nothing where it is not one, or on a fault of the read: `read` says which.

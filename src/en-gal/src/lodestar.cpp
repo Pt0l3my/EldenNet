@@ -1197,10 +1197,14 @@ constexpr auto kKeys = std::to_array<Key>({
     AU("text_ranges"), U("text_ranges_more"),
     O("layout_reads"), U("layout_looks"), AU("layout_looks_by"), AU("layout_rows"), AU("layout_stands"),
     U("layout_us"), U("layout_us_most"), U("felled_looks"), AU("felled_rows"), U("felled_more"),
+    // Since package 52 (schema 42): EldenNet's own reader on the two stores of tables (layout_look.hpp's StoresFound names
+    // the columns): how far each proof came and why it stopped, and by a kind near or a foe's bar the number of its
+    // name, the table that has it and its string's length. And a param table's row ends with the mark of its own name.
+    O("store_reads"), U("store_ticks"), AU("store_proofs"), AU("store_names"), U("store_names_more"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 41, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 42, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2931,6 +2935,15 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       numbers(w, "felled_rows", f.felled);
       w.number("felled_more", f.felled_more);
     }
+    w.end_object();
+  }
+  if (found.stores) {
+    const StoresFound& f = *found.stores;
+    w.begin_object("store_reads");
+    w.number("store_ticks", f.ticks);
+    numbers(w, "store_proofs", f.proofs);
+    numbers(w, "store_names", f.names);
+    w.number("store_names_more", f.names_more);
     w.end_object();
   }
   if (found.tables) {

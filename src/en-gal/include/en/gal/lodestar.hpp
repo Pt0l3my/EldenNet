@@ -1480,7 +1480,8 @@ struct FollowFound {
 //     stands in its object.
 //   stored (4): what a block's header stores (1 the groups' count, 2 the strings' count, 3 the groups' place, 4 the
 //     offsets' place, 5 the rows' count, 6 the rows' place, 7 the address of the list of strings, 9 a number less
-//     than 64 bytes past the end of the block's last string: its length; and 8, of that list's own entries: 1 they
+//     than 64 bytes past the end of the block's last string: its length; 10 the place of a param table's own name, at the
+//     end of its rows' data or just behind; and 8, of that list's own entries: 1 they
 //     are the strings' addresses, 0 their places in the block), where (0xFFFFFFFF: not stored, it follows what is
 //     before it), how wide, and the blocks that agreed.
 //   rows (10): the list's row, the entry (its place in the list; params: its word's place), the group (text, in a
@@ -1488,7 +1489,7 @@ struct FollowFound {
 //     readable, 4 a list); then of a text table its groups, its ids, the ids that have a string, its first and its
 //     last id, and the lengths of its first and last strings in units (the first in the high half; 0xFFFF: none);
 //     of a param table the pointers followed, its rows, a row's size, whether the block says its rows itself, its
-//     first and its last id, 0.
+//     first and its last id, and the mark of its own name (FNV-1a, 32 bits; 0: none met): never the name.
 //   a sample: bytes as numbers of four bytes, after the tape's rule against text (its runs: a place, a length and a
 //     kind each): 1 the store's first bytes, 2 a block's header (never as far as a string or a row), 3 its first
 //     four groups or row references, 4 and 5 the objects on the way to it (to the pointer followed), 6 the classes
@@ -1730,6 +1731,7 @@ struct Found {
   std::optional<TablesFound> tables;  // the survey of the two stores of tables (plan 20)
   std::optional<SmallFound> small;    // the watch of small numbers (plan 21)
   std::optional<LayoutFound> layout;  // a job's readings through the build's table (layout_look.hpp)
+  std::optional<StoresFound> stores;  // and what EldenNet's own reader made of the two stores of tables (package 52)
   std::optional<SummonsFound> summons;         // the summoned spirits through the layout
   std::vector<KindTold> subtitle_talk, subtitle_event;  // the subtitles' two states, as kinds are told
   std::optional<CostFound> cost;

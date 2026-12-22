@@ -261,7 +261,7 @@ fields = {}
 [class.param_table]
 copy_size = 0x30
 status = "confirmed"
-fields = { row_count = { off = 0x6, ty = "u16", group = "params" }, data_off = { off = 0x18, ty = "u32", group = "params" }, data_end = { off = 0x10, ty = "u64", group = "params" } }
+fields = { row_count = { off = 0x6, ty = "u16", group = "params" }, data_off = { off = 0x18, ty = "u32", group = "params" }, data_end = { off = 0x0, ty = "u32", group = "params" }, type = { off = 0x10, ty = "u64", group = "params" } }
 
 [class.param_row]
 stride = 0x18
@@ -293,6 +293,7 @@ values = { 0 = "OnFoot", 3 = "Riding" }
 slot = 6
 rows = 24
 row_size = 0x10
+type_mark = 0x0006A373
 status = "confirmed"
 fields = { name_id = { off = 0x0, ty = "i32" }, team = { off = 0x4, ty = "u8" } }
 

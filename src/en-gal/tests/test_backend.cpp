@@ -430,7 +430,8 @@ TEST_CASE("backend: the text tables are proved to be the layout's before the fir
 
 TEST_CASE("backend: a param table is proved the layout's before its first look-up, or the params are off with a reason") {
   // Where the one block's numbers lie: its count, where the data begin and end, and the second row's reference.
-  constexpr std::uint64_t kCount = 0x6, kData = 0x14, kEnd = 0x18, kSecond = 0x28 + 0x18;
+  constexpr std::uint64_t kCount = 0x6, kName = 0x8, kData = 0x14, kEnd = 0x18, kSecond = 0x28 + 0x18;
+  constexpr std::uint64_t kNameAt = 0x28 + 3 * 0x18 + 3 * 0x10;
   const auto off = [](ParamMiss miss, const auto& change) {
     Running r;
     change(r.w);
@@ -455,6 +456,12 @@ TEST_CASE("backend: a param table is proved the layout's before its first look-u
   off(ParamMiss::Size, put64(kSecond + 8, 0x28 + 3 * 0x18 + 0x18));  // another step between two neighbours
   off(ParamMiss::Order, put32(kSecond, 4000));                       // an id twice
   off(ParamMiss::Order, put32(kSecond, 3999));
+  off(ParamMiss::Type, put64(kName, 0));                              // its own name among the rows
+  off(ParamMiss::Type, put64(kName, kNameAt + 1));                    // or another name
+  off(ParamMiss::Type, put32(kNameAt + 4, 0x5359'4F42));
+  off(ParamMiss::Type, [](FakeWorld& w) {  // or none that ends
+    for (std::uint64_t i = 0; i < 64; ++i) w.mem.put<std::uint8_t>(w.param_block + kNameAt + i, 'A');
+  });
   off(ParamMiss::Known, put32(kSecond, 4101));  // every row in order, and not the one the self-test knows
   // Nothing there at all is not another table: the first tests run out, as for any group.
   Running none(WorldOptions{true, 6, false});

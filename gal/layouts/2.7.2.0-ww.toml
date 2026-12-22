@@ -898,3 +898,80 @@ copy_size = 0x30
 status = "lead"
 [class.speech.fields]
 spoken_to = { off = 0x28, ty = "handle", group = "world", status = "confirmed" }
+
+# LEADS from packages 50 and 51 (the tables' survey, beside which package 52 has EldenNet's own reader prove them): the
+# game's two stores of tables. THE TABLES OF NUMBERS: a list in the store itself, 194 entries, of which 192 lead to a
+# table's block, one pointer in each of the two objects on the way. A block says how many rows it has, where their data
+# begin and where they end (nine of nine sampled); a reference's second number is the row's place in the block. The
+# kinds of character are the seventh entry: its count of rows and their size are its proof, until its own name's mark is
+# read (Engine's K351, K358). `type`: the second word that says where the rows end, where the name is thought to stand.
+[class.param_store]
+copy_size = 0x90
+status = "lead"
+[class.param_store.fields]
+
+[class.param_table]
+copy_size = 0x40
+status = "lead"
+[class.param_table.fields]
+row_count = { off = 0xA, ty = "u16", group = "params" }
+data_off = { off = 0x30, ty = "u32", group = "params" }
+data_end = { off = 0x0, ty = "u32", group = "params" }
+type = { off = 0x10, ty = "u64", group = "params" }
+
+[class.param_row]
+stride = 0x18
+status = "lead"
+[class.param_row.fields]
+id = { off = 0x0, ty = "u32", group = "params" }
+data = { off = 0x8, ty = "u64", group = "params" }
+
+[param_list]
+off = 0x88
+step = 0x48
+len = 194
+hops = [0x80, 0x80]
+refs_off = 0x40
+status = "lead"
+
+[param.NpcParam]
+slot = 6
+rows = 7045
+row_size = 736
+status = "lead"
+fields = {}
+
+# THE TABLES OF TEXT (Engine's K387): the store's word leads to a list of one, whose
+# entry is the list of 512 tables; every place a table gives is an address. The header and the groups were alike in the
+# two tables sampled, and the entries are read from one: a lead, which the reader proves table by table before a look-up.
+# Three tables of characters' names and three of places', in the order EldenNet looks (Engine's K345).
+[class.messages]
+copy_size = 0x18
+status = "lead"
+[class.messages.fields]
+tables = { off = 0x8, ty = "ptr", group = "text" }
+count = { off = 0x14, ty = "u32", group = "text" }
+
+[class.fmg]
+copy_size = 0x28
+status = "lead"
+[class.fmg.fields]
+group_count = { off = 0xC, ty = "u32", group = "text" }
+offsets_off = { off = 0x18, ty = "u64", group = "text" }
+
+[class.fmg_group]
+stride = 0x10
+status = "lead"
+[class.fmg_group.fields]
+offset_index = { off = 0x0, ty = "i32", group = "text" }
+first_id = { off = 0x4, ty = "i32", group = "text" }
+last_id = { off = 0x8, ty = "i32", group = "text" }
+
+[fmg]
+indexing = "loaded"
+hops = [0x0]
+groups_at = 0x28
+group_stride = 0x10
+npc_names = [428, 328, 18]
+place_names = [429, 329, 19]
+status = "lead"

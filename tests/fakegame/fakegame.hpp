@@ -777,11 +777,11 @@ struct ParamRowRef {   // stride 0x18
   std::uint64_t end;   // 0x10: where the rows' data end, in each reference alike
 };
 struct ParamSheet {         // a block's header; its references follow it
-  std::uint32_t names_off;  // 0x00: where the data end, in 32 bits
+  std::uint32_t data_end;   // 0x00
   std::uint16_t spare;
   std::uint16_t row_count;  // 0x06
   std::uint64_t spare1;
-  std::uint64_t data_end;   // 0x10
+  std::uint64_t type_off;   // 0x10: the end of the rows' data, where the table's own name stands
   std::uint32_t data_off;   // 0x18
   std::uint32_t spare2[5];  // to 0x30
 };

@@ -10,6 +10,71 @@
 
 namespace en::gal::lodestar {
 
+void StoresWatch::want(const Row& row) noexcept {
+  const std::lock_guard lock(mutex_);
+  for (std::size_t i = 0; i < n_; ++i) {
+    if (rows_[i].bar == row.bar && rows_[i].kind == row.kind && (!row.bar || rows_[i].name.number == row.name.number)) return;
+  }
+  if (n_ == rows_.size()) {
+    ++more_;
+    return;
+  }
+  rows_[n_++] = row;
+}
+
+void StoresWatch::want_kind(std::uint32_t kind) noexcept {
+  if (kind != 0 && kind != 0xFFFF'FFFFu) want(Row{false, kind, {}, 0});
+}
+
+void StoresWatch::want_bar(std::int32_t number, std::uint32_t kind) noexcept {
+  Row row{true, kind, {}, 0};
+  row.name.number = number;
+  want(row);
+}
+
+std::optional<StoresWatch::Ask> StoresWatch::next() const noexcept {
+  if (proofs_.text.state != StoreProofs::kPassed) return std::nullopt;
+  for (std::size_t i = 0; i < n_; ++i) {
+    const Row& r = rows_[i];
+    if (r.name.state != StoreName::kLater || (!r.bar && proofs_.params.state != StoreProofs::kPassed)) continue;
+    return Ask{i, r.bar, r.kind, r.name.number};
+  }
+  return std::nullopt;
+}
+
+bool StoresWatch::due(std::uint64_t now_us) const noexcept {
+  if (now_us < due_us_) return false;
+  return proofs_.text.state == StoreProofs::kLater || proofs_.params.state == StoreProofs::kLater || next().has_value();
+}
+
+void StoresWatch::ticked(std::uint64_t now_us, const StoreProofs& proofs) noexcept {
+  const std::lock_guard lock(mutex_);
+  due_us_ = now_us + kEveryUs;
+  ++ticks_;
+  proofs_ = proofs;
+}
+
+void StoresWatch::answer(std::size_t row, const StoreName& name) noexcept {
+  const std::lock_guard lock(mutex_);
+  if (row >= n_) return;
+  ++rows_[row].ticks;
+  if (name.state != StoreName::kLater) rows_[row].name = name;
+}
+
+StoresFound StoresWatch::found() const {
+  const std::lock_guard lock(mutex_);
+  StoresFound f;
+  f.ticks = ticks_;
+  for (const StoreProofs::One& p : {proofs_.text, proofs_.params}) f.proofs.insert(f.proofs.end(), {p.state, p.miss, p.table});
+  for (std::size_t i = 0; i < n_; ++i) {
+    const Row& r = rows_[i];
+    f.names.insert(f.names.end(), {r.bar ? 2u : 1u, r.kind, r.name.state, static_cast<std::uint32_t>(r.name.number),
+                                   r.name.table, r.name.units, r.ticks});
+  }
+  f.names_more = more_;
+  return f;
+}
+
 struct LayoutWatch::Impl {
   struct Stand {
     std::uint32_t field = 0, span = 0, from_ms = 0, to_ms = 0, looks = 0;

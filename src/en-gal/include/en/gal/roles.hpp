@@ -99,7 +99,7 @@ enum class Fld : std::uint8_t {
   View, ViewMatrix, ViewFov, ViewAspect,
   Divisor, FlagMap, HolderBase, NodeLeft, NodeParent, NodeRight, NodeKey, NodeMode, NodeValue,
   MsgTables, MsgCount, FmgGroupCount, FmgSize, FmgOffsetsOff, FgOffsetIndex, FgFirst, FgLast,
-  PtRowCount, PtDataOff, PtDataEnd, PrId, PrData,
+  PtRowCount, PtDataOff, PtDataEnd, PtType, PrId, PrData,
   SubtitleTalk, SubtitleEvent,
   SummonList, SummonGroups, SummonCount, SummonHead, SummonSlots, SummonChr,
   TalkRecordPtr, TalkSpeaker, TalkLastSpeaker, TalkLine,

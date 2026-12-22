@@ -903,7 +903,11 @@ class Body final : public en::gal::TaskBody {
           foes_moments_.presses(world_marks_.load(std::memory_order_acquire));
           // And what the tables' survey is asked to look up: the kinds of the characters near, and the line spoken.
           if (auto* tables = tables_.load(std::memory_order_acquire)) {
-            for (std::uint32_t i = 0; i < alone.near_one_n; ++i) tables->want_param(alone.near_ones[i].param);
+            auto* stores = stores_.load(std::memory_order_acquire);
+            for (std::uint32_t i = 0; i < alone.near_one_n; ++i) {
+              tables->want_param(alone.near_ones[i].param);
+              if (stores != nullptr) stores->want_kind(alone.near_ones[i].param);
+            }
             if (alone.talk.line) tables->want_text(*alone.talk.line);
             // And, for its names' search, the number of a name beside a bar that names a character near: a word the
             // look has already copied, and taken text out of.
@@ -915,6 +919,7 @@ class Body final : public en::gal::TaskBody {
               const std::uint32_t bit = 1u << beside;
               if (hit.behind >= 0 || hit.at < from || hit.at >= to || (hit.words_have & ~hit.words_out & bit) == 0) continue;
               tables->want_bar(hit.words[static_cast<std::size_t>(beside)], hit.param);
+              if (stores != nullptr) stores->want_bar(static_cast<std::int32_t>(hit.words[static_cast<std::size_t>(beside)]), hit.param);
             }
           }
           {
@@ -968,6 +973,14 @@ class Body final : public en::gal::TaskBody {
         const std::uint64_t look_began = quiet_.now_us();
         backend->layout_look(gt, watch->asks(), std::span(layout_near_.data(), layout_near_n_), values);
         watch->look(frame.qpc_now_us, values, quiet_.now_us() - look_began);
+      }
+      // And a tables job's names through EldenNet's own reader, once it has proved the two stores (package 52).
+      if (auto* stores = stores_.load(std::memory_order_acquire); stores != nullptr && stores->due(frame.qpc_now_us)) {
+        store_proofs_ = backend->stores_proof(gt, store_proofs_);
+        stores->ticked(frame.qpc_now_us, store_proofs_);
+        if (const auto ask = stores->next()) {
+          stores->answer(ask->row, ask->bar ? backend->number_name(gt, ask->number) : backend->kind_name(gt, ask->kind));
+        }
       }
     }
     // This step's time at work, by our own clock, added to the thread's sum.
@@ -1115,6 +1128,7 @@ class Body final : public en::gal::TaskBody {
     return world_shared_;
   }
   [[nodiscard]] en::gal::SysLayer& careful_sys() noexcept { return quiet_; }
+  void set_stores(lodestar::StoresWatch* stores) noexcept { stores_.store(stores, std::memory_order_release); }
   void set_backend(en::gal::ErBackend* backend) noexcept { backend_.store(backend, std::memory_order_release); }
   void set_flag_list(const FlagList* list) noexcept { flag_list_.store(list, std::memory_order_release); }
   [[nodiscard]] FlagsRead flags_read() const noexcept {
@@ -1165,6 +1179,8 @@ class Body final : public en::gal::TaskBody {
   std::atomic<std::uint64_t> busy_ms_{0};
   std::uint64_t busy_us_ = 0;
   std::atomic<en::gal::ErBackend*> backend_{nullptr};
+  std::atomic<lodestar::StoresWatch*> stores_{nullptr};  // a tables job's: the names EldenNet's own reader looks up
+  en::gal::StoreProofs store_proofs_{{en::gal::StoreProofs::kLater, 0, 0}, {en::gal::StoreProofs::kLater, 0, 0}};
   std::atomic<const FlagList*> flag_list_{nullptr};
   en::proto::WorldSnapshot snapshot_;  // the backend's, of which only the flags are filled
   bool backend_bound_ = false;
@@ -2822,6 +2838,8 @@ class Round {
         tables_ = new lodestar::TablesSeek(std::move(o));  // lives for the process
         tables_->again();
         body_->set_tables(tables_);
+        stores_ = new lodestar::StoresWatch();  // likewise
+        body_->set_stores(stores_);
         log(Line("read").word("stage", "tables").flag("text", text != 0).flag("params", params != 0)
                 .num("names", job_->names.size()).num("ranges", job_->ranges.size())
                 .num("marks", marks_seen_));
@@ -4717,6 +4735,7 @@ class Round {
     if (tables_ != nullptr) found_.tables = tables_->found();
     if (small_ != nullptr) found_.small = small_->found();
     if (layout_watch_ != nullptr) found_.layout = layout_watch_->found();
+    if (stores_ != nullptr) found_.stores = stores_->found();
     if (voice_plan() && body_ != nullptr) {
       // The summoned spirits and the subtitles' two states, as the reader read them through the layout.
       lodestar::SummonsFound summons = body_->summons_read();
@@ -5356,6 +5375,7 @@ class Round {
   std::vector<std::byte> tape_unwritten_;           //   whether the file was made, and the writes it refused
   bool tape_file_ = false;
   std::uint32_t tables_said_ = 0;                   // the survey's passes told on the log
+  lodestar::StoresWatch* stores_ = nullptr;         // the tables' job: the names EldenNet's own reader looks up
   lodestar::TablesSeek* tables_ = nullptr;          // the tables' job (plan 20): the survey of the two stores
   lodestar::LayoutWatch* layout_watch_ = nullptr;   // a job's fields, read through the build's table
   lodestar::SmallWatch* small_ = nullptr;           // the place's job (plan 21): the watch of small numbers

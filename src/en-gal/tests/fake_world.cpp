@@ -376,7 +376,7 @@ fields = {}
 [class.param_table]
 copy_size = 0x28
 status = "confirmed"
-fields = { row_count = { off = 0x6, ty = "u16", group = "params" }, data_off = { off = 0x14, ty = "u32", group = "params" }, data_end = { off = 0x18, ty = "u64", group = "params" } }
+fields = { row_count = { off = 0x6, ty = "u16", group = "params" }, data_off = { off = 0x14, ty = "u32", group = "params" }, data_end = { off = 0x18, ty = "u64", group = "params" }, type = { off = 0x8, ty = "u64", group = "params" } }
 
 [class.param_row]
 stride = 0x18
@@ -408,6 +408,7 @@ values = { 0 = "OnFoot", 7 = "Riding" }
 slot = 3
 rows = 3
 row_size = 0x10
+type_mark = 0x52F66625
 status = "confirmed"
 fields = { name_id = { off = 0x0, ty = "i32" }, team = { off = 0x4, ty = "u8" } }
 
@@ -440,10 +441,13 @@ std::uint64_t handle_of(std::uint32_t index, std::uint32_t generation) {
 }  // namespace
 
 // A param table's block: its header, its rows' references by rising ids (4000, 4100 and on), and the rows' data one
-// after another.
+// after another, and its own name.
 std::uint64_t FakeWorld::make_params(std::uint32_t rows) {
   const std::uint32_t refs = 0x28, data = refs + rows * 0x18, end = data + rows * 0x10;
-  const std::uint64_t block = mem.alloc(end);
+  constexpr std::string_view kName = "KIND_ROWS_ST";
+  const std::uint64_t block = mem.alloc(end + 0x50);
+  mem.write(block + end, std::as_bytes(std::span<const char>(kName.data(), kName.size())));
+  mem.put<std::uint64_t>(block + 0x8, end);
   for (std::uint32_t i = 0; i < rows; ++i) {
     mem.put<std::uint32_t>(block + refs + 0x18 * i, 4000 + 100 * i);
     mem.put<std::uint64_t>(block + refs + 0x18 * i + 0x8, data + 0x10 * i);
