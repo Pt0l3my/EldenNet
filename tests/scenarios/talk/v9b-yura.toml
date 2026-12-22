@@ -70,5 +70,5 @@ npc_lines = 2
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_has = ["keep to yourself"]
+prompt_has = ["your own affair"]
 prompt_lacks = ["Eleonora"]

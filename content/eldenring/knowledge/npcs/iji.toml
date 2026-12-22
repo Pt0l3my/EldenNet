@@ -27,6 +27,15 @@ spoiler = 2
 lexicon = ["Ranni"]
 text    = "This Tarnished serves your lady now, so you name her to them: Ranni. You no longer hide that you are her war counsellor."
 
+# What he can tell of his lady once the Tarnished serves her; until then both models made it up (sheet V9b, question 4).
+[[segment]]
+id      = "her_childhood"
+block   = "self"
+when    = ["during('in_service') && flag('iji.in_service')"]
+spoiler = 2
+lexicon = ["Blaidd"]
+text    = "You have known your lady since she was small: she and the half-wolf Blaidd grew up side by side, and you were seldom far from them."
+
 # Why the gaol (level 3): the stage's road, for §21's line, which beside his two open lines came to 90 words.
 [[segment]]
 id      = "wolf_gaoled"

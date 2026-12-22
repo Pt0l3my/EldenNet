@@ -526,6 +526,21 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.golden_lineage.shardbearers
+    The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
+    on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#radahn
+    General Radahn is thought to be in Caelid still, east of Limgrave, where the last of his soldiers burn back the rot.
+    Few expect him to be the man he was.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
+    Rykard is lord of Volcano Manor on Mount Gelmir, in the west of the Altus Plateau. He was a hard judge once, and has
+    turned against the Erdtree.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#morgott
+    Morgott is king in Leyndell, the capital at the Erdtree's foot, and no one sees him. He is best left until more
+    Great Runes are won.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rennala
+    Rennala, queen at the academy in Liurnia, is no demigod. The Great Rune she keeps came to her from the husband who
+    left her.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
     You took Nepheli Loux in as your daughter.
 
@@ -821,6 +836,21 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.golden_lineage.shardbearers
+    The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
+    on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
+    General Radahn, who held a Great Rune in Caelid, has fallen.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
+    Rykard is lord of Volcano Manor on Mount Gelmir, in the west of the Altus Plateau. He was a hard judge once, and has
+    turned against the Erdtree.
++ known topic fact s2 v1 lore.figures.golden_lineage.shardbearers#morgott
+    Morgott, who held a Great Rune in Leyndell, is dead.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#rennala
+    Rennala, who kept a Great Rune at the academy, has been brought low in her own hall.
++ known topic fact s2 text lore.figures.golden_lineage.shardbearers#unfound
+    Four more were long sought and not found: Miquella and his twin sister Malenia, Ranni, who is said to have cast her
+    Great Rune away, and one known only as the Lord of Blood.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
     You took Nepheli Loux in as your daughter.
 
@@ -1093,6 +1123,21 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.golden_lineage.shardbearers
+    The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
+    on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
+    General Radahn, who held a Great Rune in Caelid, has fallen.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
+    Rykard is lord of Volcano Manor on Mount Gelmir, in the west of the Altus Plateau. He was a hard judge once, and has
+    turned against the Erdtree.
++ known topic fact s2 v1 lore.figures.golden_lineage.shardbearers#morgott
+    Morgott, who held a Great Rune in Leyndell, is dead.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#rennala
+    Rennala, who kept a Great Rune at the academy, has been brought low in her own hall.
++ known topic fact s2 text lore.figures.golden_lineage.shardbearers#unfound
+    Four more were long sought and not found: Miquella and his twin sister Malenia, Ranni, who is said to have cast her
+    Great Rune away, and one known only as the Lord of Blood.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
     You took Nepheli Loux in as your daughter.
 
@@ -1331,6 +1376,20 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.golden_lineage.shardbearers
+    The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
+    on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
+    General Radahn, who held a Great Rune in Caelid, has fallen.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
+    Rykard is lord of Volcano Manor on Mount Gelmir, in the west of the Altus Plateau. He was a hard judge once, and has
+    turned against the Erdtree.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#morgott
+    Morgott is king in Leyndell, the capital at the Erdtree's foot, and no one sees him. He is best left until more
+    Great Runes are won.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rennala
+    Rennala, queen at the academy in Liurnia, is no demigod. The Great Rune she keeps came to her from the husband who
+    left her.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
     You took Nepheli Loux in as your daughter.
 
@@ -1570,6 +1629,19 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.golden_lineage.shardbearers
+    The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
+    on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#radahn
+    General Radahn is thought to be in Caelid still, east of Limgrave, where the last of his soldiers burn back the rot.
+    Few expect him to be the man he was.
++ known topic fact s2 v1 lore.figures.golden_lineage.shardbearers#rykard
+    Rykard, who held a Great Rune on Mount Gelmir, is dead.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#morgott
+    Morgott is king in Leyndell, the capital at the Erdtree's foot, and no one sees him. He is best left until more
+    Great Runes are won.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#rennala
+    Rennala, who kept a Great Rune at the academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
     You took Nepheli Loux in as your daughter.
 
@@ -1905,6 +1977,20 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.golden_lineage.shardbearers
+    The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
+    on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
+    General Radahn, who held a Great Rune in Caelid, has fallen.
++ known topic fact s2 v1 lore.figures.golden_lineage.shardbearers#rykard
+    Rykard, who held a Great Rune on Mount Gelmir, is dead.
++ known topic fact s2 v1 lore.figures.golden_lineage.shardbearers#morgott
+    Morgott, who held a Great Rune in Leyndell, is dead.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#rennala
+    Rennala, who kept a Great Rune at the academy, has been brought low in her own hall.
++ known topic fact s2 text lore.figures.golden_lineage.shardbearers#unfound
+    Four more were long sought and not found: Miquella and his twin sister Malenia, Ranni, who is said to have cast her
+    Great Rune away, and one known only as the Lord of Blood.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
     You took Nepheli Loux in as your daughter.
 
@@ -2155,6 +2241,23 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.golden_lineage.shardbearers
+    The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
+    on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#radahn
+    General Radahn is thought to be in Caelid still, east of Limgrave, where the last of his soldiers burn back the rot.
+    Few expect him to be the man he was.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
+    Rykard is lord of Volcano Manor on Mount Gelmir, in the west of the Altus Plateau. He was a hard judge once, and has
+    turned against the Erdtree.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#morgott
+    Morgott is king in Leyndell, the capital at the Erdtree's foot, and no one sees him. He is best left until more
+    Great Runes are won.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#rennala
+    Rennala, who kept a Great Rune at the academy, has been brought low in her own hall.
++ known topic fact s2 text lore.figures.golden_lineage.shardbearers#unfound
+    Four more were long sought and not found: Miquella and his twin sister Malenia, Ranni, who is said to have cast her
+    Great Rune away, and one known only as the Lord of Blood.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
     You took Nepheli Loux in as your daughter.
 
@@ -2470,6 +2573,21 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.golden_lineage.shardbearers
+    The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
+    on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#radahn
+    General Radahn, who held a Great Rune in Caelid, has fallen.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
+    Rykard is lord of Volcano Manor on Mount Gelmir, in the west of the Altus Plateau. He was a hard judge once, and has
+    turned against the Erdtree.
++ known topic fact s2 v1 lore.figures.golden_lineage.shardbearers#morgott
+    Morgott, who held a Great Rune in Leyndell, is dead.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#rennala
+    Rennala, who kept a Great Rune at the academy, has been brought low in her own hall.
++ known topic fact s2 text lore.figures.golden_lineage.shardbearers#unfound
+    Four more were long sought and not found: Miquella and his twin sister Malenia, Ranni, who is said to have cast her
+    Great Rune away, and one known only as the Lord of Blood.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
     You took Nepheli Loux in as your daughter.
 
@@ -2656,6 +2774,20 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.golden_lineage.shardbearers
+    The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
+    on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#radahn
+    General Radahn is thought to be in Caelid still, east of Limgrave, where the last of his soldiers burn back the rot.
+    Few expect him to be the man he was.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
+    Rykard is lord of Volcano Manor on Mount Gelmir, in the west of the Altus Plateau. He was a hard judge once, and has
+    turned against the Erdtree.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#morgott
+    Morgott is king in Leyndell, the capital at the Erdtree's foot, and no one sees him. He is best left until more
+    Great Runes are won.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#rennala
+    Rennala, who kept a Great Rune at the academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
     You took Nepheli Loux in as your daughter.
 
@@ -2846,5 +2978,19 @@ known topic fact s0 text lore.things.wayside.updraughts
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.golden_lineage.shardbearers
+    The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard
+    on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#radahn
+    General Radahn is thought to be in Caelid still, east of Limgrave, where the last of his soldiers burn back the rot.
+    Few expect him to be the man he was.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#rykard
+    Rykard is lord of Volcano Manor on Mount Gelmir, in the west of the Altus Plateau. He was a hard judge once, and has
+    turned against the Erdtree.
++ known topic fact s1 v0 lore.figures.golden_lineage.shardbearers#morgott
+    Morgott is king in Leyndell, the capital at the Erdtree's foot, and no one sees him. He is best left until more
+    Great Runes are won.
++ known topic rumour s1 v1 lore.figures.golden_lineage.shardbearers#rennala
+    Rennala, who kept a Great Rune at the academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.the_hold.nepheli#ward
     You took Nepheli Loux in as your daughter.

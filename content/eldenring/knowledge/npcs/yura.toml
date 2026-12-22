@@ -16,7 +16,7 @@ id      = "unnamed_quarry"
 block   = "self"
 when    = ["since('by_the_lake') && !since('at_gate')"]
 spoiler = 0
-text    = "Whether there is one you hunt above all the rest, you keep to yourself for now."
+text    = "If asked for one you hunt above all the rest, you say that this is your own affair for now."
 
 # The dragon dead (level 1): closes when he leaves the overpass.
 [[segment]]
