@@ -62,15 +62,6 @@ std::string joined(const std::vector<std::string>& v, const char* sep) {
   return out;
 }
 
-const char* kind_name(ShoutKind k) noexcept {
-  switch (k) {
-    case ShoutKind::Known: return "known";
-    case ShoutKind::Open: return "open";
-    case ShoutKind::Pressing: return "pressing";
-  }
-  return "";
-}
-
 const char* bar_name(ShoutBar b) noexcept {
   switch (b) {
     case ShoutBar::None: return "";

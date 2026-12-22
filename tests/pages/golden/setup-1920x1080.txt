@@ -151,7 +151,7 @@ fill    ground.well  1626,  10  148x35   r3
 text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86  298x45   clip1 glyphs 13 "Set up EldenNet"
-text    ink.mute      340, 136  835x25   clip1 glyphs 81 "A few short steps: what EldenNet does, your AI provider, a test, and how lines read on your screen."
+text    ink.mute      340, 136  734x25   clip1 glyphs 71 "A few short steps: what EldenNet does, your AI provider, a short test, and how to talk."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
 circle  gold          340, 198   28x28   clip1
@@ -172,10 +172,7 @@ text    ink.faint    1103, 200    8x25   clip1 glyphs 1 "5"
 text    ink.faint    1131, 201  136x22   clip1 glyphs 13 "Prepared lines"
 stroke  edge         1296, 198   28x28   r14 w2 clip1
 text    ink.faint    1306, 200    8x25   clip1 glyphs 1 "6"
-text    ink.faint    1334, 201   68x22   clip1 glyphs 7 "Reading"
-stroke  edge         1430, 198   28x28   r14 w2 clip1
-text    ink.faint    1440, 200    8x25   clip1 glyphs 1 "7"
-text    ink.faint    1468, 201   48x22   clip1 glyphs 5 "Ready"
+text    ink.faint    1334, 201   48x22   clip1 glyphs 5 "Ready"
 line    rule          340, 235 1540x1    clip1
 fill    ground.2      340, 260 1540x130  r5 clip1
 stroke  rule          340, 260 1540x130  r5 w1 clip1
@@ -199,19 +196,23 @@ text    ink.faint    1842, 730    8x25   clip1 glyphs 1 "-"
 text    ink.body      365, 778  562x28   clip1 glyphs 50 "They are not written by FromSoftware, and they can be wrong."
 fill    gold         1802, 860   78x45   r3 clip1
 text    on.gold      1822, 869   38x28   clip1 glyphs 4 "Next"
-fill    ground.2      340, 935 1540x230  r5 clip1
-stroke  rule          340, 935 1540x230  r5 w1 clip1
+fill    ground.2      340, 935 1540x285  r5 clip1
+stroke  rule          340, 935 1540x285  r5 w1 clip1
 text    gold          365, 955   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 985 1490x1    clip1
-text    ink.hi        380, 999  188x28   clip1 glyphs 20 "graceui/graceui.menu"
+text    ink.hi        380, 999   84x28   clip1 glyphs 9 "Interface"
+text    ink.mute      862,1000  608x25   clip1 glyphs 60 "How EldenNet looks in game: its chat box, and where people's lines show."
 text    gold         1820, 999    9x28   clip1 glyphs 1 "→"
 line    rule          365,1040 1490x1    clip1
-text    ink.hi        380,1054  216x28   clip1 glyphs 23 "graceui/graceui.browser"
+text    ink.hi        380,1054  188x28   clip1 glyphs 20 "graceui/graceui.menu"
 text    gold         1820,1054    9x28   clip1 glyphs 1 "→"
 line    rule          365,1095 1490x1    clip1
-text    ink.hi        380,1109   38x28   clip1 glyphs 4 "Docs"
-text    ink.mute      862,1110  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
+text    ink.hi        380,1109  216x28   clip1 glyphs 23 "graceui/graceui.browser"
 text    gold         1820,1109    9x28   clip1 glyphs 1 "→"
+line    rule          365,1150 1490x1    clip1
+text    ink.hi        380,1164   38x28   clip1 glyphs 4 "Docs"
+text    ink.mute      862,1165  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
+text    gold         1820,1164    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -222,4 +223,4 @@ stroke  edge          474,1044   42x28   r3 w1
 text    ink.body      482,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     523,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1800, 857   84x51   r5 w3 clip1
-# 216 items, 8196 vertices, 26058 indices, 4 commands; check_draw_list: passes
+# 214 items, 8208 vertices, 25740 indices, 4 commands; check_draw_list: passes

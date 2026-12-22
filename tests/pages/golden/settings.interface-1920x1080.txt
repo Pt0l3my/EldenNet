@@ -196,7 +196,7 @@ fill    gold         1805, 537   50x28   r14 clip1
 circle  on.gold      1831, 541   20x20   clip1
 fill    ground.2      340, 616 1540x130  r5 clip1
 stroke  rule          340, 616 1540x130  r5 w1 clip1
-text    gold          365, 636  173x20   clip1 glyphs 16 "Lines said unasked"
+text    gold          365, 636  221x20   clip1 glyphs 20 "What people say unasked"
 text    ink.faint    1842, 636    8x25   clip1 glyphs 1 "-"
 line    rule          365, 671 1490x1    clip1
 text    ink.hi        365, 687  159x28   clip1 glyphs 15 "Lines above heads"
@@ -209,7 +209,7 @@ text    gold          365, 795   48x20   clip1 glyphs 5 "Setup"
 text    ink.faint    1842, 793    8x25   clip1 glyphs 1 "-"
 stroke  edge         1663, 788  157x35   r3 w1 clip1
 text    ink.hi       1678, 793  127x25   clip1 glyphs 13 "Run setup again"
-text    ink.body      365, 852 1181x28   clip1 glyphs 104 "The steps EldenNet showed at the first start: your provider, a short test and how lines read. Nothing you have chosen is lost."
+text    ink.body      365, 852 1153x28   clip1 glyphs 101 "The steps EldenNet showed at the first start: your provider, a short test and how to talk. Nothing you have chosen is lost."
 fill    ground.2      340, 934 1540x135  r5 clip1
 stroke  rule          340, 934 1540x135  r5 w1 clip1
 text    gold          365, 954   67x20   clip1 glyphs 7 "Related"
@@ -247,4 +247,4 @@ stroke  edge          895,1044   42x28   r3 w1
 text    ink.body      903,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     944,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1502, 266  356x41   r5 w3 clip1
-# 248 items, 8180 vertices, 25890 indices, 4 commands; check_draw_list: passes
+# 248 items, 8184 vertices, 25896 indices, 4 commands; check_draw_list: passes

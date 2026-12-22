@@ -151,7 +151,7 @@ fill    ground.well  1626,  10  148x35   r3
 text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86  298x45   clip1 glyphs 13 "Set up EldenNet"
-text    ink.mute      340, 136  835x25   clip1 glyphs 81 "A few short steps: what EldenNet does, your AI provider, a test, and how lines read on your screen."
+text    ink.mute      340, 136  734x25   clip1 glyphs 71 "A few short steps: what EldenNet does, your AI provider, a short test, and how to talk."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
 stroke  gold.deep     340, 198   28x28   r14 w2 clip1
@@ -174,76 +174,80 @@ text    ink.faint    1103, 200    8x25   clip1 glyphs 1 "5"
 text    ink.faint    1131, 201  136x22   clip1 glyphs 13 "Prepared lines"
 stroke  edge         1296, 198   28x28   r14 w2 clip1
 text    ink.faint    1306, 200    8x25   clip1 glyphs 1 "6"
-text    ink.faint    1334, 201   68x22   clip1 glyphs 7 "Reading"
-stroke  edge         1430, 198   28x28   r14 w2 clip1
-text    ink.faint    1440, 200    8x25   clip1 glyphs 1 "7"
-text    ink.faint    1468, 201   48x22   clip1 glyphs 5 "Ready"
+text    ink.faint    1334, 201   48x22   clip1 glyphs 5 "Ready"
 line    rule          340, 235 1540x1    clip1
-fill    ground.2      340, 260 1540x211  r5 clip1
-stroke  rule          340, 260 1540x211  r5 w1 clip1
+fill    ground.2      340, 260 1540x296  r5 clip1
+stroke  rule          340, 260 1540x296  r5 w1 clip1
 text    gold          365, 289  259x20   clip1 glyphs 23 "Choose where the model runs"
 text    ink.faint    1842, 287    8x25   clip1 glyphs 1 "-"
 fill    gold         1579, 282  241x35   r3 clip1
 text    on.gold      1594, 287  211x25   clip1 glyphs 22 "Add the preset's provider"
-text    ink.mute      365, 323  987x25   clip1 glyphs 97 "Cloud budget suits most players: it runs on OpenRouter, with a key of your own. Then press Add the preset's provider."
-line    rule          365, 358 1490x1    clip1
-text    ink.hi        365, 374   56x28   clip1 glyphs 6 "Preset"
-text    gold         1348, 376  127x25   clip1 glyphs 13 "Lives in Models"
-stroke  edge         1505, 369  350x76   r3 w1 clip1
-fill    ground.3     1506, 370  348x36   r3 clip1
-text    gold.hi      1566, 376  228x25   clip1 glyphs 24 "Cloud budget, on OpenRouter"
-text    ink.mute     1521, 414  143x25   clip1 glyphs 15 "Cloud, on NanoGPT"
-text    ink.mute     1742, 414   51x25   clip1 glyphs 6 "Custom"
-fill    ground.2      340, 491 1540x303  r5 clip1
-stroke  rule          340, 491 1540x303  r5 w1 clip1
-text    gold          365, 511  125x20   clip1 glyphs 11 "Paste its key"
-text    ink.faint    1842, 511    8x25   clip1 glyphs 1 "-"
-text    ink.mute      365, 536  498x25   clip1 glyphs 48 "Each key is written to this PC only, and never shown again."
-text    ink.mute      390, 579   68x25   clip1 glyphs 8 "Provider"
-text    ink.mute      862, 579   34x25   clip1 glyphs 4 "Kind"
-text    ink.mute      920, 579   93x25   clip1 glyphs 10 "Server type"
-text    ink.mute     1079, 579   59x25   clip1 glyphs 7 "Address"
-text    ink.mute     1290, 579   25x25   clip1 glyphs 3 "Key"
-text    ink.mute     1390, 579  135x25   clip1 glyphs 14 "Requests at once"
-line    rule          365, 609 1490x1    clip1
-tri     ink.mute      365, 633   13x13   clip1 >
-text    ink.hi        390, 625   94x28   clip1 glyphs 10 "openrouter"
-stroke  edge         1800, 622   55x35   r3 w1 clip1
-text    ink.hi       1815, 627   25x25   clip1 glyphs 3 "Set"
-text    ink.body      862, 627   42x25   clip1 glyphs 5 "Cloud"
-text    ink.body      920, 627  143x25   clip1 glyphs 17 "OpenAI-compatible"
-text    ink.body     1079, 627  194x25   clip1 glyphs 23 "https://router.example."
-text    ink.body     1079, 652  118x25   clip1 glyphs 14 "invalid/api/v1"
-text    ink.body     1290, 627   25x25   clip1 glyphs 3 "Set"
-text    ink.body     1516, 627    8x25   clip1 glyphs 1 "2"
-line    rule          365, 694 1490x1    clip1
-tri     ink.mute      365, 718   13x13   clip1 >
-text    ink.hi        390, 710  103x28   clip1 glyphs 11 "lantern-box"
-text    ink.body      862, 712   42x25   clip1 glyphs 5 "Local"
-text    ink.body      920, 712  143x25   clip1 glyphs 17 "OpenAI-compatible"
-text    ink.body     1079, 712  194x25   clip1 glyphs 23 "http://127.0.0.1:1234/v"
-text    ink.body     1079, 737    8x25   clip1 glyphs 1 "1"
-text    ink.body     1290, 712   84x25   clip1 glyphs 9 "Not needed"
-text    ink.body     1516, 712    8x25   clip1 glyphs 1 "1"
-stroke  edge          340, 814   78x45   r3 w1 clip1
-text    ink.hi        360, 823   38x28   clip1 glyphs 4 "Back"
-fill    gold         1802, 814   78x45   r3 clip1
-text    on.gold      1822, 823   38x28   clip1 glyphs 4 "Next"
-stroke  edge         1710, 814   78x45   r3 w1 clip1
-text    ink.hi       1730, 823   38x28   clip1 glyphs 4 "Skip"
-fill    ground.2      340, 889 1540x230  r5 clip1
-stroke  rule          340, 889 1540x230  r5 w1 clip1
-text    gold          365, 909   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 939 1490x1    clip1
-text    ink.hi        380, 953  188x28   clip1 glyphs 20 "graceui/graceui.menu"
-text    gold         1820, 953    9x28   clip1 glyphs 1 "→"
-line    rule          365, 994 1490x1    clip1
-text    ink.hi        380,1008  216x28   clip1 glyphs 23 "graceui/graceui.browser"
-text    gold         1820,1008    9x28   clip1 glyphs 1 "→"
+text    ink.mute      365, 323 1477x25   clip1 glyphs 143 "Characters speak through an AI model, which runs at a provider: a service on the internet, or a program on your own PC. Choose a preset, press Add the preset's provider, then "
+text    ink.mute      365, 348  118x25   clip1 glyphs 12 "paste its key."
+text    ink.body      365, 396  741x28   clip1 glyphs 65 "Cloud budget suits most players: it runs on OpenRouter, with a key of your own."
+line    rule          365, 443 1490x1    clip1
+text    ink.hi        365, 459   56x28   clip1 glyphs 6 "Preset"
+text    gold         1348, 461  127x25   clip1 glyphs 13 "Lives in Models"
+stroke  edge         1505, 454  350x76   r3 w1 clip1
+fill    ground.3     1506, 455  348x36   r3 clip1
+text    gold.hi      1566, 461  228x25   clip1 glyphs 24 "Cloud budget, on OpenRouter"
+text    ink.mute     1521, 499  143x25   clip1 glyphs 15 "Cloud, on NanoGPT"
+text    ink.mute     1742, 499   51x25   clip1 glyphs 6 "Custom"
+fill    ground.2      340, 576 1540x328  r5 clip1
+stroke  rule          340, 576 1540x328  r5 w1 clip1
+text    gold          365, 596  125x20   clip1 glyphs 11 "Paste its key"
+text    ink.faint    1842, 596    8x25   clip1 glyphs 1 "-"
+text    ink.mute      365, 621 1485x25   clip1 glyphs 139 "A cloud provider's key is made on its own site, and you pay it for what you use: AI › Requests shows what each call cost, where the provider says. Each key is kept on this PC, "
+text    ink.mute      365, 646  422x25   clip1 glyphs 42 "sent to its provider alone, and never shown again."
+text    ink.mute      390, 689   68x25   clip1 glyphs 8 "Provider"
+text    ink.mute      862, 689   34x25   clip1 glyphs 4 "Kind"
+text    ink.mute      920, 689   93x25   clip1 glyphs 10 "Server type"
+text    ink.mute     1079, 689   59x25   clip1 glyphs 7 "Address"
+text    ink.mute     1290, 689   25x25   clip1 glyphs 3 "Key"
+text    ink.mute     1390, 689  135x25   clip1 glyphs 14 "Requests at once"
+line    rule          365, 719 1490x1    clip1
+tri     ink.mute      365, 743   13x13   clip1 >
+text    ink.hi        390, 735   94x28   clip1 glyphs 10 "openrouter"
+stroke  edge         1800, 732   55x35   r3 w1 clip1
+text    ink.hi       1815, 737   25x25   clip1 glyphs 3 "Set"
+text    ink.body      862, 737   42x25   clip1 glyphs 5 "Cloud"
+text    ink.body      920, 737  143x25   clip1 glyphs 17 "OpenAI-compatible"
+text    ink.body     1079, 737  194x25   clip1 glyphs 23 "https://router.example."
+text    ink.body     1079, 762  118x25   clip1 glyphs 14 "invalid/api/v1"
+text    ink.body     1290, 737   25x25   clip1 glyphs 3 "Set"
+text    ink.body     1516, 737    8x25   clip1 glyphs 1 "2"
+line    rule          365, 804 1490x1    clip1
+tri     ink.mute      365, 828   13x13   clip1 >
+text    ink.hi        390, 820  103x28   clip1 glyphs 11 "lantern-box"
+text    ink.body      862, 822   42x25   clip1 glyphs 5 "Local"
+text    ink.body      920, 822  143x25   clip1 glyphs 17 "OpenAI-compatible"
+text    ink.body     1079, 822  194x25   clip1 glyphs 23 "http://127.0.0.1:1234/v"
+text    ink.body     1079, 847    8x25   clip1 glyphs 1 "1"
+text    ink.body     1290, 822   84x25   clip1 glyphs 9 "Not needed"
+text    ink.body     1516, 822    8x25   clip1 glyphs 1 "1"
+stroke  edge          340, 924   78x45   r3 w1 clip1
+text    ink.hi        360, 933   38x28   clip1 glyphs 4 "Back"
+fill    gold         1802, 924   78x45   r3 clip1
+text    on.gold      1822, 933   38x28   clip1 glyphs 4 "Next"
+stroke  edge         1710, 924   78x45   r3 w1 clip1
+text    ink.hi       1730, 933   38x28   clip1 glyphs 4 "Skip"
+fill    ground.2      340, 999 1540x285  r5 clip1
+stroke  rule          340, 999 1540x285  r5 w1 clip1
+text    gold          365,1019   67x20   clip1 glyphs 7 "Related"
 line    rule          365,1049 1490x1    clip1
-text    ink.hi        380,1063   38x28   clip1 glyphs 4 "Docs"
-text    ink.mute      862,1064  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
+text    ink.hi        380,1063   84x28   clip1 glyphs 9 "Interface"
+text    ink.mute      862,1064  608x25   clip1 glyphs 60 "How EldenNet looks in game: its chat box, and where people's lines show."
 text    gold         1820,1063    9x28   clip1 glyphs 1 "→"
+line    rule          365,1104 1490x1    clip1
+text    ink.hi        380,1118  188x28   clip1 glyphs 20 "graceui/graceui.menu"
+text    gold         1820,1118    9x28   clip1 glyphs 1 "→"
+line    rule          365,1159 1490x1    clip1
+text    ink.hi        380,1173  216x28   clip1 glyphs 23 "graceui/graceui.browser"
+text    gold         1820,1173    9x28   clip1 glyphs 1 "→"
+line    rule          365,1214 1490x1    clip1
+text    ink.hi        380,1228   38x28   clip1 glyphs 4 "Docs"
+text    ink.mute      862,1229  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
+text    gold         1820,1228    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -254,4 +258,4 @@ stroke  edge          474,1044   42x28   r3 w1
 text    ink.body      482,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     523,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1576, 279  247x41   r5 w3 clip1
-# 251 items, 8708 vertices, 27318 indices, 4 commands; check_draw_list: passes
+# 245 items, 9360 vertices, 27960 indices, 4 commands; check_draw_list: passes
