@@ -32,8 +32,8 @@ inline constexpr std::string_view kSetupDone = "setup.done";  // the change for 
 inline constexpr std::string_view kSetupInvite = "EldenNet is ready to be set up. Press F5: it takes a few minutes.";
 
 // The flow's steps, in order: the ids of the page's tabs.
-inline constexpr std::array<std::string_view, 7> kSetupSteps = {"notices", "status",  "provider", "selftest",
-                                                                "lines",   "reading", "ready"};
+inline constexpr std::array<std::string_view, 6> kSetupSteps = {"notices",  "status", "provider",
+                                                                "selftest", "lines",  "ready"};
 
 // What the steps look at, from the space's facts.
 struct SetupFacts {
@@ -49,6 +49,7 @@ struct SetupFacts {
   Test test = Test::None;   // this session's newest self-test
   std::string verdict;      // Passed: "Quick", "Acceptable" or "Slow"
   bool lines_asked = false;  // "Prepare lines now" was pressed this session
+  std::string talk_key;      // the talk key's words as GraceUI binds it; empty: it has none
 };
 
 class Setup {

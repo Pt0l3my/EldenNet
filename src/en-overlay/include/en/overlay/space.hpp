@@ -219,6 +219,7 @@ struct SpaceFacts {
   std::string_view stop_text;  // en-core's banner text for `stop`: EldenNet's own words for the player
   Where where = Where::Starting;
   bool gate_open = false;
+  std::string_view talk_key = "B";  // its words as GraceUI binds it (Surfaces::key_words); empty: it has none
   Unclean gate_why = Unclean::Loading;
   bool dormant = true;
   bool badge = false;  // "paused (multiplayer)"

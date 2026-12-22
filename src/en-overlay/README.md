@@ -607,10 +607,10 @@ PC the game runs on.", and `recording.set`, named on Workshop alone, stays sensi
 
 ## First light, the first-run setup (`setup.hpp`, page `setup`; PAGES §4.6.10; S15.1.a; GraceUI D278)
 
-A flow page outside the rail, its seven tabs its steps, which GraceUI draws in both views with Back, Skip, Next and
+A flow page outside the rail, its six tabs its steps, which GraceUI draws in both views with Back, Skip, Next and
 Done: the launcher's four notices, how EldenNet stands and its problems, the preset with its provider and key, the
-self-test, prepared lines, how lines read, and what is ready. Each step shows what the pages show, by their own topics
-and commands, and settings as shortcuts: it homes nothing.
+self-test, prepared lines, and what is ready with how to talk, which names the talk key as GraceUI binds it. Each step
+shows what the pages show, by their own topics and commands, and settings as shortcuts: it homes nothing.
 
 - **`Setup`** is the state machine, without the game: the space gives it `SetupFacts` (whether conversations' provider
   may answer, the newest self-test, how EldenNet stands), answers `wizard.step` {step, go} from it and publishes

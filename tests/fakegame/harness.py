@@ -2113,7 +2113,7 @@ WORKSHOP_GATE = ("Workshop shows EldenNet's raw workings: the text sent to the m
 SETUP_KEYS = "700:f5,1900:f5"
 SETUP_REPORTS = "360,660,840,1980"
 SETUP_WALK = (("notices", "next"), ("status", "next"), ("provider", "next"), ("provider", "skip"), ("selftest", "skip"),
-              ("lines", "skip"), ("reading", "next"), ("ready", "done"))
+              ("lines", "skip"), ("ready", "done"))
 
 
 def browse_setup(paths, out):
@@ -2177,7 +2177,7 @@ def check_graceui_setup(r):
         else:
             need(answer.get("ok") is True, "%s on %s: %s" % (go, step, answer), failures)
     last = (walk[-1][3] if walk else None) or {}
-    need(last.get("step") == "ready" and last.get("done") == ["notices", "status", "reading", "ready"] and
+    need(last.get("step") == "ready" and last.get("done") == ["notices", "status", "ready"] and
          last.get("start") is False, "the setup at its end: %s" % last, failures)
     failures += (want_grace(r, 360, eldennet=1, server=1, spaces=1, menu_open=0) +
                  want_grace(r, 840, menu_open=1, menu_page="setup") + want_grace(r, 1980, menu_open=0))

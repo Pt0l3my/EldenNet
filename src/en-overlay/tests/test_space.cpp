@@ -3263,13 +3263,17 @@ TEST_CASE("space: First light, the setup's flow: its steps, what each waits for,
   CHECK(press("selftest", "next")["ok"] == true);
   CHECK(s.body("wizard", f)["blocked"].get<std::string>().find("Press Prepare lines now") == 0);
   CHECK(press("lines", "skip")["ok"] == true);
-  CHECK(press("reading", "next")["ok"] == true);
 
   // The last step: what is ready, how to talk; Done is kept, once, and the setup asks no more.
   b = s.body("wizard", f);
   CHECK(b["step"] == "ready");
-  CHECK(b["done"] == json::array({"notices", "status", "provider", "selftest", "reading"}));
-  CHECK(b["sentence"].get<std::string>().find("press B") != std::string::npos);
+  CHECK(b["done"] == json::array({"notices", "status", "provider", "selftest"}));
+  // It names the talk key as it is bound, and says so where it has none.
+  CHECK(b["sentence"].get<std::string>().find("press B,") != std::string::npos);
+  f.talk_key = "Mouse 4";
+  CHECK(s.body("wizard", f)["sentence"].get<std::string>().find("press Mouse 4,") != std::string::npos);
+  f.talk_key = {};
+  CHECK(s.body("wizard", f)["sentence"].get<std::string>().find("The talk key has no key yet") == 0);
   REQUIRE(b["checks"].size() == 4);
   CHECK(b["checks"][1]["state"] == "pass");
   CHECK(b["checks"][2]["detail"] == "Quick");
@@ -3282,7 +3286,7 @@ TEST_CASE("space: First light, the setup's flow: its steps, what each waits for,
   CHECK(changes[0].key == en::overlay::kSetupDone);
   CHECK(changes[0].value == true);
   CHECK(s.body("wizard", f)["start"] == false);
-  CHECK(s.body("wizard", f)["done"].size() == 6);
+  CHECK(s.body("wizard", f)["done"].size() == 5);
 
   // Run setup again, on Settings › Interface: the first step, nothing checked, and it does not ask to be shown.
   CHECK(frame(s.command(cmd(json::object(), "wizard.restart"), f))["ok"] == true);

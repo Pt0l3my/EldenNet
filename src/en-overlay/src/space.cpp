@@ -2622,6 +2622,7 @@ SetupFacts Space::setup_facts(const SpaceFacts& f) const {
   s.paused = f.ai_paused;
   s.stands = reason_of(f);
   s.lines_asked = lines_asked_;
+  s.talk_key = f.talk_key;
   if (f.ai == nullptr) return s;
   s.known = true;
   const auto job = std::find_if(f.ai->slots.begin(), f.ai->slots.end(), [](const AiSlot& a) { return a.slot == "dialogue"; });

@@ -98,10 +98,16 @@ json Setup::body(const SetupFacts& f) const {
   checks.push_back(row("Prepared lines", true,
                        f.lines_asked ? "Being prepared: AI › Models counts them." : "They are prepared as you play."));
   b["checks"] = std::move(checks);
-  b["sentence"] = f.ready ? "Walk up to somebody listed on Characters › Named NPCs. When the hint names them, press B, "
-                            "type a line and press Enter."
-                          : "Without a provider nobody can hold a conversation yet. Soldiers and passers-by still say the "
-                            "short lines EldenNet ships with.";
+  if (!f.ready) {
+    b["sentence"] = "Without a provider nobody can hold a conversation yet. Soldiers and passers-by still say the short "
+                    "lines EldenNet ships with.";
+  } else if (f.talk_key.empty()) {
+    b["sentence"] = "The talk key has no key yet: give it one on GraceUI's Hotkeys page. Then walk up to somebody listed "
+                    "on Characters › Named NPCs, press it, type a line and press Enter.";
+  } else {
+    b["sentence"] = "Walk up to somebody listed on Characters › Named NPCs. When the hint names them, press " +
+                    f.talk_key + ", type a line and press Enter.";
+  }
   return b;
 }
 

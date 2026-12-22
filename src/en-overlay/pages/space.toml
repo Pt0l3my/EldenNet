@@ -2057,13 +2057,13 @@ blocks = [{ kind = "settings", keys = ["chat.width", "chat.rows", "chat.text_siz
 
 [[page.sections]]
 id = "lines"
-title = "Lines said unasked"
+title = "What people say unasked"
 blocks = [{ kind = "settings", keys = ["features.labels"] }]
 
 [[page.sections]]
 id = "setup"
 title = "Setup"
-blocks = [{ kind = "component", component = "statement", props = { text = "The steps EldenNet showed at the first start: your provider, a short test and how lines read. Nothing you have chosen is lost." } }]
+blocks = [{ kind = "component", component = "statement", props = { text = "The steps EldenNet showed at the first start: your provider, a short test and how to talk. Nothing you have chosen is lost." } }]
 actions = [{ id = "again", label = "Run setup again", command = "wizard.restart", tone = "secondary", opens = "setup" }]
 
 # ---- First light (PAGES §4.6.10; GraceUI D278, protocol 1.23): the first-run setup, a flow outside the rail, its tabs
@@ -2074,9 +2074,9 @@ actions = [{ id = "again", label = "Run setup again", command = "wizard.restart"
 id = "setup"
 category = "home"
 name = "Set up EldenNet"
-description = "A few short steps: what EldenNet does, your AI provider, a test, and how lines read on your screen."
+description = "A few short steps: what EldenNet does, your AI provider, a short test, and how to talk."
 increment = "0.4"
-related = ["graceui/graceui.menu", "graceui/graceui.browser", "docs"]
+related = ["settings.interface", "graceui/graceui.menu", "graceui/graceui.browser", "docs"]
 help.purpose = "Get EldenNet ready to talk, a step at a time. Everything here can be changed later on its own page."
 help.steps = ["Read each step and do what it asks. Next goes on, Back goes back.", "Skip passes over a step that can wait: your provider, the self-test and prepared lines.", "Come back at any time with Run setup again, on Settings › Interface."]
 
@@ -2100,27 +2100,22 @@ sections = [{ id = "status", title = "How EldenNet stands", blocks = [{ kind = "
 [[page.tabs]]
 id = "provider"
 name = "Your provider"
-sections = [{ id = "preset", title = "Choose where the model runs", description = "Cloud budget suits most players: it runs on OpenRouter, with a key of your own. Then press Add the preset's provider.", blocks = [{ kind = "shortcuts", keys = ["ai.preset"] }], actions = [{ id = "add", label = "Add the preset's provider", command = "providers.add", tone = "primary" }] }, { id = "key", title = "Paste its key", description = "Each key is written to this PC only, and never shown again.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { empty = "No provider yet: add the preset's provider first." }, row_secret = { column = "key", command = "providers.key", key = "id" } }] }]
+sections = [{ id = "preset", title = "Choose where the model runs", description = "Characters speak through an AI model, which runs at a provider: a service on the internet, or a program on your own PC. Choose a preset, press Add the preset's provider, then paste its key.", blocks = [{ kind = "component", component = "statement", props = { text = "Cloud budget suits most players: it runs on OpenRouter, with a key of your own." } }, { kind = "shortcuts", keys = ["ai.preset"] }], actions = [{ id = "add", label = "Add the preset's provider", command = "providers.add", tone = "primary" }] }, { id = "key", title = "Paste its key", description = "A cloud provider's key is made on its own site, and you pay it for what you use: AI › Requests shows what each call cost, where the provider says. Each key is kept on this PC, sent to its provider alone, and never shown again.", blocks = [{ kind = "component", component = "table", topic = "providers", props = { empty = "No provider yet: add the preset's provider first." }, row_secret = { column = "key", command = "providers.key", key = "id" } }] }]
 
 [[page.tabs]]
 id = "selftest"
 name = "A short test"
-sections = [{ id = "test", title = "Test your provider", description = "A few seconds: whether the model answers, how quickly, and in the form EldenNet needs.", blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Press Run self-test to check your provider." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Each step appears here once the self-test has run." } }], actions = [{ id = "run", label = "Run self-test", command = "selftest.run", tone = "primary" }] }]
+sections = [{ id = "test", title = "Test your provider", description = "This checks in a few seconds whether the model answers, how quickly, and in the form EldenNet needs.", blocks = [{ kind = "component", component = "computed_sentence", topic = "selftest", props = { empty = "Press Run self-test to check your provider." } }, { kind = "component", component = "check_list", topic = "selftest", props = { empty = "Each step appears here once the self-test has run." } }], actions = [{ id = "run", label = "Run self-test", command = "selftest.run", tone = "primary" }] }]
 
 [[page.tabs]]
 id = "lines"
 name = "Prepared lines"
-sections = [{ id = "lines", title = "Prepare lines ahead", description = "Characters without a name say short lines your model writes ahead. EldenNet prepares them while you rest; you can also have them all prepared now.", blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.pools" }], actions = [{ id = "prebake", label = "Prepare lines now", command = "pools.prebake", tone = "secondary", confirm = "This prepares lines for every kind of character, about 200 model calls on the model set for Prepared lines, one at a time, at the title or while you rest. They count towards your provider's usage. Go on?" }] }]
-
-[[page.tabs]]
-id = "reading"
-name = "Reading"
-sections = [{ id = "box", title = "The chat box", description = "The size of its text, how dark its ground is, and whether each line shows its time.", blocks = [{ kind = "shortcuts", keys = ["chat.text_size", "chat.opacity", "chat.times"] }] }, { id = "labels", title = "Lines said unasked", blocks = [{ kind = "shortcuts", keys = ["features.labels"] }] }, { id = "menu", title = "This menu and your browser", blocks = [{ kind = "component", component = "statement", props = { text = "The menu's own text size, and these pages in your browser, are on GraceUI's pages: see Related." } }] }]
+sections = [{ id = "lines", title = "Prepare lines ahead", description = "Soldiers and passers-by say short lines, which your model writes ahead of time. EldenNet prepares them while you rest; you can also have them all prepared now.", blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.pools" }], actions = [{ id = "prebake", label = "Prepare lines now", command = "pools.prebake", tone = "secondary", confirm = "This prepares lines for every kind of character, about 200 model calls on the model set for Prepared lines, one at a time, at the title or while you rest. They count towards your provider's usage. Go on?" }] }]
 
 [[page.tabs]]
 id = "ready"
 name = "Ready"
-sections = [{ id = "talk", title = "Talk to somebody", blocks = [{ kind = "component", component = "computed_sentence", topic = "wizard" }] }, { id = "ready", title = "What is ready", blocks = [{ kind = "component", component = "check_list", topic = "wizard" }] }]
+sections = [{ id = "talk", title = "Talk to somebody", blocks = [{ kind = "component", component = "computed_sentence", topic = "wizard" }] }, { id = "ready", title = "What is ready", blocks = [{ kind = "component", component = "check_list", topic = "wizard" }] }, { id = "reading", title = "Reading it", blocks = [{ kind = "component", component = "statement", props = { text = "Text too small, or its ground too dark? Settings › Interface sets the chat box, and GraceUI's pages set this menu and open it in your browser: see Related." } }] }]
 
 [[page]]
 id = "settings.developer"
@@ -2170,7 +2165,7 @@ blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.sta
 [[page.sections]]
 id = "providers"
 title = "Providers"
-description = "Each key is written to this PC only, and never shown again."
+description = "Each key is kept on this PC, sent to its provider alone, and never shown again."
 blocks = [{ kind = "component", component = "table", topic = "providers", props = { empty = "No provider yet: add the preset's provider, or one of your own below." }, row_actions = [{ id = "remove", label = "Remove", command = "providers.remove", key = "id", tone = "destructive", confirm = "Remove this provider and its key? If you add it back, you must paste its key again." }], row_secret = { column = "key", command = "providers.key", key = "id" } }, { kind = "shortcuts", keys = ["ai.preset"] }]
 
 [[page.sections]]
