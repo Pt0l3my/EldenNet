@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <iterator>
 
 #include "en/core/pool_path.hpp"
 #include "en/augur/golden.hpp"
@@ -84,6 +85,7 @@ void Barks::set_content(const Triggers* triggers, const Directory* personas) noe
 
 void Barks::clear() {
   own_.clear(pacer_);
+  live_.clear(pacer_);
   pairs_.clear();
   arrivals_.clear();
   answered_.clear();
@@ -99,6 +101,7 @@ void Barks::clear() {
 }
 
 void Barks::clear_generic() {
+  live_.clear(pacer_);
   pacer_.clear_generic();
   pending_.clear();
 }
@@ -419,6 +422,40 @@ void Barks::admit(const PaceRequest& r, const BarkWorld& w, const BarkContext& c
   displays_.push_back(std::move(d));
 }
 
+// NPC §9.9: a card's own live line, after everything else of the step. Ready, it is displayed as any card's line; its
+// slot of the pacer was reserved when its call was sent.
+void Barks::remarks(const LiveIn& in, const std::vector<augur::Event>* events, const BarkWorld& w,
+                    const BarkContext& ctx, BarksOut& out) {
+  LiveOut l = live_.step(in, w, ctx, events, triggers_, pacer_, next_view_);
+  std::move(l.requests.begin(), l.requests.end(), std::back_inserter(out.requests));
+  std::move(l.calls.begin(), l.calls.end(), std::back_inserter(out.calls));
+  std::move(l.cancels.begin(), l.cancels.end(), std::back_inserter(out.cancels));
+  std::move(l.notes.begin(), l.notes.end(), std::back_inserter(out.notes));
+  std::move(l.refused.begin(), l.refused.end(), std::back_inserter(out.refused));
+  if (!l.line) return;
+  const BarkActor* sp = w.find(l.line->speaker);
+  if (sp == nullptr) return;
+  Display d;
+  d.view.id = l.line->view;
+  d.view.speaker = sp->handle;
+  d.view.name = sp->name;
+  d.view.text = std::move(l.line->text);
+  d.view.surface = ctx.behaviour == nullptr || ctx.behaviour->features.labels ? proto::BarkSurface::Label
+                                                                              : proto::BarkSurface::Feed;
+  d.view.deadline_ms = w.now.mono + kOwnDrawMs;
+  d.view.epoch = w.epoch;
+  d.view.hold_ms = label_hold_ms(d.view.text);
+  d.info.trigger = triggers_->find("autonomy");
+  d.info.speaker = sp->handle;
+  d.info.event = l.line->event;
+  d.info.event_mono = l.line->event_mono;
+  d.cls = LineClass::Autonomous;
+  d.seed = false;
+  d.live = true;
+  d.kind_key = sp->kind_key;
+  displays_.push_back(std::move(d));
+}
+
 BarkNote Barks::note_of(const Display& d, BarkNote::What what, Mono at) const {
   BarkNote n;
   n.what = what;
@@ -433,6 +470,7 @@ BarkNote Barks::note_of(const Display& d, BarkNote::What what, Mono at) const {
   n.at = at;
   n.text = d.view.text;
   n.seed = d.seed;
+  n.live = d.live;
   return n;
 }
 
@@ -461,6 +499,7 @@ void Barks::answer(const proto::UiEvent& ui, const BarkWorld& w, BarksOut& out) 
                                        std::nullopt, d.seed, static_cast<Mono>(s->t_ms)});
         continue;
       }
+      live_.said(d.view.speaker, d.view.text, static_cast<Mono>(s->t_ms));
       augur::Event ev;
       const augur::ActorRef who = sp != nullptr ? sp->ref : augur::ActorRef::mute(d.view.speaker);
       ev.kind = augur::NpcSaid{
@@ -621,6 +660,7 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
     const auto& waiting = pacer_.waiting_requests();
     return std::none_of(waiting.begin(), waiting.end(), [&](const PaceRequest& r) { return r.id == p.first; });
   });
+  remarks(in.live, in.events, w, ctx, out);
   for (const Display& d : displays_) out.views.push_back(d.view);
   host_ = nullptr;
   return out;

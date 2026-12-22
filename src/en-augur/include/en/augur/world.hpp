@@ -68,17 +68,18 @@ inline constexpr float kIdleFarM = 30.0f;
 [[nodiscard]] std::uint64_t idle_phase(ChrHandle h) noexcept;
 
 // The player's settings Augur reads (DESIGN §6.5, §8.9; NPC §9.9): `range.talk_m` (CameNear's radius, an enter_radius
-// with `range = "talk_m"`, and AutonomyTick's ring for personas) and `autonomy.period_s`. The core passes them on every
-// step; the defaults are the settings' own.
+// with `range = "talk_m"`, and AutonomyTick's ring for personas), `range.hear_m` (its ring for cards) and
+// `autonomy.period_s`. The core passes them on every step; the defaults are the settings' own.
 struct Tuning {
   float talk_m = 8.0f;
   std::uint32_t autonomy_period_s = 120;
+  float hear_m = 20.0f;
   friend constexpr bool operator==(const Tuning&, const Tuning&) = default;
 };
-// AutonomyTick's check (NPC §9.9; v0.4): `autonomy_due` is true for a persona in the whole second of its phase, once
-// every `autonomy.period_s` (the phase its handle's splitmix64 mod the period), while it is alive and within
-// `range.talk_m` of the Tarnished, whatever `autonomy.enabled` says (the scheduler reads the switch). Generics within
-// `range.hear_m` join with their autonomy (slice 5). Any other character is not sampled.
+// AutonomyTick's check (NPC §9.9; v0.4): `autonomy_due` is true for a persona, or a card's character, in the whole
+// second of its phase, once every `autonomy.period_s` (the phase its handle's splitmix64 mod the period), while it is
+// alive and within `range.talk_m` of the Tarnished (a persona) or `range.hear_m` (a card's, and only out of a fight),
+// whatever `autonomy.enabled` says (the scheduler reads the switch). Any other character is not sampled.
 [[nodiscard]] std::uint64_t autonomy_phase(ChrHandle h, std::uint32_t period_s) noexcept;
 
 // A small ring of the newest N items, oldest first.

@@ -38,13 +38,16 @@ const Behaviour& settings(const BarkContext& ctx, std::optional<Behaviour>& none
   return ctx.behaviour != nullptr ? *ctx.behaviour : none.emplace();
 }
 
-// An own line's switches (NPC §9.4, DESIGN §8.9): `features.speak_up`, then the motive's allowance; autonomy's is
-// `autonomy.enabled` and the `autonomy` key.
-bool own_allowed(const BarkActor& sp, const Trigger& t, const Behaviour& b, const BarkContext& ctx) {
-  if (!b.features.speak_up) return false;
-  if (t.reaction) return speaker_allowed(sp, *t.reaction, ctx);
+// Autonomy's switches: `autonomy.enabled` and the `autonomy` key.
+bool autonomy_allowed(const BarkActor& sp, const Behaviour& b, const BarkContext& ctx) {
   return b.autonomy.enabled && ctx.types != nullptr && allowed(*ctx.types, b.allow, sp.slots, Allow::Dialogue) &&
          allowed(*ctx.types, b.allow, sp.slots, Allow::Autonomy);
+}
+
+// An own line's switches (NPC §9.4, DESIGN §8.9): `features.speak_up`, then the motive's allowance.
+bool own_allowed(const BarkActor& sp, const Trigger& t, const Behaviour& b, const BarkContext& ctx) {
+  if (!b.features.speak_up) return false;
+  return t.reaction ? speaker_allowed(sp, *t.reaction, ctx) : autonomy_allowed(sp, b, ctx);
 }
 
 }  // namespace
@@ -105,6 +108,8 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   const bool combat = t.cls == LineClass::Combat;
   const bool gloat = t.reaction == Reaction::PlayerFell;
   const bool own = t.lines == LineSource::LiveThenSeed && sp.is_persona();  // a persona's own line (own_lines.hpp)
+  // A common fighter's own live line (live_lines.hpp): autonomy, the one trigger of no reaction a card has.
+  const bool live = t.lines == LineSource::LiveThenSeed && !t.reaction && sp.is_card();
   // The line's world.
   if (!w.active) return Held::Inactive;
   if (!w.hud_default) return Held::Hud;
@@ -116,7 +121,8 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
   if (!sp.voice || (!combat && sp.combat_only)) return Held::Voice;
   if (own) {
     if (!own_allowed(sp, t, b, ctx)) return Held::Allowed;
-  } else if (!b.features.barks || !t.reaction || !speaker_allowed(sp, *t.reaction, ctx)) {
+  } else if (!b.features.barks ||
+             !(live ? autonomy_allowed(sp, b, ctx) : t.reaction && speaker_allowed(sp, *t.reaction, ctx))) {
     return Held::Allowed;
   }
   // A boss fight: only combat lines, the speaker's `boss_fight`, every bar holder past the scripted rule.
@@ -137,8 +143,9 @@ Held gate(const LineAsk& ask, const BarkActor& sp, const BarkWorld& w, const Bar
       if (a.present && !a.dead && a.hostile && a.engaged && dist3(a.pos, sp.pos) <= kIdleCalmM) return Held::Fight;
     }
   }
-  // A line between cards (NPC §9.8) is for a camp at rest: a kind with no ambient lines says none, and no fight is on.
-  if (!own && !combat && (t.reaction == Reaction::Answer || t.reaction == Reaction::GreetNpc)) {
+  // A line between cards (NPC §9.8), and a card's own live line (§9.9), are for a camp at rest: a kind with no ambient
+  // lines says none, and no fight is on.
+  if (!own && !combat && (live || t.reaction == Reaction::Answer || t.reaction == Reaction::GreetNpc)) {
     if (sp.card != nullptr && !sp.card->ambient) return Held::Voice;
     if (sp.engaged || w.player_engaged) return Held::Fight;
     for (const BarkActor& a : w.actors) {

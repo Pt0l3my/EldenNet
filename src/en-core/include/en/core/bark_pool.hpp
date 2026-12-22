@@ -24,6 +24,7 @@
 // and the signature list (rule 5) is what catches a coined name there.
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <span>
 #include <string>
@@ -141,6 +142,14 @@ struct PoolPromptInput {
   std::span<const std::string> recent;  // the key's latest lines, oldest first: the last kPoolRecentLines are shown
   std::string_view reminder;            // a retry's line on what the first batch missed; empty on the first try
 };
+
+// The card's part of a prompt's context, as prompts/pool/01_frame.j2 reads it: "card", "variant" and "register", and
+// "persona" with every key empty. A live line's prompt (live_lines.hpp) takes the same frame, so both share one cached
+// prefix.
+[[nodiscard]] nlohmann::json card_context(const Card& card, std::uint8_t variant);
+// The messages a prompts folder renders to (`files`: path and text); an error when the folder is missing or fails.
+[[nodiscard]] proto::Expected<std::vector<proto::Message>, std::string> prompt_messages(
+    std::map<std::string, std::string> files, std::string_view folder, const nlohmann::json& context);
 
 // The job's messages from prompts/pool/ (our own words): the shared frame and the card's block as the system message,
 // cached per card variant; the trigger in words, the key's buckets, its latest lines and the task as the user's. A

@@ -1,0 +1,18 @@
+{# A common fighter's own live line (NPC §7.8, §9.9; S13.2.c): the moment and the task, after the pools' frame and the
+   card's block (prompts/pool/01_frame.j2, the same words, so a provider's cache serves both). Ours. `state` is empty,
+   "hurt" or "badly hurt"; `near` counts the speaker's own within hearing; `just_now` is what one of them said within
+   the last few seconds; `ring` holds the speaker's own last lines of the past minute. #}
+[ user ]
+The moment: a quiet one, at the speaker's post.{% if not empty(subject) %} Their thoughts may turn to {{ subject }}.{% endif %}
+
+{% if not empty(state) %}The speaker is {{ state }}.
+{% endif %}{% if near == 0 %}No one of their own is near.
+{% else if near == 1 %}One of their own is near.
+{% else %}A few of their own are near.
+{% endif %}{% if time != "-" %}The time of day: {{ time }}.
+{% endif %}{% if not empty(just_now) %}One of their own has just said: {{ quote(just_now) }}
+{% endif %}{% if not empty(ring) %}The speaker said a moment ago, not to be repeated or echoed:
+{% for l in ring %}- {{ quote(l) }}
+{% endfor %}{% endif %}The line calls no one "Tarnished".
+
+Write the one line, of at most {{ card.words_max }} words, that the speaker says aloud now, {% if near == 0 %}to themselves{% else %}to one of their own or to themselves{% endif %}. Answer with the line alone and nothing around it, or with a single full stop if they would say nothing.

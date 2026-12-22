@@ -394,7 +394,8 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
       memory_prompts_.push_back(f);
     }
     if (f.path.rfind("prompts/decisions/", 0) == 0) decision_prompts_.push_back(f);
-    if (f.path.rfind("prompts/pool/", 0) == 0 || f.path.rfind("prompts/registers/", 0) == 0) {
+    if (f.path.rfind("prompts/pool/", 0) == 0 || f.path.rfind("prompts/live/", 0) == 0 ||
+        f.path.rfind("prompts/registers/", 0) == 0) {
       pool_prompts_.push_back(f);
     }
   }
@@ -550,7 +551,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
     view_.boss = s->boss;
   }
   augur::EventBatch batch;
-  augur_.set_tuning(augur::Tuning{behaviour_.range.talk_m, behaviour_.autonomy.period_s});
+  augur_.set_tuning(augur::Tuning{behaviour_.range.talk_m, behaviour_.autonomy.period_s, behaviour_.range.hear_m});
   refresh_away();
   augur_.step(augur::AugurInput{s, facts}, now, view_, batch);
   for (const auto& [persona, from, to] : stage_moves_) {
@@ -799,6 +800,9 @@ BarkWorld Core::bark_world(Mono at) const {
     a.dist_m = std::isfinite(tr.chr.dist_m) ? tr.chr.dist_m : 1e9f;
     a.dead = tr.chr.dead;
     a.asleep = tr.chr.asleep;
+    if (tr.chr.hp.max != 0) {
+      a.hp = std::min(1.0f, static_cast<float>(tr.chr.hp.cur) / static_cast<float>(tr.chr.hp.max));
+    }
     a.on_screen = tr.chr.on_screen;
     a.hostile = wm.hostile(tr.chr);
     a.side = augur::WorldModel::side_of(tr);
@@ -887,6 +891,17 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.own.heard = &heard_;  // NPC §9.8: the lines of earlier steps, each an `answer`'s moment
   in.own.safety = behaviour_.safety;
   in.own.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224
+  // NPC §9.9: a common fighter's own live line, from the pools' files and held to their rules.
+  const PoolJobInput pool = pool_input(false);
+  in.live.speech = in.own.speech;
+  in.live.prompts = pool.prompts;
+  in.live.words = pool.words;
+  in.live.lexicon = pool.lexicon;
+  in.live.sanitizer = pool.sanitizer;
+  in.live.player_names = pool.player_names;
+  in.live.safety = pool.safety;
+  in.live.llm = own_llm;
+  in.live.heard = &heard_;
   BarkContext ctx;
   ctx.behaviour = &behaviour_;
   ctx.types = identity_.loaded() ? &identity_.types() : nullptr;
@@ -915,6 +930,9 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   for (proto::LlmRequest& r : b.own.requests) out.requests.push_back(std::move(r));
   for (CallNote& n : b.own.calls) out.calls.push_back(std::move(n));
   for (const proto::RequestId id : b.own.cancels) out.cancels.push_back(id);
+  for (proto::LlmRequest& r : b.requests) out.requests.push_back(std::move(r));
+  for (CallNote& n : b.calls) out.calls.push_back(std::move(n));
+  for (const proto::RequestId id : b.cancels) out.cancels.push_back(id);
   if (b.own.page && !out.ui.page) out.ui.page = std::move(b.own.page);
   for (proto::BarkView& v : b.own.views) out.ui.barks.push_back(std::move(v));
   for (const OwnSaid& s : b.own.said) own_said(s, out);

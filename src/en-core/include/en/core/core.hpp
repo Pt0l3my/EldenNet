@@ -539,7 +539,7 @@ class Core {
   proto::RequestId next_memory_id_ = kMemoryRequests;
   std::vector<ContentFile> memory_prompts_;  // the pack's prompts/memory/
   std::vector<ContentFile> decision_prompts_;  // the pack's prompts/decisions/ (NPC §9.2's addressee)
-  std::vector<ContentFile> pool_prompts_;      // the pack's prompts/pool/ and prompts/registers/ (NPC §9.5's job)
+  std::vector<ContentFile> pool_prompts_;      // the pack's prompts/pool/, live/ and registers/ (NPC §9.5, §9.9)
   std::shared_ptr<const LightList> light_;      // the light check's keys, from the loaded pack (O224)
   std::shared_ptr<const SpeechLint> pool_lint_;  // the loaded lexicon, whoever's speech parts the core was given
   std::vector<std::string> pool_names_;          // the Tarnished's name, as the job's input holds it

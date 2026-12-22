@@ -135,6 +135,23 @@ TEST_CASE("personas: AutonomyTick once per autonomy.period_s, in the persona's p
     CHECK(who.handle.raw == kKale);
     CHECK((e.t_mono_ms / 1000 + autonomy_phase(ChrHandle{kKale}, 30)) % 30 == 0);
   }
+  // A card's character within hear_m, out of a fight (its own live line; en-core's live_lines.hpp): every period too, and
+  // never beyond it.
+  Rig camp;
+  Subject card;
+  card.kind = Subject::Kind::Card;
+  card.card.index = 2;
+  camp.ctx.classes[kSoldier] = card;
+  camp.ctx.classes[kFar] = card;
+  camp.augur.set_tuning(Tuning{8.0f, 30, 20.0f});
+  for (Mono t = 0; t <= 95000; t += 250) camp.step(with(t, {chr(kSoldier, {18, 0, 0}, 1), chr(kFar, {21, 0, 0}, 1)}));
+  const auto thoughts = camp.of<AutonomyTick>();
+  REQUIRE(thoughts.size() >= 3);
+  REQUIRE(thoughts.size() <= 4);
+  for (const Event& e : thoughts) {
+    CHECK(std::get<AutonomyTick>(e.kind).subject.kind == ActorRef::Kind::Card);
+    CHECK(std::get<AutonomyTick>(e.kind).subject.handle.raw == kSoldier);
+  }
   // Phase-staggered: two handles rarely share a phase, and the phase is the handle's alone.
   CHECK(autonomy_phase(ChrHandle{kKale}, 120) == autonomy_phase(ChrHandle{kKale}, 120));
   CHECK(autonomy_phase(ChrHandle{kKale}, 120) < 120);

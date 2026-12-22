@@ -398,80 +398,40 @@ std::string pool_reminder(const PoolBatch* batch) {
 
 // ---- The prompt ----
 
-proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::span<const ContentFile> files,
-                                                                       const PoolPromptInput& in) {
-  if (in.card == nullptr) return proto::Unexpected{std::string("the pool prompt has no card")};
-  const Card& c = *in.card;
-  std::map<std::string, std::string> mine;
-  for (const ContentFile& f : files) {
-    if (f.path.rfind(std::string(kPoolFolder) + "/", 0) == 0 || f.path.rfind("prompts/registers/", 0) == 0) {
-      mine[f.path] = f.text;
-    }
-  }
-  if (std::none_of(mine.begin(), mine.end(),
-                   [](const auto& kv) { return kv.first.rfind(std::string(kPoolFolder) + "/", 0) == 0; })) {
-    return proto::Unexpected{"the pack has no " + std::string(kPoolFolder)};
-  }
-  const CardVariant* v = in.variant < c.variants.size() ? &c.variants[in.variant] : nullptr;
-  const std::size_t from = in.recent.size() > kPoolRecentLines ? in.recent.size() - kPoolRecentLines : 0;
-  const std::string_view opponent = in.key.ctx == "vs:other"       ? "other"
-                                    : in.key.ctx == "vs:tarnished" ? "tarnished"
-                                                                   : "";
-  // A persona's block (part e; NPC §9.11): its record at the key's stage, as a dialogue prompt reads it, and its
-  // companion layer in a `vs:other` key, the bucket a summoned persona meets (O85).
+json card_context(const Card& c, std::uint8_t variant) {
+  const CardVariant* v = variant < c.variants.size() ? &c.variants[variant] : nullptr;
   json persona = json::object();  // every key present, so the card's frame reads them as empty
   for (const char* k : {"name", "title", "role", "what_they_are", "personality", "cadence", "diction", "instructions",
                         "road", "skills", "beside"}) {
     persona[k] = "";
   }
-  if (in.persona != nullptr) {
-    const json r = in.persona->resolved(in.variant);
-    const auto text = [](const json& j, std::string_view table, std::string_view key) {
-      const auto t = j.find(std::string(table));
-      if (t == j.end() || !t->is_object()) return std::string();
-      const auto v = t->find(std::string(key));
-      return v != t->end() && v->is_string() ? v->get<std::string>() : std::string();
-    };
-    persona = {{"name", c.label_fallback},
-               {"title", r.value("title", std::string())},
-               {"role", text(r, "public", "role")},
-               {"what_they_are", text(r, "public", "what_they_are")},
-               {"personality", text(r, "private", "personality")},
-               {"cadence", text(r, "voice", "cadence")},
-               {"diction", text(r, "voice", "diction")},
-               {"instructions", r.value("instructions", std::string())},
-               {"road", text(r, "stage", "road")},
-               {"skills", opponent == "other" ? text(in.persona->record, "companion", "skills") : std::string()},
-               {"beside", opponent == "other" ? text(in.persona->record, "companion", "beside") : std::string()}};
+  return {{"persona", persona},
+          {"card",
+           {{"what_they_are", c.what_they_are},
+            {"allegiance", c.allegiance},
+            {"home", c.home},
+            {"knows", strings(c.knows)},
+            {"lexicon", strings(c.lexicon)},
+            {"instructions", c.instructions},
+            {"words_max", c.bark_words_max}}},
+          {"variant",
+           {{"id", v != nullptr ? v->id : std::string()},
+            {"temperament", v != nullptr ? v->temperament : std::string()},
+            {"yields", v != nullptr ? v->yields : std::string()}}},
+          {"register", std::string(to_string(c.reg))}};
+}
+
+proto::Expected<std::vector<proto::Message>, std::string> prompt_messages(std::map<std::string, std::string> files,
+                                                                         std::string_view folder,
+                                                                         const json& context) {
+  if (std::none_of(files.begin(), files.end(),
+                   [&](const auto& kv) { return kv.first.rfind(std::string(folder) + "/", 0) == 0; })) {
+    return proto::Unexpected{"the pack has no " + std::string(folder)};
   }
-  const json context = {
-      {"persona", persona},
-      {"card",
-       {{"what_they_are", c.what_they_are},
-        {"allegiance", c.allegiance},
-        {"home", c.home},
-        {"knows", strings(c.knows)},
-        {"lexicon", strings(c.lexicon)},
-        {"instructions", c.instructions},
-        {"words_max", c.bark_words_max}}},
-      {"variant",
-       {{"id", v != nullptr ? v->id : std::string()},
-        {"temperament", v != nullptr ? v->temperament : std::string()},
-        {"yields", v != nullptr ? v->yields : std::string()}}},
-      {"register", std::string(to_string(c.reg))},
-      {"trigger", std::string(in.key.base())},
-      {"detail", std::string(in.key.detail())},
-      {"status", in.key.status()},
-      {"opponent", std::string(opponent)},
-      {"time", std::string(in.key.time())},
-      {"weather", std::string(in.key.weather())},
-      {"recent", strings(in.recent.subspan(from))},
-      {"count", kPoolBatchLines},
-      {"reminder", std::string(in.reminder)}};
   try {
-    const prompt::Environment env(std::make_shared<const prompt::MemorySource>(std::move(mine)));
+    const prompt::Environment env(std::make_shared<const prompt::MemorySource>(std::move(files)));
     std::vector<proto::Message> out;
-    for (const prompt::Message& m : env.render(kPoolFolder, context)) {
+    for (const prompt::Message& m : env.render(std::string(folder), context)) {
       proto::Message msg;
       msg.role = m.role == prompt::Role::system ? proto::Role::System
                  : m.role == prompt::Role::user ? proto::Role::User
@@ -482,8 +442,58 @@ proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::spa
     }
     return out;
   } catch (const std::exception& e) {
-    return proto::Unexpected{std::string("the pool prompt could not be made: ") + e.what()};
+    return proto::Unexpected{"the " + std::string(folder) + " prompt could not be made: " + e.what()};
   }
+}
+
+proto::Expected<std::vector<proto::Message>, std::string> pool_messages(std::span<const ContentFile> files,
+                                                                       const PoolPromptInput& in) {
+  if (in.card == nullptr) return proto::Unexpected{std::string("the pool prompt has no card")};
+  const Card& c = *in.card;
+  std::map<std::string, std::string> mine;
+  for (const ContentFile& f : files) {
+    if (f.path.rfind(std::string(kPoolFolder) + "/", 0) == 0 || f.path.rfind("prompts/registers/", 0) == 0) {
+      mine[f.path] = f.text;
+    }
+  }
+  const std::size_t from = in.recent.size() > kPoolRecentLines ? in.recent.size() - kPoolRecentLines : 0;
+  const std::string_view opponent = in.key.ctx == "vs:other"       ? "other"
+                                    : in.key.ctx == "vs:tarnished" ? "tarnished"
+                                                                   : "";
+  // A persona's block (part e; NPC §9.11): its record at the key's stage, as a dialogue prompt reads it, and its
+  // companion layer in a `vs:other` key, the bucket a summoned persona meets (O85).
+  json context = card_context(c, in.variant);
+  if (in.persona != nullptr) {
+    const json r = in.persona->resolved(in.variant);
+    const auto text = [](const json& j, std::string_view table, std::string_view key) {
+      const auto t = j.find(std::string(table));
+      if (t == j.end() || !t->is_object()) return std::string();
+      const auto v = t->find(std::string(key));
+      return v != t->end() && v->is_string() ? v->get<std::string>() : std::string();
+    };
+    context["persona"] = {
+        {"name", c.label_fallback},
+        {"title", r.value("title", std::string())},
+        {"role", text(r, "public", "role")},
+        {"what_they_are", text(r, "public", "what_they_are")},
+        {"personality", text(r, "private", "personality")},
+        {"cadence", text(r, "voice", "cadence")},
+        {"diction", text(r, "voice", "diction")},
+        {"instructions", r.value("instructions", std::string())},
+        {"road", text(r, "stage", "road")},
+        {"skills", opponent == "other" ? text(in.persona->record, "companion", "skills") : std::string()},
+        {"beside", opponent == "other" ? text(in.persona->record, "companion", "beside") : std::string()}};
+  }
+  context["trigger"] = std::string(in.key.base());
+  context["detail"] = std::string(in.key.detail());
+  context["status"] = in.key.status();
+  context["opponent"] = std::string(opponent);
+  context["time"] = std::string(in.key.time());
+  context["weather"] = std::string(in.key.weather());
+  context["recent"] = strings(in.recent.subspan(from));
+  context["count"] = kPoolBatchLines;
+  context["reminder"] = std::string(in.reminder);
+  return prompt_messages(std::move(mine), kPoolFolder, context);
 }
 
 }  // namespace en::core
