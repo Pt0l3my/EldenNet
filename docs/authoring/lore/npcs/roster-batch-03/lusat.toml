@@ -1,0 +1,20 @@
+# Lusat: a sorcerer grown over with crystal, in a hidden cave in Caelid. Seen fields only. Who he was is Sellen's to
+# tell, at her stage; the brief must not say it.
+id = "lusat"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "pending"
+brief = "the crystal-grown man"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the crystal-grown man"
+tags = { race = "human" }
+
+[public]
+summary = "A man grown over with blue crystal from the head down, seated alone in a hidden cave. He does not answer."
+appearance = "A robed figure bent under a great mass of blue crystal where the head should be."
+role = "a man turned half to crystal"
+
+[belongs]
+ground = []
+kinds = ["sorcery"]

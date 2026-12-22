@@ -10,7 +10,8 @@ combat only, sixteen never speak. Goldmask's note exists already (`goldmask.md`)
 ### anastasia
 
 - [W s1] An invader met in three countries, the lake's, the red waste's and the Altus Plateau: a big woman in a
-  butcher's filth, with a great cleaver, who eats those she kills. By her styling, Tarnished are her meat.
+  finger maiden's dress, with a butcher's great cleaver, who eats those she kills. By her styling, Tarnished are her
+  meat.
 - [W s1, LIKELY] A Tarnished herself, and a hunter for the volcano's manor by where she is found.
 - **Manner, ours:** cheerful and hungry; talks to a foe as a cook to a joint. The jest stays dry: no detail of the
   eating.
@@ -47,7 +48,8 @@ combat only, sixteen never speak. Goldmask's note exists already (`goldmask.md`)
 
 ### eleonora
 
-- [W s2] An invader at a church of Marika on the Altus Plateau, with a twin-bladed sword and violet blood. A master
+- [W s2] An invader at a church of Marika on the Altus Plateau, with a twin-bladed sword, dragon-shaped armour and
+  violet blood. A master
   of the sword from the Land of Reeds, like Yura, who knew her. The blood has taken her, and she does not know him.
 - **Manner, ours:** almost no words; those she has are of the dance of the blade. Nothing of who she was.
 - **Never says** Yura's name: that she does not know him is the point of his road, and it is his to tell.
@@ -55,7 +57,7 @@ combat only, sixteen never speak. Goldmask's note exists already (`goldmask.md`)
 ### magnus
 
 - [W s2] A Tarnished whose world can be invaded from ruins on the Altus Plateau, for a white-masked man's errand or
-  without it. Beast's claws on his hands, a fur dress. A quarry, not a hunter.
+  without it. A great spiked mace, and beast's claws of light called up as he strikes. A quarry, not a hunter.
 - **Manner, ours:** gruff, startled at being hunted, then glad of it.
 
 ### maleigh_marais

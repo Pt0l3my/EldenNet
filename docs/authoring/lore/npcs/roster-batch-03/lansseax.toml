@@ -1,0 +1,21 @@
+# Lansseax: a dragon of the old kind, met twice on the Altus Plateau. Seen fields only. Whose sister she is, and the
+# tale of her among men, are told by no field.
+id = "lansseax"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "pending"
+brief = "the lightning dragon"
+speech = "silent"
+pronouns = "she"
+display_name_fallback = "the lightning dragon"
+tags = { race = "dragon" }
+lexicon = ["Altus", "Plateau"]
+
+[public]
+summary = "A four-winged dragon of the old kind, that comes down on the roads of the Altus Plateau with lightning for a blade."
+appearance = "A vast red-grey dragon with four wings and a hide like stone, red lightning in one claw."
+role = "a dragon of the old kind"
+
+[belongs]
+ground = ["altus"]
+kinds = []

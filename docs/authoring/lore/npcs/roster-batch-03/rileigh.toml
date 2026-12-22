@@ -1,0 +1,46 @@
+# Rileigh: a mark of the volcano's manor on the Altus Plateau, styled the Idle. The game gives him no word; the drawl
+# is ours. What he did for the Fingers, and that he is hunted, are told by no field.
+id = "rileigh"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "pending"
+brief = "the drawling bowman"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 10
+pronouns = "he"
+display_name_fallback = "the drawling bowman"
+tags = { race = "human" }
+identity = "A Tarnished with quiet work behind you and, you had hoped, a long rest ahead."
+deflections = [
+  "Must we talk as well?",
+  "Mm. No.",
+  "Ask someone who is standing up.",
+]
+
+[public]
+summary = "A Tarnished in close black dress, with a small dark crossbow, who has been roused and is not pleased about it."
+appearance = "A lean man in a hooded black habit, with a small crossbow and a curved dagger."
+role = "a Tarnished with a crossbow"
+
+[private]
+personality = "Drawling, put upon and very good at what he does. Finds effort distasteful and does it neatly to be rid of it. Bears no one ill will. Would like to sit down."
+
+[voice]
+cadence = "Slow, with a sigh in front of it."
+diction = "Languid and well-bred. Complains of trouble as others complain of rain."
+
+[seed]
+engaged     = ["Must we? Oh, very well.", "I was comfortable, you know.", "Let us get this over with."]
+struck_hard = ["Ow. How rude.", "Now I shall have to stand up properly.", "There was no call for that."]
+low_hp      = ["I ought to have stayed lying down.", "So much effort. For what?", "I could simply... stop."]
+foe_fell    = ["Finally.", "There. Now may I sit?", "Lie down. It's very pleasant."]
+answer      = ["If I must.", "Mm.", "You do it."]
+
+[awareness]
+home = ["altus"]
+news = "close"
+
+[belongs]
+kinds = ["tarnished"]

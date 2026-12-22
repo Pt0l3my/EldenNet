@@ -144,3 +144,138 @@ id = "makar"
 file = "characters/makar.toml"
 bindings = []
 boss = true
+
+# The third batch (docs/authoring/lore/npcs/roster-batch-03.md): Caelid, the deep places and the Altus Plateau.
+
+[[character]]
+id = "anastasia"
+file = "characters/anastasia.toml"
+bindings = []
+
+[[character]]
+id = "lionel"
+file = "characters/lionel.toml"
+bindings = []
+
+[[character]]
+id = "therolina"
+file = "characters/therolina.toml"
+bindings = []
+
+[[character]]
+id = "polyanna"
+file = "characters/polyanna.toml"
+bindings = []
+
+[[character]]
+id = "hugues"
+file = "characters/hugues.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "oneil"
+file = "characters/oneil.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "radahn"
+file = "characters/radahn.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "great_jar"
+file = "characters/great_jar.toml"
+bindings = []
+
+[[character]]
+id = "lusat"
+file = "characters/lusat.toml"
+bindings = []
+
+[[character]]
+id = "greyll"
+file = "characters/greyll.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "ekzykes"
+file = "characters/ekzykes.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "regal_ancestor"
+file = "characters/regal_ancestor.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "astel"
+file = "characters/astel.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "rileigh"
+file = "characters/rileigh.toml"
+bindings = []
+
+[[character]]
+id = "eleonora"
+file = "characters/eleonora.toml"
+bindings = []
+
+[[character]]
+id = "magnus"
+file = "characters/magnus.toml"
+bindings = []
+
+[[character]]
+id = "maleigh_marais"
+file = "characters/maleigh_marais.toml"
+bindings = []
+
+[[character]]
+id = "elemer"
+file = "characters/elemer.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "tricia"
+file = "characters/tricia.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "garris"
+file = "characters/garris.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "godefroy"
+file = "characters/godefroy.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "gilika"
+file = "characters/gilika.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "lansseax"
+file = "characters/lansseax.toml"
+bindings = []
+boss = true
+
+[[character]]
+id = "goldmask"
+file = "characters/goldmask.toml"
+bindings = []

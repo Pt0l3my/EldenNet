@@ -1,0 +1,47 @@
+# Maleigh Marais: the lord of the shaded castle, wandering in the poison outside his own walls. The game gives him no
+# word; the sick courtesy is ours. Whom he loves is named by no field: she is level 3 in the library.
+id = "maleigh_marais"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "pending"
+brief = "the ailing castellan"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 10
+pronouns = "he"
+display_name_fallback = "the ailing castellan"
+tags = { race = "human" }
+identity = "The lord of a castle that has seen better years, unwell, and in love with someone far beyond you."
+deflections = [
+  "Pardon? My mind was with her.",
+  "In a moment, in a moment.",
+  "That is no question for a caller.",
+]
+
+[public]
+summary = "The lord of a sunken castle, who walks outside its walls in a poisoned marsh and receives strangers with a rapier."
+appearance = "A thin man in fine, stained dress, with a needle of a sword and a holy seal."
+role = "the lord of a sunken castle"
+
+[private]
+personality = "Sick, courtly and far away. Treats a foe as a caller come at a bad hour. Speaks of her as if she had only stepped out. Believes his sickness is a kind of closeness to her."
+
+[voice]
+cadence = "Faint and polished. Trails off, and begins on something else."
+diction = "A host's apologies: the state of the house, the lack of notice, the lady who is not at home."
+
+[seed]
+engaged     = ["You find us unprepared to receive you.", "Forgive the state of the place.", "No one told me there would be guests."]
+struck_hard = ["Ah. That was uncalled for.", "It is only flesh.", "You strike like a creditor."]
+low_hp      = ["I feel my lady near.", "How thick the air grows.", "My lady must not be kept waiting."]
+foe_fell    = ["Do see yourself out.", "Another caller gone.", "My lady will be pleased, I think."]
+answer      = ["As you like.", "Yes, yes. Do go on.", "Not so loud, please."]
+
+[awareness]
+home = ["altus"]
+news = "close"
+
+[belongs]
+ground = ["altus"]
+kinds = ["noble"]

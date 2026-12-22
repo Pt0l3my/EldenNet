@@ -1,0 +1,20 @@
+# O'Neil: an old commander alone in the midst of Caelid's scarlet swamp, whose banner calls up dead soldiers. Seen
+# fields only.
+id = "oneil"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "pending"
+brief = "the old banner-bearer"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the old banner-bearer"
+tags = { race = "human" }
+
+[public]
+summary = "An aged commander who stands alone in the scarlet swamp of Caelid. When he raises his banner, dead soldiers answer it."
+appearance = "A gaunt, white-bearded man in battered armour, with a halberd that is half a war banner."
+role = "a commander without an army"
+
+[belongs]
+ground = ["caelid"]
+kinds = ["soldier", "warrior"]

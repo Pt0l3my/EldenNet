@@ -1,0 +1,20 @@
+# The Great-Jar: an enormous jar before the arena in the north of Caelid. Seen fields only. It answers no word, and
+# what follows a greeting is the library's to tell.
+id = "great_jar"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "pending"
+brief = "the great jar"
+speech = "silent"
+pronouns = "it"
+display_name_fallback = "the great jar"
+tags = { race = "living_jar" }
+
+[public]
+summary = "A living jar of enormous size, sitting before a shut arena in the north of Caelid. It answers no greeting."
+appearance = "A clay jar as tall as a house, with thick arms folded over its front."
+role = "a jar that sits before an arena"
+
+[belongs]
+ground = ["caelid"]
+kinds = ["warrior"]

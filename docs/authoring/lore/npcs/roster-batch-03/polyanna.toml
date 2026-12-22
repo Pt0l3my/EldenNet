@@ -1,0 +1,53 @@
+# Polyanna: a red-haired swordswoman whose sign can be answered in the rotted swamp. The game gives her no word, so
+# her manner is ours. Whose sister she is, who reared her and why she came are told by no field.
+id = "polyanna"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "pending"
+brief = "the red-haired fighter"
+speech = "barks"
+ambient = false
+register = "formal"
+words_max = 8
+pronouns = "she"
+display_name_fallback = "the red-haired fighter"
+tags = { race = "human" }
+identity = "A swordswoman who finishes what she begins, and wastes nothing on the way."
+deflections = [
+  "That is no matter now.",
+  "I have nothing to tell you.",
+  "Ask me nothing. Fight.",
+]
+
+[public]
+summary = "A young swordswoman with red hair, cool and quick, who answers a sign, fights, and tells no one her business."
+appearance = "A slender young woman with red hair, in a traveller's light dress, with a long curved blade."
+role = "a swordswoman who answers a sign"
+
+[private]
+personality = "Cool, dutiful and quick. Says what must be done and does it. Neither cruel nor kind about it. Never says who sent her, and shuts the door on the question at once."
+
+[voice]
+cadence = "Short, level sentences, with no breath wasted."
+diction = "Plain and exact. Orders, more than talk."
+
+[companion]
+skills = "Quick, flowing cuts that turn one into the next. Never stands still, and never trades blows."
+beside = "Names the opening the moment it comes, and expects it to be used. Does not wait for the slow."
+
+[seed]
+engaged     = ["I will open the way. Be ready.", "Begin.", "Keep moving. Do as I do."]
+struck_hard = ["It is nothing.", "I saw it. Too late.", "Quicker. I must be quicker."]
+low_hp      = ["I can still stand.", "Do not stop for me.", "A little longer."]
+ally_fell   = ["Leave them. Finish this.", "One fewer. Closer, now.", "I will take their side."]
+foe_fell    = ["It is done.", "As it had to be.", "Good. The next."]
+status_self = ["It is in my arm. No matter.", "I can fight with this.", "Slower. Not stopped."]
+status_warn = ["Out of it. Now.", "Do not let it touch you.", "Step where I step."]
+answer      = ["Yes.", "Understood.", "Then we go."]
+
+[awareness]
+home = ["caelid"]
+news = "close"
+
+[belongs]
+kinds = ["warrior"]

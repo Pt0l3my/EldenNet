@@ -1,0 +1,19 @@
+# Greyll: a dragon that keeps the great bridge on the way to the Bestial Sanctum. Seen fields only.
+id = "greyll"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "pending"
+brief = "the bridge's dragon"
+speech = "silent"
+pronouns = "it"
+display_name_fallback = "the bridge's dragon"
+tags = { race = "dragon" }
+
+[public]
+summary = "A grey dragon that keeps a long bridge in the high country north of Caelid, and lets no one cross in peace."
+appearance = "A great grey winged dragon with a ragged hide and a breath of flame."
+role = "a dragon that guards a bridge"
+
+[belongs]
+ground = []
+kinds = []

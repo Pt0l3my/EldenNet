@@ -1,0 +1,19 @@
+# Hugues: a battlemage shut in a stone gaol above the town of sorcery in Caelid. Seen fields only.
+id = "hugues"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "pending"
+brief = "the hooded battlemage"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the hooded battlemage"
+tags = { race = "human", faction = "academy" }
+
+[public]
+summary = "A hooded battlemage of the academy, shut up alone in a stone gaol above a dead town of sorcerers in Caelid."
+appearance = "A broad man in a heavy hood and robes, with a staff and a hammer of dark stone."
+role = "a prisoner of a stone gaol"
+
+[belongs]
+ground = ["caelid"]
+kinds = ["sorcery"]

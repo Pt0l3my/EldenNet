@@ -1,0 +1,21 @@
+# Goldmask: a scholar of the Golden Order on a broken bridge, who answers no one. Seen fields only. What he seeks, and
+# what he makes of it, are his follower's stages (corhyn).
+id = "goldmask"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "pending"
+brief = "the gold-masked scholar"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the gold-masked scholar"
+tags = { race = "human" }
+lexicon = ["Altus", "Plateau"]
+
+[public]
+summary = "A thin man in a mask of gold, who stands at the end of a broken bridge on the Altus Plateau and answers no one."
+appearance = "A gaunt, half-naked man in a round golden mask, his arms held out, quite still."
+role = "a silent scholar"
+
+[belongs]
+ground = ["altus"]
+kinds = ["learned", "faithful"]

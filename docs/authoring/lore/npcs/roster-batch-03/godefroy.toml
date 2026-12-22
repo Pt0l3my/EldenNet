@@ -1,0 +1,21 @@
+# Godefroy: a grafted man in a stone gaol of the Altus Plateau, like the storm castle's lord and not he. Seen fields
+# only. Whose blood he is, no source says and no field guesses.
+id = "godefroy"
+schema = 1
+drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-03.md)
+review = "pending"
+brief = "the grafted prisoner"
+speech = "silent"
+pronouns = "he"
+display_name_fallback = "the grafted prisoner"
+tags = { race = "human" }
+lexicon = ["Altus", "Plateau"]
+
+[public]
+summary = "A man with many others' arms sewn on to him, shut up in a stone gaol of the Altus Plateau."
+appearance = "A small body under a load of arms and legs not his own, in a gold cloak, with a great axe."
+role = "a prisoner of a stone gaol"
+
+[belongs]
+ground = ["altus"]
+kinds = ["warrior"]
