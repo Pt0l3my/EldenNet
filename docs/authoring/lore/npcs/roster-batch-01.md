@@ -12,6 +12,11 @@ the look and the deeds show.
 O217): their manner is ours. It is drawn from what anyone can see, says nothing of their past, and claims nothing as
 fact. It goes in the profile's fields only, never in a knowledge entry (K320). The note says so.
 
+**What must be safe before any meeting.** The page lists the whole roster from the start with the label, the
+summary, the role and the subjects, and lint PL11 holds the claims, the seeking, the ties, the allegiance, the tags
+and what stirs a character to the same measure. A later truth goes in `knows_when` or a stage, never there. So
+Rennala's calm, and what she offers after it, stand behind her fall.
+
 ## Those who converse
 
 ### pidia

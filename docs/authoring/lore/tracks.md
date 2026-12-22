@@ -2766,15 +2766,16 @@ woman, and only then answers a stranger, quietly. Our talk opens on the quiet ma
 | `asleep` | (base) | 2 | `underground` | asleep, refuse | "You sit asleep on a ledge by a great waterfall, deep under the earth." |
 | `armed` | his brother's armour given to him | 2 | `underground` | awake, refuse | "You have been given your twin brother's armour, and know by it that he is dead. You mean to find who killed him. You will fight beside this Tarnished meanwhile." |
 | `over_her_body` | the companion's rune taken and the armour given; he stands at the roots | 3 | `depths` | awake, open | "You have killed the woman who killed your twin brother, and stand over her body among the great roots. Your anger is spent." |
-| `gone` | the area left and entered again | 3 | none | gone, refuse | (none) |
+| `gone` | the area left and entered again | 3 | `depths` | awake, refuse | "You are gone from the roots." |
 
 `where`, `mood` and `hears`:
 
 | Stage | `where` | `mood` | `hears` |
 |---|---|---|---|
-| `asleep` | "asleep on a ledge by a great waterfall under the earth" | "asleep" | none (no word comes to a sleeper; later stages inherit it) |
+| `asleep` | "asleep on a ledge by a great waterfall under the earth" | "asleep" | |
 | `armed` | "by the great waterfall under the earth" | "stricken, resolved" | |
-| `over_her_body` | "among the great roots, over a dead woman's body" | "spent, quiet, at peace" | |
+| `over_her_body` | "among the great roots, over a dead woman's body" | "spent, quiet, at peace" | none (W1: on the first stage that speaks) |
+| `gone` | "gone from the roots" | "gone" | |
 
 His own lines (`self`):
 
@@ -2791,25 +2792,27 @@ The lines for the player (kinds as §20's: seen, seen, met, seen):
 | `over_her_body` | Over her body | He stood over Fia's dead body among the great roots: he had killed her for his brother's sake. |
 | `gone` | The armour left | He was gone from the roots, and the gold and silver armour lay where he had stood. |
 
-**The fields read at every stage.** The first two can be seen before he wakes, so they tell neither whose twin he is
-nor what he will do.
+**The fields read at every stage.** None of them tells whose twin he is or what he will do: the page shows the summary,
+the role and the subjects from the start, and a first-meeting field must be safe before any stage (lint PL11). The
+brother, the armour and the roots are in his `road` and `self` lines alone.
 
 | Field | Value |
 |---|---|
+| `display_name_fallback` | "the knight by the falls" (the Engine session's, K322) |
 | `public.summary` | "A knight of the Golden Order, found asleep on a ledge by a great waterfall deep under the earth." |
 | `public.role`, `what_they_are` | "a knight of the Golden Order" |
 | `public.appearance` | "A man of a knight's build." (more once play shows it; the armour is his later stages') |
-| `private.personality` | "Pitiless towards what the Order condemns, and sure of its judgement. What he does, he does for his brother. Once his anger is spent there is little left in him: he is quiet, courteous and finished." |
+| `private.personality` | "Pitiless towards what the Order condemns, and sure of its judgement. Loyal to his own past all reason. Once his anger is spent there is little left in him: he is quiet, courteous and finished." |
 | `private.honesty` | "truthful: he says what he has done, and is not ashamed of it" |
-| `private.claims` | "Says he is of the Golden Order, as his brother was, and that those who live in death have no place in the world." |
-| `private.seeks` | "Be worthy of his brother" |
-| `private.ties` | "His twin brother, the hunter of the dead: nearer to him than anyone" |
+| `private.claims` | "Says he is of the Golden Order, and that those who live in death have no place in the world." |
+| `private.seeks` | "Do right by his own, and by the Order" |
+| `private.ties` | (none: his `self` line has it) |
 | `allegiance` | "the Golden Order" |
 | `voice.cadence` | "Few words, slow, with rests between them; courteous to the living. Harder and quicker only when the dead woman is spoken of." |
 | `voice.diction` | "Plain and grave, with the Order's words for law and judgement. His scorn is for her deed and her cause, in clean words." |
 | `deflections` | "It is done. Let it rest." / "I have no more words for that." / "Ask me something else. I am tired." |
-| `subjects` | his twin brother, the hunter of the dead; the Golden Order and its judgement; those who live in death; the great roots and who lies there; the armour he wears |
-| `stirs` | his brother's name; a kind word for those who live in death; talk against the Golden Order |
+| `subjects` | the Golden Order and its judgement; those who live in death; loyalty, and what it costs; the quiet of the deep places |
+| `stirs` | a kind word for those who live in death; talk against the Golden Order; another's talk of a loss of their own |
 | `address_forms`, `register`, `pronouns` | Tarnished, stranger; formal; he |
 | `tags` | race `human`; faction `golden_order` |
 | `belongs` | kinds `faithful`, `warrior`, `death_wise`, `tarnished`, `guided`; tie `lore.powers.golden_order.order#school`; from `over_her_body`, as fact, `lore.places.depths.roots#prince` |
@@ -2850,8 +2853,9 @@ Notes.
 - **Aliases as leads:** `devin.armed`, `devin.avenged`, `devin.gone`. The flag research holds a block for him
   (base 4060, three steps 4065 to 4067, unverified), three steps for our three; which is which is a guess until
   play shows it, so they stand at id 0 (O209).
-- **For the Engine session:** (1) the name on the page at `asleep`: "D" there would tell the player whose twin he
-  is before he wakes; the step's title is written for the case where the page can hold the name back. (2) `gone`
-  has no `at` and no `road`; if the format wants both, "You are gone from the roots." and `depths`.
+- **Settled with the Engine session (K322, its second reading):** the page holds his name back under a label of
+  ours; `asleep`'s step stands at the first sighting, since he has no first talk, and so does Gurranq's first;
+  `gone`'s step stands at the change itself; the combat seeds play at `armed` alone. Lore then took the brother out
+  of the claims, the seeking, the ties and what stirs him, which that reading had not named.
 - **Test questions from** `over_her_body`: who killed your brother, and how do you know; who brought you the
   armour; who carried her the blade (he must not know); what will you do now.
