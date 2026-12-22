@@ -447,6 +447,11 @@ bool Breaker::note(Fault f, std::uint64_t mono_ms) {
 
 namespace {
 
+bool is_pool(const proto::DbRequest& r) {
+  return std::holds_alternative<db::PoolPut>(r.op) || std::holds_alternative<db::PoolKeyState>(r.op) ||
+         std::holds_alternative<db::PoolRetire>(r.op) || std::holds_alternative<db::PoolQuery>(r.op);
+}
+
 std::string key_id(const proto::PlaythroughKey& k) {
   return std::to_string(k.steamid64) + "/" + number_text(k.slot) + "/" + k.fp8;
 }
@@ -479,6 +484,7 @@ void StoreCore::trip(Fault cause) {
 }
 
 proto::DbResult StoreCore::handle(const proto::DbRequest& req) {
+  if (is_pool(req)) return handle_pool(req);
   // An Open of a file tripped this session answers its trip; everything else runs, and a failure is counted.
   if (const auto* o = std::get_if<db::Open>(&req.op)) {
     if (const auto f = tripped_for(o->key)) {
@@ -565,6 +571,10 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                         },
                         [&](const db::Checkpoint&) -> proto::DbResult {
                           // Passive: it never waits for a reader. A failed sync or write is a fault like any other.
+                          // The pools file's own fault is counted on its own breaker, never answered here.
+                          if (pools_) {
+                            if (auto r = checkpoint(pools_->db, false); !r) note_pool_fault(r.error());
+                          }
                           if (pt_ && !choice_) {
                             if (auto r = checkpoint(pt_->db, false); !r) return failed(seq, r.error());
                           }
@@ -586,8 +596,108 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                           }
                           return query([&] { return page(*pt_, q); });
                         },
+                        // The pools' requests are handle_pool's.
+                        [&](const db::PoolPut&) { return failed(seq, Fault::Invalid); },
+                        [&](const db::PoolKeyState&) { return failed(seq, Fault::Invalid); },
+                        [&](const db::PoolRetire&) { return failed(seq, Fault::Invalid); },
+                        [&](const db::PoolQuery&) { return failed(seq, Fault::Invalid); },
                     },
                     req.op);
+}
+
+// ---- The pools file (pools.hpp) ----
+
+Result<void> StoreCore::open_pools() {
+  std::error_code ec;
+  fs::create_directories(cfg_.pools.parent_path(), ec);
+  auto file = Db::open(cfg_.pools, FileKind::Pools, true, cfg_.busy_timeout_ms);
+  if (!file && (file.error() == Fault::NotADb || file.error() == Fault::Corrupt)) {
+    // Its lines can be made again: a corrupt file is set aside and a new one started, with no backup to restore.
+    (void)set_aside(cfg_.pools, wall());
+    file = Db::open(cfg_.pools, FileKind::Pools, true, cfg_.busy_timeout_ms);
+  }
+  if (!file) return Unexpected{file.error()};
+  Pools p;
+  p.db = std::move(*file);
+  p.path = cfg_.pools;
+  p.now_ms = wall() * 1000;
+  const auto set = pools_migrations();
+  auto cur = user_version(p.db);
+  if (!cur) return Unexpected{cur.error()};
+  const fs::path pre = *cur > 0 && *cur < top_of(set) ? pools_pre_migration(cfg_.pools, *cur, top_of(set)) : fs::path{};
+  auto m = migrate(p.db, set, pre, kPoolsApp);
+  if (!m) return Unexpected{m.error()};
+  {
+    auto tx = Transaction::immediate(p.db);
+    if (!tx) return Unexpected{tx.error()};
+    auto created = meta_get(p.db, "created_by");
+    if (!created) return Unexpected{created.error()};
+    if (!*created) {
+      if (auto r = meta_set(p.db, "created_by", cfg_.build); !r) return r;
+    }
+    if (auto r = meta_set(p.db, "last_opened_by", cfg_.build); !r) return r;
+    if (auto r = purge_pool_lines(p); !r) return Unexpected{r.error()};
+    if (auto r = tx->commit(); !r) return r;
+  }
+  pools_ = std::move(p);
+  return {};
+}
+
+void StoreCore::note_pool_fault(Fault f) {
+  if (!pools_breaker_.note(f, mono())) return;
+  pools_off_ = pools_breaker_.cause().value_or(f);
+  pools_.reset();
+  // A corrupt file is set aside; the next session starts a new one (open_pools).
+  if (*pools_off_ == Fault::Corrupt || *pools_off_ == Fault::NotADb) (void)set_aside(cfg_.pools, wall());
+}
+
+proto::DbResult StoreCore::handle_pool(const proto::DbRequest& req) {
+  const std::uint64_t seq = req.seq;
+  if (pools_off_) return proto::DbResult{seq, db::PoolsOff{*pools_off_}};
+  if (!pools_) {
+    if (cfg_.pools.empty()) return failed(seq, Fault::NotOpen);
+    if (auto r = open_pools(); !r) {
+      // A file newer than this build reads stays shut for the session; any other fault is counted.
+      if (r.error() == Fault::TooNew) pools_off_ = Fault::TooNew;
+      note_pool_fault(r.error());
+      if (pools_off_) return proto::DbResult{seq, db::PoolsOff{*pools_off_}};
+      return failed(seq, r.error());
+    }
+  }
+  pools_->now_ms = wall() * 1000;
+  proto::DbResult out = run_pool(req);
+  if (const auto* f = std::get_if<db::Failed>(&out.result)) {
+    note_pool_fault(f->fault);
+    if (pools_off_) out.result = db::PoolsOff{*pools_off_};
+  }
+  return out;
+}
+
+proto::DbResult StoreCore::run_pool(const proto::DbRequest& req) {
+  const std::uint64_t seq = req.seq;
+  const auto write = [&](auto&& op) -> proto::DbResult {
+    auto tx = Transaction::immediate(pools_->db);
+    if (!tx) return failed(seq, tx.error());
+    auto r = op();
+    if (!r) return failed(seq, r.error());
+    if (auto c = tx->commit(); !c) return failed(seq, c.error());
+    return proto::DbResult{seq, db::Done{}};
+  };
+  if (const auto* p = std::get_if<db::PoolPut>(&req.op)) return write([&] { return put_pool_lines(*pools_, *p); });
+  if (const auto* k = std::get_if<db::PoolKeyState>(&req.op)) return write([&] { return put_pool_key(*pools_, *k); });
+  if (const auto* r = std::get_if<db::PoolRetire>(&req.op)) {
+    return write([&]() -> Result<void> {
+      auto n = retire_pool_lines(*pools_, *r);
+      if (!n) return Unexpected{n.error()};
+      return {};
+    });
+  }
+  if (const auto* q = std::get_if<db::PoolQuery>(&req.op)) {
+    auto rows = pool_rows(*pools_, *q);
+    if (!rows) return failed(seq, rows.error());
+    return proto::DbResult{seq, std::move(*rows)};
+  }
+  return failed(seq, Fault::Invalid);
 }
 
 }  // namespace en::store

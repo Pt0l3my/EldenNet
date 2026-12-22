@@ -13,7 +13,8 @@
 // - **The outcome** (calls.hpp in en-proto): a page shown first (fallback model when the answer came from another model
 //   than the request's first attempt), then waiting, then the end's class: timed out, refused, failed, or not shown
 //   (stopped, or answered with nothing reaching the screen); a purpose with no screen (the self-test, a model list, a
-//   draft) reads answered. A page committed after the request's end (pacing) turns not shown to shown.
+//   draft) reads answered. A page committed after the request's end (pacing) turns not shown to shown. A prepared-line
+//   batch reads pool filled once the core put its lines in the pool, and not shown when it refused them.
 // - **The usage** counts every call of the session, not only the rows kept: calls, the tokens and costs reported,
 //   failures (rows whose outcome is a failure now), and own-initiative calls in the last hour; the client's own count
 //   of the hour's requests and the bound are the DLL's to give.
@@ -102,6 +103,7 @@ class CallRecord {
     proto::ErrorClass end = proto::ErrorClass::None;  // how
     bool shown = false;     // a page of it reached the screen
     bool withheld = false;  // a check withheld its answer: no page of it counts
+    bool filled = false;    // a prepared-line batch whose lines went into the pool
     // What it adds to the usage now.
     std::uint64_t tokens_in = 0;
     std::uint64_t tokens_out = 0;

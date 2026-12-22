@@ -171,6 +171,8 @@ std::string_view reminder_name(const std::optional<HardList>& r) {
       return "promise";
     case HardList::Safety:
       return "safety";
+    case HardList::Light:
+      return "light";
   }
   return "";
 }
@@ -257,6 +259,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   p["seeks"] = r.texts("private.seeks");
   p["ties"] = r.texts("private.ties");
   p["allegiance"] = r.text("private.allegiance", true);  // O193: block 3, as it would say it to a stranger
+  p["ground"] = r.text("private.ground", true);  // a character's `home` (NPC §4.5); a persona's place is its stage's
   p["cadence"] = r.text("voice.cadence");
   p["diction"] = r.text("voice.diction");
   p["deflection"] = r.text("voice.deflection");

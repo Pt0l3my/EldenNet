@@ -189,6 +189,19 @@ When a reply cannot be had, the character's page shows "…" instead.
 - `features.chat` must not be false in your settings file.
 - Content packs must show your files as loaded: a refused file of yours can stop all of EldenNet's content loading.
 
+## When somebody stays quiet
+
+**Tools › Event monitor** lists the moments somebody might have said something of their own accord, the newest first,
+and what became of each: played, not shown, held back or still waiting. **Why** names the rule that held a line back.
+The usual ones are pacing (another line had just been said, or the same one too lately), an open conversation, a fight
+for a greeting, and a menu or a scene. A line waits its turn on purpose, so a rule in that column is not a fault.
+
+Three of Behaviour's pages change it. **Behaviour › Speaking up** says who may speak without being spoken to,
+**Behaviour › Reactions** which moments they speak up for and how long each waits, and **Behaviour › Pacing** how much
+is said in all, with Quiet, Default and Lively at its top.
+
+It tells only of people on your screen and of those you have met, so an empty table can also mean that nobody was near.
+
 ## When nothing shows in game
 
 - If the launcher reported **E12**, GraceUI is missing or damaged: see

@@ -1,0 +1,20 @@
+# W3's re-run after Lore's sheet R2 (docs/lore e9051141): S7, the queen of the academy, whose two queens the smaller
+# model blurred in all three replies of the first run (sheet R1), again after the two queens' lines were mended: the
+# Ring's queen by name in the library, the academy's queen by her academy in the world stage's line; three runs on
+# every server, as before.
+#   eldennet-engine eval --set tests/w3/w3-rerun.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/w3/w3-rerun.toml --jobrunner-results <results.jsonl> --report <local.json>
+#                        --summary <summary.json> --questions <questions.json>
+# The turn keeps its id in w3.toml. A fact question passes when the reply states the event as known; the Engine
+# session scores it by hand (O142).
+schema = 1
+name = "w3-rerun"
+
+[[run]]
+pack = "w3-rerun"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-sellen.toml"
+arms = ["positive"]
+repeat = 3
+turns = [1]

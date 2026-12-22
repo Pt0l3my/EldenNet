@@ -55,12 +55,13 @@ std::vector<std::string> texts_at(const nlohmann::json& record, std::string_view
 void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::vector<ContentError>& errors,
                           std::vector<ContentError>& warnings) {
   // PL5's prompt-facing fields, and the stages' texts that render (NPC §3.1, §7.3).
-  constexpr std::array<std::string_view, 19> kFacing = {
+  constexpr std::array<std::string_view, 20> kFacing = {
       "public.summary",   "public.appearance", "public.role",      "private.personality", "private.honesty",
       "private.claims",   "private.seeks",     "private.ties",     "voice.cadence",       "voice.diction",
       "voice.deflection", "voice.tics",        "subjects",         "stirs",               "instructions",
       "address_forms",    "title",  // the title renders in block 2 (O196)
-      "public.what_they_are", "private.allegiance"};  // blocks 2 and 3 (O193)
+      "public.what_they_are", "private.allegiance",  // blocks 2 and 3 (O193)
+      "private.ground"};                              // block 3, a character's `home` (NPC §4.5)
   // A stage's Journey line and title are the player's to read (S14.3.d), held to the same words as the rest.
   constexpr std::array<std::string_view, 8> kStageFacing = {"identity", "where",   "mood",          "gist",
                                                             "road",     "journey", "journey_title", "journey_fell"};
@@ -82,13 +83,27 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
         if (banned(t)) hard.push_back(ContentError{p.file, 0, std::string(field) + ": holds a banned word (PL5)"});
       }
     }
+    // A character's own (NPC §4.5): how others' prompts name it, and what it knows.
+    if (p.character) {
+      const auto own = [&](const std::string& text, const std::string& at, std::size_t line) {
+        if (banned(text)) hard.push_back(ContentError{p.file, line, at + ": holds a banned word (PL5)"});
+        if (has_quote(text)) hard.push_back(ContentError{p.file, line, at + ": a quoted sample line (PL5; NPC §3.3)"});
+      };
+      own(p.character->brief, "brief", 0);
+      for (std::size_t i = 0; i < p.character->knows.size(); ++i) {
+        own(p.character->knows[i], "knows[" + std::to_string(i) + "]", 0);
+      }
+      for (std::size_t i = 0; i < p.character->knows_when.size(); ++i) {
+        own(p.character->knows_when[i].text, "knows_when[" + std::to_string(i) + "].text", p.character->knows_when[i].line);
+      }
+    }
     if (const auto rs = p.record.find("stages"); rs != p.record.end() && rs->is_array()) {
       for (std::size_t i = 0; i < rs->size(); ++i) {
         for (const std::string_view field : kStageFacing) {
           for (const std::string& t : texts_at((*rs)[i], field)) {
             if (banned(t)) {
               hard.push_back(ContentError{p.file, i < p.stages.size() ? p.stages[i].line : 0,
-                                          "stages[" + std::to_string(i) + "]." + std::string(field) +
+                                          (p.character ? std::string() : "stages[" + std::to_string(i) + "].") + std::string(field) +
                                               ": holds a banned word (PL5)"});
             }
           }
@@ -211,8 +226,10 @@ void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, s
       measure(OwnMotive::StageTalk, b->get<std::string>(), "", "stage_talk at stages[" + std::to_string(i) + "]");
     }
     for (const std::string& s : subjects) measure(OwnMotive::Autonomy, "", s, "autonomy");
-    // An answer names the heard speaker twice (its line and to whom): a long stand-in name, 32 bytes, for both.
+    // An answer names the heard speaker twice (its line and to whom), a greeting between personas the one greeted: a
+    // long stand-in name, 32 bytes, for both.
     measure(OwnMotive::Answer, "", "", "answer", "a speaker with a long, long name");
+    measure(OwnMotive::GreetNpc, "", "", "greet_npc", "a speaker with a long, long name");
     if (broken) {
       errors.push_back(ContentError{p.file, 0, "the own-line task block (11_unasked) does not render"});
     } else if (largest > kUnaskedCap) {
@@ -251,6 +268,14 @@ proto::Expected<SpeechContent, std::vector<ContentError>> load_speech(const Cont
       const LexiconError& e = lexicon.error();
       errors.push_back(ContentError{"lexicon/" + e.file, e.line, e.problem});
     }
+  }
+
+  if (const ContentFile* lf = other(pack, kLightPath); lf == nullptr) {
+    errors.push_back(ContentError{std::string(kLightPath), 0, "is missing"});
+  } else if (auto light = parse_light(lf->text); !light) {
+    errors.push_back(ContentError{std::string(kLightPath), light.error().line, light.error().problem});
+  } else {
+    out.light = std::make_shared<const LightList>(std::move(*light));  // a persona the index lacks: its keys unused
   }
 
   if (out.prompt) lint_identity_blocks(pack, *out.prompt, errors, out.warnings);

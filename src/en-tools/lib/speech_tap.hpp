@@ -37,7 +37,7 @@
 namespace en::tools {
 
 inline constexpr std::size_t kSoftKinds = 9;  // core::SoftHit, Opener to ThirdPerson
-inline constexpr std::size_t kHardKinds = 3;  // core::HardList, Banned to Safety
+inline constexpr std::size_t kHardKinds = 4;  // core::HardList, Banned to Light
 
 // Names for the reports: "over_limit", "name_prefix", ...; "opener", "tic_over_cap", ...; "banned", "promise", ...
 [[nodiscard]] const char* removed_name(std::size_t kind) noexcept;
@@ -60,6 +60,7 @@ struct ReplyContext {
   std::vector<std::uint8_t> tic_max;
   std::string told_name;
   core::LintTally tally;
+  std::shared_ptr<const core::LightKeys> light;  // LintContext::light: the light check's keys left for the attempt
   std::uint16_t words_max = 0;  // PageContext::words_max
 
   [[nodiscard]] core::LintContext lint_view() const;

@@ -38,7 +38,8 @@ class KStore {
   // expiry renewed); a new event only when a salient field changes (Struck's `hard` turning true), marked merged.
   // Otherwise a new entry (replacing any older one with that key), emitted. `ev` is updated to what is emitted.
   Result put(Event& ev, std::size_t rule, Mono now, std::uint32_t merge_ms, std::uint32_t ttl_s);
-  // Freezes the audience (and id) of the entry an emitted K event made, once the step has resolved it.
+  // Freezes the audience (its rows, the Tarnished's own `seen`, and the id) of the entry an emitted K event made, once
+  // the step has resolved it.
   void freeze(const Event& ev);
   // Removes, silently, every entry whose time has come.
   void expire(Mono now);

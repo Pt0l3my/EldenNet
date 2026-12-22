@@ -2,9 +2,12 @@
 // the file (the defaults then), and the probe table only in a probe build. The files are invented.
 #include <doctest.h>
 
+#include <map>
+#include <nlohmann/json.hpp>
 #include <optional>
 #include <string>
 
+#include "en/overlay/space.hpp"
 #include "en/shell/settings.hpp"
 
 using namespace en::shell;
@@ -42,7 +45,6 @@ TEST_CASE("settings: ARCH §11.5's tables for later increments are accepted and 
 hotkeys = { talk = "T" }
 ui = { hdr = "auto" }
 budget = { requests_per_hour = 600 }
-safety = { level = "faithful" }
 augur = { allow_custom_rules = false }
 )", false);
   CHECK_FALSE(s.refused);
@@ -59,6 +61,7 @@ autonomy = { enabled = false, period_s = 300 }
 pacing   = { gap_s = 4, group_gap_s = 12.5, window_s = 90, fight_max = 4, idle_max = 0, talk_max = 2 }
 pools = { max_jobs_per_session = 0 }
 knowledge = { lines = 6 }
+safety = { level = "gentle" }
 [reactions]
 engaged      = { on = true, cooldown_s = 25 }
 player_fell  = { on = false, cooldown_s = 0 }
@@ -85,6 +88,7 @@ reactions = false
   CHECK(b.pacing.talk_max == 2);
   CHECK(b.pools.max_jobs_per_session == 0);
   CHECK(b.knowledge.lines == 6);
+  CHECK(b.safety == en::core::Safety::Gentle);
   CHECK(b.reactions.at(Reaction::Engaged).cooldown_s == 25);
   CHECK_FALSE(b.reactions.at(Reaction::PlayerFell).on);
   CHECK(b.reactions.at(Reaction::News).cooldown_s == 120);
@@ -107,6 +111,8 @@ reactions = false
       {"knowledge = { lines = 17 }\n", "knowledge.lines"},
       {"knowledge = { lines = 3 }\n", "knowledge.lines"},
       {"knowledge = { topics = 3 }\n", "knowledge.topics"},
+      {"safety = { level = \"none\" }\n", "safety.level"},
+      {"safety = { gore = true }\n", "safety.gore"},
       {"[reactions]\nautonomy = { on = false }\n", "reactions.autonomy"},
       {"[reactions]\nidle = { cooldown_s = 99999 }\n", "reactions.idle.cooldown_s"},
       {"[reactions]\nidle = { on = 1 }\n", "reactions.idle.on"},
@@ -143,7 +149,7 @@ TEST_CASE("settings: features and range are read for the core, within its bounds
   using en::core::Behaviour;
   CHECK(parse_settings("", false).settings.behaviour == Behaviour{});
   LoadedSettings s = parse_settings(R"(schema = 2
-features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true }
+features = { chat = false, barks = true, speak_up = false, callout = true, memory = true, labels = false, npc_to_npc = true, self_awareness = false, status_awareness = true, light_check = false }
 range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
 )", false);
   REQUIRE_FALSE(s.refused);
@@ -154,6 +160,7 @@ range = { talk_m = 3, hear_m = 30.0, fight_m = 12.5 }
   CHECK_FALSE(b.features.self_awareness);
   CHECK(b.features.barks);
   CHECK(b.features.status_awareness);
+  CHECK_FALSE(b.features.light_check);
   CHECK(b.range.talk_m == 3.0f);  // a whole number is a number too; the bounds are included
   CHECK(b.range.hear_m == 30.0f);
   CHECK(b.range.fight_m == 12.5f);
@@ -188,6 +195,7 @@ TEST_CASE("settings: a pages' change of a behaviour key, on the behaviour held; 
   using en::core::Behaviour;
   CHECK(is_behaviour_key("features.chat"));
   CHECK(is_behaviour_key("features.status_awareness"));
+  CHECK(is_behaviour_key("features.light_check"));
   CHECK(is_behaviour_key("range.fight_m"));
   for (const char* k : {"features", "features.", "features.ambient", "range.reach_m", "debug.panel", "chat", ""}) {
     CHECK_FALSE(is_behaviour_key(k));
@@ -216,6 +224,180 @@ TEST_CASE("settings: a pages' change of a behaviour key, on the behaviour held; 
   CHECK(parse_settings(written.text, false).settings.behaviour.range.talk_m == 12.0f);
   CHECK(edit_settings("schema = 2\n", {SettingsEdit{"range.talk_m", false, false, {}, true, 99.0}}, false).why ==
         "result_refused");
+}
+
+TEST_CASE("settings: Behaviour > Pacing's keys from a page: gaps, whole counts, bounds, the file, the values") {
+  using en::core::Behaviour;
+  const auto number = [](const char* key, double n) { return SettingsEdit{key, false, false, {}, true, n}; };
+  for (const char* k : {"pacing.gap_s", "pacing.group_gap_s", "pacing.window_s", "pacing.fight_max", "pacing.idle_max",
+                        "pacing.talk_max"}) {
+    CHECK(is_behaviour_key(k));
+  }
+  for (const char* k : {"pacing", "pacing.", "pacing.gap", "pacing.preset"}) CHECK_FALSE(is_behaviour_key(k));
+  Behaviour b;
+  // A change, on the behaviour held.
+  CHECK(edit_behaviour(b, number("pacing.gap_s", 4.0)));
+  CHECK(b.pacing.gap_s == 4.0f);
+  CHECK(edit_behaviour(b, number("pacing.idle_max", 0.0)));
+  CHECK(b.pacing.idle_max == 0);
+  CHECK_FALSE(en::core::check_behaviour(b));
+  const Behaviour before = b;
+  CHECK_FALSE(edit_behaviour(b, number("pacing.fight_max", 2.5)));  // a count is whole
+  CHECK_FALSE(edit_behaviour(b, number("pacing.fight_max", -1.0)));
+  CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pacing.gap_s", true, false, "4"}));
+  CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pacing.window_s", false, true, {}}));
+  CHECK_FALSE(edit_behaviour(b, number("pacing.preset", 1.0)));
+  CHECK(b == before);
+  // Out of bounds: refused by the core's check, by its key.
+  CHECK(edit_behaviour(b, number("pacing.window_s", 20.0)));
+  CHECK(en::core::check_behaviour(b) == std::optional<std::string>("pacing.window_s"));
+  // A preset's edits written together, and read back.
+  const auto written = edit_settings("schema = 2\n", {number("pacing.gap_s", 2.5), number("pacing.group_gap_s", 6.0),
+                                                      number("pacing.fight_max", 8.0)}, false);
+  REQUIRE(written.ok);
+  const auto read = parse_settings(written.text, false);
+  CHECK(read.problems.empty());
+  CHECK(read.settings.behaviour.pacing.gap_s == 2.5f);
+  CHECK(read.settings.behaviour.pacing.group_gap_s == 6.0f);
+  CHECK(read.settings.behaviour.pacing.fight_max == 8);
+}
+
+TEST_CASE("settings: Speaking up's and Reactions' keys from a page, two tables deep, and written to the file") {
+  using en::core::Behaviour;
+  using en::core::Reaction;
+  const auto number = [](const char* key, double n) { return SettingsEdit{key, false, false, {}, true, n}; };
+  const auto flag = [](const char* key, bool on) { return SettingsEdit{key, false, on, {}}; };
+  for (const char* k : {"autonomy", "autonomy.on", "reactions", "reactions.engaged", "reactions.engaged.",
+                        "reactions..on", "reactions.on", "reactions.autonomy.on", "reactions.engaged.off",
+                        "reactions.engaged.x.on", "allow.dialogue"}) {
+    CHECK_FALSE(is_behaviour_key(k));
+  }
+  Behaviour b;
+  CHECK(edit_behaviour(b, flag("reactions.greet_npc.on", false)));
+  CHECK_FALSE(b.reactions.at(Reaction::GreetNpc).on);
+  CHECK(b.reactions.at(Reaction::GreetPlayer).on);
+  CHECK(edit_behaviour(b, number("reactions.low_hp.cooldown_s", 90.0)));
+  CHECK(b.reactions.at(Reaction::LowHp).cooldown_s == 90);
+  CHECK(edit_behaviour(b, flag("autonomy.enabled", false)));
+  CHECK(edit_behaviour(b, number("autonomy.period_s", 300.0)));
+  CHECK_FALSE(b.autonomy.enabled);
+  CHECK(b.autonomy.period_s == 300);
+  const Behaviour before = b;
+  CHECK_FALSE(edit_behaviour(b, number("reactions.idle.on", 0.0)));
+  CHECK_FALSE(edit_behaviour(b, flag("reactions.idle.cooldown_s", true)));
+  CHECK_FALSE(edit_behaviour(b, number("reactions.idle.cooldown_s", 1.5)));
+  CHECK_FALSE(edit_behaviour(b, number("autonomy.enabled", 1.0)));
+  CHECK(b == before);
+  // The file: tables made as needed, what it held kept, and the whole read back.
+  const std::vector<SettingsEdit> edits = {
+      flag("reactions.greet_npc.on", false), number("reactions.low_hp.cooldown_s", 90.0),
+      flag("autonomy.enabled", false), number("autonomy.period_s", 300.0)};
+  const auto written = edit_settings("schema = 2\nreactions = { low_hp = { on = false } }\n", edits, false);
+  REQUIRE(written.ok);
+  const auto read = parse_settings(written.text, false);
+  CHECK(read.problems.empty());
+  Behaviour want = before;
+  want.reactions.at(Reaction::LowHp).on = false;
+  CHECK(read.settings.behaviour == want);
+  CHECK(edit_settings("", {number("reactions.low_hp.cooldown_s", 21601.0)}, false).why == "result_refused");
+  CHECK(edit_settings("", {flag("reactions.nobody.on", false)}, false).why == "result_refused");
+  for (const char* k : {"on", "reactions.", ".on", "reactions..on", "reactions.low_hp.on.x"}) {
+    CAPTURE(k);
+    CHECK(edit_settings("", {flag(k, false)}, false).why == "unknown_key");
+  }
+  CHECK(edit_settings("schema = 2\n", {flag("schema.on", false)}, false).why == "not_a_table");
+}
+
+TEST_CASE("settings: every behaviour value the pages may show is the change that gives it") {
+  using en::core::Behaviour;
+  Behaviour b;
+  b.pacing.gap_s = 1.1f;
+  b.reactions.at(en::core::Reaction::News) = {false, 120};
+  b.features.barks = false;
+  b.autonomy = {false, 600};
+  b.knowledge.lines = 6;
+  b.safety = en::core::Safety::Gentle;
+  Behaviour from_defaults;
+  std::map<std::string, double> numbers;
+  for (const SettingsEdit& v : en::shell::behaviour_values(b)) {
+    CAPTURE(v.key);
+    CHECK(is_behaviour_key(v.key));
+    CHECK(edit_behaviour(from_defaults, v));
+    if (v.is_number) CHECK(numbers.emplace(v.key, v.number).second);
+  }
+  CHECK(from_defaults == b);
+  CHECK(numbers.at("pacing.gap_s") == 1.1);  // as written, not the float's nearest
+  CHECK_FALSE(edit_behaviour(from_defaults, SettingsEdit{"safety.level", true, false, "none"}));
+  CHECK_FALSE(edit_behaviour(from_defaults, SettingsEdit{"safety.level", false, true, {}}));
+  CHECK(from_defaults == b);
+}
+
+TEST_CASE("settings: each behaviour setting's default and bounds on its page are the core's own") {
+  using en::core::Behaviour;
+  std::map<std::string, SettingsEdit> defaults;
+  for (const SettingsEdit& v : en::shell::behaviour_values(Behaviour{})) defaults[v.key] = v;
+  const auto taken = [](const std::string& key, double n) {
+    Behaviour b;
+    return edit_behaviour(b, SettingsEdit{key, false, false, {}, true, n}) && !en::core::check_behaviour(b);
+  };
+  const auto described = nlohmann::json::parse(en::overlay::settings_description());
+  std::size_t seen = 0;
+  for (const auto& d : described.at("settings")) {
+    const auto held = defaults.find(d.at("key").get<std::string>());
+    if (held == defaults.end()) continue;
+    CAPTURE(held->first);
+    ++seen;
+    if (held->second.is_text) {
+      CHECK(d.at("type") == "choice");
+      CHECK(d.at("default") == held->second.text);
+      for (const auto& c : d.at("choices")) {
+        Behaviour b;
+        CHECK(edit_behaviour(b, SettingsEdit{held->first, true, false, c.at("value").get<std::string>()}));
+      }
+      continue;
+    }
+    if (!held->second.is_number) {
+      CHECK(d.at("type") == "bool");
+      CHECK(d.at("default") == held->second.flag);
+      continue;
+    }
+    const double lo = d.at("min").get<double>(), hi = d.at("max").get<double>(), step = d.at("step").get<double>();
+    CHECK(d.at("default").get<double>() == held->second.number);
+    CHECK(taken(held->first, lo));
+    CHECK(taken(held->first, hi));
+    CHECK_FALSE(taken(held->first, lo - step));
+    CHECK_FALSE(taken(held->first, hi + step));
+  }
+  // Pacing's nine, the pools' limit, Speaking up's five, Reactions' forty, Conversation's three and Awareness's two;
+  // the call-outs', the memories', the labels' and the light check's switches have no row yet.
+  CHECK(seen == 60);
+}
+
+TEST_CASE("settings: the Prepared lines card's batches per session, a behaviour key of whole numbers") {
+  using en::core::Behaviour;
+  CHECK(is_behaviour_key("pools.max_jobs_per_session"));
+  CHECK_FALSE(is_behaviour_key("pools"));
+  CHECK_FALSE(is_behaviour_key("pools.prebake"));
+  Behaviour b;
+  CHECK(edit_behaviour(b, SettingsEdit{"pools.max_jobs_per_session", false, false, {}, true, 120.0}));
+  CHECK(b.pools.max_jobs_per_session == 120);
+  CHECK(edit_behaviour(b, SettingsEdit{"pools.max_jobs_per_session", false, false, {}, true, 0.0}));
+  CHECK(b.pools.max_jobs_per_session == 0);  // 0 turns the pools off (NPC §9.5)
+  // Not a whole number, below 0, or not a number: false, and nothing changed.
+  const Behaviour before = b;
+  CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pools.max_jobs_per_session", false, false, {}, true, 2.5}));
+  CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pools.max_jobs_per_session", false, false, {}, true, -10.0}));
+  CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pools.max_jobs_per_session", true, false, "60"}));
+  CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pools.max_jobs_per_session", false, true, {}}));
+  CHECK(b == before);
+  // Above its bounds: taken here and refused by the core's check, by its key.
+  CHECK(edit_behaviour(b, SettingsEdit{"pools.max_jobs_per_session", false, false, {}, true, 601.0}));
+  CHECK(en::core::check_behaviour(b) == std::optional<std::string>("pools.max_jobs_per_session"));
+  // Written to settings.toml as a whole number, and read back.
+  const auto written =
+      edit_settings("schema = 2\n", {SettingsEdit{"pools.max_jobs_per_session", false, false, {}, true, 30.0}}, false);
+  REQUIRE(written.ok);
+  CHECK(parse_settings(written.text, false).settings.behaviour.pools.max_jobs_per_session == 30);
 }
 
 TEST_CASE("settings: overlay.connect is GraceUI's connect, a boolean; overlay holds no other key") {

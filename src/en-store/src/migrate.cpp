@@ -6,9 +6,9 @@
 
 namespace en::store {
 
-std::vector<Migration> playthrough_migrations() {
+std::vector<Migration> migrations_of(std::span<const EmbeddedSql> files) {
   std::vector<Migration> out;
-  for (const EmbeddedSql& f : playthrough_sql()) {
+  for (const EmbeddedSql& f : files) {
     if (f.name.size() < 6 || f.name[4] != '_') continue;
     std::uint32_t n = 0;
     bool digits = true;
@@ -98,7 +98,8 @@ std::string_view migration_lint(std::string_view sql) {
   return {};
 }
 
-Result<MigrateOutcome> migrate(const Db& db, std::span<const Migration> set, const std::filesystem::path& backup) {
+Result<MigrateOutcome> migrate(const Db& db, std::span<const Migration> set, const std::filesystem::path& backup,
+                               std::string_view app) {
   auto cur = user_version(db);
   if (!cur) return Unexpected{cur.error()};
   MigrateOutcome out;
@@ -126,7 +127,7 @@ Result<MigrateOutcome> migrate(const Db& db, std::span<const Migration> set, con
     if (auto r = execute_batch(db, m.sql); !r) return Unexpected{r.error()};
     if (auto r = set_user_version(db, m.n); !r) return Unexpected{r.error()};
     if (m.n == 1) {
-      if (auto r = meta_set(db, "app", "eldennet.playthrough"); !r) return Unexpected{r.error()};
+      if (auto r = meta_set(db, "app", app); !r) return Unexpected{r.error()};
       if (auto r = meta_set(db, "schema_min_reader", number_text(kSchemaMinReader)); !r) return Unexpected{r.error()};
     }
     if (auto r = tx->commit(); !r) return Unexpected{r.error()};

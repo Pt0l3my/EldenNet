@@ -33,6 +33,13 @@ TEST_CASE("the motive lines are ours and fixed; the task's addressee is code's, 
   CHECK(std::string(to_string(OwnMotive::StageTalk)) == "stage_talk");
   CHECK(std::string(to_string(OwnMotive::GreetPlayer)) == "greet_player");
   CHECK(std::string(to_string(OwnMotive::Autonomy)) == "autonomy");
+  // A greeting to another persona (NPC §7.8: "{{ other }} is near you."), addressed to it, with no seed.
+  CHECK(motive_line(OwnMotive::GreetNpc, "", "", "Warden") == "Warden is near you.");
+  const UnaskedTask other = unasked_task(OwnMotive::GreetNpc, "", "", 30, "Warden", "Warden");
+  CHECK(other.motive_line == "Warden is near you.");
+  CHECK(other.to_whom == " to Warden");
+  CHECK_FALSE(seed_key(OwnMotive::GreetNpc).has_value());
+  CHECK(std::string(to_string(OwnMotive::GreetNpc)) == "greet_npc");
 }
 
 TEST_CASE("the subjects' rotation: one a period, the whole list in n periods, the same for the same inputs") {

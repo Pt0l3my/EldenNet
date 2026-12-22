@@ -1,0 +1,31 @@
+# The same fight as character_profile.scn with no record of the toll-warden's own scripted lines (NPC §4.5, §9.11): his
+# bio binds him while the bar shows, and every line of his is held.
+# Invented rows and ids, and our own numbers.
+route character-profile-held
+mode core
+seeds 5
+step 250
+end 60000
+content ../talk/roster-overrides
+check s3.observer
+
+at 0     spawn player hp=1000/1000 pos=0,0,0
+at 0     place 61001
+at 0     spawn warden param=99000102 model=4800 team=6 pos=0,0,9 hp=5000/5000
+at 2000  hit warden -> player dmg=5
+at 5000  hit player -> warden dmg=10
+at 8000  boss warden on bar=999000100
+at 9000  hit warden -> player dmg=5
+at 12000 hit player -> warden dmg=1500
+at 16000 hit warden -> player dmg=5
+at 20000 hit player -> warden dmg=1500
+at 24000 hit warden -> player dmg=5
+at 28000 hit player -> warden dmg=10
+at 32000 hit warden -> player dmg=5
+at 40000 boss warden off
+at 44000 hit warden -> player dmg=5
+at 48000 hit player -> warden dmg=1500
+at 52000 hit warden -> player dmg=5
+
+expect event BossFightStarted within 8000..8500
+expect no line

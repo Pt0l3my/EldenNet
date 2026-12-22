@@ -12,8 +12,10 @@
 // rows kept here and shown on AI › Payloads alone (O183 to O187). Ids are the configuration's: providers.toml's
 // provider ids and the models it names, a model id that looks like a path left out (PV5, as AI › Models' pickers leave
 // one out).
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -61,6 +63,13 @@ enum class CallOutcome : std::uint8_t {
   Answered,       // "answered": answered where nothing is for the screen (the self-test, a model list, a draft; ours)
 };
 inline constexpr std::size_t kCallOutcomes = 9;
+inline constexpr std::size_t kCallLightIds = 3;
+
+// What came of a light check's catch (O224; K286 h): the reply asked again with its reminder, a reply turned aside,
+// a line cut short before the caught sentence, or the sentence, line or entry left out (an own line's first sentence,
+// a prepared line, what a memory job keeps).
+enum class LightEnd : std::uint8_t { Again, Aside, Cut, Dropped };
+inline constexpr std::size_t kLightEnds = 4;
 
 // One call. A reply is one row whatever it took: en-llm's retries, its fallback and a backup (one request), and the
 // conversation's one regeneration after a lint hit (a second request), with their attempts and tokens summed.
@@ -85,6 +94,11 @@ struct CallRow {
   ErrorClass error = ErrorClass::None;
   int http_status = 0;               // with the error: the last attempt's (or the list's) HTTP status, 0 when none came
   std::string text;                  // the displayed text, once a page was shown (PV4): never anything else
+  // The light check's catches in the call's answer (O224; K286 h): how many sentences or lines it caught, by what
+  // came of each (LightEnd's order), and the short ids of the keys, sorted, none twice, at most kCallLightIds; never a
+  // word.
+  std::array<std::uint32_t, kLightEnds> light{};
+  std::vector<std::string> light_ids;
   // System › Traces' two (traces.hpp; AI › Requests shows neither): from at_ms to its first request's first attempt
   // sent, -1 until that request ended or when none left; and, for a line, to its first page's showing, -1 before.
   std::int64_t queue_ms = -1;
@@ -127,12 +141,16 @@ struct CallsView {
 
 [[nodiscard]] const char* words(CallPurpose p) noexcept;  // "reply", "own-initiative line", ..., "profile draft"
 [[nodiscard]] const char* words(CallOutcome o) noexcept;  // "waiting", "shown", "not shown", ..., "answered"
+[[nodiscard]] const char* words(LightEnd e) noexcept;     // "asked again", "turned aside", "cut short", "left out"
 // The error class in words, a sentence of ours, as the row drawer says why (an HTTP status tells a server that could
 // not be reached, 0, from one that failed); empty for None.
 [[nodiscard]] const char* error_words(ErrorClass e, int http_status) noexcept;
 // Names for logs and tests: "reply", "own_initiative", ...; "waiting", "shown", "not_shown", ...
 [[nodiscard]] const char* to_string(CallPurpose p) noexcept;
 [[nodiscard]] const char* to_string(CallOutcome o) noexcept;
+// "again", "aside", "cut", "dropped"; and back, none for any other text.
+[[nodiscard]] const char* to_string(LightEnd e) noexcept;
+[[nodiscard]] std::optional<LightEnd> light_end_of(std::string_view name) noexcept;
 
 // Whether a model id the configuration names may be shown on a row (PV5): 1 to 200 bytes, printable, and nothing that
 // looks like a path (a backslash, a leading '/' or '~', a drive's letter, "/Users/" or "/home/"), since a local

@@ -38,11 +38,11 @@ near    = "rumour"
 rank    = 45
 spoiler = 1
 short   = "the queen of the academy brought low"
-line    = "The queen who keeps to the great library by the lake has been brought low in her own hall."
+line    = "The academy's queen, who keeps to its great library by the lake, has been brought low in her own hall."
 topics  = ["queen", "academy", "library", "lake", "rennala"]
 lexicon = ["Rennala"]
 places  = ["academy", "library", "lake"]
-fallen  = "the queen who keeps to the great library by the lake"
+fallen  = "the academy's queen, who keeps to its great library by the lake"
 note    = "The academy queen's kill flag. Our words."
 
 [[world_stage]]

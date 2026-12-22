@@ -1,0 +1,510 @@
+// Bark pools, part (e) (cards.hpp's persona cards, bark_pool.hpp, pool_path.hpp; NPC §9.5, §9.11; S13.2.a slice 9):
+// a persona who fights seeds the eight combat keys, all of them or none; its card for the pools (its stages as
+// variants, its own name as its lexicon, its hash covering the player's layer); its keys parse; its batch is held to
+// the cards' rules; its prompt is the persona's block at the key's stage; and the job fills its combat keys, `vs:other`
+// first for a persona who can be summoned. A stage may carry a combat set of its own or bar the keys (Lore's S1,
+// K278). The shipped wolf-headed warrior's file serves, its combat lines taken out and others written here with a
+// companion layer: every line in this file is invented, but for the shipped ones the last cases quote.
+#include <doctest.h>
+
+#include <algorithm>
+#include <string>
+#include <variant>
+#include <vector>
+
+#include "../identity/who_rig.hpp"
+#include "en/core/bark_pool.hpp"
+#include "en/core/core.hpp"  // builtin_content
+#include "en/core/identity.hpp"
+#include "en/core/pool_path.hpp"
+#include "en/core/predicates.hpp"
+#include "en/core/speech_sanitizer.hpp"
+#include "en/core/triggers.hpp"
+
+using namespace en;
+using namespace en::core;
+using namespace en::core::test;
+namespace db = proto::db;
+
+namespace {
+
+constexpr std::string_view kPath = "personas/blaidd.toml";
+
+// Eight combat keys, three invented lines each.
+constexpr std::string_view kCombat = R"(
+engaged     = ["Here it comes. Stand fast.", "Teeth bared. Let it try.", "Steady now, it charges."]
+struck_hard = ["Hah! That one stung.", "A heavy hand, that.", "I felt that one."]
+low_hp      = ["Not yet. Not like this.", "Still standing. Barely.", "Blood in my mouth. No matter."]
+ally_fell   = ["One of ours is down!", "They fell. Make it pay.", "No! Fight on for them."]
+foe_fell    = ["One less to face.", "Down it goes.", "That one stays down."]
+status_self = ["Something foul is in me.", "My limbs grow heavy.", "This sickness gnaws."]
+status_warn = ["Watch yourself, you're ailing!", "Get that seen to, quick!", "You're sick. Pull back."]
+answer      = ["Aye, I hear you.", "Right with you.", "Understood. Press on."]
+)";
+
+constexpr std::string_view kCompanion = R"([companion]
+skills = "A great sword swung in wide arcs, and a hunter's patience."
+beside = "Calls out where a foe is closing, and says little else."
+
+)";
+
+// The shipped file without its combat lines: no combat key in its [seed], no stage set, no stage barred.
+std::string unfighting(std::string text) {
+  std::string out;
+  bool skip = false;
+  for (std::size_t at = 0; at < text.size();) {
+    const std::size_t eol = std::min(text.find('\n', at), text.size());
+    const std::string_view line(text.data() + at, eol - at);
+    if (line.starts_with("[")) skip = line.starts_with("[stages.seed]") && line.find("combat") != std::string_view::npos;
+    const bool combat = std::any_of(kPersonaCombatKeys.begin(), kPersonaCombatKeys.end(), [&](std::string_view k) {
+      return line.starts_with(k) && line.substr(k.size()).find_first_not_of(' ') != std::string_view::npos &&
+             line.substr(k.size())[line.substr(k.size()).find_first_not_of(' ')] == '=';
+    });
+    if (!skip && !combat && !line.starts_with("fights = ") && !line.starts_with("# The combat keys")) {
+      out.append(line).append("\n");
+    }
+    at = eol + 1;
+  }
+  return out;
+}
+
+// A stage's table lines (`fields`, after its id) and its own [stages.seed] (`seed`, before the next stage).
+std::string with_stage(std::string text, std::string_view stage, std::string_view fields, std::string_view seed = {}) {
+  const std::size_t id = text.find("id = \"" + std::string(stage) + "\"");
+  REQUIRE(id != std::string::npos);
+  std::size_t next = text.find("[[stages]]", id);
+  if (next == std::string::npos) next = text.size();
+  if (!seed.empty()) text.insert(next, "[stages.seed]\n" + std::string(seed) + "\n");
+  text.insert(text.find('\n', id) + 1, fields);
+  return text;
+}
+
+// The file without its combat lines, `seed` lines after its [seed] header, and `before_seed` just before that header.
+std::string blaidd_with(std::string_view seed, std::string_view before_seed = {}) {
+  std::string text = unfighting(shipped_text(kPath));
+  const std::size_t at = text.find("[seed]");
+  REQUIRE(at != std::string::npos);
+  const std::size_t eol = text.find('\n', at);
+  REQUIRE(eol != std::string::npos);
+  text.insert(eol + 1, seed);
+  text.insert(at, before_seed);
+  return text;
+}
+
+std::vector<ContentFile> fighting(std::string_view before_seed = {}) {
+  return shipped_with({over(std::string(kPath), blaidd_with(kCombat, before_seed))});
+}
+
+std::size_t persona_index(const ContentPack& pack, std::string_view id) {
+  for (std::size_t i = 0; i < pack.personas.size(); ++i) {
+    if (pack.personas[i].id == id) return i;
+  }
+  FAIL("no persona " << id);
+  return 0;
+}
+
+const Card& card_named(const std::vector<Card>& cards, std::string_view id) {
+  for (const Card& c : cards) {
+    if (c.id == id) return c;
+  }
+  FAIL("no card " << id);
+  return cards.front();
+}
+
+std::string reply_of(const std::vector<std::string>& lines) {
+  const nlohmann::json j = {{"lines", lines}};
+  return j.dump();
+}
+
+}  // namespace
+
+TEST_CASE("pool persona: a persona who fights seeds all eight combat keys or none, each line held to the seed rules") {
+  // The shipped personas: the four who fight (Lore's S1), every line clean.
+  const Identity shipped = loaded(builtin_content());
+  CHECK(shipped.persona_cards().size() == 4);
+  // All eight: one card, its seeds clean (the other three keep theirs).
+  const Identity id = loaded(fighting());
+  REQUIRE(id.persona_cards().size() == 4);
+  // Seven of eight: the content load refuses the file.
+  std::string seven(kCombat);
+  seven.erase(seven.find("answer"));
+  auto partial = load_content(shipped_with({over(std::string(kPath), blaidd_with(seven))}));
+  REQUIRE_FALSE(partial.has_value());
+  CHECK(has_problem(partial.error(), "a persona who fights seeds all eight combat keys"));
+  // A line breaking the seed rules: an earlier meeting, the Tarnished in a combat seed, a name not its own.
+  std::string bad(kCombat);
+  bad.replace(bad.find("Here it comes. Stand fast."), 26, "Back again, Tarnished?");
+  bad.replace(bad.find("Down it goes."), 13, "Tell Ranni it fell.");
+  const auto refused = identity_of(shipped_with({over(std::string(kPath), blaidd_with(bad))}));
+  REQUIRE_FALSE(refused.has_value());
+  CHECK(has_problem(refused.error(), "seed.engaged[0]: implies an earlier meeting"));
+  CHECK(has_problem(refused.error(), "seed.engaged[0]: names the Tarnished"));
+  CHECK(has_problem(refused.error(), "seed.foe_fell[1]"));
+}
+
+TEST_CASE("pool persona: its card: its stages as variants, its own name, its seeds, no ambient lines, its hash") {
+  const std::vector<ContentFile> files = fighting();
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files);
+  const std::size_t i = persona_index(pack, "blaidd");
+  const Persona& p = pack.personas[i];
+  CHECK(persona_fights(p));
+  const Card* c = id.persona_card(i);
+  REQUIRE(c != nullptr);
+  CHECK(id.persona_card(persona_index(pack, "melina")) == nullptr);  // one who never fights
+  CHECK(c->id == "persona:blaidd");
+  CHECK(persona_of(*c) == "blaidd");
+  CHECK(persona_of(*id.cards().find("vulgar_militia")).empty());
+  CHECK(c->label_fallback == "Blaidd");
+  CHECK(c->lexicon == std::vector<std::string>{"Blaidd"});
+  CHECK(c->bark_words_max == kPersonaBarkWordsMax);
+  CHECK_FALSE(c->ambient);
+  CHECK(c->may_speak());
+  REQUIRE(c->variants.size() == p.stages.size());
+  for (std::size_t s = 0; s < p.stages.size(); ++s) CHECK(c->variants[s].id == p.stages[s].id);
+  CHECK(c->seed.size() == kPersonaCombatKeys.size());
+  CHECK(c->seed.at("engaged")[0] == "Here it comes. Stand fast.");
+  CHECK_FALSE(c->seed.contains("greet"));  // its greetings are its own lines', never a bark key's
+  // The pool hash: the file's alone, then both once the player's layer is merged.
+  CHECK(c->hash == p.hash);
+  CHECK(persona_pool_hash(p) == p.hash);
+  Persona layered = p;
+  layered.layer = PersonaLayer{.file = "layers/persona-blaidd.toml",
+                               .persona = "blaidd",
+                               .rev = 1,
+                               .base_hash = p.hash,
+                               .fields = nlohmann::json{{"instructions", "Speak slowly and with weight."}}};
+  const std::string h = persona_pool_hash(layered);
+  CHECK(h.size() == 8);
+  CHECK(h != p.hash);
+  layered.layer->fields["instructions"] = "Speak quickly.";
+  CHECK(persona_pool_hash(layered) != h);
+  // A title joins the lexicon without its article.
+  Persona titled = p;
+  titled.title = "the Grey Hound";
+  REQUIRE(persona_bark_card(titled));
+  CHECK(persona_bark_card(titled)->lexicon == std::vector<std::string>{"Blaidd", "Grey Hound"});
+}
+
+TEST_CASE("pool persona: its key prints and parses back; a character's key still does not") {
+  const PoolKey k{"persona:blaidd", "0123abcd4567ef89", "mistwood", "struck_hard", "vs:other"};
+  CHECK(k.text() == "persona:blaidd@0123abcd4567ef89/mistwood/struck_hard/vs:other");
+  REQUIRE(PoolKey::parse(k.text()) == k);
+  CHECK(k.vs_other());
+  for (const char* bad : {"persona:@1/-/engaged/vs:other", "character:x@1/-/engaged/vs:other"}) {
+    CAPTURE(bad);
+    CHECK_FALSE(PoolKey::parse(bad));
+  }
+}
+
+TEST_CASE("pool persona: a batch is held to the cards' rules, its own name the only proper noun") {
+  const std::vector<ContentFile> files = fighting();
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files);
+  const Lexicon lexicon = lexicon_of(pack);
+  const SpeechSanitizer sanitizer;
+  const Card& c = *id.persona_card(persona_index(pack, "blaidd"));
+  PoolChecks checks;
+  checks.card = &c;
+  checks.words = &id.cards().words;
+  checks.lexicon = &lexicon;
+  checks.sanitizer = &sanitizer;
+  const PoolKey key{c.id, c.hash, "mistwood", "engaged", "vs:other"};
+  const std::vector<std::string> lines = {
+      "Stand with Blaidd, quick.", "Make way for Ranni.", "Watch its left side.",   "Close in, close in.",
+      "Mind the claws.",          "Low and fast now.",      "It tires. Keep at it.", "Hold your ground.",
+      "Strike when it turns.",    "Again, as before."};
+  const PoolBatch b = validate_pool_batch(key, lines, checks);
+  CHECK(b.ok());
+  const auto why = [&](std::size_t i) -> std::optional<PoolRejection> {
+    for (const PoolRejection& r : b.rejected) {
+      if (r.index == i) return r;
+    }
+    return std::nullopt;
+  };
+  CHECK_FALSE(why(0));  // its own name
+  REQUIRE(why(1));
+  CHECK(why(1)->rule == BarkRule::ProperNoun);
+  REQUIRE(why(9));
+  CHECK(why(9)->rule == BarkRule::Amnesia);
+  CHECK(b.accepted.size() == 8);
+}
+
+TEST_CASE("pool persona: the prompt is the persona's block at the key's stage, its companion layer in vs:other") {
+  const std::vector<ContentFile> files = fighting(kCompanion);
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files);
+  const std::size_t i = persona_index(pack, "blaidd");
+  const Card& c = *id.persona_card(i);
+  PoolPromptInput in;
+  in.card = &c;
+  in.persona = &pack.personas[i];
+  in.variant = 1;  // after_darriwil
+  in.key = PoolKey{c.id, c.hash, c.variants[1].id, "engaged", "vs:tarnished"};
+  const auto text = [&](const PoolPromptInput& pin, std::size_t m) {
+    const auto msgs = pool_messages(files, pin);
+    REQUIRE(msgs.has_value());
+    REQUIRE(msgs->size() == 2);
+    std::string t;
+    for (const proto::Part& p : (*msgs)[m].parts) t += p.text;
+    return t;
+  };
+  const std::string sys = text(in, 0);
+  CHECK(sys.find("one named character") != std::string::npos);
+  CHECK(sys.find("Who speaks: Blaidd") != std::string::npos);
+  CHECK(sys.find("What they do: a warrior who keeps his own counsel") != std::string::npos);
+  CHECK(sys.find("Where their road stands now: The man you hunted is dead") != std::string::npos);
+  CHECK(sys.find("The only proper names they may use: Blaidd.") != std::string::npos);
+  CHECK(sys.find("nameless") == std::string::npos);
+  CHECK(sys.find("meets every foe for the first time") == std::string::npos);  // no card's clause
+  CHECK(text(in, 1).find("How the speaker fights") == std::string::npos);    // vs:tarnished: no companion layer
+  // Its base stage's road at variant 0.
+  in.variant = 0;
+  CHECK(text(in, 0).find("Where their road stands now: You wait in the misty woods") != std::string::npos);
+  // vs:other: the companion layer joins the moment.
+  in.key.ctx = "vs:other";
+  const std::string user = text(in, 1);
+  CHECK(user.find("How the speaker fights: A great sword swung in wide arcs") != std::string::npos);
+  CHECK(user.find("What the speaker says and notices beside the Tarnished: Calls out where a foe") !=
+        std::string::npos);
+  // A card's prompt has no persona block.
+  PoolPromptInput card_in;
+  card_in.card = id.cards().find("vulgar_militia");
+  card_in.key = PoolKey{"vulgar_militia", card_in.card->hash, "cutthroat", "engaged", "vs:other"};
+  const std::string card_sys = text(card_in, 0);
+  CHECK(card_sys.find("nameless") != std::string::npos);
+  CHECK(card_sys.find("Who speaks: Blaidd") == std::string::npos);
+  CHECK(text(card_in, 1).find("How the speaker fights") == std::string::npos);
+}
+
+TEST_CASE("pool persona: Prepare lines now reads no persona's stage") {
+  const std::vector<ContentFile> files = fighting();
+  const Identity id = loaded(files);
+  std::vector<Card> cards = id.cards().cards;
+  cards.insert(cards.end(), id.persona_cards().begin(), id.persona_cards().end());
+  PoolPath path;
+  path.attach(true);
+  path.set_cards(cards);
+  std::vector<proto::DbRequest> db;
+  path.pump(db);
+  // Every card's older lines retire at load, the persona's among them.
+  CHECK(std::any_of(db.begin(), db.end(), [&](const proto::DbRequest& r) {
+    const auto* x = std::get_if<db::PoolRetire>(&r.op);
+    return x != nullptr && x->card == "persona:blaidd" && x->card_hash == card_named(cards, "persona:blaidd").hash;
+  }));
+  for (const proto::DbRequest& r : db) REQUIRE(path.on_result(proto::DbResult{r.seq, db::Done{}}, 0));
+  db.clear();
+  REQUIRE(path.prebake(cards));
+  path.pump(db);
+  CHECK(std::any_of(db.begin(), db.end(), [](const proto::DbRequest& r) {
+    const auto* q = std::get_if<db::PoolQuery>(&r.op);
+    return q != nullptr && q->card == "vulgar_militia";
+  }));
+  CHECK(std::none_of(db.begin(), db.end(), [](const proto::DbRequest& r) {
+    const auto* q = std::get_if<db::PoolQuery>(&r.op);
+    return q != nullptr && q->card.starts_with("persona:");
+  }));
+  CHECK_FALSE(path.met("persona:blaidd", card_named(cards, "persona:blaidd").hash));
+}
+
+TEST_CASE("pool persona: the job fills its combat keys at its stage, vs:other first when it can be summoned") {
+  const std::vector<std::string> good = {
+      "Keep moving, don't let it pin you.", "Stay low and strike at its flank.", "Hold steady, this fight goes on.",
+      "Watch its reach, it hits hard.",     "Back to back, we see this through.", "Give it nowhere to turn.",
+      "Eyes up, it still stands.",          "Grit your teeth and fight on.",      "Make every blow count."};
+  for (const bool summoned : {false, true}) {
+    CAPTURE(summoned);
+    const std::vector<ContentFile> files = fighting(summoned ? kCompanion : std::string_view());
+    const ContentPack pack = pack_of(files);
+    const Identity id = loaded(files);
+    const Predicates predicates;
+    const Directory dir = Directory::build(pack, Realm::Game, predicates);
+    const Lexicon lexicon = lexicon_of(pack);
+    const Triggers triggers = *Triggers::from(pack.others);
+    const SpeechSanitizer sanitizer;
+    std::vector<ContentFile> prompts;
+    for (const ContentFile& f : files) {
+      if (f.path.starts_with("prompts/pool/") || f.path.starts_with("prompts/registers/")) prompts.push_back(f);
+    }
+    std::vector<Card> cards = id.cards().cards;
+    cards.insert(cards.end(), id.persona_cards().begin(), id.persona_cards().end());
+    const Card& c = card_named(cards, "persona:blaidd");
+    PoolPath path;
+    std::vector<proto::DbRequest> db;
+    std::vector<proto::LlmRequest> llm;
+    path.attach(true);
+    path.set_cards(cards);
+    // Met at the stage it is at: that stage's keys, read and found empty.
+    path.saw(c, "after_darriwil");
+    path.pump(db);
+    for (const proto::DbRequest& r : db) {
+      if (const auto* q = std::get_if<db::PoolQuery>(&r.op)) {
+        CHECK(q->card == c.id);
+        CHECK(q->variant == "after_darriwil");
+        db::PoolRows rows;
+        rows.card = q->card;
+        rows.card_hash = q->card_hash;
+        rows.variant = q->variant;
+        rows.now_ms = 1764201600000;
+        REQUIRE(path.on_result(proto::DbResult{r.seq, rows}, 0));
+      } else {
+        REQUIRE(path.on_result(proto::DbResult{r.seq, db::Done{}}, 0));
+      }
+    }
+    db.clear();
+    PoolJobInput in;
+    in.cards = cards;
+    in.personas = &dir;
+    in.triggers = &triggers;
+    in.prompts = prompts;
+    in.words = &id.cards().words;
+    in.lexicon = &lexicon;
+    in.sanitizer = &sanitizer;
+    in.idle_ctx = "-:night:-";
+    in.max_jobs = 60;
+    in.calm = true;
+    std::vector<std::string> keys;
+    for (Mono at = 1000; keys.size() < 8; at += 1000) {
+      path.step(at, in, llm);
+      const std::string running = path.running();
+      if (running.empty()) break;
+      keys.push_back(running);
+      if (keys.size() == 1) {
+        // Its call carries the persona's block.
+        const auto& req = std::get<proto::ChatRequest>(llm.back().body);
+        std::string sys;
+        for (const proto::Part& p : req.messages.front().parts) sys += p.text;
+        CHECK(sys.find("Who speaks: Blaidd") != std::string::npos);
+      }
+      proto::LlmEvent e;
+      e.kind = proto::EventKind::Ended;
+      e.id = llm.back().id;
+      proto::ChatResult res;
+      res.text = reply_of(good);
+      res.model = "invented-model";
+      e.chat = res;
+      path.on_llm(e, at + 500, in);
+      path.pump(db);
+      REQUIRE_FALSE(db.empty());
+      const auto* put = std::get_if<db::PoolPut>(&db.front().op);
+      REQUIRE(put != nullptr);
+      CHECK(put->card == c.id);
+      db.clear();
+    }
+    const std::string at = "persona:blaidd@" + c.hash + "/after_darriwil/";
+    const std::string first = summoned ? "vs:other" : "vs:tarnished", second = summoned ? "vs:tarnished" : "vs:other";
+    REQUIRE(keys.size() >= 4);
+    CHECK(keys[0] == at + "ally_fell/" + first);
+    CHECK(keys[1] == at + "ally_fell/" + second);
+    CHECK(keys[2] == at + "foe_fell/" + first);
+    CHECK(keys[3] == at + "foe_fell/" + second);
+    // Its combat keys and the keys no one seeds, never a card's own: no player_fell, no idle.
+    for (const std::string& k : keys) {
+      CAPTURE(k);
+      CHECK(k.starts_with(at));
+      CHECK(k.find("/player_fell/") == std::string::npos);
+      CHECK(k.find("/idle/") == std::string::npos);
+      CHECK(k.find("-:night:-") == std::string::npos);
+    }
+  }
+}
+
+TEST_CASE("pool persona: the four who fight (Lore's S1): a stage's own set served there, a barred stage no variant") {
+  const std::vector<ContentFile> files = builtin_content();
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files);  // every line of the four held to the seed rules, each stage's set too
+  std::vector<std::string> fighters;
+  for (const Card& c : id.persona_cards()) fighters.push_back(c.id);
+  std::sort(fighters.begin(), fighters.end());
+  CHECK(fighters == std::vector<std::string>{"persona:alexander", "persona:blaidd", "persona:patches", "persona:varre"});
+  const auto variant_ids = [](const Card& c) {
+    std::vector<std::string> out;
+    for (const CardVariant& v : c.variants) out.push_back(v.id);
+    return out;
+  };
+  // Each stage that bars the combat keys is no variant; every other stage is one.
+  const std::vector<std::pair<std::string_view, std::vector<std::string>>> barred = {
+      {"blaidd", {"imprisoned"}}, {"alexander", {"stuck", "stuck_again"}}, {"patches", {"wounded"}},
+      {"varre", {"maze_beaten"}}};
+  for (const auto& [who, stages] : barred) {
+    CAPTURE(who);
+    const std::size_t i = persona_index(pack, who);
+    const Persona& p = pack.personas[i];
+    const Card& c = *id.persona_card(i);
+    std::vector<std::string> want;
+    for (const PersonaStage& s : p.stages) {
+      const bool bars = std::find(stages.begin(), stages.end(), s.id) != stages.end();
+      CHECK(s.fights == !bars);
+      if (!bars) want.push_back(s.id);
+    }
+    CHECK(variant_ids(c) == want);
+    CHECK(c.seed.size() == kPersonaCombatKeys.size());
+    if (who != "blaidd") CHECK(c.variant_seed.empty());
+  }
+  // The maddened stage's own set: served at it, the persona's own everywhere else.
+  const std::size_t b = persona_index(pack, "blaidd");
+  const Persona& p = pack.personas[b];
+  const Card& c = *id.persona_card(b);
+  REQUIRE(c.variant_seed.size() == 1);
+  REQUIRE(c.variant_seed.contains("mad"));
+  CHECK(c.variant_seed.at("mad").size() == kPersonaCombatKeys.size());
+  REQUIRE(c.seed_of("mad", "engaged") != nullptr);
+  CHECK((*c.seed_of("mad", "engaged"))[0] == "No further. Not one step.");
+  CHECK(c.seed_of("sworn", "engaged") == &c.seed.at("engaged"));
+  CHECK(c.seed_of("mad", "greet") == nullptr);
+  std::size_t mad = 0;
+  while (p.stages[mad].id != "mad") ++mad;
+  CHECK(p.seed_at(mad, "low_hp")[0] == "Legs, hold. Hold!");
+  CHECK(p.seed_at(mad - 1, "low_hp") == p.seed_at(0, "low_hp"));
+  // The pools read a stage that bars the keys not at all, and the maddened stage as any other.
+  const std::vector<Card> cards(id.persona_cards().begin(), id.persona_cards().end());
+  PoolPath path;
+  path.attach(true);
+  path.set_cards(cards);
+  std::vector<proto::DbRequest> db;
+  path.pump(db);
+  for (const proto::DbRequest& r : db) REQUIRE(path.on_result(proto::DbResult{r.seq, db::Done{}}, 0));
+  db.clear();
+  path.saw(c, "imprisoned");
+  path.pump(db);
+  CHECK(db.empty());
+  path.saw(c, "mad");
+  path.pump(db);
+  REQUIRE(db.size() == 1);
+  const auto* q = std::get_if<db::PoolQuery>(&db[0].op);
+  REQUIRE(q != nullptr);
+  CHECK(q->variant == "mad");
+}
+
+TEST_CASE("pool persona: a stage's combat set is all eight keys or none, only where the persona fights, never barred") {
+  const auto problems = [](const std::string& text) {
+    auto r = load_content(shipped_with({over(std::string(kPath), text)}));
+    REQUIRE_FALSE(r.has_value());
+    return r.error();
+  };
+  const std::string fights = blaidd_with(kCombat);
+  const std::string calm = unfighting(shipped_text(kPath));
+  std::string seven(kCombat);
+  seven.erase(seven.find("answer"));
+  // Seven keys at a stage.
+  CHECK(has_problem(problems(with_stage(fights, "sworn", "", seven)), "stages[2].seed: a stage's combat keys are all eight"));
+  // A stage's set where the persona has none of its own.
+  CHECK(has_problem(problems(with_stage(calm, "sworn", "", kCombat)), "combat keys at a stage need the persona's own"));
+  // `fights`: only false, only where the persona fights, never beside a set of the stage's own.
+  CHECK(has_problem(problems(with_stage(fights, "sworn", "fights = true\n")), "fights: written only as false"));
+  CHECK(has_problem(problems(with_stage(calm, "sworn", "fights = false\n")), "fights: only a persona who fights"));
+  CHECK(has_problem(problems(with_stage(fights, "sworn", "fights = false\n", kCombat)),
+                    "fights: a stage that bars the combat keys carries none of its own"));
+  // A stage's set is held to the seed rules under its own name.
+  std::string bad(kCombat);
+  bad.replace(bad.find("Here it comes. Stand fast."), 26, "Back again, are you?");
+  const auto refused = identity_of(shipped_with({over(std::string(kPath), with_stage(fights, "sworn", "", bad))}));
+  REQUIRE_FALSE(refused.has_value());
+  CHECK(has_problem(refused.error(), "stages.sworn.seed.engaged[0]: implies an earlier meeting"));
+  // Clean, it loads, and the later stages keep it until one sets its own.
+  const std::vector<ContentFile> files = shipped_with({over(std::string(kPath), with_stage(fights, "sworn", "", kCombat))});
+  const ContentPack pack = pack_of(files);
+  const Identity id = loaded(files);
+  const Card& c = *id.persona_card(persona_index(pack, "blaidd"));
+  CHECK(c.variant_seed.empty());  // the same lines as the persona's own
+}

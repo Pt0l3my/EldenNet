@@ -618,7 +618,7 @@ behind its in-game check, as the shipped checks record holds nothing.
   conversation and its 3 s), the speaker's (alive, awake, a voice, allowed), the fight's range and an idle remark's
   ring. Each reads the checks record: unknown means held. The speaker rules of NPC §9.2, ties within 2 m to the one on
   screen, then the lower handle. Augur's squads, AllyDied's side and the stance's `ally` are by card (NPC §9.3).
-- **Serving** (`serving.hpp`): NPC §9.5's `pick_line`: generated lines (none until the pools), then seeds; never the
+- **Serving** (`serving.hpp`): NPC §9.5's `pick_line`: generated lines (the pools' cache, below), then seeds; never the
   key's ring of 6, the speaker's set or the squad's last line; then the ring's oldest the speaker has not said; then the
   speaker's least recently said (O31). The rng is BLAKE3 over the event, the speaker, the journey and a seed root (0 in
   game). Rings, sets and squads' last lines live in RAM and clear on loading.
@@ -627,14 +627,57 @@ behind its in-game check, as the shipped checks record holds nothing.
   `UiModel::barks` (deadline, epoch, the label's hold); `UiEvent::BarkShown` makes a K `NpcSaid` (6 s; `motive` the
   catalogue's id; never stored), `BarkDropped` lets it go. Lines not yet shown meet the gates again each step; shown
   ones only the interrupts (epoch, native talk within 20 m, loading, a conversation, a fight near an ambient line), and
-  go after the feed's 4 s. Pool-only triggers ask for nothing yet. `Core` steps it after the conversation, builds its
-  world from Augur's and who.hpp, gives the NpcSaid its id and audience, and lists its notes in `Outputs::barks`.
+  go after the feed's 4 s. Pool-only triggers speak only once their key holds a generated line. `Core` steps it after
+  the conversation, builds its world from Augur's and who.hpp, gives the NpcSaid its id and audience, and lists its
+  notes in `Outputs::barks`.
 - **For the surfaces** (v0.4 slice 3): a line's surface is Label (a label with its feed line, where the overlay has
   the camera) unless `features.labels` is off, then Feed; its name is a persona's, or a card's `label_fallback` until
   the runtime NpcName reaches the core (the feed and the chevron show it; an on-screen label never does). After each
   step the core asks the render feed for the heads of the model's Label lines' speakers (`SetTracked`, each once, at
   most eight, whenever they change, and `SetTracked{}` once none is left). The overlay's side is en-overlay's
   `barks.hpp`.
+- **Bark pools' lines** (S13.2.a slice 9 part b; NPC §9.5; `pool_path.hpp`). `PoolCache` holds a card variant's
+  generated lines by pool key (`{card}@{hash}/{variant}/{trigger}/{ctx}`), at most 16 a key, oldest first, each
+  `LineRef` marked generated with `pool_line_id` (FNV-1a over `pool/<row id>`). The scheduler reads it for a `pool` or
+  `pool_then_seed` trigger of a card, before the seeds: the exact key, or for `idle` the first of `{r}:{t}:{w}`,
+  `{r}:{t}:-` and `{r}:-:-` that holds lines, served under that key. `PoolPath` asks T9 for them once the shell says it
+  holds the pools file (`CoreInput::Account`'s `pools`): at each content load it empties the cache and retires every
+  card's lines of another hash (`PoolRetire`), and the first time a card variant is in the bark world in a session it
+  reads the variant (`PoolQuery`, answered `PoolRows`). Its requests have their own sequence numbers (`kPoolSeq` up),
+  and `Core::on_store` routes their answers to it first. `PoolsOff`, or `Failed` with `NotOpen` or `TooNew`, turns the
+  pools off for the session and drops what waits: seeds serve. The eval gives no `pools`, so it serves seeds alone.
+- **Bark pools' job** (S13.2.a slice 9 part c; NPC §9.5; `pool_path.hpp`, `bark_pool.hpp`). `PoolPath::step` fills the
+  keys of the variants T9 has answered for, one job at a time, after 60 s of calm (`Core::run_pools`: in the world,
+  the AI allowed and not paused, nobody engaged, no boss bars; no journey needed, the pools are every journey's), at
+  most `pools.max_jobs_per_session` a session (0 is off). A variant's keys are its card's `pool` and `pool_then_seed`
+  triggers in triggers.toml's order: `vs:tarnished`, then `vs:other` where the trigger's event can set two others
+  against each other (`meets_others`), and `idle`'s key where the Tarnished is (`idle_ctx`) for a card with ambient
+  lines; a card that may not speak asks for none. A key is wanted with no state, or `pending`, or `failed` past its
+  wait (the store's `next_try_at` less its `now_ms`, counted from the read). The call is `bark_pool`'s, Background,
+  `pool_messages` with the key's latest lines and `pool_schema()`, from `kPoolRequests` (2^51) up, which
+  `Core::step` routes to `PoolPath::on_llm` before the memory job's. A reply that `parse_pool_reply` reads and
+  `validate_pool_batch` passes (8 or more lines, at the Faithful level) goes into the file (`PoolPut`, each line with
+  its `normalised_line`, the answering model as its fingerprint) and the variant is read again, so serving has it at
+  once; otherwise the job is tried once more 5 s later, at a calm step, with `pool_reminder`'s line on what the batch
+  missed (none after a provider's failure), and a second failure writes the key `failed` (`timed out`, `refused`,
+  `failed`, `unreadable` or `too few`) with an hour's wait. A content load, or the pools going off, drops the job; its
+  late reply finds none. The prompt holds the Lore session's sheet G1: a status key's moment in NPC §7.5's own nouns
+  (`PoolKey::status`), the foe named as the Tarnished in every moment with that opponent, an answer's moment in words,
+  every foe met for the first time, anyone else as they or them, and about half the lines on a given hour or sky; a
+  frostbite key's lines may say "frost" and "frosty". Part (d): while a conversation is open on a local model
+  (`NetHealth::dialogue_local`, the DLL's word) no job starts and a running one is cancelled and given back
+  (`PoolPath::yield`); each call is a row of the Requests page (`CallNote::Batch`, the card's label as its speaker),
+  read pool filled when its lines went in (`Filled`) and not shown when they were refused (`Withheld` by request).
+  An answer to an idle mutter is a mutter's (the Lore session's e231).
+- **Prepare lines now and the Prepared lines card** (part d2; PAGES §4.6.2; `pool_path.hpp`, en-proto's `pools.hpp`).
+  `CoreInput::Prebake` (the pages' `pools.prebake`, refused while `pools.max_jobs_per_session` is 0, AI is paused or no
+  content is loaded) has `PoolPath::prebake` read every variant of each card that may speak, met or not, and fill
+  their wanted keys one batch at a time at rest (`PoolJobInput::rest`: the title, or the world's calm without its
+  minute's hold), its batches counted apart (`prebake_jobs`), outside the session's cap; it ends when nothing it read
+  is wanted, or at a content load, the cap set to 0 or the pools going off. `Core::pools_view` is the card's
+  projection: its `PoolState`, the first that holds in `run_pools`' order (Closed, Unavailable, Off, Preparing,
+  Paused, Held, Talk, Fight, Prebake, Ready, Spent, Away, Calming), the session's batches, and a row per card that
+  may speak with its moments and lines as read this session (`PoolCache::counts`), never a line.
 - **Idle remarks** (the Ambient class; O14, O44): Augur's `idle_near` rule (content/eldenring/augur/ambient.toml)
   makes a card's `IdleNear` once every 30 s in its phase second, while it is unengaged, on screen and 8 to 30 m away;
   the `idle` trigger's gates hold it to `range.hear_m`, to the card's `ambient`, to no engaged hostile within 25 m and,

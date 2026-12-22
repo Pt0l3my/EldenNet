@@ -5,6 +5,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <array>
 #include <set>
 #include <string>
 #include <vector>
@@ -378,6 +379,69 @@ TEST_CASE("a decision call: a row of its own from the core's note, ended by its 
   CHECK(late.attempts == 0);  // no Started came: it never left
   CHECK(late.total_ms == 3000);
   CHECK(calls.view().usage.failures == 0);
+}
+
+TEST_CASE("a prepared-line batch: a row of its own, pool filled when its lines went in, not shown when refused") {
+  // NPC §9.5 (pools part d): the job's call on AI › Requests, the card's label as its speaker, no text.
+  CallRecord calls;
+  Outputs out;
+  out.calls.push_back(CallNote{CallNote::What::Batch, 31, 0, 0, "bark_pool", "Road brigand", {}});
+  out.calls.push_back(CallNote{CallNote::What::Batch, 32, 0, 0, "bark_pool", "Road brigand", {}});
+  out.calls.push_back(CallNote{CallNote::What::Batch, 33, 0, 0, "bark_pool", "Road brigand", {}});
+  record_step(calls, out, 1000);
+  for (const proto::CallRow& row : calls.view().rows) CHECK(row.outcome == CallOutcome::Waiting);
+  calls.event(ended(31), 2000);
+  calls.event(ended(32), 2100);
+  calls.event(ended(33, ErrorClass::TotalTimeout), 2200);
+  CHECK(calls.view().rows[2].outcome == CallOutcome::Answered);  // until the core judged its lines
+  out = Outputs{};
+  out.calls.push_back(CallNote{CallNote::What::Filled, 31, 0, 0, {}, {}, {}});
+  out.calls.push_back(CallNote{CallNote::What::Withheld, 32, 0, 0, {}, {}, {}});
+  out.calls.push_back(CallNote{CallNote::What::Filled, 99, 0, 0, {}, {}, {}});  // no row: nothing
+  record_step(calls, out, 2300);
+  const auto& rows = calls.view().rows;
+  REQUIRE(rows.size() == 3);
+  const proto::CallRow& filled = rows[2];
+  CHECK(filled.purpose == CallPurpose::PreparedBatch);
+  CHECK(filled.slot == "bark_pool");
+  CHECK(filled.speaker == "Road brigand");
+  CHECK(filled.outcome == CallOutcome::PoolFilled);
+  CHECK(filled.text.empty());
+  CHECK(filled.provider == "invented-cloud");
+  CHECK(rows[1].outcome == CallOutcome::NotShown);
+  CHECK(rows[0].outcome == CallOutcome::TimedOut);
+  CHECK(calls.view().usage.failures == 1);
+  CHECK(calls.traces().summary.calls == 0);  // a batch is no line: not traced
+  CHECK(calls.traces().rows.empty());
+}
+
+TEST_CASE("the light check's catches: counted by what came of each on the call's row, short ids only (K286 h)") {
+  // O224: a reply's catch by its conversation and reply, any other call's by its request; at most three ids, sorted,
+  // none twice; a note with no row, or naming no end, still counts nothing wrongly.
+  CallRecord calls;
+  calls.note(sent_note(7, 1, 1), 1000);
+  calls.note(CallNote{CallNote::What::Light, 7, 1, 1, "again", {}, "b22222"}, 1100);
+  calls.note(CallNote{CallNote::What::Light, 8, 1, 1, "aside", {}, "a11111 b22222"}, 1200);  // its regeneration's
+  CHECK(only(calls).light == std::array<std::uint32_t, proto::kLightEnds>{1, 1, 0, 0});
+  CHECK(only(calls).light_ids == std::vector<std::string>{"a11111", "b22222"});
+  calls.note(CallNote{CallNote::What::Light, 7, 1, 1, "cut", {}, "c33333 d44444"}, 1300);
+  CHECK(only(calls).light_ids == std::vector<std::string>{"a11111", "b22222", "c33333"});  // three at most, the first
+  CHECK(only(calls).light[static_cast<std::size_t>(proto::LightEnd::Cut)] == 1);
+  CHECK(only(calls).text.empty());  // never shown text
+  Outputs out;
+  out.calls.push_back(CallNote{CallNote::What::Batch, 31, 0, 0, "bark_pool", "Road brigand", {}});
+  out.calls.push_back(CallNote{CallNote::What::Light, 31, 0, 0, "dropped", {}, "e55555"});
+  out.calls.push_back(CallNote{CallNote::What::Light, 31, 0, 0, "dropped", {}, "e55555"});
+  out.calls.push_back(CallNote{CallNote::What::Light, 99, 0, 0, "dropped", {}, "f66666"});  // no row: nothing
+  record_step(calls, out, 1400);
+  const auto& rows = calls.view().rows;
+  REQUIRE(rows.size() == 2);
+  CHECK(rows[0].purpose == CallPurpose::PreparedBatch);
+  CHECK(rows[0].light[static_cast<std::size_t>(proto::LightEnd::Dropped)] == 2);
+  CHECK(rows[0].light_ids == std::vector<std::string>{"e55555"});
+  CHECK(proto::light_end_of("again") == proto::LightEnd::Again);
+  CHECK_FALSE(proto::light_end_of("lost").has_value());
+  CHECK(std::string(proto::words(proto::LightEnd::Aside)) == "turned aside");
 }
 
 TEST_CASE("the self-test, the model lists and a profile draft: answered, each by its purpose") {

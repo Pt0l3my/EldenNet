@@ -1478,7 +1478,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     for (Segment& seg : n.segments) {
       const Use use = seg.block == UnitBlock::Self ? Use::SelfSegment : seg.block == UnitBlock::News ? Use::NewsSegment : Use::Segment;
       // A derived segment's criteria are its membership's, in the file that gives the [belongs].
-      const std::string& file = seg.derived ? n.belongs.file : n.file;
+      const std::string& file = n.file_of(seg);
       criteria(seg.when, use, file, seg.at);
       parts(seg.parts, use, file);
     }
@@ -2503,6 +2503,7 @@ std::vector<OpenUnit> Knowledge::open_units(std::size_t subject, const FlagState
       o.version = part.versioned ? static_cast<int>(p.version) : -1;
       o.text = part.versions[p.version].text;
       o.ephemeral = seg.ephemeral;
+      o.bio = seg.bio;
       if (seg.block == UnitBlock::Known && seg.certainty) {
         o.certainty = p.cap ? std::max(*seg.certainty, *p.cap) : *seg.certainty;  // no surer than the news it rests on
       }
@@ -2688,7 +2689,7 @@ std::string Knowledge::since_line(std::size_t persona, const FlagState& fs, cons
 
 std::optional<Cue> Knowledge::cue(std::size_t persona, const FlagState& fs, const WorldView& view,
                                   const NewsRecord& news) const {
-  if (!fs.have_frame || !news.seen_pt || persona >= personas_.size()) return std::nullopt;
+  if (!news.on || !fs.have_frame || !news.seen_pt || persona >= personas_.size()) return std::nullopt;
   std::vector<KnownLine> lines = known_lines(persona, fs, view, news.seen);
   std::stable_sort(lines.begin(), lines.end(), [](const KnownLine& a, const KnownLine& b) {
     if (a.known.own_affairs != b.known.own_affairs) return a.known.own_affairs;

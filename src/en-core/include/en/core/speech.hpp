@@ -22,9 +22,12 @@
 #include <string_view>
 #include <vector>
 
-#include "en/core/gate.hpp"  // Mono
+#include "en/core/behaviour.hpp"  // Safety
+#include "en/core/gate.hpp"       // Mono
 
 namespace en::core {
+
+struct LightKeys;  // light_check.hpp
 
 // ---- The sanitizer (NPC §8.2, steps 0 to 7) ----
 
@@ -118,6 +121,7 @@ enum class HardList : std::uint8_t {
   Banned,   // banned modern and game words (§3.3)
   Promise,  // the high-confidence promise patterns
   Safety,   // the safety list at both levels; at gentle, graphic gore too (O107: kept hashed)
+  Light,    // the light check: a key of the persona's that this turn's prompt holds no form of (O224: kept hashed)
 };
 
 // The soft list (§8.3): fixed or logged, and counted by the eval.
@@ -149,8 +153,6 @@ struct LintVerdict {
   friend bool operator==(const LintVerdict&, const LintVerdict&) = default;
 };
 
-enum class Safety : std::uint8_t { Faithful, Gentle };  // `safety.level` (ARCH §11.5, O17)
-
 // What the conversation keeps between replies for the soft lint: the next reply's context carries the last reply's.
 struct LintTally {
   std::optional<std::uint8_t> opener;    // the opener the reply used, by its index in the persona's openers
@@ -174,6 +176,9 @@ struct LintContext {
   // Part A's additions, each defaulting to what changes nothing:
   std::span<const std::string> self_names;  // the persona's own names, for third-person self-reference (none: unchecked)
   std::span<const std::uint8_t> tic_max;    // each tic's max_per_conversation, in `tics`' order (missing: 1)
+  // The light check's keys that may fire in this reply (light_check.hpp: the persona's, without those the turn's
+  // prompt silenced); none: the check is off, or the persona has no keys.
+  std::shared_ptr<const LightKeys> light;
 };
 
 // One reply's lint: its sentences in order, each checked once.

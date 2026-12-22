@@ -59,9 +59,10 @@ struct ContentReload {
 struct ContentView {
   std::uint64_t revision = 0;  // changes whenever anything below does
   bool loaded = false;         // a load has succeeded this session: the content below is in use
-  // The shipped content: the cast EldenNet voices in this realm (the shipped index's personas, test personas apart, and
-  // its cards: v0.2 ships none), and whether it holds knowledge and event rules (told as included, never counted).
+  // The shipped content: the cast EldenNet voices in this realm (the shipped indexes' personas and characters, test ones
+  // apart, and its cards: v0.2 ships none), and whether it holds knowledge and event rules (told as included, never counted).
   std::uint32_t personas = 0;
+  std::uint32_t characters = 0;
   std::uint32_t cards = 0;
   bool knowledge = false;
   bool rules = false;
@@ -71,6 +72,7 @@ struct ContentView {
   // What disable.toml turns off in the content in use: personas and cards by id, in its order; knowledge entries,
   // triggers and rules by count. v0.2's content layer turns off personas alone (the rest is warned "not read").
   std::vector<std::string> off_personas;
+  std::vector<std::string> off_characters;
   std::vector<std::string> off_cards;
   std::uint32_t off_knowledge = 0;
   std::uint32_t off_triggers = 0;

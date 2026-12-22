@@ -5,7 +5,9 @@
 // Each sentence, as the sanitizer gave it, is checked once, in order:
 //   - hard (NPC §8.3): the safety list's fingerprints (at both levels; at `gentle` its gore list too), the
 //     high-confidence promise patterns, the banned words (game mechanics, meta, modern idiom, modern objects and the
-//     real world, assistant-speak). The worst hits first: safety, then promise, then banned. A hit decides NPC §8.4's
+//     real world, assistant-speak); and, where the conversation gives them (LintContext::light), the light check's keys
+//     that may fire in this reply (light_check.hpp; O224). The worst hits first: safety, then the light check, then
+//     promise, then banned. A hit decides NPC §8.4's
 //     action: in the reply's first sentence (none passed yet) Regenerate on a first try and Deflect on the
 //     regeneration; later, Stop at the previous sentence. After an action that ends the reply, every later sentence
 //     answers Stop with the same list.
@@ -101,6 +103,10 @@ inline constexpr std::int64_t kLexiconFormat = 1;
 // Whether a list's entry stands in `words` (lint_words' form): whole words in order, a prefix entry's last word
 // matching any word it begins. The lint's own matching, for the cards' seed lints.
 [[nodiscard]] bool lexicon_matches(const std::vector<std::string>& words, const std::vector<LexiconEntry>& list);
+// The lint's hard lists alone, as it checks a sentence (NPC §8.4: the safety list, its `gentle` part at that level
+// alone, then the promise patterns with their refusals, then banned.toml's words): for lines no conversation lints, the
+// bark pools' (§9.5 validation step 3).
+[[nodiscard]] std::optional<HardList> hard_hit(const Lexicon& lexicon, std::string_view text, Safety safety);
 
 // ---- The lint ----
 

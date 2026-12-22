@@ -30,7 +30,7 @@ when      = ["since('manor_reunion')"]
 news      = "w:manor_lord_fallen"
 spoiler   = 2
 lexicon   = []
-text      = "The talk in the manor is that the master of the house has met his end inside his own mountain."
+text      = "The master of the manor has met his end inside his own mountain."
 
 # ---- Block 3, his own road ----
 

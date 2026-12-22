@@ -452,6 +452,85 @@ TEST_CASE("x1: C9's set: six test questions for each of forty characters, one jo
   }
 }
 
+namespace {
+
+// The text of a re-run's item for a persona and turn, or nothing.
+std::string sent_at(const std::vector<X1Item>& items, std::string_view persona, std::size_t turn) {
+  for (const X1Item& i : items) {
+    if (i.persona == persona && i.turn == turn) return i.messages.dump();
+  }
+  return {};
+}
+
+}  // namespace
+
+TEST_CASE("x1: C9's and W3's re-runs after sheet R2: the first run's turns, each keeping its id and its prompt") {
+  const std::filesystem::path c9 = kX1.parent_path() / "c9";
+  const auto full = parse_x1_set(*read_file((c9 / "c9.toml").string(), 256 * 1024), c9);
+  const auto rerun = parse_x1_set(*read_file((c9 / "c9-rerun.toml").string(), 256 * 1024), c9);
+  REQUIRE(full.has_value());
+  REQUIRE_MESSAGE(rerun.has_value(), (rerun.has_value() ? std::string() : rerun.error()));
+  // The full set's runs of the re-run's characters, every turn, built as the full set builds them (the whole set takes
+  // half an hour under ASan).
+  X1Set narrow = *full;
+  std::erase_if(narrow.runs, [&](const X1Run& r) {
+    return std::none_of(rerun->runs.begin(), rerun->runs.end(),
+                        [&](const X1Run& x) { return x.scenario == r.scenario && x.code == r.code; });
+  });
+  REQUIRE_FALSE(narrow.runs.empty());
+  const auto all = build_x1_items(narrow);
+  const auto some = build_x1_items(*rerun);
+  REQUIRE(all.has_value());
+  REQUIRE_MESSAGE(some.has_value(), (some.has_value() ? std::string() : some.error()));
+  REQUIRE(some->size() == 21);
+  for (const X1Item& i : *some) {
+    INFO(i.id);
+    const auto same = std::find_if(all->begin(), all->end(), [&](const X1Item& a) { return a.id == i.id; });
+    REQUIRE(same != all->end());
+    CHECK(i.messages == same->messages);
+    CHECK(i.topics == same->topics);
+  }
+  // The guide stands on her road at C9's own states (R2, note 1), her first meeting's manner gone from them.
+  for (const std::size_t t : {std::size_t{3}, std::size_t{5}}) {
+    INFO(t);
+    const std::string melina = sent_at(*some, "melina", t);
+    CHECK(melina.find("you keep for another time") == std::string::npos);
+    CHECK(melina.find("Erdtree") != std::string::npos);
+  }
+  CHECK(sent_at(*all, "melina", 1).find("you keep for another time") != std::string::npos);
+  CHECK(sent_at(*some, "millicent", 2).find("you want only for the pain to ease") != std::string::npos);
+  CHECK(sent_at(*some, "sellen", 1).find("cast out as a heretic") != std::string::npos);
+  CHECK(sent_at(*some, "sellen", 1).find("no part of a pupil's first lessons") != std::string::npos);
+  CHECK(sent_at(*some, "hewg", 1).find("none of them put it on you") != std::string::npos);
+  CHECK(sent_at(*some, "d", 1).find("a hunter's business is with the dead") != std::string::npos);
+  // His argument stands only on his stage of the capital's king fallen (R2, line 6).
+  CHECK(sent_at(*some, "shabriri", 2).find("will cost their maiden her life") == std::string::npos);
+  CHECK(sent_at(*some, "shabriri", 4).find("will cost their maiden her life") != std::string::npos);
+  CHECK(sent_at(*some, "shabriri", 6).find("will cost their maiden her life") != std::string::npos);
+  CHECK(sent_at(*some, "shabriri", 4).find("You are not the man whose body this is") != std::string::npos);
+  const auto packs = x1_jobpacks(*rerun, *some);
+  REQUIRE(packs.has_value());
+  REQUIRE(packs->size() == 1);
+  CHECK((*packs)[0].name == "c9-rerun");
+  CHECK((*packs)[0].runs == 63);
+
+  // W3's S7, whose two queens now stand apart by name and by academy.
+  const std::filesystem::path w3 = kX1.parent_path() / "w3";
+  const auto w3_set = parse_x1_set(*read_file((w3 / "w3-rerun.toml").string(), 256 * 1024), w3);
+  REQUIRE_MESSAGE(w3_set.has_value(), (w3_set.has_value() ? std::string() : w3_set.error()));
+  const auto s7 = build_x1_items(*w3_set);
+  REQUIRE(s7.has_value());
+  REQUIRE(s7->size() == 1);
+  const std::string sent = (*s7)[0].messages.dump();
+  CHECK(sent.find("The academy's queen, who keeps to its great library by the lake") != std::string::npos);
+  CHECK(sent.find("Of Marika, the queen whose Ring it was") != std::string::npos);
+  CHECK(sent.find("The queen who keeps") == std::string::npos);
+  const auto w3_packs = x1_jobpacks(*w3_set, *s7);
+  REQUIRE(w3_packs.has_value());
+  CHECK((*w3_packs)[0].name == "w3-rerun");
+  CHECK((*w3_packs)[0].runs == 3);
+}
+
 TEST_CASE("x1: O208's set: the prisoner and four beside him, every turn rendered, one jobpack, both levels") {
   const std::filesystem::path folder = kX1.parent_path() / "o208";
   const auto text = read_file((folder / "o208.toml").string(), 256 * 1024);

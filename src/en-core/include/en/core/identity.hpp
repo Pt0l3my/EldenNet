@@ -11,6 +11,10 @@
 // index gives the persona that character's row and keeps it `test_only`; so the binding lives in a test fixture, and
 // holds only in the Eval realm.
 //
+// A character profile (NPC §4.5, §2.3 step 2) binds by a verified NpcParam row or entity id, after every persona, and
+// by the boss bar it holds now; an unverified binding of a character's binds no one, as if there were no profile
+// (nothing speaks on an unverified binding). The player's mount is never one (built-in rule (f), who.hpp).
+//
 // v0.2 reads no text and no params, so `expect_name_id` is not checked (row_ok, NPC §2.3) and the name is the
 // record's `display_name_fallback` (the runtime NpcName wins once text is read, §2.7).
 #include <cstddef>
@@ -28,6 +32,9 @@
 
 namespace en::core {
 
+inline constexpr std::uint32_t kMountModel = 8000;  // the player's mount's character id (ER05 §3)
+inline constexpr std::uint8_t kChrTypeWhiteSummonNpc = 19;  // ER01 §5.2: a summoned NPC
+
 enum class Realm : std::uint8_t {
   Game,  // the DLL in the game: test_only personas never resolve
   Eval,  // the self-test, the eval and the tests: they do
@@ -37,8 +44,9 @@ enum class Realm : std::uint8_t {
 struct Binding {
   std::size_t persona = 0;  // the persona's index in the directory's pack
   std::string form;         // the row's form: default, summon, ...
-  bool verified = false;    // the row (or entity id) is verified
-  enum class Path : std::uint8_t { Param, Entity } path = Path::Param;
+  bool verified = false;    // the row, entity id or bar is verified
+  enum class Path : std::uint8_t { Param, Entity, Bar } path = Path::Param;
+  bool character = false;   // a character profile's (NPC §4.5)
 
   friend bool operator==(const Binding&, const Binding&) = default;
 };
@@ -48,15 +56,30 @@ class IdentityIndex {
   IdentityIndex() = default;
   [[nodiscard]] static IdentityIndex build(const ContentPack& pack, Realm realm);
 
-  // 1. the exact NpcParam row; 2. a non-zero entity id. Nothing else binds a persona.
+  // A persona by the exact NpcParam row, then by a non-zero entity id (nothing else binds a persona); then a character
+  // the same way.
   [[nodiscard]] std::optional<Binding> resolve(const proto::Chr& chr) const;
+  // The character bound to the boss bar this one holds (`name_id`, the bar's), whose row agrees where the binding
+  // names one.
+  [[nodiscard]] std::optional<Binding> resolve_bar(const proto::Chr& chr, std::int32_t name_id) const;
   [[nodiscard]] Realm realm() const noexcept { return realm_; }
-  [[nodiscard]] std::size_t rows() const noexcept { return by_param_.size() + by_entity_.size(); }
+  [[nodiscard]] std::size_t rows() const noexcept {
+    return by_param_.size() + by_entity_.size() + character_by_param_.size() + character_by_entity_.size() +
+           by_bar_.size();
+  }
 
  private:
   Realm realm_ = Realm::Game;
   std::unordered_map<std::uint32_t, Binding> by_param_;
   std::unordered_map<std::uint32_t, Binding> by_entity_;
+  std::unordered_map<std::uint32_t, Binding> character_by_param_;
+  std::unordered_map<std::uint32_t, Binding> character_by_entity_;
+  struct Bar {
+    std::uint32_t name_id = 0;
+    std::uint32_t expect_param = 0;  // 0: any holder
+    Binding binding;
+  };
+  std::vector<Bar> by_bar_;  // in the index's order
 };
 
 // What the core knows of its personas: the content pack, the index built from it for a realm, and each stage's `when`

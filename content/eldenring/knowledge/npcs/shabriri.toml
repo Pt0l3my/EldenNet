@@ -5,7 +5,8 @@
 schema = 1
 npc    = "shabriri"
 drafted = "assisted"
-review  = "P26-the-witch-the-guide-and-the-voice"
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P26-the-witch-the-guide-and-the-voice.
+review  = "R2-a-line-for-each-hole"
 
 # ---- Block 3, his own road (tracks.md §17): opened by his one stage ----
 
@@ -13,7 +14,16 @@ review  = "P26-the-witch-the-guide-and-the-voice"
 [[segment]]
 id      = "taken"
 block   = "self"
-when    = ["during('taken')"]
+when    = ["since('taken')"]          # at every stage, the capital's one too (R2)
 spoiler = 3
 lexicon = ["Three", "Fingers"]
 text    = "You are not the man whose body this is: he died, and gave it up to you. Your name is Shabriri. You urge this Tarnished to seek the Three Fingers beneath the capital, take the flame of frenzy from them, and be its lord."
+
+# His argument, once the capital's king has fallen (level 3; sheet R2, line 6): made outright where he stands,
+# and only past the capital, so on that stage alone, never at a state before it.
+[[segment]]
+id      = "argument"
+block   = "self"
+when    = ["during('past_capital')"]
+spoiler = 3
+text    = "You tell them the fire they seek will cost their maiden her life, and that the flame of frenzy, taken by their own hand, would leave her living."

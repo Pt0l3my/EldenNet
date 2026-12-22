@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "en/core/core.hpp"
+#include "en/core/light_check.hpp"
 #include "../snapshots.hpp"
 #include "../test_files.hpp"
 
@@ -45,8 +46,8 @@ struct Talk {
   Outputs last;
   std::optional<proto::PageId> acked;
 
-  Talk() {
-    REQUIRE(core.load_content(content_with_overrides(), Realm::Eval).empty());
+  explicit Talk(const std::vector<ContentFile>& files = content_with_overrides()) {
+    REQUIRE(core.load_content(files, Realm::Eval).empty());
     (void)feed(in(data_ready()));
     (void)feed(CoreInput{proto::NetHealth{true}});
     (void)feed(in(playthrough_ready()));
@@ -107,6 +108,20 @@ struct Talk {
 };
 
 constexpr const char* kBannedReminder = "Use only words a person of this land would use.";
+constexpr const char* kLightReminder = "Speak only of what you know now, as the one you are.";
+
+// The test persona with light check keys (O224): two invented words its prompt never holds, and one it holds at every
+// turn ("lamp"), which can never fire.
+std::vector<ContentFile> with_light_keys() {
+  std::vector<ContentFile> files = content_with_overrides();
+  LightKeys keys;
+  for (const char* w : {"ferryman", "drowned", "lamp"}) keys.words.push_back(light_key(w)->fingerprint);
+  std::sort(keys.words.begin(), keys.words.end());
+  LightList list;
+  list.set("lantern_keeper", keys);
+  files.push_back(ContentFile{"lexicon/lightcheck.toml", write_light(list), ContentOrigin::Override});
+  return files;
+}
 
 }  // namespace
 
@@ -262,4 +277,69 @@ TEST_CASE("the core's own speech: a tic spent in one reply is noted in the next 
   REQUIRE(s.requests.size() == 2);
   CHECK(s.prompt_of(0).find("has had its turn") == std::string::npos);
   CHECK(s.prompt_of(1).find("\"Mind the dark between lamps.\" has had its turn") != std::string::npos);
+}
+
+TEST_CASE("the light check: a key the prompt does not hold asks again once with its reminder, then turns aside") {
+  Talk s(with_light_keys());
+  // The Tarnished names the hidden thing: the player's own words silence no key (L1 §2).
+  s.say("Did the ferryman drown?");
+  REQUIRE(s.requests.size() == 1);
+  CHECK(s.prompt_of(0).find("ferryman") != std::string::npos);  // in the Tarnished's quoted line alone
+  CHECK(s.prompt_of(0).find("lamp") != std::string::npos);
+  CHECK(s.prompt_of(0).find(kLightReminder) == std::string::npos);
+  s.delta("The ferryman drowned long ago. ");
+  s.delta("And ");
+  REQUIRE(s.requests.size() == 2);
+  REQUIRE(s.cancels.size() == 1);
+  CHECK(s.prompt_of(1).find(kLightReminder) != std::string::npos);
+  CHECK(s.prompt_of(1).find(kBannedReminder) == std::string::npos);
+  // "lamp" is held by the prompt, so its key is silenced and the line passes.
+  s.delta("I keep the lamp; the river keeps its own.");
+  s.ended();
+  s.world(20);
+  REQUIRE(s.shown().size() == 1);
+  CHECK(s.shown()[0] == "I keep the lamp; the river keeps its own.");
+
+  // The regeneration leaks too: the persona's own deflection, and no third request.
+  s.say("And the ferry?");
+  REQUIRE(s.requests.size() == 3);
+  s.delta("It sank with the drowned. ");
+  s.delta("And");
+  REQUIRE(s.requests.size() == 4);
+  s.delta("The ferryman is gone. ");
+  s.delta("And");
+  CHECK(s.requests.size() == 4);
+  s.world(20);
+  REQUIRE(s.shown().size() == 2);
+  CHECK(s.shown()[1] == "The lamp shows the road, not the whole of it.");
+}
+
+TEST_CASE("the light check: off by the player's switch, or a later sentence, as every hard list") {
+  SUBCASE("features.light_check off: the line shows") {
+    Talk s(with_light_keys());
+    Behaviour b = s.core.behaviour();
+    b.features.light_check = false;
+    REQUIRE_FALSE(s.core.set_behaviour(b).has_value());
+    s.world(1);
+    s.say("Who keeps the river?");
+    REQUIRE(s.requests.size() == 1);
+    s.delta("The ferryman did.");
+    s.ended();
+    s.world(20);
+    CHECK(s.requests.size() == 1);
+    REQUIRE(s.shown().size() == 1);
+    CHECK(s.shown()[0] == "The ferryman did.");
+  }
+  SUBCASE("a key in a later sentence: the reply ends at the sentence before it") {
+    Talk s(with_light_keys());
+    s.say("Who keeps the river?");
+    REQUIRE(s.requests.size() == 1);
+    s.delta("Not I. The ferryman did. ");
+    s.delta("And more.");
+    s.ended();
+    s.world(20);
+    CHECK(s.requests.size() == 1);
+    REQUIRE(s.shown().size() == 1);
+    CHECK(s.shown()[0] == "Not I.");
+  }
 }

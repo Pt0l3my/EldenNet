@@ -14,7 +14,9 @@ set(EN_OVERLAY_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/view.cpp ${CMAKE_CURRENT_
   ${CMAKE_CURRENT_SOURCE_DIR}/src/space.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/space_data.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/surfaces.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/choice.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/barks.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/characters.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/memory.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/characters.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/types_page.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/memory.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/monitor.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/docs_data.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/workshop.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/payloads.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/pictures.cpp)
 if(WIN32)
@@ -65,7 +67,8 @@ if(EN_BUILD_TESTS)
   set(EN_OVERLAY_TESTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_view.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_world.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_space.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_surfaces.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_characters.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_memory.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_types_page.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_memory.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_monitor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_workshop.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_barks.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_payloads.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pictures.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/alloc_count.cpp)
@@ -100,8 +103,8 @@ if(EN_BUILD_TESTS)
     add_test(NAME en_docs_build COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/docs/build.py --check)
     add_test(NAME en_docs_tests COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/docs/test_build.py)
     set(EN_GRACEUI_SOURCE "" CACHE PATH
-      "A GraceUI checkout at the pinned commit (a74e672), for its page lint and space check")
-    set(EN_GRACE_DEV "" CACHE FILEPATH "grace-dev from a Linux build of GraceUI at the pinned commit (a74e672)")
+      "A GraceUI checkout at the pinned commit (3d474fb), for its page lint and space check")
+    set(EN_GRACE_DEV "" CACHE FILEPATH "grace-dev from a Linux build of GraceUI at the pinned commit (3d474fb)")
     if(EN_GRACEUI_SOURCE)
       add_test(NAME en_pages_lint COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tests/pages/lint.py
         --graceui ${EN_GRACEUI_SOURCE} ${CMAKE_CURRENT_SOURCE_DIR}/pages/space.toml)

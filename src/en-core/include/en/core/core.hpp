@@ -48,8 +48,12 @@
 #include "en/core/memory_job.hpp"
 #include "en/core/heard.hpp"
 #include "en/core/own_lines.hpp"
+#include "en/core/pool_path.hpp"
+#include "en/proto/pools.hpp"
 #include "en/core/predicates.hpp"
 #include "en/core/situation.hpp"
+#include "en/core/seen.hpp"
+#include "en/core/fates.hpp"
 #include "en/core/speak.hpp"
 #include "en/core/store_path.hpp"
 #include "en/core/triggers.hpp"
@@ -138,6 +142,7 @@ struct CoreInput {
   struct Account {
     std::uint64_t steamid64 = 0;
     std::string why = {};  // MEM §8.2's reason, as the shell names it (one, newest, changed): recorded in meta
+    bool pools = false;    // T9 holds the bark pools' file (NPC §9.5; pool_path.hpp): its generated lines serve
   };
   // History › Memories' Forget (MEM §9.5; PAGES §4.6.5), through the space's one command path: one persona of the
   // journey, or the whole journey when `persona` is empty. Refused while a conversation is open (Core::can_forget).
@@ -164,13 +169,16 @@ struct CoreInput {
     std::uint32_t width = 0;
     std::uint32_t height = 0;
   };
+  // AI › Models' "Prepare lines now" (PAGES §4.6.2; NPC §9.5's pre-bake; pool_path.hpp), through the space's one
+  // command path, which refused it unless the pools may run. Never stored: it lasts until done or the session ends.
+  struct Prebake {};
   // C1's snapshot, C2's lifecycle message, T1's banner, the tick; then the surfaces' event (C7), the model client's
   // event (C10) and the model client's health, which the shell passes when it changes; and the player's Pause AI.
   // Then the store's answers (C8, in order), the account, the answer to the choice and the spill ring's state; a
-  // forget the pages asked, and a picture GraceUI took.
+  // forget the pages asked, a picture GraceUI took, and "Prepare lines now".
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, Picture>
+               Forget, Picture, Prebake>
       payload;
 };
 
@@ -319,17 +327,29 @@ class Core {
   [[nodiscard]] const std::vector<ContentError>& content_warnings() const noexcept { return content_warnings_; }
 
   [[nodiscard]] const Directory& directory() const noexcept { return directory_; }
+  // The loaded content's NPC types (types.toml), for the page of every allowance; null before a load.
+  [[nodiscard]] const TypeTable* npc_types() const noexcept { return identity_.loaded() ? &identity_.types() : nullptr; }
   // The last load's findings about the player's layers (profile.hpp): each layer's, a refused one's errors among them,
   // for the profile editor's states (S7.2.b).
   [[nodiscard]] const std::vector<LayerFinding>& layer_findings() const noexcept { return layer_findings_; }
   [[nodiscard]] const MemoryLog& log() const noexcept { return log_; }
   // The store's side (store_path.hpp): its mode, the choice's summary while it waits, the journey's facts.
   [[nodiscard]] const StorePath& store() const noexcept { return store_; }
+  [[nodiscard]] const PoolPath& pools() const noexcept { return pools_; }
+  // AI › Models' Prepared lines card (PAGES §4.6.2): the pools' state as the last step left it, and counts per card
+  // that may speak; never a line.
+  [[nodiscard]] proto::PoolsView pools_view() const;
   // Whether a forget may go now: the file open on the journey, and no conversation open (its rows would go under it).
   [[nodiscard]] bool can_forget(std::uint16_t journey) const noexcept;
   // The personas perceived in the newest snapshot (SP7), alive, by profile id: Home's Nearby and Playthrough's "Here
   // now"; and whether a perceived one lies dead (never "Here now"; Fell itself is the store's, a seen death, SP7).
   [[nodiscard]] std::vector<std::pair<std::string, bool>> present() const;
+  // What the Tarnished perceived lately (seen.hpp; SP7), for Home's Happening now and Recent events: the short-lived
+  // events still live at `now`, and this session's stored ones; nothing outside a world.
+  [[nodiscard]] proto::SeenEvents seen(Mono now) const;
+  // What became of each line somebody had a mind to say (fates.hpp), for Tools › Event monitor: newest first, in a
+  // world alone.
+  [[nodiscard]] std::vector<proto::LineFate> fates() const;
   // What a crop of the journey's pictures frames a persona by (S14.3.e; WHY§1164): its position in the newest snapshot
   // (the nearest character bound to it, at its feet) and that snapshot's camera; none outside a world, before the
   // content, without the camera, or with no character of it there.
@@ -415,11 +435,16 @@ class Core {
   void on_store(const proto::DbResult& r, Mono now, Outputs& out);
   void choice_model(Mono now, Outputs& out);
   void run_memory(Mono at, Outputs& out);
+  // The bark pools' job (pool_path.hpp): its calm, and what it reads.
+  void run_pools(Mono at, Outputs& out);
+  [[nodiscard]] PoolJobInput pool_input(bool calm);
   void on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& out);
   void send_memory(Mono at, Outputs& out);
+  [[nodiscard]] std::shared_ptr<const LightKeys> memory_light(std::string_view persona,
+                                                              std::span<const proto::Message> messages) const;
   void on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out);
   void on_lived_input(const proto::db::LivedInputResult& r, const std::string& persona, Mono at, Outputs& out);
-  void on_lived_reply(const proto::ChatResult& result, Mono at, Outputs& out);
+  void on_lived_reply(const proto::ChatResult& result, proto::RequestId request, Mono at, Outputs& out);
   [[nodiscard]] bool claim_holds(std::size_t persona, std::string_view key) const;
   void init();
 
@@ -482,6 +507,7 @@ class Core {
     JobFailure failure = JobFailure::None;
     bool lived = false;  // a lived job (MEM §13): its input instead of the journal's
     std::optional<LivedJobInput> lived_input;
+    std::shared_ptr<const LightKeys> light;  // the persona's keys its prompt left live (O224); null: none
   };
   // The lived layer's due counts, last updates and failed attempts, per persona (MEM §13.2), in RAM.
   std::map<std::string, LivedDue> lived_due_;
@@ -492,11 +518,21 @@ class Core {
   proto::RequestId next_memory_id_ = kMemoryRequests;
   std::vector<ContentFile> memory_prompts_;  // the pack's prompts/memory/
   std::vector<ContentFile> decision_prompts_;  // the pack's prompts/decisions/ (NPC §9.2's addressee)
+  std::vector<ContentFile> pool_prompts_;      // the pack's prompts/pool/ and prompts/registers/ (NPC §9.5's job)
+  std::shared_ptr<const LightList> light_;      // the light check's keys, from the loaded pack (O224)
+  std::shared_ptr<const SpeechLint> pool_lint_;  // the loaded lexicon, whoever's speech parts the core was given
+  std::vector<std::string> pool_names_;          // the Tarnished's name, as the job's input holds it
+  std::string pool_idle_ctx_;                    // the idle key where the Tarnished is, as the last step's barks read it
+  std::vector<Card> pool_cards_;  // the content load's cards, then its personas' who fight (part e): the job's cards
+  std::optional<Mono> pool_calm_since_;
+  proto::PoolState pool_state_ = proto::PoolState::Closed;  // as run_pools last found it
   proto::NetHealth net_;
   bool optional_tripped_ = false;   // an optional group tripped: L3 at most (ARCH §6.8)
   std::unique_ptr<proto::WorldSnapshot> last_;  // the newest snapshot, for the conversation
   std::vector<std::uint64_t> engaged_;          // the opponents the Tarnished is engaged with (Augur's events)
   RecentEvents recent_;                         // what each persona perceived lately (situation.hpp)
+  SeenLog seen_log_;                            // what the Tarnished perceived lately (seen.hpp)
+  FateLog fates_;                               // what became of each line lately (fates.hpp)
   std::vector<std::uint8_t> hostile_teams_;
 
   // Quest and world awareness, and the behaviour settings.
@@ -514,6 +550,7 @@ class Core {
   IdCache id_cache_;
   std::uint32_t content_gen_ = 0;  // +1 at every load: the cache's key
   Triggers triggers_;
+  PoolPath pools_;  // the bark pools' generated lines and their requests (NPC §9.5); its cache is barks_'s
   Barks barks_;
   // Speaking up (v0.4 slice 4; speak.hpp): this session's record of what the motive reads, for while the store is not
   // open (its facts answer while it is), by persona id; the journey's first flag frame; the "Forget this NPC"s.

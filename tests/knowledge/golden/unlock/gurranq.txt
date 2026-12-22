@@ -42,7 +42,7 @@ known topic fact s0 text lore.figures.golden_lineage.marika#children
 known topic fact s0 text lore.figures.golden_lineage.marika#churches
     Churches across the land are named for Marika.
 known topic fact s0 text lore.history.shattering.war
-    Long ago the Elden Ring was shattered, and the queen's children went to war over its shards. None of them won.
+    Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
 known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger

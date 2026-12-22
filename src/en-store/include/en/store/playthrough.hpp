@@ -141,6 +141,11 @@ namespace events {
 // BossFightStarted and BossFightEnded, perceived or not. Which foe each names, and whether it fell, is en-overlay's
 // (memory.hpp's fight_of and foes_of).
 [[nodiscard]] Result<std::vector<proto::StoredEvent>> fights_of(const Db& db, std::uint16_t journey, std::size_t n);
+// What the Tarnished perceived on the journey (`seen`, SP7; History › Events), the newest `n`, newest first, without
+// their text, each with its audience: the graces, the great fights, the persons seen, attacked, dead, fought beside or
+// spoken with in the game's own dialogue, and the Tarnished's own deaths. Flags, stages, places and talk are left out:
+// never told, or on pages of their own.
+[[nodiscard]] Result<std::vector<proto::StoredEvent>> perceived(const Db& db, std::uint16_t journey, std::size_t n);
 // The events a cut removes, summarised (O144): turns, lines addressed to the Tarnished, witnessed events, stage
 // changes, with their newest items.
 [[nodiscard]] Result<void> summarise_cut(const Db& db, const CutPlan& plan, proto::db::RollbackSummary& out);

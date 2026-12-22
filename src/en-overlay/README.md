@@ -9,14 +9,15 @@ moved it to GraceUI 0.2.5's ABI 1.2 (§19, §23, §24, §26 to §29, §33, §34 
 C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §33, §47 to §50): the lower third, the chat
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
-It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at a74e672, GraceUI
-0.2.140, ABI 1.20, protocol 1.31, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
+It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 3d474fb, GraceUI
+0.2.141, ABI 1.20, protocol 1.32, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
 page keys, D306, desktop of windows, G46, and capture bytes, D373, it does not use; its log, D323, its set_panel_bounds,
 D350 (one set of panels for the session, moved in place at each display), its pictures, D369, its pointer, D374
 (the box's mouse, proposal 0012 §3.7), and its open_page, D375 (the box's sheet opening its settings' page, §3.6), it
 calls behind their has_cap;
-built and tested against GraceUI 0.2.140, a74e672; its floor,
-0.2.137, for a step's picture in the Journey graph (D370, D371, protocol 1.31: a node's `image`, which an older
+built and tested against GraceUI 0.2.141, 3d474fb; its floor,
+0.2.141, for the space's topics past 64 (D379, protocol 1.32: 128), which an older registration refuses, with 0.2.137's
+step's picture in the Journey graph (D370, D371, protocol 1.31: a node's `image`, which an older
 registration refuses), with 0.2.135's Journey chains (D368, protocol 1.30: chains, their rows and a private detail
 family for the steps' details), with 0.2.133's journey graph (D361 to D365: its parts, its icons and a
 family topic on a scoped page), with 0.2.70's rail icons (D277), with 0.2.67's memory pages'
@@ -57,7 +58,7 @@ On T1, after WaitWindow (ARCH §3.2's Connect, and ConnectB on the banner path):
    GraceUI loaded before EldenNet is found by its name, and GraceUI installed in the game's folder but not yet loaded is
    loaded by EldenNet (and found by its name if a loader loads it later).
 2. **`Overlay::connect`** as `eldennet` (its id and its space's), display name `EldenNet`, its version, its GraceUI floor
-   (0.2.137, `en/proto/graceui_pin.hpp`) and the caps it uses: `notices world-state hotkeys hotkey-bindings log` (the
+   (0.2.141, `en/proto/graceui_pin.hpp`) and the caps it uses: `notices world-state hotkeys hotkey-bindings log` (the
    view's and the Mark's hotkeys are read again with `describe_hotkey` when the player rebinds them on GraceUI's
    Hotkeys page, D210), with the view `panels textures`, with the space `pages`, and with the surfaces `faces input
    holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page`. A notice's text past 512 bytes is
@@ -235,12 +236,13 @@ game's own text entry is not read in v0.1.
   writable from the third on GraceUI 0.2.8's protocol 1.2: D192 to D196; the fourth on GraceUI 0.2.9's D197 and D198;
   the fifth, AI › Models as one card per job, on GraceUI 0.2.12's protocol 1.3: D202), its topics (`settings`,
   `status`, `errors`, `system.status`, `logs`; `ai.status`, `providers`, `health`, `selftest`, `ai.jobs` for each
-  card's live status and `ai.budgets` for its fixed budgets, a member per job, `ai.choices.<slot>` for each job's model
+  card's live status and `ai.budgets` for its fixed budgets, a member per job, `ai.pools` for the Prepared lines card's
+  state and kinds, `ai.choices.<slot>` for each job's model
   picker, `ai.choices.<slot>.fallback` for its fallback's and `ai.choices.providers` for every provider picker), its
   commands (`settings.set`, `settings.reset`, `selftest.run`, `models.list`, `providers.add`, `providers.remove`,
-  `providers.key`) and the settings whose home is there (`debug.panel`, `debug.record_sessions`, `debug.log_level`;
-  `ai.preset` and each job's provider, model and fallback, `slots.<slot>.provider`, `.model`, `.fallback_provider` and
-  `.fallback`, on the job's card). The page data says `"minor": 3`. `python3 -I tools/pages/build.py` writes `pages/pages.json`, `pages/settings.json` and `src/space_data.cpp` from it (`--check` in
+  `providers.key`, `pools.prebake`) and the settings whose home is there (`debug.panel`, `debug.record_sessions`,
+  `debug.log_level`; `ai.preset` and each job's provider, model and fallback, `slots.<slot>.provider`, `.model`,
+  `.fallback_provider` and `.fallback`, on the job's card, and `pools.max_jobs_per_session` on Prepared lines'). The page data says `"minor": 3`. `python3 -I tools/pages/build.py` writes `pages/pages.json`, `pages/settings.json` and `src/space_data.cpp` from it (`--check` in
   CTest); every page ships in the increment EldenNet registers or an earlier one, `0.2` since the AI pages (D173).
   Every word a player reads there is a draft for review.
 - **Registered at the connect** (T1, eldennet-changes §23 item 1): `Options::space_views`, both views on the main path,
@@ -276,6 +278,13 @@ game's own text entry is not read in v0.1.
   (ember: every model of the job cooling) or Ready (moss), and no frame at all before the DLL has its facts;
   `ai.budgets` each card's key-value list, a member per job: "Same as Conversation" for one that borrows, then its fixed
   budgets from en-llm's slot table (the reserved slots get no card until their features exist, PAGES §4.5);
+  `ai.pools` the Prepared lines card's (PAGES §4.6.2; en-proto's `pools.hpp`, from `Core::pools_view`): its state in
+  words (the first that holds of the core's order, then the session's batches and the moments that failed twice) and a
+  table of every kind of character that may speak, met or not (G5), with its moments ready and their lines, "Not met
+  this session" for one not read in it; never a line, a key or a prompt, and nothing before the DLL fills the facts.
+  `pools.prebake` is its "Prepare lines now", refused (not_now, in words) while AI is paused, with no provider, the
+  gate shut, the pools closed, unavailable or off, or not at rest (held, a conversation on a local model, a fight),
+  busy while it runs, else handed to the DLL (`AiRequest::Kind::Prebake`), which gives it to the core in that wake;
   `selftest` the verdict, the steps, the figures and this session's earlier runs, nothing before the first run;
   `ai.choices.<slot>` a job's model picker's choices (D193), what the job's provider (one chosen for it and waiting,
   else its own) listed last, in its order, at most 256, any id that looks like a path left out (`pickable`: a
@@ -618,7 +627,7 @@ rollback leave theirs to the journey's, since one key may be another's prefix. A
 `CoreInput::Picture`, which alone writes the store's record (`db::PutPicture`: the moment and the picture's size, no
 pixels and no path). The log holds counts and statuses alone, never a key.
 
-A step shows its picture from GraceUI 0.2.137 (D370, D371, protocol 1.31, the floor since): `MomentFacts::pictured` is
+A step shows its picture from GraceUI 0.2.137 (D370, D371, protocol 1.31, the floor then): `MomentFacts::pictured` is
 set from the store's recorded pictures (`PageRows::pictured`, read with the graph's moments), and a step's node names
 the key of its first moment with one as its `image`, so only a capture that ended ok is named. The browser on this PC
 draws it as the node's face and in the step's row; the game's menu, the newest 210 at the page's opening.

@@ -8,6 +8,7 @@
 #include <string_view>
 #include <utility>
 
+#include "en/core/light_check.hpp"
 #include "en/core/speech_lint.hpp"
 #include "sha256.hpp"
 #include "text.hpp"
@@ -57,6 +58,28 @@ bool promised(const std::vector<std::string>& words, const std::vector<LexiconEn
     }
   }
   return false;
+}
+
+// The hard lists in NPC §8.4's order: the safety list (its `gentle` part at that level alone), the promise patterns
+// with their refusals, banned.toml's words.
+std::optional<HardList> hard_of(const Lexicon& lex, std::string_view text, const std::vector<std::string>& words,
+                                bool gentle) {
+  const std::vector<std::string> sw = safety_words(text);
+  for (std::size_t i = 0; i < sw.size(); ++i) {
+    std::string phrase(kSafetyDomain);
+    for (std::size_t k = 0; k < kSafetyPhraseWords && i + k < sw.size(); ++k) {
+      if (k > 0) phrase += ' ';
+      phrase += sw[i + k];
+      const std::string fp = speech::sha256_hex(phrase);
+      if (std::binary_search(lex.safety_always.begin(), lex.safety_always.end(), fp)) return HardList::Safety;
+      if (gentle && std::binary_search(lex.safety_gentle.begin(), lex.safety_gentle.end(), fp)) {
+        return HardList::Safety;
+      }
+    }
+  }
+  if (promised(words, lex.promise, lex.refusals)) return HardList::Promise;
+  if (any_of(words, lex.banned)) return HardList::Banned;
+  return std::nullopt;
 }
 
 LexiconEntry entry_of(std::string_view text) { return LexiconEntry{lint_words(text), false}; }
@@ -136,7 +159,8 @@ class Reply final : public ReplyLint {
         last_opener_(c.tally.opener),
         tics_used_(c.tally.tics),
         name_uses_(c.tally.name_uses),
-        spent_(c.tally.spent) {
+        spent_(c.tally.spent),
+        light_(c.light) {
     for (const std::string& o : c.openers) openers_.push_back(lowered(o));
     for (std::size_t i = 0; i < c.tics.size() && i < tics_used_.size(); ++i) {
       tics_.push_back(entry_of(c.tics[i]));
@@ -216,23 +240,12 @@ class Reply final : public ReplyLint {
   }
 
  private:
+  // The safety list first, then the light check's keys (O224), then the promise patterns and the banned words.
   std::optional<HardList> hard(std::string_view text, const std::vector<std::string>& words) const {
-    const std::vector<std::string> sw = safety_words(text);
-    for (std::size_t i = 0; i < sw.size(); ++i) {
-      std::string phrase(kSafetyDomain);
-      for (std::size_t k = 0; k < kSafetyPhraseWords && i + k < sw.size(); ++k) {
-        if (k > 0) phrase += ' ';
-        phrase += sw[i + k];
-        const std::string fp = speech::sha256_hex(phrase);
-        if (std::binary_search(lex_->safety_always.begin(), lex_->safety_always.end(), fp)) return HardList::Safety;
-        if (gentle_ && std::binary_search(lex_->safety_gentle.begin(), lex_->safety_gentle.end(), fp)) {
-          return HardList::Safety;
-        }
-      }
-    }
-    if (promised(words, lex_->promise, lex_->refusals)) return HardList::Promise;
-    if (any_of(words, lex_->banned)) return HardList::Banned;
-    return std::nullopt;
+    const std::optional<HardList> hit = hard_of(*lex_, text, words, gentle_);
+    if (hit == HardList::Safety) return hit;
+    if (light_ && !light_keys_in(text, *light_).empty()) return HardList::Light;
+    return hit;
   }
 
   // The reply's leading interjections (NPC §3.3's opener rule): at most one, from the persona's openers, not the last
@@ -349,6 +362,7 @@ class Reply final : public ReplyLint {
   std::array<std::uint8_t, 3> tics_used_;
   std::uint8_t name_uses_;
   std::optional<std::uint8_t> spent_;
+  std::shared_ptr<const LightKeys> light_;  // the keys that may fire in this reply; none: unchecked
   std::vector<std::string> openers_;
   std::vector<LexiconEntry> tics_;
   std::vector<std::uint8_t> tic_max_;
@@ -369,6 +383,10 @@ class Reply final : public ReplyLint {
 
 bool lexicon_matches(const std::vector<std::string>& words, const std::vector<LexiconEntry>& list) {
   return any_of(words, list);
+}
+
+std::optional<HardList> hard_hit(const Lexicon& lexicon, std::string_view text, Safety safety) {
+  return hard_of(lexicon, text, lint_words(text), safety == Safety::Gentle);
 }
 
 SpeechLint::SpeechLint(Lexicon lexicon) : lexicon_(std::make_shared<const Lexicon>(std::move(lexicon))) {}

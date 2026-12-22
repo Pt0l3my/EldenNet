@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 31,
+  "minor": 32,
   "categories": [
     {
       "id": "home",
@@ -36,7 +36,8 @@
       "pages": [
         "characters.journey",
         "characters.playthrough",
-        "characters.named"
+        "characters.named",
+        "characters.types"
       ]
     },
     {
@@ -50,6 +51,7 @@
       "name": "History",
       "icon": "history",
       "pages": [
+        "history.events",
         "history.conversations",
         "history.memories"
       ]
@@ -58,7 +60,14 @@
       "id": "behaviour",
       "name": "Behaviour",
       "icon": "sliders",
-      "pages": []
+      "pages": [
+        "behaviour.conversation",
+        "behaviour.speaking",
+        "behaviour.combat",
+        "behaviour.awareness",
+        "behaviour.reactions",
+        "behaviour.pacing"
+      ]
     },
     {
       "id": "system",
@@ -76,6 +85,7 @@
       "name": "Tools",
       "icon": "tools",
       "pages": [
+        "tools.monitor",
         "tools.report",
         "tools.workshop"
       ]
@@ -201,6 +211,36 @@
               "topic": "nearby",
               "props": {
                 "empty": "Nobody you have met is near you now."
+              }
+            }
+          ]
+        },
+        {
+          "id": "now",
+          "title": "Happening now",
+          "description": "What you have just seen or felt. Each goes once its moment has passed.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "shortlived",
+              "props": {
+                "empty": "Nothing right now."
+              }
+            }
+          ]
+        },
+        {
+          "id": "events",
+          "title": "Recent events",
+          "description": "The last ten events you saw for yourself since you loaded in.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "events.recent",
+              "props": {
+                "empty": "Nothing yet since you loaded in."
               }
             }
           ]
@@ -830,7 +870,7 @@
         {
           "id": "bark_pool",
           "title": "Prepared lines",
-          "description": "Lines prepared ahead of time, in batches, while nothing waits for them. Its limits are the same in every preset.",
+          "description": "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset.",
           "blocks": [
             {
               "kind": "settings",
@@ -838,8 +878,22 @@
                 "slots.bark_pool.provider",
                 "slots.bark_pool.model",
                 "slots.bark_pool.fallback_provider",
-                "slots.bark_pool.fallback"
+                "slots.bark_pool.fallback",
+                "pools.max_jobs_per_session"
               ]
+            },
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "ai.pools"
+            },
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "ai.pools",
+              "props": {
+                "empty": "Each kind of character appears here once the content has loaded."
+              }
             },
             {
               "kind": "component",
@@ -854,7 +908,16 @@
           "status": {
             "topic": "ai.jobs",
             "field": "bark_pool"
-          }
+          },
+          "actions": [
+            {
+              "id": "prebake",
+              "label": "Prepare lines now",
+              "command": "pools.prebake",
+              "tone": "secondary",
+              "confirm": "This prepares lines for every kind of character, about 200 model calls on the model set for Prepared lines, one at a time, at the title or while you rest. They count towards your provider's usage. Go on?"
+            }
+          ]
         },
         {
           "id": "memory",
@@ -1385,6 +1448,146 @@
       ]
     },
     {
+      "id": "characters.types",
+      "category": "characters",
+      "name": "NPC types",
+      "description": "Every kind of person and creature, and what each may do: speak, greet you, call out in a fight.",
+      "help": {
+        "purpose": "Choose what each type of NPC may do. A choice here only holds them back: it never gives a voice to somebody who has none.",
+        "steps": [
+          "Choose a kind, a type or a named character in the list.",
+          "Under What they may do, set each row on or off, or leave it: a row left alone follows its type, then its kind, then EldenNet's own choice, and says which.",
+          "Under What moves them, choose which moments they may react to.",
+          "Save keeps your choices; Reset clears yours for the row chosen."
+        ]
+      },
+      "related": [
+        "characters.named",
+        "behaviour.speaking",
+        "behaviour.reactions"
+      ],
+      "increment": "0.4",
+      "master": {
+        "topic": "types.list",
+        "key": "id",
+        "detail": "types",
+        "label": "NPC types",
+        "empty": "No NPC types are loaded yet.",
+        "none": "Choose a type to see what it may do."
+      },
+      "tabs": [
+        {
+          "id": "may",
+          "name": "What they may do",
+          "sections": [
+            {
+              "id": "about",
+              "title": "About this type",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "key_value_list",
+                  "topic": "types"
+                }
+              ]
+            },
+            {
+              "id": "allow",
+              "title": "What they may do",
+              "description": "Left unset, a row follows what it inherits.",
+              "blocks": [
+                {
+                  "kind": "editor",
+                  "topic": "types",
+                  "editor": {
+                    "save": "allow.save",
+                    "reset": "allow.reset"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "moves",
+          "name": "What moves them",
+          "sections": [
+            {
+              "id": "moments",
+              "title": "What moves them",
+              "description": "The moments they may react to. How long each waits is on Behaviour › Reactions.",
+              "blocks": [
+                {
+                  "kind": "editor",
+                  "topic": "types.moments",
+                  "editor": {
+                    "save": "allow.save",
+                    "reset": "allow.reset"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "history.events",
+      "category": "history",
+      "name": "Events",
+      "description": "What you saw happen on this journey, as EldenNet recorded it.",
+      "help": {
+        "purpose": "Look back at what happened around you on this journey: the people, the fights and the graces.",
+        "steps": [
+          "Choose a journey at the top: the current one shows first; an earlier one is read only.",
+          "Read the table from the top: the newest first, by play time.",
+          "Narrow it to one sort of event, to one person, or to what one of them did.",
+          "Who else knows names the people you have met who were there: they may speak of it."
+        ]
+      },
+      "related": [
+        "history.conversations",
+        "tools.monitor",
+        "behaviour.reactions"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "events",
+          "title": "What happened",
+          "description": "Newest first, the last 500 you saw or felt yourself. What people said is under Conversations.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "events",
+              "props": {
+                "empty": "Nothing has happened on this journey yet."
+              },
+              "filter_bar": {
+                "filters": [
+                  {
+                    "column": "sort",
+                    "label": "Sort"
+                  },
+                  {
+                    "column": "who",
+                    "label": "Who"
+                  },
+                  {
+                    "column": "what",
+                    "label": "What"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "live": true,
+      "scoped": true
+    },
+    {
       "id": "history.conversations",
       "category": "history",
       "name": "Conversations",
@@ -1639,6 +1842,618 @@
           ]
         }
       ]
+    },
+    {
+      "id": "behaviour.conversation",
+      "category": "behaviour",
+      "name": "Conversation",
+      "description": "Talking with named characters, and how their replies are kept in bounds.",
+      "help": {
+        "purpose": "Set how conversations with named characters work.",
+        "steps": [
+          "Turn conversations on or off, and set how close you must be.",
+          "Set how much of what a character knows goes into each reply.",
+          "Content safety has no effect yet; your choice is kept for the version that fills its list."
+        ]
+      },
+      "related": [
+        "behaviour.speaking",
+        "characters.named",
+        "ai.models"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "talking",
+          "title": "Talking",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.chat"
+              ]
+            },
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "range.talk_m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "replies",
+          "title": "Their replies",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "knowledge.lines",
+                "safety.level"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behaviour.speaking",
+      "category": "behaviour",
+      "name": "Speaking up",
+      "description": "Who speaks without being spoken to, and about what.",
+      "help": {
+        "purpose": "Choose who may start talking on their own. Replies to you are never affected.",
+        "steps": [
+          "Turn named characters, everyone else, or talk among themselves on or off at the top of each part.",
+          "Under each kind of line, set whether they may start it and how long they wait before the next.",
+          "Pacing sets how much may be said in all, whoever says it."
+        ]
+      },
+      "related": [
+        "behaviour.conversation",
+        "behaviour.reactions",
+        "behaviour.pacing",
+        "characters.types"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "who",
+          "title": "Who speaks unasked",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.speak_up",
+                "features.barks"
+              ]
+            },
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "pacing.talk_max"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "you",
+          "title": "To you",
+          "blocks": [
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "reactions.greet_player.on",
+                "reactions.greet_player.cooldown_s",
+                "reactions.stage_talk.on",
+                "reactions.stage_talk.cooldown_s",
+                "reactions.news.on",
+                "reactions.news.cooldown_s"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "among",
+          "title": "Among themselves",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.npc_to_npc"
+              ]
+            },
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "reactions.greet_npc.on",
+                "reactions.greet_npc.cooldown_s",
+                "reactions.answer.on",
+                "reactions.answer.cooldown_s",
+                "range.hear_m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "thoughts",
+          "title": "Their own thoughts",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "autonomy.enabled",
+                "autonomy.period_s"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "title": "At rest",
+          "blocks": [
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "reactions.idle.on",
+                "reactions.idle.cooldown_s",
+                "pacing.idle_max"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behaviour.combat",
+      "category": "behaviour",
+      "name": "Combat",
+      "description": "Lines in a fight, on either side, great foes included.",
+      "help": {
+        "purpose": "Everything about lines in a fight, in one place. Each row is kept on another page, and changes there too.",
+        "steps": [
+          "Turn call-outs in a fight on or off for everyone but named characters.",
+          "Choose which moments of a fight make people speak.",
+          "Set how often they may, and how close you must be to see it."
+        ]
+      },
+      "related": [
+        "behaviour.reactions",
+        "behaviour.pacing",
+        "ai.models",
+        "characters.types"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "who",
+          "title": "Who speaks",
+          "blocks": [
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "features.barks",
+                "pools.max_jobs_per_session"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "moments",
+          "title": "In a fight",
+          "blocks": [
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "reactions.engaged.on",
+                "reactions.struck_hard.on",
+                "reactions.low_hp.on",
+                "reactions.ally_fell.on",
+                "reactions.foe_fell.on",
+                "reactions.player_fell.on",
+                "reactions.foe_fled.on",
+                "reactions.foe_healed.on"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "often",
+          "title": "How often, and how near",
+          "blocks": [
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "pacing.group_gap_s",
+                "pacing.fight_max",
+                "range.fight_m"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behaviour.awareness",
+      "category": "behaviour",
+      "name": "Awareness",
+      "description": "What people know of their own state, and of the statuses they and others suffer.",
+      "help": {
+        "purpose": "Choose whether people take notice of wounds and statuses.",
+        "steps": [
+          "They know how they are lets a character you talk with speak of their wounds.",
+          "They know of statuses, with the rows beneath it, lets people speak of poison, frost and the rest.",
+          "Those rows wait on a game check: they do nothing until EldenNet can read statuses on your version of the game."
+        ]
+      },
+      "related": [
+        "behaviour.reactions",
+        "behaviour.conversation",
+        "characters.types"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "self",
+          "title": "Their own state",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.self_awareness"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "statuses",
+          "title": "Statuses",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.status_awareness"
+              ]
+            },
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "reactions.status_self.on",
+                "reactions.status_plea.on",
+                "reactions.status_warn.on",
+                "reactions.status_foe.on"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behaviour.reactions",
+      "category": "behaviour",
+      "name": "Reactions",
+      "description": "The moments people react to, and how long each waits before the next.",
+      "help": {
+        "purpose": "Choose which moments make people speak, one by one.",
+        "steps": [
+          "Choose a family at the top: a fight, statuses, to you, among themselves, or at rest.",
+          "Turn a moment off, and nobody speaks up for it.",
+          "Set its wait: how long before the same people may speak up for it again.",
+          "A row that waits on a game check does nothing until EldenNet can read that moment on your version of the game."
+        ]
+      },
+      "related": [
+        "behaviour.speaking",
+        "behaviour.pacing",
+        "tools.monitor",
+        "characters.types"
+      ],
+      "increment": "0.4",
+      "tabs": [
+        {
+          "id": "battle",
+          "name": "In a fight",
+          "sections": [
+            {
+              "id": "battle",
+              "title": "In a fight",
+              "blocks": [
+                {
+                  "kind": "settings",
+                  "keys": [
+                    "reactions.engaged.on",
+                    "reactions.engaged.cooldown_s",
+                    "reactions.struck_hard.on",
+                    "reactions.struck_hard.cooldown_s",
+                    "reactions.low_hp.on",
+                    "reactions.low_hp.cooldown_s",
+                    "reactions.ally_fell.on",
+                    "reactions.ally_fell.cooldown_s",
+                    "reactions.foe_fell.on",
+                    "reactions.foe_fell.cooldown_s",
+                    "reactions.player_fell.on",
+                    "reactions.player_fell.cooldown_s",
+                    "reactions.foe_fled.on",
+                    "reactions.foe_fled.cooldown_s",
+                    "reactions.foe_healed.on",
+                    "reactions.foe_healed.cooldown_s"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "statuses",
+          "name": "Statuses",
+          "sections": [
+            {
+              "id": "statuses",
+              "title": "Statuses",
+              "blocks": [
+                {
+                  "kind": "settings",
+                  "keys": [
+                    "reactions.status_self.on",
+                    "reactions.status_self.cooldown_s",
+                    "reactions.status_plea.on",
+                    "reactions.status_plea.cooldown_s",
+                    "reactions.status_warn.on",
+                    "reactions.status_warn.cooldown_s",
+                    "reactions.status_foe.on",
+                    "reactions.status_foe.cooldown_s"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "you",
+          "name": "To you",
+          "sections": [
+            {
+              "id": "you",
+              "title": "To you",
+              "blocks": [
+                {
+                  "kind": "settings",
+                  "keys": [
+                    "reactions.greet_player.on",
+                    "reactions.greet_player.cooldown_s",
+                    "reactions.stage_talk.on",
+                    "reactions.stage_talk.cooldown_s",
+                    "reactions.news.on",
+                    "reactions.news.cooldown_s"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "among",
+          "name": "Among themselves",
+          "sections": [
+            {
+              "id": "among",
+              "title": "Among themselves",
+              "blocks": [
+                {
+                  "kind": "settings",
+                  "keys": [
+                    "reactions.greet_npc.on",
+                    "reactions.greet_npc.cooldown_s",
+                    "reactions.answer.on",
+                    "reactions.answer.cooldown_s"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "name": "At rest",
+          "sections": [
+            {
+              "id": "rest",
+              "title": "At rest",
+              "blocks": [
+                {
+                  "kind": "settings",
+                  "keys": [
+                    "reactions.idle.on",
+                    "reactions.idle.cooldown_s",
+                    "reactions.saw_kill.on",
+                    "reactions.saw_kill.cooldown_s",
+                    "reactions.saw_victory.on",
+                    "reactions.saw_victory.cooldown_s"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behaviour.pacing",
+      "category": "behaviour",
+      "name": "Pacing",
+      "description": "How often people speak of their own accord, and how far their lines carry.",
+      "help": {
+        "purpose": "Make the people around you speak up less, or more. It never limits their replies to you.",
+        "steps": [
+          "Choose Quiet, Default or Lively at the top: each sets the two gaps, the window and the three limits together.",
+          "Or set each one yourself; What this means puts them in words.",
+          "Under Reach, set how close you must be to talk, and how far a line carries.",
+          "If somebody stayed quiet, Tools › Event monitor names the rule that held them back."
+        ]
+      },
+      "related": [
+        "behaviour.speaking",
+        "behaviour.reactions",
+        "tools.monitor"
+      ],
+      "increment": "0.4",
+      "actions": [
+        {
+          "id": "quiet",
+          "label": "Quiet",
+          "command": "pacing.quiet",
+          "tone": "secondary"
+        },
+        {
+          "id": "default",
+          "label": "Default",
+          "command": "pacing.default",
+          "tone": "secondary"
+        },
+        {
+          "id": "lively",
+          "label": "Lively",
+          "command": "pacing.lively",
+          "tone": "secondary"
+        }
+      ],
+      "sections": [
+        {
+          "id": "gaps",
+          "title": "Gaps",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "pacing.gap_s",
+                "pacing.group_gap_s"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "Limits",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "pacing.window_s",
+                "pacing.fight_max",
+                "pacing.idle_max",
+                "pacing.talk_max"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "words",
+          "title": "What this means",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "pacing.words"
+            }
+          ]
+        },
+        {
+          "id": "reach",
+          "title": "Reach",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "range.talk_m",
+                "range.hear_m",
+                "range.fight_m"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tools.monitor",
+      "category": "tools",
+      "name": "Event monitor",
+      "description": "What EldenNet noticed around you and what it decided: why a line did or did not play.",
+      "help": {
+        "purpose": "Find out why somebody spoke, or why they stayed quiet.",
+        "steps": [
+          "Read Decisions from the top: the newest moment somebody might have said something.",
+          "Why names the rule that held a line back, and how long it still had to run then.",
+          "Narrow the table to one result, moment or speaker.",
+          "Under Events, see what you have seen and felt yourself since you loaded in: what others know stays theirs."
+        ]
+      },
+      "related": [
+        "behaviour.reactions",
+        "behaviour.pacing",
+        "ai.requests"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "decisions",
+          "title": "Decisions",
+          "description": "Newest first, the last 100. Only moments that called for a line are here, and only for people you have met.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "monitor.decisions",
+              "props": {
+                "empty": "Nobody has had anything to say yet."
+              },
+              "filter_bar": {
+                "filters": [
+                  {
+                    "column": "result",
+                    "label": "Result"
+                  },
+                  {
+                    "column": "moment",
+                    "label": "Moment"
+                  },
+                  {
+                    "column": "who",
+                    "label": "Who"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "events",
+          "title": "Events",
+          "description": "Newest first, the last 100 you saw or felt yourself.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "monitor.events",
+              "props": {
+                "empty": "Nothing yet since you loaded in."
+              },
+              "filter_bar": {
+                "filters": [
+                  {
+                    "column": "what",
+                    "label": "What"
+                  },
+                  {
+                    "column": "who",
+                    "label": "Who"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "live": true
     },
     {
       "id": "tools.report",
@@ -2069,6 +2884,10 @@
       "shape": "state"
     },
     {
+      "id": "ai.pools",
+      "shape": "state"
+    },
+    {
       "id": "selftest",
       "shape": "state"
     },
@@ -2153,6 +2972,20 @@
       "family": true
     },
     {
+      "id": "types.list",
+      "shape": "state"
+    },
+    {
+      "id": "types",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "types.moments",
+      "shape": "state",
+      "family": true
+    },
+    {
       "id": "journeys",
       "shape": "state"
     },
@@ -2183,6 +3016,11 @@
       "private": true
     },
     {
+      "id": "events",
+      "shape": "state",
+      "family": true
+    },
+    {
       "id": "conversations",
       "shape": "state",
       "family": true,
@@ -2211,6 +3049,26 @@
     },
     {
       "id": "nearby",
+      "shape": "state"
+    },
+    {
+      "id": "shortlived",
+      "shape": "state"
+    },
+    {
+      "id": "events.recent",
+      "shape": "state"
+    },
+    {
+      "id": "pacing.words",
+      "shape": "state"
+    },
+    {
+      "id": "monitor.decisions",
+      "shape": "state"
+    },
+    {
+      "id": "monitor.events",
       "shape": "state"
     },
     {
@@ -2286,7 +3144,13 @@
     "recording.set",
     "memory.forget_npc",
     "memory.forget_journey",
-    "chat.reset"
+    "chat.reset",
+    "pools.prebake",
+    "pacing.quiet",
+    "pacing.default",
+    "pacing.lively",
+    "allow.save",
+    "allow.reset"
   ],
   "slow_commands": [
     "profile.draft"

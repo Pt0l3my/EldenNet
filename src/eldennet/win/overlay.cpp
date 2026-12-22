@@ -31,6 +31,7 @@
 #include "en/overlay/world.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/proto/graceui_pin.hpp"
+#include "en/shell/types_facts.hpp"
 
 namespace eldennet {
 
@@ -276,6 +277,17 @@ SpaceState& space_state(const Shell& s) {
     sp.set_value("debug.record_sessions", s.settings.record_sessions);
     sp.set_value("debug.log_level", en::shell::to_string(s.settings.log_level));
     sp.set_value("journey.pictures", s.settings.journey_pictures);
+    for (const en::shell::SettingsEdit& v : en::shell::behaviour_values(s.settings.behaviour)) {  // the space keeps
+      if (v.is_text) {                                                                            // its own keys alone
+        sp.set_value(v.key, v.text);
+      } else if (!v.is_number) {
+        sp.set_value(v.key, v.flag);
+      } else if (v.number == std::floor(v.number)) {
+        sp.set_value(v.key, static_cast<std::int64_t>(v.number));
+      } else {
+        sp.set_value(v.key, v.number);
+      }
+    }
     const en::shell::ChatBoxSettings& c = s.settings.chat;
     g_space->chat = c;
     sp.set_value("chat.width", c.width);
@@ -558,7 +570,11 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
     }
     en::shell::SettingsEdit e;
     e.key = c.key;
-    if (c.value.is_boolean()) {
+    if (c.value.is_object()) {  // Characters › NPC types: a row's whole set of allowances
+      std::optional<en::shell::SettingsEdit> set = en::shell::allow_edit(c.key, c.value);
+      if (!set) continue;
+      e = std::move(*set);
+    } else if (c.value.is_boolean()) {
       e.flag = c.value.get<bool>();
     } else if (c.value.is_string()) {
       e.is_text = true;
@@ -569,9 +585,9 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
     } else {
       continue;
     }
-    // A behaviour key (features.*, range.*; ARCH §11.5, WHY§476) goes to the core at the next step (ARCH §11.6); one
-    // the core would refuse (out of its bounds, or of the wrong type) is neither applied nor written, and the log names
-    // its key alone.
+    // A behaviour key (features.*, range.*, pacing.*; ARCH §11.5, WHY§476) goes to the core at the next step (ARCH
+    // §11.6); one the core would refuse (out of its bounds, or of the wrong type) is neither applied nor written, and
+    // the log names its key alone.
     if (en::shell::is_behaviour_key(c.key)) {
       en::core::Behaviour b;
       if (!en::shell::edit_behaviour(b, e) || en::core::check_behaviour(b)) {
@@ -838,12 +854,14 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     if (o.view_ready()) fill_view(s, core, latest, tripped, o, view);
     en::overlay::SpaceFacts facts;
     en::proto::PerfView perf;
+    en::proto::PoolsView pools;
     std::string banner_words;
     const bool pages = o.pages() && space != nullptr;
     if (pages) {
       fill_space(s, core, latest, tripped, o.graceui_version(), banner_words, facts);
       facts.ai = ai_tick(s, cs.gate_open, space->space);
       facts.characters = profiles_facts(s, core, cs.gate_open);  // Characters › Named NPCs (profiles.cpp)
+      facts.types = types_facts(core);  // Characters › NPC types, from the same content and the player's [allow]
       facts.memory = memory_facts();  // the memory pages (memory.cpp), from the store and the core
       // Content packs (PAGES §4.6.9): the loads recorded so far (conversation.cpp, profiles.cpp); none before one.
       facts.content = s.content_view.revision != 0 ? &s.content_view : nullptr;
@@ -856,6 +874,9 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       facts.traces = &ai_traces(s);
       fill_perf(s, core, perf);
       facts.perf = &perf;
+      // AI › Models' Prepared lines card (PAGES §4.6.2): the pools' state and counts, as the core holds them now.
+      pools = core.pools_view();
+      facts.pools = &pools;
       // Tools › Workshop (workshop.cpp): null while Developer views are off.
       facts.workshop = workshop_tick(s, core, latest, space->space, now);
     }

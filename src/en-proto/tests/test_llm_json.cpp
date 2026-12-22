@@ -247,8 +247,11 @@ TEST_CASE("the handle's requests and events round-trip, with ids past 2^53") {
 TEST_CASE("the model client's health round-trips, and names no provider") {
   round_trip(NetHealth{});
   round_trip(NetHealth{true});
-  CHECK(json(NetHealth{true}) == json{{"dialogue", true}, {"decisions", false}, {"decisions_first_token_ms", 0}});
+  CHECK(json(NetHealth{true}) ==
+        json{{"dialogue", true}, {"decisions", false}, {"decisions_first_token_ms", 0}, {"dialogue_local", false}});
   round_trip(NetHealth{true, true, 1500});
+  round_trip(NetHealth{true, false, 0, true});
+  CHECK(json{{"dialogue", true}, {"decisions", false}}.get<NetHealth>() == NetHealth{true});  // before the pools' (d)
   CHECK(json{{"dialogue", true}}.get<NetHealth>() == NetHealth{true});  // a recording from before S13.2.h reads
   CHECK(refusal<NetHealth>(json{{"decisions", "yes"}}) == "NetHealth.decisions: must be true or false");
   CHECK(json::object().get<NetHealth>() == NetHealth{});

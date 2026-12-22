@@ -5,9 +5,18 @@
 schema = 1
 npc    = "melina"
 drafted = "assisted"
-review  = "P26-the-witch-the-guide-and-the-voice"
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P26-the-witch-the-guide-and-the-voice.
+review  = "R2-a-line-for-each-hole"
 
 # ---- Block 3, her own road (tracks.md §26): each opened by a stage of her persona's track ----
+
+# Her manner at the first meeting, before any accord (level 0; sheet R2, line 1): her errand waits for the accord.
+[[segment]]
+id      = "first_manner"
+block   = "self"
+when    = ["during('at_grace')"]
+spoiler = 0
+text    = "What you want at the tree's foot you keep for another time: for now you speak of the accord alone."
 
 # The accord (level 0): from the bargain until the parting.
 [[segment]]

@@ -55,6 +55,9 @@ float distance(const std::array<float, 3>& a, const std::array<float, 3>& b) {
 
 bool finite3(const std::array<float, 3>& p) { return std::isfinite(p[0]) && std::isfinite(p[1]) && std::isfinite(p[2]); }
 
+// Nothing, or all ones (no lock reads so in the game, the twenty-third round): neither is a handle.
+constexpr bool is_handle(std::uint64_t h) { return h != 0 && h != ~std::uint64_t{0}; }
+
 }  // namespace
 
 ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOptions& options)
@@ -520,11 +523,8 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
   pl.handle = proto::ChrHandle{p->u64(b_.field(Fld::ChrHandle)).value_or(0)};
   pl.block = proto::BlockId{static_cast<std::uint32_t>(p->integer(b_.field(Fld::ChrBlock)).value_or(0))};
   if (book_.live(Group::Combat)) {
-    // No lock reads all ones in the game (the twenty-third round), or nothing: neither is a handle.
-    if (const auto h = p->u64(b_.field(Fld::PlayerLockedOn)); h && *h != 0 && *h != ~std::uint64_t{0}) {
-      pl.locked_on = proto::ChrHandle{*h};
-    }
-    if (const auto h = p->u64(b_.field(Fld::ChrLastHit)); h && *h != 0) pl.last_hit_by = proto::ChrHandle{*h};
+    if (const auto h = p->u64(b_.field(Fld::PlayerLockedOn)); h && is_handle(*h)) pl.locked_on = proto::ChrHandle{*h};
+    if (const auto h = p->u64(b_.field(Fld::ChrLastHit)); h && is_handle(*h)) pl.last_hit_by = proto::ChrHandle{*h};
   }
   if (const auto* ride = b_.table(Enum::Ride)) {
     if (const auto raw = p->integer(b_.field(Fld::PlayerRide))) pl.riding = ride->name_of(*raw) == std::optional<std::string_view>("Riding");
@@ -704,7 +704,7 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
     ch.on_screen = c->bit(b_.field(Fld::ChrOnScreen)).value_or(false);
     ch.dead = c->bit(b_.field(Fld::ChrDead)).value_or(false);
     if (combat) {
-      if (const auto h = c->u64(b_.field(Fld::ChrLastHit)); h && *h != 0) ch.last_hit_by = proto::ChrHandle{*h};
+      if (const auto h = c->u64(b_.field(Fld::ChrLastHit)); h && is_handle(*h)) ch.last_hit_by = proto::ChrHandle{*h};
     }
     std::int32_t recv = 0;
     std::uint8_t thr = 0;
@@ -764,7 +764,7 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
         if (at + bars->stride > hud->bytes().size()) break;
         const ObjView bar(hud->bytes().subspan(at, bars->stride));
         const auto h = bar.u64(b_.field(Fld::BarHandle)).value_or(0);
-        if (h == 0) continue;
+        if (!is_handle(h)) continue;  // an empty slot: a phantom bar would hold boss.active true
         (void)out.boss.bars.try_push_back(proto::BossBar{
             proto::ChrHandle{h}, static_cast<std::int32_t>(bar.integer(b_.field(Fld::BarNameId)).value_or(0)),
             static_cast<std::int32_t>(bar.integer(b_.field(Fld::BarDamage)).value_or(0))});

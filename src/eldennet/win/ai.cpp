@@ -821,7 +821,9 @@ en::proto::NetHealth ai_health(Shell& s) noexcept {
       }
       return nullptr;
     };
-    h.dialogue = usable(cfg.slot(llm::kDialogue)) != nullptr;
+    const llm::ProviderConfig* dialogue = usable(cfg.slot(llm::kDialogue));
+    h.dialogue = dialogue != nullptr;
+    h.dialogue_local = dialogue != nullptr && dialogue->kind == llm::ProviderKind::Local;
     // The decisions slot as en-llm filled it: its own models, or bark_live's where it names none (DESIGN §11.2), and
     // its own budget, which Config::slot would not give for a name it lacks; every known slot is in the map.
     if (const auto d = cfg.slots.find(llm::kDecisions); d != cfg.slots.end()) {
@@ -924,6 +926,11 @@ void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& r) 
   // read yet.
   if (r.kind == ov::AiRequest::Kind::Pause) {
     ai_pause(s, r.on);
+    return;
+  }
+  // "Prepare lines now" (the space's pools.prebake, PAGES §4.6.2): for the core, in this wake; it reads no AI file.
+  if (r.kind == ov::AiRequest::Kind::Prebake) {
+    s.prebake_asked = true;
     return;
   }
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
@@ -1031,7 +1038,8 @@ void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& r) 
         if (provider == nullptr || provider->key_ref.rfind("secrets:", 0) != 0) return;
         (void)edit_key(*st, provider->key_ref.substr(8), nullptr);
         return;
-      case ov::AiRequest::Kind::Pause: return;  // taken above
+      case ov::AiRequest::Kind::Pause: return;    // taken above
+      case ov::AiRequest::Kind::Prebake: return;  // likewise
     }
   });
 }

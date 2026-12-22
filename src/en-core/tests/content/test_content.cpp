@@ -271,8 +271,8 @@ TEST_CASE("Twenty-two unbound drafts after Boc (S14.1.b): F1's fields and tags o
   CHECK(ids("melina") == std::vector<std::string>{"at_grace", "accord", "hold_shown", "plateau_told", "parted",
                                                    "door_refused", "own_choice", "at_forge", "forsaken", "burnt"});
   // The voice in the hunter's body (tracks.md §26): a file of its own, of one stage, the hunter's talk code as
-  // metadata only (WHY§1234).
-  CHECK(ids("shabriri") == std::vector<std::string>{"taken"});
+  // metadata only (WHY§1234); since sheet R2 a second stage, the capital's king fallen, for his argument alone.
+  CHECK(ids("shabriri") == std::vector<std::string>{"taken", "past_capital"});
   REQUIRE(pack->row("shabriri") != nullptr);
   CHECK(pack->row("shabriri")->talk_code == pack->row("yura")->talk_code);
   CHECK(pack->row("shabriri")->npc_params.empty());
@@ -500,8 +500,8 @@ gist = "You have met before."
   std::vector<std::string> want(kRecordFields.begin(), kRecordFields.end());
   want.erase(std::remove_if(want.begin(), want.end(),
                             [](const std::string& f) { return f == "stage.identity" || f == "stage.where" ||
-                                                              f == "stage.mood"; }),
-             want.end());  // the base stage's own, never inherited
+                                                              f == "stage.mood" || f == "private.ground"; }),
+             want.end());  // the base stage's own, never inherited; and a character's `home` (test_character.cpp)
   std::sort(got.begin(), got.end());
   std::sort(want.begin(), want.end());
   CHECK(got == want);

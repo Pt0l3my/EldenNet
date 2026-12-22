@@ -8,6 +8,7 @@
 #include <toml.hpp>
 
 #include "../content/schema.hpp"
+#include "en/core/bark_lint.hpp"
 #include "en/proto/blake3.hpp"
 #include "id_toml.hpp"
 
@@ -68,46 +69,9 @@ constexpr std::array<Field, 23> kCard = {
     text("note", 0, 400),
 };
 
-// ---- The seed rules' own words (NPC §4.4) ----
-
-// Rule 1: gendered words, for the speaker, comrades or the Tarnished alike.
-constexpr std::array<std::string_view, 34> kGendered = {
-    "he",     "him",     "his",       "she",       "her",   "hers", "himself", "herself", "man",
-    "men",    "woman",   "women",     "lad",       "lads",  "lass", "lasses",  "sir",     "sirs",
-    "madam",  "boy",     "boys",      "girl",      "girls", "lady", "ladies",  "brother", "brothers",
-    "sister", "sisters", "gentleman", "gentlemen", "son",   "sons", "daughter"};
-// Rule 2: what implies an earlier meeting (generics respawn).
-constexpr std::array<std::string_view, 7> kAmnesia = {"again",      "remember*", "last time", "back for more",
-                                                      "you return", "this time", "before"};
-// Rule 8: a friendly greeting (never toward the Tarnished; `greet_npc` greets the speaker's own side).
-constexpr std::array<std::string_view, 8> kGreetings = {"hello",    "greetings",    "welcome",      "well met",
-                                                        "good day", "good morning", "good evening", "hail"};
-
-LexiconEntry entry_of(std::string_view text) {
-  LexiconEntry e;
-  std::string_view t = text;
-  if (!t.empty() && t.back() == '*') {
-    e.prefix = true;
-    t.remove_suffix(1);
-  }
-  e.words = lint_words(t);
-  return e;
-}
-
-template <std::size_t N>
-std::vector<LexiconEntry> entries_of(const std::array<std::string_view, N>& words) {
-  std::vector<LexiconEntry> out;
-  for (const std::string_view w : words) out.push_back(entry_of(w));
-  return out;
-}
-
 std::string field_at(std::string_view key, std::size_t i) { return std::string(key) + "[" + std::to_string(i) + "]"; }
 
-std::string normalised(std::string_view text) {
-  std::string out;
-  for (const std::string& w : lint_words(text)) out += (out.empty() ? "" : " ") + w;
-  return out;
-}
+std::string normalised(std::string_view text) { return normalised_line(text); }
 
 // ---- Reading ----
 
@@ -292,6 +256,13 @@ void read_models(const ContentFile& f, CardSet& set, Errors& errors) {
   }
 }
 
+// A bucket's lists: Time for dawn, day, dusk and night; Weather for fair, rain, snow and fog.
+std::optional<ContextKind> bucket_kind(std::string_view name) {
+  if (name == "dawn" || name == "day" || name == "dusk" || name == "night") return ContextKind::Time;
+  if (name == "fair" || name == "rain" || name == "snow" || name == "fog") return ContextKind::Weather;
+  return std::nullopt;
+}
+
 void read_context_words(const ContentFile& f, SeedWords& words, Errors& errors) {
   const std::optional<toml::table> t = schema::parse(f, kContentFileMaxBytes, errors);
   if (!t) return;
@@ -312,7 +283,35 @@ void read_context_words(const ContentFile& f, SeedWords& words, Errors& errors) 
           check.error(*a->get(i), field_at(key, i), "must be a word or a short phrase");
           continue;
         }
-        words.context.push_back(entry_of(s->get()));
+        const ContextKind kind = key == "time"      ? ContextKind::Time
+                                 : key == "daylight" ? ContextKind::Daylight
+                                 : key == "weather"  ? ContextKind::Weather
+                                                     : ContextKind::Place;
+        words.context.push_back(ContextWord{lexicon_entry(s->get()), kind});
+      }
+    } else if (key == "bucket") {
+      const auto* bt = v.as_table();
+      if (bt == nullptr) {
+        check.error(v, "bucket", "must be a table");
+        continue;
+      }
+      for (auto&& [name, list] : *bt) {
+        const std::string at = "bucket." + std::string(name.str());
+        const auto* a = list.as_array();
+        if (!bucket_kind(name.str()) || a == nullptr) {
+          check.error(list, at, "must be a bucket of NPC §9.5 (dawn, day, dusk, night, fair, rain, snow, fog) and an "
+                                "array of strings");
+          continue;
+        }
+        std::vector<LexiconEntry>& out = words.buckets[std::string(name.str())];
+        for (std::size_t i = 0; i < a->size(); ++i) {
+          const auto* s = a->get(i)->as_string();
+          if (s == nullptr || lint_words(s->get()).empty()) {
+            check.error(*a->get(i), field_at(at, i), "must be a word or a short phrase");
+            continue;
+          }
+          out.push_back(lexicon_entry(s->get()));
+        }
       }
     } else if (key == "exempt") {
       const auto* et = v.as_table();
@@ -330,7 +329,7 @@ void read_context_words(const ContentFile& f, SeedWords& words, Errors& errors) 
         std::vector<LexiconEntry>& out = words.exempt[std::string(card.str())];
         for (const toml::node& e : *a) {
           if (const auto* s = e.as_string(); s != nullptr && !lint_words(s->get()).empty())
-            out.push_back(entry_of(s->get()));
+            out.push_back(lexicon_entry(s->get()));
         }
       }
     } else {
@@ -338,6 +337,23 @@ void read_context_words(const ContentFile& f, SeedWords& words, Errors& errors) 
     }
   }
   if (!t->contains("format")) errors.add(f.path, 0, "format: is missing");
+  // A bucket's words come from its own lists: a time bucket's from `time` or `daylight`, a weather bucket's from
+  // `weather` (validation compares the entries).
+  for (const auto& [name, list] : words.buckets) {
+    const bool timed = *bucket_kind(name) == ContextKind::Time;
+    for (std::size_t i = 0; i < list.size(); ++i) {
+      const bool known = std::any_of(words.context.begin(), words.context.end(), [&](const ContextWord& c) {
+        const bool fits = timed ? (c.kind == ContextKind::Time || c.kind == ContextKind::Daylight)
+                                : c.kind == ContextKind::Weather;
+        return fits && c.entry.words == list[i].words && c.entry.prefix == list[i].prefix;
+      });
+      if (!known) {
+        errors.add(f.path, 0,
+                   field_at("bucket." + name, i) + ": must be an entry of " +
+                       (timed ? "`time` or `daylight`" : "`weather`"));
+      }
+    }
+  }
 }
 
 const ContentFile* other(std::span<const ContentFile> others, std::string_view path) {
@@ -349,32 +365,16 @@ const ContentFile* other(std::span<const ContentFile> others, std::string_view p
 
 // ---- The seed rules (NPC §4.4) ----
 
+// Every rule a field or a seed breaks, as the cards' load lint (the per-line rules are bark_lint.hpp's).
 class SeedLint {
  public:
   SeedLint(const Card& card, const Lexicon& lexicon, const SeedWords& words, Errors& errors)
-      : card_(card),
-        lexicon_(lexicon),
-        words_(words),
-        errors_(errors),
-        gendered_(entries_of(kGendered)),
-        amnesia_(entries_of(kAmnesia)),
-        greetings_(entries_of(kGreetings)) {
-    for (const std::string& item : card.lexicon) {
-      std::size_t i = 0;
-      while (i < item.size()) {
-        const std::size_t sp = item.find(' ', i);
-        lexicon_words_.insert(item.substr(i, sp == std::string::npos ? std::string::npos : sp - i));
-        if (sp == std::string::npos) break;
-        i = sp + 1;
-      }
-    }
-    if (const auto it = words.exempt.find(card.id); it != words.exempt.end()) exempt_ = &it->second;
-  }
+      : card_(card), lexicon_(lexicon), words_(words), errors_(errors), lines_(card, words) {}
 
   void run() {
     // Rule 1 over every field a prompt or a player reads, not the seeds alone: cards are written gender-neutral.
     const auto gender = [&](std::string_view at, std::string_view text) {
-      if (lexicon_matches(lint_words(text), gendered_)) error(at, "uses a gendered word (seed rule 1)");
+      if (lines_.gendered(text)) error(at, seed_message(BarkRule::Gendered));
     };
     gender("label_fallback", card_.label_fallback);
     gender("what_they_are", card_.what_they_are);
@@ -390,8 +390,7 @@ class SeedLint {
     }
     // Rule 5 over the fields that reach a prompt.
     const auto coined = [&](std::string_view at, std::string_view text) {
-      if (has_signature_word(text, words_.signature))
-        error(at, "uses a coined word of the signature list (seed rule 5)");
+      if (has_signature_word(text, words_.signature)) error(at, seed_message(BarkRule::Coined));
     };
     coined("what_they_are", card_.what_they_are);
     coined("allegiance", card_.allegiance);
@@ -399,7 +398,21 @@ class SeedLint {
     coined("instructions", card_.instructions);
     for (std::size_t i = 0; i < card_.knows.size(); ++i) coined(field_at("knows", i), card_.knows[i]);
     for (std::size_t i = 0; i < card_.subjects.size(); ++i) coined(field_at("subjects", i), card_.subjects[i]);
-    for (const auto& [key, lines] : card_.seed) seeds(key, lines);
+    seeds_only();
+  }
+
+  // The seeds alone, line by line (a persona's card: its other fields are the persona's), and a persona's stage
+  // sets, each under the stage that holds it first (a later stage keeps the same lines).
+  void seeds_only() {
+    for (const auto& [key, lines] : card_.seed) seeds("seed." + key, lines);
+    std::set<std::array<std::string, 3>> done;
+    for (const CardVariant& v : card_.variants) {  // in the road's order: a set is named by the stage that sets it
+      const auto it = card_.variant_seed.find(v.id);
+      if (it == card_.variant_seed.end()) continue;
+      for (const auto& [key, lines] : it->second) {
+        if (done.insert(lines).second) seeds("stages." + v.id + ".seed." + key, lines, key);
+      }
+    }
   }
 
  private:
@@ -407,105 +420,34 @@ class SeedLint {
     errors_.add(card_.file, 0, std::string(at) + ": " + std::string(problem));
   }
 
-  void seeds(const std::string& key, const std::array<std::string, 3>& lines) {
+  // A seed serves every context and, in an opponent-neutral key, either opponent (rule 3). `field` names the lines
+  // in an error ("seed.engaged"); `key` is their trigger, the field's last part unless given.
+  void seeds(const std::string& field, const std::array<std::string, 3>& lines, std::string_view key = {}) {
+    if (key.empty()) key = std::string_view(field).substr(field.rfind('.') + 1);
+    BarkKey k;
+    k.trigger = key;  // a view into `field` or the caller's map key, both alive for the call
+    k.names_tarnished_ok = !is_opponent_neutral(key);
     std::size_t tarnished = 0;
     std::set<std::string> seen;
     for (std::size_t i = 0; i < 3; ++i) {
-      const std::string at = field_at("seed." + key, i);
+      const std::string at = field_at(field, i);
       const std::string& line = lines[i];
       const std::vector<std::string> words = lint_words(line);
-      if (lexicon_matches(words, gendered_)) error(at, "uses a gendered word (seed rule 1)");
-      if (lexicon_matches(words, amnesia_)) error(at, "implies an earlier meeting (seed rule 2)");
-      const bool names = std::any_of(words.begin(), words.end(), [](const std::string& w) {
-        return w == "tarnished" || w.rfind("tarnished'", 0) == 0;  // the Tarnished's
-      });
-      if (names) ++tarnished;
-      if (names && is_opponent_neutral(key))
-        error(at, "names the Tarnished in a line that serves any opponent (seed rule 3)");
-      proper_nouns(at, line);
-      if (has_signature_word(line, words_.signature))
-        error(at, "uses a coined word of the signature list (seed rule 5)");
-      breath(at, line);
-      context(at, words);
-      if (key != "greet_npc" && lexicon_matches(words, greetings_)) error(at, "greets in a friendly way (seed rule 8)");
+      if (BarkLint::names_tarnished(words)) ++tarnished;
+      for (const BarkRule r : lines_.check(line, k)) error(at, seed_message(r));
       if (lexicon_matches(words, lexicon_.promise) || lexicon_matches(words, lexicon_.banned)) {
         error(at, "holds a promise, a game word or a modern idiom (seed rule 8)");
       }
       if (!seen.insert(normalised(line)).second) error(at, "repeats another line of the same key (seed rule 9)");
     }
-    if (tarnished > 1) error("seed." + key, "names the Tarnished in more than one of its lines (seed rule 3)");
-  }
-
-  // Rule 4: a capitalised word that does not begin a sentence is in the card's lexicon ("I" and its contractions, and
-  // "Tarnished", which rule 3 governs, aside).
-  void proper_nouns(std::string_view at, std::string_view line) {
-    bool sentence_start = true;
-    std::size_t i = 0;
-    while (i < line.size()) {
-      while (i < line.size() && line[i] == ' ') ++i;
-      const std::size_t start = i;
-      while (i < line.size() && line[i] != ' ') ++i;
-      std::string_view token = line.substr(start, i - start);
-      if (token.empty()) break;
-      const bool ends = token.back() == '.' || token.back() == '!' || token.back() == '?' ||
-                        (token.size() >= 3 && token.substr(token.size() - 3) == "\xE2\x80\xA6");
-      std::string_view word = token;
-      while (!word.empty() && (word.front() == '"' || word.front() == '\'' || word.front() == '('))
-        word.remove_prefix(1);
-      while (!word.empty() &&
-             !((word.back() >= 'a' && word.back() <= 'z') || (word.back() >= 'A' && word.back() <= 'Z') ||
-               (word.back() >= '0' && word.back() <= '9'))) {
-        word.remove_suffix(1);
-      }
-      if (word.size() > 2 && (word.substr(word.size() - 2) == "'s")) word.remove_suffix(2);
-      const bool capital = !word.empty() && word.front() >= 'A' && word.front() <= 'Z';
-      const bool first_person = word == "I" || word == "I'm" || word == "I'll" || word == "I'd" || word == "I've";
-      if (capital && !sentence_start && !first_person && word != "Tarnished" &&
-          lexicon_words_.find(std::string(word)) == lexicon_words_.end()) {
-        error(at, "holds a proper noun its card's lexicon does not (seed rule 4)");
-        return;
-      }
-      sentence_start = ends;
-    }
-  }
-
-  // Rule 6: at most bark_words_max words, 120 bytes and two sentences (a sentence ends at '.', '!', '?' or an ellipsis
-  // followed by a capital).
-  void breath(std::string_view at, std::string_view line) {
-    if (words_of(line) > card_.bark_words_max) error(at, "is longer than the card's bark_words_max (seed rule 6)");
-    if (line.size() > 120) error(at, "is longer than 120 bytes (seed rule 6)");
-    std::size_t sentences = 1;
-    for (std::size_t i = 0; i + 2 < line.size(); ++i) {
-      const char c = line[i];
-      const bool end =
-          c == '.' || c == '!' || c == '?' || (c == '\xA6' && i >= 2 && line.substr(i - 2, 3) == "\xE2\x80\xA6");
-      if (end && line[i + 1] == ' ' && line[i + 2] >= 'A' && line[i + 2] <= 'Z') ++sentences;
-    }
-    if (sentences > 2) error(at, "holds more than two sentences (seed rule 6)");
-  }
-
-  // Rule 7: no time-of-day, daylight, weather or place word, unless it is a constant of the card's home.
-  void context(std::string_view at, const std::vector<std::string>& words) {
-    for (const LexiconEntry& e : words_.context) {
-      if (!lexicon_matches(words, std::vector<LexiconEntry>{e})) continue;
-      const bool exempt =
-          exempt_ != nullptr && std::any_of(exempt_->begin(), exempt_->end(), [&](const LexiconEntry& x) {
-            return x.words == e.words && x.prefix == e.prefix;
-          });
-      if (!exempt) {
-        error(at, "names a time, the daylight, the weather or a place (seed rule 7)");
-        return;
-      }
-    }
+    if (tarnished > 1) error(field, "names the Tarnished in more than one of its lines (seed rule 3)");
   }
 
   const Card& card_;
   const Lexicon& lexicon_;
   const SeedWords& words_;
   Errors& errors_;
-  std::vector<LexiconEntry> gendered_, amnesia_, greetings_;
-  std::set<std::string> lexicon_words_;
-  const std::vector<LexiconEntry>* exempt_ = nullptr;
+  BarkLint lines_;
 };
 
 // ---- Canonical TOML ----
@@ -802,7 +744,7 @@ proto::Expected<CardSet, std::vector<ContentError>> load_cards(std::span<const C
       errors.add(spans[i].card->file, 0, "match.ranges: overlaps another card's range");
   }
   for (const PersonaRow& r : rows) {
-    if (!r.enabled) continue;
+    if (!r.enabled || r.character) continue;  // a character's row may lie in a card's range: the character wins (§4.5)
     for (const NpcParamRow& p : r.npc_params) {
       for (const Card& c : set.cards) {
         const bool in_range = std::any_of(c.match.ranges.begin(), c.match.ranges.end(),
@@ -816,6 +758,110 @@ proto::Expected<CardSet, std::vector<ContentError>> load_cards(std::span<const C
   errors.finish();
   if (!problems.empty()) return proto::Unexpected{std::move(problems)};
   return set;
+}
+
+// ---- A persona's combat lines ----
+
+std::string persona_pool_hash(const Persona& p) {
+  if (!p.layer) return p.hash;
+  proto::Blake3 h;
+  h.update(p.hash);
+  h.update("\n");
+  h.update(canonical_toml(p.layer->fields));
+  const proto::Blake3::Digest d = h.finish();
+  char buf[9];
+  std::snprintf(buf, sizeof buf, "%02x%02x%02x%02x", d[0], d[1], d[2], d[3]);
+  return buf;
+}
+
+bool persona_fights(const Persona& p) {
+  const auto seed = p.record.find("seed");
+  if (seed == p.record.end() || !seed->is_object()) return false;
+  return std::any_of(kPersonaCombatKeys.begin(), kPersonaCombatKeys.end(),
+                     [&](std::string_view k) { return seed->contains(std::string(k)); });
+}
+
+std::optional<Card> persona_bark_card(const Persona& p) {
+  if (!persona_fights(p)) return std::nullopt;
+  Card c;
+  c.id = std::string(kPersonaCardPrefix) + p.id;
+  c.file = p.file;
+  c.origin = p.origin;
+  c.label_fallback = p.display_name_fallback;
+  c.reg = p.reg;
+  c.bark_words_max = kPersonaBarkWordsMax;
+  if (p.character && p.character->words_max != 0) c.bark_words_max = p.character->words_max;
+  c.ambient = false;  // a persona's calm lines are its own, live (NPC §9.6)
+  c.replies = false;
+  c.hostile_default = false;
+  // Its own name and title, the title without its article ("Seamster" of "the Seamster"): no one else's. A character's
+  // are the names its bio lists (NPC §4.5); its label is our own words for it and names no one.
+  if (p.character) {
+    c.lexicon = p.character->lexicon;
+    c.base = p.character->base;
+    c.home = p.record.at("private").value("ground", std::string());  // whose places its lines may name (seed rule 7)
+  } else if (!p.display_name_fallback.empty()) {
+    c.lexicon.push_back(p.display_name_fallback);
+  }
+  std::string title = p.title;
+  for (const std::string_view article : {"the ", "The "}) {
+    if (title.starts_with(article)) title.erase(0, article.size());
+  }
+  if (!title.empty()) c.lexicon.push_back(title);
+  // Its stages its variants, but for a stage that bars its combat keys (`fights = false`, K278): no line is prepared
+  // for a stage at which it cannot fight.
+  for (const PersonaStage& s : p.stages) {
+    if (s.fights) c.variants.push_back(CardVariant{s.id, 1, {}, {}});
+  }
+  const nlohmann::json& seed = p.record.at("seed");
+  for (const std::string_view key : kPersonaCombatKeys) {
+    const auto lines = seed.find(std::string(key));
+    if (lines == seed.end() || !lines->is_array() || lines->size() != 3) continue;
+    std::array<std::string, 3> three;
+    for (std::size_t i = 0; i < 3; ++i) three[i] = (*lines)[i].is_string() ? (*lines)[i].get<std::string>() : "";
+    c.seed.emplace(std::string(key), std::move(three));
+  }
+  // A character may gloat over the Tarnished's fall, as a card does (NPC §4.5): a seeded key, held to the same rules.
+  if (const auto gloat = p.seed_at(0, "player_fell"); p.character && gloat.size() == 3) {
+    c.seed.emplace("player_fell", std::array<std::string, 3>{gloat[0], gloat[1], gloat[2]});
+  }
+  // A stage's own combat set (Lore's S1, K278), as Persona::seed_at serves it: kept by the later stages.
+  for (std::size_t i = 1; i < p.stages.size(); ++i) {
+    if (!p.stages[i].fights) continue;
+    std::map<std::string, std::array<std::string, 3>, std::less<>> own;
+    for (const std::string_view key : kPersonaCombatKeys) {
+      const std::vector<std::string> lines = p.seed_at(i, key);
+      if (lines.size() != 3) continue;
+      const std::array<std::string, 3> three{lines[0], lines[1], lines[2]};
+      const auto base = c.seed.find(key);
+      if (base == c.seed.end() || base->second != three) own.emplace(std::string(key), three);
+    }
+    if (!own.empty()) c.variant_seed.emplace(p.stages[i].id, std::move(own));
+  }
+  c.review = Review::Pending;
+  c.hash = persona_pool_hash(p);
+  return c;
+}
+
+const std::array<std::string, 3>* Card::seed_of(std::string_view variant, std::string_view key) const {
+  if (const auto v = variant_seed.find(variant); v != variant_seed.end()) {
+    if (const auto it = v->second.find(key); it != v->second.end()) return &it->second;
+  }
+  const auto it = seed.find(key);
+  return it != seed.end() ? &it->second : nullptr;
+}
+
+std::string_view persona_of(const Card& card) noexcept {
+  const std::string_view id = card.id;
+  return id.starts_with(kPersonaCardPrefix) ? id.substr(kPersonaCardPrefix.size()) : std::string_view();
+}
+
+std::vector<ContentError> lint_persona_card(const Card& card, const Lexicon& lexicon, const SeedWords& words) {
+  std::vector<ContentError> out;
+  Errors errors(out);
+  SeedLint(card, lexicon, words, errors).seeds_only();
+  errors.finish();
+  return out;
 }
 
 }  // namespace en::core

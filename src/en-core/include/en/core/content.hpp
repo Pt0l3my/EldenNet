@@ -14,8 +14,11 @@
 // read as not enabled, so the index, the directory and the knowledge are built without them; an id that names nothing
 // is a warning (`ContentPack::warnings`), never an error.
 //
-// What v0.2 leaves for later (src/en-core/README.md): disable.toml's other lists (characters, kb, triggers, rules; its
-// cards are read since v0.4), the seed's combat keys (NPC §9.11), the alias table's use (§2.4) and the lints of NPC
+// The character profiles (NPC §4.5; S13.2.e) are read beside them, from `identity/characters.toml` (which a pack may
+// lack) and `characters/<id>.toml`, into the same rows and records.
+//
+// What v0.2 leaves for later (src/en-core/README.md): disable.toml's other lists (kb, triggers, rules; its cards and
+// characters are read since v0.4), the seed's combat keys (NPC §9.11), the alias table's use (§2.4) and the lints of NPC
 // §4.8 and MEM §12.10 beyond these schemas.
 #include <cstddef>
 #include <cstdint>
@@ -56,6 +59,11 @@ struct ContentError {
 inline constexpr std::size_t kContentFileMaxBytes = 64 * 1024;  // DESIGN §11.4
 inline constexpr std::size_t kPersonaFileMaxBytes = 16 * 1024;
 inline constexpr std::string_view kPersonaIndexPath = "identity/personas.toml";
+// The character profiles (NPC §4.5): one bio a file, bound by an index of their own.
+inline constexpr std::string_view kCharacterIndexPath = "identity/characters.toml";
+inline constexpr std::string_view kCharacterFolder = "characters/";
+inline constexpr std::size_t kCharacterFileMaxBytes = 16 * 1024;
+inline constexpr std::string_view kCharacterStage = "base";  // the one stage a character has
 inline constexpr std::string_view kDisablePath = "disable.toml";  // the overrides folder's (ARCH §11.6)
 
 // ---- identity/personas.toml (NPC §2.1) ----
@@ -77,6 +85,15 @@ struct EntityRow {
   friend bool operator==(const EntityRow&, const EntityRow&) = default;
 };
 
+// A boss bar a character is bound by (NPC §4.5): its holder, while the bar shows, when the holder's row agrees.
+struct BarRow {
+  std::uint32_t name_id = 0;       // the bar's name id
+  std::uint32_t expect_param = 0;  // the holder's NpcParam row; 0: any
+  bool verified = false;
+
+  friend bool operator==(const BarRow&, const BarRow&) = default;
+};
+
 // A persona's flag block in the catalogue (NPC §2.1; MEM §6.1): its alias prefix and base, which must agree with the
 // catalogue's `[[block]]` (knowledge.hpp checks it).
 struct FlagBlockRef {
@@ -87,13 +104,16 @@ struct FlagBlockRef {
   friend bool operator==(const FlagBlockRef&, const FlagBlockRef&) = default;
 };
 
+// A profile's row: a persona's of identity/personas.toml, or a character's of identity/characters.toml.
 struct PersonaRow {
-  std::string id;    // slug, at most 32 bytes: the memory key
-  std::string file;  // "personas/<name>.toml"
+  std::string id;    // slug, at most 32 bytes: the memory key, unique across both indexes
+  std::string file;  // "personas/<name>.toml", "characters/<name>.toml"
+  bool character = false;  // a character's (NPC §4.5): it binds by its verified bindings alone, and may bind a bar
   std::optional<std::uint16_t> talk_code;  // metadata only, never used to resolve
   std::optional<FlagBlockRef> flag_block;
   std::vector<NpcParamRow> npc_params;
   std::vector<EntityRow> entity_ids;
+  std::vector<BarRow> bars;  // a character's only
   bool enabled = true;
   bool test_only = false;  // never put in the game's index (NPC §2.1): the self-test, the eval and tests only
   bool boss = false;       // the game never shows them calm before their fight: Named NPCs tags them "Boss" (D67)
@@ -105,8 +125,9 @@ struct PersonaRow {
 // ---- The player's own layer over a shipped persona (NPC §4.5, §4.7; profile.hpp reads, checks and writes it) ----
 
 struct PersonaLayer {
-  std::string file;       // its path, "layers/persona-<id>.toml"
-  std::string persona;    // the persona's id
+  std::string file;       // its path, "layers/persona-<id>.toml" or "layers/character-<id>.toml"
+  std::string persona;    // the profile's id
+  bool character = false;  // over a character's bio (NPC §4.5), not a persona's
   std::uint32_t rev = 0;  // +1 on every save
   std::string base_hash;  // the shipped record's hash when it was saved; empty: not known
   bool assisted = false;  // drafted = "assisted": a draft of the helper's was taken (PL12)
@@ -198,11 +219,46 @@ struct PersonaStage {
   // The line on the chain's fell step when the NPC died at this stage and the Tarnished perceived it (`journey_fell`,
   // SP7); no step of its own. Never in a prompt.
   std::string journey_fell;
+  // False where the stage bars a persona's combat keys (`fights = false`, K278): no bark line there, and no pool
+  // line prepared for it.
+  bool fights = true;
   std::size_t line = 0;
 
   friend bool operator==(const PersonaStage&, const PersonaStage&) = default;
 };
 
+// ---- What a character's bio has and a persona's has not (NPC §4.5) ----
+
+enum class CharacterSpeech : std::uint8_t { Barks, SoundsOnly, Silent };  // the last two never produce text
+
+// A later truth of a character: what it knows once the story has reached a point.
+struct KnowsWhen {
+  std::string when;  // a predicate of verified flags, as a persona's stage's
+  std::string text;
+  std::uint8_t spoiler = 0;
+  std::vector<std::string> lexicon;
+  std::size_t line = 0;
+
+  friend bool operator==(const KnowsWhen&, const KnowsWhen&) = default;
+};
+
+struct CharacterFields {
+  std::string brief;  // how others' prompts name it, in our own words
+  std::string base;   // the card whose fields stand where it sets none; empty: none
+  CharacterSpeech speech = CharacterSpeech::Barks;
+  bool own_register = false;    // it sets `register` itself
+  std::uint8_t words_max = 0;   // its combat lines' most words; 0: not set
+  bool replies = true;
+  bool ambient = true;
+  std::vector<std::string> lexicon;  // with the public terms, the only proper nouns its lines may use
+  std::vector<std::string> knows;    // true at every state
+  std::vector<KnowsWhen> knows_when;
+
+  friend bool operator==(const CharacterFields&, const CharacterFields&) = default;
+};
+
+// A profile's record: a persona's (NPC §3.1), or a character's bio, which is the same record with one stage and
+// `character` set (O45, O46), so that whatever serves a persona by its id serves a character too.
 struct Persona {
   std::string id;
   std::string file;
@@ -228,6 +284,7 @@ struct Persona {
   // The player's layer merged into it (profile.hpp's apply_layers): the typed register and reply length above already
   // take its values, and resolved() renders its instructions and register. `record` stays as the file holds it.
   std::optional<PersonaLayer> layer;
+  std::optional<CharacterFields> character;  // set for a character profile (NPC §4.5)
 
   // The record for a dialogue prompt at stage `active` (prompt.hpp's DialogueContext::record), exactly what the
   // renderer reads (prompt.hpp's kRecordFields) as the file holds it: `stage` is the active stage with §3.2's
@@ -255,7 +312,8 @@ struct Persona {
 };
 
 struct ContentPack {
-  std::vector<PersonaRow> rows;    // identity/personas.toml's [[persona]], in file order
+  // identity/personas.toml's [[persona]], in file order, then identity/characters.toml's [[character]], if there is one.
+  std::vector<PersonaRow> rows;
   std::vector<Persona> personas;   // one per enabled row, in the rows' order
   std::uint64_t hash = 0;          // FNV-1a over the files read, in order: a change of content changes it
   // The pack's other files, the overrides applied, by path (prompts/, lexicon/ and the rest: part A's renderer and lint
@@ -268,6 +326,8 @@ struct ContentPack {
   // disable.toml's cards that name a card file of the pack (`archetypes/<id>.toml`), in the file's order, once each:
   // the card loader (cards.hpp) leaves them out (v0.4).
   std::vector<std::string> disabled_cards;
+  // disable.toml's characters that named a row of their index, in the file's order, once each: turned off.
+  std::vector<std::string> disabled_characters;
   // What the load accepted with a warning (disable.toml's ids that name nothing), at most 64.
   std::vector<ContentError> warnings;
   // The overrides' layer files (`layers/persona-<id>.toml`) that passed their schema (PL1), not yet merged: the core
@@ -287,9 +347,9 @@ struct ContentPack {
 // listed (at most 64, then a count).
 [[nodiscard]] proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<const ContentFile> files);
 
-// The shipped persona index's rows alone (the Shipped file at kPersonaIndexPath among `files`, read and checked as
-// load_content reads it, whatever the overrides hold): the cast the Content packs page counts (content_view.hpp).
-// Empty if there is none or it is refused.
+// The shipped indexes' rows alone, the personas' and then the characters' (the Shipped files among `files`, read and
+// checked as load_content reads them, whatever the overrides hold): the cast the Content packs page counts
+// (content_view.hpp). Empty if there is none or one is refused.
 [[nodiscard]] std::vector<PersonaRow> shipped_index(std::span<const ContentFile> files);
 
 }  // namespace en::core

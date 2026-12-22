@@ -40,6 +40,7 @@ struct MemoryLink {
   bool talking = false;
   std::map<std::uint16_t, ov::JourneyFacts> journeys;  // being gathered
   std::set<std::uint16_t> graphs;                      // the journeys whose graph a view has watched since it opened
+  std::set<std::uint16_t> past;                        // and those whose events (History › Events)
   std::uint64_t read = 0;                          // answers taken, for the log
 };
 
@@ -75,6 +76,7 @@ void refresh(Shell& s, MemoryLink& m, std::uint64_t now) {
   ask(s, m, db::PageQuery{db::PageQuery::What::Journeys});
   ask(s, m, db::PageQuery{db::PageQuery::What::Backups});
   for (const std::uint16_t j : m.graphs) ask(s, m, db::PageQuery{db::PageQuery::What::Graph, j});
+  for (const std::uint16_t j : m.past) ask(s, m, db::PageQuery{db::PageQuery::What::Seen, j});
 }
 
 std::string name_of(const en::core::Core& core, const std::string& persona) {
@@ -209,6 +211,7 @@ void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexce
         m.journeys.clear();
         m.pending.clear();
         m.graphs.clear();
+        m.past.clear();
       }
       m.open = false;
       m.talking = talking;
@@ -243,6 +246,18 @@ void memory_tick(Shell& s, const en::core::Core& core, std::uint64_t now) noexce
         mm.here = here;
         mm.speaking = speaking;
       }
+    }
+    // What the Tarnished perceived lately (Home's two event cards; SP7).
+    en::proto::SeenEvents seen = core.seen(now);
+    if (!(seen == f.seen)) {
+      f.seen = std::move(seen);
+      changed = true;
+    }
+    // What became of each line lately (Tools › Event monitor).
+    std::vector<en::proto::LineFate> fates = core.fates();
+    if (!(fates == f.fates)) {
+      f.fates = std::move(fates);
+      changed = true;
     }
     if (changed) ++f.revision;
   });
@@ -317,6 +332,17 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
           lines.push_back(ov::LineFacts{tarnished, tarnished ? std::string() : speaker, *e.text,
                                         static_cast<std::uint64_t>(e.t_play_ms)});
         }
+        break;
+      }
+      case W::Seen: {
+        // Only a journey the file still holds, as for the graph.
+        const auto it = m->journeys.find(q.journey);
+        if (it == m->journeys.end()) break;
+        it->second.past.clear();
+        for (const en::proto::StoredEvent& e : rows->seen) {
+          if (auto p = ov::past_of(e)) it->second.past.push_back(std::move(*p));
+        }
+        it->second.past_read = true;
         break;
       }
       case W::Graph: {
@@ -410,6 +436,12 @@ void memory_requests(Shell& s, en::overlay::Space& space) noexcept {
           if (g_memory != nullptr && g_memory->open) {
             ask(s, *g_memory,
                 db::PageQuery{db::PageQuery::What::Transcript, r.journey, static_cast<en::proto::RowId>(r.conv)});
+          }
+          break;
+        case ov::MemoryRequest::Kind::Seen:
+          if (g_memory != nullptr && g_memory->open) {
+            g_memory->past.insert(r.journey);
+            ask(s, *g_memory, db::PageQuery{db::PageQuery::What::Seen, r.journey});
           }
           break;
         case ov::MemoryRequest::Kind::Graph:

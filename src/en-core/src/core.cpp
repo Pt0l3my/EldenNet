@@ -323,6 +323,12 @@ void Core::init() {
   view_.identity = &identity_;
   view_.cache = &id_cache_;
   barks_.set_content(&triggers_, &directory_);
+  barks_.set_pools(&pools_.cache());
+  // O17: a line kept from a batch made at `faithful` is no line of `gentle`'s, so each is asked as it is about to show.
+  barks_.set_refused([this](std::string_view line) {
+    return behaviour_.safety == Safety::Gentle && pool_lint_ &&
+           hard_hit(pool_lint_->lexicon(), line, Safety::Gentle) == HardList::Safety;
+  });
 }
 
 void Core::set_game_build(std::string key) {
@@ -373,23 +379,34 @@ std::vector<ContentError> Core::load_content(std::span<const ContentFile> files,
     if (!n.unheld) content_warnings_.push_back(n.at);
   }
   layer_findings_ = std::move(layer_findings);
+  pool_lint_ = speech->lint;
+  light_ = speech->light;
   if (builtin_) {
     builtin_->lint.current = std::move(speech->lint);
     builtin_->prompt.current = std::move(speech->prompt);
   }
   memory_prompts_.clear();
   decision_prompts_.clear();
+  pool_prompts_.clear();
   for (const ContentFile& f : pack->others) {
     if (f.path.rfind("prompts/memory/", 0) == 0 || f.path.rfind("prompts/lived/", 0) == 0) {
       memory_prompts_.push_back(f);
     }
     if (f.path.rfind("prompts/decisions/", 0) == 0) decision_prompts_.push_back(f);
+    if (f.path.rfind("prompts/pool/", 0) == 0 || f.path.rfind("prompts/registers/", 0) == 0) {
+      pool_prompts_.push_back(f);
+    }
   }
   directory_ = Directory::build(std::move(*pack), realm, predicates_);
   identity_ = std::move(*identity);
   ++content_gen_;
   id_cache_.clear();
   triggers_ = std::move(*triggers);
+  // The pools' cards: the content load's, then its personas' who fight (part e). The cache empties, and each card's
+  // lines of an older hash retire (a persona's when it or the player's layer changed).
+  pool_cards_.assign(identity_.cards().cards.begin(), identity_.cards().cards.end());
+  pool_cards_.insert(pool_cards_.end(), identity_.persona_cards().begin(), identity_.persona_cards().end());
+  pools_.set_cards(pool_cards_);
   barks_.clear();
   heard_.clear();
   knowledge_ = std::move(*knowledge);
@@ -557,9 +574,16 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
   bus_.run(std::move(batch), now, augur_, view_, out.events);
   // What each persona perceived lately (proposal 0010 §2.2 point 4), from this step's events; nothing outlives a world.
   if (content_loaded_) {
-    for (std::size_t i = from; i < out.events.size(); ++i) recent_.note(out.events[i], directory_);
+    for (std::size_t i = from; i < out.events.size(); ++i) {
+      recent_.note(out.events[i], directory_);
+      seen_log_.note(out.events[i], directory_, identity_.cards().cards);
+    }
   }
-  if (state_.phase != Phase::InWorld && state_.phase != Phase::Loading) recent_.clear();
+  if (state_.phase != Phase::InWorld && state_.phase != Phase::Loading) {
+    recent_.clear();
+    seen_log_.clear();
+    fates_.clear();
+  }
 }
 
 Outputs Core::step(CoreInput input, Mono now) {
@@ -615,7 +639,9 @@ Outputs Core::step(CoreInput input, Mono now) {
                    }
                  },
                  [&](proto::LlmEvent& e) {
-                   if (e.id >= kMemoryRequests) {
+                   if (e.id >= kPoolRequests) {
+                     pools_.on_llm(e, now, pool_input(false));  // the bark pools' job (pool_path.hpp)
+                   } else if (e.id >= kMemoryRequests) {
                      on_memory_event(e, now, out);  // the memory job's: never the conversation's
                    } else if (e.id >= kOwnLineRequests) {
                      own_llm = &e;  // an own line's (own_lines.hpp)
@@ -628,6 +654,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                  [&](proto::DbResult& r) { on_store(r, now, out); },
                  [&](CoreInput::Account& a) {
                    store_.attach(a.steamid64, a.why);
+                   pools_.attach(a.pools);
                    no_account_ = a.steamid64 == 0;
                  },
                  [&](CoreInput::MemoryChoice& c) { store_.resolve(c.choice); },
@@ -641,6 +668,12 @@ Outputs Core::step(CoreInput input, Mono now) {
                    }
                  },
                  [&](CoreInput::Picture& p) { (void)store_.picture(p.journey, p.event, p.width, p.height); },
+                 [&](CoreInput::Prebake&) {
+                   // The space refused it unless the pools may run; the core holds it to the same: pools on, no
+                   // Pause AI. The cards are this content load's.
+                   if (behaviour_.pools.max_jobs_per_session == 0 || state_.ai_paused || !content_loaded_) return;
+                   (void)pools_.prebake(pool_cards_);
+                 },
                  [&](CoreInput::StoreBacklog& b) {
                    if (b.behind && !backlog_.behind) {
                      conversation_.notice(ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kMemoryBehind),
@@ -671,6 +704,7 @@ Outputs Core::step(CoreInput input, Mono now) {
   hear(at, out);
   track_barks(out);
   run_memory(at, out);
+  run_pools(at, out);
   return out;
 }
 
@@ -724,8 +758,8 @@ BarkWorld Core::bark_world(Mono at) const {
     a.combat_only = r.combat_only;
     a.slots = r.slots;
     if (seen.bar_holder && !std::holds_alternative<Target::Persona>(r.target.v)) {
-      // A bar holder that is no persona is its boss's kind, whatever card it fell back to, and has no voice until a
-      // character profile binds it (NPC §9.11; slice 6).
+      // A bar holder that is no persona is its boss's kind, whatever card it fell back to, and has no voice: no
+      // character profile binds it (NPC §4.5, §9.11).
       a.kind_key = "boss:" + std::to_string(types.boss_family(tr.chr.param));
       a.scripted = types.boss_scripted(tr.chr.param);
     } else if (const auto* p = std::get_if<Target::Persona>(&r.target.v);
@@ -734,8 +768,15 @@ BarkWorld Core::bark_world(Mono at) const {
       a.voice = r.may_speak && !tr.subject.stage_muted;
       a.persona = p->index;
       a.name = persona.display_name_fallback;
-      a.kind_key = "persona:" + persona.id;
+      a.kind_key = r.slots.profile;
       a.stage_hold = stage_hold(p->index);
+      a.character = p->character;
+      if (a.character) {
+        // A character's lines wait for S3's record of its kind (NPC §4.5, §9.11): its boss's while it holds a bar, else
+        // its own; unrecorded, they are held, and it may be voicing scripted lines near another speaker.
+        a.scripted = seen.bar_holder ? types.boss_scripted(tr.chr.param) : types.named_scripted(tr.chr.param);
+        a.voicer = a.scripted == Scripted::None ? Voicer::None : Voicer::Named;
+      }
     } else if (const auto* c = std::get_if<Target::Card>(&r.target.v);
                c != nullptr && c->index < identity_.cards().cards.size()) {
       a.card = &identity_.cards().cards[c->index];
@@ -774,6 +815,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.events = &out.events;
   in.ui = ui;
   in.world = bark_world(at);
+  pool_idle_ctx_ = idle_ctx(in.world);
   // The own lines' (own_lines.hpp): a call only where the conversation could make one (C4: L3 or above, AI allowed,
   // not paused), and the lower third only while the conversation shows no page.
   in.own.ui = own_ui;
@@ -787,12 +829,30 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.own.decisions_bound_ms = net_.decisions_first_token_ms;
   in.own.decision_prompts = decision_prompts_;
   in.own.heard = &heard_;  // NPC §9.8: the lines of earlier steps, each an `answer`'s moment
+  in.own.safety = behaviour_.safety;
+  in.own.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224
   BarkContext ctx;
   ctx.behaviour = &behaviour_;
   ctx.types = identity_.loaded() ? &identity_.types() : nullptr;
   ctx.checks = &identity_.checks().record(view_.build);
   ctx.realm = realm_;
   ctx.limits = triggers_.limits();
+  // NPC §9.5: a card variant in the world has its generated lines read once a session, for the steps after this one.
+  for (const BarkActor& a : in.world.actors) {
+    // A persona who fights has its stage then read (part e), so its pools serve that stage: by the stage's id, as a
+    // stage that bars its combat keys is no variant of its card (K278).
+    if (a.is_persona() && a.persona < directory_.size()) {
+      const auto& stages = directory_.persona(a.persona).stages;
+      if (const Card* pc = identity_.persona_card(a.persona); pc != nullptr && !stages.empty()) {
+        pools_.saw(*pc, stages[std::min(persona_stage(a.persona), stages.size() - 1)].id);
+      }
+      continue;
+    }
+    if (a.card == nullptr) continue;
+    const auto& vs = a.card->variants;
+    pools_.saw(*a.card, a.ref.variant < vs.size() ? std::string_view(vs[a.ref.variant].id) : std::string_view("-"));
+  }
+  pools_.pump(out.db);
   BarksOut b = barks_.step(std::move(in), ctx);
   out.ui.barks = std::move(b.views);
   // The own line's call and display, and every persona's line shown as its own NpcSaid (P).
@@ -817,6 +877,18 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
     augur_.resolve_audience(e, view_);
     out.events.push_back(std::move(e));
   }
+  // The event monitor's Decisions, before the notes move on.
+  FateAt when;
+  if (last_ && last_->player) {
+    when.journey = static_cast<std::uint16_t>(last_->player->ng_lvl + 1);  // the store's number, from 1
+    when.play = static_cast<PlayMs>(last_->player->play_time_ms);
+  }
+  when.cast = &directory_;
+  when.cards = identity_.cards().cards;
+  for (const BarkNote& n : b.notes) fates_.note(n, false, when);
+  for (const BarkNote& n : b.own.notes) fates_.note(n, true, when);
+  for (const Refused& r : b.refused) fates_.refused(r, false, when);
+  for (const Refused& r : b.own.refused) fates_.refused(r, true, when);
   out.barks = std::move(b.notes);
   for (BarkNote& n : b.own.notes) out.barks.push_back(std::move(n));
 }
@@ -871,7 +943,18 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.knowledge = content_loaded_ ? &known_ : nullptr;
   w.chat = behaviour_.features.chat;
   w.self_awareness = behaviour_.features.self_awareness;
-  w.news_cooldown_ms = std::int64_t{behaviour_.reactions.at(Reaction::News).cooldown_s} * 1000;  // O30
+  w.safety = behaviour_.safety;
+  if (content_loaded_ && identity_.loaded()) {  // DESIGN §7.6: what the player lets each persona do
+    w.allows = [this](std::size_t persona, Allow key) {
+      if (persona >= directory_.size()) return true;
+      const Persona& p = directory_.persona(persona);
+      return allowed(identity_.types(), behaviour_.allow, p.character ? character_slots(p.id) : persona_slots(p.id), key,
+                     std::nullopt);
+    };
+  }
+  w.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224
+  w.news = behaviour_.reactions.at(Reaction::News).on;  // O30
+  w.news_cooldown_ms = std::int64_t{behaviour_.reactions.at(Reaction::News).cooldown_s} * 1000;
   if (store_.mode() == StorePath::Mode::Choice) w.chat_held = kChoicePending;
   w.pages_held = backlog_.pages_held;
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;
@@ -920,7 +1003,8 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   // The conversation's requests after any the step made already (the memory job's, made on a store answer).
   out.requests.insert(out.requests.end(), std::make_move_iterator(co.requests.begin()),
                       std::make_move_iterator(co.requests.end()));
-  out.calls = std::move(co.calls);
+  out.calls.insert(out.calls.end(), std::make_move_iterator(co.calls.begin()),  // after the memory job's, if any
+                   std::make_move_iterator(co.calls.end()));
   out.cancels = std::move(co.cancels);
   out.commits = std::move(co.commits);
   out.ended = co.ended;
@@ -966,6 +1050,15 @@ std::vector<std::pair<std::string, bool>> Core::present() const {
     if (std::none_of(out.begin(), out.end(), same)) out.emplace_back(id, c.dead);
   }
   return out;
+}
+
+std::vector<proto::LineFate> Core::fates() const {
+  return state_.phase == Phase::InWorld ? fates_.view() : std::vector<proto::LineFate>{};
+}
+
+proto::SeenEvents Core::seen(Mono now) const {
+  if (!content_loaded_ || state_.phase != Phase::InWorld) return {};
+  return seen_log_.view(augur_.kstore(), now, directory_, identity_.cards().cards);
 }
 
 std::optional<Core::Framing> Core::framing(std::string_view persona) const {
@@ -1156,6 +1249,7 @@ void Core::speech_events(const std::vector<Commit>& commits, Mono at, Outputs& o
 
 // C8's answers (store_path.hpp): the world goes on once the open answered, whichever way, and the store's toasts.
 void Core::on_store(const proto::DbResult& r, Mono now, Outputs& out) {
+  if (pools_.on_result(r, now)) return;  // the pools' own sequence numbers (pool_path.hpp)
   StorePath::Effect e = store_.on_result(r);
   if (e.ready && state_.phase == Phase::Playthrough) enter(Phase::InWorld, now, out);
   for (StoreNotice& n : e.notices) conversation_.notice(n.cls, n.level, std::move(n.text), now);
@@ -1256,6 +1350,114 @@ void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& ou
   send_memory(at, out);
 }
 
+// NPC §9.5: the bark pools' job at a calm moment, 60 s without a combat signal and no boss bars, the AI allowed and not
+// paused. Unlike the memory job's calm it needs no journey: the pools are every journey's.
+void Core::run_pools(Mono at, Outputs& out) {
+  // NPC §9.5: never while a conversation is open on a local model, which serves the reply alone; a batch running
+  // then gives way.
+  const bool local_talk = net_.dialogue_local && conversation_.state() != proto::ConvState::Closed;
+  if (local_talk) pools_.yield(out.cancels);
+  const bool allowed = out.ai_allowed && !state_.ai_paused;
+  const bool fight = !engaged_.empty() || (last_ && !last_->boss.bars.empty());
+  const bool calm = state_.phase == Phase::InWorld && allowed && !fight && !local_talk;
+  if (!calm) {
+    pool_calm_since_.reset();
+  } else if (!pool_calm_since_) {
+    pool_calm_since_ = at;
+  }
+  // "Prepare lines now"'s rest (PAGES §4.6.2: at rest or at the title only): the title screen, or the calm in the world
+  // without its minute's hold.
+  const bool rest = allowed && !local_talk && (state_.phase == Phase::Title || calm);
+  PoolJobInput in = pool_input(pool_calm_since_ && at >= *pool_calm_since_ + kPoolCalmMs);
+  in.rest = rest;
+  pools_.step(at, in, out.requests);
+  pools_.pump(out.db);
+  pools_.notes(out.calls);  // after the conversation's, which the step set first
+  // The Prepared lines card's state, the first that holds (proto::PoolState's order).
+  using S = proto::PoolState;
+  const std::uint32_t max_jobs = behaviour_.pools.max_jobs_per_session;
+  if (!pools_.attached()) {
+    pool_state_ = pools_.off() ? S::Unavailable : S::Closed;
+  } else if (pools_.off()) {
+    pool_state_ = S::Unavailable;
+  } else if (max_jobs == 0) {
+    pool_state_ = S::Off;
+  } else if (!pools_.running().empty()) {
+    pool_state_ = S::Preparing;
+  } else if (state_.ai_paused) {
+    pool_state_ = S::Paused;
+  } else if (!out.ai_allowed) {
+    pool_state_ = S::Held;
+  } else if (local_talk) {
+    pool_state_ = S::Talk;
+  } else if (state_.phase == Phase::InWorld && fight) {
+    pool_state_ = S::Fight;
+  } else if (pools_.prebaking()) {
+    pool_state_ = S::Prebake;
+  } else if (!pools_.wanted(at, in)) {
+    pool_state_ = S::Ready;
+  } else if (pools_.jobs() >= max_jobs) {
+    pool_state_ = S::Spent;
+  } else if (state_.phase != Phase::InWorld) {
+    pool_state_ = S::Away;
+  } else {
+    pool_state_ = S::Calming;
+  }
+}
+
+proto::PoolsView Core::pools_view() const {
+  proto::PoolsView v;
+  v.state = pool_state_;
+  v.prebake = pools_.prebaking();
+  v.jobs = pools_.jobs();
+  v.prebake_jobs = pools_.prebake_jobs();
+  v.max_jobs = behaviour_.pools.max_jobs_per_session;
+  v.filled = pools_.filled();
+  v.failed = pools_.failed();
+  if (!content_loaded_) return v;
+  const std::string running = pools_.running();
+  for (const Card& c : identity_.cards().cards) {
+    if (!c.may_speak()) continue;
+    const std::string prefix = c.id + "@" + c.hash + "/";
+    if (!running.empty() && running.starts_with(prefix)) v.preparing = c.label_fallback;
+    proto::PoolCardRow row;
+    row.label = c.label_fallback;
+    row.met = pools_.met(c.id, c.hash);
+    std::tie(row.moments, row.lines) = pools_.cache().counts(prefix);
+    v.cards.push_back(std::move(row));
+  }
+  return v;
+}
+
+PoolJobInput Core::pool_input(bool calm) {
+  PoolJobInput in;
+  if (!content_loaded_ || !pool_lint_) return in;
+  in.cards = pool_cards_;
+  in.personas = &directory_;
+  in.triggers = &triggers_;
+  in.prompts = pool_prompts_;
+  in.words = &identity_.cards().words;
+  in.lexicon = &pool_lint_->lexicon();
+  in.sanitizer = &conversation_.parts().sanitizer;
+  pool_names_.clear();
+  if (current_ && !current_->name.view().empty()) pool_names_.emplace_back(current_->name.view());
+  in.player_names = pool_names_;
+  in.idle_ctx = pool_idle_ctx_;
+  in.max_jobs = behaviour_.pools.max_jobs_per_session;
+  in.calm = calm;
+  in.light = behaviour_.features.light_check ? light_.get() : nullptr;  // O224
+  in.safety = behaviour_.safety;
+  return in;
+}
+
+// The keys a memory or lived job's reply is checked against (O224): the persona's, less those its prompt holds a form
+// of outside the Tarnished's talk lines; none while features.light_check is off.
+std::shared_ptr<const LightKeys> Core::memory_light(std::string_view persona,
+                                                    std::span<const proto::Message> messages) const {
+  if (!behaviour_.features.light_check || !light_) return nullptr;
+  return light_for(*light_, persona, messages);
+}
+
 void Core::send_memory(Mono at, Outputs& out) {
   MemoryRun& run = *memory_run_;
   run.retry_at.reset();
@@ -1267,6 +1469,7 @@ void Core::send_memory(Mono at, Outputs& out) {
       memory_run_.reset();
       return;
     }
+    run.light = memory_light(run.job.persona, *messages);
     proto::ChatRequest c;
     c.slot = std::string(proto::kMemory);
     c.purpose = proto::Purpose::Background;
@@ -1285,6 +1488,7 @@ void Core::send_memory(Mono at, Outputs& out) {
     memory_run_.reset();
     return;
   }
+  run.light = memory_light(run.job.persona, *messages);
   proto::ChatRequest c;
   c.slot = std::string(proto::kMemory);
   c.purpose = proto::Purpose::Background;
@@ -1303,7 +1507,7 @@ void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
   run.request.reset();
   const proto::ChatResult result = e.chat.value_or(proto::ChatResult{});
   if (run.lived) {
-    on_lived_reply(result, at, out);
+    on_lived_reply(result, e.id, at, out);
     return;
   }
   const auto idx = directory_.find(run.job.persona);
@@ -1316,11 +1520,16 @@ void Core::on_memory_event(const proto::LlmEvent& e, Mono at, Outputs& out) {
   for (const CatalogueFlag& f : knowledge_.catalogue().flags) vctx.aliases.push_back(f.alias);
   vctx.proved = [this, idx](std::string_view key) { return idx && claim_holds(*idx, key); };
   vctx.now = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+  vctx.light = run.light.get();
   proto::Expected<Validated, JobFailure> v = proto::Unexpected{JobFailure::Provider};
   if (result.error == proto::ErrorClass::None && run.input) {
     v = validate_reply(result.text, result.finish_reason, *run.input, vctx);
   }
   if (v) {
+    for (std::string& ids : v->light) {  // O224: each catch on the memory call's row, by its keys' short ids alone
+      out.calls.push_back(
+          CallNote{CallNote::What::Light, e.id, 0, 0, proto::to_string(proto::LightEnd::Dropped), {}, std::move(ids)});
+    }
     proto::JournalVersion jv;
     jv.journey = store_.journey();
     jv.persona = run.job.persona;
@@ -1647,18 +1856,23 @@ void Core::on_lived_input(const proto::db::LivedInputResult& r, const std::strin
   send_memory(at, out);
 }
 
-void Core::on_lived_reply(const proto::ChatResult& result, Mono at, Outputs& out) {
+void Core::on_lived_reply(const proto::ChatResult& result, proto::RequestId request, Mono at, Outputs& out) {
   MemoryRun& run = *memory_run_;
   const std::string persona = run.job.persona;
   const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
   LivedCheck check;
   check.disposition = run.lived_input ? run.lived_input->journal.disposition : 0;
   check.now = pt;
+  check.light = run.light.get();
   proto::Expected<Lived, JobFailure> l = proto::Unexpected{JobFailure::Provider};
   if (result.error == proto::ErrorClass::None && run.lived_input) {
     l = validate_lived(result.text, result.finish_reason, *run.lived_input, check);
   }
   if (l) {
+    for (std::string& ids : check.caught) {  // O224: each catch on the lived call's row, by its keys' short ids alone
+      out.calls.push_back(CallNote{CallNote::What::Light, request, 0, 0, proto::to_string(proto::LightEnd::Dropped),
+                                   {}, std::move(ids)});
+    }
     proto::LivedVersion v = lived_version(*l, store_.journey(), persona);
     v.model_fp = result.model.empty() ? std::string("-") : result.model;
     v.prompt_hash = "lived-v1";

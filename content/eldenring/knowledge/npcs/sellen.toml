@@ -4,9 +4,18 @@
 schema = 1
 npc    = "sellen"
 drafted = "assisted"
-review  = "P16-the-academys-people"
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P16-the-academys-people.
+review  = "R2-a-line-for-each-hole"
 
 # ---- Block 3, her own road (tracks.md §13): each opened by a stage of her persona's track ----
+
+# The heresy, asked further (level 0; sheet R2, line 5b): the word is in her claims; what it was waits.
+[[segment]]
+id      = "heresy_lessons"
+block   = "self"
+when    = ["during('in_the_cellar')"]
+spoiler = 0
+text    = "What the heresy was, you hold to be no part of a pupil's first lessons."
 
 # The first master found (level 2): only what stays true once the second is sent for.
 [[segment]]

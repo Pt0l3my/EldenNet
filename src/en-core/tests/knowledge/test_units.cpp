@@ -419,6 +419,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // seventh (the smith, the reader and the jars' child) and the eighth (the royal house's smith and the hunter) on
   // P25, and the ninth (the witch and the guide) and the tenth (the voice in the hunter's body) on P26: none waits.
   // The sweep of places (tracks.md §32) changed four of them, read again on P32.
+  // Sheet R2 (a line for each hole C9's first run found) gave eight of them a line each, read again on R2.
   for (const char* npc : {"alexander", "blaidd", "patches", "varre", "rogier", "d", "fia", "roderika", "nepheli_loux",
                           "gideon_ofnir", "corhyn", "gostoc", "kenneth_haight", "irina", "edgar", "hyetta", "sellen",
                           "thops", "rya", "diallos", "bernahl", "boggart", "gowry", "millicent", "hewg", "enia",
@@ -435,7 +436,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool manor = v == "rya" || v == "diallos" || v == "bernahl";
     const bool rot = v == "boggart" || v == "gowry" || v == "millicent";
     const bool sixteen = v == "hewg" || v == "enia" || v == "jar_bairn" || v == "iji" || v == "yura";
-    CHECK_MESSAGE(n.review == (swept     ? "P32-the-sweep-of-places"
+    const bool holes = v == "roderika" || v == "hyetta" || v == "sellen" || v == "gowry" ||
+                       v == "millicent" || v == "hewg" || v == "melina" || v == "shabriri";
+    CHECK_MESSAGE(n.review == (holes     ? "R2-a-line-for-each-hole"
+                               : swept   ? "P32-the-sweep-of-places"
                                : first   ? "P11-the-first-stage-tracks"
                                : dead    ? "P12-the-road-of-the-dead"
                                : hold    ? "P13-the-holds-four"

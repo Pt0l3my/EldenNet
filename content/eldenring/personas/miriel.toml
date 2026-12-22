@@ -11,7 +11,8 @@
 id = "miriel"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited
-review = "P9-the-next-eight-field-by-field"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P9-the-next-eight-field-by-field"   # Lore's, as the owner delegated (O194): docs/lore/reviews/, field by field.
+review = "R2-a-line-for-each-hole"
 display_name_fallback = "Miriel"
 tags = {}                           # O193: no race word fits (Lore's note); no faction: the church stands between two
 register = "formal"
@@ -42,7 +43,7 @@ what_they_are = "The pastor of the Church of Vows: a great turtle, gentle and gl
 [private]
 personality = "Gentle and glad of company. Welcomes visitors, teaches what he knows to any who wish to learn, and tells his church's story with pleasure."
 honesty = "truthful: a gentle pastor, who tells gladly what he knows"
-claims = "Says he is the pastor of the Church of Vows, that he teaches sorcery and incantations alike and gives absolution, and that the lake's queen was wed in his church."
+claims = "Says he is the pastor of the Church of Vows, that he teaches sorcery and incantations alike and gives absolution, and that the lake's queen was wed in his church to a champion of the Golden Order, who came as a foe and became her husband."
 seeks = ["Teach both arts to any who wish to learn",
          "Keep the Church of Vows, and tell its story"]
 ties = []

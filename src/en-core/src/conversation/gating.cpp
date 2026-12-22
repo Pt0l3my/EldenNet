@@ -38,8 +38,7 @@ std::optional<NotConversable> conversable(const PartnerFacts& p, const Surroundi
   if (p.chr->dead) return NotConversable::Dead;
   const Conscious state = p.persona->state_at(p.stage);
   if (state == Conscious::Asleep || state == Conscious::Senseless) return NotConversable::Asleep;  // unknown talks
-  // Muted: may_speak, the row check and the pack's state, and the dialogue allowance (§1.4): none of them is read in
-  // v0.2 (no speech.toml, no types.toml, no name ids), so a resolved persona may speak.
+  if (p.muted) return NotConversable::Muted;
   if (p.persona->chat_at(p.stage) != ChatMode::Allowed) return NotConversable::Stage;
   // O219: a stage that stands in a region the Tarnished is known not to stand in has nothing to say there until the
   // game's own talk moves it; `here` stands wherever they are.

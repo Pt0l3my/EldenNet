@@ -13,6 +13,7 @@
 #include "en/augur/golden.hpp"
 #include "en/augur/words.hpp"
 #include "en/core/barks.hpp"
+#include "en/core/pool_path.hpp"
 
 using namespace en;
 using namespace en::core;
@@ -41,10 +42,12 @@ struct Fight {
   bool native_talk = false;
   bool ack = true;  // the stand-in surface acknowledges each new view on the next step
   std::vector<BarkNote> notes;
+  std::vector<Refused> refused;  // of the last step alone
   std::vector<augur::Event> said;
   std::vector<proto::BarkView> views;
   std::vector<std::uint32_t> to_ack;
   std::uint64_t steps = 0;
+  OwnHost host;  // a persona's stage, when a case sets it
 
   Fight() {
     // A persona ally with combat seeds of its own, built by hand (the persona files' combat seeds are slice 8's).
@@ -156,6 +159,7 @@ struct Fight {
     BarksIn in;
     in.events = &events;
     in.world = world();
+    in.own.host = host;
     take(barks.step(std::move(in), ctx));
   }
   void take(BarksOut out) {
@@ -164,6 +168,7 @@ struct Fight {
       if (n.what == BarkNote::What::Admitted && ack) to_ack.push_back(n.id);
     }
     for (augur::Event& e : out.said) said.push_back(std::move(e));
+    refused = std::move(out.refused);
     views = std::move(out.views);
   }
   void run_to(Mono until) {
@@ -272,6 +277,66 @@ TEST_CASE("barks: the input epoch drops a waiting request and a line on screen; 
   CHECK(f.admitted().size() == 2);
 }
 
+TEST_CASE("barks: a line nobody said names the nearest speaker held back, and the rule (the event monitor)") {
+  Fight f;
+  f.card(0x101, "godrick_soldier", {6, 0, 0}, 1);
+  f.card(0x102, "godrick_soldier", {9, 0, 0}, 2);
+  const auto engaged = [&](std::uint64_t h) {
+    return f.event(augur::Engaged{card_ref(h, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1}, 0.9f);
+  };
+  f.step({engaged(0x101)});
+  REQUIRE(f.admitted().size() == 1);
+  CHECK(f.refused.empty());  // it spoke: nothing to tell
+  CHECK(f.notes.front().who == card_ref(0x101, 0));
+  // The same card's cooldown, with when it lets go.
+  f.now = 400;
+  f.step({engaged(0x101)});
+  REQUIRE(f.refused.size() == 1);
+  CHECK(f.refused[0].trigger == "engaged");
+  CHECK(f.refused[0].speaker == proto::ChrHandle{0x101});
+  CHECK(f.refused[0].who == card_ref(0x101, 0));
+  CHECK(f.refused[0].why == "pace:cooldown");
+  CHECK(f.refused[0].until > f.now);
+  CHECK(f.refused[0].at == f.now);
+  // A gate, with no time of its own.
+  f.now = 500;
+  f.conversation_open = true;
+  f.step({engaged(0x101)});
+  REQUIRE(f.refused.size() == 1);
+  CHECK(f.refused[0].why == "gate:conversation");
+  CHECK(f.refused[0].until == 0);
+  // An event that is no trigger's tells nothing.
+  f.step({f.event(augur::MountChanged{true})});
+  CHECK(f.refused.empty());
+}
+
+TEST_CASE("barks: a request the pacer lets go tells why: held by the gap past its deadline, or its gate closed") {
+  for (const bool gate_closes : {false, true}) {
+    CAPTURE(gate_closes);
+    Fight f;
+    f.behaviour.pacing.gap_s = 10.0f;  // longer than the trigger's own 3 s, so the second one's line grows late
+    f.card(0x101, "godrick_soldier", {6, 0, 0}, 1);
+    f.card(0x201, "vulgar_militia", {8, 0, 0}, 2);
+    f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1}, 0.9f)});
+    f.now = 500;
+    f.step({f.event(augur::Engaged{card_ref(0x201, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 2}, 0.9f)});
+    REQUIRE(f.barks.pacer().waiting() == 1);
+    CHECK(f.refused.empty());  // still waiting
+    if (gate_closes) f.conversation_open = true;
+    std::vector<Refused> told;
+    while (told.empty() && f.now < 10000) {
+      f.now += 100;
+      f.step();
+      told = f.refused;
+    }
+    REQUIRE(told.size() == 1);
+    CHECK(told[0].speaker == proto::ChrHandle{0x201});
+    CHECK(told[0].why == (gate_closes ? "gate:conversation" : "pace:gap"));
+    CHECK(f.barks.pacer().waiting() == 0);
+    CHECK(f.admitted().size() == 1);
+  }
+}
+
 TEST_CASE("barks: a pool-only trigger asks for nothing until pools exist, and lock-on alone says nothing (#771)") {
   Fight f;
   f.card(0x101, "godrick_soldier", {6, 0, 0}, 1);
@@ -282,6 +347,64 @@ TEST_CASE("barks: a pool-only trigger asks for nothing until pools exist, and lo
   f.now = 1000;
   f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::LockOnly, 1}, 0.3f)});
   CHECK(f.admitted().empty());
+}
+
+TEST_CASE("barks: generated lines (pools, part b): a pool-only trigger speaks once its key holds one; they lead") {
+  Fight f;
+  PoolCache pools;
+  f.barks.set_pools(&pools);
+  f.card(0x101, "godrick_soldier", {6, 0, 0}, 1);
+  const Card& c = *f.id.cards().find("godrick_soldier");
+  REQUIRE_FALSE(c.variants.empty());
+  {
+    proto::db::PoolRows r;
+    r.card = c.id;
+    r.card_hash = c.hash;
+    r.variant = c.variants[0].id;
+    const std::string at = c.id + "@" + c.hash + "/" + c.variants[0].id + "/";
+    r.lines = {{11, at + "foe_fled/vs:tarnished", "Run, then, and keep running."},
+               {12, at + "engaged/vs:tarnished", "An invented first line."},
+               {13, at + "engaged/vs:tarnished", "An invented second line."},
+               {14, c.id + "@00000000/" + c.variants[0].id + "/engaged/vs:tarnished", "Another hash's line."}};
+    pools.fill(r);
+  }
+  augur::Disengaged left{card_ref(0x101, 0), augur::ActorRef::player(), true, augur::DisengageWhy::Distance};
+  f.step({f.event(left)});
+  REQUIRE(f.admitted().size() == 1);
+  CHECK(f.admitted()[0]->trigger == "foe_fled");
+  CHECK(f.admitted()[0]->text == "Run, then, and keep running.");
+  CHECK_FALSE(f.admitted()[0]->seed);
+  // pool_then_seed: the generated lines come before the card's seeds, for as long as the key has one not said.
+  for (int i = 0; i < 2; ++i) {
+    f.run_to(f.now + 30000);
+    f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1})});
+  }
+  const auto said = f.admitted();
+  REQUIRE(said.size() == 3);
+  CHECK(said[1]->trigger == "engaged");
+  CHECK_FALSE(said[1]->seed);
+  CHECK_FALSE(said[2]->seed);
+  CHECK(said[1]->text != said[2]->text);
+  for (const BarkNote* n : {said[1], said[2]}) {
+    CHECK((n->text == "An invented first line." || n->text == "An invented second line."));
+  }
+  // O17: a line the player's settings refuse is as if the key did not hold it, a kept line or a card's own.
+  f.barks.set_refused([](std::string_view line) { return line.starts_with("An invented"); });
+  f.run_to(f.now + 30000);
+  f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1})});
+  REQUIRE(f.admitted().size() == 4);
+  CHECK(f.admitted()[3]->seed);
+  f.barks.set_refused([](std::string_view) { return true; });
+  f.run_to(f.now + 30000);
+  f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1})});
+  CHECK(f.admitted().size() == 4);  // nothing left to say: silence
+  f.barks.set_refused({});
+  // Without the cache, the seeds alone, and the pool-only trigger is silent again.
+  f.barks.set_pools(nullptr);
+  f.run_to(f.now + 30000);
+  f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1})});
+  REQUIRE(f.admitted().size() == 5);
+  CHECK(f.admitted()[4]->seed);
 }
 
 TEST_CASE("serving: a key's lines rotate, a speaker repeats only once it has said them all, the squad never twice") {
@@ -440,4 +563,49 @@ TEST_CASE("barks: NpcSaid's motive is the catalogue's id, in its order, and its 
   CHECK(j["payload"]["motive"] == "idle");
   CHECK(j["payload"]["speaker"] == "card:2.0#h1");
   CHECK(j["payload"]["to"].is_null());
+}
+
+TEST_CASE("barks: a persona at a stage that bars its combat keys says none; at a stage with its own set, that set") {
+  // The ally's track: its base stage, one at which it cannot fight (`fights = false`), then one with its own lines.
+  const nlohmann::json own_set = {{"struck_hard", {"Again, then.", "Is that the best of it?", "Nothing. I stand."}}};
+  for (const std::size_t stage : {std::size_t{0}, std::size_t{1}, std::size_t{2}}) {
+    CAPTURE(stage);
+    Fight f;
+    f.checks.s3_observer = Fight::ci();
+    f.checks.s7_npc_last_hit_by = Fight::ci();
+    f.checks.s3_detector["persona:blaidd_test"] = Fight::ci();
+    ContentPack pack;
+    Persona p = f.personas.persona(0);
+    for (const char* sid : {"shut", "turned"}) {
+      p.stages.push_back(PersonaStage{});
+      p.stages.back().id = sid;
+      p.stages.back().when = "true";
+    }
+    p.stages[1].fights = false;
+    p.record["stages"] = nlohmann::json::array(
+        {{{"id", "base"}}, {{"id", "shut"}, {"fights", false}}, {{"id", "turned"}, {"seed", own_set}}});
+    pack.personas.push_back(std::move(p));
+    f.personas = Directory::build(std::move(pack), Realm::Eval, f.predicates);
+    f.barks.set_content(&f.triggers, &f.personas);
+    f.host.stage = [stage](std::size_t) { return stage; };
+    enum : std::uint64_t { M = 0x201, B = 0x301 };
+    f.card(M, "vulgar_militia", {-8, 6, 0}, 2);
+    f.ally(B, {-5, 4, 0});
+    const std::uint32_t militia = static_cast<std::uint32_t>(*f.id.cards().index("vulgar_militia"));
+    const augur::ActorRef blaidd{augur::ActorRef::Kind::Persona, proto::ChrHandle{B}, 0, 0};
+    f.step({f.event(augur::Struck{card_ref(M, militia), blaidd, true, false, 1, 0.35f, 0}, 0.9f)});
+    f.run_to(3000);
+    std::vector<const BarkNote*> said;
+    for (const BarkNote* n : f.admitted()) {
+      if (n->speaker.raw == B) said.push_back(n);
+    }
+    if (stage == 1) {
+      CHECK(said.empty());
+      continue;
+    }
+    REQUIRE(said.size() == 1);
+    CHECK(said[0]->trigger == "struck_hard");
+    const nlohmann::json& set = stage == 2 ? own_set.at("struck_hard") : f.personas.persona(0).record["seed"]["struck_hard"];
+    CHECK(std::find(set.begin(), set.end(), said[0]->text) != set.end());
+  }
 }

@@ -36,6 +36,34 @@ const char* words(CallOutcome o) noexcept {
   return "waiting";
 }
 
+const char* words(LightEnd e) noexcept {
+  switch (e) {
+    case LightEnd::Again: return "asked again";
+    case LightEnd::Aside: return "turned aside";
+    case LightEnd::Cut: return "cut short";
+    case LightEnd::Dropped: return "left out";
+  }
+  return "left out";
+}
+
+const char* to_string(LightEnd e) noexcept {
+  switch (e) {
+    case LightEnd::Again: return "again";
+    case LightEnd::Aside: return "aside";
+    case LightEnd::Cut: return "cut";
+    case LightEnd::Dropped: return "dropped";
+  }
+  return "dropped";
+}
+
+std::optional<LightEnd> light_end_of(std::string_view name) noexcept {
+  for (std::size_t i = 0; i < kLightEnds; ++i) {
+    const auto e = static_cast<LightEnd>(i);
+    if (name == to_string(e)) return e;
+  }
+  return std::nullopt;
+}
+
 const char* error_words(ErrorClass e, int http_status) noexcept {
   switch (e) {
     case ErrorClass::None: return "";

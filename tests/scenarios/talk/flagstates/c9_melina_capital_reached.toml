@@ -1,0 +1,24 @@
+# A flag state of C9's test questions alone (tests/c9/c9.toml): the fixture state capital_reached, with the guide's
+# own road set as far as it goes at that state, since no fixture sets her accord and she would otherwise stand at
+# her first meeting at every state (Lore's sheet R2, note 1). Found from the talk scenarios' folder before the
+# fixture states, and outside the eleven that the knowledge lint and goldens walk.
+# Invented test data, our own: catalogue aliases and their values, every one verified in the pilot's catalogue;
+# an alias not listed reads false. No flag id and no text of the game.
+schema = 1
+state = "c9_melina_capital_reached"
+journey = 1
+# The regions stood in so far (O207).
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_lucaria", "altus", "leyndell"]
+
+[flags]
+"boss.margit" = true                 # the castle's gate (O207)
+"story.hub_open" = true              # the Hold's gate (O207)
+"boss.godrick" = true
+"boss.rennala" = true
+"runes.ge1" = true
+"runes.ge2" = true
+"melina.accord" = true               # her bargain taken, at the first graces
+"melina.hold_shown" = true           # she has brought them to the Hold
+"melina.plateau_told" = true         # her talk at a grace on the plateau, reached
+# Not "melina.parted": her leave at the capital ends her talks, so C9 asks at the plateau's talk, the last stage
+# a meeting with her reaches (kept at parted until the third model's replies were read, WHY§1411).

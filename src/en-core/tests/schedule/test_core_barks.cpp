@@ -7,13 +7,18 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <atomic>
+#include <cctype>
 #include <cmath>
+#include <filesystem>
+#include <random>
 #include <string>
 #include <vector>
 
 #include "../identity/who_rig.hpp"
 #include "../snapshots.hpp"
 #include "en/core/stubs.hpp"
+#include "en/store/store.hpp"
 
 using namespace en;
 using namespace en::core;
@@ -65,9 +70,17 @@ struct Field {
   std::optional<proto::PageView> page;      // the lower third after the last step
   bool ack = true;
   bool keeper = false;  // the Lantern-Keeper at 2 m
+  store::StoreCore* store = nullptr;  // set: every store request is answered in order, as T9 would
+  std::vector<proto::DbRequest> db;   // every store request the core sent, in order
+  std::vector<CallNote> calls;        // every note for the calls' record, in order
+  std::vector<proto::RequestId> cancels;  // every request the core cancelled, in order
 
   Outputs feed(CoreInput in) {
     Outputs o = core.step(std::move(in), t);
+    for (const proto::DbRequest& r : o.db) db.push_back(r);
+    if (store != nullptr) {
+      for (const proto::DbRequest& r : o.db) (void)feed(CoreInput{store->handle(r)});
+    }
     events.insert(events.end(), o.events.begin(), o.events.end());
     for (const BarkNote& n : o.barks) {
       notes.push_back(n);
@@ -75,6 +88,8 @@ struct Field {
     }
     views = o.ui.barks;
     for (const proto::LlmRequest& r : o.requests) requests.push_back(r);
+    calls.insert(calls.end(), o.calls.begin(), o.calls.end());
+    cancels.insert(cancels.end(), o.cancels.begin(), o.cancels.end());
     page = o.ui.page;
     for (const proto::GameCommand& c : o.game) {
       if (const auto* t = std::get_if<proto::GameCommand::SetTracked>(&c.payload)) tracked.push_back(*t);
@@ -153,6 +168,12 @@ TEST_CASE("core barks: a struck soldier's engaged line, in the model, shown, and
   f.snaps(1);
   CHECK(f.tracked.size() == sent);
   CHECK(f.count(BarkNote::What::Shown) == 1);
+  // Its row on Tools › Event monitor, numbered as the pages number journeys: another number's is never shown.
+  const std::vector<proto::LineFate> fates = f.core.fates();
+  REQUIRE_FALSE(fates.empty());
+  for (const proto::LineFate& x : fates) CHECK(x.journey == f.core.store().journey());
+  CHECK(std::any_of(fates.begin(), fates.end(),
+                    [](const proto::LineFate& x) { return x.result == proto::LineFate::Result::Played; }));
   const auto said = std::find_if(f.events.begin(), f.events.end(),
                                  [](const augur::Event& e) { return std::holds_alternative<augur::NpcSaid>(e.kind); });
   REQUIRE(said != f.events.end());
@@ -278,6 +299,144 @@ TEST_CASE("core barks: an idle remark, behind S8's calm gate; the talk key takes
   REQUIRE(f.core.conversation().state() != proto::ConvState::Closed);
   CHECK(f.views.empty());
   CHECK(f.notes.back().why == "epoch");
+}
+
+namespace {
+
+namespace fs = std::filesystem;
+
+class TempDir {
+ public:
+  TempDir() {
+    static std::atomic<unsigned> n{0};
+    path_ = fs::temp_directory_path() /
+            ("en-core-pools-" + std::to_string(std::random_device{}()) + "-" + std::to_string(n.fetch_add(1)));
+    fs::create_directories(path_);
+  }
+  ~TempDir() {
+    std::error_code ec;
+    fs::remove_all(path_, ec);
+  }
+  TempDir(const TempDir&) = delete;
+  TempDir& operator=(const TempDir&) = delete;
+  [[nodiscard]] const fs::path& path() const { return path_; }
+
+ private:
+  fs::path path_;
+};
+
+store::StoreCfg pools_config(const fs::path& dir) {
+  store::StoreCfg c;
+  c.saves = dir / "saves";
+  c.pools = dir / "pools.sqlite";
+  c.build = "test-build";
+  c.wall = [] { return std::int64_t{1764201600}; };
+  c.mono_ms = [] { return std::uint64_t{0}; };
+  c.free_bytes = [](const fs::path&) -> std::optional<std::uint64_t> { return 10ull << 30; };
+  return c;
+}
+
+proto::db::PoolPut idle_lines(const Card& c, const std::string& hash, const std::string& variant,
+                              std::vector<std::string> texts) {
+  proto::db::PoolPut put;
+  put.card = c.id;
+  put.card_hash = hash;
+  put.variant = variant;
+  put.trigger = "idle";
+  put.ctx = "-:-:-";  // the fallback's last step: any region, time and weather
+  for (std::string& t : texts) {
+    std::string norm;
+    for (const char ch : t) {
+      if (std::isalnum(static_cast<unsigned char>(ch)) != 0) norm += static_cast<char>(std::tolower(ch));
+    }
+    put.lines.push_back(proto::db::PoolLine{std::move(t), std::move(norm)});
+  }
+  put.model_fp = "test-model";
+  return put;
+}
+
+}  // namespace
+
+TEST_CASE("core barks: the pools file: older hashes retired at load, a variant read when seen, an idle line from it") {
+  TempDir dir;
+  store::StoreCore st(pools_config(dir.path()));
+  Field f;
+  f.store = &st;
+  f.keeper = true;
+  // A line of an older hash of the card, as an earlier version of the content left it.
+  std::uint64_t seq = proto::db::kPoolSeq + 1000;
+  const auto run = [&](proto::DbRequest::Op op) { return st.handle(proto::DbRequest{seq++, std::move(op)}); };
+  {
+    Card old;
+    old.id = "godrick_soldier";
+    REQUIRE(std::holds_alternative<proto::db::Done>(
+        run(idle_lines(old, "00000000", "veteran", {"An invented line of the older card."})).result));
+  }
+  (void)f.feed(CoreInput{CoreInput::Account{0, "none", true}});  // no account: memory off; the pools file is global
+  CHECK(f.core.pools().attached());
+  f.start(awake_content());
+  const Card& c = *f.core.identity().cards().find("godrick_soldier");
+  REQUIRE(c.hash != "00000000");
+  // The load retired every card's other hashes, once.
+  const auto retires = std::count_if(f.db.begin(), f.db.end(), [](const proto::DbRequest& r) {
+    return std::holds_alternative<proto::db::PoolRetire>(r.op);
+  });
+  CHECK(retires == static_cast<std::ptrdiff_t>(f.core.identity().cards().cards.size()));
+  CHECK(std::all_of(f.db.begin(), f.db.end(), [](const proto::DbRequest& r) { return r.seq >= proto::db::kPoolSeq; }));
+  {
+    const proto::DbResult q = run(proto::db::PoolQuery{c.id, "00000000", "veteran"});
+    REQUIRE(std::holds_alternative<proto::db::PoolRows>(q.result));
+    CHECK(std::get<proto::db::PoolRows>(q.result).lines.empty());
+  }
+  CHECK(f.core.pools().asked() == 0);  // no card in the world yet
+  // The card's lines now, for every variant; then a soldier at ease, whose variant is read once.
+  const std::vector<std::string> mine = {"An invented idle line.", "Another invented idle line."};
+  for (const CardVariant& v : c.variants) {
+    REQUIRE(std::holds_alternative<proto::db::Done>(run(idle_lines(c, c.hash, v.id, mine)).result));
+  }
+  f.chars.push_back(idler({18, 0, 0}));
+  for (int i = 0; i < 130 && f.count(BarkNote::What::Shown) == 0; ++i) f.snaps(1);
+  CHECK(f.core.pools().asked() == 1);
+  CHECK(f.core.pools().answered() == 1);
+  CHECK_FALSE(f.core.pools().off());
+  CHECK(f.core.pools().cache().size() == mine.size());
+  REQUIRE(f.count(BarkNote::What::Shown) == 1);
+  CHECK(f.notes[0].trigger == "idle");
+  CHECK(std::find(mine.begin(), mine.end(), f.notes[0].text) != mine.end());
+  CHECK_FALSE(f.notes[0].seed);
+  const auto queries = std::count_if(f.db.begin(), f.db.end(), [](const proto::DbRequest& r) {
+    return std::holds_alternative<proto::db::PoolQuery>(r.op);
+  });
+  CHECK(queries == 1);
+}
+
+TEST_CASE("core barks: without the shell's word, or with the pools file missing, the seeds serve and nothing waits") {
+  {
+    Field f;
+    f.keeper = true;
+    f.start(awake_content());
+    f.chars.push_back(idler({18, 0, 0}));
+    for (int i = 0; i < 130 && f.count(BarkNote::What::Shown) == 0; ++i) f.snaps(1);
+    CHECK(f.db.empty());
+    REQUIRE(f.count(BarkNote::What::Shown) == 1);
+    CHECK(f.notes[0].seed);
+  }
+  TempDir dir;
+  store::StoreCfg cfg = pools_config(dir.path());
+  cfg.pools.clear();  // T9 has no pools path: every pools request answers NotOpen
+  store::StoreCore st(std::move(cfg));
+  Field f;
+  f.store = &st;
+  f.keeper = true;
+  (void)f.feed(CoreInput{CoreInput::Account{0, "none", true}});
+  f.start(awake_content());
+  CHECK(f.core.pools().off() == proto::db::Fault::NotOpen);
+  const std::size_t sent = f.db.size();
+  f.chars.push_back(idler({18, 0, 0}));
+  for (int i = 0; i < 130 && f.count(BarkNote::What::Shown) == 0; ++i) f.snaps(1);
+  CHECK(f.db.size() == sent);
+  REQUIRE(f.count(BarkNote::What::Shown) == 1);
+  CHECK(f.notes[0].seed);
 }
 
 TEST_CASE("core own lines: the Lantern-Keeper greets: a live call, a page at CameNear, a P NpcSaid, no conversation") {
@@ -418,4 +577,148 @@ TEST_CASE("core own lines on the core's own speech: a Recall line is dropped; in
     // an own line is never regenerated or deflected (NPC §7.8).
     CHECK(f.page->text == (c.shown != nullptr ? std::string(c.shown) : std::string("Hm. Another traveller.")));
   }
+}
+
+TEST_CASE("core barks: the pools' job after 60 s of calm: the bark_pool call, its lines into the file and the cache") {
+  TempDir dir;
+  store::StoreCore st(pools_config(dir.path()));
+  Field f;
+  f.store = &st;
+  f.keeper = true;  // the Lantern-Keeper at 2 m, for the conversation at the end
+  (void)f.feed(CoreInput{CoreInput::Account{0, "none", true}});
+  f.start(awake_content());
+  const Mono t0 = f.t;
+  f.chars.push_back(idler({18, 0, 0}));
+  const auto calls = [&] {
+    std::vector<proto::LlmRequest> out;
+    for (const proto::LlmRequest& r : f.requests) {
+      if (r.id >= kPoolRequests) out.push_back(r);
+    }
+    return out;
+  };
+  while (f.t < t0 + 50000) f.snaps(1);
+  CHECK(f.core.pools().answered() == 1);
+  CHECK(calls().empty());  // not 60 s of calm yet
+  const Card& c = *f.core.identity().cards().find("godrick_soldier");
+  // The Prepared lines card (part d2): waiting for a minute of calm; every card that may speak listed, the one met
+  // with no moment ready yet, the others not met.
+  const auto card_row = [&](const proto::PoolsView& v) {
+    const auto it = std::find_if(v.cards.begin(), v.cards.end(),
+                                 [&](const proto::PoolCardRow& row) { return row.label == c.label_fallback; });
+    REQUIRE(it != v.cards.end());
+    return *it;
+  };
+  proto::PoolsView view = f.core.pools_view();
+  CHECK(view.state == proto::PoolState::Calming);
+  CHECK(view.max_jobs == 60);
+  CHECK(view.jobs == 0);
+  CHECK(view.cards.size() == static_cast<std::size_t>(std::count_if(
+                                 f.core.identity().cards().cards.begin(), f.core.identity().cards().cards.end(),
+                                 [](const Card& k) { return k.may_speak(); })));
+  CHECK(card_row(view).met);
+  CHECK(card_row(view).moments == 0);
+  CHECK(std::count_if(view.cards.begin(), view.cards.end(), [](const proto::PoolCardRow& row) { return row.met; }) ==
+        1);
+  while (calls().empty() && f.t < t0 + 62000) f.snaps(1);
+  REQUIRE(calls().size() == 1);
+  const proto::LlmRequest call = calls()[0];
+  CHECK(std::get<proto::ChatRequest>(call.body).slot == "bark_pool");
+  view = f.core.pools_view();
+  CHECK(view.state == proto::PoolState::Preparing);
+  CHECK(view.preparing == c.label_fallback);
+  CHECK(view.jobs == 1);
+  const std::string key = f.core.pools().running();
+  CHECK(key.starts_with("godrick_soldier@" + c.hash + "/"));
+  CHECK(key.ends_with("/player_fell/vs:tarnished"));
+  // Its row on AI › Requests (part d): the core's note, the card's label as its speaker.
+  const auto noted = [&](CallNote::What what, proto::RequestId id) {
+    return std::count_if(f.calls.begin(), f.calls.end(),
+                         [&](const CallNote& n) { return n.what == what && n.request == id; });
+  };
+  CHECK(noted(CallNote::What::Batch, call.id) == 1);
+  CHECK(std::find_if(f.calls.begin(), f.calls.end(), [&](const CallNote& n) {
+          return n.what == CallNote::What::Batch && n.speaker == c.label_fallback && n.slot == "bark_pool";
+        }) != f.calls.end());
+  // The reply: nine invented lines, every one fit for the card; into the file, and the variant read again.
+  const std::vector<std::string> lines = {
+      "Hold the line, steady now.", "Down it goes, keep your guard.", "Stay sharp, more may come.",
+      "Close ranks, shields up.",   "Do not break formation.",        "Watch the flank, eyes open.",
+      "Steady, hold your ground.",  "Keep your blades ready.",        "Form up on me."};
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = call.id;
+  proto::ChatResult r;
+  r.text = nlohmann::json{{"lines", lines}}.dump();
+  r.model = "invented-model";
+  e.chat = r;
+  (void)f.feed(CoreInput{e});
+  CHECK(f.core.pools().filled() == 1);
+  CHECK(noted(CallNote::What::Filled, call.id) == 1);
+  CHECK(f.core.pools().cache().lines(key).size() == lines.size());
+  const std::optional<PoolKey> parsed = PoolKey::parse(key);
+  REQUIRE(parsed);
+  const proto::DbResult q =
+      st.handle(proto::DbRequest{proto::db::kPoolSeq + 5000, proto::db::PoolQuery{c.id, c.hash, parsed->variant}});
+  REQUIRE(std::holds_alternative<proto::db::PoolRows>(q.result));
+  CHECK(std::get<proto::db::PoolRows>(q.result).lines.size() == lines.size());
+  CHECK(card_row(f.core.pools_view()).moments == 1);
+  CHECK(card_row(f.core.pools_view()).lines == lines.size());
+  CHECK(f.core.pools_view().filled == 1);
+  // Still calm: the next key's call at the next step.
+  f.snaps(1);
+  REQUIRE(calls().size() == 2);
+  CHECK(f.core.pools().running().ends_with("/ally_fell/vs:tarnished"));
+  // A conversation on a cloud model leaves the batch be; on a local one (NPC §9.5) the batch gives way, and none
+  // starts while it is open.
+  (void)f.feed(CoreInput{proto::NetHealth{true, false, 0, true}});
+  f.snaps(1);
+  CHECK(f.cancels.empty());  // no conversation yet
+  (void)f.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}});
+  REQUIRE(f.core.conversation().state() != proto::ConvState::Closed);
+  f.snaps(1);
+  REQUIRE(f.cancels.size() == 1);
+  CHECK(f.cancels[0] == calls()[1].id);
+  CHECK(f.core.pools().running().empty());
+  CHECK(f.core.pools_view().state == proto::PoolState::Talk);
+  for (int i = 0; i < 70; ++i) f.snaps(1);
+  CHECK(calls().size() == 2);  // the conversation is still open: nothing new
+}
+
+TEST_CASE("core barks: Prepare lines now: every variant read, its batches at rest without the minute's hold") {
+  TempDir dir;
+  store::StoreCore st(pools_config(dir.path()));
+  Field f;
+  f.store = &st;
+  (void)f.feed(CoreInput{CoreInput::Account{0, "none", true}});
+  f.start(awake_content());
+  const auto calls = [&] {
+    return std::count_if(f.requests.begin(), f.requests.end(),
+                         [](const proto::LlmRequest& r) { return r.id >= kPoolRequests; });
+  };
+  f.snaps(2);
+  CHECK(f.core.pools_view().state == proto::PoolState::Ready);  // no card met yet: nothing wanted
+  // Under Pause AI the core refuses it, as the space does.
+  (void)f.feed(CoreInput{CoreInput::Pause{true}});
+  (void)f.feed(CoreInput{CoreInput::Prebake{}});
+  CHECK_FALSE(f.core.pools().prebaking());
+  CHECK(f.core.pools_view().state == proto::PoolState::Paused);
+  (void)f.feed(CoreInput{CoreInput::Pause{false}});
+  (void)f.feed(CoreInput{CoreInput::Prebake{}});
+  CHECK(f.core.pools().prebaking());
+  std::size_t speaking = 0;
+  for (const Card& c : f.core.identity().cards().cards) {
+    if (c.may_speak()) speaking += c.variants.size();
+  }
+  CHECK(f.core.pools().asked() == speaking);
+  // Calm, but far short of a minute: the store reads the variants, and the first batch starts at once.
+  const Mono t0 = f.t;
+  while (calls() == 0 && f.t < t0 + 5000) f.snaps(1);
+  CHECK(calls() == 1);
+  CHECK(f.t < t0 + 5000);
+  CHECK(f.core.pools().prebake_jobs() == 1);
+  CHECK(f.core.pools().jobs() == 0);
+  proto::PoolsView view = f.core.pools_view();
+  CHECK(view.state == proto::PoolState::Preparing);
+  CHECK(view.prebake);
+  CHECK(std::all_of(view.cards.begin(), view.cards.end(), [](const proto::PoolCardRow& r) { return r.met; }));
 }

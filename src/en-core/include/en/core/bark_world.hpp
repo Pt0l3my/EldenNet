@@ -71,6 +71,8 @@ struct BarkNote {
   std::string trigger;
   proto::ChrHandle speaker;
   std::string kind_key;
+  augur::ActorRef who;  // Admitted: the speaker as Augur classified it, and whether it was on screen (the event monitor)
+  bool on_screen = false;
   LineClass cls = LineClass::Combat;
   std::uint64_t group = 0;
   Mono event_mono = 0;
@@ -84,6 +86,21 @@ struct BarkNote {
   friend bool operator==(const BarkNote&, const BarkNote&) = default;
 };
 [[nodiscard]] const char* to_string(BarkNote::What w) noexcept;  // "admitted", "shown", "dropped"
+
+// A line somebody was about to say, refused before it was asked for or shown (Tools › Event monitor, PAGES §4.6.8).
+// Ids and words of ours alone, never a line's text.
+struct Refused {
+  std::string trigger;  // the reaction's or the motive's id
+  proto::ChrHandle speaker;
+  augur::ActorRef who;  // the speaker as Augur classified it
+  std::string why;   // "gate:<held>", "pace:<hold>", "late" or "another" (another line came first)
+  PlayMs until = 0;  // the play time a pacing rule lets go at by itself; 0: not known
+  Mono at = 0;
+  bool on_screen = false;  // the speaker was on screen: SP7, no page tells of one who was not
+
+  friend bool operator==(const Refused&, const Refused&) = default;
+};
+[[nodiscard]] std::string why_word(PaceHold h);  // "pace:<hold>"
 
 struct BarkActor {
   proto::ChrHandle handle;
@@ -100,7 +117,8 @@ struct BarkActor {
   Mono engaged_last = 0;  // the last time it was (0: never), kept by the scheduler
   augur::SquadId squad = 0;
   bool voice = false;        // a voice source: a card with `speech = barks`, a persona whose stage lets it speak
-  bool combat_only = false;  // built-in rules (a) and (c): no calm line
+  bool combat_only = false;  // built-in rules (a), (b) and (c): no calm line
+  bool character = false;    // a character profile's (NPC §4.5): a persona's record, whose calm lines wait for S8 (O44)
   AllowSlots slots;
   std::string kind_key;  // the checks record's: "card:<id>", "persona:<id>", "boss:<row>", "merchant", ...
   Scripted scripted = Scripted::Unknown;  // its kind's S3 record (card file, form row, types.toml's [[boss]])

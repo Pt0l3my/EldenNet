@@ -229,7 +229,7 @@ TEST_CASE("the stand-in model's echo tells a greeting, a beckon and an autonomy 
   CHECK(ask("A moment passes.") == "The road is quiet.");
 }
 
-TEST_CASE("C8's own-line rows: before S3, from no persona, in a boss fight, and addressed beyond range.talk_m") {
+TEST_CASE("C8's own-line rows: before S3, from no profile, in a boss fight, and addressed beyond range.talk_m") {
   auto with = parse_scn("route r\nmode core\ncheck s3.observer\n");
   auto without = parse_scn("route r\nmode core\n");
   REQUIRE(with);
@@ -253,7 +253,10 @@ TEST_CASE("C8's own-line rows: before S3, from no persona, in a boss fight, and 
   CHECK(has(c8_problems(*without, n, s), "before S3's observer"));
   core::BarkNote card = n;
   card.kind_key = "card:godrick_soldier";
-  CHECK(has(c8_problems(*with, card, s), "no persona"));
+  CHECK(has(c8_problems(*with, card, s), "no profile"));
+  core::BarkNote character = n;  // one with a character profile speaks for itself, as a persona does (NPC §4.5)
+  character.kind_key = "character:test_glassblower";
+  CHECK(c8_problems(*with, character, s).empty());
   proto::WorldSnapshot boss = s;
   boss.boss.active = true;
   CHECK(has(c8_problems(*with, n, boss), "an own line in a boss fight"));

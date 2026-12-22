@@ -12,11 +12,12 @@
 
 namespace en::core {
 
-// The motives a persona speaks up for (NPC §9.1's rows): a greeting, quest business and autonomy (v0.4 slice 4), and
-// the answer to a line it heard (NPC §9.8).
-enum class OwnMotive : std::uint8_t { StageTalk, GreetPlayer, Autonomy, Answer };
-inline constexpr std::size_t kOwnMotiveCount = 4;
-[[nodiscard]] const char* to_string(OwnMotive m) noexcept;  // "stage_talk", "greet_player", "autonomy", "answer"
+// The motives a persona speaks up for (NPC §9.1's rows): a greeting, quest business and autonomy (v0.4 slice 4), the
+// answer to a line it heard, and a greeting to another persona of its side that has just come near (NPC §9.8).
+enum class OwnMotive : std::uint8_t { StageTalk, GreetPlayer, Autonomy, Answer, GreetNpc };
+inline constexpr std::size_t kOwnMotiveCount = 5;
+// "stage_talk", "greet_player", "autonomy", "answer", "greet_npc"
+[[nodiscard]] const char* to_string(OwnMotive m) noexcept;
 
 inline constexpr std::uint32_t kUnaskedCap = 120;      // the task block's tokens (NPC §7.8; lint W5)
 inline constexpr std::uint32_t kUnaskedWordsMax = 20;  // n = min(20, reply_words_max): one page (NPC §5.9)
@@ -31,17 +32,19 @@ struct UnaskedTask {
 };
 
 // The motive's line (NPC §7.8's table): `beckon` is the stage's (stage_talk), `subject` the rotation's (autonomy; empty
-// when the persona has no subjects), `speaker` the heard line's speaker as block 9 names it (answer).
+// when the persona has no subjects), `speaker` the heard line's speaker as block 9 names it (answer), or the other
+// persona that came near (greet_npc: "{{ other }} is near you.").
 [[nodiscard]] std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view subject,
                                       std::string_view speaker = {});
 // The whole task for a motive: its line, its addressee (the Tarnished for a greeting and quest business, no one for
-// autonomy; for an answer `to`, the pair's addressee as block 9 names it, else the heard line's speaker) and n.
+// autonomy; for an answer `to`, the pair's addressee as block 9 names it, else the heard line's speaker; for a greeting
+// to another persona, that persona, `speaker` or `to`) and n.
 [[nodiscard]] UnaskedTask unasked_task(OwnMotive m, std::string_view beckon, std::string_view subject,
                                        std::uint32_t reply_words_max, std::string_view speaker = {},
                                        std::string_view to = {});
 
 // The seed key a failed live line falls back to (NPC §5.9, §7.8): `greet` for a greeting, `beckon` for quest business;
-// none for autonomy and an answer, whose failure is silence.
+// none for autonomy, an answer and a greeting to another persona (NPC §9.1: persona live), whose failure is silence.
 [[nodiscard]] std::optional<std::string_view> seed_key(OwnMotive m) noexcept;
 
 // The subjects' rotation (NPC §4.6): i = (hash64(key, profile_hash) + floor(play_ms / period_ms)) mod n, with key the

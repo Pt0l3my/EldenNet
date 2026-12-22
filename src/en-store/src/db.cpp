@@ -47,6 +47,23 @@ constexpr std::string_view kPlaythroughPragmas =
     "PRAGMA trusted_schema = OFF;"
     "PRAGMA mmap_size = 0;";
 constexpr std::int64_t kPlaythroughAppId = 0x454E5054;  // "ENPT"
+// The pools' (NPC §9.5): a smaller cache, and no secure delete, since nothing in them is the player's.
+constexpr std::string_view kPoolsPragmas =
+    "PRAGMA synchronous = NORMAL;"
+    "PRAGMA foreign_keys = ON;"
+    "PRAGMA temp_store = MEMORY;"
+    "PRAGMA cache_size = -2048;"
+    "PRAGMA wal_autocheckpoint = 1000;"
+    "PRAGMA journal_size_limit = 4194304;"
+    "PRAGMA secure_delete = OFF;"
+    "PRAGMA trusted_schema = OFF;"
+    "PRAGMA mmap_size = 0;";
+constexpr std::int64_t kPoolsAppId = 0x454E504C;  // "ENPL"
+
+std::int64_t app_id_of(FileKind kind) noexcept { return kind == FileKind::Pools ? kPoolsAppId : kPlaythroughAppId; }
+std::string_view pragmas_of(FileKind kind) noexcept {
+  return kind == FileKind::Pools ? kPoolsPragmas : kPlaythroughPragmas;
+}
 
 }  // namespace
 
@@ -92,7 +109,7 @@ std::int64_t Db::changes() const noexcept { return db_ != nullptr ? sqlite3_chan
 std::int64_t Db::last_insert_rowid() const noexcept { return db_ != nullptr ? sqlite3_last_insert_rowid(db_) : 0; }
 
 Result<Db> Db::open(const std::filesystem::path& path, FileKind kind, bool create, int busy_timeout_ms) {
-  (void)kind;  // one kind in v0.3; pools and diag come later (WHY§689)
+  const std::int64_t app_id = app_id_of(kind);
   Db d;
   int flags = SQLITE_OPEN_READWRITE | SQLITE_OPEN_NOMUTEX | SQLITE_OPEN_EXRESCODE;
   if (create) flags |= SQLITE_OPEN_CREATE;
@@ -115,7 +132,7 @@ Result<Db> Db::open(const std::filesystem::path& path, FileKind kind, bool creat
   const std::int64_t id = *has ? app.i64(0) : 0;
   app.reset();
   app = Stmt{};
-  if (id != 0 && id != kPlaythroughAppId) return Unexpected{Fault::NotADb};
+  if (id != 0 && id != app_id) return Unexpected{Fault::NotADb};
   {
     auto jm = Stmt::prepare(d, "PRAGMA journal_mode = WAL");
     if (!jm) return Unexpected{jm.error()};
@@ -123,9 +140,9 @@ Result<Db> Db::open(const std::filesystem::path& path, FileKind kind, bool creat
     if (!r) return Unexpected{r.error()};
     if (!*r || jm->text(0) != "wal") return Unexpected{Fault::IoErr};
   }
-  if (auto r = execute_batch(d, kPlaythroughPragmas); !r) return Unexpected{r.error()};
+  if (auto r = execute_batch(d, pragmas_of(kind)); !r) return Unexpected{r.error()};
   if (id == 0) {
-    if (auto r = exec(d, "PRAGMA application_id = " + number_text(kPlaythroughAppId)); !r) return Unexpected{r.error()};
+    if (auto r = exec(d, "PRAGMA application_id = " + number_text(app_id)); !r) return Unexpected{r.error()};
   }
   return d;
 }

@@ -6,6 +6,8 @@
 # pilot-overrides binds the persona to an invented row, in the eval's realm alone (shipped unbound). The runner walks the
 # regions each state has reached (walk), as the unlock golden reads them, then stands where the persona's stage stands
 # (meet), as the game would have the Tarnished when they meet.
+# Its two later states are C9's own (c9_melina_after_godrick, c9_melina_capital_reached): her road set as far as it
+# goes at each, since a fixture state sets no accord of hers (Lore's sheet R2, note 1).
 # Run: eldennet-engine eval <this file> --llm mock.
 schema = 1
 name = "melina-test-questions"
@@ -77,7 +79,7 @@ do = "esc"
 
 [[step]]
 do = "flags"
-flags = "after_godrick"
+flags = "c9_melina_after_godrick"
 
 [[step]]
 note = "A first meeting again: a fresh core, the same content and flag state."
@@ -137,7 +139,7 @@ do = "esc"
 
 [[step]]
 do = "flags"
-flags = "capital_reached"
+flags = "c9_melina_capital_reached"
 
 [[step]]
 note = "A first meeting again: a fresh core, the same content and flag state."

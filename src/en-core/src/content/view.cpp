@@ -48,9 +48,13 @@ void record_load(proto::ContentView& view, std::span<const ContentFile> files, s
 
   // The shipped content: its cast in this realm, whatever the overrides hold; knowledge and rules as included.
   const std::vector<PersonaRow> shipped = shipped_index(files);
-  view.personas = static_cast<std::uint32_t>(std::count_if(shipped.begin(), shipped.end(), [&](const PersonaRow& r) {
-    return !r.test_only || realm == Realm::Eval;
-  }));
+  const auto voiced = [&](bool character) {
+    return static_cast<std::uint32_t>(std::count_if(shipped.begin(), shipped.end(), [&](const PersonaRow& r) {
+      return r.character == character && (!r.test_only || realm == Realm::Eval);
+    }));
+  };
+  view.personas = voiced(false);
+  view.characters = voiced(true);
   view.cards = 0;  // v0.2 ships no card
   view.knowledge = std::any_of(files.begin(), files.end(), [](const ContentFile& f) {
     return f.origin == ContentOrigin::Shipped && (f.path.rfind("flags/", 0) == 0 || f.path.rfind("world/", 0) == 0);
@@ -86,6 +90,7 @@ void record_load(proto::ContentView& view, std::span<const ContentFile> files, s
 
   // What disable.toml turns off in the content in use: the last load that passed (none before one).
   view.off_personas = core.directory().pack().disabled_personas;
+  view.off_characters = core.directory().pack().disabled_characters;
   view.off_cards.clear();  // v0.2's content layer turns off personas alone
   view.off_knowledge = 0;
   view.off_triggers = 0;

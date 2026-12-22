@@ -11,53 +11,26 @@
 
 #include <toml.hpp>
 
+#include "en/core/cards.hpp"    // kPersonaCombatKeys
 #include "en/core/profile.hpp"  // the player's layers
 #include "en/core/prompt.hpp"   // kRecordFields
 #include "belongs_read.hpp"  // proposal 0009 §2.1
+#include "bio.hpp"
+#include "character.hpp"
 #include "schema.hpp"
 
 namespace en::core {
 
 namespace {
 
+using namespace bio;
 using namespace schema;
 
-constexpr std::array<std::string_view, 5> kRegisters = {"archaic-regal", "formal", "colloquial", "broken", "chant"};
-constexpr std::array<std::string_view, 4> kPronouns = {"he", "she", "they", "it"};
 constexpr std::array<std::string_view, 3> kHears = {"all", "sky", "none"};
 constexpr std::array<std::string_view, 3> kChat = {"allowed", "refuse", "mute"};
 constexpr std::array<std::string_view, 4> kState = {"awake", "asleep", "senseless", "unknown"};
 constexpr std::array<std::string_view, 3> kApproach = {"none", "native", "unknown"};
 constexpr std::array<std::string_view, 2> kJourneyOn = {"seen", "event"};
-constexpr std::array<std::string_view, 3> kNews = {"close", "plain", "eager"};
-constexpr std::array<std::string_view, 2> kDrafted = {"hand", "assisted"};
-
-// NPC §3.1's table, field by field.
-// `what_they_are` and `allegiance` are the cards' two fields (O193): what it is, as a stranger sees it, in the first
-// meeting's public part; whom it serves, as it would say it to a stranger, in its own prompts. A later truth is a
-// `self` segment of its knowledge file behind a verified stage (proposal 0004 §3.2), never these fields.
-constexpr std::array<Field, 4> kPublic = {text("summary", 60), text("appearance", 40), text("role", 20),
-                                          text("what_they_are", 30)};
-constexpr std::array<Field, 6> kPrivate = {
-    text("personality", 80),
-    text("honesty", 26),  // truthful | guarded | liar, then at most 25 words (checked below)
-    text("claims", 80),
-    list("seeks", 0, 3, 15),
-    list("ties", 0, 4, 20),
-    text("allegiance", 20),
-};
-// O193: the code-only tags, in the catalogue's words (identity/types.toml's [tags], checked by who.cpp); no prompt
-// reads them. As a stranger would see it, as `what_they_are` is: a tag is shown on the pages that group characters.
-constexpr std::array<Field, 2> kTags = {text("race", 0, 32), text("faction", 0, 32)};
-constexpr std::array<Field, 2> kTic = {required(text("text", 12)), integer("max_per_conversation", 1, 2)};
-constexpr Spec kTicSpec{kTic};
-constexpr std::array<Field, 5> kVoice = {
-    text("cadence", 60),
-    text("diction", 40),
-    text("deflection", 30),
-    words1(list("openers", 0, 4)),
-    tables("tics", 0, 3, &kTicSpec),
-};
 // The four keys proposal 0006 moved out of the persona file (its §7; M3): each is refused, and says where it went.
 constexpr std::string_view kMovedKnowledge =
     "is no key of a persona file since proposal 0006: what the NPC knows is its knowledge file's segments and links "
@@ -78,10 +51,15 @@ constexpr std::array<Field, 5> kAwareness = {
     list("sleep_leads", 0, 20, 0, 8),
     choice("news", kNews),
 };
-constexpr std::array<Field, 2> kCompanion = {text("skills", 60), text("beside", 40)};
-constexpr std::array<Field, 2> kSeed = {list("greet", 3, 3, 20), list("beckon", 3, 3, 20)};
-constexpr Spec kSeedSpec{kSeed};
-constexpr std::array<Field, 28> kStage = {
+// The persona's own [seed]: its greetings and, for a persona who fights, the combat keys of NPC §9.11 (cards.hpp's
+// kPersonaCombatKeys, all of them or none; one breath each, held to the seed rules when the identity is built).
+constexpr std::array<Field, 10> kPersonaSeed = {
+    list("greet", 3, 3, 20),       list("beckon", 3, 3, 20),     list("engaged", 3, 3, 10),
+    list("struck_hard", 3, 3, 10), list("low_hp", 3, 3, 10),     list("ally_fell", 3, 3, 10),
+    list("foe_fell", 3, 3, 10),    list("status_self", 3, 3, 10), list("status_warn", 3, 3, 10),
+    list("answer", 3, 3, 10)};
+constexpr Spec kPersonaSeedSpec{kPersonaSeed};
+constexpr std::array<Field, 29> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
     text("identity", 40),
@@ -113,13 +91,16 @@ constexpr std::array<Field, 28> kStage = {
     // at this stage (K72). Neither is rendered in a prompt.
     choice("journey_on", kJourneyOn),
     text("journey_fell", 48),
-    // The stage's own fallback lines (P21 §3): `greet` and `beckon` as the persona's [seed] holds them, each kept by
-    // the later stages until one sets its own (Persona::seed_at). Never rendered in a prompt.
-    table("seed", &kSeedSpec),
+    // The stage's own fallback lines (P21 §3): `greet` and `beckon` as the persona's [seed] holds them, and for a
+    // persona who fights its combat keys, all eight or none (NPC §9.11; Lore's S1, K278), each kept by the later
+    // stages until one sets its own (Persona::seed_at). Never rendered in a prompt.
+    table("seed", &kPersonaSeedSpec),
+    // A stage at which a persona who fights cannot fight (a cell, a wound, a beaten maze): written only as false, it
+    // bars the combat keys there, and no pool line is prepared for it (K278).
+    boolean("fights"),
 };
 constexpr Spec kStageSpec{kStage};
-constexpr Spec kPublicSpec{kPublic}, kPrivateSpec{kPrivate}, kTagsSpec{kTags}, kVoiceSpec{kVoice},
-    kAwarenessSpec{kAwareness}, kCompanionSpec{kCompanion};
+constexpr Spec kAwarenessSpec{kAwareness};
 constexpr std::array<Field, 24> kPersona = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
@@ -143,7 +124,7 @@ constexpr std::array<Field, 24> kPersona = {
     moved("knowledge", kMovedKnowledge),
     table("awareness", &kAwarenessSpec),
     table("companion", &kCompanionSpec),
-    table("seed", &kSeedSpec),
+    table("seed", &kPersonaSeedSpec),
     required(tables("stages", 1, 16, &kStageSpec)),  // NPC §3.2: 16 since WHY§1230 (the witch's track has 13)
 };
 constexpr Spec kPersonaSpec{kPersona};
@@ -190,10 +171,9 @@ constexpr std::array<Field, 6> kDisable = {
 };
 constexpr Spec kDisableSpec{kDisable};
 
-// Turns off the personas the file names by id (their rows read as not enabled, so no record is read for them and no
-// index, directory or knowledge holds them) and lists them in `pack.disabled_personas`. An id that names nothing is a
-// warning, never an error (S11.3.g): every card's, since v0.2 ships none; a list v0.2 does not act on yet (characters,
-// kb, triggers, rules) draws one warning. The file's schema is checked as any content's: an unknown key or a wrong
+// Turns off the personas and characters the file names by id (their rows read as not enabled, so no record is read for
+// them and no index, directory or knowledge holds them) and lists them in the pack. An id that names nothing is a
+// warning, never an error (S11.3.g); a list not acted on yet (kb, triggers, rules) draws one warning. The file's schema is checked as any content's: an unknown key or a wrong
 // type is an error. A warning names the key and the item's place, never the id.
 void read_disable(const ContentFile& file, ContentPack& pack, const std::set<std::string>& card_files, Errors& errors) {
   const std::size_t before = errors.count();
@@ -204,22 +184,24 @@ void read_disable(const ContentFile& file, ContentPack& pack, const std::set<std
   const auto warn = [&](std::size_t line, std::string problem) {
     if (pack.warnings.size() < 64) pack.warnings.push_back(ContentError{file.path, line, std::move(problem)});
   };
-  if (const auto* list = (*table)["personas"].as_array()) {
-    for (std::size_t i = 0; i < list->size(); ++i) {
+  const auto profiles = [&](const char* key, const char* what, bool character, std::vector<std::string>& off) {
+    const auto* list = (*table)[key].as_array();
+    for (std::size_t i = 0; list != nullptr && i < list->size(); ++i) {
       const toml::node& n = *list->get(i);
       const std::string id = n.value_or(std::string());
-      const std::string at = "personas[" + std::to_string(i) + "]";
-      const auto row = std::find_if(pack.rows.begin(), pack.rows.end(), [&](const PersonaRow& r) { return r.id == id; });
+      const auto row = std::find_if(pack.rows.begin(), pack.rows.end(),
+                                    [&](const PersonaRow& r) { return r.id == id && r.character == character; });
       if (row == pack.rows.end()) {
-        warn(line_of(n), at + ": names no persona of the index, so nothing is turned off");
+        warn(line_of(n), std::string(key) + "[" + std::to_string(i) + "]: names no " + what +
+                             " of the index, so nothing is turned off");
         continue;
       }
       row->enabled = false;
-      if (std::find(pack.disabled_personas.begin(), pack.disabled_personas.end(), id) == pack.disabled_personas.end()) {
-        pack.disabled_personas.push_back(id);
-      }
+      if (std::find(off.begin(), off.end(), id) == off.end()) off.push_back(id);
     }
-  }
+  };
+  profiles("personas", "persona", false, pack.disabled_personas);
+  profiles("characters", "character", true, pack.disabled_characters);
   if (const auto* list = (*table)["cards"].as_array()) {
     for (std::size_t i = 0; i < list->size(); ++i) {
       const toml::node& n = *list->get(i);
@@ -233,7 +215,7 @@ void read_disable(const ContentFile& file, ContentPack& pack, const std::set<std
       }
     }
   }
-  for (const char* key : {"characters", "kb", "triggers", "rules"}) {
+  for (const char* key : {"kb", "triggers", "rules"}) {
     if (const auto* list = (*table)[key].as_array(); list != nullptr && !list->empty()) {
       warn(line_of(*list), std::string(key) + ": not read in this version, so nothing is turned off");
     }
@@ -360,46 +342,21 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
   if (errors.count() != before) return std::nullopt;
   const toml::table& t = *table;
   Persona p;
-  p.id = t["id"].value_or(std::string());
-  p.file = file.path;
-  p.origin = file.origin;
-  p.hash = record_hash(file.text);
-  if (p.id != row.id) errors.add(file.path, line_of(*t.get("id")), "id: must be the id its row in identity/personas.toml gives");
-  // PL12: a shipped persona records how it was drafted and its review (a test persona and the player's own need not).
-  if (file.origin == ContentOrigin::Shipped && !row.test_only && (!t.contains("drafted") || !t.contains("review"))) {
-    errors.add(file.path, line_of(*t.get("id")), "drafted, review: a shipped persona must set both (PL12)");
-  }
-  if (const auto honesty = t["private"]["honesty"].value<std::string>()) {
-    const std::string_view h = *honesty;
-    const bool known = h.rfind("truthful", 0) == 0 || h.rfind("guarded", 0) == 0 || h.rfind("liar", 0) == 0;
-    if (!known) errors.add(file.path, line_of(*t["private"]["honesty"].node()), "private.honesty: must start with truthful, guarded or liar");
-  }
-  p.display_name_fallback = t["display_name_fallback"].value_or(std::string());
-  p.title = t["title"].value_or(std::string());  // optional: empty means none (O196)
-  if (const auto* tags = t["tags"].as_table()) {  // O193: each a word of the catalogue's (who.cpp checks which)
-    for (auto&& [k, v] : *tags) {
-      const std::string word = v.value_or(std::string());
-      if (!is_slug(word, 32)) {
-        errors.add(file.path, line_of(v), "tags." + std::string(k.str()) +
-                                              ": must be a word: lower-case letters, digits and '_' (O193)");
-        continue;
-      }
-      p.tags.emplace(std::string(k.str()), word);
-    }
-  }
-  if (const auto* bt = t["belongs"].as_table()) p.belongs = read_belongs(*bt, file.path, errors);  // proposal 0009 §2.1
-  p.reg = enum_of<Register>(t["register"].value_or(std::string()), kRegisters, Register::Formal);
-  p.reply_words_max = static_cast<std::uint8_t>(t["reply_words_max"].value_or(std::int64_t{40}));
-  p.address_forms = strings_at(t, "address_forms");
-  p.deflections = strings_at(t, "deflections");
-  if (const auto* voice = t["voice"].as_table()) {
-    p.openers = strings_at(*voice, "openers");
-    if (const auto* tics = (*voice)["tics"].as_array()) {
-      for (const toml::node& n : *tics) {
-        const toml::table& tt = *n.as_table();
-        p.tics.push_back(Tic{tt["text"].value_or(std::string()),
-                             static_cast<std::uint8_t>(tt["max_per_conversation"].value_or(std::int64_t{1}))});
-      }
+  bio::read_shared(t, file, row, kPersonaIndexPath, p, errors);
+  // NPC §9.11: a persona who fights seeds every combat key; one that does not, none.
+  const auto combat_keys = [](const toml::table& seed) {
+    std::size_t combat = 0;
+    for (const std::string_view k : kPersonaCombatKeys) combat += seed.contains(k) ? 1 : 0;
+    return combat;
+  };
+  bool fights = false;
+  if (const auto* seed = t["seed"].as_table()) {
+    const std::size_t combat = combat_keys(*seed);
+    fights = combat == kPersonaCombatKeys.size();
+    if (combat != 0 && combat != kPersonaCombatKeys.size()) {
+      errors.add(file.path, line_of(*t.get("seed")),
+                 "seed: a persona who fights seeds all eight combat keys (engaged, struck_hard, low_hp, ally_fell, "
+                 "foe_fell, status_self, status_warn, answer), and one who does not, none (NPC §9.11)");
     }
   }
   std::set<std::string> stage_ids;
@@ -456,6 +413,23 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
       }
     }
     s.journey_fell = st["journey_fell"].value_or(std::string());
+    // A stage's own combat set, all eight keys or none, only where the persona fights; or `fights = false` (K278).
+    const std::size_t stage_combat = st["seed"].as_table() != nullptr ? combat_keys(*st["seed"].as_table()) : 0;
+    if (stage_combat != 0 && stage_combat != kPersonaCombatKeys.size()) {
+      errors.add(file.path, s.line, at + ".seed: a stage's combat keys are all eight or none (NPC §9.11)");
+    } else if (stage_combat != 0 && !fights) {
+      errors.add(file.path, s.line, at + ".seed: combat keys at a stage need the persona's own, in its [seed], first");
+    }
+    if (const auto f = st["fights"].value<bool>()) {
+      s.fights = *f;
+      if (*f) {
+        errors.add(file.path, s.line, at + ".fights: written only as false; a stage fights where its persona does");
+      } else if (!fights) {
+        errors.add(file.path, s.line, at + ".fights: only a persona who fights, with combat keys in its [seed], has it");
+      } else if (stage_combat != 0) {
+        errors.add(file.path, s.line, at + ".fights: a stage that bars the combat keys carries none of its own");
+      }
+    }
     if (const auto src = st["beckon_src"].value<std::string>(); src && src->rfind("ci:", 0) == 0 && !row.test_only) {
       errors.add(file.path, s.line, at + ".beckon_src: a ci: record only on a test_only persona");
     }
@@ -643,6 +617,11 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
   }
   hash_file(*index->second);
   pack.rows = read_index(*index->second, errors);
+  const auto characters = by_path.find(std::string(kCharacterIndexPath));
+  if (characters != by_path.end()) {
+    hash_file(*characters->second);
+    read_character_index(*characters->second, pack.rows, errors);
+  }
   if (const auto disable = by_path.find(std::string(kDisablePath)); disable != by_path.end()) {
     hash_file(*disable->second);
     std::set<std::string> card_files;
@@ -655,11 +634,17 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
     if (!row.enabled) continue;
     const auto f = by_path.find(row.file);
     if (f == by_path.end()) {
-      errors.add(index->second->path, row.line, "persona.file: " + shown(row.file) + " is missing");
+      errors.add(row.character ? characters->second->path : index->second->path, row.line,
+                 std::string(row.character ? "character" : "persona") + ".file: " + shown(row.file) + " is missing");
       continue;
     }
     hash_file(*f->second);
-    if (auto p = read_persona(*f->second, row, errors)) pack.personas.push_back(std::move(*p));
+    auto p = row.character ? read_character(*f->second, row, errors) : read_persona(*f->second, row, errors);
+    if (p && p->character && !p->character->base.empty()) {
+      const auto card = by_path.find("archetypes/" + p->character->base + ".toml");
+      if (card != by_path.end()) join_base(*p, *card->second);  // one that is no card fails with the cards (who.cpp)
+    }
+    if (p) pack.personas.push_back(std::move(*p));
   }
   // A stage the persona's knowledge file names shows something of its own (stages_named), and so does one a
   // membership of its own [belongs] names (WHY§1091): what either opens waits for the stage's flags.
@@ -694,7 +679,8 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
   }
   for (const auto& [path, f] : by_path) {
     if (path.rfind(kLayerFolder, 0) == 0) continue;
-    if (path != kPersonaIndexPath && path.rfind("personas/", 0) != 0 && path != kDisablePath) {
+    if (path != kPersonaIndexPath && path.rfind("personas/", 0) != 0 && path != kDisablePath &&
+        path != kCharacterIndexPath && path.rfind(kCharacterFolder, 0) != 0) {
       // The knowledge files (units.hpp) change what a prompt holds, as a persona file does: in the hash, by path.
       if (path.rfind("knowledge/", 0) == 0) hash_file(*f);
       pack.others.push_back(ContentFile{path, f->text, f->origin});
@@ -707,14 +693,18 @@ proto::Expected<ContentPack, std::vector<ContentError>> load_content(std::span<c
 }
 
 std::vector<PersonaRow> shipped_index(std::span<const ContentFile> files) {
-  for (const ContentFile& f : files) {
-    if (f.origin != ContentOrigin::Shipped || f.path != kPersonaIndexPath) continue;
-    std::vector<ContentError> problems;
-    Errors errors(problems);
-    std::vector<PersonaRow> rows = read_index(f, errors);
-    return errors.count() == 0 ? rows : std::vector<PersonaRow>{};
-  }
-  return {};
+  const auto shipped = [&](std::string_view path) {
+    const auto at = std::find_if(files.begin(), files.end(), [&](const ContentFile& f) {
+      return f.origin == ContentOrigin::Shipped && f.path == path;
+    });
+    return at == files.end() ? nullptr : &*at;
+  };
+  std::vector<ContentError> problems;
+  Errors errors(problems);
+  std::vector<PersonaRow> rows;
+  if (const ContentFile* f = shipped(kPersonaIndexPath)) rows = read_index(*f, errors);
+  if (const ContentFile* f = shipped(kCharacterIndexPath)) read_character_index(*f, rows, errors);
+  return errors.count() == 0 ? rows : std::vector<PersonaRow>{};
 }
 
 }  // namespace en::core

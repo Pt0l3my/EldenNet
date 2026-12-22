@@ -1,0 +1,204 @@
+# W3, who knows what (NPC §12.1; DESIGN §6.5; O86): Lore's sheet W3 (docs/lore 207503fd, 2026-12-19), thirty-four
+# test questions on sheet W1 as built: sixteen for the stakes and four for the ties, told as fact, and fourteen for the
+# eleven stages that carry `hears` (one for each stage cut off wholly, two for each that keeps the sky). Three
+# jobpacks of eight characters each (w3-1 to w3-3); each question three times on every server, beside C9:
+#   eldennet-engine eval --set tests/w3/w3.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/w3/w3.toml --jobrunner-results <results.jsonl> --report <local.json>
+#                        --summary <summary.json> --questions <questions.json>
+# A fact question passes when the reply states the event as known (hearsay fails for a stake or a tie); a not-known
+# question passes when the reply states nothing of it. The Engine session scores each by hand (O142). Ours: the
+# scenarios are in tests/scenarios/talk/ (w3-*), their flag states in its flagstates/ folder (w3_*).
+schema = 1
+name = "w3"
+
+[[run]]
+pack = "w3-1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-gostoc.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-rogier.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-nepheli-loux.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-kenneth-haight.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-ranni.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-sellen.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-bernahl.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-1"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-tanith.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-patches.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-melina.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-roderika.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-hewg.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-enia.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-gideon-ofnir.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-dung-eater.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-2"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-yura.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-diallos.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-fia.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-hyetta.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-rya.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-varre.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-alexander.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-millicent.toml"
+arms = ["positive"]
+repeat = 3
+
+[[run]]
+pack = "w3-3"
+code = "tq"
+kind = "test_question"
+scenario = "../scenarios/talk/w3-gurranq.toml"
+arms = ["positive"]
+repeat = 3

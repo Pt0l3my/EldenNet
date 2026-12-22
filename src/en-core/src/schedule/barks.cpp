@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cstdio>
 
+#include "en/core/pool_path.hpp"
 #include "en/augur/golden.hpp"
 
 namespace en::core {
@@ -83,6 +84,7 @@ void Barks::set_content(const Triggers* triggers, const Directory* personas) noe
 
 void Barks::clear() {
   own_.clear(pacer_);
+  pairs_.clear();
   pacer_.clear_generic();
   pacer_.clear_persona();
   pending_.clear();
@@ -146,18 +148,38 @@ std::string Barks::key_of(const Trigger& t, const augur::Event& ev, const BarkAc
   return speaker;
 }
 
-Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_other, const BarkWorld& w) const {
+std::string idle_ctx(const BarkWorld& w) {
+  const std::string region = w.region.empty() ? std::string("-") : std::string(w.region.view());
+  return region + ":" + std::string(time_word(w.clock)) + ":-";
+}
+
+bool meets_others(const Trigger& t) noexcept {
+  const std::string_view kind = augur::kind_name(t.kind);
+  return kind == "Engaged" || kind == "Struck" || kind == "FoeKilled";  // against_other's three
+}
+
+Barks::Lines Barks::held_lines(const Trigger& t, const BarkActor& sp, bool vs_other, const BarkWorld& w) const {
   Lines out;
   const bool seeds = t.lines != LineSource::Pool;
+  const bool pool = t.lines == LineSource::Pool || t.lines == LineSource::PoolThenSeed;
   std::string ctx = vs_other ? "vs:other" : "vs:tarnished";
-  if (t.reaction == Reaction::Idle) {
-    const std::string region = w.region.empty() ? std::string("-") : std::string(w.region.view());
-    ctx = region + ":" + std::string(time_word(w.clock)) + ":-";  // weather waits for S6's flags
-  }
+  if (t.reaction == Reaction::Idle) ctx = idle_ctx(w);
   if (sp.card != nullptr) {
     const Card& c = *sp.card;
     const std::string variant = sp.ref.variant < c.variants.size() ? c.variants[sp.ref.variant].id : std::string("-");
     out.key = c.id + "@" + c.hash + "/" + variant + "/" + t.id + "/" + ctx;
+    if (pool && pools_ != nullptr) {
+      // NPC §9.5: an idle key falls back over its weather and time before the seeds; any other key is exact.
+      std::span<const LineRef> found;
+      if (t.reaction == Reaction::Idle) {
+        auto [key, lines] = pools_->idle(out.key);
+        out.key = std::move(key);
+        found = lines;
+      } else {
+        found = pools_->lines(out.key);
+      }
+      out.generated.assign(found.begin(), found.end());
+    }
     if (seeds) {
       if (const auto it = c.seed.find(t.id); it != c.seed.end()) {
         for (std::size_t i = 0; i < it->second.size(); ++i) {
@@ -169,41 +191,86 @@ Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_othe
   }
   if (sp.is_persona() && personas_ != nullptr && sp.persona < personas_->size()) {
     const Persona& p = personas_->persona(sp.persona);
-    out.key = "persona:" + p.id + "@" + p.hash + "/-/" + t.id + "/" + ctx;
+    // NPC §9.5's persona key: its stage the active one (OwnHost::stage; the base stage without it), its hash covering
+    // the player's layer; its generated lines (part e) before its seeds, as a card's. A persona's key is never idle.
+    const std::size_t at = host_ != nullptr && host_->stage ? host_->stage(sp.persona) : 0;
+    const PersonaStage* st = p.stages.empty() ? nullptr : &p.stages[std::min(at, p.stages.size() - 1)];
+    const std::string stage = st == nullptr ? std::string("-") : st->id;
+    out.key =
+        std::string(kPersonaCardPrefix) + p.id + "@" + persona_pool_hash(p) + "/" + stage + "/" + t.id + "/" + ctx;
+    if (st != nullptr && !st->fights) return out;  // K278: a stage at which it cannot fight has no combat line
+    if (pool && pools_ != nullptr) {
+      const std::span<const LineRef> found = pools_->lines(out.key);
+      out.generated.assign(found.begin(), found.end());
+    }
     if (!seeds) return out;
-    const auto seed = p.record.find("seed");
-    if (seed == p.record.end() || !seed->is_object()) return out;
-    const auto lines = seed->find(t.id);
-    if (lines == seed->end() || !lines->is_array()) return out;
-    for (std::size_t i = 0; i < lines->size(); ++i) {
-      if ((*lines)[i].is_string()) {
-        out.seeds.push_back(LineRef{seed_line_id("persona:" + p.id, t.id, i), (*lines)[i].get<std::string>(), false});
-      }
+    // The active stage's own set where one stands, else the persona's (Persona::seed_at; Lore's S1, K278).
+    // A stage's own lines take ids of their own, so the said sets never take one set's line for the other's.
+    const std::vector<std::string> lines = p.seed_at(st == nullptr ? 0 : std::min(at, p.stages.size() - 1), t.id);
+    const std::string source = "persona:" + p.id + (lines != p.seed_at(0, t.id) ? "@" + stage : std::string());
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+      out.seeds.push_back(LineRef{seed_line_id(source, t.id, i), lines[i], false});
     }
   }
   return out;
 }
 
+Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_other, const BarkWorld& w) const {
+  Lines out = held_lines(t, sp, vs_other, w);
+  if (refused_) {
+    const auto no = [&](const LineRef& l) { return refused_(l.text); };
+    std::erase_if(out.generated, no);
+    std::erase_if(out.seeds, no);
+  }
+  return out;
+}
+
 void Barks::request(const Trigger& t, const augur::Event& ev, std::uint32_t order, const BarkWorld& w,
-                    const BarkContext& ctx) {
+                    const BarkContext& ctx, BarksOut& out) {
   if (!t.reaction || t.lines == LineSource::LiveThenSeed || !matches(t, ev)) return;  // own lines: OwnLines'
   const bool vs_other = against_other(ev);
   const LineAsk ask{&t, ev.confidence, w.epoch, false};
   const Behaviour defaults;
   const Behaviour& b = ctx.behaviour != nullptr ? *ctx.behaviour : defaults;
   const PlayMs cooldown = PlayMs{b.reactions.at(*t.reaction).cooldown_s} * 1000;
+  // The nearest one a rule held back, told when nobody else spoke.
+  struct Nearest {
+    const BarkActor* actor = nullptr;
+    Held held = Held::None;
+    PaceWhy pace;
+  } nearest_held;
+  const auto held_back = [&](const BarkActor& a, Held h, PaceWhy pace) {
+    if (nearest_held.actor == nullptr || a.dist_m < nearest_held.actor->dist_m) nearest_held = {&a, h, pace};
+    return false;
+  };
   const Eligible eligible = [&](const BarkActor& a) {
-    if (gate(ask, a, w, ctx) != Held::None) return false;
-    if (!pacer_.key_free(key_of(t, ev, a), w.now.play)) return false;
+    if (const Held h = gate(ask, a, w, ctx); h != Held::None) return held_back(a, h, {});
+    if (const PaceWhy k = pacer_.key_why(key_of(t, ev, a), w.now.play); k.hold != PaceHold::None) {
+      return held_back(a, Held::None, k);
+    }
     // A persona's cooldown from its record, which a reload keeps (spoke_pt).
     if (a.is_persona() && host_ != nullptr && host_->spoke) {
-      if (const auto pt = host_->spoke(a.persona, t.id); pt && *pt + cooldown > w.now.play) return false;
+      if (const auto pt = host_->spoke(a.persona, t.id); pt && *pt + cooldown > w.now.play) {
+        return held_back(a, Held::None, {PaceHold::Cooldown, *pt + cooldown});
+      }
     }
-    if (t.cls == LineClass::Combat && !t.bypass_gap && !pacer_.group_ready(group_of(a), w.now.play)) return false;
+    if (t.cls == LineClass::Combat && !t.bypass_gap) {
+      if (const PaceWhy g = pacer_.group_why(group_of(a), w.now.play); g.hold != PaceHold::None) {
+        return held_back(a, Held::None, g);
+      }
+    }
     return lines_of(t, a, vs_other, w).any();
   };
   const auto speaker = pick_speaker(t, ev, w, eligible);
-  if (!speaker) return;
+  if (!speaker) {
+    if (nearest_held.actor != nullptr) {
+      out.refused.push_back(Refused{t.id, nearest_held.actor->handle, nearest_held.actor->ref,
+                                    nearest_held.held != Held::None ? std::string("gate:") + to_string(nearest_held.held)
+                                                                    : why_word(nearest_held.pace.hold),
+                                    nearest_held.pace.until, w.now.mono, nearest_held.actor->on_screen});
+    }
+    return;
+  }
   const BarkActor* sp = w.find(*speaker);
   if (sp == nullptr) return;
   PaceRequest r;
@@ -255,6 +322,8 @@ void Barks::admit(const PaceRequest& r, const BarkWorld& w, const BarkContext& c
   d.seed = !line->generated;
   d.kind_key = sp->kind_key;
   out.notes.push_back(note_of(d, BarkNote::What::Admitted, w.now.mono));
+  out.notes.back().who = sp->ref;
+  out.notes.back().on_screen = sp->on_screen;
   displays_.push_back(std::move(d));
 }
 
@@ -398,6 +467,18 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
       }
     }
   }
+  // Two personas on the same side come near each other (pair_near.hpp; greet_npc's edge, NPC §9.8): their CameNear{X,
+  // Y} join this step's events, after Augur's, for the own lines and the triggers alike.
+  const float talk_m = ctx.behaviour != nullptr ? ctx.behaviour->range.talk_m : Ranges{}.talk_m;
+  std::vector<augur::Event> arrivals = pairs_.step(w, talk_m, [](const BarkActor& x, const BarkActor& y) {
+    return x.is_persona() && y.is_persona() && x.side == y.side;
+  });
+  std::vector<augur::Event> joined;
+  if (!arrivals.empty()) {
+    if (in.events != nullptr) joined = *in.events;
+    for (augur::Event& e : arrivals) joined.push_back(std::move(e));
+    in.events = &joined;
+  }
   // The own lines first (their own answers, cancellations and edges; one request at most), on the shared pacer.
   host_ = &in.own.host;
   if (in.own.ui == nullptr) in.own.ui = in.ui;
@@ -407,20 +488,40 @@ BarksOut Barks::step(BarksIn in, const BarkContext& ctx) {
   if (in.events != nullptr && triggers_ != nullptr) {
     std::uint32_t order = 0;
     for (const augur::Event& ev : *in.events) {
-      for (const Trigger* t : triggers_->on(ev.kind.index())) request(*t, ev, order, w, ctx);
+      for (const Trigger* t : triggers_->on(ev.kind.index())) request(*t, ev, order, w, ctx, out);
       ++order;
     }
   }
+  std::map<std::uint64_t, Held> closed;  // the gate that closed on a waiting request
   const Pacer::Holds holds = [&](const PaceRequest& r) {
     const auto it = pending_.find(r.id);
     if (it == pending_.end()) return false;
     const BarkActor* sp = w.find(it->second.speaker);
     if (sp == nullptr) return false;
     const LineAsk ask{it->second.trigger, it->second.confidence, r.epoch, false};
-    return gate(ask, *sp, w, ctx) == Held::None;
+    const Held h = gate(ask, *sp, w, ctx);
+    if (h != Held::None) closed[r.id] = h;
+    return h == Held::None;
   };
   if (const auto r = pacer_.step(w.now, holds)) admit(*r, w, ctx, out);
   // The requests the pacer let go.
+  for (const Pacer::Gone& g : pacer_.gone()) {
+    const auto it = pending_.find(g.id);
+    if (it == pending_.end() || it->second.trigger == nullptr) continue;
+    const BarkActor* sp = w.find(it->second.speaker);
+    if (sp == nullptr) continue;  // its speaker is gone
+    Refused no{it->second.trigger->id, sp->handle, sp->ref, "late", g.pace.until, w.now.mono, sp->on_screen};
+    if (g.why == Pacer::Gone::Why::Beaten) {
+      no.why = "another";
+    } else if (g.why == Pacer::Gone::Why::Held) {
+      const auto h = closed.find(g.id);
+      if (h == closed.end()) continue;
+      no.why = std::string("gate:") + to_string(h->second);
+    } else if (g.pace.hold != PaceHold::None) {
+      no.why = why_word(g.pace.hold);
+    }
+    out.refused.push_back(std::move(no));
+  }
   std::erase_if(pending_, [&](const auto& p) {
     const auto& waiting = pacer_.waiting_requests();
     return std::none_of(waiting.begin(), waiting.end(), [&](const PaceRequest& r) { return r.id == p.first; });

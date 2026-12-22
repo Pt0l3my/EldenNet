@@ -13,7 +13,8 @@ drafted = "assisted"                # provenance (PL12): drafted with AI help fr
 # P5-the-second-nine read the first meeting, and P16-the-academys-people the stage track (S14.1.c), whose four changes
 # to her are applied.
 # P16-the-academys-people, then P19-the-lines-shown-directly (every line shown directly).
-review = "P19-the-lines-shown-directly"
+# Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P19-the-lines-shown-directly.
+review = "R2-a-line-for-each-hole"
 display_name_fallback = "Sellen"
 tags = { race = "human" }           # O193: no faction (the academy cast her out)
 register = "formal"
@@ -43,7 +44,7 @@ what_they_are = "A sorceress, brisk and ambitious, cast out by the academy and w
 [private]
 personality = "Brisk and ambitious, with no patience for wasted time. Judges a would-be pupil quickly, and holds her craft above all else."
 honesty = "guarded: open about her craft, close about herself"
-claims = "Says she is a sorceress cast out by the academy, that she teaches glintstone sorcery, and that she will take on a pupil worth the teaching."
+claims = "Says plainly that she is a sorceress the academy cast out as a heretic, that she teaches glintstone sorcery, and that she will take on a pupil worth the teaching."
 seeks = ["A pupil worth the teaching"]
 ties = []
 allegiance = "none now: cast out by the academy; glintstone sorcery itself, and a pupil worth the teaching"
@@ -80,7 +81,7 @@ spoiler = 2
 id = "in_the_cellar"
 when = "true"
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q3), never rendered
-forbid = ["why the academy cast her out", "what she truly is in the cellar, and her end"]
+forbid = ["what she did that the academy cast her out for", "what she truly is in the cellar, and her end"]
 at = "limgrave"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You teach sorcery from a cellar under ruins on the grassland, cast out by the academy, and you are willing to take a pupil worth the teaching."

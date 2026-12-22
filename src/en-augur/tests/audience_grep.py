@@ -2,8 +2,9 @@
 
 1. Nothing outside en-augur reads an event's audience rows (`.audience`): the core reads an event only through
    `visible_to` and writes its audience through `stored_audience`. The tests and the scenario tool's assertions may
-   look; so may the F11 view, a developer's view of counts and the first row's numbers (PAGES SP8), and en-store's
-   events file, which keeps the rows.
+   look; so may the F11 view, a developer's view of counts and the first row's numbers (PAGES SP8), en-store's
+   events file, which keeps the rows, and the overlay's memory pages, whose History › Events names who else knows of
+   an event, of the people met alone (PAGES §4.6.5, SP5): a page for the player, which no prompt reads.
 2. No SQL outside en-store's `events.cpp` names `event_audience` (its migrations and its tests may, and so may the
    core-level oracle's test in en-tools, which compares a trimmed file's tables whole with a replay's, MEM §9.6).
 
@@ -21,7 +22,8 @@ TABLE = re.compile(r"\bevent_audience\b")
 READERS_SCOPE = [
     ("src/en-core/src", set()),
     ("src/en-store/src", {"events.cpp"}),  # the store writes and reads the rows of event_audience, as stored rows
-    ("src/en-overlay/src", {"view.cpp"}),  # the F11 view's own row: `audience` is a count there
+    # The F11 view's own row, where `audience` is a count; History › Events' "Who else knows", from the stored rows.
+    ("src/en-overlay/src", {"view.cpp", "memory.cpp"}),
     ("src/en-llm/src", set()),
     ("src/en-prompt/src", set()),
     ("src/en-tools/src", set()),

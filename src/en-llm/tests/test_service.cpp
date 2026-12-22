@@ -642,20 +642,17 @@ TEST_CASE("service: closing the gate ends what waits at once and stops what runs
   rig.service->set_gate_open(false);
   CHECK_FALSE(rig.service->gate_open());
   CHECK_FALSE(rig.service->client().gate_open());
-  std::optional<LlmEvent> e = rig.poll();
-  REQUIRE(e.has_value());
-  CHECK(e->id == 2);
-  CHECK(e->error() == ErrorClass::GateClosed);
-  e = rig.poll();
-  REQUIRE(e.has_value());
-  CHECK(e->id == 3);
-  REQUIRE(e->pick.has_value());
-  CHECK(e->pick->error == ErrorClass::GateClosed);
-  CHECK(e->pick->key == "A");
+  // The client's gate closes first, so the worker may end 1 before the service stops 2 and 3, and may take 2 and end
+  // it itself: the order is not fixed, only that each ends GateClosed and nothing more is sent.
   CHECK(rig.ended(1).error() == ErrorClass::GateClosed);
+  CHECK(rig.ended(2).error() == ErrorClass::GateClosed);
+  const LlmEvent decided = rig.ended(3);
+  REQUIRE(decided.pick.has_value());
+  CHECK(decided.pick->error == ErrorClass::GateClosed);
+  CHECK(decided.pick->key == "A");
   CHECK(rig.server->requests()[0].cancelled);
   REQUIRE(rig.chat(4, kDialogue, Purpose::Reply) == SubmitResult::Accepted);
-  e = rig.poll();
+  std::optional<LlmEvent> e = rig.poll();
   REQUIRE(e.has_value());
   CHECK(e->id == 4);
   CHECK(e->error() == ErrorClass::GateClosed);

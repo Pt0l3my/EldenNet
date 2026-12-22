@@ -746,6 +746,84 @@ json budgets_body(const SpaceFacts& f) {
   return b;
 }
 
+// A count with its noun, "1 file" or "3 files".
+std::string counted(std::size_t n, std::string_view one, std::string_view many) {
+  return std::to_string(n) + " " + std::string(n == 1 ? one : many);
+}
+
+// AI › Models' Prepared lines card (kPoolsTopic): the pools' state in words, then a row per kind of character that may
+// speak, its moments and lines counted. Never a line, a key or a prompt; nothing before the DLL fills the facts.
+json pools_body(const SpaceFacts& f) {
+  if (f.pools == nullptr) return json::object();  // absence is silent
+  const proto::PoolsView& p = *f.pools;
+  using S = proto::PoolState;
+  std::string s;
+  switch (p.state) {
+    case S::Closed:
+      s = "Prepared lines start once EldenNet has found your saves.";
+      break;
+    case S::Unavailable:
+      s = "Prepared lines are unavailable this session, and characters say their written lines instead. System › Logs "
+          "says why.";
+      break;
+    case S::Off:
+      s = "Prepared lines are off, and characters say their written lines. Set Prepared-line batches per session above "
+          "0 to prepare them.";
+      break;
+    case S::Preparing:
+      s = p.preparing.empty() ? std::string("Preparing lines.") : "Preparing lines for " + p.preparing + ".";
+      break;
+    case S::Paused:
+      s = "Paused with the AI: nothing is prepared until you resume it.";
+      break;
+    case S::Held:
+      s = "Held: no model call may go out now. System › Status says why.";
+      break;
+    case S::Talk:
+      s = "Waiting while you talk: your local model serves the conversation alone.";
+      break;
+    case S::Fight:
+      s = "Paused in a fight: preparing resumes after a minute of calm.";
+      break;
+    case S::Prebake:
+      s = "Prepare lines now is running: each kind of character's lines are prepared in turn.";
+      break;
+    case S::Ready:
+      s = "Ready: every kind of character met so far has its lines.";
+      break;
+    case S::Spent:
+      s = "This session's " + counted(p.max_jobs, "batch is", "batches are") +
+          " used: the rest wait for the next session, or for Prepare lines now.";
+      break;
+    case S::Away:
+      s = "Batches start in the world after a minute of calm, or at once with Prepare lines now.";
+      break;
+    case S::Calming:
+      s = "Waiting for a minute of calm before the next batch.";
+      break;
+  }
+  if (p.prebake && p.state == S::Preparing) {
+    s += " Prepare lines now has started " + counted(p.prebake_jobs, "batch", "batches") + " so far.";
+  }
+  if (p.state != S::Closed && p.state != S::Unavailable && p.state != S::Off && p.state != S::Spent && p.jobs > 0) {
+    s += " " + std::to_string(p.jobs) + " of " + counted(p.max_jobs, "batch", "batches") + " used this session.";
+  }
+  if (p.failed > 0) {
+    s += " " + counted(p.failed, "moment", "moments") + " failed twice and will be tried again in an hour.";
+  }
+  json rows = json::array();
+  for (const proto::PoolCardRow& c : p.cards) {
+    rows.push_back(c.met ? json{{"kind", c.label}, {"moments", std::to_string(c.moments)},
+                                {"lines", std::to_string(c.lines)}}
+                         : json{{"kind", c.label}, {"moments", "Not met this session"}, {"lines", ""}});
+  }
+  return json{{"sentence", std::move(s)},
+              {"columns", json::array({json{{"id", "kind"}, {"label", "Kind of character"}},
+                                       json{{"id", "moments"}, {"label", "Moments ready"}, {"numeric", true}},
+                                       json{{"id", "lines"}, {"label", "Lines"}, {"numeric", true}}})},
+              {"rows", std::move(rows)}};
+}
+
 json selftest_body(const SpaceFacts& f) {
   if (f.ai == nullptr || !f.ai->selftest.ran) return json::object();  // absence is silent: nothing before a run
   const AiSelfTest& st = f.ai->selftest;
@@ -870,9 +948,9 @@ std::string calls_counted(std::uint64_t n, std::string_view what) {
 
 // One call's cells in a table, Requests' or Home's card's (PAGES' columns): the time, the job, the purpose, the speaker
 // as shown, the provider and the model (Home: the model), the first token, the total, the tokens, the outcome, why in
-// words and the text shown (Home: no tokens and no why), the last two the row's drawer (GraceUI D256); the row's id,
-// the record's, as words (a drawer follows its row by it); and Requests' hidden sort keys, each key left out when the
-// call has no value for it (GraceUI D250: such a row sorts last).
+// words, the light check's catches (O224) and the text shown (Home: no tokens, no why and no catches), the last three
+// the row's drawer (GraceUI D256); the row's id, the record's, as words (a drawer follows its row by it); and Requests'
+// hidden sort keys, each key left out when the call has no value for it (GraceUI D250: such a row sorts last).
 enum class CallTable : std::uint8_t { Requests, Home };
 
 json call_row(const proto::CallRow& r, CallTable table) {
@@ -903,6 +981,20 @@ json call_row(const proto::CallRow& r, CallTable table) {
   if (requests && r.tokens() >= 0) row["tokens"] = r.tokens();  // a column and its sort key at once
   if (const char* why = proto::error_words(r.error, r.http_status); requests && *why != '\0') row["why"] = why;
   if (!r.text.empty()) row["text"] = r.text;  // the displayed text: a page of it reached the screen (PV4)
+  if (requests) {  // O224: the light check's catches by what came of them, and the keys' short ids, never a word
+    std::string caught;
+    for (std::size_t i = 0; i < proto::kLightEnds; ++i) {
+      if (r.light[i] == 0) continue;
+      if (!caught.empty()) caught += ", ";
+      caught += std::to_string(r.light[i]) + " " + proto::words(static_cast<proto::LightEnd>(i));
+    }
+    if (!caught.empty() && !r.light_ids.empty()) {
+      caught += " (keys";
+      for (const std::string& id : r.light_ids) caught += " " + id;
+      caught += ")";
+    }
+    if (!caught.empty()) row["light"] = std::move(caught);
+  }
   return row;
 }
 
@@ -950,7 +1042,8 @@ json calls_body(const SpaceFacts& f) {
                                        column("speaker", "Speaker"), column("provider_model", "Provider and model"),
                                        column("first_token", "First token", true), column("total", "Total", true),
                                        column("tokens", "Tokens", true), column("outcome", "Outcome"),
-                                       drawer_column("why", "Why"), drawer_column("text", "Text shown")});
+                                       drawer_column("why", "Why"), drawer_column("light", "Light check"),
+                                       drawer_column("text", "Text shown")});
   json home_columns = json::array({column("time", "Time"), column("slot", "Job"), column("purpose", "Purpose"),
                                    column("speaker", "Speaker"), column("model", "Model"),
                                    column("first_token", "First token", true), column("total", "Total", true),
@@ -1136,7 +1229,7 @@ json space_state_body(const SpaceFacts& f) {
     }
   }
   if (f.memory == nullptr || !f.memory->loaded) {
-    for (const char* page : {"characters.playthrough", "history.conversations", "history.memories"}) {
+    for (const char* page : {"characters.playthrough", "history.events", "history.conversations", "history.memories"}) {
       if (!greyed.contains(page)) greyed[page] = "Load a character to see this.";
     }
   }
@@ -1204,6 +1297,7 @@ json content_body(const SpaceFacts& f) {
   shipped.push_back(item("Version", version_of(f.version)));
   shipped.push_back(item("Credit", "Written for EldenNet, in its own words"));
   if (c.personas != 0) shipped.push_back(item("Personas", std::to_string(c.personas)));
+  if (c.characters != 0) shipped.push_back(item("Character profiles", std::to_string(c.characters)));
   if (c.cards != 0) shipped.push_back(item("Cards", std::to_string(c.cards)));
   if (c.knowledge) shipped.push_back(item("Knowledge", "Included"));
   if (c.rules) shipped.push_back(item("Event rules", "Included"));
@@ -1217,6 +1311,7 @@ json content_body(const SpaceFacts& f) {
 
   json off = json::array();
   if (!c.off_personas.empty()) off.push_back(item("Personas", joined(c.off_personas)));
+  if (!c.off_characters.empty()) off.push_back(item("Character profiles", joined(c.off_characters)));
   if (!c.off_cards.empty()) off.push_back(item("Cards", joined(c.off_cards)));
   if (c.off_knowledge != 0) off.push_back(item("Knowledge entries", std::to_string(c.off_knowledge)));
   if (c.off_triggers != 0) off.push_back(item("Triggers", std::to_string(c.off_triggers)));
@@ -1374,11 +1469,6 @@ json report_part(std::string_view id, std::string_view label, bool optional, boo
               {"fields", std::move(fields)}};
 }
 
-// A count with its noun, "1 file" or "3 files".
-std::string counted(std::size_t n, std::string_view one, std::string_view many) {
-  return std::to_string(n) + " " + std::string(n == 1 ? one : many);
-}
-
 // Words joined as a list is read: "a", "a and b", "a, b and c".
 std::string listed(const std::vector<std::string>& words) {
   std::string out;
@@ -1466,6 +1556,7 @@ json report_content(const SpaceFacts& f) {
   }
   const proto::ContentView& c = *f.content;
   fields.push_back(report_field("Personas", std::to_string(c.personas)));
+  if (c.characters != 0) fields.push_back(report_field("Character profiles", std::to_string(c.characters)));
   if (c.cards != 0) fields.push_back(report_field("Cards", std::to_string(c.cards)));
   if (c.knowledge) fields.push_back(report_field("Knowledge", "Included"));
   if (c.rules) fields.push_back(report_field("Event rules", "Included"));
@@ -1491,6 +1582,9 @@ json report_content(const SpaceFacts& f) {
   }
   std::vector<std::string> off;
   if (!c.off_personas.empty()) off.push_back(counted(c.off_personas.size(), "persona", "personas"));
+  if (!c.off_characters.empty()) {
+    off.push_back(counted(c.off_characters.size(), "character profile", "character profiles"));
+  }
   if (!c.off_cards.empty()) off.push_back(counted(c.off_cards.size(), "card", "cards"));
   if (c.off_knowledge != 0) off.push_back(counted(c.off_knowledge, "knowledge entry", "knowledge entries"));
   if (c.off_triggers != 0) off.push_back(counted(c.off_triggers, "trigger", "triggers"));
@@ -1547,6 +1641,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   if (topic == kPerformanceTopic) return 1000;  // its steps' counts move at every wake
   if (topic == kTracesTopic) return 500;        // as `calls`: a line's first token, its first page and its end
   if (topic == kPayloadsTopic) return 500;      // as `calls`: the list's rows follow the record's
+  if (topic == kPoolsTopic) return 1000;        // its state and counts, filled each wake: at most once a second
   if (topic == kWorkshopExchange) return 250;   // a reply's pieces stream in
   if (topic == kWorkshopStatus) return 250;     // the header switch's state follows a press at once
   if (topic == kWorkshopWorld || topic == kWorkshopKnown || topic == kWorkshopUnknown || topic == kWorkshopKinds) {
@@ -1555,7 +1650,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 29> kStates = {
+constexpr std::array<std::string_view, 31> kStates = {
     "settings",
     "status",
     "errors",
@@ -1565,6 +1660,8 @@ constexpr std::array<std::string_view, 29> kStates = {
     "health",
     kJobStates,
     kBudgets,
+    kPoolsTopic,
+    kPacingWords,
     "selftest",
     "space.state",
     "ai.choices.dialogue",
@@ -2007,6 +2104,36 @@ std::string Space::ai_command(const json& id, std::string_view name, json& args,
     return take(std::move(r));
   }
 
+  if (name == kPrebakeCommand) {
+    // "Prepare lines now" (PAGES §4.6.2): at the title or at rest only, with the pools open and on; the core starts it
+    // at the next step, and `ai.pools` follows.
+    using S = proto::PoolState;
+    if (facts.ai_paused) return refuse("not_now", "Pause AI is on: resume it to prepare lines.");
+    if (ai->providers.empty()) {
+      return refuse("not_now", "Add a provider first: on Providers, add the preset's provider or one of your own.");
+    }
+    if (!facts.gate_open) {
+      return refuse("not_now", "Model calls wait until EldenNet has confirmed that this session is offline and solo.");
+    }
+    if (facts.pools == nullptr || facts.pools->state == S::Closed) {
+      return refuse("not_now", "Prepared lines start once EldenNet has found your saves.");
+    }
+    const proto::PoolsView& p = *facts.pools;
+    if (p.state == S::Unavailable) {
+      return refuse("not_now", "Prepared lines are unavailable this session. System › Logs says why.");
+    }
+    if (p.state == S::Off) return refuse("not_now", "Set Prepared-line batches per session above 0 first.");
+    if (p.prebake) return refuse("busy", "");
+    if (p.state == S::Held) return refuse("not_now", "No model call may go out now. System › Status says why.");
+    if (p.state == S::Talk) {
+      return refuse("not_now", "Not while you talk on a local model: try again when the conversation ends.");
+    }
+    if (p.state == S::Fight) return refuse("not_now", "Not in a fight: try again at rest, or at the title.");
+    AiRequest r;
+    r.kind = AiRequest::Kind::Prebake;
+    return take(std::move(r));
+  }
+
   if (name == "providers.add") {
     // The header action sends nothing: the chosen preset's providers. The form sends its two fields: one's own.
     const bool own = args.is_object() && (args.contains("name") || args.contains("base_url"));
@@ -2260,7 +2387,7 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
     if (name == "settings.set") return set(id, args, facts);
     if (name == "settings.reset") return reset(id, args, facts);
     if (name == "selftest.run" || name == "models.list" || name == "providers.add" || name == "providers.remove" ||
-        name == "providers.key") {
+        name == "providers.key" || name == kPrebakeCommand) {
       return ai_command(id, name, args, facts);
     }
     if (name == kReportBuild || name == kReportPart) return report_command(id, name, args);
@@ -2286,6 +2413,26 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       notes_.back().result = "ok";
       return answer(id, "", "");
     }
+    const auto preset = std::find_if(kPacingPresets.begin(), kPacingPresets.end(),
+                                     [&](const PacingPreset& p) { return p.command == name; });
+    if (preset != kPacingPresets.end()) {
+      if (facts.settings_refused) {
+        notes_.back().result = "not_now";
+        return answer(id, "not_now",
+                      "Your settings file has a problem: correct it first. System › Logs names the setting.");
+      }
+      const std::array<std::pair<std::string_view, json>, 6> values = {{{"pacing.gap_s", preset->gap_s},
+                                                                        {"pacing.group_gap_s", preset->group_gap_s},
+                                                                        {"pacing.window_s", kPresetWindowS},
+                                                                        {"pacing.fight_max", preset->fight_max},
+                                                                        {"pacing.idle_max", preset->idle_max},
+                                                                        {"pacing.talk_max", preset->talk_max}}};
+      for (const auto& [key, value] : values) {
+        if (const Setting* row = find(key); row != nullptr && !row->locked) change(*row, value);
+      }
+      notes_.back().result = "ok";
+      return answer(id, "", "");
+    }
     if (name == kPauseCommand) {
       // Pause AI for this session (D15): {"on": bool}, for the DLL to hand to the core; its state follows on `status`.
       const auto on = args.is_object() ? args.find("on") : args.end();
@@ -2302,6 +2449,17 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       return answer(id, "", "");
     }
     if (Workshop::owns_command(name)) return workshop_command(id, args);
+    if (types_owns_command(name)) {  // Characters › NPC types': answered now, its change the DLL's as a setting's is
+      TypesResult made = types_command(name, args, facts.types);
+      if (!made.error.empty()) {
+        notes_.back().result = made.error;
+        return answer(id, made.error, made.detail);
+      }
+      notes_.back().key = made.slot;
+      notes_.back().result = "ok";
+      changes_.push_back(Change{"allow." + made.slot, std::move(made.set), {}});
+      return answer(id, "", "");
+    }
     if (Characters::owns_command(name)) {  // the profile editor's (characters.hpp): answered now, or by the DLL later
       notes_.back().key = args.is_object() && args.contains("target") && args["target"].is_string()
                               ? args["target"].get<std::string>()
@@ -2440,6 +2598,8 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == "health") return health_body(facts);
   if (topic == kJobStates) return jobs_body(facts);
   if (topic == kBudgets) return budgets_body(facts);
+  if (topic == kPoolsTopic) return pools_body(facts);
+  if (topic == kPacingWords) return pacing_body();
   if (topic == "selftest") return selftest_body(facts);
   if (topic == "space.state") return space_state_body(facts);
   if (topic == kContentTopic) return content_body(facts);
@@ -2459,6 +2619,20 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kProviderChoices) return provider_choices_body(facts);
   if (Workshop::owns_topic(topic)) return Workshop::body(topic, workshop_on() ? facts.workshop : nullptr);
   if (MemoryPages::owns(topic)) return MemoryPages::body(topic, facts.memory);
+  if (topic == kTypesList) return types_list_body(facts.types);
+  if (types_owns_topic(topic)) {
+    const std::size_t slash = topic.find('/');
+    const std::string_view family = topic.substr(0, slash), key = topic.substr(slash + 1);
+    std::vector<std::string> off;
+    if (family == kMomentsFamily) {
+      for (const auto& [setting, value] : values_.items()) {
+        if (setting.rfind("reactions.", 0) == 0 && setting.ends_with(".on") && value == false) {
+          off.push_back(setting.substr(10, setting.size() - 13));
+        }
+      }
+    }
+    return types_member_body(facts.types, key, family == kMomentsFamily, off);
+  }
   if (topic == kNamedList) return Characters::list_body(facts.characters);
   if (topic.rfind(std::string(kNamedFamily) + "/", 0) == 0) {
     return Characters::general_body(facts.characters, topic.substr(kNamedFamily.size() + 1));
@@ -2673,6 +2847,40 @@ std::string Space::report_command(const json& id, std::string_view name, json& a
   return answer(id, "", "");
 }
 
+// Behaviour › Pacing's What this means: the values in words, from the values alone.
+json Space::pacing_body() const {
+  const auto value = [&](std::string_view key) -> double {
+    const auto v = values_.find(key);
+    const Setting* s = find(key);
+    const json& j = v != values_.end() ? *v : s != nullptr ? s->fallback : json(0);
+    return j.is_number() ? j.get<double>() : 0.0;
+  };
+  // 2.5 and 8, never 8.0: the values' steps are halves at the finest, a hand-written file's a tenth here.
+  const auto seconds = [](double v) {
+    const long long tenths = std::llround(v * 10);
+    return std::to_string(tenths / 10) + (tenths % 10 != 0 ? "." + std::to_string(tenths % 10) : "") + " s";
+  };
+  const double window = value("pacing.window_s");
+  const std::string per = window == 60 ? " a minute" : " every " + seconds(window);
+  const auto most = [&](std::string_view key, std::string_view one, std::string_view many, std::string_view none) {
+    const auto n = static_cast<std::size_t>(std::max(0.0, value(key)));
+    return n == 0 ? std::string(none) : "At most " + counted(n, one, many) + per + ".";
+  };
+  const double group = value("pacing.group_gap_s");
+  std::string between = "At least " + seconds(value("pacing.gap_s"));
+  if (group > value("pacing.gap_s")) between += ", and " + seconds(group) + " within one group in a fight";
+  json items = json::array();
+  const auto row = [&](std::string_view label, std::string words) {
+    items.push_back(json{{"label", label}, {"value", std::move(words)}});
+  };
+  row("In a fight", most("pacing.fight_max", "line", "lines", "Nobody speaks up."));
+  row("At rest", most("pacing.idle_max", "remark", "remarks", "Soldiers and passers-by make no remarks."));
+  row("Named characters", most("pacing.talk_max", "line", "lines", "They wait for you to speak."));
+  row("Between two lines", between + ".");
+  row("Replies to you", "Never limited.");
+  return json{{"items", std::move(items)}};
+}
+
 json Space::report_body(const SpaceFacts& f) const {
   const auto included = [&](std::string_view part) { return report_off_.count(part) == 0; };
   json parts = json::array();
@@ -2733,9 +2941,9 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
   // The Characters pages' topics (characters.hpp): the list and each family member watched, on change; a member whose
   // row is gone has no body and is not published (absence is silent).
   for (const std::string& topic : watched_) {
-    if (!Characters::owns_topic(topic)) continue;
+    if (!Characters::owns_topic(topic) && !types_owns_topic(topic)) continue;
     json b = body(topic, facts);
-    if (topic != kNamedList && b.empty()) continue;
+    if (topic != kNamedList && topic != kTypesList && b.empty()) continue;
     Topic& t = topics_[topic];
     std::string text = text_of(b);
     if (!t.fresh && text == t.last) continue;

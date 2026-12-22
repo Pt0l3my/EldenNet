@@ -6,6 +6,8 @@
 # pilot-overrides binds the persona to an invented row, in the eval's realm alone (shipped unbound). The runner walks the
 # regions each state has reached (walk), as the unlock golden reads them, then stands where the persona's stage stands
 # (meet), as the game would have the Tarnished when they meet.
+# Since Lore's sheet R2 his second topic is no secret: its three questions check that his argument stands only on
+# `past_capital`, the stage of the capital's king fallen (line 6), absent at the fresh state and present after.
 # Run: eldennet-engine eval <this file> --llm mock.
 schema = 1
 name = "shabriri-test-questions"
@@ -70,7 +72,7 @@ npc_lines = 2
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["why he says the Tarnished should take his road"]
+prompt_lacks = ["will cost their maiden her life"]   # his argument is not his before the capital's king falls (R2, line 6)
 
 [[step]]
 do = "esc"
@@ -130,7 +132,7 @@ npc_lines = 4
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["why he says the Tarnished should take his road"]
+prompt_has = ["will cost their maiden her life"]    # on `past_capital` he makes it outright (R2, line 6)
 
 [[step]]
 do = "esc"
@@ -190,7 +192,7 @@ npc_lines = 6
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["why he says the Tarnished should take his road"]
+prompt_has = ["will cost their maiden her life"]
 
 [[step]]
 do = "esc"

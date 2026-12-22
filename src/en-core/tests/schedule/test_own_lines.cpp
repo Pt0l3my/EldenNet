@@ -3,8 +3,9 @@
 // sanitized and paged, a lone "." silence; quest business before a greeting; the 30 s validity and the discard that
 // blocks ring entry until a line shows; autonomy as a label; the answer window; the gates (S3, the stage, hostile, a
 // fight); spoke_pt's cooldown; cancellation by a new epoch; the next-speaker decision among greeters (NPC §9.2); the
-// answer to a heard line (NPC §9.8): who may answer, its pairs and their decision, its display, the chain's end.
-// Invented personas and invented lines; the stub speech.
+// answer to a heard line (NPC §9.8): who may answer, its pairs and their decision, its display, the chain's end; a
+// greeting between two personas that came near each other (NPC §9.8's greet_npc): who greets whom, the pair's
+// cooldown either way round, its gates and its 8 s. Invented personas and invented lines; the stub speech.
 #include <doctest.h>
 
 #include <algorithm>
@@ -50,6 +51,8 @@ struct Road {
   bool conversation_open = false;
   bool native_talk = false;
   StageHold hold = StageHold::None;
+  std::optional<StageHold> hold2;  // the warden's own, where a case gives it one
+  std::optional<bool> asleep2;     // the warden read asleep or awake
   std::optional<Beckon> beckon;
   std::size_t stage = 0;  // the persona's active stage, as the core answers it
   std::map<std::string, PlayMs> spoke;
@@ -57,11 +60,13 @@ struct Road {
   std::vector<proto::RequestId> cancels;
   std::vector<proto::DecisionPick> decided;
   std::vector<BarkNote> notes;
+  std::vector<Refused> refused;  // of the last step alone
   std::vector<OwnSaid> said;
   std::optional<proto::PageView> page;
   std::vector<proto::BarkView> views;
   Heard heard;                     // NPC §9.8: the lines of earlier steps
   std::vector<UnaskedTask> tasks;  // each live line's task, as its prompt got it
+  const LightList* light = nullptr;  // the light check's keys (O224); null: off
   std::uint64_t next_event = 1;
 
   Road() {
@@ -143,6 +148,8 @@ struct Road {
       b.kind_key = "persona:warden_test";
       b.persona = 1;
       b.name = "Warden";
+      if (hold2) b.stage_hold = *hold2;
+      b.asleep = asleep2;
       w.actors.push_back(b);
     }
     return w;
@@ -195,6 +202,7 @@ struct Road {
     in.own.decisions_bound_ms = decisions_bound;
     heard.expire(now);
     in.own.heard = &heard;
+    in.own.light = light;
     BarksOut out = barks.step(std::move(in), ctx);
     for (proto::DecisionPick& d : out.own.decided) decided.push_back(std::move(d));
     for (proto::LlmRequest& r : out.own.requests) requests.push_back(std::move(r));
@@ -204,6 +212,7 @@ struct Road {
       spoke[std::to_string(s.persona) + ":" + s.key] = static_cast<PlayMs>(now);  // as the core records it
       said.push_back(std::move(s));
     }
+    refused = std::move(out.own.refused);
     page = out.own.page;
     views = out.own.views;
   }
@@ -348,6 +357,52 @@ TEST_CASE("own lines: a live greeting on the dialogue slot; its answer paged to 
   CHECK(s.barks.pacer().key_free("greet_player|p:keeper_test", 1000));
 }
 
+TEST_CASE("own lines: a live line holding a light key its prompt left live: the seed, or the line ends before it (O224)") {
+  LightKeys k;
+  k.words = {light_key("vexillum")->fingerprint};
+  LightList list;
+  list.set("keeper_test", k);
+  // In the first sentence: the seed of `greet`.
+  Road r;
+  r.live = true;
+  r.light = &list;
+  r.dist = 15.0f;
+  r.at(1000);
+  REQUIRE(r.requests.size() == 1);
+  r.answer("The vexillum burns tonight. Sit, if you will.");
+  r.dist = 6.0f;
+  r.at(2000, {r.came_near()});
+  REQUIRE(r.page);
+  CHECK(r.page->text == "Well met, traveller.");
+  r.ack_page();
+  REQUIRE(r.said.size() == 1);
+  CHECK(r.said[0].seed);
+  // In a later sentence: the line ends before it.
+  Road s;
+  s.live = true;
+  s.light = &list;
+  s.dist = 15.0f;
+  s.at(1000);
+  s.answer("Ah, a traveller at last. The vexillum burns tonight.");
+  s.dist = 6.0f;
+  s.at(2000, {s.came_near()});
+  REQUIRE(s.page);
+  CHECK(s.page->text == "Ah, a traveller at last.");
+  // A key the prompt holds a form of is silenced: the line stands whole.
+  Road t;
+  t.live = true;
+  t.light = &list;
+  t.beckon = Beckon{"base", "you would like a word about the vexillum"};
+  t.dist = 15.0f;
+  t.at(1000);
+  REQUIRE(t.requests.size() == 1);
+  t.answer("The vexillum burns tonight.");
+  t.dist = 7.0f;
+  t.at(1500, {t.came_near()});
+  REQUIRE(t.page);
+  CHECK(t.page->text == "The vexillum burns tonight.");
+}
+
 TEST_CASE("own lines: quest business before a greeting, under its stage's key, its seed `beckon` the fallback") {
   Road r;
   r.beckon = Beckon{"base", "you would like a word about the oil"};
@@ -486,6 +541,40 @@ TEST_CASE("own lines: the gates: S3, the stage's hold, hostile, a fight, speak_u
   r.at(1200, {r.came_near()});
   CHECK_FALSE(r.page);
   CHECK(r.count(BarkNote::What::Dropped, "gate:stage") == 1);
+}
+
+TEST_CASE("own lines: a greeting not made tells the rule that held it back (the event monitor)") {
+  const auto why = [](auto&& set) -> std::string {
+    Road r;
+    set(r);
+    r.dist = 15.0f;
+    r.at(1000);
+    REQUIRE(r.count(BarkNote::What::Admitted) == 0);
+    for (const Refused& x : r.refused) {
+      if (x.trigger == "greet_player") return x.why;
+    }
+    return "";
+  };
+  CHECK(why([](Road& r) { r.hold = StageHold::State; }) == "gate:stage");
+  CHECK(why([](Road& r) { r.hostile = true; }) == "gate:hostile");
+  CHECK(why([](Road& r) { r.engaged = true; }) == "gate:fight");
+  CHECK(why([](Road& r) { r.behaviour.features.speak_up = false; }) == "gate:allowed");
+  CHECK(why([](Road& r) { r.conversation_open = true; }) == "gate:conversation");
+  Road r;
+  r.spoke["greet_player"] = 0;
+  r.dist = 15.0f;
+  r.at(1000);
+  REQUIRE(r.refused.size() == 1);
+  CHECK(r.refused[0].why == "pace:cooldown");
+  CHECK(r.refused[0].until == 600000);
+  CHECK(r.refused[0].speaker == proto::ChrHandle{kKeeper});
+  // One that is made tells nothing, and its note says who.
+  Road ok;
+  ok.dist = 15.0f;
+  ok.at(1000);
+  CHECK(ok.refused.empty());
+  REQUIRE_FALSE(ok.notes.empty());
+  CHECK(ok.notes.front().who.kind == augur::ActorRef::Kind::Persona);
 }
 
 TEST_CASE("own lines: a new input epoch cancels the call and discards the line; the reservation keeps its slot") {
@@ -926,4 +1015,146 @@ TEST_CASE("next_speaker_call: addressees that may not speak are listed apart, wi
   std::string plain;
   for (const proto::Part& p : bare.messages[1].parts) plain += p.text;
   CHECK(plain.find("Also here") == std::string::npos);
+}
+
+namespace {
+
+// The keeper 3 m from the Tarnished, the warden 30 m off (on y), seen apart; then the warden walks to 4 m, 5 m from the
+// keeper, from 1100: the two came near at 2100.
+Road meeting_road() {
+  Road r;
+  r.live = r.second = true;
+  r.dist = 3.0f;
+  r.dist2 = 30.0f;
+  r.spoke["greet_player"] = 0;  // the greetings to the Tarnished cooling
+  r.at(1000);
+  r.dist2 = 4.0f;
+  r.at(1100);
+  r.at(2000);
+  REQUIRE(r.requests.empty());
+  return r;
+}
+
+}  // namespace
+
+TEST_CASE("own lines: two personas come near each other: the nearer greets the other, as a label; it may answer") {
+  Road r = meeting_road();
+  r.at(2100);
+  REQUIRE(r.requests.size() == 1);
+  REQUIRE(r.tasks.size() == 1);
+  CHECK(r.tasks[0].motive_line == "Warden is near you.");
+  CHECK(r.tasks[0].to_whom == " to Warden");
+  CHECK(r.notes.back().trigger == "greet_npc");
+  CHECK(r.notes.back().speaker == proto::ChrHandle{kKeeper});
+  r.at(2200);
+  CHECK(r.requests.size() == 1);  // the arrival is greeted once
+  r.answer("Evening, warden.");
+  CHECK_FALSE(r.page);
+  REQUIRE(r.views.size() == 1);
+  CHECK(r.views[0].speaker == proto::ChrHandle{kKeeper});
+  r.ack_view();
+  REQUIRE(r.said.size() == 1);
+  CHECK(r.said[0].motive == augur::Motive::GreetNpc);
+  CHECK(r.said[0].key == "greet_npc:warden_test");
+  CHECK_FALSE(r.said[0].to_tarnished);
+  REQUIRE(r.said[0].to_npc);
+  CHECK(r.said[0].to_npc->handle == proto::ChrHandle{kWarden});
+  CHECK_FALSE(r.barks.own().busy());
+  const Mono shown = r.now;
+  CHECK_FALSE(r.barks.pacer().key_free("greet_npc|pair:keeper_test/warden_test", static_cast<PlayMs>(shown)));
+  // The greeting, to the warden, heard: the warden alone may answer it, once the gap allows. The exchange.
+  r.hear(kKeeper, 0, warden_ref(), "Evening, warden.", {1}, "Keeper", "Warden");
+  r.at(shown + 2500);
+  REQUIRE(r.requests.size() == 2);
+  CHECK(r.tasks.back().motive_line == "Keeper has just said something you heard.");
+  CHECK(r.tasks.back().to_whom == " to Keeper");
+  CHECK(r.notes.back().speaker == proto::ChrHandle{kWarden});
+}
+
+TEST_CASE("own lines: a greeting between personas: who greets whom, the pair's cooldown either way, its gates, its 8 s") {
+  SUBCASE("the nearer may not speak: the other greets it") {
+    Road r;
+    r.hold = StageHold::Chat;
+    r.hold2 = StageHold::None;
+    r.live = r.second = true;
+    r.dist = 3.0f;
+    r.dist2 = 30.0f;
+    r.spoke["greet_player"] = 0;
+    r.at(1000);
+    r.dist2 = 4.0f;
+    r.at(1100);
+    r.at(2100);
+    REQUIRE(r.requests.size() == 1);
+    CHECK(r.tasks.back().motive_line == "Keeper is near you.");
+    CHECK(r.tasks.back().to_whom == " to Keeper");
+    CHECK(r.notes.back().speaker == proto::ChrHandle{kWarden});
+  }
+  SUBCASE("the pair's cooldown either way round, by the spoken keys") {
+    Road r;
+    r.spoke["0:greet_npc:warden_test"] = 500;  // the keeper greeted the warden 1.6 s before the arrival
+    r.live = r.second = true;
+    r.dist = 3.0f;
+    r.dist2 = 30.0f;
+    r.spoke["greet_player"] = 0;
+    r.at(1000);
+    r.dist2 = 4.0f;
+    r.at(1100);
+    for (const Mono t : {2100, 4700, 9200}) r.at(t);
+    CHECK(r.requests.empty());  // neither the keeper again nor the warden back
+    CHECK(r.tasks.empty());
+  }
+  SUBCASE("npc_to_npc off") {
+    Road r;
+    r.behaviour.features.npc_to_npc = false;
+    r.live = r.second = true;
+    r.dist = 3.0f;
+    r.dist2 = 30.0f;
+    r.spoke["greet_player"] = 0;
+    r.at(1000);
+    r.dist2 = 4.0f;
+    r.at(1100);
+    r.at(2100);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("one read asleep is neither greeted nor greets") {
+    Road r;
+    r.asleep2 = true;
+    r.live = r.second = true;
+    r.dist = 3.0f;
+    r.dist2 = 30.0f;
+    r.spoke["greet_player"] = 0;
+    r.at(1000);
+    r.dist2 = 4.0f;
+    r.at(1100);
+    r.at(2100);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("a pair that stands together from the first never greets") {
+    Road r;
+    r.live = r.second = true;
+    r.dist = 3.0f;
+    r.dist2 = 4.0f;
+    r.spoke["greet_player"] = 0;
+    for (const Mono t : {1000, 2100, 5000}) r.at(t);
+    CHECK(r.requests.empty());
+  }
+  SUBCASE("an arrival waits while the gates hold, and goes when they open within 8 s") {
+    Road r = meeting_road();
+    r.conversation_open = true;
+    r.at(2100);
+    r.at(5000);
+    CHECK(r.requests.empty());
+    r.conversation_open = false;
+    r.at(9000);
+    CHECK(r.requests.size() == 1);
+  }
+  SUBCASE("and is dropped 8 s after it came") {
+    Road r = meeting_road();
+    r.conversation_open = true;
+    r.at(2100);
+    r.at(10100);
+    r.conversation_open = false;
+    r.at(10200);
+    CHECK(r.requests.empty());
+  }
 }

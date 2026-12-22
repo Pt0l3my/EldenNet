@@ -19,14 +19,20 @@ and EldenNet refuses a providers file that would send a key unencrypted to anoth
 
 In this version, only for these:
 
-- **Conversation**: each line you send to a character.
+- **Conversation**: each line you send to a character, and the lines characters start themselves.
+- **Decisions**: when two or more characters could answer or speak, who speaks next and to whom. A preset that names
+  no model for it uses Quick lines' model.
+- **Memory**: at a calm time in the world, what characters remember of what happened.
+- **Prepared lines**: batches of short lines for each kind of character, one request each, at a calm time in the
+  world: at most Prepared-line batches per session on AI › Models (60 at first), and about 200 more, one at a time,
+  when you press Prepare lines now there.
 - **Profile drafts**: each time you press Draft with AI on Characters › Named NPCs.
 - **Self-test**: each time you press Run self-test. It also uses Memory's model, for one check.
 - **Model lists**: each time you press List models, and during the self-test.
 
-Quick lines, Prepared lines and Memory have cards on AI › Models, but they send nothing in this version, apart from the
-self-test's one check. Every call waits until EldenNet has confirmed that this session is offline and solo; at the
-title screen only the self-test and the model lists may go, and while you play with others online, nothing does.
+Quick lines has a card on AI › Models, but sends nothing of its own in this version. Every call waits until EldenNet
+has confirmed that this session is offline and solo; at the title screen only the self-test, the model lists and
+Prepare lines now may go, and while you play with others online, nothing does.
 
 ## What a conversation sends
 

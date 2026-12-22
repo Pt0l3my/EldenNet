@@ -18,7 +18,8 @@
 // - **The answer** is sanitized and linted as a reply, without regeneration or deflection: a lone "." is silence; a
 //   hard hit in its first sentence, a provider failure or a timeout (20 s, impl) gives the motive's seed (`greet`,
 //   `beckon`), or silence for autonomy; a hit later ends the line at the previous sentence. One page, at most
-//   min(20, reply_words_max) words.
+//   min(20, reply_words_max) words. The hard hits include the light check's (O224): a key of the persona's that the
+//   line's own prompt holds no form of, the Tarnished's quoted lines left out (light_for, worked out at the request).
 // - **A prepared line** stays valid 30 s once ready while its motive holds and the Tarnished stays in the prepare ring;
 //   it shows when `CameNear` fires, or at once within `range.talk_m` once `CameNear` has fired and not re-armed (talk_m
 //   + 4 m). Autonomy shows at once. The gates are checked again at display, and the gap (pacer.shown). Otherwise it is
@@ -48,10 +49,19 @@
 //   silence. A label line is let go once shown, its label kept to the feed's 4 s, so an answer may follow it. A prepared
 //   answer shows at once, and is dropped 8 s after the line it answers; one to the Tarnished is a page it may answer,
 //   one to an NPC a label and a feed line, its NpcSaid addressed to that NPC.
+// - **Greetings between personas** (`greet_npc`, NPC §9.8): two personas on the same side come near each other (the
+//   bark scheduler's pair detector, pair_near.hpp: CameNear{X, Y}, X the nearer the Tarnished). X greets Y with one live
+//   line addressed to Y, or, where X may not speak now, Y greets X; the speaker stands within `range.hear_m` of the
+//   Tarnished, who overhears it, and Y within 16 m of it, present, alive and not read asleep. The pair's cooldown
+//   (300 s) holds either way round: its pacer key names the pair, and its spoken key the addressee ("greet_npc:<id>"),
+//   read for both. Below an answer in priority (5 to 3): an arrival waits while a line or a decision runs, and is
+//   dropped 8 s after it came. No decision (§9.2) and no seed: a failure is silence. Shown, it is a label and a feed
+//   line, its NpcSaid addressed to Y, who may answer it (above): the exchange.
 #include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <memory>
 #include <optional>
 #include <set>
 #include <span>
@@ -112,6 +122,10 @@ struct OwnIn {
   Mono decisions_bound_ms = 0;
   std::span<const ContentFile> decision_prompts;
   const Heard* heard = nullptr;  // the heard lines (NPC §9.8): each an `answer`'s moment once
+  // The light check's keys (O224), by persona; null while features.light_check is off. A live line that holds a key its
+  // prompt holds no form of is a hard hit: in its first sentence the seed, later the line ends before it.
+  const LightList* light = nullptr;
+  Safety safety = Safety::Faithful;  // Behaviour::safety, for the lint of a live line
 };
 
 // A line the Tarnished may answer for 10 s (NPC §5.9): the talk key opens a conversation with its speaker by target
@@ -136,7 +150,7 @@ struct OwnSaid {
   std::string key;  // the spoken key: "greet_player", "stage_talk:<stage>", "autonomy", a bark's trigger id
   std::string text;
   bool to_tarnished = false;
-  std::optional<augur::ActorRef> to_npc;  // an answer's NPC addressee
+  std::optional<augur::ActorRef> to_npc;  // an answer's or a greeting's NPC addressee
   bool seed = false;
   Mono at = 0;
 
@@ -151,6 +165,7 @@ struct OwnOut {
   std::vector<proto::BarkView> views;   // an autonomy remark's label and feed line
   std::vector<OwnSaid> said;
   std::vector<BarkNote> notes;  // trigger: the motive's id; why: "silence", "failed", "expired", "ring", ...
+  std::vector<Refused> refused;  // the own lines a rule refused on this step
   std::vector<proto::DecisionPick> decided;  // ARCH §11.8: each next-speaker call's end, for its row
 };
 
@@ -191,20 +206,28 @@ class OwnLines {
     bool seed = false;
     std::uint32_t hold_ms = 0;
     std::uint32_t view = 0;
+    std::shared_ptr<const LightKeys> light;  // the keys its prompt left live (light_for); null: none
     bool to_player = false;                 // a page to the Tarnished; else a label and a feed line
-    std::optional<augur::ActorRef> to_npc;  // an answer's NPC addressee
-    Mono expires = 0;                       // an answer's: 8 s after the line it answers (0: the 30 s rule alone)
+    std::optional<augur::ActorRef> to_npc;  // an answer's or a greeting's NPC addressee
+    Mono expires = 0;  // an answer's: 8 s after the line it answers; a greeting's: 8 s after the arrival (0: 30 s alone)
   };
-  // An answer's aim (NPC §9.2, §9.8): the line it answers and the pair's addressee, the Tarnished or an NPC.
+  // An answer's aim (NPC §9.2, §9.8): the line it answers and the pair's addressee, the Tarnished or an NPC; a greeting's
+  // (greet_npc): the persona greeted and the time the two came near.
   struct Aim {
-    const HeardLine* heard = nullptr;
+    const HeardLine* heard = nullptr;  // an answer's
     bool to_player = false;
     const BarkActor* to = nullptr;
     std::string to_name;  // as block 9 names it: "the Tarnished", a persona's name, a card's label after its article
+    Mono at = 0;          // a greeting's arrival
   };
   struct Track {
     bool in_ring = false;
     bool came = false;  // CameNear fired and has not re-armed
+  };
+  // Two personas that came near each other (greet_npc's moment), until a request goes or 8 s pass.
+  struct Arrival {
+    proto::ChrHandle x, y;
+    Mono at = 0;
   };
   // NPC §9.2: the next-speaker decision while it runs: its call, its bound, the epoch it was asked in, each option's
   // speaker and motive by key, and the rule's key.
@@ -224,28 +247,32 @@ class OwnLines {
     OwnMotive motive = OwnMotive::GreetPlayer;
     std::optional<HeardLine> heard;  // an answer's moment: the line, kept past the ring's 6 s
   };
-  // What a request for motive m by persona a would be, its checks made without reserving: none where one fails.
+  // What a request for motive m by persona a would be, its checks made without reserving: none where one fails. A
+  // gate's or a pacing rule's refusal goes in `no`; out of reach, or nothing to say, is no refusal.
   struct Prepared {
     const Trigger* trigger = nullptr;
     std::string key, stage, beckon, pace_key;
     PaceRequest pace;
   };
-  // A greeting and quest business go to the Tarnished; autonomy to no one; an answer by its aim.
+  // A greeting and quest business go to the Tarnished; autonomy to no one; an answer by its aim; greet_npc to its NPC.
   [[nodiscard]] static bool to_tarnished(OwnMotive m) noexcept {
     return m == OwnMotive::StageTalk || m == OwnMotive::GreetPlayer;
   }
   [[nodiscard]] std::optional<Prepared> prepare(const BarkActor& a, OwnMotive m, const BarkWorld& w,
                                                const BarkContext& ctx, const OwnIn& in, const Triggers& triggers,
                                                const Directory& personas, const Pacer& pacer,
-                                               const Aim* aim = nullptr) const;
+                                               const Aim* aim = nullptr, std::optional<Refused>* no = nullptr) const;
   bool request(const BarkActor& a, OwnMotive m, const BarkWorld& w, const BarkContext& ctx, const OwnIn& in,
                const Triggers& triggers, const Directory& personas, Pacer& pacer, OwnOut& out,
-               const Aim* aim = nullptr);
+               const Aim* aim = nullptr, std::optional<Refused>* no = nullptr);
   void decide(const std::vector<std::pair<const BarkActor*, OwnMotive>>& picks, const BarkWorld& w, const OwnIn& in,
               const Directory& personas, OwnOut& out);
   // NPC §9.8: the heard lines not yet taken as moments, each answered by its rules, or put to the decision.
   void answers(const OwnIn& in, const BarkWorld& w, const BarkContext& ctx, const Triggers& triggers,
                const Directory& personas, Pacer& pacer, OwnOut& out);
+  // NPC §9.8: the arrivals not yet greeted, each X to Y, else Y to X.
+  void greetings(const OwnIn& in, const BarkWorld& w, const BarkContext& ctx, const Triggers& triggers,
+                 const Directory& personas, Pacer& pacer, OwnOut& out);
   [[nodiscard]] NextSpeaker speaker_of(const BarkActor& a, std::string label, const OwnIn& in,
                                        const Directory& personas) const;
   void ask(NextSpeakerInput ni, Deciding d, const BarkWorld& w, const OwnIn& in, OwnOut& out);
@@ -272,6 +299,7 @@ class OwnLines {
   std::map<std::size_t, std::uint32_t> seeds_used_;  // each persona's seed rotation
   std::set<augur::EventId> heard_seen_;              // heard lines taken as moments, while in the ring
   std::vector<std::pair<proto::BarkView, Mono>> after_;  // released lines' labels, each until its feed's 4 s
+  std::vector<Arrival> arrivals_;                         // greet_npc's moments, oldest first
 };
 
 }  // namespace en::core

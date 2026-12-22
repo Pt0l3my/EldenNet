@@ -197,14 +197,20 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   std::vector<KnowledgeLine> out;
   const std::vector<OpenUnit> open = open_units(subject, fs, view, seen, recall);
 
-  // The `always` units: by priority, then the file's order.
-  std::vector<const OpenUnit*> always;
+  // A character's own bio first (NPC §4.5): what it knows at every state, then the last of its later truths that hold.
+  std::vector<const OpenUnit*> always, later;
+  std::vector<const OpenUnit*> bio;
   for (const OpenUnit& u : open) {
-    if (u.block == UnitBlock::Known && u.mode == UnitMode::Always && u.certainty) always.push_back(&u);
+    if (u.block != UnitBlock::Known || u.mode != UnitMode::Always || !u.certainty) continue;
+    (!u.bio ? always : u.via == kBioKnows ? bio : later).push_back(&u);
   }
+  if (later.size() > kKnowsWhenMax) later.erase(later.begin(), later.end() - kKnowsWhenMax);
+  bio.insert(bio.end(), later.begin(), later.end());
+  // The `always` units: by priority, then the file's order.
   std::stable_sort(always.begin(), always.end(),
                    [](const OpenUnit* a, const OpenUnit* b) { return a->priority > b->priority; });
   if (always.size() > kAlwaysLinesMax) always.resize(kAlwaysLinesMax);
+  always.insert(always.begin(), bio.begin(), bio.end());
   for (const OpenUnit* u : always) {
     out.push_back(KnowledgeLine{u->id, *u->certainty, u->text, false, false, u->version, 0});
   }

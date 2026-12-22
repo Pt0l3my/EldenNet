@@ -1,8 +1,9 @@
 # Context words (NPC §4.4 rule 7; §9.5 validation step 7): our own list of words that tie a line to a time of day, the
 # daylight, the weather or a place. A card's seeds serve every context, so none of them holds one, unless the word is a
-# constant of the card's `home` (`[exempt]`, by card id: wind on a cliff path). Generated lines in a key whose bucket
-# is `-` are held to the same list (slice 9). An entry matches whole words in any case, accents ignored; a last word
-# ending in '*' matches any word it begins. Extend it when a validated batch shows a miss.
+# constant of the card's `home` (`[exempt]`, by card id: wind on a cliff path). Generated lines are held to the same
+# list (slice 9), but that a line of a key whose time or weather bucket is set may hold the words `[bucket]` lists for
+# it. An entry matches whole words in any case, accents ignored; a last word ending in '*' matches any word it begins.
+# Extend it when a validated batch shows a miss.
 format = 1
 
 time = [
@@ -35,3 +36,28 @@ kaiden_sellsword = ["road", "roads", "camp", "camps"]
 raya_lucaria_soldier = ["academy", "bridge", "bridges", "lake"]
 leyndell_soldier = ["capital", "city"]
 demi_human = ["cave", "caves", "camp", "camps"]
+
+# The words that fit each context bucket of NPC §9.5 (validation step 7): a generated line of a key whose time is dawn,
+# day, dusk or night may hold that bucket's time and daylight words, and one whose weather is fair, rain, snow or fog
+# that bucket's weather words. Each is an entry of the lists above, spelled the same. Keys with `-` take none.
+[bucket]
+dawn = ["dawn", "dawns", "daybreak", "sunrise", "morning", "mornings", "daylight", "sun", "sunlight"]
+day = [
+  "morning", "mornings", "noon", "midday", "afternoon", "afternoons", "daylight", "sunlight", "sunshine", "sun",
+  "suns", "sunny", "sunlit",
+]
+dusk = ["evening", "evenings", "dusk", "sunset", "twilight", "nightfall", "tonight"]
+night = [
+  "night", "nights", "nighttime", "tonight", "midnight", "moon", "moons", "moonlight", "moonlit", "stars",
+  "starlight", "starry", "starlit",
+]
+fair = ["cloud", "clouds", "cloudy", "overcast", "breeze", "wind", "winds"]
+rain = [
+  "rain", "rains", "raining", "rained", "rainy", "drizzle", "downpour", "storm", "storms", "stormy", "thunder",
+  "lightning", "cloud", "clouds", "cloudy", "overcast", "wind", "winds", "windy",
+]
+snow = [
+  "snow", "snows", "snowing", "snowy", "sleet", "blizzard", "frost", "frosty", "cloud", "clouds", "cloudy", "overcast",
+  "wind", "winds", "windy",
+]
+fog = ["fog", "foggy", "mist", "misty"]

@@ -212,6 +212,11 @@ TEST_CASE("gates: the speaker: alive, conscious, a voice, allowed, in the fight 
   r.behaviour.allow["card:godrick_soldier"] = no_combat;
   CHECK(r.held("engaged", 1) == Held::Allowed);
   r.behaviour.allow.clear();
+  AllowSet silent;  // `dialogue` off silences it, whatever else is on (DESIGN §7.6)
+  silent.keys[static_cast<std::size_t>(Allow::Dialogue)] = false;
+  r.behaviour.allow["kind:humanoid"] = silent;
+  CHECK(r.held("engaged", 1) == Held::Allowed);
+  r.behaviour.allow.clear();
   r.w.actors[0].engaged = false;
   CHECK(r.held("engaged", 1) == Held::NotInFight);
   r.w.actors[0].engaged = true;

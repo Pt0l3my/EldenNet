@@ -4,6 +4,8 @@
 
 #include <algorithm>
 #include <optional>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -120,7 +122,33 @@ void CallRecord::note(const CallNote& n, std::uint64_t at_ms) {
     sent(n.request, CallStart{n.slot, pr::CallPurpose::Decision, n.speaker}, at_ms);
     return;
   }
-  Entry* e = by_reply(n.conv, n.reply);
+  if (n.what == CallNote::What::Batch) {  // NPC §9.5: a row of its own, ended by the core's verdict on its lines
+    sent(n.request, CallStart{n.slot, pr::CallPurpose::PreparedBatch, n.speaker}, at_ms);
+    return;
+  }
+  if (n.what == CallNote::What::Filled) {
+    if (Entry* f = by_request(n.request); f != nullptr && !f->filled) {
+      f->filled = true;
+      settle(*f);
+    }
+    return;
+  }
+  Entry* e = n.conv == 0 ? by_request(n.request) : by_reply(n.conv, n.reply);  // a batch's by its request
+  if (n.what == CallNote::What::Light) {  // O224: one catch, its short ids joining the row's (never a word)
+    if (e == nullptr) return;
+    ++e->row.light[static_cast<std::size_t>(pr::light_end_of(n.slot).value_or(pr::LightEnd::Dropped))];
+    std::vector<std::string>& ids = e->row.light_ids;
+    std::string_view rest = n.text;
+    while (!rest.empty()) {
+      const std::size_t space = rest.find(' ');
+      const std::string id(rest.substr(0, space));
+      rest = space == std::string_view::npos ? std::string_view() : rest.substr(space + 1);
+      const auto at = std::lower_bound(ids.begin(), ids.end(), id);
+      if (!id.empty() && (at == ids.end() || *at != id) && ids.size() < pr::kCallLightIds) ids.insert(at, id);
+    }
+    settle(*e);
+    return;
+  }
   if (n.what == CallNote::What::Withheld) {
     if (e != nullptr && !e->withheld) {
       e->withheld = true;
@@ -336,6 +364,8 @@ void CallRecord::settle(Entry& e) {
     row.outcome = pr::CallOutcome::Waiting;
   } else if (e.withheld) {
     row.outcome = pr::CallOutcome::NotShown;  // withheld by a check: the persona's own line showed instead
+  } else if (e.filled) {
+    row.outcome = pr::CallOutcome::PoolFilled;
   } else {
     row.outcome = ended_as(e.end, row.purpose);
   }

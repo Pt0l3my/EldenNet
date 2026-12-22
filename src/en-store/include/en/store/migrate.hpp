@@ -25,10 +25,17 @@ struct EmbeddedSql {
   std::string_view text;
 };
 [[nodiscard]] std::span<const EmbeddedSql> playthrough_sql() noexcept;  // src/migrations/pt/*.sql, in name order
+[[nodiscard]] std::span<const EmbeddedSql> pools_sql() noexcept;        // src/migrations/pools/*.sql, in name order
 
-// The playthrough file's migrations, from the built-in files, in order: each file's number is its name's first four
-// digits (NNNN_name.sql). A file that breaks the numbering is left out, and the tests refuse it.
-[[nodiscard]] std::vector<Migration> playthrough_migrations();
+// A file kind's migrations, from its built-in files, in order: each file's number is its name's first four digits
+// (NNNN_name.sql). A file that breaks the numbering is left out, and the tests refuse it.
+[[nodiscard]] std::vector<Migration> migrations_of(std::span<const EmbeddedSql> files);
+[[nodiscard]] inline std::vector<Migration> playthrough_migrations() { return migrations_of(playthrough_sql()); }
+[[nodiscard]] inline std::vector<Migration> pools_migrations() { return migrations_of(pools_sql()); }
+
+// What migration 1 writes as `meta.app`, per kind of file (MEM §8.7; NPC §9.5).
+inline constexpr std::string_view kPlaythroughApp = "eldennet.playthrough";
+inline constexpr std::string_view kPoolsApp = "eldennet.pools";
 
 // The lint on a migration's text (MEM §10): no transaction control and no journal mode inside it. Answers the first
 // word refused: BEGIN, COMMIT, END, ROLLBACK, SAVEPOINT or RELEASE starting a statement (a trigger's own BEGIN and END
@@ -44,9 +51,11 @@ struct MigrateOutcome {
 
 // Brings the file to the set's top version. A newer file opens only when its `schema_min_reader` is at most the top
 // (else TooNew). Before the first migration, `backup` (a path that must not exist) receives a copy of the file; a
-// failed migration leaves the file at its previous version. `backup` empty: no copy (a new, empty file).
+// failed migration leaves the file at its previous version. `backup` empty: no copy (a new, empty file). Migration 1
+// also writes `meta.app` (`app`) and `meta.schema_min_reader`, so every kind's first file creates `meta`.
 [[nodiscard]] Result<MigrateOutcome> migrate(const Db& db, std::span<const Migration> set,
-                                             const std::filesystem::path& backup);
+                                             const std::filesystem::path& backup,
+                                             std::string_view app = kPlaythroughApp);
 
 // The top version of a set (0 for none).
 [[nodiscard]] std::uint32_t top_of(std::span<const Migration> set) noexcept;

@@ -57,6 +57,15 @@ tics = [ { text = "A bargain's a bargain", max_per_conversation = 1 } ]
 [seed]                              # fallback lines, shown directly, never prompted (NPC §9.5)
 greet  = ["Oh, hello there! No need for weapons, friend.", "Well, look who it is. Care to see my wares?", "Welcome, welcome! Mind your step."]
 beckon = ["Psst. Friend. Over here.", "A moment, friend. I've a bargain for you.", "Hold on, hold on. Let's talk."]
+# The combat keys (NPC §9.11): Lore's sheet S1, final; a stage may carry a set of its own or bar them.
+engaged     = ["Oh, now you've done it, friend.", "Well, somebody's got to come out on top.", "Easy now! Let's get this over with."]
+struck_hard = ["Steady on, that really hurt!", "Ow! No call for that, friend!", "You brute! Mind the shield!"]
+low_hp      = ["Ow, ow! This is going all wrong!", "Oh, I'm done for. Truly done for!", "Enough! I've had my fill of this!"]
+ally_fell   = ["Oh, that's bad. That's very bad.", "Well, they're gone. Time to think of myself.", "Down? Then who's watching my back?"]
+foe_fell    = ["Never doubted it for a moment.", "Well, well. Anything worth taking on that one?", "There! Easy as picking pockets."]
+status_self = ["I feel dreadful. Something's wrong with me!", "Ugh, what's it doing to me?", "I'm in a bad way! Somebody do something!"]
+status_warn = ["Friend, you're in a state. Mend it, quick!", "That's got hold of you. I'd be worried.", "Whatever that is, keep it off me!"]
+answer      = ["Right you are, friend!", "All right, all right!", "Yes, yes, I heard!"]
 
 [awareness]                         # MEM §12.2
 home = ["limgrave"]
@@ -192,6 +201,7 @@ journey = "He passed on to the Tarnished a contract that had been sent to him."
 [[stages]]
 id = "wounded"
 when = "flag('patches.wounded')"    # +10 (was `highwayman`, tracks.md §9)
+fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 at = "altus"
 road = "You lie hurt in a castle on the plateau, sorry for yourself and in no state to rob anyone."
 where = "lying hurt in a castle on the plateau"

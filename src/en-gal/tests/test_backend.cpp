@@ -170,6 +170,33 @@ TEST_CASE("backend: the main player's lock is a handle; nothing and all ones are
   CHECK(r.io.last().player->locked_on->raw == 0xFFF0'0000'DEAD'BEEFull);
 }
 
+TEST_CASE("backend: an all-ones handle is no one: not who last struck, and not a boss bar") {
+  // As with the lock (the twenty-third round): all ones is no handle. Who last struck reads as nothing rather than
+  // as an attacker unseen, and an empty bar slot reading all ones is no phantom bar holding the boss fight open.
+  Running r;
+  r.start();
+  r.w.world();
+  r.w.mem.put<std::uint64_t>(r.w.player + 0x28, ~std::uint64_t{0});
+  r.run(1.0, 60);
+  REQUIRE(r.io.last().player.has_value());
+  CHECK_FALSE(r.io.last().player->last_hit_by.has_value());
+  const std::uint64_t near = r.w.mem.get<std::uint64_t>(r.w.npcs.front() + 0x8);
+  r.w.mem.put<std::uint64_t>(r.w.player + 0x28, near);
+  r.run(0.5, 60);
+  REQUIRE(r.io.last().player.has_value());
+  REQUIRE(r.io.last().player->last_hit_by.has_value());
+  CHECK(r.io.last().player->last_hit_by->raw == near);
+  const std::uint64_t hud = r.w.instance("hud");
+  r.w.mem.put<std::uint64_t>(hud + 0x20, ~std::uint64_t{0});  // the second slot, empty, reads all ones
+  r.run(0.5, 60);
+  REQUIRE(r.io.last().boss.bars.size() == 1);
+  CHECK(r.io.last().boss.bars[0].name_id == 9100);
+  r.w.mem.put<std::uint64_t>(hud + 0x10, ~std::uint64_t{0});
+  r.run(0.5, 60);
+  CHECK(r.io.last().boss.bars.empty());
+  CHECK_FALSE(r.io.last().boss.active);
+}
+
 TEST_CASE("backend: the main player's death is its health at nothing; the dead bit is the world's characters' alone") {
   // The twentieth round in the game (WHY§655, §657): the main player's health read nothing for eleven seconds with
   // the bit that marks a dead character of the world clear in every frame. So the player's death is read from its

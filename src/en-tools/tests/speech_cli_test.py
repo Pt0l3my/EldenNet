@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -155,6 +156,44 @@ def lexicon(engine, pack, work):
     code, out, err = run(engine, "lexicon", "check", "--content", broken)
     need(code == 1 and "safety.toml:2: always[0] is not a fingerprint" in err, "lexicon check on a broken list")
     need("inventedplainword" not in err + out, "lexicon check quotes an entry")
+    code, out, err = run(engine, "lexicon", "check", "--content", pack)
+    m = re.search(r"light (\d+) keys for (\d+) personas", out)
+    need(m is not None and int(m.group(2)) >= 40, "lexicon check: the light check's keys (O224)")
+    # lexicon light (O224) on invented keys and an invented pack: fingerprints only, the keys written nowhere.
+    lit = os.path.join(work, "lightpack")
+    shutil.rmtree(lit, ignore_errors=True)
+    os.makedirs(os.path.join(lit, "personas"))
+    os.makedirs(os.path.join(lit, "lexicon"))
+    for pid in ("moth", "iron-warden"):
+        open(os.path.join(lit, "personas", pid + ".toml"), "w").close()
+    plain = os.path.join(work, "light-plain.toml")
+    with open(plain, "w", encoding="utf-8") as f:
+        f.write('moth = ["glimmerstone|glimmerstones", "two lanterns", "vexil*"]\n'
+                '"iron-warden" = ["the pale ferryman"]\n')
+    code, out, err = run(engine, "lexicon", "light", "--plain", plain, "--content", lit)
+    need(code == 0 and "4 keys for 2 personas" in err, "lexicon light: exit %d (%s)" % (code, err))
+    with open(os.path.join(lit, "lexicon", "lightcheck.toml"), encoding="utf-8") as f:
+        written = f.read()
+    for fp in (fingerprint("glimmerstone", "eldennet.light.v1:"), fingerprint("glimmerstones", "eldennet.light.v1:"),
+               fingerprint("two lanterns", "eldennet.light.v1:"), fingerprint("vexil", "eldennet.light.stem.v1:"),
+               fingerprint("the pale ferryman", "eldennet.light.v1:")):
+        need('"%s"' % fp in written, "lexicon light: a fingerprint is missing")
+    need(written.count("groups = [") == 1, "lexicon light: the forms of one word as one group (L1 section 11)")
+    need("[moth]" in written and "[iron-warden]" in written, "lexicon light: the personas' tables")
+    for w in ("glimmer", "lantern", "vexil", "ferryman"):
+        need(w not in (out + err + written).lower(), "lexicon light: a key is written out")
+    with open(plain, "w", encoding="utf-8") as f:
+        f.write('moth = ["glimmerstone", "vex*", "lantern|"]\nnobody = ["quixwand"]\n')
+    code, out, err = run(engine, "lexicon", "light", "--plain", plain, "--content", lit)
+    need(code == 1 and "moth[1] is not a key" in err and "moth[2] is not a key" in err
+         and "nobody is not a persona" in err
+         and "nothing written" in err, "lexicon light: refused keys and personas (exit %d)" % code)
+    for w in ("glimmer", "vex", "quixwand"):
+        need(w not in (out + err).lower(), "lexicon light: a refused key is written out")
+    with open(os.path.join(lit, "lexicon", "lightcheck.toml"), encoding="utf-8") as f:
+        need(f.read() == written, "lexicon light: a refused list replaced the written one")
+    code, _, _ = run(engine, "lexicon", "light")
+    need(code == 2, "lexicon light with no --plain: exit %d" % code)
     code, _, _ = run(engine, "lexicon")
     need(code == 2, "lexicon with no command: exit %d" % code)
 

@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "749815923285ed82"
+    "hash": "41edfda71648c4ec"
   },
   "settings": [
     {
@@ -469,6 +469,1190 @@
       ],
       "home": "ai.models",
       "effect": "next_request",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "pools.max_jobs_per_session",
+      "type": "integer",
+      "default": 60,
+      "min": 0,
+      "max": 600,
+      "step": 10,
+      "label": "Prepared-line batches per session",
+      "help": "How many batches of prepared lines EldenNet may ask for in one session, one model call each, while nothing else waits for the model. At 0 nothing is prepared, and characters say their written lines. Prepare lines now is not counted. A change takes effect from the next batch.",
+      "synonyms": [
+        "prepared lines",
+        "pool",
+        "pools",
+        "batches",
+        "barks",
+        "limit",
+        "calls"
+      ],
+      "home": "ai.models",
+      "effect": "next_request",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.chat",
+      "type": "bool",
+      "default": true,
+      "label": "Talk with named characters",
+      "help": "Off, the talk key does nothing, no hint shows near anybody, and an open conversation closes. Takes effect at once.",
+      "synonyms": [
+        "chat",
+        "talk",
+        "conversation",
+        "speak",
+        "features"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "knowledge.lines",
+      "type": "integer",
+      "default": 10,
+      "min": 4,
+      "max": 16,
+      "step": 1,
+      "label": "What comes to mind",
+      "help": "How many lines of what a character knows go into each reply. More lets them bring more to a talk, and makes each reply cost a little more and start a little later. Takes effect from the next reply.",
+      "synonyms": [
+        "knowledge",
+        "lines",
+        "lore",
+        "prompt",
+        "memory",
+        "tokens"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_request",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "safety.level",
+      "type": "choice",
+      "default": "faithful",
+      "choices": [
+        {
+          "value": "faithful",
+          "label": "Faithful"
+        },
+        {
+          "value": "gentle",
+          "label": "Gentle"
+        }
+      ],
+      "label": "Content safety",
+      "help": "Faithful keeps the dark tone of the game; Gentle is to refuse graphic gore too. The list of words it works by is still empty, so the two act alike in this version.",
+      "synonyms": [
+        "safety",
+        "gore",
+        "violence",
+        "mature",
+        "filter",
+        "gentle",
+        "faithful"
+      ],
+      "home": "behaviour.conversation",
+      "effect": "next_request",
+      "availability": "inert",
+      "locked": false
+    },
+    {
+      "key": "features.self_awareness",
+      "type": "bool",
+      "default": true,
+      "label": "They know how they are",
+      "help": "A character you talk with knows when they are wounded or in a fight, and may speak of it. Takes effect from the next reply.",
+      "synonyms": [
+        "self-awareness",
+        "wounded",
+        "hurt",
+        "health",
+        "features"
+      ],
+      "home": "behaviour.awareness",
+      "effect": "next_request",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.status_awareness",
+      "type": "bool",
+      "default": true,
+      "label": "They know of statuses",
+      "help": "Characters know when they, or somebody near, suffer poison, frost or another status. Takes effect from the next line.",
+      "synonyms": [
+        "status",
+        "poison",
+        "rot",
+        "frost",
+        "bleeding",
+        "madness",
+        "sleep",
+        "blight",
+        "features"
+      ],
+      "home": "behaviour.awareness",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false
+    },
+    {
+      "key": "features.speak_up",
+      "type": "bool",
+      "default": true,
+      "label": "Named characters speak unasked",
+      "help": "Named characters may greet you, bring up business of their own and think aloud. Off, they wait for you to speak. Takes effect from the next line.",
+      "synonyms": [
+        "speak",
+        "unasked",
+        "greet",
+        "own accord",
+        "quiet",
+        "features"
+      ],
+      "home": "behaviour.speaking",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.barks",
+      "type": "bool",
+      "default": true,
+      "label": "Everyone else speaks unasked",
+      "help": "Soldiers and passers-by may call out in a fight and remark at rest. Takes effect from the next line.",
+      "synonyms": [
+        "speak",
+        "unasked",
+        "barks",
+        "soldiers",
+        "enemies",
+        "call out",
+        "features"
+      ],
+      "home": "behaviour.speaking",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "features.npc_to_npc",
+      "type": "bool",
+      "default": true,
+      "label": "They talk among themselves",
+      "help": "People may greet one another and answer a line they heard. Each exchange ends by itself. Takes effect from the next line.",
+      "synonyms": [
+        "speak",
+        "each other",
+        "overhear",
+        "greet",
+        "answer",
+        "features"
+      ],
+      "home": "behaviour.speaking",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "autonomy.enabled",
+      "type": "bool",
+      "default": true,
+      "label": "Speak their own thoughts",
+      "help": "A named character near you may say something from their own concerns, with nothing to prompt it. Each such line is a call to the model for Conversation. Takes effect from the next line.",
+      "synonyms": [
+        "autonomy",
+        "think aloud",
+        "own accord",
+        "unprompted"
+      ],
+      "home": "behaviour.speaking",
+      "effect": "next_moment",
+      "availability": "requires:features.speak_up",
+      "locked": false
+    },
+    {
+      "key": "autonomy.period_s",
+      "type": "integer",
+      "default": 120,
+      "min": 30,
+      "max": 1800,
+      "step": 30,
+      "unit": "s",
+      "label": "Time between thoughts",
+      "help": "The shortest time between two such lines from the same character, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "autonomy",
+        "how often",
+        "period",
+        "wait"
+      ],
+      "home": "behaviour.speaking",
+      "effect": "next_moment",
+      "availability": "requires:autonomy.enabled",
+      "locked": false
+    },
+    {
+      "key": "reactions.engaged.on",
+      "type": "bool",
+      "default": true,
+      "label": "Enters a fight",
+      "help": "Someone calls out as they join a fight. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "engaged",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.engaged.cooldown_s",
+      "type": "integer",
+      "default": 20,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: enters a fight",
+      "help": "How long before the same group speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "engaged",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.engaged.on",
+      "locked": false
+    },
+    {
+      "key": "reactions.struck_hard.on",
+      "type": "bool",
+      "default": true,
+      "label": "Takes a heavy blow",
+      "help": "Someone speaks after a blow that cost them dearly. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "struck hard",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.struck_hard.cooldown_s",
+      "type": "integer",
+      "default": 20,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: takes a heavy blow",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "struck hard",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.struck_hard.on",
+      "locked": false
+    },
+    {
+      "key": "reactions.low_hp.on",
+      "type": "bool",
+      "default": true,
+      "label": "Badly hurt",
+      "help": "Someone speaks when close to falling. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "low hp",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.low_hp.cooldown_s",
+      "type": "integer",
+      "default": 60,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: badly hurt",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "low hp",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.low_hp.on",
+      "locked": false
+    },
+    {
+      "key": "reactions.ally_fell.on",
+      "type": "bool",
+      "default": true,
+      "label": "Sees one of their own fall",
+      "help": "Someone speaks when one of their side falls close by. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "ally fell",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.ally_fell.cooldown_s",
+      "type": "integer",
+      "default": 20,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: sees one of their own fall",
+      "help": "How long before the same group speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "ally fell",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.ally_fell.on",
+      "locked": false
+    },
+    {
+      "key": "reactions.foe_fell.on",
+      "type": "bool",
+      "default": true,
+      "label": "Fells a foe",
+      "help": "Someone speaks when their side brings a foe down. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "foe fell",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.foe_fell.cooldown_s",
+      "type": "integer",
+      "default": 20,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: fells a foe",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "foe fell",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.foe_fell.on",
+      "locked": false
+    },
+    {
+      "key": "reactions.player_fell.on",
+      "type": "bool",
+      "default": true,
+      "label": "Sees you fall",
+      "help": "A foe has a last word as you fall. It is never held back by Pacing. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "player fell",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.player_fell.cooldown_s",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: sees you fall",
+      "help": "How long before anyone speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "player fell",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.player_fell.on",
+      "locked": false
+    },
+    {
+      "key": "reactions.foe_fled.on",
+      "type": "bool",
+      "default": true,
+      "label": "A foe breaks away",
+      "help": "Someone speaks when the one they fought runs. These are prepared lines only. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "foe fled",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.foe_fled.cooldown_s",
+      "type": "integer",
+      "default": 30,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: a foe breaks away",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "foe fled",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.foe_fled.on",
+      "locked": false
+    },
+    {
+      "key": "reactions.foe_healed.on",
+      "type": "bool",
+      "default": true,
+      "label": "A foe heals",
+      "help": "Someone speaks when the one they fight heals. These are prepared lines only. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "foe healed",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.foe_healed.cooldown_s",
+      "type": "integer",
+      "default": 30,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: a foe heals",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "foe healed",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.foe_healed.on",
+      "locked": false
+    },
+    {
+      "key": "reactions.status_self.on",
+      "type": "bool",
+      "default": true,
+      "label": "Suffers a status",
+      "help": "Someone speaks when poison, frost or another status takes hold of them. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status self",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false
+    },
+    {
+      "key": "reactions.status_self.cooldown_s",
+      "type": "integer",
+      "default": 30,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: suffers a status",
+      "help": "How long before the same person speaks of the same status again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status self",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false
+    },
+    {
+      "key": "reactions.status_plea.on",
+      "type": "bool",
+      "default": true,
+      "label": "Asks for help with a status",
+      "help": "Someone asks their side for help with a status. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status plea",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false
+    },
+    {
+      "key": "reactions.status_plea.cooldown_s",
+      "type": "integer",
+      "default": 45,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: asks for help with a status",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status plea",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false
+    },
+    {
+      "key": "reactions.status_warn.on",
+      "type": "bool",
+      "default": true,
+      "label": "Warns of a status",
+      "help": "Someone warns another of their side of a status. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status warn",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false
+    },
+    {
+      "key": "reactions.status_warn.cooldown_s",
+      "type": "integer",
+      "default": 20,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: warns of a status",
+      "help": "How long before the same two people speak up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status warn",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false
+    },
+    {
+      "key": "reactions.status_foe.on",
+      "type": "bool",
+      "default": true,
+      "label": "Remarks on a foe's status",
+      "help": "Someone remarks on a status their foe suffers. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status foe",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false
+    },
+    {
+      "key": "reactions.status_foe.cooldown_s",
+      "type": "integer",
+      "default": 20,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: remarks on a foe's status",
+      "help": "How long before the same two people speak up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "status foe",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:statuses",
+      "locked": false
+    },
+    {
+      "key": "reactions.greet_player.on",
+      "type": "bool",
+      "default": true,
+      "label": "Greets you",
+      "help": "A named character greets you as you come near. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "greet player",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:features.speak_up",
+      "locked": false
+    },
+    {
+      "key": "reactions.greet_player.cooldown_s",
+      "type": "integer",
+      "default": 600,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: greets you",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "greet player",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.greet_player.on",
+      "locked": false
+    },
+    {
+      "key": "reactions.stage_talk.on",
+      "type": "bool",
+      "default": true,
+      "label": "Has business with you",
+      "help": "A named character starts on business of their own with you. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "stage talk",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:features.speak_up",
+      "locked": false
+    },
+    {
+      "key": "reactions.stage_talk.cooldown_s",
+      "type": "integer",
+      "default": 300,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: has business with you",
+      "help": "How long before the same person starts on the same business again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "stage talk",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.stage_talk.on",
+      "locked": false
+    },
+    {
+      "key": "reactions.news.on",
+      "type": "bool",
+      "default": true,
+      "label": "Brings up news",
+      "help": "A named character may bring up news they heard since you last spoke, inside a talk you are having. Off, they still know it, and answer if you ask. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "news",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "reactions.news.cooldown_s",
+      "type": "integer",
+      "default": 60,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: brings up news",
+      "help": "How long before the same piece of news is brought up again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "news",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.news.on",
+      "locked": false
+    },
+    {
+      "key": "reactions.greet_npc.on",
+      "type": "bool",
+      "default": true,
+      "label": "Greets another",
+      "help": "A named character greets another they come near. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "greet npc",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:features.npc_to_npc",
+      "locked": false
+    },
+    {
+      "key": "reactions.greet_npc.cooldown_s",
+      "type": "integer",
+      "default": 300,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: greets another",
+      "help": "How long before the same two people speak up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "greet npc",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.greet_npc.on",
+      "locked": false
+    },
+    {
+      "key": "reactions.answer.on",
+      "type": "bool",
+      "default": true,
+      "label": "Answers a line they heard",
+      "help": "Someone answers a line said to them, or said close by. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "answer",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:features.npc_to_npc",
+      "locked": false
+    },
+    {
+      "key": "reactions.answer.cooldown_s",
+      "type": "integer",
+      "default": 20,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: answers a line they heard",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "answer",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "requires:reactions.answer.on",
+      "locked": false
+    },
+    {
+      "key": "reactions.idle.on",
+      "type": "bool",
+      "default": true,
+      "label": "Remarks at rest",
+      "help": "Soldiers and passers-by speak to themselves while nothing is happening. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "idle",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:sleep",
+      "locked": false
+    },
+    {
+      "key": "reactions.idle.cooldown_s",
+      "type": "integer",
+      "default": 90,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: remarks at rest",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "idle",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "check:sleep",
+      "locked": false
+    },
+    {
+      "key": "reactions.saw_kill.on",
+      "type": "bool",
+      "default": true,
+      "label": "Remarks on a kill",
+      "help": "A named character remarks on a foe they saw you bring down. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "saw kill",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "inert",
+      "locked": false
+    },
+    {
+      "key": "reactions.saw_kill.cooldown_s",
+      "type": "integer",
+      "default": 60,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: remarks on a kill",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "saw kill",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "inert",
+      "locked": false
+    },
+    {
+      "key": "reactions.saw_victory.on",
+      "type": "bool",
+      "default": true,
+      "label": "Remarks on a victory",
+      "help": "A named character remarks on a great foe they saw you defeat. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "saw victory",
+        "react"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "inert",
+      "locked": false
+    },
+    {
+      "key": "reactions.saw_victory.cooldown_s",
+      "type": "integer",
+      "default": 600,
+      "min": 0,
+      "max": 21600,
+      "step": 5,
+      "unit": "s",
+      "label": "Wait: remarks on a victory",
+      "help": "How long before the same person speaks up for this again, in time played. Takes effect from the next line.",
+      "synonyms": [
+        "reaction",
+        "saw victory",
+        "cooldown",
+        "how often",
+        "wait"
+      ],
+      "home": "behaviour.reactions",
+      "effect": "next_moment",
+      "availability": "inert",
+      "locked": false
+    },
+    {
+      "key": "pacing.gap_s",
+      "type": "number",
+      "default": 2.5,
+      "min": 0.5,
+      "max": 10,
+      "step": 0.5,
+      "unit": "s",
+      "label": "Gap between lines",
+      "help": "The shortest silence between any two lines people say of their own accord. A reply to you is never held back. Takes effect from the next line.",
+      "synonyms": [
+        "pacing",
+        "gap",
+        "silence",
+        "pause",
+        "how often",
+        "quiet"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "pacing.group_gap_s",
+      "type": "number",
+      "default": 8,
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "s",
+      "label": "Gap within a group",
+      "help": "How long a group in a fight waits after one of them has spoken before another does. Takes effect from the next line.",
+      "synonyms": [
+        "pacing",
+        "gap",
+        "squad",
+        "group",
+        "fight"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "pacing.window_s",
+      "type": "integer",
+      "default": 60,
+      "min": 30,
+      "max": 300,
+      "step": 10,
+      "unit": "s",
+      "label": "Window",
+      "help": "The stretch of time the three limits below count over. Takes effect from the next line.",
+      "synonyms": [
+        "pacing",
+        "window",
+        "minute",
+        "limit"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "pacing.fight_max",
+      "type": "integer",
+      "default": 6,
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "label": "Lines in a fight",
+      "help": "How many lines may be said in one window during a fight, both sides together. At 0 nobody speaks up in a fight. Takes effect from the next line.",
+      "synonyms": [
+        "pacing",
+        "fight",
+        "combat",
+        "limit",
+        "barks"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "pacing.idle_max",
+      "type": "integer",
+      "default": 2,
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "label": "Remarks at rest",
+      "help": "How many remarks soldiers and passers-by may make in one window while nothing is happening. At 0 they make none. Takes effect from the next line.",
+      "synonyms": [
+        "pacing",
+        "idle",
+        "ambient",
+        "remarks",
+        "limit"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "pacing.talk_max",
+      "type": "integer",
+      "default": 4,
+      "min": 0,
+      "max": 12,
+      "step": 1,
+      "label": "Lines from named characters",
+      "help": "How many lines named characters may say in one window without being spoken to: greetings, thoughts aloud and talk among themselves. At 0 they wait for you to speak. Takes effect from the next line.",
+      "synonyms": [
+        "pacing",
+        "greetings",
+        "talk",
+        "autonomy",
+        "limit"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "range.talk_m",
+      "type": "number",
+      "default": 8,
+      "min": 3,
+      "max": 16,
+      "step": 0.5,
+      "unit": "m",
+      "label": "Talking distance",
+      "help": "How close you must be to talk with someone, and for them to greet you. Takes effect from the next line.",
+      "synonyms": [
+        "range",
+        "distance",
+        "talk",
+        "near",
+        "reach"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "range.hear_m",
+      "type": "number",
+      "default": 20,
+      "min": 8,
+      "max": 30,
+      "step": 1,
+      "unit": "m",
+      "label": "Hearing distance",
+      "help": "How far a spoken line carries, to you and to the people around you. Takes effect from the next line.",
+      "synonyms": [
+        "range",
+        "distance",
+        "hear",
+        "overhear",
+        "reach"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
+      "availability": "live",
+      "locked": false
+    },
+    {
+      "key": "range.fight_m",
+      "type": "number",
+      "default": 40,
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "unit": "m",
+      "label": "Fighting distance",
+      "help": "How far away someone in a fight may be and still speak up. Takes effect from the next line.",
+      "synonyms": [
+        "range",
+        "distance",
+        "fight",
+        "combat",
+        "reach"
+      ],
+      "home": "behaviour.pacing",
+      "effect": "next_moment",
       "availability": "live",
       "locked": false
     },

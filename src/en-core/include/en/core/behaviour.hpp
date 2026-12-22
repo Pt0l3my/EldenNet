@@ -10,6 +10,8 @@
 //   the next step (`closed`);
 // - `features.self_awareness` (default on): off, block 9 has no "you, now" line (NPC §7.3; O35). With no statuses
 //   before S8, `status_awareness` adds nothing yet (DESIGN §9.9).
+// - `features.light_check` (default on until the owner settles it, O224): off, no reply is checked against the light
+//   check's keys (DESIGN §10.4).
 // The other switches (barks, speak_up, callout, memory, labels, npc_to_npc) and the ranges belong to lines an NPC
 // starts itself, the call-out, memory and the labels (v0.3 to v0.6): they are carried, checked and not read yet. The
 // conversation's own reach is NPC §5.2's, fixed (a 25° cone within 8 m, else the nearest within 5 m), not `talk_m`,
@@ -40,6 +42,9 @@ struct Features {
   bool npc_to_npc = true;
   bool self_awareness = true;
   bool status_awareness = true;
+  // The light check (O224; light_check.hpp): on, a persona's reply is checked against its keys. On until the owner
+  // settles the default after the fair test (O224's note; L1 §6): it costs a few hashes where it does not fire.
+  bool light_check = true;
 
   friend constexpr bool operator==(const Features&, const Features&) = default;
 };
@@ -231,6 +236,11 @@ inline constexpr std::array<std::string_view, kNpcKindCount> kNpcKinds = {
 // see; one that names nothing changes nothing.
 [[nodiscard]] bool allow_key_form(std::string_view key) noexcept;
 
+// `safety.level` (O17): `faithful` keeps the game's dark themes, with no sexual content and no slur; `gentle` holds
+// back graphic gore too. Each checked in what a model writes and in the lines kept from it (speech_lint.hpp).
+enum class Safety : std::uint8_t { Faithful, Gentle };
+inline constexpr std::array<std::string_view, 2> kSafetyLevels = {"faithful", "gentle"};
+
 struct Behaviour {
   Features features;
   Ranges range;
@@ -239,6 +249,7 @@ struct Behaviour {
   Autonomy autonomy;
   Pools pools;
   KnowledgeLimits knowledge;
+  Safety safety = Safety::Faithful;
   AllowTable allow;
 
   friend bool operator==(const Behaviour&, const Behaviour&) = default;

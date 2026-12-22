@@ -40,16 +40,19 @@
 #include <string_view>
 #include <vector>
 
+#include "en/core/behaviour.hpp"
 #include "en/core/event_log.hpp"
 #include "en/core/gate.hpp"  // Mono
 #include "en/core/identity.hpp"
 #include "en/core/store_path.hpp"
 #include "en/core/toasts.hpp"
 #include "en/core/knowledge.hpp"
+#include "en/core/light_check.hpp"
 #include "en/core/predicates.hpp"
 #include "en/core/prompt.hpp"
 #include "en/core/situation.hpp"
 #include "en/core/speech.hpp"
+#include "en/proto/calls.hpp"
 #include "en/proto/llm.hpp"
 #include "en/proto/snapshot.hpp"
 #include "en/proto/ui.hpp"
@@ -139,6 +142,7 @@ struct PartnerFacts {
   bool summon = false;                  // the row's form is a summon
   bool hostile = false;                 // its live team is hostile
   bool holds_boss_bar = false;
+  bool muted = false;                   // the player's `dialogue` allowance refuses it (DESIGN §7.6)
   std::optional<Mono> attacked_at;      // the Tarnished last struck it
 };
 
@@ -167,7 +171,17 @@ struct ConversationWorld {
   const KnowledgeView* knowledge = nullptr;
   bool chat = true;
   bool self_awareness = true;
-  // `reactions.news.cooldown_s` in milliseconds of play (O30; behaviour.hpp): an item cued within it is not cued again.
+  Safety safety = Safety::Faithful;  // the reply lint's level (O17)
+  // A persona's allowance (DESIGN §7.6), read for `dialogue`, `news` and `self_awareness`. Unset, before the types are
+  // loaded: everything is allowed.
+  std::function<bool(std::size_t persona, Allow key)> allows;
+  // The light check's keys (light_check.hpp; O224), given while `features.light_check` is on: each reply's lint gets
+  // its persona's keys that the reply's own prompt silences none of. None: the check is off.
+  const LightList* light = nullptr;
+  // `reactions.news` (O30; behaviour.hpp): off, no reply is cued to raise news, and the since-line stays, since it is
+  // what the persona knows, not a wish to say it; its cooldown in milliseconds of play: an item cued within it is not
+  // cued again.
+  bool news = true;
   std::int64_t news_cooldown_ms = 60000;
   // Named chat held (MEM §9.1: the rollback choice waits): the talk key opens nothing and toasts these words.
   std::string_view chat_held;
@@ -225,15 +239,20 @@ struct ConversationInput {
 // answer a check withheld (the lint's deflection: the persona's own line shows in its place, so the model's did not).
 struct CallNote {
   // RecallLine (O181): the reply's Recall line, which the sanitizer dropped, for the reply's trace alone. Decision: a
-  // decision call sent (ARCH §11.8), a row of its own on the Requests page, ended by its pick.
-  enum class What : std::uint8_t { Sent, Withheld, RecallLine, Decision };
+  // decision call sent (ARCH §11.8), a row of its own on the Requests page, ended by its pick. Batch: a prepared-line
+  // batch sent (NPC §9.5), a row of its own, the card's label as its speaker; Filled: that batch's lines went into the
+  // pool; Withheld with no conversation: that batch's lines were refused (by its request). Light (O224; K286 h): the
+  // light check caught a sentence or line of the request's answer (a reply's by its conversation and reply, any other
+  // call's by its request), `slot` what came of it (proto::LightEnd's name) and `text` the catch's short ids
+  // (light_catch), never a word; one note a catch.
+  enum class What : std::uint8_t { Sent, Withheld, RecallLine, Decision, Batch, Filled, Light };
   What what = What::Sent;
-  proto::RequestId request = 0;  // Sent and RecallLine: the request
+  proto::RequestId request = 0;  // Sent, RecallLine, Batch and Filled: the request
   proto::ConvId conv = 0;
   proto::ReplyId reply = 0;
-  std::string slot;              // Sent: the request's slot
-  std::string speaker;           // Sent: as shown
-  std::string text;              // RecallLine: its text (never shown, stored or committed)
+  std::string slot;              // Sent and Batch: the request's slot; Light: what came of the catch
+  std::string speaker;           // Sent: as shown; Batch: the card's label
+  std::string text;              // RecallLine: its text (never shown, stored or committed); Light: the short ids
 
   friend bool operator==(const CallNote&, const CallNote&) = default;
 };
