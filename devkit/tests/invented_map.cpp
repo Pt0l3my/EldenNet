@@ -1,0 +1,293 @@
+#include "invented_map.hpp"
+
+#include <array>
+#include <bit>
+#include <span>
+#include <string_view>
+
+namespace invented {
+namespace {
+
+void append(Bytes& out, std::span<const std::byte> bytes) { out.insert(out.end(), bytes.begin(), bytes.end()); }
+
+// A file written from the front: numbers go to its end, and a place left open is filled in later.
+struct Out {
+  Bytes b;
+  [[nodiscard]] std::size_t here() const { return b.size(); }
+  void num(std::uint64_t v, unsigned n) {
+    for (unsigned i = 0; i < n; ++i) b.push_back(static_cast<std::byte>((v >> (8 * i)) & 0xff));
+  }
+  void u32(std::uint64_t v) { num(v, 4); }
+  void u64(std::uint64_t v) { num(v, 8); }
+  void f32(float v) { num(std::bit_cast<std::uint32_t>(v), 4); }
+  void point(const en::dk::Point& p) { f32(p.x), f32(p.y), f32(p.z); }
+  void zeros(std::size_t n) { b.resize(b.size() + n); }
+  void text(std::string_view s) {
+    for (const char c : s) num(static_cast<unsigned char>(c), 2);
+    num(0, 2);
+  }
+  void letters(std::string_view s) {
+    for (const char c : s) num(static_cast<unsigned char>(c), 1);
+  }
+  void round(std::size_t to) { zeros((to - b.size() % to) % to); }
+};
+
+}  // namespace
+
+void set(Bytes& bytes, std::size_t at, std::uint64_t value, unsigned length) {
+  for (unsigned i = 0; i < length; ++i) bytes.at(at + i) = static_cast<std::byte>((value >> (8 * i)) & 0xff);
+}
+
+Bytes model(const ModelSpec& s) {
+  std::uint32_t sets = 0, buffers = 0;
+  for (const Mesh& m : s.meshes) {
+    sets += static_cast<std::uint32_t>(m.sets.size());
+    buffers += m.other_first ? 2 : 1;
+  }
+  // The data first, as the tables point into it.
+  Out data;
+  struct Buffer {
+    std::size_t at, bytes;
+    std::uint32_t each, count, layout;
+  };
+  std::vector<Buffer> buffer;
+  std::vector<std::size_t> numbers_at;
+  std::vector<std::array<std::uint32_t, 3>> layout;  // type, place, whether it holds the position
+  for (const Mesh& m : s.meshes) {
+    const auto count = static_cast<std::uint32_t>(m.corners.size());
+    if (m.other_first) {
+      buffer.push_back({data.here(), 8u * count, 8, count, static_cast<std::uint32_t>(layout.size())});
+      layout.push_back({0x02, 0, 0});
+      data.zeros(8u * count);
+    }
+    const std::uint32_t each = m.before + (m.four ? 16 : 12) + m.after;
+    buffer.push_back({data.here(), std::size_t{each} * count, each, count, static_cast<std::uint32_t>(layout.size())});
+    layout.push_back({m.four ? 0x03u : 0x02u, m.before, 1});
+    for (const en::dk::Point& p : m.corners) {
+      for (unsigned i = 0; i < m.before; ++i) data.num(0xa5, 1);
+      data.point(p);
+      if (m.four) data.f32(1);
+      for (unsigned i = 0; i < m.after; ++i) data.num(0x5a, 1);
+    }
+    data.round(16);
+    for (const Set& x : m.sets) {
+      numbers_at.push_back(data.here());
+      for (const std::uint32_t n : x.numbers) data.num(n, x.bits / 8);
+      data.round(16);
+    }
+  }
+  Out o;
+  o.letters("FLVER");
+  o.num(0, 1);
+  o.letters("L");
+  o.num(0, 1);
+  o.u32(s.version);
+  o.u32(0);  // where the data begins
+  o.u32(data.b.size());
+  o.u32(s.dummies), o.u32(s.materials), o.u32(s.bones), o.u32(s.meshes.size()), o.u32(buffers);
+  o.point(s.box.low), o.point(s.box.high);
+  o.u32(0), o.u32(0);
+  o.num(s.bits, 1), o.num(1, 1), o.num(0, 2);
+  o.u32(0);
+  o.u32(sets), o.u32(layout.size()), o.u32(0);
+  o.zeros(0x80 - o.here());
+  o.zeros(64u * s.dummies + 32u * s.materials + 128u * s.bones);
+  // Behind the tables stand the lists the meshes point to, then the layouts' members.
+  const std::size_t tables = o.here() + 48 * s.meshes.size() + 32u * sets + 32u * buffers + 16 * layout.size();
+  Out lists;
+  std::uint32_t next_set = 0, next_buffer = 0;
+  for (const Mesh& m : s.meshes) {
+    const std::size_t set_list = tables + lists.here();
+    for (std::size_t i = 0; i < m.sets.size(); ++i) lists.u32(next_set++);
+    const std::size_t buffer_list = tables + lists.here();
+    const std::uint32_t own = m.other_first ? 2 : 1;
+    for (std::uint32_t i = 0; i < own; ++i) lists.u32(next_buffer++);
+    o.u32(0), o.u32(0), o.u32(0), o.u32(0), o.u32(0), o.u32(0), o.u32(0), o.u32(0);
+    o.u32(m.sets.size()), o.u32(set_list), o.u32(own), o.u32(buffer_list);
+  }
+  std::size_t which = 0;
+  for (const Mesh& m : s.meshes) {
+    for (const Set& x : m.sets) {
+      o.u32(x.flags), o.num(x.strip ? 1 : 0, 1), o.num(1, 1), o.num(0, 2);
+      o.u32(x.numbers.size()), o.u32(numbers_at[which++]);
+      o.u32(x.numbers.size() * x.bits / 8), o.u32(0), o.u32(x.says_bits ? x.bits : 0), o.u32(0);
+    }
+  }
+  for (std::uint32_t i = 0; i < buffers; ++i) {
+    const Buffer& f = buffer[i];
+    o.u32(i), o.u32(f.layout), o.u32(f.each), o.u32(f.count), o.u32(0), o.u32(0), o.u32(f.bytes), o.u32(f.at);
+  }
+  for (std::size_t i = 0; i < layout.size(); ++i) {
+    o.u32(2), o.u32(0), o.u32(0), o.u32(tables + lists.here());
+    // Something else of the corner, then the position, or a normal where this buffer has none.
+    lists.u32(0), lists.u32(0), lists.u32(0x13), lists.u32(10), lists.u32(0);
+    lists.u32(0), lists.u32(layout[i][1]), lists.u32(layout[i][0]), lists.u32(layout[i][2] != 0 ? 0 : 3), lists.u32(0);
+  }
+  append(o.b, lists.b);
+  o.round(16);
+  set(o.b, 0x0c, o.here(), 4);
+  append(o.b, data.b);
+  return o.b;
+}
+
+Bytes placement(const PlacementSpec& s) {
+  Out o;
+  o.letters("MSB ");
+  o.u32(1), o.u32(0x10), o.num(0, 2), o.num(1, 1), o.num(0xff, 1);
+  struct List {
+    std::string name;
+    std::vector<Bytes> records;
+  };
+  const auto model_list = [&] {
+    List list{"MODEL_PARAM_ST", {}};
+    for (const PlacedModel& m : s.models) {
+      Out r;
+      r.u64(0x28), r.u32(m.type), r.u32(list.records.size()), r.u64(0), r.u32(1), r.u32(0), r.u64(0);
+      r.text(m.name);
+      r.round(8);
+      list.records.push_back(r.b);
+    }
+    return list;
+  };
+  const auto part_list = [&] {
+    List list{"PARTS_PARAM_ST", {}};
+    for (const PlacedPart& p : s.parts) {
+      Out r;
+      r.u64(0xb8), r.u32(7), r.u32(p.type), r.u32(list.records.size()), r.u32(static_cast<std::uint32_t>(p.model));
+      r.u64(0);
+      r.point(p.position), r.point(p.turn), r.point(p.scale);
+      r.u32(0), r.u32(0), r.u32(0);
+      r.u64(0), r.u64(0), r.u64(p.block ? 0xc8 : 0), r.u64(0);
+      r.zeros(0xb8 - r.here());
+      r.text("part");
+      r.zeros(0xc8 - r.here());
+      if (p.block) r.u32(p.entity), r.u32(0);
+      list.records.push_back(r.b);
+    }
+    return list;
+  };
+  const auto other = [&](const char* name) {
+    List list{name, {}};
+    for (std::uint32_t i = 0; i < s.others; ++i) list.records.push_back(Bytes(24));
+    return list;
+  };
+  std::vector<List> lists;
+  if (s.parts_first) lists.push_back(part_list());
+  lists.push_back(model_list());
+  lists.push_back(other("INVENTED_ONE_ST"));
+  lists.push_back(other("INVENTED_TWO_ST"));
+  if (!s.parts_first) lists.push_back(part_list());
+  for (std::size_t l = 0; l < lists.size(); ++l) {
+    const List& list = lists[l];
+    const std::size_t at = o.here(), places = at + 0x10;
+    o.u32(73), o.u32(list.records.size() + 1), o.u64(0);
+    o.zeros(8 * (list.records.size() + 1));
+    set(o.b, at + 8, o.here(), 8);
+    o.text(list.name);
+    o.round(8);
+    for (std::size_t i = 0; i < list.records.size(); ++i) {
+      set(o.b, places + 8 * i, o.here(), 8);
+      append(o.b, list.records[i]);
+      o.round(8);
+    }
+    if (l + 1 < lists.size()) set(o.b, places + 8 * list.records.size(), o.here(), 8);
+  }
+  return o.b;
+}
+
+Bytes dds(const DdsSpec& s) {
+  Out o;
+  o.letters("DDS ");
+  o.u32(124), o.u32(0x1007 | (s.levels > 1 ? 0x2'0000 : 0)), o.u32(s.height), o.u32(s.width), o.u32(0), o.u32(0);
+  o.u32(s.levels > 1 ? s.levels : 0);
+  o.zeros(76 - o.here());
+  o.u32(32);
+  const bool plain = s.dxgi == 0 && s.letters.empty();
+  o.u32(plain ? 0x40 : 0x4);
+  if (plain) {
+    o.u32(0);
+  } else {
+    o.letters(s.dxgi != 0 ? "DX10" : s.letters);
+  }
+  o.u32(s.bits), o.u32(s.red), o.u32(s.green), o.u32(s.blue), o.u32(0);
+  o.zeros(128 - o.here());
+  if (s.dxgi != 0) o.u32(s.dxgi), o.u32(3), o.u32(0), o.u32(1), o.u32(0);
+  append(o.b, s.pixels);
+  return o.b;
+}
+
+Bytes bmp(const BmpSpec& s) {
+  Out o;
+  o.letters("BM");
+  o.u32(0), o.u32(0), o.u32(54), o.u32(40), o.u32(s.width), o.u32(s.from_below ? s.height : 0u - s.height);
+  o.num(1, 2), o.num(s.bits, 2);
+  o.zeros(54 - o.here());
+  for (std::uint32_t row = 0; row < s.height; ++row) {
+    const std::uint32_t y = s.from_below ? s.height - 1 - row : row;
+    for (std::uint32_t x = 0; x < s.width; ++x) o.num(s.pixels[std::size_t{y} * s.width + x], s.bits / 8);
+    while ((o.here() - 54) % 4 != 0) o.num(0xee, 1);
+  }
+  set(o.b, 2, o.here(), 4);
+  return o.b;
+}
+
+Bytes textures(std::vector<PackedTexture> list, bool wide) {
+  Out o;
+  o.letters("TPF");
+  o.num(0, 1);
+  o.u32(0), o.u32(list.size()), o.num(0, 1), o.num(3, 1), o.num(wide ? 1 : 2, 1), o.num(0, 1);
+  std::vector<std::size_t> record;
+  for (const PackedTexture& t : list) {
+    record.push_back(o.here());
+    o.u32(0), o.u32(t.file.size()), o.num(102, 1), o.num(0, 1), o.num(1, 1), o.num(0, 1), o.u32(0);
+    o.u32(t.numbers ? 1 : 0);
+    if (t.numbers) o.u32(5), o.u32(12), o.zeros(12);
+  }
+  for (std::size_t i = 0; i < list.size(); ++i) {
+    set(o.b, record[i] + 12, o.here(), 4);
+    if (wide) {
+      o.text(list[i].name);
+    } else {
+      o.letters(list[i].name);
+      o.num(0, 1);
+    }
+  }
+  for (std::size_t i = 0; i < list.size(); ++i) {
+    o.round(16);
+    set(o.b, record[i], o.here(), 4);
+    append(o.b, list[i].file);
+  }
+  return o.b;
+}
+
+Bytes text_table(const std::vector<TextGroup>& groups) {
+  std::size_t numbers = 0;
+  for (const TextGroup& g : groups) numbers += g.texts.size();
+  Out o;
+  o.num(0, 1), o.num(0, 1), o.num(2, 1), o.num(0, 1), o.u32(0), o.num(1, 1), o.num(0xff, 1), o.num(0, 2);
+  o.u32(groups.size()), o.u32(numbers), o.u32(255);
+  const std::size_t places = 0x28 + 16 * groups.size();
+  o.u64(places), o.u64(0);
+  std::uint32_t place = 0;
+  for (const TextGroup& g : groups) {
+    o.u32(place), o.u32(static_cast<std::uint32_t>(g.first));
+    place += static_cast<std::uint32_t>(g.texts.size());
+    o.u32(static_cast<std::uint32_t>(g.first) + static_cast<std::uint32_t>(g.texts.size()) - 1), o.u32(0);
+  }
+  o.zeros(8 * numbers);
+  std::size_t at = places;
+  for (const TextGroup& g : groups) {
+    for (const auto& text : g.texts) {
+      if (text) {
+        set(o.b, at, o.here(), 8);
+        for (const char16_t c : *text) o.num(c, 2);
+        o.num(0, 2);
+      }
+      at += 8;
+    }
+  }
+  set(o.b, 4, o.here(), 4);
+  return o.b;
+}
+
+}  // namespace invented

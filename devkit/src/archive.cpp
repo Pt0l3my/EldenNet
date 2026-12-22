@@ -283,33 +283,50 @@ proto::Expected<void, Fault> Archive::decrypt(const Entry& entry, std::span<std:
 }
 
 proto::Expected<std::vector<std::byte>, Fault> Archive::read_start(const Entry& entry, std::size_t bytes) const {
+  return read_piece(entry, 0, bytes);
+}
+
+proto::Expected<std::vector<std::byte>, Fault> Archive::read_piece(const Entry& entry, std::uint64_t at,
+                                                                   std::uint64_t bytes) const {
   if (entry.archive_ != number_ || entry.at_ > data_->size() || entry.stored_ > data_->size() - entry.at_) {
     return proto::Unexpected{Fault{FaultKind::Damaged, entry.at_, entry.stored_, data_->size()}};
   }
-  const std::uint64_t wanted = std::min<std::uint64_t>(bytes, entry.stored_);
-  // An encrypted range that begins among them is read up to the end of its last block.
-  std::uint64_t needed = wanted;
-  const auto reach = [&](const Range& r) {
-    const std::uint64_t blocks = (std::min(wanted, r.end) - r.begin + AesKey::kBytes - 1) / AesKey::kBytes;
-    return r.begin + blocks * AesKey::kBytes;
+  if (at > entry.stored_) return proto::Unexpected{Fault{FaultKind::Malformed, 0, at, entry.stored_}};
+  const std::uint64_t end = at + std::min(bytes, entry.stored_ - at);
+  if (end - at > limits_.max_stored) {
+    return proto::Unexpected{Fault{FaultKind::TooLarge, at, end - at, limits_.max_stored}};
+  }
+  // Where an encrypted range touches what is wanted, it is read from the start of its first block touched to the end
+  // of its last.
+  constexpr std::uint64_t kBlock = AesKey::kBytes;
+  const auto touches = [&](const Range& r) { return r.begin < end && r.end > at; };
+  const auto blocks = [&](const Range& r) {
+    return Range{r.begin + (std::max(at, r.begin) - r.begin) / kBlock * kBlock,
+                 r.begin + (std::min(end, r.end) - r.begin + kBlock - 1) / kBlock * kBlock};
   };
+  std::uint64_t low = at, high = end;
   for (const Range& r : entry.encrypted_) {
-    if (r.begin >= wanted) continue;
-    if ((r.end - r.begin) % AesKey::kBytes != 0) {
-      return proto::Unexpected{Fault{FaultKind::Unsupported, r.begin, r.end - r.begin, AesKey::kBytes}};
+    if (!touches(r)) continue;
+    if ((r.end - r.begin) % kBlock != 0) {
+      return proto::Unexpected{Fault{FaultKind::Unsupported, r.begin, r.end - r.begin, kBlock}};
     }
-    needed = std::max(needed, reach(r));
+    low = std::min(low, blocks(r).begin);
+    high = std::max(high, blocks(r).end);
   }
-  std::vector<std::byte> out(static_cast<std::size_t>(needed));
-  if (!data_->read(entry.at_, out)) return proto::Unexpected{Fault{FaultKind::Io, entry.at_, out.size(), 0}};
+  std::vector<std::byte> out(static_cast<std::size_t>(high - low));
+  if (!data_->read(entry.at_ + low, out)) {
+    return proto::Unexpected{Fault{FaultKind::Io, entry.at_ + low, out.size(), 0}};
+  }
   for (const Range& r : entry.encrypted_) {
-    if (r.begin >= wanted) continue;
-    const auto part = std::span(out).subspan(static_cast<std::size_t>(r.begin), static_cast<std::size_t>(reach(r) - r.begin));
-    if (!entry.key_->decrypt(part)) {
-      return proto::Unexpected{Fault{FaultKind::Unsupported, r.begin, part.size(), AesKey::kBytes}};
+    if (!touches(r)) continue;
+    const Range part = blocks(r);
+    if (!entry.key_->decrypt(std::span(out).subspan(static_cast<std::size_t>(part.begin - low),
+                                                    static_cast<std::size_t>(part.end - part.begin)))) {
+      return proto::Unexpected{Fault{FaultKind::Unsupported, part.begin, part.end - part.begin, kBlock}};
     }
   }
-  out.resize(static_cast<std::size_t>(wanted));
+  out.resize(static_cast<std::size_t>(end - low));
+  out.erase(out.begin(), out.begin() + static_cast<std::ptrdiff_t>(at - low));
   return out;
 }
 

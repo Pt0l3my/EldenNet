@@ -103,6 +103,12 @@ TEST_CASE("index: what each broken statement of the lead does to the facts") {
   put32(b, 0x0c, static_cast<std::uint32_t>(b.size() + 1));  // a size past the end
   CHECK_FALSE(survey_index(b, w.bdt_bytes).size_holds);
   b = w.plain;
+  put32(b, 0x18, static_cast<std::uint32_t>(b.size() - 0x1c));  // a salt up to the end, and one byte past it
+  CHECK(survey_index(b, w.bdt_bytes).salt_in);
+  put32(b, 0x18, static_cast<std::uint32_t>(b.size() - 0x1b));
+  CHECK_FALSE(survey_index(b, w.bdt_bytes).salt_in);
+  CHECK_FALSE(survey_index(b, w.bdt_bytes).holds());
+  b = w.plain;
   b.push_back(std::byte{1});  // something after the size it gives
   CHECK_FALSE(survey_index(b, w.bdt_bytes).size_holds);
   b = w.plain;

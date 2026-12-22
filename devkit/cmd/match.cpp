@@ -197,8 +197,6 @@ void open_as_binder(Bytes file, Compared& c) {
 
 }  // namespace
 
-std::uint64_t FaultCounts::all() const noexcept { return std::accumulate(of.begin(), of.end(), std::uint64_t{0}); }
-
 Unpacked walk(const fs::path& root, Millis limit, std::size_t max_files) {
   Unpacked out;
   out.root = root;

@@ -3,6 +3,8 @@
 #include <filesystem>
 #include <optional>
 
+#include "say.hpp"
+
 namespace en::dk::cmd {
 
 struct Asked {
@@ -15,6 +17,6 @@ struct Asked {
 [[nodiscard]] Asked ask_folder();
 
 // The choice; or none, with the reason said: `what` is what was to be chosen.
-[[nodiscard]] std::optional<std::filesystem::path> asked(Asked answer, const char* what);
+[[nodiscard]] std::optional<std::filesystem::path> asked(Asked answer, Word what);
 
 }  // namespace en::dk::cmd

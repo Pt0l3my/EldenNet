@@ -1,81 +1,59 @@
-EldenNet, the devkit's match (package @LABEL@)
+EldenNet, the devkit's look at the map and the text (package @LABEL@)
 @UNDERLINE@
 
-Your key check passed: EldenNet can open your game's archives with the keys in your own copy. The rest of the reader is
-now built: it finds a file in the archives by its path, unlocks it and unpacks it. So far it has only read small
-archives that we made up. This run shows whether it reads the real ones correctly.
+The comparison passed: EldenNet reads your game's files exactly as Smithbox unpacked them. This run goes one step
+further. It opens some of those files and shows whether we understand what is in them: the ground of the map, the map's
+pictures, and the game's text tables.
 
-It does that by comparing. Smithbox has already unpacked your game into a folder inside DataPiler's. The run looks up
-every file of that folder in the archives, then reads a sample of them and checks that every byte is the same.
+To check that, it measures a few things that we measured once before by other means, such as how high the ground lies
+and how closely two pieces of it meet. If the numbers agree, the reading is right.
 
 Built from EldenNet's devkit branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
 alone, labelled @LABEL@.
 
 
-Before you start
-----------------
-
-  - Is the unpacked folder still there? It is the one Smithbox unpacked the whole game into in November, inside
-    DataPiler's folder. If you have deleted it, stop and tell us: we then say which small part to unpack again.
-  - Unzip this package into a folder of its own, not inside the game's folder.
-  - Start Steam. The game is started offline later on, without Easy Anti-Cheat, as in the earlier rounds.
-
-
 The steps
 ---------
 
-About 10 minutes in all, of which you are needed for two or three.
+About three minutes. The game may be closed or open: this run doesn't need it. The unpacked folder isn't needed either.
 
-  1. Close the game.
+  1. Unzip this package into a folder of its own, not inside the game's folder.
   2. Double-click check.cmd. A console window opens and shows the devkit's rules of safe use.
-  3. In the first window, go to the game's install folder, open its Game folder, choose eldenring.exe and press Open.
-  4. In the second window, choose the folder that Smithbox unpacked the game into, and press Select Folder. It is the
-     one that holds folders such as chr, map, menu and msg. If you choose the folder just above it, that works too.
-  5. Wait, for about 5 minutes at most. The PC reads a lot from the disk meanwhile. Then the console says:
-     NOW START THE GAME.
-  6. Double-click start-game.cmd. It starts the game offline and loads nothing into it. You need not load a save: the
-     title screen is enough.
-  7. Wait until the console says "done: you can close the game". That takes about a minute and a half. Close the game.
-  8. When the console says "lint: the report is clean", press a key to close it.
-  9. Send back, in Quarry's chat: the file devkit-check.json from this folder, and the console's lines that start
-     "devkit:".
+  3. In the window that opens, go to the game's install folder, open its Game folder, choose eldenring.exe and press
+     Open.
+  4. Wait until the console says "The run has ended", then press a key to close it.
+  5. Send back, in Quarry's chat, the files in the folder send-back. There is nothing to copy out of the console: the
+     run keeps its own log there.
 
-If you can't start the game, that is fine: the first part is already written in devkit-check.json. Send it as it is.
-Any result is worth sending.
+Any result is worth sending, also when the run says that something went wrong.
 
 
 What comes back, and what does not
 ----------------------------------
 
-devkit-check.json holds whole numbers, true and false, and a few fixed words (such as "stored" or "not_found"). You can
-open it in Notepad. It says:
+The folder send-back holds three files. You can open each in Notepad.
 
-  - how many files were looked up, how many were found and in which archive, by a number of our own;
-  - how many of the files read were the same as Smithbox's copy, and in what way the others differed;
-  - how the files are packed, by kind, and where a file's size is written;
-  - how long reading and unpacking took.
+  devkit-map.json      The map: how many pieces, triangles, characters and pictures each file holds, how high the ground
+                       lies, and how far apart the edges of two pieces are.
+  devkit-text.json     The text: how many numbers and texts each table holds. Never a text.
+  devkit-map-log.txt   What the console said, with the time of each line. Where a file could not be read, it says at
+                       which place, and for the map's files also which number stood there.
 
-It holds no path and no name of a file, no text or other content of the game, no key, and no path, user name or machine
-name of your PC. The tool checks this before it writes the file.
+They hold whole numbers, true and false, and a few fixed words. They hold no path and no name of a file, no text,
+picture or shape of the game, no key, and no path, user name or machine name of your PC. The tool checks the two reports
+before it writes them, and it is built so that its log can take nothing but its own fixed words and whole numbers.
 
-What the tool does: it reads the game's executable, the archives and the unpacked copy, and changes none of them. It
-uses the game's own Oodle library, from your game's folder, to unpack. To know when the game has started, it looks for
-the game's name in Windows' list of running programs. It never opens the game's process or reads its memory, and it
-does not go online. The only file it writes is devkit-check.json, in this folder.
-
-What start-game.cmd does: EldenNet's launcher backs up your saves, then starts the game offline, without Easy
-Anti-Cheat and with nothing loaded into it. It writes Steam's number for the game into a file named steam_appid.txt
-beside the game while it starts, and removes it afterwards. To play online again, start the game from Steam as usual.
+What the tool does: it reads the game's executable and the archives, and changes none of them. It uses the game's own
+Oodle library, from your game's folder, to unpack. It never opens the game's process or reads its memory, and it does
+not go online. It writes only into send-back, in this folder.
 
 
 What is in the package
 ----------------------
 
   check.cmd               The run.
-  start-game.cmd          Starts the game offline, for step 6.
   eldennet-engine.exe     EldenNet's command-line tool, which does the reading (its devkit command) and checks the
-                          report (its lint command).
-  eldennet-launcher.exe   EldenNet's launcher, here only to start the game offline.
+                          reports (its lint command).
   README-DEVKIT.txt       This file.
   SHA256SUMS              The SHA-256 of every other file in this package.
   LICENSE.txt             EldenNet's licence (MIT).
@@ -86,21 +64,18 @@ What is in the package
 If something goes wrong
 -----------------------
 
-If the first window does not open, drag eldenring.exe from the game's Game folder onto check.cmd. The run then asks
-only for the unpacked folder.
+If the window to choose the file does not open, drag eldenring.exe from the game's Game folder onto check.cmd.
 
-The console's last lines give the tool's exit code:
+The console's last line gives the tool's exit code. The log has it too, so sending the files in send-back is enough in
+every case.
 
-  0   written: everything matches.
-  1   written, with something for us to read first: send the file all the same.
-  2   a window was closed without choosing, or did not open: start again.
+  0   written: every file was read.
+  1   written, with something for us to look at.
+  2   the window was closed without choosing, or did not open: start again.
   3   the file chosen is not the game's executable, or the game's files cannot be read.
   4   no archives beside the file chosen: choose the eldenring.exe in the Game folder, where the large .bdt files are.
-  5   the report was refused by its own check: a defect of ours. Send the console's lines.
-  6   devkit-check.json could not be written: is this folder writable?
-  7   the unpacked folder holds no file: it is not the right one, or its files are gone.
-
-Send the console's lines in any of these cases. They name no path of your PC.
+  5   a report was refused by its own check: a defect of ours.
+  6   a report could not be written: is this folder writable? If send-back is empty, tell us so.
 
 
 Safe use

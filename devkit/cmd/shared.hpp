@@ -32,5 +32,7 @@ int put_report(const proto::Expected<std::string, gal::report::Problem>& text, c
 
 int run_keys(int argc, char** argv);
 int run_check(int argc, char** argv);
+int run_map(int argc, char** argv);
+int run_text(int argc, char** argv);
 
 }  // namespace en::dk::cmd

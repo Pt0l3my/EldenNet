@@ -110,4 +110,11 @@ proto::Expected<FileBytes, Fault> Install::read(const Entry& entry, StopToken st
   return a->read(entry, stop);
 }
 
+proto::Expected<std::vector<std::byte>, Fault> Install::read_piece(const Entry& entry, std::uint64_t at,
+                                                                   std::uint64_t bytes) const {
+  const Archive* const a = archive(entry.archive());
+  if (a == nullptr) return proto::Unexpected{Fault{FaultKind::NotFound, entry.archive(), 0, 0}};
+  return a->read_piece(entry, at, bytes);
+}
+
 }  // namespace en::dk

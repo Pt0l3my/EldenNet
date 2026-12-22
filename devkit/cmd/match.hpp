@@ -18,6 +18,7 @@
 #include "en/dk/install.hpp"
 #include "en/gal/pe.hpp"
 #include "en/gal/report.hpp"
+#include "faults.hpp"
 
 namespace en::dk::cmd {
 
@@ -35,15 +36,6 @@ struct Unpacked {
   bool cut = false;               // past the limit of files or of time
 };
 [[nodiscard]] Unpacked walk(const std::filesystem::path& root, Millis limit, std::size_t max_files = 1'000'000);
-
-struct FaultCounts {
-  std::array<std::uint64_t, 10> of{};  // by FaultKind
-  void add(FaultKind kind) noexcept { ++of[static_cast<std::size_t>(kind)]; }
-  void add(const FaultCounts& other) noexcept {
-    for (std::size_t i = 0; i < of.size(); ++i) of[i] += other.of[i];
-  }
-  [[nodiscard]] std::uint64_t all() const noexcept;
-};
 
 // Every file looked up, in every archive.
 struct LookUps {

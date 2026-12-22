@@ -1,5 +1,7 @@
 #include "ask_file.hpp"
 
+#include "say.hpp"
+
 #include <cstdio>
 #include <utility>
 
@@ -82,13 +84,13 @@ Asked ask_folder() { return Asked{std::nullopt, 1}; }
 
 #endif
 
-std::optional<std::filesystem::path> asked(Asked answer, const char* what) {
+std::optional<std::filesystem::path> asked(Asked answer, Word what) {
   if (!answer.path) {
     if (answer.error == 0) {
-      std::fprintf(stderr, "devkit: the window was closed without choosing %s, so nothing was read\n", what);
+      complain("the window was closed without choosing {}, so nothing was read", what);
     } else {
-      std::fprintf(stderr, "devkit: Windows could not open the window for choosing %s (its error 0x%lx), so nothing was "
-                           "read. The README says how to go on without it.\n", what, answer.error);
+      complain("Windows could not open the window for choosing {} (its error 0x{}), so nothing was "
+               "read. The README says how to go on without it.", what, answer.error);
     }
   }
   return std::move(answer.path);
