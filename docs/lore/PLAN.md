@@ -1969,14 +1969,14 @@ Paused by the owner on 2026-12-12 and resumed on 2026-12-18.
   accounted for but three. The first ten's research notes are in `npcs/roster-batch-01.md` there, and the track of
   D's twin in `tracks.md` §33.
 
-**Next:** all eighty-two profiles are read (sheets P33 to P37) and library batch B27 with them; they move into the
-content in five commits once the Engine session's batch is in. Two runs try them on the owner's models: V1, the
-thirty-three who speak in a fight (read 2026-12-22: `reviews/V1-the-roster-in-a-fight-result.md`; the lines hold, three
-profiles mended; run V3 settled the one wording left, `reviews/V3-said-to-their-face-result.md`), and V2, a first
-meeting with each of the seven who can be met calm, built and waiting for the same batch, since it reads fields only
-that batch knows. Building V2 showed that a prompt read whole finds holes no check does: three fighters stood in a
-festival they knew nothing of, and a beaten king heard of his own fall as news. Library batch B28 follows from that,
-with what is said of the festival while it is on. Between them, the third round's replies when the owner has run it,
-then the fair test's.
-**Waiting on:** the Engine session, for the profile format, the third round's packs and the fair test's pack (its
-questions are re-rendered and handed over). The owner's game, through the Lodestar watch, for the nine flags.
+**Next:** all eighty-two profiles are in the content on `feat/lore` (landed 2026-12-22, read on sheets P33 to P37),
+with library batches B27 and B28 and what is said of the festival while it is on. The Engine session checks and
+merges them. Run V1 (the thirty-three who speak in a fight) is read (`reviews/V1-the-roster-in-a-fight-result.md`),
+and V3 settled the one wording left (`reviews/V3-said-to-their-face-result.md`). Two packs are with the owner: V2, a
+first meeting with each of the seven who can be met calm, and V3b, Eleonora's second mending. Building V2 showed
+that a prompt read whole finds holes no check does: three fighters stood in a festival they knew nothing of, and a
+beaten king heard of his own fall as news. The landing showed one more: a landmark hung on an entry that any talk
+draws on takes the place of better lines, so it stands as an entry of its own. Then the third round's replies when
+the owner has run it, and the fair test's.
+**Waiting on:** the Engine session, for its check of the landing, the third round's packs and the fair test's pack
+(its questions are re-rendered and handed over). The owner's game, through the Lodestar watch, for the nine flags.
