@@ -10741,6 +10741,7 @@ def _off(cls, field):
     return lambda L: L[cls][field]["off"]
 
 TEMPLATE_TRUTH = {
+    "fmg.size": lambda L, T: L["PhraseTable"]["length"]["off"],
     "task_hub.group_count": lambda L, T: T["group_table"]["count_off"],
     "task_hub.groups": lambda L, T: T["group_table"]["ptr_off"],
     "task_group.name": lambda L, T: T["group_table"]["name_off"],
@@ -11272,7 +11273,7 @@ def start_file_line(job, program):
     """The arguments a job's start file gives one of the package's programs: the text the owner runs, not a copy."""
     lines = [l.strip() for l in READ_JOBS[job].splitlines() if l.strip().startswith(program + " ")]
     assert len(lines) == 1, "the start file of %s runs %s %d times" % (job, program, len(lines))
-    return lines[0].split()[1:]
+    return lines[0].split(" > ")[0].split()[1:]  # (where it sends what the program prints is the command window's)
 
 
 def job_leads(paths):
@@ -11411,8 +11412,9 @@ def check_read_job(file, more):
              "the report was refused or cut", failures)
         probe = os.path.join(result.paths["appdata"], "EldenNet", "probe")
         folder = os.path.join(probe, job)
-        # Nothing of the job's in the probe's folder itself; what an older round left there stays.
-        need(sorted(os.listdir(probe)) == sorted([job, "shots"]) and
+        # Nothing of the job's in the probe's folder itself but the launcher's own last log; what an older round left there
+        # stays.
+        need(sorted(os.listdir(probe)) == sorted([job, "launcher-last.log", "shots"]) and
              sorted(os.listdir(os.path.join(probe, "shots"))) ==
              ["notes.txt", "shot-000000000-test.jpg", "shot-000123456-menu.jpg"],
              "the probe's folder: %s" % sorted(os.listdir(probe)), failures)

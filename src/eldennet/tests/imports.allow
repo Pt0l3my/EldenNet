@@ -85,9 +85,12 @@ ExitProcess
 ExitThread
 FileTimeToSystemTime
 FindClose
+FindCloseChangeNotification
+FindFirstChangeNotificationW
 FindFirstFileExA
 FindFirstFileExW
 FindFirstFileW
+FindNextChangeNotification
 FindNextFileA
 FindNextFileW
 FlushFileBuffers
@@ -218,6 +221,7 @@ SetFilePointerEx
 SetFileTime
 SetLastError
 SetStdHandle
+SetThreadPriority
 SetThreadpoolTimer
 SetThreadpoolWait
 SetUnhandledExceptionFilter

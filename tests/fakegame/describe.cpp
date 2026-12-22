@@ -649,7 +649,7 @@ int describe(HINSTANCE instance) {
         {"count", field(off(phrases, &phrases->count), "i32")}}},
       {"PhraseTable",
        {{"size", sizeof(FG::PhraseTable)},
-        {"size", field(offsetof(FG::PhraseTable, size), "u32")},
+        {"length", field(offsetof(FG::PhraseTable, size), "u32")},
         {"group_count", field(offsetof(FG::PhraseTable, group_count), "u32")},
         {"offsets_off", field(offsetof(FG::PhraseTable, entries), "u64")}}},
       {"PhraseGroup",
