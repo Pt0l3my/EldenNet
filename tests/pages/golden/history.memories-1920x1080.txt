@@ -75,36 +75,47 @@ fill    tint.select     0, 325  300x40
 fill    gold            0, 325    3x40  
 text    gold.hi        68, 333   68x25   glyphs 8 "Memories"
 line    rule           30, 365  240x1   
-segment ink.faint      33, 390    4x0    w2 v
-segment ink.faint      37, 384    3x6    r1 w2 ^
-segment ink.faint      40, 384    4x13   r1 w2 v
-segment ink.faint      43, 390    3x6    r1 w2 ^
-segment ink.faint      46, 390    4x0    r1 w2 v
-text    ink.mute       68, 375   64x30   glyphs 6 "System"
+segment ink.faint      33, 385    3x0    w2 v
+segment ink.faint      40, 385   10x0    w2 v
+segment ink.faint      33, 390   10x0    w2 v
+segment ink.faint      48, 390    3x0    w2 v
+segment ink.faint      33, 396    5x0    w2 v
+segment ink.faint      43, 396    8x0    w2 v
+stroke  ink.faint      34, 382    7x7    r3 w2
+stroke  ink.faint      42, 387    7x7    r3 w2
+stroke  ink.faint      37, 392    7x7    r3 w2
+text    ink.mute       68, 375   96x30   glyphs 9 "Behaviour"
 line    rule           30, 415  240x1   
-segment ink.faint      34, 440    8x8    w2 ^
-segment ink.faint      47, 437    3x0    w2 v
-segment ink.faint      45, 435    1x1    r1 w2 v
-segment ink.faint      45, 432    0x3    r1 w2 ^
-segment ink.faint      50, 437    0x1    w2 ^
-segment ink.faint      49, 438    0x1    r1 w2 ^
-segment ink.faint      48, 439    1x1    r1 w2 ^
-segment ink.faint      48, 440    1x1    r1 w2 ^
-segment ink.faint      46, 441    1x0    r1 w2 ^
-segment ink.faint      45, 441    1x0    r1 w2 ^
-segment ink.faint      44, 441    1x0    r1 w2 v
-segment ink.faint      43, 441    1x0    r1 w2 v
-segment ink.faint      42, 440    1x1    r1 w2 v
-segment ink.faint      41, 439    1x1    r1 w2 v
-segment ink.faint      41, 438    0x1    r1 w2 v
-segment ink.faint      41, 437    0x1    r1 w2 v
-segment ink.faint      41, 436    0x1    r1 w2 ^
-segment ink.faint      41, 434    0x1    r1 w2 ^
-segment ink.faint      41, 434    1x1    r1 w2 ^
-segment ink.faint      42, 433    1x1    r1 w2 ^
-segment ink.faint      43, 432    1x0    r1 w2 ^
-segment ink.faint      44, 432    1x0    r1 w2 ^
-text    ink.mute       68, 425   53x30   glyphs 5 "Tools"
+segment ink.faint      33, 440    4x0    w2 v
+segment ink.faint      37, 434    3x6    r1 w2 ^
+segment ink.faint      40, 434    4x13   r1 w2 v
+segment ink.faint      43, 440    3x6    r1 w2 ^
+segment ink.faint      46, 440    4x0    r1 w2 v
+text    ink.mute       68, 425   64x30   glyphs 6 "System"
+line    rule           30, 465  240x1   
+segment ink.faint      34, 490    8x8    w2 ^
+segment ink.faint      47, 487    3x0    w2 v
+segment ink.faint      45, 485    1x1    r1 w2 v
+segment ink.faint      45, 482    0x3    r1 w2 ^
+segment ink.faint      50, 487    0x1    w2 ^
+segment ink.faint      49, 488    0x1    r1 w2 ^
+segment ink.faint      48, 489    1x1    r1 w2 ^
+segment ink.faint      48, 490    1x1    r1 w2 ^
+segment ink.faint      46, 491    1x0    r1 w2 ^
+segment ink.faint      45, 491    1x0    r1 w2 ^
+segment ink.faint      44, 491    1x0    r1 w2 v
+segment ink.faint      43, 491    1x0    r1 w2 v
+segment ink.faint      42, 490    1x1    r1 w2 v
+segment ink.faint      41, 489    1x1    r1 w2 v
+segment ink.faint      41, 488    0x1    r1 w2 v
+segment ink.faint      41, 487    0x1    r1 w2 v
+segment ink.faint      41, 486    0x1    r1 w2 ^
+segment ink.faint      41, 484    0x1    r1 w2 ^
+segment ink.faint      41, 484    1x1    r1 w2 ^
+segment ink.faint      42, 483    1x1    r1 w2 ^
+segment ink.faint      43, 482    1x0    r1 w2 ^
+segment ink.faint      44, 482    1x0    r1 w2 ^
+text    ink.mute       68, 475   53x30   glyphs 5 "Tools"
 line    rule           30, 900  240x1   
 segment ink.faint      49, 926    3x0    w2 v
 segment ink.faint      46, 930    2x2    w2 v
@@ -183,4 +194,4 @@ stroke  edge          508,1044   42x28   r3 w1
 text    ink.body      516,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     558,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1659,  86  224x46   r5 w3 clip1
-# 184 items, 6120 vertices, 19224 indices, 4 commands; check_draw_list: passes
+# 195 items, 6496 vertices, 20688 indices, 4 commands; check_draw_list: passes

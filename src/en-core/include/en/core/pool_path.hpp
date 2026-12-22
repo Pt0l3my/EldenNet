@@ -83,6 +83,7 @@ struct PoolJobInput {
   bool calm = false;                          // the core's calm (above), held kPoolCalmMs
   bool rest = false;                          // "Prepare lines now"'s: the title, or the calm without its hold
   const LightList* light = nullptr;           // the light check's keys (O224); null while features.light_check is off
+  Safety safety = Safety::Faithful;           // Behaviour::safety, for what a batch may hold
 };
 
 class PoolCache {

@@ -45,7 +45,8 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_steamid.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spill.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_c4.cpp)
-  target_link_libraries(en_shell_tests PRIVATE en_shell en_doctest)
+  # en_overlay for its settings' description, whose bounds are held to the core's.
+  target_link_libraries(en_shell_tests PRIVATE en_shell en_overlay en_doctest)
   add_test(NAME en_shell_tests COMMAND en_shell_tests)
 endif()
 

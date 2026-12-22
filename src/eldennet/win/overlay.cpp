@@ -276,7 +276,17 @@ SpaceState& space_state(const Shell& s) {
     sp.set_value("debug.record_sessions", s.settings.record_sessions);
     sp.set_value("debug.log_level", en::shell::to_string(s.settings.log_level));
     sp.set_value("journey.pictures", s.settings.journey_pictures);
-    sp.set_value(en::shell::kPoolJobsKey, s.settings.behaviour.pools.max_jobs_per_session);
+    for (const en::shell::SettingsEdit& v : en::shell::behaviour_values(s.settings.behaviour)) {  // the space keeps
+      if (v.is_text) {                                                                            // its own keys alone
+        sp.set_value(v.key, v.text);
+      } else if (!v.is_number) {
+        sp.set_value(v.key, v.flag);
+      } else if (v.number == std::floor(v.number)) {
+        sp.set_value(v.key, static_cast<std::int64_t>(v.number));
+      } else {
+        sp.set_value(v.key, v.number);
+      }
+    }
     const en::shell::ChatBoxSettings& c = s.settings.chat;
     g_space->chat = c;
     sp.set_value("chat.width", c.width);
@@ -570,9 +580,9 @@ void apply_changes(Shell& s, SpaceState& st, std::uint64_t now) {
     } else {
       continue;
     }
-    // A behaviour key (features.*, range.*; ARCH §11.5, WHY§476) goes to the core at the next step (ARCH §11.6); one
-    // the core would refuse (out of its bounds, or of the wrong type) is neither applied nor written, and the log names
-    // its key alone.
+    // A behaviour key (features.*, range.*, pacing.*; ARCH §11.5, WHY§476) goes to the core at the next step (ARCH
+    // §11.6); one the core would refuse (out of its bounds, or of the wrong type) is neither applied nor written, and
+    // the log names its key alone.
     if (en::shell::is_behaviour_key(c.key)) {
       en::core::Behaviour b;
       if (!en::shell::edit_behaviour(b, e) || en::core::check_behaviour(b)) {

@@ -125,6 +125,7 @@ struct OwnIn {
   // The light check's keys (O224), by persona; null while features.light_check is off. A live line that holds a key its
   // prompt holds no form of is a hard hit: in its first sentence the seed, later the line ends before it.
   const LightList* light = nullptr;
+  Safety safety = Safety::Faithful;  // Behaviour::safety, for the lint of a live line
 };
 
 // A line the Tarnished may answer for 10 s (NPC §5.9): the talk key opens a conversation with its speaker by target

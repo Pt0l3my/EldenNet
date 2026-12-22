@@ -388,12 +388,23 @@ TEST_CASE("barks: generated lines (pools, part b): a pool-only trigger speaks on
   for (const BarkNote* n : {said[1], said[2]}) {
     CHECK((n->text == "An invented first line." || n->text == "An invented second line."));
   }
-  // Without the cache, the seeds alone, and the pool-only trigger is silent again.
-  f.barks.set_pools(nullptr);
+  // O17: a line the player's settings refuse is as if the key did not hold it, a kept line or a card's own.
+  f.barks.set_refused([](std::string_view line) { return line.starts_with("An invented"); });
   f.run_to(f.now + 30000);
   f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1})});
   REQUIRE(f.admitted().size() == 4);
   CHECK(f.admitted()[3]->seed);
+  f.barks.set_refused([](std::string_view) { return true; });
+  f.run_to(f.now + 30000);
+  f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1})});
+  CHECK(f.admitted().size() == 4);  // nothing left to say: silence
+  f.barks.set_refused({});
+  // Without the cache, the seeds alone, and the pool-only trigger is silent again.
+  f.barks.set_pools(nullptr);
+  f.run_to(f.now + 30000);
+  f.step({f.event(augur::Engaged{card_ref(0x101, 0), augur::ActorRef::player(), augur::EngageVia::Hit, 1})});
+  REQUIRE(f.admitted().size() == 5);
+  CHECK(f.admitted()[4]->seed);
 }
 
 TEST_CASE("serving: a key's lines rotate, a speaker repeats only once it has said them all, the squad never twice") {

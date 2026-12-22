@@ -236,6 +236,11 @@ inline constexpr std::array<std::string_view, kNpcKindCount> kNpcKinds = {
 // see; one that names nothing changes nothing.
 [[nodiscard]] bool allow_key_form(std::string_view key) noexcept;
 
+// `safety.level` (O17): `faithful` keeps the game's dark themes, with no sexual content and no slur; `gentle` holds
+// back graphic gore too. Each checked in what a model writes and in the lines kept from it (speech_lint.hpp).
+enum class Safety : std::uint8_t { Faithful, Gentle };
+inline constexpr std::array<std::string_view, 2> kSafetyLevels = {"faithful", "gentle"};
+
 struct Behaviour {
   Features features;
   Ranges range;
@@ -244,6 +249,7 @@ struct Behaviour {
   Autonomy autonomy;
   Pools pools;
   KnowledgeLimits knowledge;
+  Safety safety = Safety::Faithful;
   AllowTable allow;
 
   friend bool operator==(const Behaviour&, const Behaviour&) = default;

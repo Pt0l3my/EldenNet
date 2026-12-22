@@ -1644,7 +1644,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 30> kStates = {
+constexpr std::array<std::string_view, 31> kStates = {
     "settings",
     "status",
     "errors",
@@ -1655,6 +1655,7 @@ constexpr std::array<std::string_view, 30> kStates = {
     kJobStates,
     kBudgets,
     kPoolsTopic,
+    kPacingWords,
     "selftest",
     "space.state",
     "ai.choices.dialogue",
@@ -2406,6 +2407,26 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       notes_.back().result = "ok";
       return answer(id, "", "");
     }
+    const auto preset = std::find_if(kPacingPresets.begin(), kPacingPresets.end(),
+                                     [&](const PacingPreset& p) { return p.command == name; });
+    if (preset != kPacingPresets.end()) {
+      if (facts.settings_refused) {
+        notes_.back().result = "not_now";
+        return answer(id, "not_now",
+                      "Your settings file has a problem: correct it first. System › Logs names the setting.");
+      }
+      const std::array<std::pair<std::string_view, json>, 6> values = {{{"pacing.gap_s", preset->gap_s},
+                                                                        {"pacing.group_gap_s", preset->group_gap_s},
+                                                                        {"pacing.window_s", kPresetWindowS},
+                                                                        {"pacing.fight_max", preset->fight_max},
+                                                                        {"pacing.idle_max", preset->idle_max},
+                                                                        {"pacing.talk_max", preset->talk_max}}};
+      for (const auto& [key, value] : values) {
+        if (const Setting* row = find(key); row != nullptr && !row->locked) change(*row, value);
+      }
+      notes_.back().result = "ok";
+      return answer(id, "", "");
+    }
     if (name == kPauseCommand) {
       // Pause AI for this session (D15): {"on": bool}, for the DLL to hand to the core; its state follows on `status`.
       const auto on = args.is_object() ? args.find("on") : args.end();
@@ -2561,6 +2582,7 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kJobStates) return jobs_body(facts);
   if (topic == kBudgets) return budgets_body(facts);
   if (topic == kPoolsTopic) return pools_body(facts);
+  if (topic == kPacingWords) return pacing_body();
   if (topic == "selftest") return selftest_body(facts);
   if (topic == "space.state") return space_state_body(facts);
   if (topic == kContentTopic) return content_body(facts);
@@ -2792,6 +2814,40 @@ std::string Space::report_command(const json& id, std::string_view name, json& a
   }
   note.result = "ok";
   return answer(id, "", "");
+}
+
+// Behaviour › Pacing's What this means: the values in words, from the values alone.
+json Space::pacing_body() const {
+  const auto value = [&](std::string_view key) -> double {
+    const auto v = values_.find(key);
+    const Setting* s = find(key);
+    const json& j = v != values_.end() ? *v : s != nullptr ? s->fallback : json(0);
+    return j.is_number() ? j.get<double>() : 0.0;
+  };
+  // 2.5 and 8, never 8.0: the values' steps are halves at the finest, a hand-written file's a tenth here.
+  const auto seconds = [](double v) {
+    const long long tenths = std::llround(v * 10);
+    return std::to_string(tenths / 10) + (tenths % 10 != 0 ? "." + std::to_string(tenths % 10) : "") + " s";
+  };
+  const double window = value("pacing.window_s");
+  const std::string per = window == 60 ? " a minute" : " every " + seconds(window);
+  const auto most = [&](std::string_view key, std::string_view one, std::string_view many, std::string_view none) {
+    const auto n = static_cast<std::size_t>(std::max(0.0, value(key)));
+    return n == 0 ? std::string(none) : "At most " + counted(n, one, many) + per + ".";
+  };
+  const double group = value("pacing.group_gap_s");
+  std::string between = "At least " + seconds(value("pacing.gap_s"));
+  if (group > value("pacing.gap_s")) between += ", and " + seconds(group) + " within one group in a fight";
+  json items = json::array();
+  const auto row = [&](std::string_view label, std::string words) {
+    items.push_back(json{{"label", label}, {"value", std::move(words)}});
+  };
+  row("In a fight", most("pacing.fight_max", "line", "lines", "Nobody speaks up."));
+  row("At rest", most("pacing.idle_max", "remark", "remarks", "Soldiers and passers-by make no remarks."));
+  row("Named characters", most("pacing.talk_max", "line", "lines", "They wait for you to speak."));
+  row("Between two lines", between + ".");
+  row("Replies to you", "Never limited.");
+  return json{{"items", std::move(items)}};
 }
 
 json Space::report_body(const SpaceFacts& f) const {

@@ -156,6 +156,7 @@ void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, 
   std::vector<std::string> names = self;
   for (const std::string& a : p.address_forms) names.push_back(a);
   LintContext lc;
+  lc.safety = in.safety;
   lc.archaic = p.reg == Register::ArchaicRegal;
   lc.openers = p.openers;
   lc.tics = tics;

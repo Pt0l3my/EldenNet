@@ -2688,7 +2688,7 @@ std::string Knowledge::since_line(std::size_t persona, const FlagState& fs, cons
 
 std::optional<Cue> Knowledge::cue(std::size_t persona, const FlagState& fs, const WorldView& view,
                                   const NewsRecord& news) const {
-  if (!fs.have_frame || !news.seen_pt || persona >= personas_.size()) return std::nullopt;
+  if (!news.on || !fs.have_frame || !news.seen_pt || persona >= personas_.size()) return std::nullopt;
   std::vector<KnownLine> lines = known_lines(persona, fs, view, news.seen);
   std::stable_sort(lines.begin(), lines.end(), [](const KnownLine& a, const KnownLine& b) {
     if (a.known.own_affairs != b.known.own_affairs) return a.known.own_affairs;

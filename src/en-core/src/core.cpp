@@ -324,6 +324,11 @@ void Core::init() {
   view_.cache = &id_cache_;
   barks_.set_content(&triggers_, &directory_);
   barks_.set_pools(&pools_.cache());
+  // O17: a line kept from a batch made at `faithful` is no line of `gentle`'s, so each is asked as it is about to show.
+  barks_.set_refused([this](std::string_view line) {
+    return behaviour_.safety == Safety::Gentle && pool_lint_ &&
+           hard_hit(pool_lint_->lexicon(), line, Safety::Gentle) == HardList::Safety;
+  });
 }
 
 void Core::set_game_build(std::string key) {
@@ -817,6 +822,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.own.decisions_bound_ms = net_.decisions_first_token_ms;
   in.own.decision_prompts = decision_prompts_;
   in.own.heard = &heard_;  // NPC §9.8: the lines of earlier steps, each an `answer`'s moment
+  in.own.safety = behaviour_.safety;
   in.own.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224
   BarkContext ctx;
   ctx.behaviour = &behaviour_;
@@ -930,8 +936,17 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.knowledge = content_loaded_ ? &known_ : nullptr;
   w.chat = behaviour_.features.chat;
   w.self_awareness = behaviour_.features.self_awareness;
+  w.safety = behaviour_.safety;
+  if (content_loaded_ && identity_.loaded()) {  // DESIGN §7.6: what the player lets each persona do
+    w.allows = [this](std::size_t persona, Allow key) {
+      return persona >= directory_.size() ||
+             allowed(identity_.types(), behaviour_.allow, persona_slots(directory_.persona(persona).id), key,
+                     std::nullopt);
+    };
+  }
   w.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224
-  w.news_cooldown_ms = std::int64_t{behaviour_.reactions.at(Reaction::News).cooldown_s} * 1000;  // O30
+  w.news = behaviour_.reactions.at(Reaction::News).on;  // O30
+  w.news_cooldown_ms = std::int64_t{behaviour_.reactions.at(Reaction::News).cooldown_s} * 1000;
   if (store_.mode() == StorePath::Mode::Choice) w.chat_held = kChoicePending;
   w.pages_held = backlog_.pages_held;
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;
@@ -1423,6 +1438,7 @@ PoolJobInput Core::pool_input(bool calm) {
   in.max_jobs = behaviour_.pools.max_jobs_per_session;
   in.calm = calm;
   in.light = behaviour_.features.light_check ? light_.get() : nullptr;  // O224
+  in.safety = behaviour_.safety;
   return in;
 }
 

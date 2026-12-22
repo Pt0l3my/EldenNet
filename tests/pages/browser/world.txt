@@ -1,4 +1,4 @@
-# eldennet: the browser view at increment 0.3, by GraceUI's space check (D265)
+# eldennet: the browser view at increment 0.4, by GraceUI's space check (D265)
 == this PC's browser
 rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
@@ -6,9 +6,9 @@ rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named
 rail: Map: absent
 rail: History (icon history): history.conversations, history.memories
-rail: Behaviour: absent
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
-rail: Tools (icon tools): tools.report
+rail: Tools (icon tools): tools.monitor, tools.report
 rail: Settings (icon gear): settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
@@ -564,10 +564,17 @@ page history.memories:
   Every named character EldenNet voices: who they appear to be, and your own notes on them.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
+page behaviour.conversation: present
+page behaviour.speaking: present
+page behaviour.combat: present
+page behaviour.awareness: present
+page behaviour.reactions: present
+page behaviour.pacing: present
 page system.status: present
 page system.performance: present
 page system.traces: present
 page system.logs: present
+page tools.monitor: present
 page tools.report: present
 page tools.workshop: absent
 page settings.interface: present
@@ -600,9 +607,9 @@ rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named
 rail: Map: absent
 rail: History (icon history): history.conversations, history.memories
-rail: Behaviour: absent
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
-rail: Tools (icon tools): tools.report
+rail: Tools (icon tools): tools.monitor, tools.report
 rail: Settings (icon gear): settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
@@ -1158,10 +1165,17 @@ page history.memories:
   Every named character EldenNet voices: who they appear to be, and your own notes on them.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
+page behaviour.conversation: present
+page behaviour.speaking: present
+page behaviour.combat: present
+page behaviour.awareness: present
+page behaviour.reactions: present
+page behaviour.pacing: present
 page system.status: present
 page system.performance: present
 page system.traces: present
 page system.logs: present
+page tools.monitor: present
 page tools.report: present
 page tools.workshop: absent
 page settings.interface: present
@@ -1194,9 +1208,9 @@ rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named
 rail: Map: absent
 rail: History (icon history): history.conversations, history.memories
-rail: Behaviour: absent
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
-rail: Tools (icon tools): tools.report, tools.workshop
+rail: Tools (icon tools): tools.monitor, tools.report, tools.workshop
 rail: Settings (icon gear): settings.interface, settings.developer
 rail: Docs (icon book): docs
 rail: Content packs (icon cube): content
@@ -1754,10 +1768,17 @@ page history.memories:
   Every named character EldenNet voices: who they appear to be, and your own notes on them.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
+page behaviour.conversation: present
+page behaviour.speaking: present
+page behaviour.combat: present
+page behaviour.awareness: present
+page behaviour.reactions: present
+page behaviour.pacing: present
 page system.status: present
 page system.performance: present
 page system.traces: present
 page system.logs: present
+page tools.monitor: present
 page tools.report: present
 page tools.workshop: gate: Workshop shows EldenNet's raw workings: the text sent to the model and its replies, every event, and what each character knows. It contains spoilers. Open it for this session? | Open Workshop | Go back
 page tools.workshop:

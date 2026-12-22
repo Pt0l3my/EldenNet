@@ -158,7 +158,7 @@ bool meets_others(const Trigger& t) noexcept {
   return kind == "Engaged" || kind == "Struck" || kind == "FoeKilled";  // against_other's three
 }
 
-Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_other, const BarkWorld& w) const {
+Barks::Lines Barks::held_lines(const Trigger& t, const BarkActor& sp, bool vs_other, const BarkWorld& w) const {
   Lines out;
   const bool seeds = t.lines != LineSource::Pool;
   const bool pool = t.lines == LineSource::Pool || t.lines == LineSource::PoolThenSeed;
@@ -211,6 +211,16 @@ Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_othe
     for (std::size_t i = 0; i < lines.size(); ++i) {
       out.seeds.push_back(LineRef{seed_line_id(source, t.id, i), lines[i], false});
     }
+  }
+  return out;
+}
+
+Barks::Lines Barks::lines_of(const Trigger& t, const BarkActor& sp, bool vs_other, const BarkWorld& w) const {
+  Lines out = held_lines(t, sp, vs_other, w);
+  if (refused_) {
+    const auto no = [&](const LineRef& l) { return refused_(l.text); };
+    std::erase_if(out.generated, no);
+    std::erase_if(out.seeds, no);
   }
   return out;
 }

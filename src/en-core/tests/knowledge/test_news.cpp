@@ -217,6 +217,10 @@ TEST_CASE("the news cue's cooldown is the player's reactions.news.cooldown_s (O3
         r.cooldown_ms = 120'000;
         const std::optional<Cue> long_wait = w.knowledge.cue(p, fs, view, r);
         CHECK((!long_wait || long_wait->item != first->item));
+        // The player's switch off: no cue at all, whatever the cooldown.
+        r.on = false;
+        r.cued.clear();
+        CHECK_FALSE(w.knowledge.cue(p, fs, view, r));
       }
     }
   }
@@ -226,5 +230,6 @@ TEST_CASE("the news cue's cooldown is the player's reactions.news.cooldown_s (O3
   CHECK(b.reactions.at(Reaction::News).cooldown_s == 60);
   b.reactions.at(Reaction::News).cooldown_s = 21601;
   CHECK(check_behaviour(b) == std::optional<std::string>("reactions.news.cooldown_s"));
+  CHECK(ConversationWorld{}.news);
   CHECK(ConversationWorld{}.news_cooldown_ms == 60000);
 }

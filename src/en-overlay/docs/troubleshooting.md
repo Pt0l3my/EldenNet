@@ -196,6 +196,10 @@ and what became of each: played, not shown, held back or still waiting. **Why** 
 The usual ones are pacing (another line had just been said, or the same one too lately), an open conversation, a fight
 for a greeting, and a menu or a scene. A line waits its turn on purpose, so a rule in that column is not a fault.
 
+Three of Behaviour's pages change it. **Behaviour › Speaking up** says who may speak without being spoken to,
+**Behaviour › Reactions** which moments they speak up for and how long each waits, and **Behaviour › Pacing** how much
+is said in all, with Quiet, Default and Lively at its top.
+
 It tells only of people on your screen and of those you have met, so an empty table can also mean that nobody was near.
 
 ## When nothing shows in game

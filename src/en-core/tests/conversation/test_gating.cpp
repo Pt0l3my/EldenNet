@@ -78,7 +78,10 @@ TEST_CASE("conversable: each clause alone, in order") {
   c.dead = true;
   CHECK(conversable(p, w, 100000) == NotConversable::Dead);
   c.dead = false;
+  p.muted = true;  // the player's `dialogue` allowance, before its stage and its side
   p.hostile = true;
+  CHECK(conversable(p, w, 100000) == NotConversable::Muted);
+  p.muted = false;
   CHECK(conversable(p, w, 100000) == NotConversable::Hostile);
   p.hostile = false;
   p.attacked_at = 80000;

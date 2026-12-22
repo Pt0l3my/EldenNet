@@ -40,6 +40,7 @@
 #include <string_view>
 #include <vector>
 
+#include "en/core/behaviour.hpp"
 #include "en/core/event_log.hpp"
 #include "en/core/gate.hpp"  // Mono
 #include "en/core/identity.hpp"
@@ -141,6 +142,7 @@ struct PartnerFacts {
   bool summon = false;                  // the row's form is a summon
   bool hostile = false;                 // its live team is hostile
   bool holds_boss_bar = false;
+  bool muted = false;                   // the player's `dialogue` allowance refuses it (DESIGN §7.6)
   std::optional<Mono> attacked_at;      // the Tarnished last struck it
 };
 
@@ -169,10 +171,17 @@ struct ConversationWorld {
   const KnowledgeView* knowledge = nullptr;
   bool chat = true;
   bool self_awareness = true;
+  Safety safety = Safety::Faithful;  // the reply lint's level (O17)
+  // A persona's allowance (DESIGN §7.6), read for `dialogue`, `news` and `self_awareness`. Unset, before the types are
+  // loaded: everything is allowed.
+  std::function<bool(std::size_t persona, Allow key)> allows;
   // The light check's keys (light_check.hpp; O224), given while `features.light_check` is on: each reply's lint gets
   // its persona's keys that the reply's own prompt silences none of. None: the check is off.
   const LightList* light = nullptr;
-  // `reactions.news.cooldown_s` in milliseconds of play (O30; behaviour.hpp): an item cued within it is not cued again.
+  // `reactions.news` (O30; behaviour.hpp): off, no reply is cued to raise news, and the since-line stays, since it is
+  // what the persona knows, not a wish to say it; its cooldown in milliseconds of play: an item cued within it is not
+  // cued again.
+  bool news = true;
   std::int64_t news_cooldown_ms = 60000;
   // Named chat held (MEM §9.1: the rollback choice waits): the talk key opens nothing and toasts these words.
   std::string_view chat_held;

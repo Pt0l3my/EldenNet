@@ -491,6 +491,10 @@ struct Conversation::Impl {
     return cast()->active_stage(persona, *in->world.predicates, in->world.facts);
   }
 
+  [[nodiscard]] bool allows(std::size_t persona, Allow key) const {
+    return !in->world.allows || in->world.allows(persona, key);
+  }
+
   [[nodiscard]] PartnerFacts facts_of(const Candidate& c) const {
     PartnerFacts f;
     f.persona = &cast()->persona(c.binding.persona);
@@ -498,6 +502,7 @@ struct Conversation::Impl {
     f.chr = &snap()->chars[c.chr];
     f.summon = c.binding.form == "summon";
     f.hostile = hostile(*f.chr);
+    f.muted = !allows(c.binding.persona, Allow::Dialogue);
     for (const proto::BossBar& bar : snap()->boss.bars) f.holds_boss_bar = f.holds_boss_bar || bar.handle == f.chr->handle;
     if (const auto it = attacked_at.find(f.chr->handle.raw); it != attacked_at.end()) f.attacked_at = it->second;
     return f;
@@ -553,6 +558,7 @@ struct Conversation::Impl {
       }
     }
     rec.pt_now = snap() != nullptr && snap()->player ? static_cast<std::int64_t>(snap()->player->play_time_ms) : 0;
+    rec.on = in->world.news && allows(conv->persona, Allow::News);
     rec.cooldown_ms = in->world.news_cooldown_ms;
     const Persona& p = cast()->persona(conv->persona);
     if (const auto aw = p.record.find("awareness"); aw != p.record.end() && aw->is_object()) {
@@ -990,7 +996,7 @@ struct Conversation::Impl {
     if (const proto::Chr* c = conv ? chr_of(conv->handle) : nullptr; c != nullptr) {
       const auto hit = attacked_at.find(c->handle.raw);
       const bool fighting = hit != attacked_at.end() && now - hit->second < kStruckMs;
-      s.you_now = you_now(c->hp, fighting, in->world.self_awareness);
+      s.you_now = you_now(c->hp, fighting, in->world.self_awareness && allows(conv->persona, Allow::SelfAwareness));
     }
     // What the partner heard said lately (MEM §1.4): at most three lines.
     if (conv && in->world.just_now) s.just_now = in->world.just_now(conv->persona);
@@ -1038,6 +1044,7 @@ struct Conversation::Impl {
     for (const std::string& a : p.address_forms) names.push_back(a);
     LintContext lc;
     lc.regeneration = r.regenerated;
+    lc.safety = in->world.safety;
     lc.archaic = p.reg == Register::ArchaicRegal;
     lc.openers = p.openers;
     lc.tics = tics;
@@ -1803,8 +1810,8 @@ struct Conversation::Impl {
       conv->missing_since.reset();
       const PartnerFacts f = facts_of(*c);
       const Conscious st = f.persona->state_at(f.stage);
-      if (f.chr->dead || f.hostile || f.persona->chat_at(f.stage) != ChatMode::Allowed || st == Conscious::Asleep ||
-          st == Conscious::Senseless) {
+      if (f.chr->dead || f.hostile || f.muted || f.persona->chat_at(f.stage) != ChatMode::Allowed ||
+          st == Conscious::Asleep || st == Conscious::Senseless) {
         return end(EndReason::NpcState, true);
       }
       // Native talk with the partner (before S3: any native talk while the partner is within 3 m).
