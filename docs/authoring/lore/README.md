@@ -224,9 +224,17 @@ has `been`, the countries it has only `heard` of, its `kinds`, a later membershi
   an oath, an errand, a people seen from within. It opens nothing: the same criteria stand over both.
 - **A tie to a whole entry holds back every part, but gives only the parts that name no narrower audience.** For a
   narrower part write a second tie, to that part (B27: the royal house's knights).
-- **`about = ["<id>"]`** on an entry names the profiled people it is about. It is then never told to them, as rumour
-  or as fact, unless a tie of their own gives it. Use it for someone's fame; use a tie from inside for a people's or
-  a house's account.
+- **`about = "<id>"`** on an entry of `figures/` names the one profiled person it is about. It is then never told to
+  them, as rumour or as fact, unless a tie of their own gives it. Use it for someone's fame; use a tie from inside for
+  a people's or a house's account. The loader takes one id, and no other category (seen at the landing of 2026-12-22).
+- **To keep any other unit from one person**, give them a closed tie to it: `inside = true` with `when = ["false"]`, or
+  with the stage from which they may hold it. A plain tie with a later `when` keeps nothing back from someone who hears
+  the unit anyway, by their ground or their kind.
+- **A manner of speaking names no act.** `cadence` and `deflection` say how the words sound, or where the talk goes.
+  "A bow, a pause, then the words" was acted out in 18 replies of 24 (V2), and the game strips such a stage
+  direction only when it is marked as one.
+- **A person who tells no lie needs something true to say** about what they keep back, or the refusal itself in
+  their claims. Told only to say nothing of it, they deny it (V2).
 - **`apart = true`** in `[belongs]` is for one who has nothing to do with the land's common talk (the academy's queen,
   a child on a ruin): what everyone knows does not reach them. It says more than leaving out `folk`.
 - **`young = true`**, at the top of a profile, is for a child or one who speaks as a child. The prompt then says so

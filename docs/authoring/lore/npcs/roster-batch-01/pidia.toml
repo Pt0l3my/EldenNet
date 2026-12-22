@@ -20,6 +20,7 @@ deflections = [
 ]
 knows = [
   "The way to the storeroom goes over the manor's roofs, and few strangers find it.",
+  "Your wares are few and odd: some horns and fangs, a pot, an axe, a shield, an old map.",
 ]
 lexicon = []
 subjects = ["the odds and ends in the storeroom", "the puppets left in one servant's care",
@@ -58,6 +59,11 @@ kinds = ["lowly", "trader", "settled"]
 
 [[belongs.tie]]                     # the queen of the house he serves: a plain tie, as Iji's and Seluvis's
 to = "lore.figures.carian.rennala"
+
+[[belongs.tie]]                     # he sells from a storeroom: how the road's traders deal is not his to tell (V2)
+to     = "lore.customs.trade.wayside"
+when   = ["false"]
+inside = true
 
 [[belongs.tie]]                     # his own people, from inside (as Albus's)
 to     = "lore.peoples.albinaurics.made_folk"
