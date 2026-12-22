@@ -301,6 +301,64 @@ TEST_CASE("core barks: an idle remark, behind S8's calm gate; the talk key takes
   CHECK(f.notes.back().why == "epoch");
 }
 
+TEST_CASE("core barks: a soldier's own quiet line: its tick, one bark_live call, the answer shown and heard") {
+  Field f;
+  f.start(awake_content());
+  f.chars.push_back(idler({12, 0, 0}));
+  const auto calls = [&] {
+    std::vector<proto::LlmRequest> out;
+    for (const proto::LlmRequest& r : f.requests) {
+      if (const auto* c = std::get_if<proto::ChatRequest>(&r.body); c != nullptr && c->slot == proto::kBarkLive) {
+        out.push_back(r);
+      }
+    }
+    return out;
+  };
+  for (int i = 0; i < 1000 && calls().empty(); ++i) f.snaps(1);  // two periods of autonomy at most
+  REQUIRE(calls().size() == 1);
+  const proto::LlmRequest call = calls()[0];
+  CHECK(call.id >= kLiveLineRequests);
+  CHECK(call.id < kPoolRequests);
+  const auto& chat = std::get<proto::ChatRequest>(call.body);
+  CHECK(chat.purpose == proto::Purpose::OwnInitiative);
+  // Its row on AI › Requests: the core's note, with the card's label as its speaker.
+  CHECK(std::find_if(f.calls.begin(), f.calls.end(), [&](const CallNote& n) {
+          return n.request == call.id && n.speaker == "Castle soldier" && n.slot == proto::kBarkLive;
+        }) != f.calls.end());
+  proto::LlmEvent e;
+  e.kind = proto::EventKind::Ended;
+  e.id = call.id;
+  proto::ChatResult r;
+  r.text = "These boots let the water in.";
+  r.model = "invented-model";
+  e.chat = r;
+  (void)f.feed(CoreInput{e});
+  f.snaps(2);
+  const auto shown = std::find_if(f.notes.begin(), f.notes.end(), [&](const BarkNote& n) {
+    return n.what == BarkNote::What::Shown && n.text == "These boots let the water in.";
+  });
+  REQUIRE(shown != f.notes.end());
+  CHECK(shown->trigger == "autonomy");
+  CHECK(shown->live);
+  CHECK(shown->speaker == proto::ChrHandle{kSoldier});
+  const auto said = std::find_if(f.events.rbegin(), f.events.rend(),
+                                 [](const augur::Event& ev) { return std::holds_alternative<augur::NpcSaid>(ev.kind); });
+  REQUIRE(said != f.events.rend());
+  CHECK(std::get<augur::NpcSaid>(said->kind).motive == augur::Motive::Autonomy);
+  CHECK(said->event_class == augur::Class::K);
+  // A loading screen forgets a call under way: a late answer is nobody's.
+  for (int i = 0; i < 1000 && calls().size() < 2; ++i) f.snaps(1);
+  REQUIRE(calls().size() == 2);
+  f.t += 250;
+  (void)f.feed(in(loading(f.t)));
+  e.id = calls()[1].id;
+  (void)f.feed(CoreInput{e});
+  const auto late = std::count_if(f.notes.begin(), f.notes.end(), [](const BarkNote& n) {
+    return n.what == BarkNote::What::Shown && n.live;
+  });
+  CHECK(late == 1);
+}
+
 namespace {
 
 namespace fs = std::filesystem;
