@@ -941,6 +941,7 @@ def en_log_is_clean(result):
     need(os.environ.get("USER", "\0") not in text, "the DLL's log holds the user's name", failures)
     need("redacted" not in text, "the DLL's log redacted something it was given", failures)
     need("Wanderer" not in text, "the DLL's log holds the character's name", failures)
+    need("Brine Keeper" not in text, "the DLL's log holds a name of the game's", failures)
     return failures
 
 
@@ -972,8 +973,8 @@ def check_recordings(min_snaps):
             with open(path, encoding="utf-8") as f:
                 text = f.read()
             need("Wanderer" not in text and "Test W" not in text, "the character's name was recorded", failures)
-            need(not any(w in text for w in ("Ash Warden", "Quiet Vale", "Lantern")), "game text was recorded",
-                 failures)
+            need(not any(w in text for w in ("Ash Warden", "Brine Keeper", "Quiet Vale", "Lantern")),
+                 "game text was recorded", failures)
             # The part 9 tools on the real recording: rec-stats counts what the DLL wrote, and replay steps its inputs
             # through en-core again and answers the changes the DLL's core answered.
             stats_out, replay_out = path + ".stats.json", path + ".replay.json"
@@ -3230,7 +3231,8 @@ def check_talk_calls(r):
         failures.append("the browser: %s" % d["error"])
     rows = (d.get("calls") or {}).get("requests", {}).get("rows", [])
     row = next((x for x in rows if x.get("purpose") == "reply"), {})
-    need(row.get("slot") == "Conversation" and bool(row.get("speaker")) and
+    # The speaker as the fake game names its row 81100 (world.cpp's text table), never by the test persona's own record.
+    need(row.get("slot") == "Conversation" and row.get("speaker") == "Brine Keeper" and
          row.get("provider_model") == "invented-lantern-a on lantern-box" and row.get("outcome") == "shown" and
          row.get("tokens") == 36 and "first_token" in row and "first_token_ms" in row and "why" not in row,
          "the reply's row: %s" % row, failures)
@@ -4494,7 +4496,7 @@ case("launcher-eldennet-graceui-chatbox-pick", LGAME + ["--dll", "{eldennetdll}"
           "to it; labels, never names, in the call, and its one row in the playthrough's decisions table; no chat "
           "text in the log")
 # The box's foot and its scrolling (proposal 0012 §3.3, §3.4), through GraceUI's test build, among the crowd closer in
-# (--near-ring: the four bound at 2, 4, 6 and 12 m, a generic one at 10 m) in a narrow box at the large text size:
+# (--near-ring: five bound at 2, 4, 6, 12 and 14 m, a generic one at 10 m) in a narrow box at the large text size:
 # the partner and "+N more" at the foot, the others behind it; three lines and their replies, then PgUp scrolls back
 # and "Latest" shows, End brings the latest back, the pad's LB scrolls back and RB twice forward again (each press
 # held six frames through GraceUI's XInput filter, none seen by the game); at frame 3200 the player crosses into
@@ -4510,6 +4512,20 @@ FOOT_PRESSES = "2980:lb,3040:rb,3060:rb"
 FOOT_REPORTS = "1530,2850,3390"
 
 
+def install_fifth(paths):
+    """A fifth of the crowd, bound to the seventh actor (--actors 7, at 14 m), in this case's own copy of the overrides:
+    the others bear the game's own names for their rows since NPC §2.7, short enough for four of them to fit the foot."""
+    over = os.path.join(paths["appdata"], "EldenNet", "overrides")
+    with open(os.path.join(over, "personas", "rope_mender.toml"), encoding="utf-8") as f:
+        text = f.read()
+    with open(os.path.join(over, "personas", "sail_mender.toml"), "w", encoding="utf-8") as f:
+        f.write(text.replace("rope_mender", "sail_mender").replace("Rope-Mender", "Sail-Mender"))
+    with open(os.path.join(over, "identity", "personas.toml"), "a", encoding="utf-8") as f:
+        f.write('\n[[persona]]\nid = "sail_mender"\nfile = "personas/sail_mender.toml"\n'
+                'npc_params = [ { param = 81700, form = "default", expect_name_id = 0, verified = true } ]\n'
+                'test_only = true\n')
+
+
 def check_chatbox_foot(r):
     server = TALK_RUNS.pop(r.paths["case"], None)
     if server is not None:
@@ -4519,7 +4535,7 @@ def check_chatbox_foot(r):
                                  for f, e in sorted(steps.items())])
     print("hits at the end: %s" % chat_hits(r))
     failures = check_lines(("ELDENNET", "surfaces", {"state": "ready", "talk": "bound"}),
-                           ("ELDENNET", "content_load", {"ok": 1, "bound": 4}),
+                           ("ELDENNET", "content_load", {"ok": 1, "bound": 5}),
                            ("ELDENNET", "faces", {"type": "plain", "plain_cap": 1, "text": "NotoSans-Regular",
                                                   "name": "NotoSans-SemiBold", "ui": "NotoSans-Regular"}),
                            ("FAKEGAME", "block_crossed", {"frame": 3200}),
@@ -4548,14 +4564,15 @@ def check_chatbox_foot(r):
 
 
 case("launcher-eldennet-graceui-chatbox-foot", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--one-block", "--near-ring", "--block-at-frame", "3200", "--press-keys", FOOT_KEYS,
-          "--type-at", FOOT_TYPED, "--cursor-once", "--pointer", FOOT_POINTER, "--hits-file", "{hits}", "--pad-at",
+     game("--d3d12", "--calm", "--one-block", "--near-ring", "--actors", "7", "--block-at-frame", "3200",
+          "--press-keys", FOOT_KEYS, "--type-at", FOOT_TYPED, "--cursor-once", "--pointer", FOOT_POINTER, "--hits-file", "{hits}", "--pad-at",
           FOOT_PRESSES, "--grace-report", FOOT_REPORTS, frames=3400),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval", ELDENNET_TEST_HITS="{hits}"), timeout=300,
-     prepare=install_eldennet(FOOT_SETTINGS, probe=True, then=lambda p: (install_crowd(p), keep_plain_text(p))),
+     prepare=install_eldennet(FOOT_SETTINGS, probe=True, then=lambda p: (install_crowd(p), install_fifth(p),
+                                                                             keep_plain_text(p))),
      check=check_chatbox_foot,
-     what="The chat box's foot and scrolling among four characters close in, through GraceUI's test build: \"+N more\" "
+     what="The chat box's foot and scrolling among five characters close in, through GraceUI's test build: \"+N more\" "
           "in a narrow box under GraceUI's Plain text, PgUp and End, the pad's LB and RB, and the partner alone at the "
           "foot once the player has crossed into another block; no chat text in the log")
 # The gear's sheet by the pad alone (proposal 0012 §3.6), through GraceUI's test build: the talk chord opens the box (no
@@ -4668,6 +4685,8 @@ EDITOR_NOTES = "Hums an old road song when trade is slow, and calls every buyer 
 EDITOR_TYPED = " Taps the scales twice before he names a price."
 EDITOR_DRAFT = ['{"instructions": "Hums a road song while he weighs out rope. ', 'Swears by Saint Ombrel of the Hollow. ',
                 'Names a price, then waits.", "subjects": ["rope, oil and their prices", "the songs of the road"]}']
+EDITOR_CHARACTER = "test_glassblower"
+EDITOR_KIND = "card.vulgar_militia"
 EDITOR_RUNS = {}
 
 
@@ -4689,11 +4708,21 @@ def install_editor(paths):
                 'kind = "local"\nbase_url = "http://127.0.0.1:%d/own/v1"\n\n'
                 '[slots.dialogue]\nprovider = "lantern-box"\nmodel = "invented-lantern-a"\n' % server.port)
     paths["text_editor_shows"] = "Named NPCs|Your notes on how they speak|" + EDITOR_TYPED[:24]
-    # Every shipped persona but the pilot turned off: Named NPCs lists by name, and the walk's keys are a list of one row.
+    # Every shipped persona but the pilot turned off: Named NPCs lists by name, and the walk chooses its first row.
     folder = os.path.join(paths["appdata"], "EldenNet", "overrides")
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, "disable.toml"), "w", encoding="utf-8", newline="\n") as f:
         f.write("personas = [%s]\n" % ", ".join('"%s"' % i for i in shipped_but("kale")))
+    # A character of the tests' own (NPC §4.5), below the pilot in the list, whose row the walk chooses; its layer is
+    # saved through the same command as a persona's, which takes only one the page lists.
+    roster = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scenarios", "talk", "roster-overrides")
+    os.makedirs(os.path.join(folder, "characters"), exist_ok=True)
+    os.makedirs(os.path.join(folder, "identity"), exist_ok=True)
+    shutil.copy(os.path.join(roster, "characters", EDITOR_CHARACTER + ".toml"), os.path.join(folder, "characters"))
+    with open(os.path.join(folder, "identity", "characters.toml"), "w", encoding="utf-8", newline="\n") as f:
+        f.write('schema = 1\n\n[[character]]\nid = "%s"\nfile = "characters/%s.toml"\nbindings = '
+                '[ { param = 99000200, form = "default", expect_name_id = 99000200, verified = true } ]\n'
+                % (EDITOR_CHARACTER, EDITOR_CHARACTER))
 
 
 def pairing_code(paths, deadline):
@@ -4736,6 +4765,17 @@ def browse_editor(paths, out):
         out["stale"] = view.command("eldennet", "profile.save", {"target": "persona.kale", "rev": 0, "doc": doc})
         long_doc = dict(doc, reply_words_max=70)
         out["range"] = view.command("eldennet", "profile.save", {"target": "persona.kale", "rev": 1, "doc": long_doc})
+        out["character"] = view.command("eldennet", "profile.save",
+                                        {"target": "character." + EDITOR_CHARACTER, "rev": 0,
+                                         "doc": dict(doc, instructions="Wipes a clean pane twice while talking.")})
+        # A kind's notes, on Characters > NPC types: its card's own document, its layer, and the document after it.
+        view.sub("eldennet", "types.notes/" + EDITOR_KIND)
+        out["kind0"] = view.wait("eldennet", "types.notes/" + EDITOR_KIND, lambda b: b.get("fields"), timeout=10)
+        out["kind"] = view.command("eldennet", "profile.save",
+                                   {"target": EDITOR_KIND, "rev": 0,
+                                    "doc": {"instructions": "Spits before every shout.", "register": None,
+                                            "bark_words_max": 7}})
+        out["kind1"] = view.wait("eldennet", "types.notes/" + EDITOR_KIND, lambda b: b.get("rev") == 1, timeout=10)
         # A draft waits for the document to offer it (draft_help, its provider named): until EldenNet may call a model
         # (the gate's hold, ARCH §5.1), the document has draft_blocked instead, and a draft asked for is refused.
         try:
@@ -4855,6 +4895,30 @@ def check_graceui_editor(r):
         failures.append("the layer's files: %s" % e)
     need('target = "persona:kale"' in layer and "rev = 2" in layer and EDITOR_TYPED.strip() in layer and
          "base_hash = " in layer, "the layer: %r" % layer, failures)
+    # A character's layer, saved from the browser: a file of its own kind.
+    need(d.get("character", {}).get("ok") is True, "a character's save: %s" % d.get("character"), failures)
+    try:
+        with open(os.path.join(layers, "character-%s.toml" % EDITOR_CHARACTER), encoding="utf-8") as f:
+            own = f.read()
+    except OSError as e:
+        own = ""
+        failures.append("the character's layer: %s" % e)
+    need('target = "character:%s"' % EDITOR_CHARACTER in own and "rev = 1" in own and "Wipes a clean pane" in own,
+         "the character's layer: %r" % own, failures)
+    # A kind's: its document holds its own four fields, and the save writes a card's layer.
+    ids = [f.get("id") for f in (d.get("kind0") or {}).get("fields", [])]
+    need(ids == ["instructions", "subjects", "register", "bark_words_max"], "a kind's document: %s" % ids, failures)
+    need(d.get("kind", {}).get("ok") is True, "a kind's save: %s" % d.get("kind"), failures)
+    need((d.get("kind1") or {}).get("state", {}).get("word") in ("Saved", "Saved, with warnings"),
+         "a kind's document once saved: %s" % (d.get("kind1") or {}).get("state"), failures)
+    try:
+        with open(os.path.join(layers, EDITOR_KIND.replace(".", "-") + ".toml"), encoding="utf-8") as f:
+            kind = f.read()
+    except OSError as e:
+        kind = ""
+        failures.append("the kind's layer: %s" % e)
+    need('target = "card:vulgar_militia"' in kind and "bark_words_max = 7" in kind and "Spits before" in kind,
+         "the kind's layer: %r" % kind, failures)
     need("rev = 1" in bak and EDITOR_NOTES in bak and EDITOR_TYPED.strip() not in bak, "its .bak: %r" % bak, failures)
     # The device paired at home: refused EldenNet's sensitive commands and settings by GraceUI, before EldenNet sees
     # them; it reads the pages, sets an unmarked setting and checks a profile as this PC's browser does.
@@ -4885,7 +4949,7 @@ def check_graceui_editor(r):
         failures += any_line_kv(r, "ELDENNET", "profile", kv)
     failures += any_line(r, "ELDENNET", "content_load", why="profile", ok=1)
     text = "\n".join(l for l in r.lines if l.startswith("ELDENNET "))
-    for secret in ("Hums", "road song", "Taps the scales", "haggles", "Ombrel"):
+    for secret in ("Hums", "road song", "Taps the scales", "haggles", "Ombrel", "clean pane"):
         need(secret not in text, "the log holds the player's text or the draft (%s)" % secret, failures)
     need(not any(e.get("name") in ("providers.add", "providers.remove", "providers.key") for e in
                  r.events("ELDENNET", "page")), "a device's sensitive command reached EldenNet", failures)

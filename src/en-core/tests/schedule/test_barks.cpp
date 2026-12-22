@@ -1,19 +1,24 @@
 // The bark scheduler on a simulated clock (barks.hpp, serving.hpp; NPC §9.4–§9.6, §9.11): a line from event to view
 // to BarkShown and its K NpcSaid; the draw-time deadline and the core's own grace; the input epoch; the quiet after a
 // conversation; pool-only triggers silent; serving's ring, speaker sets and the squad's last line; the death gloat;
+// a card's own live line (live_lines.hpp; NPC §9.9): its call and prompt, its gates, silence and refusals, who answers;
 // and NPC §9.11's busy fight line for line, both cases, with its checks set in the test (a world Augur cannot stage
 // before S7: NPC pairs and a persona ally). Every character is invented; the lines are the shipped cards' seeds.
 #include <doctest.h>
 
 #include <algorithm>
+#include <iterator>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "../identity/who_rig.hpp"
 #include "en/augur/golden.hpp"
 #include "en/augur/words.hpp"
 #include "en/core/barks.hpp"
+#include "en/core/core.hpp"  // builtin_content
 #include "en/core/pool_path.hpp"
+#include "en/core/speech_sanitizer.hpp"
 
 using namespace en;
 using namespace en::core;
@@ -48,6 +53,14 @@ struct Fight {
   std::vector<std::uint32_t> to_ack;
   std::uint64_t steps = 0;
   OwnHost host;  // a persona's stage, when a case sets it
+  Heard heard;           // NPC §9.8: the lines of earlier steps, as the core keeps them
+  bool hearing = false;  // a case that lets the lines shown be heard
+  LiveIn live;           // a card's own live line (NPC §9.9), where a case lets a call go
+  std::optional<proto::LlmEvent> answer;  // the event of the next step
+  std::vector<proto::LlmRequest> asked;
+  std::vector<proto::RequestId> cancelled;
+  std::vector<CallNote> calls;
+  std::vector<std::uint32_t> live_ids;  // live lines asked for, not on view yet
 
   Fight() {
     // A persona ally with combat seeds of its own, built by hand (the persona files' combat seeds are slice 8's).
@@ -160,14 +173,36 @@ struct Fight {
     in.events = &events;
     in.world = world();
     in.own.host = host;
+    heard.expire(now);
+    if (hearing) in.own.heard = &heard;
+    in.live = live;
+    in.live.heard = &heard;
+    const std::optional<proto::LlmEvent> ev = std::exchange(answer, std::nullopt);
+    in.live.llm = ev ? &*ev : nullptr;
     take(barks.step(std::move(in), ctx));
   }
   void take(BarksOut out) {
     for (const BarkNote& n : out.notes) {
       notes.push_back(n);
-      if (n.what == BarkNote::What::Admitted && ack) to_ack.push_back(n.id);
+      if (n.what == BarkNote::What::Admitted && n.live) {
+        live_ids.push_back(n.id);
+      } else if (n.what == BarkNote::What::Admitted && ack) {
+        to_ack.push_back(n.id);
+      }
     }
-    for (augur::Event& e : out.said) said.push_back(std::move(e));
+    for (const proto::BarkView& v : out.views) {
+      if (std::erase(live_ids, v.id) != 0 && ack) to_ack.push_back(v.id);
+    }
+    std::move(out.requests.begin(), out.requests.end(), std::back_inserter(asked));
+    cancelled.insert(cancelled.end(), out.cancels.begin(), out.cancels.end());
+    std::move(out.calls.begin(), out.calls.end(), std::back_inserter(calls));
+    for (augur::Event& e : out.said) {
+      e.id = augur::EventId{1000000 + said.size(), 0};
+      const auto& s = std::get<augur::NpcSaid>(e.kind);
+      heard.add(HeardLine{e, who(s.speaker.handle.raw).name, s.to ? who(s.to->handle.raw).name : std::string(), now,
+                          now + 6000});
+      said.push_back(std::move(e));
+    }
     refused = std::move(out.refused);
     views = std::move(out.views);
   }
@@ -608,4 +643,356 @@ TEST_CASE("barks: a persona at a stage that bars its combat keys says none; at a
     const nlohmann::json& set = stage == 2 ? own_set.at("struck_hard") : f.personas.persona(0).record["seed"]["struck_hard"];
     CHECK(std::find(set.begin(), set.end(), said[0]->text) != set.end());
   }
+}
+
+namespace {
+
+// Three soldiers of one camp at rest, the Tarnished 12 m off and unseen, their sleep signal verified and reading them
+// awake (S8): A stands at its post, C 14 m from it, and B walks up to A.
+struct Camp : Fight {
+  enum : std::uint64_t { A = 0x101, B = 0x102, C = 0x103 };
+  Camp() {
+    checks.s8_sleep["card:godrick_soldier"] = ci();
+    hearing = true;
+    card(A, "godrick_soldier", {12, 0, 0}, 1);
+    card(B, "godrick_soldier", {12, 30, 0}, 1);
+    card(C, "godrick_soldier", {12, -14, 0}, 1);
+    for (BarkActor& a : actors) {
+      a.engaged = false;
+      a.asleep = false;
+    }
+    step();
+  }
+  void meet() {
+    who(B).pos = {12, 3, 0};
+    who(B).dist_m = dist3(who(B).pos, {0, 0, 0});
+  }
+  const Card& soldier() const { return *id.cards().find("godrick_soldier"); }
+  bool seed_of(const std::string& key, const std::string& text) const {
+    const auto& lines = soldier().seed.at(key);
+    return std::find(lines.begin(), lines.end(), text) != lines.end();
+  }
+};
+
+}  // namespace
+
+TEST_CASE("barks: a camp at rest (NPC §9.8): one greets the one who came near, who answers, and it ends by itself") {
+  Camp f;
+  f.meet();
+  f.run_to(30000);
+  const auto lines = f.admitted();
+  // The example's three lines: A greets B, B answers, A answers back, and B is still cooling down.
+  REQUIRE(lines.size() == 3);
+  CHECK(lines[0]->trigger == "greet_npc");
+  CHECK(lines[0]->speaker.raw == Camp::A);  // the nearer the Tarnished
+  CHECK(f.seed_of("greet_npc", lines[0]->text));
+  CHECK(lines[1]->trigger == "answer");
+  CHECK(lines[1]->speaker.raw == Camp::B);
+  CHECK(f.seed_of("answer", lines[1]->text));
+  CHECK(lines[2]->trigger == "answer");
+  CHECK(lines[2]->speaker.raw == Camp::A);
+  CHECK(lines[2]->text != lines[1]->text);
+  CHECK(lines[1]->at - lines[0]->at >= 2500);  // the pacing's gap
+  REQUIRE(f.said.size() == 3);
+  for (std::size_t i = 0; i < 3; ++i) {
+    const auto& s = std::get<augur::NpcSaid>(f.said[i].kind);
+    REQUIRE(s.to);
+    CHECK(s.to->handle.raw == (s.speaker.handle.raw == Camp::A ? Camp::B : Camp::A));
+    CHECK(f.said[i].object == s.to);
+  }
+  // The pair greets again only after its 300 s, whoever comes near whom.
+  f.who(Camp::B).pos = {12, 30, 0};
+  f.run_to(60000);
+  f.meet();
+  f.run_to(90000);
+  CHECK(f.admitted().size() == 3);
+}
+
+TEST_CASE("barks: a greeting or an answer waits for no fight, S8's word, the ambient kinds and the player's switch") {
+  const auto silent = [](auto change) {
+    Camp f;
+    change(f);
+    f.meet();
+    f.run_to(12000);
+    return f.admitted().empty();
+  };
+  CHECK_FALSE(silent([](Camp&) {}));
+  CHECK(silent([](Camp& f) { f.checks.s8_sleep.clear(); }));                        // S8 not verified
+  CHECK(silent([](Camp& f) { f.who(Camp::A).asleep = f.who(Camp::B).asleep = true; }));
+  CHECK(silent([](Camp& f) { f.who(Camp::C).engaged = true; }));                    // a fight beside them
+  CHECK(silent([](Camp& f) { f.behaviour.features.npc_to_npc = false; }));
+  CHECK(silent([](Camp& f) { f.behaviour.reactions.at(Reaction::GreetNpc).on = false; }));
+  CHECK(silent([](Camp& f) { f.who(Camp::A).side.value += 1; }));                    // not of one side
+  // One asleep: the other way round, and no answer from a sleeper.
+  Camp f;
+  f.who(Camp::A).asleep = true;
+  f.meet();
+  f.run_to(12000);
+  REQUIRE(f.admitted().size() == 1);
+  CHECK(f.admitted()[0]->speaker.raw == Camp::B);
+}
+
+TEST_CASE("barks: a mutter to no one is answered by the nearest card of its side, unless a persona of it heard") {
+  Camp f;
+  const auto mutter = [&] {
+    augur::Event e;
+    e.id = augur::EventId{500000 + f.steps, 0};
+    e.t_mono_ms = f.now;
+    e.kind = augur::NpcSaid{f.who(Camp::C).ref, std::nullopt, std::make_shared<const std::string>("Long night."),
+                            std::nullopt, 1, motive_of(Reaction::Idle), std::nullopt};
+    f.heard.add(HeardLine{e, "Soldier", "", f.now, f.now + 6000});
+  };
+  mutter();
+  f.run_to(2000);  // before the one who muttered may answer back, a gap later
+  REQUIRE(f.admitted().size() == 1);
+  CHECK(f.admitted()[0]->trigger == "answer");
+  CHECK(f.admitted()[0]->speaker.raw == Camp::A);
+  CHECK(f.said.size() == 1);
+  // Its generated lines for a mutter come first, from the key of their own.
+  PoolCache pools;
+  f.barks.set_pools(&pools);
+  proto::db::PoolRows r;
+  r.card = f.soldier().id;
+  r.card_hash = f.soldier().hash;
+  r.variant = f.soldier().variants[0].id;
+  r.lines = {{21, r.card + "@" + r.card_hash + "/" + r.variant + "/answer:idle/-:-:-", "Longer than the last one."}};
+  pools.fill(r);
+  f.run_to(40000);
+  const std::size_t earlier = f.admitted().size();
+  mutter();
+  f.run_to(42000);
+  REQUIRE(f.admitted().size() == earlier + 1);
+  CHECK(f.admitted().back()->text == "Longer than the last one.");
+  CHECK_FALSE(f.admitted().back()->seed);
+  // A persona of the camp's side within hearing: its own to answer, or to leave.
+  f.run_to(80000);
+  const std::size_t before = f.admitted().size();
+  BarkActor& p = f.ally(0x301, {12, -10, 0});
+  p.engaged = false;
+  p.side = f.who(Camp::C).side;
+  mutter();
+  f.run_to(83000);
+  CHECK(f.admitted().size() == before);
+}
+
+namespace {
+
+// The camp with a model to call: one soldier's own thought on its autonomy tick (NPC §9.9).
+struct Quiet : Camp {
+  Lexicon lexicon = lexicon_of(pack_of(shipped_with()));
+  SpeechSanitizer sanitizer;
+  std::vector<ContentFile> prompts;
+  std::vector<std::string> names = {"Galen Ashmark"};
+
+  Quiet() {
+    for (const ContentFile& f : builtin_content()) {
+      if (f.path.starts_with("prompts/pool/") || f.path.starts_with("prompts/live/") ||
+          f.path.starts_with("prompts/registers/")) {
+        prompts.push_back(f);
+      }
+    }
+    live.speech = true;
+    live.prompts = prompts;
+    live.words = &id.cards().words;
+    live.lexicon = &lexicon;
+    live.sanitizer = &sanitizer;
+    live.player_names = names;
+  }
+  // The autonomy ticks of these on the next step, a tenth of a second on.
+  void tick(std::vector<std::uint64_t> who_of) {
+    now += 100;
+    std::vector<augur::Event> ev;
+    for (const std::uint64_t h : who_of) ev.push_back(event(augur::AutonomyTick{who(h).ref}));
+    step(std::move(ev));
+  }
+  void reply(std::string text, proto::ErrorClass error = proto::ErrorClass::None) {
+    proto::LlmEvent e;
+    e.kind = proto::EventKind::Ended;
+    e.id = asked.back().id;
+    e.chat.emplace();
+    e.chat->text = std::move(text);
+    e.chat->error = error;
+    answer = std::move(e);
+    now += 100;
+    step();
+  }
+  // The why of each live line let go.
+  std::vector<std::string> let_go() const {
+    std::vector<std::string> out;
+    for (const BarkNote& n : notes) {
+      if (n.live && n.what == BarkNote::What::Dropped) out.push_back(n.why);
+    }
+    return out;
+  }
+  std::size_t shown() const {
+    return static_cast<std::size_t>(std::count_if(
+        notes.begin(), notes.end(), [](const BarkNote& n) { return n.live && n.what == BarkNote::What::Shown; }));
+  }
+  std::string prompt(proto::Role role) const {
+    std::string out;
+    for (const proto::Message& m : std::get<proto::ChatRequest>(asked.back().body).messages) {
+      if (m.role != role) continue;
+      for (const proto::Part& p : m.parts) out += p.text;
+    }
+    return out;
+  }
+};
+
+}  // namespace
+
+TEST_CASE("barks: a card's own live line (NPC §9.9): the nearest one's, on bark_live, shown and answered by its own") {
+  Quiet f;
+  f.tick({Camp::C, Camp::A});  // C 18 m off, A 12 m
+  REQUIRE(f.asked.size() == 1);
+  CHECK(f.asked[0].id >= kLiveLineRequests);
+  CHECK(f.asked[0].id < kMemoryRequests);
+  const auto& chat = std::get<proto::ChatRequest>(f.asked[0].body);
+  CHECK(chat.slot == proto::kBarkLive);
+  CHECK(chat.purpose == proto::Purpose::OwnInitiative);
+  CHECK(f.prompt(proto::Role::System).find(f.soldier().what_they_are) != std::string::npos);
+  const std::string task = f.prompt(proto::Role::User);
+  CHECK(task.find("One of their own is near.") != std::string::npos);  // C, 14 m from A; B is 30 m off
+  CHECK(task.find("to one of their own or to themselves") != std::string::npos);
+  CHECK(task.find("has just said") == std::string::npos);
+  CHECK(task.find("{{") == std::string::npos);
+  REQUIRE(f.calls.size() == 1);
+  CHECK(f.calls[0].what == CallNote::What::Sent);
+  CHECK(f.calls[0].speaker == f.soldier().label_fallback);
+  // One at a time: C's own tick asks for nothing while A's is out.
+  f.tick({Camp::C});
+  CHECK(f.asked.size() == 1);
+  f.reply("  \"The wind has teeth up here.\" ");
+  REQUIRE(f.views.size() == 1);
+  CHECK(f.views[0].text == "The wind has teeth up here.");
+  CHECK(f.views[0].speaker.raw == Camp::A);
+  CHECK(f.views[0].name == f.soldier().label_fallback);
+  CHECK_FALSE(f.barks.live().calling());
+  f.now += 100;
+  f.step();
+  CHECK(f.shown() == 1);
+  REQUIRE(f.said.size() == 1);
+  const auto& s = std::get<augur::NpcSaid>(f.said[0].kind);
+  CHECK(s.motive == augur::Motive::Autonomy);
+  CHECK_FALSE(s.to);
+  // C, the nearest of its own, answers it from its own lines, a gap later; A answers that, and there the talk ends, C's
+  // own answers cooling down (NPC §9.8's table).
+  f.run_to(f.now + 16000);
+  const auto lines = f.admitted();
+  REQUIRE(lines.size() == 3);
+  CHECK(lines[1]->trigger == "answer");
+  CHECK(lines[1]->speaker.raw == Camp::C);
+  CHECK(lines[2]->trigger == "answer");
+  CHECK(lines[2]->speaker.raw == Camp::A);
+}
+
+TEST_CASE("barks: a card's live line turns to its subjects by the clock, and knows its state, the hour and its lines") {
+  Quiet f;
+  Card posted = f.soldier();
+  posted.subjects = {"the long watch", "the bread that never comes"};
+  f.who(Camp::A).card = &posted;
+  f.who(Camp::A).hp = 0.3f;
+  f.who(Camp::C).pos = {12, -40, 0};
+  f.tick({Camp::A});
+  REQUIRE(f.asked.size() == 1);
+  std::string task = f.prompt(proto::Role::User);
+  const bool watch = task.find("Their thoughts may turn to the long watch.") != std::string::npos;
+  CHECK(watch != (task.find("Their thoughts may turn to the bread that never comes.") != std::string::npos));
+  CHECK(task.find("The speaker is badly hurt.") != std::string::npos);
+  CHECK(task.find("No one of their own is near.") != std::string::npos);
+  CHECK(task.find("says aloud now, to themselves.") != std::string::npos);
+  f.reply("Cold comfort, this post.");
+  f.run_to(f.now + 1000);
+  CHECK(f.shown() == 1);
+  // The next tick, a period later: the other subject; what it said a moment ago is told only within a minute.
+  f.run_to(f.now + 121000);
+  f.tick({Camp::A});
+  REQUIRE(f.asked.size() == 2);
+  task = f.prompt(proto::Role::User);
+  CHECK(watch == (task.find("Their thoughts may turn to the bread that never comes.") != std::string::npos));
+  CHECK(task.find("Cold comfort") == std::string::npos);
+  f.reply("Bread. I dream of bread.");
+  f.run_to(f.now + 40000);
+  f.behaviour.autonomy.period_s = 30;
+  f.barks.clear_generic();  // a rest lifts its cooldown, and forgets its lines too
+  f.tick({Camp::A});
+  REQUIRE(f.asked.size() == 3);
+  CHECK(f.prompt(proto::Role::User).find("I dream of bread") == std::string::npos);
+  f.reply("Hush now.");
+  f.run_to(f.now + 31000);
+  f.tick({Camp::A});
+  REQUIRE(f.asked.size() == 4);
+  CHECK(f.prompt(proto::Role::User).find("- \"Hush now.\"") != std::string::npos);
+}
+
+TEST_CASE("barks: a card's live line waits on the model, S8's word, a fight, an exchange and the switches") {
+  const auto asks = [](auto change) {
+    Quiet f;
+    change(f);
+    f.tick({Camp::A});
+    return f.asked.size() == 1;
+  };
+  CHECK(asks([](Quiet&) {}));
+  CHECK_FALSE(asks([](Quiet& f) { f.live.speech = false; }));
+  CHECK_FALSE(asks([](Quiet& f) { f.live.prompts = {}; }));
+  CHECK_FALSE(asks([](Quiet& f) { f.checks.s8_sleep.clear(); }));
+  CHECK_FALSE(asks([](Quiet& f) { f.who(Camp::A).asleep = true; }));
+  CHECK_FALSE(asks([](Quiet& f) { f.who(Camp::C).engaged = true; }));
+  CHECK_FALSE(asks([](Quiet& f) { f.who(Camp::A).dist_m = 21.0f; }));  // beyond range.hear_m
+  CHECK_FALSE(asks([](Quiet& f) { f.conversation_open = true; }));
+  CHECK_FALSE(asks([](Quiet& f) { f.behaviour.autonomy.enabled = false; }));
+  CHECK_FALSE(asks([](Quiet& f) { f.behaviour.features.barks = false; }));
+  CHECK(asks([](Quiet& f) { f.behaviour.features.speak_up = false; }));  // the personas' switch, not theirs
+  CHECK_FALSE(asks([](Quiet& f) {  // an exchange under way: someone has just greeted it
+    augur::Event e;
+    e.id = augur::EventId{500000, 0};
+    e.kind = augur::NpcSaid{f.who(Camp::C).ref, f.who(Camp::A).ref, std::make_shared<const std::string>("You there."),
+                            std::nullopt, 1, motive_of(Reaction::GreetNpc), std::nullopt};
+    f.heard.add(HeardLine{e, "Soldier", "Soldier", f.now, f.now + 6000});
+  }));
+}
+
+TEST_CASE("barks: a card's live line that fails, is silence or breaks the rules shows nothing, and keeps its period") {
+  const auto ends = [](std::string text, proto::ErrorClass error = proto::ErrorClass::None) {
+    Quiet f;
+    f.tick({Camp::A});
+    REQUIRE(f.asked.size() == 1);
+    f.reply(std::move(text), error);
+    f.run_to(f.now + 500);
+    CHECK(f.shown() == 0);
+    CHECK(f.views.empty());
+    f.tick({Camp::A});  // its period runs from the call
+    CHECK(f.asked.size() == 1);
+    REQUIRE(f.let_go().size() == 1);
+    return f.let_go()[0] + (f.calls.size() == 2 ? " withheld" : "");
+  };
+  CHECK(ends("", proto::ErrorClass::Server) == "failed");
+  CHECK(ends(".") == "silence");
+  CHECK(ends("") == "silence");
+  CHECK(ends("Galen Ashmark, I know that name.") == "failed withheld");
+  CHECK(ends("As an NPC I would say nothing here at all.") == "failed withheld");
+  // No answer in its time, a conversation, a new epoch and the speaker gone: the call is let go.
+  const auto cut = [](auto change) {
+    Quiet f;
+    f.tick({Camp::A});
+    REQUIRE(f.asked.size() == 1);
+    change(f);
+    f.now += 100;
+    f.step();
+    CHECK(f.cancelled == std::vector<proto::RequestId>{f.asked[0].id});
+    REQUIRE(f.let_go().size() == 1);
+    f.reply("Too late now.");
+    CHECK(f.views.empty());
+    return f.let_go()[0];
+  };
+  CHECK(cut([](Quiet& f) { f.now += kLiveCallMs; }) == "failed");
+  CHECK(cut([](Quiet& f) { f.conversation_open = true; }) == "conversation");
+  CHECK(cut([](Quiet& f) { ++f.epoch; }) == "epoch");
+  CHECK(cut([](Quiet& f) { f.who(Camp::A).dead = true; }) == "gone");
+  // A fight that starts before the answer: the line is not shown.
+  Quiet f;
+  f.tick({Camp::A});
+  f.who(Camp::C).engaged = true;
+  f.reply("The wind has teeth up here.");
+  CHECK(f.views.empty());
+  CHECK(f.let_go() == std::vector<std::string>{"gate:fight"});
 }

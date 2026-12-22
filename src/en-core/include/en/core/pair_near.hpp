@@ -11,8 +11,8 @@
 // Only pairs within the re-arm distance are held, so the state stays small. Each arrival is one CameNear{X, Y}: X the
 // one nearer the Tarnished (the one the player overhears best; ties by handle), Y the other.
 //
-// Which actors may pair is the caller's: two personas on the same side now (the same live team); cards (the same card)
-// come with the generic greetings and their pools (NPC §9.8; roadmap S13.2.n). Pure: it reads no clock but the world's.
+// Which actors may pair is the caller's: two personas, or two cards, on the same side (the same live team, or the same
+// card; NPC §9.8). Pure: it reads no clock but the world's.
 #include <cstddef>
 #include <cstdint>
 #include <functional>

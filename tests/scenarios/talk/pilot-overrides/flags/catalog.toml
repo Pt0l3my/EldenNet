@@ -682,6 +682,33 @@ verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
 
+[[flag]]
+alias = "devin.armed"
+id = 990206
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 2
+
+[[flag]]
+alias = "devin.avenged"
+id = 990207
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
+alias = "devin.gone"
+id = 990208
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
 # ---- S14.1.c's third batch, mirrored with invented ids (ci:pilot) ----
 
 [[flag]]

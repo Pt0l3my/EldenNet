@@ -8,6 +8,7 @@
 
 #include "../content/schema.hpp"     // words_of
 #include "en/core/speech_lint.hpp"  // lint_words
+#include "../content/wording.hpp"  // proper_words
 
 namespace en::core {
 
@@ -28,35 +29,6 @@ std::string lower(std::string_view s) {
 
 bool has_word(const std::vector<std::string>& words, std::string_view w) {
   return std::find(words.begin(), words.end(), w) != words.end();
-}
-
-// The capitalised words of a text that do not begin a sentence, without their punctuation and possessive. With
-// `from_start`, the first word counts too (a name's words).
-std::vector<std::string> proper_words(std::string_view text, bool from_start = false) {
-  std::vector<std::string> out;
-  bool initial = !from_start;
-  std::size_t i = 0;
-  while (i < text.size()) {
-    while (i < text.size() && text[i] == ' ') ++i;
-    std::size_t j = i;
-    while (j < text.size() && text[j] != ' ') ++j;
-    std::string_view token = text.substr(i, j - i);
-    i = j;
-    if (token.empty()) continue;
-    const char last = token.back();
-    while (!token.empty() && !((token.front() >= 'A' && token.front() <= 'Z') || (token.front() >= 'a' && token.front() <= 'z') ||
-                               (token.front() >= '0' && token.front() <= '9') || static_cast<unsigned char>(token.front()) >= 0x80)) {
-      token.remove_prefix(1);
-    }
-    while (!token.empty() && (token.back() == '.' || token.back() == ',' || token.back() == ';' || token.back() == ':' ||
-                              token.back() == '!' || token.back() == '?' || token.back() == ')' || token.back() == '"')) {
-      token.remove_suffix(1);
-    }
-    if (token.size() > 2 && token.substr(token.size() - 2) == "'s") token.remove_suffix(2);
-    if (!token.empty() && token.front() >= 'A' && token.front() <= 'Z' && !initial) out.emplace_back(token);
-    initial = last == '.' || last == '!' || last == '?' || last == ':';
-  }
-  return out;
 }
 
 // O207's floors: what a chain asks is what each of its levels asks (`&&`); a level asks what every one of its criteria
@@ -171,13 +143,14 @@ struct UnitLint {
 
   // KN8, for one text. `kind`: 'l' the library's, 'k' a known segment's, 's' a self segment's, 'n' a news line.
   // 'i' is a library text's `inside`: told to one who is in the thing, so it holds the second person. 'f' is a great
-  // foe's title or line (O216), for the player: impersonal, as the library's, and named by its own field.
+  // foe's title or line (O216), for the player: impersonal, as the library's, and named by its own field. 'b' is a
+  // line of a character's own profile (NPC §4.5): "You know:" introduces it, so it may speak to the character.
   void wording(const std::string& text, char kind, const std::vector<std::string>& lexicon, const std::string& file, std::size_t line,
                const std::string& where) {
     const std::string at = kind == 'i' ? where + ".inside" : kind == 'f' ? where : where + ".text";
     const std::vector<std::string> words = lint_words(text);
     const std::string low = lower(text);
-    for (const std::string& w : proper_words(text)) {
+    for (const std::string& w : wording::proper_words(text)) {
       const std::span<const std::string> pub = k.public_lexicon();
       const bool known = std::find(lexicon.begin(), lexicon.end(), w) != lexicon.end() ||
                          std::find(pub.begin(), pub.end(), w) != pub.end() ||
@@ -346,7 +319,7 @@ struct UnitLint {
     const auto file_of = [&](const Segment& seg) -> const std::string& { return n.file_of(seg); };
     for (const Segment& seg : n.segments) {
       level(seg.when, seg.spoiler, file_of(seg), seg.line, seg.at);
-      const char kind = seg.block == UnitBlock::Known ? 'k' : seg.block == UnitBlock::Self ? 's' : 'n';
+      const char kind = seg.bio ? 'b' : seg.block == UnitBlock::Known ? 'k' : seg.block == UnitBlock::Self ? 's' : 'n';
       parts(seg.parts, seg.when, seg.spoiler, *subject, kind, seg.lexicon, n.file);
       if (seg.block == UnitBlock::News) continue;
       for (const KnPart& p : seg.parts) {
@@ -557,7 +530,7 @@ std::string describe(const UnitFinding& f) {
 std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintState> states, const UnitLintOptions& options) {
   UnitLint lint{k, states, options, {}, {}, {}};
   for (const std::string& name : k.persona_names()) {
-    for (std::string& w : proper_words(name, true)) lint.names.push_back(std::move(w));
+    for (std::string& w : wording::proper_words(name, true)) lint.names.push_back(std::move(w));
   }
   lint.run();
   return std::move(lint.out);

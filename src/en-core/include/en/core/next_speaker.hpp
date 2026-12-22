@@ -23,7 +23,7 @@ inline constexpr std::size_t kNextSpeakerMaxOptions = 12;  // silence and at mos
 
 struct NextSpeaker {
   std::string label;                // its neutral label: A, B, …, the same in every pair it is in
-  std::string summary;              // its `public.summary` at its stage
+  std::string summary;              // who it is at its stage (Persona::summary_at)
   std::vector<std::string> stirs;   // what stirs it, its persona's `stirs`
 };
 

@@ -1,7 +1,15 @@
 // Identity: the persona index and the directory (identity.hpp; NPC §2.1, §2.3, §3.2; O45).
 #include "en/core/identity.hpp"
 
+#include <algorithm>
+
 namespace en::core {
+
+namespace {
+bool has(const std::vector<std::uint32_t>& sorted, std::uint32_t v) {
+  return std::binary_search(sorted.begin(), sorted.end(), v);
+}
+}  // namespace
 
 IdentityIndex IdentityIndex::build(const ContentPack& pack, Realm realm) {
   IdentityIndex ix;
@@ -17,7 +25,9 @@ IdentityIndex IdentityIndex::build(const ContentPack& pack, Realm realm) {
     if (row.character) {  // verified bindings alone (NPC §4.5)
       const auto bind = [&](std::string form, Binding::Path path) { return Binding{*at, std::move(form), true, path, true}; };
       for (const NpcParamRow& p : row.npc_params) {
-        if (p.verified) ix.character_by_param_.emplace(p.param, bind(p.form, Binding::Path::Param));
+        if (!p.verified) continue;
+        ix.character_by_param_.emplace(p.param, bind(p.form, Binding::Path::Param));
+        if (p.expect_name_id != 0) ix.checks_.push_back(CheckedRow{p.param, p.expect_name_id, true});
       }
       for (const EntityRow& e : row.entity_ids) {
         if (e.verified) ix.character_by_entity_.emplace(e.id, bind("default", Binding::Path::Entity));
@@ -29,6 +39,7 @@ IdentityIndex IdentityIndex::build(const ContentPack& pack, Realm realm) {
     }
     for (const NpcParamRow& p : row.npc_params) {
       ix.by_param_.emplace(p.param, Binding{*at, p.form, p.verified, Binding::Path::Param});
+      if (p.expect_name_id != 0) ix.checks_.push_back(CheckedRow{p.param, p.expect_name_id, false});
     }
     for (const EntityRow& e : row.entity_ids) {
       ix.by_entity_.emplace(e.id, Binding{*at, "default", e.verified, Binding::Path::Entity});
@@ -37,12 +48,28 @@ IdentityIndex IdentityIndex::build(const ContentPack& pack, Realm realm) {
   return ix;
 }
 
+void IdentityIndex::apply(const PackCheck& check) {
+  refused_ = check.refused;
+  held_ = check.held;
+  std::sort(refused_.begin(), refused_.end());
+  std::sort(held_.begin(), held_.end());
+  personas_off_ = check.state == PackCheck::State::Failed;
+}
+
+bool IdentityIndex::silenced(const proto::Chr& chr) const {
+  if (chr.param != 0 && has(held_, chr.param)) return true;
+  if (!personas_off_) return false;
+  return (chr.param != 0 && by_param_.contains(chr.param)) || (chr.entity != 0 && by_entity_.contains(chr.entity));
+}
+
 std::optional<Binding> IdentityIndex::resolve(const proto::Chr& chr) const {
-  if (const auto it = by_param_.find(chr.param); chr.param != 0 && it != by_param_.end()) return it->second;
+  if (silenced(chr)) return std::nullopt;
+  const bool row_ok = chr.param != 0 && !has(refused_, chr.param);
+  if (const auto it = by_param_.find(chr.param); row_ok && it != by_param_.end()) return it->second;
   if (const auto it = by_entity_.find(chr.entity); chr.entity != 0 && it != by_entity_.end()) return it->second;
   if (chr.model == kMountModel) return std::nullopt;  // rule (f): no character profile binds the mount
   std::optional<Binding> b;
-  if (const auto it = character_by_param_.find(chr.param); chr.param != 0 && it != character_by_param_.end()) {
+  if (const auto it = character_by_param_.find(chr.param); row_ok && it != character_by_param_.end()) {
     b = it->second;
   } else if (const auto en = character_by_entity_.find(chr.entity);
              chr.entity != 0 && en != character_by_entity_.end()) {
@@ -54,7 +81,7 @@ std::optional<Binding> IdentityIndex::resolve(const proto::Chr& chr) const {
 }
 
 std::optional<Binding> IdentityIndex::resolve_bar(const proto::Chr& chr, std::int32_t name_id) const {
-  if (name_id <= 0 || chr.model == kMountModel) return std::nullopt;
+  if (name_id <= 0 || chr.model == kMountModel || silenced(chr)) return std::nullopt;
   for (const Bar& b : by_bar_) {
     if (b.name_id != static_cast<std::uint32_t>(name_id)) continue;
     if (b.expect_param == 0 || b.expect_param == chr.param) return b.binding;

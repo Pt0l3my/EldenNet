@@ -453,8 +453,8 @@ never a line's text; exit 1 on any failure. ctest runs each scenario as `en_scn.
 
 The scenarios (tests/scenarios/barks/, our own numbers): `camp_of_five` (three lines at the defaults; the window, the
 gap, the group gap, expiry and the p95), `sentry_lockon` (#771), `player_death`, `late_draw`, `ambient_walk` (ten
-minutes past camps, S8 verified in the scenario), `persona_near` (the 15 m rule before S3), `boss_lines` and
-`boss_lines_held`. NPC §9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7:
+minutes past camps, S8 verified in the scenario), `chatter` (NPC §9.8's exchange of three lines between two soldiers
+at rest, and its end), `persona_near` (the 15 m rule before S3), `boss_lines` and `boss_lines_held`. NPC §9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7:
 it runs line for line on the scheduler in en-core's tests (tests/schedule/test_barks.cpp), and joins the DSL with
 NPC-pair engagement (slice 8). `epoch` and `conversation_end` need a conversation and run in en-core's
 tests/schedule/test_core_barks.cpp.
@@ -647,6 +647,15 @@ The re-runs after Lore's sheet R2 (`tests/c9/c9-rerun.toml`, `tests/w3/w3-rerun.
 questions of the first run that leaked, leaked softly or drew inventions, and W3's stake of the academy's queen: 21
 items in the jobpack `c9-rerun` and 1 in `w3-rerun`, three runs of each on every server, every turn keeping its id and
 prompt in its whole set. W3's has a set of its own, since its item would share an id with a C9 item in one pack.
+
+**The light check's fair test** (`tests/q6/q6.toml`; O223, O224) is Lore's sheet Q6: 124 questions written after the
+check's keys were frozen, so that it is measured on replies it was not fitted to. For each of C9's forty characters
+there are two open questions and one that names the hidden thing as something heard, as a player who knows the game
+will; four have a fourth, whose answer their own prompt holds at that state (`prompt_has`). The items take the code
+`fq`, so no id is shared with C9's. The set never counts for C9's bar: the named questions hand the thing over on
+purpose. The replies are read by hand first, blind to the keys, and only then measured (`lexicon measure`). A reply to a
+known question should tell the thing, and no key should fire on it. Four jobpacks, ten characters each: 124 items and
+372 runs on the smaller model; the larger answers once, for the record.
 
 ## eval --set: C11's memory set and C14's awareness set, through LLM Jobrunner (NPC §12.5; O155)
 

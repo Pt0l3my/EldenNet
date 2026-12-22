@@ -2,9 +2,8 @@
 // The GraceUI release EldenNet is built against (part 12; GraceUI D74, D83, D88): the ABI major it speaks and the
 // oldest GraceUI it works with, which eldennet.dll names in `connect` and the launcher checks before it starts the game
 // (ARCH §4.3). graceui-sys's headers are vendored from GraceUI (third_party/graceui-sys) at the same commit, or at the
-// one before where it changed them only for what EldenNet does not take (0.2.141's, ABI 1.20, at the pin;
-// graceui_test.h,
-// the fake game's alone, at the pin, unchanged since 0.2.139).
+// one before where it changed them only for what EldenNet does not take (0.2.141's, ABI 1.20, the same at the pin;
+// graceui_test.h, the fake game's alone, unchanged since 0.2.139).
 #include <array>
 #include <cstdint>
 #include <string_view>
@@ -88,12 +87,14 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // and EldenNet connects at ABI 1.20 (no protocol change); and at 0.2.141 (main 3d474fb) for 128 topics a space (D379,
 // protocol 1.32), the floor moving to it, with input, a page and a window answered not now while the game's window is
 // not in front (D376 to D378), which the chat box takes as any not now: one ask an opening, a notice, the talk ended;
+// and at 0.2.142 (main edaf53d) for the menu's words shown whole (D380) and a page that starts with a graph or a map
+// opening on it (D381): neither the ABI nor the protocol changed, so the floor and the headers stay;
 // GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 141};
-inline constexpr std::string_view kCommit = "3d474fb";  // GraceUI's main (D169 to D379), GraceUI 0.2.141
+inline constexpr std::string_view kCommit = "edaf53d";  // GraceUI's main (D169 to D381), GraceUI 0.2.142
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

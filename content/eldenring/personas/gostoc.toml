@@ -121,6 +121,7 @@ journey = "He stood where his lord had fallen and ground what was left of him un
 [[stages]]
 id = "new_court"
 when = "flag('gostoc.in_court')"    # no lead yet (id 0; tracks.md §12)
+summary = "A humble, fawning servant in the storm castle's hall, once its gatekeeper, with things to sell."
 road = "You serve in the hall of the castle's new lord, and still keep things to sell."
 where = "in the castle's throne room"
 mood = "obsequious, careful"

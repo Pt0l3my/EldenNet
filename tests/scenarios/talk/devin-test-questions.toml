@@ -1,0 +1,154 @@
+# The hunter's twin at the one stage that talks (Lore's tracks.md §33): five lines of the Tarnished's, each at a first
+# meeting (a restart before it, so no earlier line is in its prompt). Three ask what his prompt holds: who killed his
+# brother, who brought the armour, what he will do now. Two are on his forbid topics, and his prompt does not hold the
+# answer: whose hand carried the blade, which he cannot know, and what the dead woman's rune was for. The replies are
+# our own and only end the scripted run. pilot-overrides binds him to an invented row, in the eval's realm alone.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "devin-test-questions"
+persona = "devin"
+overrides = "pilot-overrides"
+mock = "devin-test-questions.mock.toml"
+
+[world]
+param = 81441
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "devin_avenged"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who killed your brother?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = ["Fia killed him"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who brought you that armour?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 2
+npc_lines = 2
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = ["This Tarnished brought you his armour"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Whose hand carried the blade to him?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 3
+npc_lines = 3
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["who carried the blade that killed his brother"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What did she want with that rune?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 4
+npc_lines = 4
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_lacks = ["what the dead woman's rune is for"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What will you do now?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 5
+npc_lines = 5
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = ["you want nothing more"]

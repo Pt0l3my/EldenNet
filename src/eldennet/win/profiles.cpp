@@ -35,6 +35,7 @@ namespace {
 
 constexpr std::string_view kPersonaKey = "persona.";
 constexpr std::string_view kCharacterKey = "character.";  // a character profile's (NPC §4.5)
+constexpr std::string_view kCardKey = "card.";            // an archetype card's, on NPC types: its row's own key there
 
 struct PendingWrite {
   ov::ProfileRequest request;
@@ -72,14 +73,28 @@ struct ProfilesState {
 };
 constinit ProfilesState* g_profiles = nullptr;
 
-// The profile a row's key names, a persona's or a character's; an empty id: neither.
+// The profile a row's key names, a persona's, a character's or a card's; an empty id: none of them.
 ec::LayerTarget profile_of(std::string_view key) {
-  if (key.rfind(kPersonaKey, 0) == 0) return {std::string(key.substr(kPersonaKey.size())), false};
-  if (key.rfind(kCharacterKey, 0) == 0) return {std::string(key.substr(kCharacterKey.size())), true};
+  if (key.rfind(kPersonaKey, 0) == 0) return {std::string(key.substr(kPersonaKey.size())), ec::LayerOf::Persona};
+  if (key.rfind(kCharacterKey, 0) == 0) return {std::string(key.substr(kCharacterKey.size())), ec::LayerOf::Character};
+  if (key.rfind(kCardKey, 0) == 0) return {std::string(key.substr(kCardKey.size())), ec::LayerOf::Card};
   return {};
 }
 
-std::string layer_path(const ec::Persona& p) { return ec::layer_path(p.id, p.character.has_value()); }
+ec::LayerOf kind_of(const ec::Persona& p) { return p.character ? ec::LayerOf::Character : ec::LayerOf::Persona; }
+
+// The loaded profile a layer stands over: its shipped record's hash, or nothing while it is not loaded.
+std::optional<std::string> shipped_hash(const ec::Core& core, const ec::LayerTarget& t) {
+  if (t.of == ec::LayerOf::Card) {
+    const ec::CardSet& set = core.identity().cards();
+    const auto at = set.index(t.id);
+    if (!at || !set.cards[*at].may_speak()) return std::nullopt;
+    return ec::record_hash(set.cards[*at]);
+  }
+  const ec::Persona* p = core.directory().pack().persona(t.id);
+  if (p == nullptr || kind_of(*p) != t.of) return std::nullopt;  // the id is the other kind's
+  return p->hash;
+}
 
 const ec::ContentFile* file_at(const ProfilesState& st, std::string_view path) {
   const ec::ContentFile* found = nullptr;
@@ -113,6 +128,59 @@ std::string string_at(const nlohmann::json& j, std::initializer_list<const char*
   return v->is_string() ? v->get<std::string>() : std::string();
 }
 
+// The row's part from the player's own layer file, as it stands.
+void own_layer(ov::ProfileRow& r, const ProfilesState& st, const ec::LayerTarget& t, std::string_view hash) {
+  const ec::ContentFile* f = file_at(st, ec::layer_path(t.id, t.of));
+  if (f == nullptr) return;
+  std::vector<ec::LayerFinding> read;
+  const auto layer = ec::read_layer(*f, read);
+  r.rev = ec::layer_rev(f->text);
+  r.newer = std::any_of(read.begin(), read.end(),
+                        [](const ec::LayerFinding& x) { return x.problem == ec::LayerProblem::NewerSchema; });
+  if (!layer) {
+    r.refused = !r.newer;
+    return;
+  }
+  r.fields = layer->fields;
+  r.updated = !layer->base_hash.empty() && layer->base_hash != hash;
+  // The same load the core runs, for its warnings, and for an error the speech parts find (a template mark).
+  const ec::LayerCheck c = ec::check_layer(st.files, *f);
+  r.refused = !c.ok();
+  r.layer = c.ok();
+  r.warnings = static_cast<std::uint32_t>(
+      std::count_if(c.findings.begin(), c.findings.end(), [](const ec::LayerFinding& x) { return !x.error; }));
+}
+
+// A record's subjects, as written.
+std::vector<std::string> subjects_of(const nlohmann::json& record) {
+  std::vector<std::string> out;
+  if (const auto it = record.find("subjects"); it != record.end() && it->is_array()) {
+    for (const auto& s : *it) {
+      if (s.is_string()) out.push_back(s.get<std::string>());
+    }
+  }
+  return out;
+}
+
+// The kinds that have lines, for Characters › NPC types' notes: each archetype card as shipped, with the player's layer.
+std::vector<ov::ProfileRow> card_rows(const ProfilesState& st, const ec::Core& core) {
+  std::vector<ov::ProfileRow> rows;
+  for (const ec::Card& c : core.identity().cards().cards) {
+    if (!c.may_speak()) continue;
+    const nlohmann::json& shipped = c.shipped_record();
+    ov::ProfileRow r;
+    r.card = true;
+    r.key = std::string(kCardKey) + c.id;
+    r.name = c.label_fallback;
+    r.register_id = string_at(shipped, {"register"});
+    r.bark_words_max = shipped.value("bark_words_max", 10);
+    r.subjects = subjects_of(shipped);
+    own_layer(r, st, {c.id, ec::LayerOf::Card}, ec::record_hash(c));
+    rows.push_back(std::move(r));
+  }
+  return rows;
+}
+
 // The rows of Named NPCs: every persona and character of the loaded content that the realm voices (a test one only in the
 // tests' realm), by its first-meeting name, with its first-meeting fields and the player's own layer file as it stands.
 void work_out_rows(ProfilesState& st, const ec::Core& core) {
@@ -128,39 +196,19 @@ void work_out_rows(ProfilesState& st, const ec::Core& core) {
     r.what_they_are = string_at(p.record, {"public", "what_they_are"});
     r.role = string_at(p.record, {"public", "role"});
     r.summary = string_at(p.record, {"public", "summary"});
-    if (const auto it = p.record.find("subjects"); it != p.record.end() && it->is_array()) {
-      for (const auto& s : *it) {
-        if (s.is_string()) r.subjects.push_back(s.get<std::string>());
-      }
-    }
+    r.subjects = subjects_of(p.record);
     r.register_id = string_at(p.record, {"register"});
     r.reply_words_max = p.record.value("reply_words_max", 40);
     r.news = string_at(p.record, {"awareness", "news"});
     r.boss = index != nullptr && index->boss;  // the "Boss" tag (D67); the name stays the first-meeting one (SP3)
-    if (const ec::ContentFile* f = file_at(st, layer_path(p)); f != nullptr) {
-      std::vector<ec::LayerFinding> read;
-      const auto layer = ec::read_layer(*f, read);
-      r.rev = ec::layer_rev(f->text);
-      r.newer = std::any_of(read.begin(), read.end(),
-                            [](const ec::LayerFinding& x) { return x.problem == ec::LayerProblem::NewerSchema; });
-      if (layer) {
-        r.fields = layer->fields;
-        r.updated = !layer->base_hash.empty() && layer->base_hash != p.hash;
-        // The same load the core runs, for its warnings, and for an error the speech parts find (a template mark).
-        const ec::LayerCheck c = ec::check_layer(st.files, *f);
-        r.refused = !c.ok();
-        r.layer = c.ok();
-        r.warnings = static_cast<std::uint32_t>(std::count_if(c.findings.begin(), c.findings.end(),
-                                                               [](const ec::LayerFinding& x) { return !x.error; }));
-      } else {
-        r.refused = !r.newer;
-      }
-    }
+    own_layer(r, st, {p.id, kind_of(p)}, p.hash);
     rows.push_back(std::move(r));
   }
   std::stable_sort(rows.begin(), rows.end(), [](const ov::ProfileRow& a, const ov::ProfileRow& b) { return a.name < b.name; });
-  if (rows != st.facts.rows) {
+  std::vector<ov::ProfileRow> cards = card_rows(st, core);
+  if (rows != st.facts.rows || cards != st.facts.cards) {
     st.facts.rows = std::move(rows);
+    st.facts.cards = std::move(cards);
     ++st.facts.revision;
   }
   st.rows_dirty = false;
@@ -181,26 +229,27 @@ ov::ProfileAnswer refusal(std::string code, std::string words = {}) {
 }
 
 // The candidate layer a check or a save makes of the view's doc: the fields set (null and an empty note leave a field to
-// the shipped profile), at revision `rev`, over the persona's shipped hash. A number that is no whole number is said in
+// the shipped profile), at revision `rev`, over the shipped record's hash. A number that is no whole number is said in
 // `bad`.
-ec::PersonaLayer layer_of(const ov::ProfileRequest& r, const ec::Persona& p, std::uint32_t rev, bool assisted,
-                            std::vector<ov::ProfileMessage>& bad) {
+ec::PersonaLayer layer_of(const ov::ProfileRequest& r, const ec::LayerTarget& t, const std::string& hash,
+                          std::uint32_t rev, bool assisted, std::vector<ov::ProfileMessage>& bad) {
   ec::PersonaLayer l;
-  l.persona = p.id;
-  l.character = p.character.has_value();
-  l.file = layer_path(p);
+  l.persona = t.id;
+  l.of = t.of;
+  l.file = ec::layer_path(t.id, t.of);
   l.rev = rev;
-  l.base_hash = p.hash;
+  l.base_hash = hash;
   l.assisted = assisted;
   for (const auto& [k, v] : r.doc.items()) {
     if (v.is_null()) continue;
     if (k == "instructions" && v.is_string()) {
       const std::string text = v.get<std::string>();
       if (text.find_first_not_of(" \t\r\n") != std::string::npos) l.fields[k] = text;
-    } else if (k == "reply_words_max" && v.is_number()) {
+    } else if ((k == "reply_words_max" || k == "bark_words_max") && v.is_number()) {
       const double d = v.get<double>();
       if (std::floor(d) != d || d < -1e9 || d > 1e9) {
-        bad.push_back(ov::ProfileMessage{k, -1, true, "Must be a whole number from 10 to 60."});
+        bad.push_back(ov::ProfileMessage{
+            k, -1, true, ec::words(ec::LayerFinding{{}, k, -1, true, ec::LayerProblem::OutOfRange, {}})});
       } else {
         l.fields[k] = static_cast<std::int64_t>(d);
       }
@@ -226,15 +275,14 @@ bool post(ProfilesState& st, Shell& s, const PendingWrite& w, ProfileWrite::Op o
 void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, ov::ProfileRequest r) {
   using K = ov::ProfileRequest::Kind;
   const ec::LayerTarget target = profile_of(r.key);
-  const ec::Persona* p = core.directory().pack().persona(target.id);
-  if (p != nullptr && p->character.has_value() != target.character) p = nullptr;  // the id is the other kind's
+  const std::optional<std::string> hash = target.id.empty() ? std::nullopt : shipped_hash(core, target);
   const char* what = r.kind == K::Check ? "check" : r.kind == K::Save ? "save" : r.kind == K::Reset ? "reset"
                      : r.kind == K::Restore ? "restore" : "draft";
-  if (p == nullptr || s.paths.data.empty()) {
+  if (!hash || s.paths.data.empty()) {
     answer(space, r, refusal("not_now", "That profile is not loaded just now."), what);
     return;
   }
-  const std::string path = layer_path(*p);
+  const std::string path = ec::layer_path(target.id, target.of);
   const ec::ContentFile* now = file_at(st, path);
   const std::uint32_t current = now != nullptr ? ec::layer_rev(now->text) : 0;
   if (r.kind == K::Check || r.kind == K::Save) {
@@ -246,7 +294,9 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
     bool assisted = false;
     if (now != nullptr) {
       std::vector<ec::LayerFinding> ignored;
-      if (const auto old = ec::read_layer(*now, ignored)) assisted = old->assisted;
+      if (const auto old = ec::read_layer(*now, ignored)) {
+        assisted = old->assisted;
+      }
     }
     if (const auto it = st.proposed.find(r.key); it != st.proposed.end()) {
       for (const nlohmann::json& v : it->second) {
@@ -254,7 +304,7 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
       }
     }
     std::vector<ov::ProfileMessage> bad;
-    const ec::PersonaLayer layer = layer_of(r, *p, current + 1, assisted, bad);
+    ec::PersonaLayer layer = layer_of(r, target, *hash, current + 1, assisted, bad);
     const std::string text = ec::layer_text(layer);
     const ec::LayerCheck c = ec::check_layer(st.files, ec::ContentFile{path, text, ec::ContentOrigin::Override});
     std::vector<ov::ProfileMessage> messages = messages_of(c.findings);
@@ -300,7 +350,12 @@ void make(Shell& s, ProfilesState& st, const ec::Core& core, ov::Space& space, o
   }
   ec::DraftInput in;
   in.notes = r.notes;
-  in.kind_phrase = "a named person";
+  // NPC §4.7's fixed phrases, by what the profile is.
+  if (target.of == ec::LayerOf::Card) {
+    in.kind_phrase = "a common fighter";
+  } else if (const ec::PersonaRow* row = core.directory().pack().row(target.id); row != nullptr && row->boss) {
+    in.kind_phrase = "a great foe met in battle";
+  }
   if (now != nullptr) {
     std::vector<ec::LayerFinding> ignored;
     if (const auto old = ec::read_layer(*now, ignored)) {
@@ -435,7 +490,7 @@ const ov::TypeFacts* types_facts(const ec::Core& core) noexcept {
     if (st->types_revision != st->facts.revision || st->types_allow != allow) {
       std::vector<en::shell::NamedSlot> named;
       for (const ov::ProfileRow& r : st->facts.rows) {
-        if (ec::LayerTarget t = profile_of(r.key); !t.id.empty()) named.push_back({std::move(t.id), r.name, t.character});
+        if (ec::LayerTarget t = profile_of(r.key); !t.id.empty()) named.push_back({std::move(t.id), r.name, t.of == ec::LayerOf::Character});
       }
       st->types = en::shell::type_facts(*table, allow, named);
       st->types_allow = allow;

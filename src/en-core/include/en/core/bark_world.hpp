@@ -80,6 +80,7 @@ struct BarkNote {
   Mono at = 0;
   std::string text;
   bool seed = true;
+  bool live = false;  // a card's own live line (live_lines.hpp)
   std::string why;  // Dropped: "late", "offscreen", "epoch", "interrupted", "gone", "gate:<held>"; an own line's
                     // also "silence", "failed", "expired", "ring", "motive", "conversation", "native_talk", "gap"
 
@@ -110,6 +111,7 @@ struct BarkActor {
   bool present = true;
   bool dead = false;
   std::optional<bool> asleep;  // S8's reading; empty before it
+  std::optional<float> hp;     // of its maximum, 0 to 1; empty when no maximum was read
   bool on_screen = false;
   bool hostile = false;   // to the Tarnished (teams.toml)
   augur::SideId side;     // the Tarnished's (none but the Tarnished before S7), its card, or its live team

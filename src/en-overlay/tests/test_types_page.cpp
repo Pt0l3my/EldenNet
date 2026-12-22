@@ -40,7 +40,12 @@ TEST_CASE("types page: the page data: the master list, the two documents, the co
   REQUIRE(page != nullptr);
   CHECK((*page)["master"]["topic"] == std::string(kTypesList));
   CHECK((*page)["master"]["detail"] == std::string(kTypesFamily));
-  REQUIRE((*page)["tabs"].size() == 2);
+  REQUIRE((*page)["tabs"].size() == 3);
+  // The player's notes over a type of fighter (NPC §4.5): the profile editor's own commands on a card's row.
+  const json& notes = (*page)["tabs"][2]["sections"][0]["blocks"][0];
+  CHECK(notes["kind"] == "editor");
+  CHECK(notes["topic"] == std::string(kNotesFamily));
+  CHECK(notes["editor"]["save"] == "profile.save");
   for (const char* c : {"allow.save", "allow.reset"}) {
     CAPTURE(c);
     CHECK(std::find(pages["commands"].begin(), pages["commands"].end(), c) != pages["commands"].end());

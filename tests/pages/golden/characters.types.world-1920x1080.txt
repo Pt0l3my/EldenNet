@@ -184,6 +184,7 @@ text    ink.mute      365, 778   42x25   clip1 glyphs 5 "Never"
 text    gold.hi       894, 201  155x22   clip1 glyphs 13 "What they may do"
 fill    gold          894, 232  154x3    clip1
 text    ink.mute     1078, 201  146x22   clip1 glyphs 13 "What moves them"
+text    ink.mute     1253, 201   97x22   clip1 glyphs 9 "Your notes"
 line    rule          894, 235  986x1    clip1
 fill    ground.2      894, 260  986x250  r5 clip1
 stroke  rule          894, 260  986x250  r5 w1 clip1
@@ -322,21 +323,23 @@ text    ink.faint     932,2758  101x25   a128 clip1 glyphs 10 "Not set here"
 text    ink.faint    1331,2758   25x25   a128 clip1 glyphs 2 "‹ ›"
 text    ink.mute      919,2798  489x25   clip1 glyphs 48 "Locked: for a later version: in this one, they only speak."
 text    ink.mute      919,2823  127x25   clip1 glyphs 13 "As shipped: Off"
-fill    ground.2      894,2893  986x230  r5 clip1
-stroke  rule          894,2893  986x230  r5 w1 clip1
+fill    ground.2      894,2893  986x260  r5 clip1
+stroke  rule          894,2893  986x260  r5 w1 clip1
 text    gold          919,2913   67x20   clip1 glyphs 7 "Related"
 line    rule          919,2943  936x1    clip1
-text    ink.hi        934,2957   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute     1231,2958  565x25   clip1 glyphs 56 "Every named character EldenNet voices: who they appear to be, and your own notes on them."
-text    gold         1820,2957    9x28   clip1 glyphs 1 "→"
-line    rule          919,2998  936x1    clip1
-text    ink.hi        934,3012  103x28   clip1 glyphs 10 "Speaking up"
-text    ink.mute     1231,3013  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
-text    gold         1820,3012    9x28   clip1 glyphs 1 "→"
-line    rule          919,3053  936x1    clip1
-text    ink.hi        934,3067   84x28   clip1 glyphs 9 "Reactions"
-text    ink.mute     1231,3068  565x25   clip1 glyphs 55 "The moments people react to, and how long each waits before the next."
-text    gold         1820,3067    9x28   clip1 glyphs 1 "→"
+text    ink.hi        934,2964   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute     1231,2953  557x25   clip1 glyphs 55 "Every named character EldenNet voices: who they appear to be, and "
+text    ink.mute     1231,2978  194x25   clip1 glyphs 19 "your own notes on them."
+text    gold         1820,2964    9x28   clip1 glyphs 1 "→"
+line    rule          919,3013  936x1    clip1
+text    ink.hi        934,3027  103x28   clip1 glyphs 10 "Speaking up"
+text    ink.mute     1231,3028  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
+text    gold         1820,3027    9x28   clip1 glyphs 1 "→"
+line    rule          919,3068  936x1    clip1
+text    ink.hi        934,3089   84x28   clip1 glyphs 9 "Reactions"
+text    ink.mute     1231,3078  540x25   clip1 glyphs 52 "The moments people react to, and how long each waits before the "
+text    ink.mute     1231,3103   42x25   clip1 glyphs 5 "next."
+text    gold         1820,3089    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1
@@ -355,4 +358,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 248  510x76   r5 w3 clip1
-# 247 items, 7898 vertices, 23667 indices, 4 commands; check_draw_list: passes
+# 248 items, 7934 vertices, 23721 indices, 4 commands; check_draw_list: passes

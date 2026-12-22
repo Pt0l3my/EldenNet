@@ -310,16 +310,19 @@ TEST_CASE("backend: the core's text and param look-ups are answered in the snaps
       CHECK_FALSE(t[1].text.has_value());  // the id's group holds no string for it
       CHECK_FALSE(t[2].text.has_value());  // no group holds the id
     }
-    if (rows == 1) {
+    if (r.io.last().new_params.size() == 2) {
       const auto& p = r.io.last().new_params[0];
       CHECK(p.id == 4100);
       REQUIRE(p.fields.size() == 2);
       CHECK(p.fields[0].value == 9001);
       CHECK(p.fields[1].value == 11);
+      // The table has no such row: answered, with no fields.
+      CHECK(r.io.last().new_params[1].id == 4999);
+      CHECK(r.io.last().new_params[1].fields.empty());
     }
   }
   CHECK(texts == 3);
-  CHECK(rows == 1);
+  CHECK(rows == 2);
 }
 
 TEST_CASE("backend: while loading only the lifecycle subset is read (R11)") {

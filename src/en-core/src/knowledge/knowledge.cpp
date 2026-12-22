@@ -1378,7 +1378,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
           for (const Audience& a : audience) {
             switch (a.who) {
               case Audience::Who::All:
-                offer(a.certainty, kAll, nullptr, to_string(a));
+                if (!be.apart) offer(a.certainty, kAll, nullptr, to_string(a));
                 break;
               case Audience::Who::Home:
                 if (has(ground, a.word)) offer(a.certainty, kGround, nullptr, to_string(a));

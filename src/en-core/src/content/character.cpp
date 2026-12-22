@@ -25,9 +25,10 @@ constexpr std::string_view kStages =
     "is no key of a character: a later truth is a knows_when entry, or a segment of its knowledge file "
     "(knowledge/npcs/<id>.toml); a persona has stages";
 
-constexpr std::array<Field, 5> kAwareness = {
+constexpr std::array<Field, 6> kAwareness = {
     regions("home", 3),
     choice("news", kNews),
+    choice("hears", kHears),
     moved("tie", kStages),
     moved("skip", kStages),
     moved("sleep_leads", kStages),
@@ -48,7 +49,7 @@ constexpr std::array<Field, 13> kSeed = {
     list("status_warn", 3, 3, 12),  list("idle", 3, 3, 12),        list("addressed", 3, 3, 12),
     list("greet_npc", 3, 3, 12)};
 constexpr Spec kSeedSpec{kSeed};
-constexpr std::array<Field, 36> kCharacter = {
+constexpr std::array<Field, 37> kCharacter = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
     choice("drafted", kDrafted),
@@ -58,6 +59,7 @@ constexpr std::array<Field, 36> kCharacter = {
     choice("speech", kSpeech),
     text("display_name_fallback", 0, 32),
     text("title", 0, 48),
+    boolean("young"),
     table("tags", &kTagsSpec),
     table("belongs", &kBelongsSpec),
     choice("register", kRegisters),
@@ -88,9 +90,9 @@ constexpr std::array<Field, 36> kCharacter = {
 };
 constexpr Spec kCharacterSpec{kCharacter};
 // What a bio that never speaks may hold: the seen fields, and what names it (NPC §4.5's silent bio).
-constexpr std::array<std::string_view, 12> kSeen = {"id",     "schema",   "drafted", "review",
+constexpr std::array<std::string_view, 13> kSeen = {"id",     "schema",   "drafted", "review",
                                                     "brief",  "speech",   "title",   "display_name_fallback",
-                                                    "public", "pronouns", "tags",    "belongs"};
+                                                    "public", "pronouns", "tags",    "belongs", "lexicon"};
 
 // ---- identity/characters.toml ----
 
@@ -293,6 +295,10 @@ std::optional<Persona> read_character(const ContentFile& file, const PersonaRow&
     seed->erase("greet_player");
   }
   nlohmann::json stage = {{"id", kCharacterStage}, {"when", "true"}, {"at", "here"}, {"hears", "all"}, {"state", "awake"}};
+  if (const auto aw = rec.find("awareness"); aw != rec.end() && aw->contains("hears")) {
+    stage["hears"] = (*aw)["hears"];
+    aw->erase("hears");
+  }
   if (!speaks) stage["chat"] = "mute";
   if (const auto it = rec.find("identity"); it != rec.end()) {
     stage["identity"] = *it;

@@ -28,8 +28,8 @@
 //   linked to its people and threaded through the others in the order of play. Nothing is drawn for a person not met.
 //   The foes fought (S14.3.f; O216) are steps of two chains of their own, always in the topic's own body: a great foe
 //   of knowledge/foes.toml from its first facing, with Lore's title and lines, and marked felled at its fall; any
-//   other foe once the Tarnished felled it and saw it fall. Places and the other foes' names wait for the game's text
-//   (S14.3.a). Nothing is published until the moments are read, and watching the
+//   other foe once the Tarnished felled it and saw it fall, by the name its bar showed, in plain words while the game's
+//   text is not read. Places wait for the text too (S14.3.a). Nothing is published until the moments are read, and watching the
 //   topic asks the DLL for them. A long journey comes in parts (GraceUI D364): `journey.graph_part/<journey>.<stretch>.
 //   <run>`, each closed stretch of play's runs of moments, which change no more; the topic's own body holds the people
 //   and the newest stretch's last run, and names the parts. Within GraceUI's limits, the newest moments are kept.
@@ -209,9 +209,10 @@ inline constexpr std::uint64_t kFellWindowMs = 10'000;
 using StageLines = std::function<std::optional<StageLine>(std::string_view persona, std::string_view stage)>;
 // Quest steps (S14.3.d): in `moments` (oldest first), for each person's stage whose Journey line `lines` gives, a
 // moment of kind Stage keyed by the event it stands at, with its title, line and picture, just before that event: by
-// default the first meeting at which the stage was theirs; for `journey_on = "seen"`, the first sighting (PersonaSeen)
-// or meeting while it was theirs; for `journey_on = "event"`, the first time it became theirs in play (StageChanged), a stage
-// whose `when` reads only the Tarnished's own act or a scene they are in (Lore's rule, held in review; NPC §3.1). A
+// default the first meeting at which the stage was theirs; for `journey_on = "seen"` (a base stage's only where it
+// refuses talk), the first sighting (PersonaSeen) or meeting while it was theirs; for `journey_on = "event"`, the first
+// time it became theirs in play (StageChanged), a stage whose `when` reads only the Tarnished's own act or a scene they
+// are in (Lore's rule, held in review; NPC §3.1). A
 // meeting's step takes the meeting's picture; a sighting's or a change's takes the one taken at it. A base stage's
 // moment is marked `base` and takes no picture: the plan shows its line on the person's card, never as a step
 // (WHY§1123). A death (Fell) takes the `journey_fell` line of the stage it recorded or, when that stage has none and
@@ -249,6 +250,7 @@ struct FoeFacts {
   std::string key;  // the entry's; for a foe with none, "b" and its first bar's name id, then "_2" and on for a repeat
   bool great = false;
   std::string title, faced, felled;  // the entry's, Lore's (O213); empty for a foe with none
+  std::string name;                  // as the game names its first bar (NPC §2.7), for a foe with no entry; may be empty
   std::vector<std::int64_t> bars;    // every bar's name id seen in its fights, in the order first seen
   std::string region;                // where it was first faced, as the stored event recorded it
   std::uint64_t first_id = 0, first_pt = 0;  // its first facing seen; its fall's, when no start of it was read

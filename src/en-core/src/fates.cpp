@@ -61,7 +61,7 @@ void FateLog::note(const BarkNote& n, bool own, const FateAt& at) {
   if (it == kept_.rend()) return;  // shown already, and ended or interrupted since; or older than the log
   if (n.what == BarkNote::What::Shown) {
     it->fate.result = LineFate::Result::Played;
-    it->fate.source = source_of(n.seed, own);
+    it->fate.source = source_of(n.seed, own || n.live);
     it->told = true;
   } else {
     it->fate.result = LineFate::Result::Dropped;

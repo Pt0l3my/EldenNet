@@ -269,8 +269,11 @@ bool ErBackend::text_phase_b(const GameThread& gt) {
 // ---- Params ----
 
 bool ErBackend::param_lookup(const GameThread& gt, proto::ParamKind kind, std::uint32_t id, proto::ParamRowInfo& out,
-                             bool* found) {
-  if (found != nullptr) *found = false;
+                             RowSeen& seen) {
+  seen = RowSeen::Unread;
+  out.param = kind;
+  out.id = id;
+  out.fields.clear();
   const ParamLayout* pl = d_.layout().find_param(proto::to_string(kind));
   if (pl == nullptr) return true;  // the layout reads no such param: answered with nothing
   const auto store = item_object(gt, Group::Params, Item::ParamStore);
@@ -322,17 +325,15 @@ bool ErBackend::param_lookup(const GameThread& gt, proto::ParamKind kind, std::u
         return false;
       }
       const ObjView view(bytes);
-      out.param = kind;
-      out.id = id;
-      out.fields.clear();
       for (std::size_t k = 0; k < pl->fields.size() && k < 8; ++k) {
         (void)out.fields.try_push_back(
             proto::ParamField{static_cast<std::uint8_t>(k), view.integer(&pl->fields[k]).value_or(0)});
       }
-      if (found != nullptr) *found = true;
+      seen = RowSeen::Found;
       return true;
     }
   }
+  seen = RowSeen::Missing;
   return true;
 }
 
@@ -342,8 +343,8 @@ PhaseA ErBackend::params_phase_a(const GameThread& gt) {
   // The known rows are found (ids only, never text: the layout's [selftest]), and each read reads its row's size.
   for (const std::uint32_t id : d_.layout().selftest().npc_param_ids) {
     proto::ParamRowInfo row;
-    bool found = false;
-    if (!param_lookup(gt, proto::ParamKind::NpcParam, id, row, &found) || !found) return PhaseA::Failed;
+    RowSeen seen = RowSeen::Unread;
+    if (!param_lookup(gt, proto::ParamKind::NpcParam, id, row, seen) || seen != RowSeen::Found) return PhaseA::Failed;
   }
   return PhaseA::Passed;
 }
@@ -373,9 +374,10 @@ void ErBackend::read_requests(const GameThread& gt, proto::WorldSnapshot& out) {
     const std::size_t take = std::min<std::size_t>({param_count_, opts_.params_per_tick, proto::kMaxNewParams});
     for (; done < take; ++done) {
       proto::ParamRowInfo row;
-      bool found = false;
-      if (!param_lookup(gt, param_asks_[done].kind, param_asks_[done].id, row, &found)) break;
-      if (found) (void)out.new_params.try_push_back(row);
+      RowSeen seen = RowSeen::Unread;
+      if (!param_lookup(gt, param_asks_[done].kind, param_asks_[done].id, row, seen)) break;
+      // A row the table lacks is answered with no fields; one read whose fields the layout doesn't name, not at all.
+      if (seen == RowSeen::Missing || row.fields.size() != 0) (void)out.new_params.try_push_back(row);
     }
   } else {
     done = param_count_;

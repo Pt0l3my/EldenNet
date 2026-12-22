@@ -15,7 +15,9 @@
 // `pools.max_jobs_per_session` jobs a session (0 is off). A variant's keys are its card's triggers whose lines are
 // `pool` or `pool_then_seed`, in triggers.toml's order: a combat trigger's `vs:tarnished` key, then its `vs:other` one
 // where its event can set two others against each other, and `idle`'s key where the Tarnished is (`{region}:{time}:-`)
-// for a card that says ambient lines. A key is filled when the store holds no state for it, or a `pending` one, or a
+// for a card that says ambient lines; then, for such a card, what it says to its own at rest (NPC §9.8): `greet_npc`,
+// and an answer once the line it answers has lines (`answer:idle`, `answer:greet_npc`), each with no place or hour in
+// it (`-:-:-`). A key is filled when the store holds no state for it, or a `pending` one, or a
 // `failed` one whose wait has passed; a key that is `ok` keeps its lines (no refill yet). A card that may not speak
 // asks for none. The job's reply is held to validate_pool_batch; a batch of 8 or more good lines goes into the store
 // (PoolPut) and the variant is read again, so serving has them at once. A failed job (no reply, an unreadable one, too

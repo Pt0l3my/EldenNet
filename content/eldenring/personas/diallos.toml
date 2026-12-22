@@ -143,6 +143,7 @@ journey = "He sat in the drawing room of the Volcano Manor, talked round by the 
 [[stages]]
 id = "jar_keeper"
 when = "flag('diallos.in_jarburg')"  # no lead yet (id 0; tracks.md §14): settled in the jars' village (F14)
+summary = "A young knight of a proud house, who looks after the living jars of Jarburg."
 at = "liurnia"
 road = "You have left the Volcano Manor, and live in Jarburg among the living jars, looking after them."
 where = "in Jarburg, among the living jars"

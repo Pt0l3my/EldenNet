@@ -454,11 +454,12 @@ Value WorldModel::sample(SignalId id, const Tracker& tr) const noexcept {
       return Value::of(!c.dead && !combatant(tr) && c.on_screen && ring && due);
     }
     case SignalId::AutonomyDue: {
-      if (tr.subject.kind != Subject::Kind::Persona || tuning_.autonomy_period_s == 0) return Value{};
+      const bool card = tr.subject.kind == Subject::Kind::Card;
+      if ((!card && tr.subject.kind != Subject::Kind::Persona) || tuning_.autonomy_period_s == 0) return Value{};
       const std::uint64_t period = tuning_.autonomy_period_s;
-      const bool ring = std::isfinite(c.dist_m) && c.dist_m <= tuning_.talk_m;
+      const bool ring = std::isfinite(c.dist_m) && c.dist_m <= (card ? tuning_.hear_m : tuning_.talk_m);
       const bool due = (world_.t / 1000 + autonomy_phase(tr.handle, tuning_.autonomy_period_s)) % period == 0;
-      return Value::of(!c.dead && ring && due);
+      return Value::of(!c.dead && ring && due && !(card && combatant(tr)));
     }
     case SignalId::TalkingWith:
       return tr.subject.kind == Subject::Kind::Persona ? Value::of(talk_with_ && *talk_with_ == tr.handle) : Value{};

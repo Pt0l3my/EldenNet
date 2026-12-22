@@ -203,6 +203,18 @@ std::string echo_line(const proto::ChatRequest& request) {
     task.clear();
     for (const proto::Part& p : m.parts) task += p.text;
   }
+  // A card's own live line (NPC §9.9): the first four words of its thought, when it has one, since a card's lines are
+  // short.
+  constexpr std::string_view kThought = "Their thoughts may turn to ";
+  if (task.find("The moment: ") == 0) {
+    const std::size_t at = task.find(kThought);
+    if (at == std::string::npos) return "A long watch, this one.";
+    std::string subject = task.substr(at + kThought.size());
+    subject = subject.substr(0, subject.find_first_of(".,"));
+    std::size_t cut = 0;
+    for (int word = 0; word < 4 && cut != std::string::npos; ++word) cut = subject.find(' ', word == 0 ? 0 : cut + 1);
+    return "Ah, " + subject.substr(0, cut) + ".";
+  }
   constexpr std::string_view kLead = "Your turn, unasked:\n";
   const std::size_t lead = task.find(kLead);
   if (lead == std::string::npos) return "Well met.";

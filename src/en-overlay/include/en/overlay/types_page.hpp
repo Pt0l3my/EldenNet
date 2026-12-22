@@ -7,7 +7,8 @@
 //   Unknown row. Labels and tags are our own words; a named character shows by its first-meeting name (SP3).
 // - A row's member, `types/<key>`: its general profile (`items`) and a document for GraceUI's editor block (D217) with
 //   what the row may do; `types.moments/<key>`, a second document, the moments it may react to. Each field is on, off
-//   or not set here; left unset it shows what it inherits, and from where.
+//   or not set here; left unset it shows what it inherits, and from where. `types.notes/<key>`, the third, is the
+//   player's own notes on a kind with a card (characters.hpp's notes_body), and says why any other row takes none.
 // - `allow.save` writes the fields of one document over the row's own set, `allow.reset` clears the row's. Both are
 //   answered at once, and the change goes the way of any setting's (Space::take_changes), its key `allow.<slot>`.
 #include <cstddef>
@@ -24,6 +25,7 @@ namespace en::overlay {
 inline constexpr std::string_view kTypesList = "types.list";
 inline constexpr std::string_view kTypesFamily = "types";
 inline constexpr std::string_view kMomentsFamily = "types.moments";
+inline constexpr std::string_view kNotesFamily = "types.notes";
 
 // One allowance of a row: what the player set on it, and what it would be without that.
 struct TypeValue {
@@ -63,6 +65,9 @@ struct TypeFacts {
 // row, never shown as a source.
 [[nodiscard]] nlohmann::json types_member_body(const TypeFacts* facts, std::string_view key, bool moments,
                                                const std::vector<std::string>& off_for_all);
+
+// A row that takes no notes of the player's: a document with no field, and why, in words.
+[[nodiscard]] nlohmann::json types_no_notes_body(const TypeFacts* facts, std::string_view key);
 
 [[nodiscard]] bool types_owns_topic(std::string_view topic) noexcept;
 [[nodiscard]] bool types_owns_command(std::string_view name) noexcept;

@@ -82,7 +82,7 @@ TEST_CASE("the shipped pack loads: the pilot with its lead row, and the test per
   const auto files = builtin_content();
   auto pack = load_content(files);
   REQUIRE(pack.has_value());
-  REQUIRE(pack->rows.size() == 43);  // Kalé, forty-one unbound drafts (S14.1.b) and the test persona
+  REQUIRE(pack->rows.size() == 44);  // Kalé, forty-two unbound drafts (S14.1.b) and the test persona
   const PersonaRow* keeper = pack->row("lantern_keeper");
   REQUIRE(keeper != nullptr);
   CHECK(keeper->test_only);
@@ -456,6 +456,7 @@ pronouns = "she"
 instructions = "Speak of the ford and the nets, and of little else, whoever asks, and keep it short."
 deflections = ["Not today.", "Ask the wind.", "That is mine to keep."]
 subjects = ["the ford"]
+young = true
 tags = { race = "human", faction = "ford_folk" }
 [public]
 summary = "A net-mender at the ford."
@@ -668,6 +669,28 @@ TEST_CASE("a stage's own seed lines: kept by the later stages key by key, a stag
   CHECK(has(errors_of(kIndex, other.c_str()), "stages[1].seed"));
 }
 
+TEST_CASE("a stage's summary: who a persona has become, for the decisions alone, kept by the later stages") {
+  const std::string text = with(kWren, "state = \"asleep\"", "state = \"asleep\"\nsummary = \"A keeper of bees.\"") +
+                           "[[stages]]\nid = \"after\"\nwhen = \"runes >= 3\"\n"
+                           "[public]\nsummary = \"A mender of nets.\"\n";
+  CHECK(has(errors_of(kIndex, with(kWren, "at = \"limgrave\"", "at = \"limgrave\"\nsummary = \"A.\"").c_str()),
+            "stages[0].summary: the base stage's is public.summary"));
+  const auto files = pack_of(kIndex, text.c_str());
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  CHECK(p.summary_at(0) == "A mender of nets.");
+  CHECK(p.summary_at(1) == "A keeper of bees.");
+  CHECK(p.summary_at(2) == "A keeper of bees.");  // kept
+  CHECK(p.summary_at(9) == "A keeper of bees.");  // past the last: the last
+  CHECK(p.stages[1].shows);
+  CHECK_FALSE(p.stages[2].shows);
+  // Its own prompt keeps the first meeting's, and holds nothing of the stage's.
+  const nlohmann::json r = p.resolved(1);
+  CHECK(r["public"]["summary"] == "A mender of nets.");
+  CHECK(r.dump().find("keeper of bees") == std::string::npos);
+}
+
 TEST_CASE("a stage's journey_on and journey_fell: when its step stands, and its line on the fell step (K72)") {
   const std::string pair = "state = \"asleep\"\njourney = \"A line.\"\njourney_title = \"A title\"";
   const auto load = [](const std::string& text) {
@@ -692,6 +715,12 @@ TEST_CASE("a stage's journey_on and journey_fell: when its step stands, and its 
   const std::string base = with(kWren, "road = ", "journey_on = \"seen\"\njourney = \"A line.\"\n"
                                                   "journey_title = \"A title\"\nroad = ");
   CHECK(has(errors_of(kIndex, base.c_str()), "stages[0].journey_on: never on the base stage"));
+  // But a base stage that refuses talk has no first talk to stand at: it may stand at the first sighting alone.
+  const auto shut = load(with(base, "journey_on = \"seen\"", "chat = \"refuse\"\njourney_on = \"seen\""));
+  REQUIRE(shut.has_value());
+  CHECK(shut->personas.at(0).stages[0].journey_on == PersonaStage::JourneyOn::Seen);
+  const std::string change = with(base, "journey_on = \"seen\"", "chat = \"refuse\"\njourney_on = \"event\"");
+  CHECK(has(errors_of(kIndex, change.c_str()), "stages[0].journey_on: never on the base stage"));
   // The fell line: alone, on any stage, at most 48 words; a stage of its own, and never in a prompt.
   const auto fell = load(with(with(kWren, "gist = \"You have met before.\"\n", ""), "state = \"asleep\"",
                               "state = \"asleep\"\njourney_fell = \"The netmender fell at the ford.\""));

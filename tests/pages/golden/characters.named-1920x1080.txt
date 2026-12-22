@@ -216,7 +216,7 @@ fill    ground.well   919, 922  936x81   r3 clip1
 stroke  edge          919, 922  936x81   r3 w1 clip1
 stroke  edge          919,1016   72x38   r3 w1 clip1
 text    ink.hi        934,1024   42x25   clip1 glyphs 5 "Draft"
-text    ink.mute     1004,1024  835x25   clip1 glyphs 82 "Sends your rough notes, and your notes here when you revise, to cloud-one. Nothing of the game goes with them."
+text    ink.mute     1004,1024  793x25   clip1 glyphs 78 "Sends your rough notes, and your notes when you revise, to cloud-one, and nothing of the game."
 line    rule          919,1072  936x1    clip1
 text    ink.hi        919,1086  262x28   clip1 glyphs 23 "Your notes on how they speak"
 text    ink.faint    1754,1086  101x25   clip1 glyphs 9 "0 / 35 words"
@@ -247,17 +247,18 @@ stroke  edge          919,1648  450x40   r3 w1 clip1
 text    ink.faint     932,1656  101x25   clip1 glyphs 10 "Not set here"
 text    ink.faint    1331,1656   25x25   clip1 glyphs 2 "‹ ›"
 text    ink.mute      919,1696  118x25   clip1 glyphs 12 "As shipped: 30"
-fill    ground.2      894,1766  986x175  r5 clip1
-stroke  rule          894,1766  986x175  r5 w1 clip1
+fill    ground.2      894,1766  986x190  r5 clip1
+stroke  rule          894,1766  986x190  r5 w1 clip1
 text    gold          919,1786   67x20   clip1 glyphs 7 "Related"
 line    rule          919,1816  936x1    clip1
 text    ink.hi        934,1830   56x28   clip1 glyphs 6 "Models"
 text    ink.mute     1231,1830  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
 text    gold         1820,1830    9x28   clip1 glyphs 1 "→"
 line    rule          919,1870  936x1    clip1
-text    ink.hi        934,1884   38x28   clip1 glyphs 4 "Home"
-text    ink.mute     1231,1886  565x25   clip1 glyphs 54 "Whether EldenNet is working on this game, what to do if it is not, and what it asked of a model."
-text    gold         1820,1884    9x28   clip1 glyphs 1 "→"
+text    ink.hi        934,1892   38x28   clip1 glyphs 4 "Home"
+text    ink.mute     1231,1880  565x25   clip1 glyphs 53 "Whether EldenNet is working on this game, what to do if it is not, "
+text    ink.mute     1231,1906  245x25   clip1 glyphs 23 "and what it asked of a model."
+text    gold         1820,1892    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1
@@ -276,4 +277,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 248  510x76   r5 w3 clip1
-# 236 items, 8650 vertices, 25017 indices, 4 commands; check_draw_list: passes
+# 236 items, 8634 vertices, 24993 indices, 4 commands; check_draw_list: passes

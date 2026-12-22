@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "../test_files.hpp"
+#include "en/core/cards.hpp"
 #include "en/core/core.hpp"
 #include "en/core/profile.hpp"
 #include "en/core/speech_lint.hpp"
@@ -44,10 +45,12 @@ std::vector<ContentFile> with(const ContentFile& extra) {
 
 TEST_CASE("layer: its path in the overrides folder, by the persona's id") {
   CHECK(layer_path("kale") == "layers/persona-kale.toml");
-  CHECK(layer_target("layers/persona-kale.toml") == LayerTarget{"kale", false});
-  CHECK(layer_path("kale", true) == "layers/character-kale.toml");  // a character's (NPC §4.5)
-  CHECK(layer_target("layers/character-kale.toml") == LayerTarget{"kale", true});
-  CHECK_FALSE(layer_target("layers/card-militia.toml"));
+  CHECK(layer_target("layers/persona-kale.toml") == LayerTarget{"kale", LayerOf::Persona});
+  CHECK(layer_path("kale", LayerOf::Character) == "layers/character-kale.toml");  // a character's (NPC §4.5)
+  CHECK(layer_target("layers/character-kale.toml") == LayerTarget{"kale", LayerOf::Character});
+  CHECK(layer_path("vulgar_militia", LayerOf::Card) == "layers/card-vulgar_militia.toml");  // a card's
+  CHECK(layer_target("layers/card-vulgar_militia.toml") == LayerTarget{"vulgar_militia", LayerOf::Card});
+  CHECK_FALSE(layer_target("layers/type-soldier.toml"));
   CHECK_FALSE(layer_target("layers/persona-Kale.toml"));
   CHECK_FALSE(layer_target("personas/kale.toml"));
   CHECK_FALSE(layer_target("layers/persona-.toml"));
@@ -186,6 +189,72 @@ TEST_CASE("layer: the load merges it into its persona; the shipped record and th
   CHECK(has(lf, "instructions", LayerProblem::Block4, false));
   CHECK(std::any_of(core.content_warnings().begin(), core.content_warnings().end(),
                     [](const ContentError& e) { return e.file == "layers/persona-kale.toml"; }));
+}
+
+TEST_CASE("layer: over an archetype card, merged once the cards are linted; the hash moves with all but the subjects") {
+  const std::string head = "schema = 1\ntarget = \"card:vulgar_militia\"\nrev = 1\n";
+  const auto over = [&](std::string_view fields) {
+    return layer(head + std::string(fields), "layers/card-vulgar_militia.toml");
+  };
+  const auto card = [](const Core& core) {
+    const CardSet& set = core.identity().cards();
+    return set.cards[*set.index("vulgar_militia")];
+  };
+  Core plain;
+  REQUIRE(plain.load_content(builtin_content(), Realm::Game).empty());
+  const Card shipped = card(plain);
+  CHECK_FALSE(shipped.layer.has_value());
+
+  Core core;
+  REQUIRE(core.load_content(with(over("instructions = \"Spits before every shout.\"\nsubjects = [\"the price of a good "
+                                      "cleaver\"]\nregister = \"broken\"\nbark_words_max = 6\n")),
+                            Realm::Game)
+              .empty());
+  CHECK(core.layer_findings().empty());
+  const Card c = card(core);
+  REQUIRE(c.layer.has_value());
+  CHECK(c.layer->of == LayerOf::Card);
+  CHECK(c.instructions == "Spits before every shout.");
+  CHECK(c.subjects == std::vector<std::string>{"the price of a good cleaver"});
+  CHECK(c.reg == Register::Broken);
+  CHECK(c.bark_words_max == 6);
+  CHECK(c.hash != shipped.hash);  // its pool lines are written anew
+  CHECK(c.seed == shipped.seed);
+  // Its subjects reach no pool prompt, so they alone retire no line (NPC §4.6).
+  Core talk;
+  REQUIRE(talk.load_content(with(over("subjects = [\"the price of a good cleaver\"]\n")), Realm::Game).empty());
+  CHECK(card(talk).hash == shipped.hash);
+
+  // A card's lines are one breath: its own cap, and no reply length; a persona's file has no card's field.
+  CHECK(has(read(over("bark_words_max = 13\n")), "bark_words_max", LayerProblem::OutOfRange, true));
+  CHECK(has(read(over("reply_words_max = 20\n")), "", LayerProblem::UnknownKey, true));
+  CHECK(has(read(layer(std::string(kHead) + "bark_words_max = 8\n")), "", LayerProblem::UnknownKey, true));
+  CHECK(words(read(over("bark_words_max = 13\n"))[0]) == "Must be a whole number from 6 to 12.");
+  // Written and read back; a refused one leaves the shipped card alone; a card that is not there names nothing.
+  std::optional<PersonaLayer> back;
+  CHECK(read(layer(layer_text(*c.layer), "layers/card-vulgar_militia.toml"), &back).empty());
+  CHECK(back == c.layer);
+  // The shipped card's hash, as the editor writes it: in the form a layer reads, and the same under the player's layer.
+  PersonaLayer kept = *c.layer;
+  kept.base_hash = record_hash(shipped);
+  CHECK(record_hash(c) == kept.base_hash);
+  CHECK(read(layer(layer_text(kept), "layers/card-vulgar_militia.toml"), &back).empty());
+  CHECK(back == kept);
+  Core bad;
+  REQUIRE(bad.load_content(with(over("instructions = \"Says {{ name }} twice.\"\n")), Realm::Game).empty());
+  CHECK(has(bad.layer_findings(), "instructions", LayerProblem::Template, true));
+  CHECK(card(bad) == shipped);
+  Core none;
+  REQUIRE(none.load_content(with(layer("schema = 1\ntarget = \"card:no_such\"\n", "layers/card-no_such.toml")),
+                            Realm::Game)
+              .empty());
+  CHECK(has(none.layer_findings(), "", LayerProblem::Target, true));
+  // The editor's check runs the same.
+  const LayerCheck ok = check_layer(builtin_content(), over("instructions = \"Spits before every shout.\"\n"));
+  CHECK(ok.ok());
+  REQUIRE(ok.layer.has_value());
+  CHECK(ok.layer->of == LayerOf::Card);
+  CHECK_FALSE(check_layer(builtin_content(), over("instructions = \"Says {{ name }} twice.\"\n")).ok());
 }
 
 TEST_CASE("layer: wording warns, but template marks and a word of the safety list refuse the layer alone") {

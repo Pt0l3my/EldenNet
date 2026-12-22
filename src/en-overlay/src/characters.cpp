@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <span>
 
 namespace en::overlay {
 
@@ -14,6 +15,7 @@ using nlohmann::json;
 
 constexpr std::size_t kNotesMax = 400;  // NPC §4.7: the draft's notes, in characters
 constexpr std::array<std::string_view, 4> kFields = {"instructions", "subjects", "register", "reply_words_max"};
+constexpr std::array<std::string_view, 4> kCardFields = {"instructions", "subjects", "register", "bark_words_max"};
 
 // ---- The words players read (drafts for the owner's review, British spelling).
 
@@ -52,8 +54,10 @@ std::size_t chars_of(std::string_view s) {
 
 const ProfileRow* row_of(const CharacterFacts* facts, std::string_view key) {
   if (facts == nullptr) return nullptr;
-  for (const ProfileRow& r : facts->rows) {
-    if (r.key == key) return &r;
+  for (const auto* rows : {&facts->rows, &facts->cards}) {
+    for (const ProfileRow& r : *rows) {
+      if (r.key == key) return &r;
+    }
   }
   return nullptr;
 }
@@ -66,6 +70,9 @@ std::string_view member_key(std::string_view topic, std::string_view family) {
 }
 
 json state_of(const ProfileRow& r) {
+  // A persona's notes stand in its next prompt; a kind's in the lines a model prepares for it from now on.
+  const std::string used = r.card ? "Your notes shape the lines a model prepares for them from now on."
+                                  : "Your notes are used from their next line.";
   if (r.newer) {
     return {{"word", "Newer file"},
             {"tone", "rot"},
@@ -89,9 +96,9 @@ json state_of(const ProfileRow& r) {
   if (r.warnings > 0) {
     return {{"word", "Saved, with warnings"},
             {"tone", "ember"},
-            {"line", "Your notes are used from their next line. Check shows the warnings."}};
+            {"line", used + " Check shows the warnings."}};
   }
-  return {{"word", "Saved"}, {"tone", "moss"}, {"line", "Your notes are used from their next line."}};
+  return {{"word", "Saved"}, {"tone", "moss"}, {"line", used}};
 }
 
 // A field's value as the layer sets it, or null: left to the shipped profile.
@@ -167,6 +174,11 @@ json Characters::general_body(const CharacterFacts* facts, std::string_view key)
   return json{{"items", std::move(items)}};
 }
 
+json Characters::notes_body(const CharacterFacts* facts, std::string_view key) {
+  const ProfileRow* r = row_of(facts, key);
+  return r != nullptr && r->card ? document_body(facts, key) : json::object();
+}
+
 json Characters::document_body(const CharacterFacts* facts, std::string_view key) {
   const ProfileRow* r = row_of(facts, key);
   if (r == nullptr) return json::object();
@@ -176,8 +188,10 @@ json Characters::document_body(const CharacterFacts* facts, std::string_view key
       json{{"id", "instructions"},
            {"label", "Your notes on how they speak"},
            {"kind", "prose"},
-           {"help", "One paragraph in your own words: how they speak and carry themselves. It joins the end of their "
-                    "voice in every conversation."},
+           {"help", r->card ? "One paragraph in your own words: how they speak and carry themselves. A model reads it "
+                              "when it prepares lines for them; their shipped lines stay as they are."
+                            : "One paragraph in your own words: how they speak and carry themselves. It joins the end "
+                              "of their voice in every conversation."},
            {"value", value_of(*r, "instructions")},
            {"max_words", 35},
            {"max_chars", 210},
@@ -185,7 +199,9 @@ json Characters::document_body(const CharacterFacts* facts, std::string_view key
       json{{"id", "subjects"},
            {"label", "What they like to talk about"},
            {"kind", "list"},
-           {"help", "Short phrases, not sentences or questions. Yours take the place of the shipped list."},
+           {"help", r->card ? "Short phrases, not sentences or questions: what a quiet moment may turn them to. "
+                              "Yours take the place of the shipped list."
+                            : "Short phrases, not sentences or questions. Yours take the place of the shipped list."},
            {"value", value_of(*r, "subjects")},
            {"reference", r->subjects},
            {"reference_label", "As shipped"},
@@ -213,6 +229,16 @@ json Characters::document_body(const CharacterFacts* facts, std::string_view key
            {"reference_label", "As shipped"},
            {"nullable", true}},
   });
+  if (r->card) {
+    json& words = fields.back();
+    words["id"] = "bark_words_max";
+    words["label"] = "Longest line, in words";
+    words["help"] = "The most words a prepared line of theirs may have.";
+    words["value"] = value_of(*r, "bark_words_max");
+    words["min"] = 6;
+    words["max"] = 12;
+    words["reference"] = std::to_string(r->bark_words_max);
+  }
   if (r->newer) {
     for (json& f : fields) f["locked"] = "Written by a newer EldenNet: change it in its own file.";
   }
@@ -220,8 +246,8 @@ json Characters::document_body(const CharacterFacts* facts, std::string_view key
   if (facts != nullptr && !facts->draft_blocked.empty()) {
     doc["draft_blocked"] = facts->draft_blocked;
   } else if (facts != nullptr && !facts->draft_provider.empty()) {
-    doc["draft_help"] = "Sends your rough notes, and your notes here when you revise, to " + facts->draft_provider +
-                        ". Nothing of the game goes with them.";
+    doc["draft_help"] = "Sends your rough notes, and your notes when you revise, to " + facts->draft_provider +
+                        ", and nothing of the game.";
   }
   return doc;
 }
@@ -238,6 +264,8 @@ std::string Characters::command(std::string_view name, std::uint64_t id, const j
   const std::string key = target->get<std::string>();
   const ProfileRow* row = row_of(facts, key);
   if (row == nullptr) return refuse("invalid_value", "That character has no profile here.");
+  const std::span<const std::string_view> may = row->card ? std::span<const std::string_view>(kCardFields)
+                                                          : std::span<const std::string_view>(kFields);
   if (reply == 0) return refuse("internal", "");  // never: GraceUI gives every command its handle
   ProfileRequest r;
   r.reply = reply;
@@ -252,15 +280,15 @@ std::string Characters::command(std::string_view name, std::uint64_t id, const j
     }
     if (doc == args.end() || !doc->is_object()) return refuse("invalid_value", "");
     r.rev = static_cast<std::uint32_t>(rev->get<std::uint64_t>());
-    // The doc's fields: the four a layer may set, each null or of its kind; anything else is refused whole.
+    // The doc's fields: those the document shows, each null or of its kind; anything else is refused whole.
     for (const auto& [k, v] : doc->items()) {
-      if (std::find(kFields.begin(), kFields.end(), k) == kFields.end()) return refuse("invalid_value", "");
+      if (std::find(may.begin(), may.end(), k) == may.end()) return refuse("invalid_value", "");
       if (v.is_null()) {
         r.doc[k] = nullptr;
       } else if (k == "instructions" || k == "register") {
         if (!v.is_string()) return refuse("invalid_value", "");
         r.doc[k] = v;
-      } else if (k == "reply_words_max") {
+      } else if (k == "reply_words_max" || k == "bark_words_max") {
         if (!v.is_number()) return refuse("invalid_value", "");
         r.doc[k] = v;
       } else {  // subjects: items of words, or {text, key, ...} with their text

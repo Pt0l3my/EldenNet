@@ -45,6 +45,7 @@
 #include <toml.hpp>
 
 #include "en/core/content.hpp"
+#include "en/core/core.hpp"
 #include "en/core/knowledge.hpp"
 #include "en/core/units_lint.hpp"
 #include "eval_run.hpp"    // read_content_folder
@@ -86,6 +87,7 @@ struct Args {
 };
 
 struct World {
+  std::vector<core::ContentFile> files;
   core::Knowledge knowledge;
   std::vector<core::LintState> states;
 };
@@ -163,7 +165,7 @@ std::optional<World> build(const Args& a, int& code) {
     for (const core::ContentError& e : knowledge.error()) std::printf("error %s\n", core::describe(e).c_str());
     return std::nullopt;
   }
-  World w{std::move(*knowledge), {}};
+  World w{std::move(*files), std::move(*knowledge), {}};
   if (a.states.empty()) {  // explain reads no state
     code = 0;
     return w;
@@ -408,6 +410,20 @@ int run_lint_knowledge(int argc, char** argv) {
   core::UnitLintOptions options;
   options.release = args->release;
   std::size_t errors = 0, warnings = 0, reports = 0;
+  // The rest of the content's rules, by the core's own load: the wording lints, the cards' and the profiles' seed
+  // lines, the indexes. A folder that passes here loads in the game, so a profile is checked with no build.
+  {
+    core::Core core;
+    const core::Realm realm = args->overrides.empty() && args->binds.empty() ? core::Realm::Game : core::Realm::Eval;
+    for (const core::ContentError& e : core.load_content(world->files, realm)) {
+      std::printf("error %s\n", core::describe(e).c_str());
+      ++errors;
+    }
+    for (const core::ContentError& e : core.content_warnings()) {
+      std::printf("warning %s\n", core::describe(e).c_str());
+      ++warnings;
+    }
+  }
   for (const core::UnitFinding& f : core::lint_units(world->knowledge, world->states, options)) {
     std::printf("%s\n", core::describe(f).c_str());
     (f.level == core::LintLevel::Error ? errors : f.level == core::LintLevel::Warn ? warnings : reports) += 1;
@@ -535,6 +551,7 @@ int run_explain(int argc, char** argv) {
   std::printf("explain: %s\n  ground: %s\n  been: %s\n  heard: %s\n  kinds: %s\n  also: %s\n  ties: %s\n", n->npc.c_str(),
               be.ground_given ? joined(be.ground).c_str() : "its persona's home", joined(be.been).c_str(),
               joined(be.heard).c_str(), joined(be.kinds).c_str(), joined(also).c_str(), joined(ties).c_str());
+  if (be.apart) std::printf("  apart: it holds nothing of what everyone knows\n");
   std::size_t shown = 0;
   for (const core::DerivedPath& p : n->paths) {
     if (!wanted(p.entry, p.lore_part)) continue;

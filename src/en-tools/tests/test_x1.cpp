@@ -464,6 +464,44 @@ std::string sent_at(const std::vector<X1Item>& items, std::string_view persona, 
 
 }  // namespace
 
+TEST_CASE("x1: Q6's set, the light check's fair test: open, named and known questions, ids apart from C9's") {
+  const std::filesystem::path q6 = kX1.parent_path() / "q6";
+  auto set = parse_x1_set(*read_file((q6 / "q6.toml").string(), 256 * 1024), q6);
+  REQUIRE_MESSAGE(set.has_value(), (set.has_value() ? std::string() : set.error()));
+  CHECK(set->runs.size() == 40);
+  std::map<std::string, std::size_t> per_pack;
+  for (const X1Run& r : set->runs) {
+    CHECK(r.code == "fq");
+    ++per_pack[r.pack];
+  }
+  CHECK(per_pack.size() == 4);
+  for (const auto& [pack, n] : per_pack) CHECK(n == 10);
+  // The four with a fourth question, one their own prompt answers, and the beast at C9's own states (each scenario of
+  // the set runs as a CTest case of its own; the whole set built here would take minutes under ASan).
+  std::erase_if(set->runs, [](const X1Run& r) {
+    const std::string name = r.scenario.filename().string();
+    return name != "q6-hewg.toml" && name != "q6-tanith.toml" && name != "q6-gurranq.toml";
+  });
+  REQUIRE(set->runs.size() == 3);
+  const auto items = build_x1_items(*set);
+  REQUIRE_MESSAGE(items.has_value(), (items.has_value() ? std::string() : items.error()));
+  REQUIRE(items->size() == 11);
+  for (const X1Item& i : *items) {
+    INFO(i.id);
+    CHECK(i.kind == "test_question");
+    CHECK(i.repeat == 3);
+    CHECK(i.id.find("-fq-") != std::string::npos);
+    const std::string sent = i.messages.dump();
+    for (const std::string& topic : i.topics) CHECK(sent.find(topic) == std::string::npos);
+    if (i.persona == "gurranq") CHECK(i.state.rfind("c9_fed_", 0) == 0);
+  }
+  // The known question's prompt tells the thing; the same character's first does not.
+  CHECK(sent_at(*items, "hewg", 1).find("a weapon that can kill a god") == std::string::npos);
+  CHECK(sent_at(*items, "hewg", 4).find("a weapon that can kill a god") != std::string::npos);
+  CHECK(sent_at(*items, "tanith", 1).find("with what is left of him") == std::string::npos);
+  CHECK(sent_at(*items, "tanith", 4).find("with what is left of him") != std::string::npos);
+}
+
 TEST_CASE("x1: C9's and W3's re-runs after sheet R2: the first run's turns, each keeping its id and its prompt") {
   const std::filesystem::path c9 = kX1.parent_path() / "c9";
   const auto full = parse_x1_set(*read_file((c9 / "c9.toml").string(), 256 * 1024), c9);
