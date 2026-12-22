@@ -138,6 +138,11 @@ to      = "lore.places.volcano_manor.house"
 when    = ["since('manor_reunion')"]
 spoiler = 2
 
+[[belongs.tie]]                     # where he lies hurt, as fact (B27)
+to      = "lore.places.altus.shaded_castle#base"
+when    = ["since('wounded')"]
+spoiler = 2
+
 [[stages]]
 id = "cave"
 when = "true"

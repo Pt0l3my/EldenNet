@@ -1,8 +1,8 @@
 # The library: powers / dragons (proposal 0006 §3; B13, things by the wayside). Our own words, written from the research
 # note docs/authoring/lore/powers/dragons.md and never from the game's text. The power taken from dragons, as it is seen
 # done; the dragons themselves are beasts/dragons'. Everything is spoiler 1 and waits until the journey is under way
-# (one Great Rune held). What it does to those who take too much is not here. Reviewed by Lore, as the owner delegated
-# (O194).
+# (one Great Rune held). What is said of those who take too much is B27's one part. Reviewed by Lore, as the owner
+# delegated (O194).
 schema = 1
 
 # Told once the journey is under way: one Great Rune held.
@@ -18,6 +18,12 @@ content = "base"
 drafted = "assisted"
 review  = "B13-things-by-the-wayside"
 text    = "At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of its power."
+
+  # B27: what is said to become of those who take too much.
+  [[entry.part]]
+  id      = "wyrms"
+  topics  = ["wyrm", "wyrms", "too many hearts"]
+  text    = "Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old mines."
 
 # B21: the ancient dragons, as the learned and those who fight have heard of them, once the journey is under way.
 # Level 1; what the capital took from them is level 2 and opens with the capital reached, and their lord is level 3.

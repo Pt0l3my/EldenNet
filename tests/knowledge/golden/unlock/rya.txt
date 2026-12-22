@@ -174,6 +174,10 @@ known topic rumour s0 text lore.customs.war.hosts_at_war#horns
     A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
 known topic rumour s0 text lore.customs.war.hosts_at_war#fields
     Old battlefields lie as they were left, thick with swords standing in the ground.
+known topic rumour s0 text lore.customs.war.arenas
+    A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
+known topic rumour s0 text lore.customs.war.arenas#rite
+    The fights once held in the great arenas were a rite as much as a contest.
 known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
 known topic rumour s0 text lore.peoples.giants.trolls
@@ -210,6 +214,8 @@ known topic rumour s0 v0 lore.places.limgrave.castle#lord
     him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
+known topic rumour s0 text lore.places.limgrave.fort_haight
+    Fort Haight stands on a cliff in the south-east of Limgrave.
 known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.roundtable.hold#peace
@@ -247,6 +253,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -347,6 +355,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -451,6 +461,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -555,6 +567,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -657,6 +671,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -759,6 +775,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -865,6 +883,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -969,6 +989,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -1065,6 +1087,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 = as @ fresh
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -1118,6 +1142,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.

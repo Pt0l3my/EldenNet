@@ -127,6 +127,8 @@ known topic fact s0 text lore.places.limgrave.summonwater
     Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there.
 known topic fact s0 text lore.places.limgrave.summonwater#boatman
     A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead.
+known topic fact s0 text lore.places.limgrave.fort_haight
+    Fort Haight stands on a cliff in the south-east of Limgrave.
 known topic fact s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -214,6 +216,10 @@ known topic rumour s0 text lore.customs.war.hosts_at_war#horns
     A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
 known topic rumour s0 text lore.customs.war.hosts_at_war#fields
     Old battlefields lie as they were left, thick with swords standing in the ground.
+known topic rumour s0 text lore.customs.war.arenas
+    A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
+known topic rumour s0 text lore.customs.war.arenas#rite
+    The fights once held in the great arenas were a rite as much as a contest.
 known topic rumour s0 text lore.peoples.giants.trolls
     Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
     carriages.
@@ -396,6 +402,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -442,6 +452,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
@@ -594,6 +607,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -681,6 +698,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.dragons.ancient#war
@@ -714,6 +734,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic rumour s2 text lore.powers.sorcery.first_masters
+    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
+    and the academy put them out.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -850,6 +873,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -924,6 +951,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.dragons.ancient#war
@@ -954,6 +984,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic rumour s2 text lore.powers.sorcery.first_masters
+    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
+    and the academy put them out.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1080,6 +1113,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -1141,6 +1178,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
@@ -1286,6 +1326,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -1346,6 +1390,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
@@ -1370,6 +1417,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic rumour s2 text lore.powers.sorcery.first_masters
+    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
+    and the academy put them out.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1521,6 +1571,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -1631,6 +1685,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.dragons.ancient#war
@@ -1666,6 +1723,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic rumour s2 text lore.powers.sorcery.first_masters
+    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
+    and the academy put them out.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1790,6 +1850,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -1857,6 +1921,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.dragons.ancient#war
@@ -2041,6 +2108,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -2139,6 +2210,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.dragons.ancient#war
@@ -2172,6 +2246,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic rumour s2 text lore.powers.sorcery.first_masters
+    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
+    and the academy put them out.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -2299,6 +2376,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.sellia
@@ -2347,6 +2428,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness

@@ -1,7 +1,7 @@
 # The library: powers / sorcery (proposal 0006 §3; B6, what everyone knows). Our own words, written from the research
 # note docs/authoring/lore/powers/sorcery.md and never from the game's text. The two arts as anyone tells them apart;
-# everything here is spoiler 0. The academy seen from afar is places/liurnia's. Reviewed by the owner on 2026-12-04
-# (docs/lore/reviews/B6-basics.md; PL12).
+# everything here is spoiler 0, but for B27's first masters (spoiler 2). The academy seen from afar is places/liurnia's.
+# Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B6-basics.md; PL12), and since by Lore, as the owner delegated.
 schema = 1
 
 [[entry]]
@@ -44,3 +44,19 @@ text    = "Sorceries and incantations are learned from those who teach them, for
   id      = "scrolls"
   topics  = ["scroll", "prayerbook", "prayer book", "old writings"]
   text    = "A teacher who is brought an old scroll or prayer book can teach what is written in it."
+
+# B27: the academy's first masters. Level 2 (two Great Runes and Gelmir reached): who they are and where they sit is
+# not here, and the entry names no one who would tell more, since that is hers to tell at her own stage.
+[[entry]]
+id      = "lore.powers.sorcery.first_masters"
+audience = ["home:raya_lucaria", "kind:sorcery~rumour", "kind:learned~rumour"]
+when    = ["runes >= 2 && reached('gelmir')"]
+spoiler = 2
+topics  = ["source of sorcery", "source of all sorcery", "old masters", "masters of the academy"]
+see     = ["lore.powers.sorcery.glintstone"]
+src     = ["lore-note:powers.sorcery.first_masters"]
+content = "base"
+drafted = "assisted"
+review  = "B27-what-the-roster-is-asked"
+text    = "Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it, and the academy put them out."
+inside  = "Your two old masters went looking among the stars for the source of all sorcery, and the academy put them out for it."

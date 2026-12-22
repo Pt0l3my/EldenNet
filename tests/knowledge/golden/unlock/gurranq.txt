@@ -98,6 +98,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
++ known topic fact s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic fact s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic fact s1 text lore.powers.death.deathroot
@@ -124,6 +127,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     his battle there.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 
 == gurranq @ after_mohg
 = as @ fresh
@@ -143,6 +148,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
++ known topic fact s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic fact s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic fact s1 text lore.powers.death.deathroot
@@ -176,6 +184,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.depths.roots
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
@@ -199,6 +209,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
++ known topic fact s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic fact s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic fact s1 text lore.powers.death.deathroot
@@ -232,6 +245,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 
 == gurranq @ after_radahn
 = as @ fresh
@@ -251,6 +266,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
++ known topic fact s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic fact s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic fact s1 text lore.powers.death.deathroot
@@ -284,6 +302,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 
 == gurranq @ after_rykard
 = as @ fresh
@@ -303,6 +323,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
++ known topic fact s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic fact s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic fact s1 text lore.powers.death.deathroot
@@ -334,6 +357,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     his battle there.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 
 == gurranq @ ashen
 = as @ fresh
@@ -353,6 +378,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
++ known topic fact s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic fact s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic fact s1 text lore.powers.death.deathroot
@@ -388,6 +416,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.depths.roots
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
@@ -411,6 +441,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
++ known topic fact s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic fact s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic fact s1 text lore.powers.death.deathroot
@@ -442,6 +475,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     his battle there.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 
 == gurranq @ erdtree_burned
 = as @ fresh
@@ -461,6 +496,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
++ known topic fact s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic fact s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic fact s1 text lore.powers.death.deathroot
@@ -496,6 +534,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.depths.roots
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
@@ -520,6 +560,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
++ known topic fact s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic fact s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
 + known topic fact s1 text lore.powers.death.deathroot
@@ -546,3 +589,5 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     his battle there.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.

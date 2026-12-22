@@ -18,6 +18,13 @@ drafted = "assisted"
 review  = "B11-the-lands-further-on"
 text    = "Dragonbarrow is the high country in the north of Caelid, where dragons gather."
 
+  # B27: the old dragon by the fort, as it is told; it holds whether she lives or not.
+  [[entry.part]]
+  id      = "mother"
+  audience = ["home:dragonbarrow", "home:caelid~rumour", "kind:hunter~rumour"]
+  topics  = ["grey dragon", "mother of dragons", "brood"]
+  text    = "The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the fort there."
+
 # B18: the hall at the far end, as the map names it; told once the journey is under way or where the Tarnished stands.
 [[entry]]
 id      = "lore.places.dragonbarrow.sanctum"

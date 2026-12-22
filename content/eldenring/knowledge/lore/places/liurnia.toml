@@ -55,6 +55,13 @@ drafted = "assisted"
 review  = "B11-the-lands-further-on"
 text    = "Caria Manor stands on the heights in the north-west of Liurnia."
 
+  # B27: the house's knights, as the lake country tells of them.
+  [[entry.part]]
+  id      = "knights"
+  audience = ["home:liurnia", "kind:sorcery~rumour", "kind:soldier~rumour"]
+  topics  = ["royal knights", "knights of the manor", "royal house"]
+  text    = "The knights of the lake country's royal house were few, and fought with sword and sorcery together."
+
 [[entry]]
 id      = "lore.places.liurnia.lift"
 audience = ["home:liurnia", "home:altus", "kind:learned~rumour"]

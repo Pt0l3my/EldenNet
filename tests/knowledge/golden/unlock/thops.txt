@@ -171,6 +171,10 @@ known topic rumour s0 text lore.customs.war.hosts_at_war#horns
     A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
 known topic rumour s0 text lore.customs.war.hosts_at_war#fields
     Old battlefields lie as they were left, thick with swords standing in the ground.
+known topic rumour s0 text lore.customs.war.arenas
+    A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
+known topic rumour s0 text lore.customs.war.arenas#rite
+    The fights once held in the great arenas were a rite as much as a contest.
 known topic rumour s0 text lore.peoples.giants.trolls
     Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
     carriages.
@@ -205,6 +209,8 @@ known topic rumour s0 v0 lore.places.limgrave.castle#lord
     him do not come down whole.
 known topic rumour s0 v0 lore.places.limgrave.castle#warden
     A horned warden has long barred the bridge to Stormveil Castle against all comers.
+known topic rumour s0 text lore.places.limgrave.fort_haight
+    Fort Haight stands on a cliff in the south-east of Limgrave.
 known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.roundtable.hold#peace
@@ -274,6 +280,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -363,6 +371,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -397,6 +409,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness
@@ -452,6 +467,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -490,6 +507,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
++ known topic fact s2 text lore.powers.sorcery.first_masters
+    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
+    and the academy put them out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
@@ -579,6 +599,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s2 text lore.places.depths.roots
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
@@ -655,6 +679,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.dragons.ancient#war
@@ -732,6 +759,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -770,6 +799,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
++ known topic fact s2 text lore.powers.sorcery.first_masters
+    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
+    and the academy put them out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
@@ -845,6 +877,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
@@ -908,6 +944,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.dragons.ancient#war
@@ -979,6 +1018,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -1090,6 +1131,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1140,6 +1185,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
@@ -1205,6 +1253,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -1243,6 +1293,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     It is said the stars stand still, held there by a great general's strength.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
++ known topic fact s2 text lore.powers.sorcery.first_masters
+    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
+    and the academy put them out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
@@ -1313,6 +1366,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
@@ -1364,6 +1421,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.fingers.two_fingers#chosen
@@ -1432,6 +1492,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -1472,6 +1534,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
++ known topic fact s2 text lore.powers.sorcery.first_masters
+    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
+    and the academy put them out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
@@ -1567,6 +1632,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s2 text lore.places.depths.roots
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
@@ -1666,6 +1735,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.dragons.ancient#war
@@ -1745,6 +1817,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -1853,6 +1927,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1911,6 +1989,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.dragons.ancient#war
@@ -1985,6 +2066,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -2025,6 +2108,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
++ known topic fact s2 text lore.powers.sorcery.first_masters
+    Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
+    and the academy put them out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
@@ -2120,6 +2206,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s2 text lore.places.depths.roots
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
@@ -2207,6 +2297,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s2 text lore.powers.dragons.ancient#war
@@ -2250,6 +2343,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 = as @ fresh
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -2324,6 +2419,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -2413,6 +2510,10 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.altus.shaded_castle
+    The Shaded Castle, in the north of the Altus Plateau, stands in a marsh of poison.
++ known topic rumour s1 text lore.places.altus.shaded_castle#lords
+    The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -2449,6 +2550,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.frenzy.yellow_madness

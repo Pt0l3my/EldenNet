@@ -115,6 +115,12 @@ to      = "lore.figures.redmane.radahn#fate"
 when    = ["since('star_fallen')"]
 spoiler = 2
 
+[[belongs.tie]]                     # her own house's knights: the same (B27)
+to      = "lore.places.liurnia.manor#knights"
+when    = ["since('in_tower')"]
+inside  = true
+spoiler = 2
+
 [[stages]]
 id = "church_by_night"
 when = "true"

@@ -77,6 +77,10 @@ known topic fact s0 text lore.customs.war.hosts_at_war#horns
     A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
 known topic fact s0 text lore.customs.war.hosts_at_war#fields
     Old battlefields lie as they were left, thick with swords standing in the ground.
+known topic fact s0 text lore.customs.war.arenas
+    A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
+known topic fact s0 text lore.customs.war.arenas#rite
+    The fights once held in the great arenas were a rite as much as a contest.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -261,6 +265,8 @@ known topic rumour s0 text lore.places.caelid.rot_country#fire
     Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
 known topic rumour s0 text lore.places.limgrave.roads#dragon
     A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.places.limgrave.fort_haight
+    Fort Haight stands on a cliff in the south-east of Limgrave.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
@@ -339,12 +345,16 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     done.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -460,6 +470,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     done.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
@@ -473,6 +485,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -596,6 +610,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     done.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
@@ -609,6 +625,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -727,12 +745,16 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     done.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -840,6 +862,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     done.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
@@ -849,6 +873,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -966,6 +992,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     done.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
@@ -979,6 +1007,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1094,6 +1124,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     done.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1104,6 +1136,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1229,6 +1263,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     done.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
@@ -1242,6 +1278,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1292,6 +1330,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 = as @ fresh
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1386,12 +1426,16 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     done.
 + known topic rumour s1 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic rumour s1 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town

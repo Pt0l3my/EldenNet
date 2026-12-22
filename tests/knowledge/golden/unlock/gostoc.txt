@@ -141,6 +141,8 @@ known topic fact s0 text lore.places.limgrave.summonwater
     Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there.
 known topic fact s0 text lore.places.limgrave.summonwater#boatman
     A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead.
+known topic fact s0 text lore.places.limgrave.fort_haight
+    Fort Haight stands on a cliff in the south-east of Limgrave.
 known topic fact s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
@@ -209,6 +211,10 @@ known topic rumour s0 text lore.beasts.the_dead.risen#shades
     Pale shades linger where people died, murmuring. They answer no one and harm no one.
 known topic rumour s0 text lore.beasts.vermin.scarabs
     Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught.
+known topic rumour s0 text lore.customs.war.arenas
+    A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
+known topic rumour s0 text lore.customs.war.arenas#rite
+    The fights once held in the great arenas were a rite as much as a contest.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
@@ -307,6 +313,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -398,6 +406,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -495,6 +505,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -585,6 +597,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -668,6 +682,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -761,6 +777,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -851,6 +869,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -950,6 +970,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -999,6 +1021,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 = as @ fresh
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1070,6 +1094,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town

@@ -117,3 +117,17 @@ content = "base"
 drafted = "assisted"
 review  = "B17-the-rot-country-from-within"
 text    = "The Cathedral of Dragon Communion stands in ruins on Caelid's south coast."
+
+# B27: the jar before the arena; the arenas themselves are customs/war's.
+[[entry]]
+id      = "lore.places.caelid.arena"
+audience = ["home:caelid", "home:dragonbarrow~rumour", "kind:warrior~rumour"]
+when    = ["runes >= 1", "region('caelid')"]
+spoiler = 1
+topics  = ["great jar", "huge jar", "arena in caelid", "colosseum"]
+see     = ["lore.customs.war.arenas"]
+src     = ["lore-note:places.caelid.arena"]
+content = "base"
+drafted = "assisted"
+review  = "B27-what-the-roster-is-asked"
+text    = "Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof."

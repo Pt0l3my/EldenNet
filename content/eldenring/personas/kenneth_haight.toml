@@ -69,6 +69,11 @@ news = "eager"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 kinds  = ["folk", "noble", "faithful", "settled", "learned"]
 
+[[belongs.tie]]                     # his own fort (B27)
+to     = "lore.places.limgrave.fort_haight"
+when   = ["true"]
+inside = true
+
 [[stages]]
 id = "atop_the_ruin"
 when = "true"

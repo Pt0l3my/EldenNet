@@ -131,6 +131,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -182,6 +184,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
@@ -191,6 +196,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -216,6 +224,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -270,6 +280,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
@@ -284,6 +297,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -311,6 +327,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -365,6 +383,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
@@ -376,6 +397,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -403,6 +427,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -457,6 +483,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
@@ -468,6 +497,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -495,6 +527,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -549,6 +583,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
@@ -560,6 +597,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -587,6 +627,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -643,6 +685,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
@@ -657,6 +702,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -684,6 +732,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -738,6 +788,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
@@ -749,6 +802,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -776,6 +832,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -832,6 +890,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
@@ -846,6 +907,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -860,6 +924,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -916,6 +982,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s1 text lore.places.liurnia.manor#knights
+    The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
@@ -967,6 +1035,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.altus.plateau#ways
     Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
     lake.
++ known topic rumour s1 text lore.places.dragonbarrow.heights#mother
+    The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
+    fort there.
 + known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
     The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
@@ -978,6 +1049,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
++ known topic rumour s1 text lore.powers.dragons.communion#wyrms
+    Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
+    mines.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.

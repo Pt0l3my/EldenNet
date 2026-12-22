@@ -155,6 +155,12 @@ to      = "lore.places.caelid.rot_country"
 when    = ["since('awaiting_festival')"]
 spoiler = 2
 
+[[belongs.tie]]                     # the house's knights: a tie to the whole entry gives no narrower part (B27)
+to      = "lore.places.liurnia.manor#knights"
+when    = ["since('sworn')"]
+inside  = true
+spoiler = 2
+
 [[stages]]
 id = "mistwood"
 when = "true"

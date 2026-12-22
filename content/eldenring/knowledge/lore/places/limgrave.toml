@@ -193,3 +193,20 @@ text    = "Summonwater Village, in the north-east of Limgrave, lies in ruins und
   id      = "boatman"
   topics  = ["boatman", "boat", "horn"]
   text    = "A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead."
+
+# B27: a lord's fort, and from inside for the lord whose it is. Who holds it, and what he asks, are his own road's.
+[[entry]]
+id      = "lore.places.limgrave.fort_haight"
+audience = ["home:limgrave", "kind:folk~rumour"]
+subjects = ["npc:kenneth_haight"]
+when    = ["true"]
+spoiler = 0
+topics  = ["fort haight", "haight", "fort on the cliff"]
+see     = ["lore.places.limgrave.roads"]
+src     = ["lore-note:places.limgrave.fort_haight"]
+lexicon = ["Fort", "Haight"]
+content = "base"
+drafted = "assisted"
+review  = "B27-what-the-roster-is-asked"
+text    = "Fort Haight stands on a cliff in the south-east of Limgrave."
+inside  = "Fort Haight, on its cliff in the south-east of Limgrave, is your house's."

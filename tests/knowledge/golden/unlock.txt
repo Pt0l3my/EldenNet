@@ -1,14 +1,17 @@
 # The unlock golden (proposal 0006 9.4), one file per character: each line below names a file beside this one,
 # which lists the units open for that character at each fixture state. Made by
 # `eldennet-engine golden update --unlock`; read them, never edit them.
+@ unlock/agheel.txt
 @ unlock/albus.txt
 @ unlock/alexander.txt
+@ unlock/aureliette.txt
 @ unlock/bernahl.txt
 @ unlock/blaidd.txt
 @ unlock/boc.txt
 @ unlock/boggart.txt
 @ unlock/corhyn.txt
 @ unlock/d.txt
+@ unlock/darriwil.txt
 @ unlock/devin.txt
 @ unlock/diallos.txt
 @ unlock/dung_eater.txt
@@ -23,18 +26,23 @@
 @ unlock/hyetta.txt
 @ unlock/iji.txt
 @ unlock/irina.txt
+@ unlock/istvan.txt
 @ unlock/jar_bairn.txt
 @ unlock/jerren.txt
 @ unlock/kale.txt
 @ unlock/kenneth_haight.txt
 @ unlock/lantern_keeper.txt
 @ unlock/latenna.txt
+@ unlock/margit.txt
 @ unlock/melina.txt
 @ unlock/millicent.txt
 @ unlock/miriel.txt
 @ unlock/nepheli_loux.txt
+@ unlock/nerijus.txt
 @ unlock/patches.txt
+@ unlock/pidia.txt
 @ unlock/ranni.txt
+@ unlock/rennala.txt
 @ unlock/roderika.txt
 @ unlock/rogier.txt
 @ unlock/rya.txt
@@ -43,5 +51,6 @@
 @ unlock/shabriri.txt
 @ unlock/tanith.txt
 @ unlock/thops.txt
+@ unlock/twin_maidens.txt
 @ unlock/varre.txt
 @ unlock/yura.txt
