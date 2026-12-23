@@ -47,6 +47,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
     if (found.places.size() > kLook.max_places) std::abort();
     for (const auto& p : found.places) {
       if (p.flag == 0 || std::find(kWanted.begin(), kWanted.end(), p.flag) == kWanted.end()) std::abort();
+      if (p.flag < p.first || p.flag > p.last) std::abort();
       if (script->find(p.event) == nullptr) std::abort();
     }
   }
