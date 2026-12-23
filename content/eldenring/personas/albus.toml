@@ -100,7 +100,7 @@ journey = "He was found hiding in the slaughtered village of his people in the s
 
 [[stages]]
 id = "token_given"
-when = "flag('albus.token_given')"           # no lead yet (id 0; tracks.md §29): he has handed over his half
+when = "flag('albus.token_given')"           # by its item (B59; tracks.md §29): he has handed over his half
 road = "You hide in what is left of your village in the lake country. You have trusted this Tarnished, and shown yourself to them."
 where = "hiding in the ruins of your village, the Village of the Albinaurics"
 mood = "weary, at peace"

@@ -90,7 +90,7 @@ journey = "A red phantom kept to a room of the Roundtable Hold that had stood lo
 
 [[stages]]
 id = "key_given"
-when = "flag('prisoner.key_given')"          # no lead yet (id 0; tracks.md §30): he scented the curse, gave the key
+when = "flag('prisoner.key_given')"          # by its item (B59; tracks.md §30): he scented the curse, gave the key
 road = "A red shade in a room of the Roundtable Hold, you wait for this Tarnished to free your body from its gaol. The Hold's truce binds you too."
 where = "in a room of the Roundtable Hold"
 mood = "curt, expectant"

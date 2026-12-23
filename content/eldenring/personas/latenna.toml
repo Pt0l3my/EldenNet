@@ -101,7 +101,7 @@ journey = "An archer of the albinaurics, she sat before a shack by the lake besi
 
 [[stages]]
 id = "trusting"
-when = "flag('latenna.trusting')"            # no lead yet (id 0; tracks.md §29): she has joined, shown half of the token
+when = "flag('latenna.trusting')"  # by its item (B59; tracks.md §29): she has joined, shown half of the token
 at = "here"                         # called up wherever the Tarnished calls her (§32)
 road = "You travel with this Tarnished as a spirit, called up where they call you, towards the far northern land you set out from, where you must return."
 where = "called up as a spirit beside this Tarnished"

@@ -96,7 +96,7 @@ journey = "He was found in a shack by the lake, a rough man boiling shellfish."
 
 [[stages]]
 id = "prawn_seller"
-when = "flag('boggart.prawn_seller')"  # no lead yet (id 0; tracks.md §15): the necklace's business done
+when = "flag('boggart.prawn_seller')"  # LIKELY by its item (B59; tracks.md §15): the necklace's business done
 road = "The business of the necklace is settled, and you sell boiled shellfish from your shack to anyone who pays."
 where = "in your shack, the Boilprawn Shack, out in the shallows of Liurnia's lake"
 mood = "gruff, businesslike"

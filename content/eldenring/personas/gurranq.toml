@@ -116,7 +116,7 @@ journey = "A great beast in a cleric's robes kept a far sanctum, and answered th
 
 [[stages]]
 id = "fed"
-when = "flag('gurranq.fed')"                 # no lead yet (id 0; tracks.md §29): the first Deathroot given
+when = "flag('gurranq.fed')"                 # by its item (B59; tracks.md §29): the first Deathroot given
 hears = "sky"                       # a sanctum at the end of the heights; his first stage that speaks; later stages inherit it (W1 §1)
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q5), never rendered
 forbid = ["who he truly is, and what he once guarded", "why he hungers for what he eats"]
@@ -130,7 +130,7 @@ greet  = ["Tarnished... thou hast come.", "Hrr... hast thou brought it?", "Hast 
 
 [[stages]]
 id = "fit"
-when = "flag('gurranq.fit')"                 # no lead yet (id 0; tracks.md §29): his fit after the fourth
+when = "flag('gurranq.fit')"                 # by its item (B59; tracks.md §29): his fit after the fourth
 chat = "refuse"                     # a fight, not a meeting: no talk reaches it
 journey_on = "seen"                 # the step stands when he is seen in it (tracks.md §20)
 where = "in the Bestial Sanctum, in a fit of hunger"
@@ -140,7 +140,7 @@ journey = "After the fourth Deathroot a fit of hunger took him, and he turned on
 
 [[stages]]
 id = "calmed"
-when = "flag('gurranq.calmed')"              # no lead yet (id 0; tracks.md §29): his fit after the fourth has passed
+when = "flag('gurranq.calmed')"  # LIKELY by its item (B59; tracks.md §29): his fit after the fourth has passed
 where = "in the Bestial Sanctum, at the far end of Dragonbarrow"
 mood = "subdued, hungry"
 journey_title = "The fit passed"

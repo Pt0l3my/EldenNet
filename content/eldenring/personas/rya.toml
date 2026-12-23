@@ -100,7 +100,7 @@ journey = "She stood by the shore of the lake, and asked the Tarnished to get ba
 
 [[stages]]
 id = "invited"
-when = "flag('rya.invited')"         # no lead yet (id 0; tracks.md §14): the necklace returned
+when = "flag('rya.invited')"         # by its item (B59; tracks.md §14): the necklace returned
 road = "This Tarnished got your necklace back, and you have given them an invitation to your mistress's house. You mean to go on ahead of them."
 where = "out on Liurnia's lake, about to go on ahead"
 mood = "grateful, shy"

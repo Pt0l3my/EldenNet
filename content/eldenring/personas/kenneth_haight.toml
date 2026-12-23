@@ -97,7 +97,7 @@ journey = "He hailed the Tarnished from the top of a ruin, called himself Limgra
 
 [[stages]]
 id = "fort_retaken"
-when = "flag('kenneth.fort_retaken')"  # no lead yet (id 0; tracks.md §12): told that the knight is beaten
+when = "flag('kenneth.fort_retaken')"  # LIKELY by its item (B59; tracks.md §12): told that the knight is beaten
 road = "This Tarnished has told you the knight who held your fort is beaten. You mean to have them in your service."
 where = "on top of a ruin in the east of Limgrave"
 mood = "gratified, grand"

@@ -212,7 +212,7 @@ journey = "She waited in a prayer room in the city about the Haligtree's trunk."
 
 [[stages]]
 id = "after_sisters"
-when = "flag('millicent.sisters_beaten')"  # no lead yet (id 0; tracks.md §15): the Tarnished fought for her
+when = "flag('millicent.sisters_beaten')"  # LIKELY by its item (B59; tracks.md §15): the Tarnished fought for her
 at = "haligtree"
 road = "Your four sisters came to kill you; this Tarnished stood with you. You mean to take out the needle and end as yourself, not as something the rot has changed."
 where = "sitting by a pool of rot in the city about the Haligtree's trunk"
