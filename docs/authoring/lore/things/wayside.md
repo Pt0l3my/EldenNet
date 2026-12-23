@@ -12,6 +12,7 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
 - **Leaves out:** who set them up; what is carved on them.
 - **Test questions:** where to find a map; what the pillars are.
 - **Lexicon:** none.
+- **Later (2026-12-23, sheet A3):** they are tall slabs of stone, not pillars. [the page on maps]
 
 ### pointing_statues: the pointing figures
 - **Held to be so:**
