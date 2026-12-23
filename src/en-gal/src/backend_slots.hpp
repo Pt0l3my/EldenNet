@@ -24,6 +24,7 @@ enum : std::size_t {
   kMotion,
   kReaction,
   kGrip,
+  kGripNode,
   kPopup,
   kView,
   kNode,

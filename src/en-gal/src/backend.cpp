@@ -518,7 +518,10 @@ bool ErBackend::read_parts(const GameThread& gt, const ObjView& chr_obj, proto::
     if (throw_state != nullptr) {
       const auto a = parts->ptr(b_.field(Fld::PartsGrip));
       if (a && *a != 0) {
-        if (const auto r = object(gt, Group::Combat, Cls::Grip, *a, kGrip)) {
+        const auto part = object(gt, Group::Combat, Cls::Grip, *a, kGrip);
+        const std::uint64_t node = part ? part->ptr(b_.field(Fld::GripNodeAt)).value_or(0) : 0;
+        const auto r = node != 0 ? object(gt, Group::Combat, Cls::GripNode, node, kGripNode) : std::nullopt;
+        if (r) {
           const auto t = r->integer(b_.field(Fld::Throw)).value_or(0);
           if (t < 0 || t > 6) {
             fault(Group::Combat);  // ARCH §6.7: the throw state lies in 0 to 6

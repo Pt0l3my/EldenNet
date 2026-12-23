@@ -606,17 +606,29 @@ motion = { off = 0x68, ty = "ptr", group = "world", status = "confirmed" }
 # part, as the tape numbers the parts, which names whom the character speaks to (the class `speech`, below).
 speech = { off = 0x50, ty = "ptr", group = "world", status = "confirmed" }
 # LEADS from package 50's third job (a hit taken, a backstab): the second part, where a number went from nothing to
-# one at each hit taken, and the eighteenth, which named the victim while a backstab ran. The combat group stays
-# off: what it needs besides is not in this table.
+# one at each hit taken, and the eighteenth, which named the victim while a backstab ran.
 reaction = { off = 0x8, ty = "ptr", group = "combat" }
 grip = { off = 0x88, ty = "ptr", group = "combat" }
 
-# LEAD, as above: the kind of the hit taken, by the look of it.
+# LEAD, as above. By the tapes of rounds 38 and 39 the number is one for as long as the player reels from a hit (each
+# of eleven hits, half a second to four seconds long, whoever struck), and nothing otherwise: no kind of a hit.
 [class.reaction]
 copy_size = 0x40
 status = "lead"
 [class.reaction.fields]
 recv_dmg_type = { off = 0x30, ty = "i32", group = "combat" }
+
+# LEADS of round 39's tape: the part leads to an object that holds the throw's state: 1, 3 and 5 in turn while the
+# player's backstab ran, nothing in every other look of ten minutes.
+[class.grip]
+copy_size = 0x40
+status = "lead"
+fields = { node = { off = 0x10, ty = "ptr", group = "combat" } }
+
+[class.grip_node]
+copy_size = 0x80
+status = "lead"
+fields = { throw_state = { off = 0x68, ty = "i32", group = "combat" } }
 
 [class.vitals]
 copy_size = 0x160
@@ -748,7 +760,9 @@ copy_size = 0x58
 status = "lead"
 [class.view.fields]
 matrix = { off = 0x10, ty = "mat4f", group = "camera", status = "confirmed" }
-fov = { off = 0x50, ty = "f32", group = "camera" }
+# CONFIRMED by the tapes of rounds 38 and 40 against who was on the screen (7,200 places of characters near): the
+# whole angle from the lower edge to the upper, in radians, followed as it changed in a fight; and no width's angle.
+fov = { off = 0x50, ty = "f32", group = "camera", status = "confirmed" }
 
 # The open kinds' bits (menus.open_kinds), by our own names, as the twenty-fourth to twenty-sixth rounds saw them:
 # modal 0x4 (something over the menus takes the input: a prompt, or with held), main 0x10 (the game's own menu in
