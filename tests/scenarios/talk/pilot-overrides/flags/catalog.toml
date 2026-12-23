@@ -932,6 +932,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["hyetta.at_bellum", "hyetta.at_door", "hyetta.maiden"]
 
 [[flag]]
 alias = "hyetta.at_bellum"
@@ -1502,6 +1503,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["ranni.sent_away", "ranni.in_service"]
 
 [[flag]]
 alias = "ranni.sent_away"
