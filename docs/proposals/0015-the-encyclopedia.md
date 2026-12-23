@@ -60,10 +60,10 @@ A text is locked when it is of spoiler level 2 or 3, or when it hangs on an even
 
 | | Texts | Records |
 |---|---|---|
-| Open from the start | 549 | 238 wholly, 43 with some lines still to come |
+| Open from the start | 556 | 241 wholly, 43 with some lines still to come |
 | Locked | 93 | 20 wholly |
 
-Counted on 2026-12-23 with batches B42 (§6.1), B43, B44 (§7) and B46 in, over the library's 217 entries, 56 notes
+Counted on 2026-12-23 with batches B42 (§6.1), B43, B44 (§7), B46 and B48 in, over the library's 220 entries, 56 notes
 and 93 profiles. B46 is the owner's word of that day that the land's people know its past however new the player is:
 what is past, or how the world is, is no longer locked for anyone who would know it (sheet B46).
 

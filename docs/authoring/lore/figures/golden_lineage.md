@@ -192,6 +192,7 @@ names its profile and that profile never links it (proposal 0006 §3.1).
 - **Rests on:** the wiki on Gideon: after the first Great Rune he names the capital's lord among the five
   shardbearers whose seats are known.
 - **Who would know it, and from when:** `home:leyndell`, `kind:learned~rumour`; from the start. The folk of the road
-  know him as unseen alone (`places.leyndell.capital#king`).
+  know him as unseen alone (`places.leyndell.capital#king`), but the far-travelled hear the name too, as they hear
+  any land's talk (0009 §2.2).
 - **Leaves out:** what he is, and who else he is met as. No line tells it before his fall.
 
