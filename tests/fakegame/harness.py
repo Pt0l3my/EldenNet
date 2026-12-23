@@ -4250,7 +4250,8 @@ def devkit_games(paths):
     spec.loader.exec_module(module)
     folder = os.path.join(paths["case"], "games")
     os.makedirs(folder)
-    paths["whole_game"], paths["faulty_game"] = module.games(folder, "")[:2]
+    paths["whole_game"], paths["faulty_game"], _, plain, dark = module.games(folder, "")
+    paths["devkit_tiles"] = {"plain": plain, "dark": dark, "cut": module.cut(plain, 169)}
     paths["devkit_words"] = module.WORDS
 
 
@@ -4355,6 +4356,42 @@ until devkit.texts Nothing has been read
 """
 
 
+# Tools › Game map on the same game: its tiles, those it has none of, the map's edge, a revision that is not the map's,
+# the expansion's map, which it hasn't, and none once the agreement is taken back.
+MAP_PLAY = """watch devkit.map
+watch devkit.map.base
+until devkit.map Nothing has been read
+tile devkit.map.base 0 0 3 33
+cmd devkit.agree {"on":true}
+until devkit.map.base "body":{"rev":1}
+until devkit.map The map as your copy of the game has it
+tile devkit.map.base 1 0 3 33
+tile devkit.map.base 1 0 3 32
+tile devkit.map.base 1 0 37 0
+tile devkit.map.base 1 0 3 31
+tile devkit.map.base 1 2 8 8
+tile devkit.map.base 2 0 3 33
+tile devkit.map.expansion 1 0 3 33
+watch devkit.map.under
+until devkit.map.under "body":{"rev":1}
+tile devkit.map.under 1 0 3 33
+cmd devkit.agree {"on":false}
+until devkit.map.base "body":{"rev":2}
+until devkit.map.under "body":{"rev":2}
+until devkit.map Nothing has been read
+tile devkit.map.base 1 0 3 33
+tile devkit.map.base 2 0 3 33
+"""
+
+
+def tile_sum(pixels):
+    """FNV-1a, as the tests' graceui.dll writes it of a tile's bytes."""
+    out = 2166136261
+    for byte in pixels:
+        out = (out ^ byte) * 16777619 & 0xFFFFFFFF
+    return out
+
+
 def install_devkit_page(paths):
     devkit_games(paths)
     folder, grace = os.path.join(paths["case"], "eldennet"), os.path.join(paths["case"], "grace")
@@ -4400,7 +4437,7 @@ def check_devkit_page(r):
 
     def look(what, script, *more, topic="devkit"):
         play_for(r.paths, script)
-        seconds = {"the whole game": "12", "the texts": "8"}.get(what, "6")
+        seconds = {"the whole game": "12", "the texts": "8", "the map": "8"}.get(what, "6")
         result = off_game(r, "--grace", r.as_win(r.paths["grace"]), "--seconds", seconds, *more)
         bodies, answers, done, lines = played(r.paths, topic)
         need(result.code == 0 and not result.killed, "%s: exit %s, %s" % (what, result.code, result.out[-400:]), failures)
@@ -4440,6 +4477,29 @@ def check_devkit_page(r):
     need(asked[:4] == [("start", None), ("open", "ok"), ("tables", "ok"), ("tables", "ok")] and
          asked[-1] == ("closed", None) and set(asked[4:-1]) == {("text", "ok")}, "the texts' log lines: %s" % asked, failures)
 
+    result, bodies, _ = look("the map", MAP_PLAY, *whole, topic="devkit.map")
+    need(bodies[0]["items"] == [] and bodies[-1]["items"] == [], "without the agreement: %s" % bodies[-1:], failures)
+    known = [b["items"] for b in bodies if b["items"]]
+    need(known and [i["value"] for i in known[-1]] ==
+         ["3 pictures at the finest size.", "1 picture at the finest size.", "Not in your copy of the game."],
+         "the maps: %s" % known[-1:], failures)
+    shown, none, stale = 1, "2 0", "3 0"  # GRACEUI_TILE_*
+    plain, dark, cut = ("%d %d" % (shown, tile_sum(r.paths["devkit_tiles"][k])) for k in ("plain", "dark", "cut"))
+    answered = [l[5:].split(": ") for l in played(r.paths)[3] if l.startswith("tile ")]  # in the order of the answers
+    tiles = dict(answered)
+    want = {"base 0 0 3 33": none, "base 1 0 3 32": dark, "base 1 0 37 0": cut, "base 1 0 3 31": none,
+            "base 1 2 8 8": none, "expansion 1 0 3 33": stale, "under 1 0 3 33": plain, "base 2 0 3 33": none}
+    got = {k: tiles.get("devkit.map." + k) for k in want}
+    need(got == want, "the tiles: %s, wanted %s" % (got, want), failures)
+    twice = [[how for tile, how in answered if tile == "devkit.map.base " + t] for t in ("1 0 3 33", "2 0 3 33")]
+    need(twice == [[plain, stale], [stale, none]], "a tile, another revision's, and both without the agreement: %s" %
+         twice, failures)
+    asked = [(e.get("what"), e.get("result", e.get("why"))) for e in result.events("ELDENNET", "devkit")]
+    need(asked[:3] == [("start", None), ("open", "ok"), ("maps", "ok")] and asked[-1] == ("closed", None) and
+         set(asked[3:-1]) == {("tiles", "ok")}, "the map's log lines: %s" % asked, failures)
+    need(sum(int(e.get("count", 0)) for e in result.events("ELDENNET", "devkit")) == 6, "the tiles the log counts",
+         failures)
+
     agreed = "watch devkit\ncmd devkit.agree {\"on\":true}\n"
     faulty = look("the faulty game", agreed + "until devkit only a part\n", "--game", r.as_win(r.paths["faulty_game"]))[1]
     need(faulty and [c["state"] for c in faulty[-1]["checks"]].count("fail") > 3, "the faulty game: %s" % faulty[-1:],
@@ -4457,7 +4517,8 @@ case("launcher-eldennet-devkit-page", ["--dll", "{eldennetdll}", "--version", "1
      what="Tools › Devkit with the game closed, after a program of another release is refused: nothing starts before the "
           "agreement; then the reader opens an invented game and the self-test's lines are on the page; it ends when the "
           "agreement is taken back and when Developer views go off; Game texts lists the tables and shows a text and those "
-          "beside it, none of them in the log; and what is said of a faulty game, of none and of a reader that is not there")
+          "beside it, none of them in the log; Game map answers each tile once, to the byte, and has none left without "
+          "the agreement; and what is said of a faulty game, of none and of a reader that is not there")
 
 
 # The dashboard's own program (O232; proposal 0014 §3 to §5), after the same session: eldennet-dashboard.exe loads GraceUI

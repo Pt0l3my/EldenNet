@@ -13,6 +13,11 @@
 // Tools › Game texts, the first viewer (O78): one text of the game's at a time, by its table and its number, and the next
 // one with a text before or after it. It is shown and goes nowhere else: no log, no file, no copy.
 //
+// Tools › Game map, the second: the game's own three maps, on GraceUI's map block (its D298). A view asks for the tiles
+// it shows, each is read then, and none is drawn before the reader has the game open. A map's revision is a number that
+// only goes up: a new one each time the maps are there, and one more when they no longer are, so that GraceUI and the
+// open views let their tiles go.
+//
 // The pages say kinds of files and what to do, never a file's name or a path. Every word a player reads here is a draft
 // for the owner's review.
 #include <array>
@@ -35,6 +40,14 @@ inline constexpr std::string_view kDevkitTable = "devkit.table";    // {"id": a 
 inline constexpr std::string_view kDevkitText = "devkit.text";      // {"number": "1000"}, in the table shown; sensitive
 inline constexpr std::string_view kDevkitBefore = "devkit.before";  // sensitive
 inline constexpr std::string_view kDevkitAfter = "devkit.after";    // sensitive
+
+inline constexpr std::string_view kDevkitMap = "devkit.map";  // members agreed, sentence, items
+enum class DevkitSheet : std::uint8_t { Base, Under, Expansion };
+// Each map's id in the page data, and its revision's topic, whose body is {"rev"}.
+inline constexpr std::array<std::string_view, 3> kDevkitSheets = {"devkit.map.base", "devkit.map.under",
+                                                                  "devkit.map.expansion"};
+// The columns, and the rows, of each level of a map, the finest first: as the page data has them.
+inline constexpr std::array<std::uint32_t, 3> kDevkitPlaces = {41, 31, 9};
 
 // How the reading of one kind of file went: the reader's own words (0013 §7), as the page tells them apart.
 enum class DevkitFault : std::uint8_t {
@@ -82,6 +95,30 @@ struct DevkitTexts {
   std::optional<Shown> shown;
 };
 
+struct DevkitMap {
+  bool known = false;    // `places`, or `why` there are none
+  bool reading = false;  // they are asked for
+  DevkitFault why = DevkitFault::None;
+  std::array<std::uint32_t, kDevkitSheets.size()> places{};  // of the finest level that have a tile; 0: no such map
+  std::uint32_t failed = 0;                                  // tiles that could not be read
+  DevkitFault last = DevkitFault::None;                      // why the last of them could not
+};
+
+struct DevkitTile {  // by its column and row from the top left
+  DevkitSheet sheet = DevkitSheet::Base;
+  std::uint8_t level = 0, column = 0, row = 0;
+  friend bool operator==(const DevkitTile&, const DevkitTile&) = default;
+};
+struct DevkitTileAsked {
+  std::uint64_t reply = 0;  // GraceUI's handle for the answer
+  DevkitTile tile;
+  friend bool operator==(const DevkitTileAsked&, const DevkitTileAsked&) = default;
+};
+struct DevkitTileDrawn {
+  std::uint64_t reply = 0;
+  std::vector<std::uint8_t> pixels;  // 256 by 256 of red, green, blue and alpha, the top row first; empty: nothing there
+};
+
 struct DevkitFacts {
   enum class State : std::uint8_t { Closed, Opening, Open, Stopped };
   enum class Why : std::uint8_t {  // of Stopped
@@ -98,6 +135,7 @@ struct DevkitFacts {
   Why why = Why::None;
   DevkitFault game = DevkitFault::None;
   // Once it is open.
+  std::uint32_t opened = 0;  // which opening of the game this is, from 1 on
   std::optional<std::array<std::uint32_t, 4>> version;  // of the game's executable
   std::uint32_t archives = 0, usable = 0;
   DevkitFault oodle = DevkitFault::None;
@@ -108,11 +146,18 @@ struct DevkitFacts {
   std::array<DevkitFault, kDevkitParts> parts{};
   std::uint32_t millis = 0;
   DevkitTexts texts;
+  DevkitMap map;
 };
 
 // The topics' bodies; `agreed` is the space's.
 [[nodiscard]] nlohmann::json devkit_body(const DevkitFacts& f, bool agreed);
 [[nodiscard]] nlohmann::json devkit_texts_body(const DevkitFacts& f, bool agreed);
+[[nodiscard]] nlohmann::json devkit_map_body(const DevkitFacts& f, bool agreed);
+
+// The opening of the game whose tiles a map has now; 0: it has none.
+[[nodiscard]] std::uint32_t devkit_shows(const DevkitFacts& f, DevkitSheet sheet) noexcept;
+// The tile a view asks for, from the event's frame; none when it isn't one of these maps'.
+[[nodiscard]] std::optional<DevkitTile> devkit_tile(const nlohmann::json& frame);
 
 // What a command of Game texts asks for, or why not, in words for the player.
 struct DevkitAsked {

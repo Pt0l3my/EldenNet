@@ -176,7 +176,7 @@ DESCRIPTION_MAX = 160  # GraceUI refuses a space with a page's description longe
 def off_game(space_pages, settings, text):
     """The `space_pages` of the dashboard with the game closed (proposal 0014 §7)."""
     source = tomllib.loads(text)
-    only("off_game.toml", source, ("leave", "note", "scope", "topic", "section", "commands", "page", "say"))
+    only("off_game.toml", source, ("leave", "note", "scope", "topic", "section", "commands", "map", "page", "say"))
     leave = source.get("leave", {})
     only("off_game.toml's [leave]", leave, ("pages", "quick", "actions", "tabs", "sections", "blocks"))
     full = space_pages
@@ -275,6 +275,10 @@ def off_game(space_pages, settings, text):
         category["pages"].insert(category["pages"].index(one["after"]) + 1, one["id"])
         at = next(i for i, p in enumerate(out["pages"]) if p["id"] == one["after"])
         out["pages"].insert(at + 1, {k: one[k] for k in PAGE_FIELDS if k in one})
+    if "map" in source:  # the maps its own pages draw (GraceUI D295): the game's pages have none so far
+        if "maps" in full:
+            raise SourceError("off_game: the game's pages have maps of their own now: say which of them stay")
+        out["maps"] = source["map"]
     if "scope" in source:
         only("off_game.toml's [scope]", source["scope"], ("label",))
         out["scope"] = {**out["scope"], **source["scope"]}

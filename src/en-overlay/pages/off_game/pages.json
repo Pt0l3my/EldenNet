@@ -81,7 +81,8 @@
       "pages": [
         "tools.report",
         "tools.devkit",
-        "tools.texts"
+        "tools.texts",
+        "tools.map"
       ]
     },
     {
@@ -2921,6 +2922,335 @@
       "pc_only": true
     },
     {
+      "id": "tools.map",
+      "category": "tools",
+      "name": "Game map",
+      "description": "The map of your own copy of Elden Ring, with every piece of it found, for making and checking mods.",
+      "help": {
+        "purpose": "Look at the map as your copy of the game has it: above ground, below ground and the expansion's.",
+        "steps": [
+          "Read Safe use at the foot of the page, then turn on I agree to Safe use at the top. One agreement holds for all the devkit's tools.",
+          "Choose a map by its tab. A rough picture appears first and grows sharp where you look.",
+          "Drag to move over it, and zoom with the wheel.",
+          "This page shows the map and never exports it."
+        ]
+      },
+      "related": [
+        "tools.devkit",
+        "tools.texts",
+        "settings.developer"
+      ],
+      "increment": "0.4",
+      "actions": [
+        {
+          "id": "agree",
+          "label": "I agree to Safe use",
+          "command": "devkit.agree",
+          "tone": "secondary",
+          "state": {
+            "topic": "devkit.map",
+            "field": "agreed"
+          }
+        },
+        {
+          "id": "check",
+          "label": "Open my game again",
+          "command": "devkit.check",
+          "tone": "secondary"
+        }
+      ],
+      "tabs": [
+        {
+          "id": "above",
+          "name": "Above ground",
+          "sections": [
+            {
+              "id": "map_above",
+              "title": "The map",
+              "description": "This page shows all that your game holds, places and words you haven't met yet among them.",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "computed_sentence",
+                  "topic": "devkit.map"
+                },
+                {
+                  "kind": "component",
+                  "component": "map",
+                  "topic": "devkit.map.base",
+                  "props": {
+                    "map": "devkit.map.base"
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "key_value_list",
+                  "topic": "devkit.map",
+                  "props": {
+                    "empty": "How many pictures each map has appears here once your game has been opened."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "safe_use_above",
+              "title": "Safe use",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install."
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "It never changes the game's files, keeps no keys and shares nothing."
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "The viewers are for looking at your own copy."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "condemned_above",
+              "title": "What we condemn",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;"
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;"
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "using the viewers to pass the game's assets on, as images, captures or copies."
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "The devkit is not built for any of these, and we will not help with them."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "below",
+          "name": "Below ground",
+          "sections": [
+            {
+              "id": "map_below",
+              "title": "The map",
+              "description": "This page shows all that your game holds, places and words you haven't met yet among them.",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "computed_sentence",
+                  "topic": "devkit.map"
+                },
+                {
+                  "kind": "component",
+                  "component": "map",
+                  "topic": "devkit.map.under",
+                  "props": {
+                    "map": "devkit.map.under"
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "key_value_list",
+                  "topic": "devkit.map",
+                  "props": {
+                    "empty": "How many pictures each map has appears here once your game has been opened."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "safe_use_below",
+              "title": "Safe use",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install."
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "It never changes the game's files, keeps no keys and shares nothing."
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "The viewers are for looking at your own copy."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "condemned_below",
+              "title": "What we condemn",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;"
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;"
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "using the viewers to pass the game's assets on, as images, captures or copies."
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "The devkit is not built for any of these, and we will not help with them."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "expansion",
+          "name": "The expansion",
+          "sections": [
+            {
+              "id": "map_expansion",
+              "title": "The map",
+              "description": "This page shows all that your game holds, places and words you haven't met yet among them.",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "computed_sentence",
+                  "topic": "devkit.map"
+                },
+                {
+                  "kind": "component",
+                  "component": "map",
+                  "topic": "devkit.map.expansion",
+                  "props": {
+                    "map": "devkit.map.expansion"
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "key_value_list",
+                  "topic": "devkit.map",
+                  "props": {
+                    "empty": "How many pictures each map has appears here once your game has been opened."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "safe_use_expansion",
+              "title": "Safe use",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install."
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "It never changes the game's files, keeps no keys and shares nothing."
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "The viewers are for looking at your own copy."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "condemned_expansion",
+              "title": "What we condemn",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;"
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;"
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "using the viewers to pass the game's assets on, as images, captures or copies."
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "The devkit is not built for any of these, and we will not help with them."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "browser_only": true,
+      "shown_with": "debug.panel",
+      "pc_only": true
+    },
+    {
       "id": "docs",
       "category": "docs",
       "name": "Docs",
@@ -3227,6 +3557,26 @@
       "id": "devkit.texts",
       "shape": "state",
       "pc_only": true
+    },
+    {
+      "id": "devkit.map",
+      "shape": "state",
+      "pc_only": true
+    },
+    {
+      "id": "devkit.map.base",
+      "shape": "state",
+      "pc_only": true
+    },
+    {
+      "id": "devkit.map.under",
+      "shape": "state",
+      "pc_only": true
+    },
+    {
+      "id": "devkit.map.expansion",
+      "shape": "state",
+      "pc_only": true
     }
   ],
   "commands": [
@@ -3331,6 +3681,89 @@
       "time": "Play time",
       "detail_family": "journey.step",
       "family": "journey.graph_part"
+    }
+  ],
+  "maps": [
+    {
+      "id": "devkit.map.base",
+      "revision": "devkit.map.base",
+      "levels": [
+        {
+          "tiles": [
+            41,
+            41
+          ],
+          "scale": 1
+        },
+        {
+          "tiles": [
+            31,
+            31
+          ],
+          "scale": 0.74857
+        },
+        {
+          "tiles": [
+            9,
+            9
+          ],
+          "scale": 0.19875
+        }
+      ]
+    },
+    {
+      "id": "devkit.map.under",
+      "revision": "devkit.map.under",
+      "levels": [
+        {
+          "tiles": [
+            41,
+            41
+          ],
+          "scale": 1
+        },
+        {
+          "tiles": [
+            31,
+            31
+          ],
+          "scale": 0.74857
+        },
+        {
+          "tiles": [
+            9,
+            9
+          ],
+          "scale": 0.19875
+        }
+      ]
+    },
+    {
+      "id": "devkit.map.expansion",
+      "revision": "devkit.map.expansion",
+      "levels": [
+        {
+          "tiles": [
+            41,
+            41
+          ],
+          "scale": 1
+        },
+        {
+          "tiles": [
+            31,
+            31
+          ],
+          "scale": 0.74857
+        },
+        {
+          "tiles": [
+            9,
+            9
+          ],
+          "scale": 0.19875
+        }
+      ]
     }
   ]
 }

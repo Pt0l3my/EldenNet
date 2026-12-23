@@ -55,6 +55,11 @@ std::string_view word_of(Facts::Why w) noexcept {
 }  // namespace
 
 static_assert(msg::kParts == overlay::kDevkitParts);
+static_assert(msg::kPlaces == overlay::kDevkitPlaces);
+static_assert(static_cast<int>(msg::Map::Base) == static_cast<int>(overlay::DevkitSheet::Base) &&
+              static_cast<int>(msg::Map::Under) == static_cast<int>(overlay::DevkitSheet::Under) &&
+              static_cast<int>(msg::Map::Expansion) == static_cast<int>(overlay::DevkitSheet::Expansion));
+static_assert(Devkit::kMostTiles + 4 <= msg::kMostWaiting);
 static_assert(static_cast<int>(msg::Part::Model) == static_cast<int>(overlay::DevkitPart::Model));
 static_assert(static_cast<int>(msg::Binder::Items) == static_cast<int>(overlay::DevkitBinder::Items) &&
               static_cast<int>(msg::Binder::Menus) == static_cast<int>(overlay::DevkitBinder::Menus) &&
@@ -65,7 +70,10 @@ Devkit::Devkit(ReaderProcess& process, std::string label, std::string game)
 
 std::vector<Devkit::Note> Devkit::take_notes() { return std::exchange(notes_, {}); }
 
+std::vector<overlay::DevkitTileDrawn> Devkit::take_tiles() { return std::exchange(drawn_, {}); }
+
 void Devkit::close(std::uint64_t now) {
+  note_tiles(now);
   if (facts_.state == Facts::State::Opening || facts_.state == Facts::State::Open) {
     notes_.push_back({Note::What::Closed, {}, "ok", now - started_, process_.end()});
   }
@@ -73,13 +81,23 @@ void Devkit::close(std::uint64_t now) {
   forget();
 }
 
-void Devkit::forget() noexcept {
+void Devkit::forget() {
+  for (const Asked& a : waiting_) {
+    if (std::holds_alternative<msg::Tile>(a.question)) drawn_.push_back({a.reply, {}});
+  }
   waiting_.clear();
   in_.clear();
   ask_text_.reset();
 }
 
+void Devkit::note_tiles(std::uint64_t now) {
+  if (tiles_.tiles == 0) return;
+  notes_.push_back(std::exchange(tiles_, {}));
+  tiles_noted_ = now;
+}
+
 void Devkit::stop(Facts::Why why, std::uint64_t now) {
+  note_tiles(now);
   const DevkitFault game = facts_.game;
   notes_.push_back({Note::What::Stopped, {}, word_of(why), now - started_, process_.end()});
   facts_ = {};
@@ -106,10 +124,24 @@ void Devkit::start(std::uint64_t now) {
   ask(msg::Open{game_}, now);
 }
 
-void Devkit::ask(msg::Question question, std::uint64_t now) {
+void Devkit::ask(msg::Question question, std::uint64_t now, std::uint64_t reply) {
   if (!process_.give(msg::bytes_of(question))) return stop(Facts::Why::Ended, now);
   if (waiting_.empty()) oldest_since_ = now;
-  waiting_.push_back({std::move(question), now});
+  waiting_.push_back({std::move(question), now, reply});
+}
+
+void Devkit::draw(const overlay::DevkitTileAsked& tile, std::uint64_t now) {
+  const auto waiting = std::count_if(waiting_.begin(), waiting_.end(), [](const Asked& a) {
+    return std::holds_alternative<msg::Tile>(a.question);
+  });
+  if (facts_.state != Facts::State::Open || static_cast<std::size_t>(waiting) >= kMostTiles) {
+    drawn_.push_back({tile.reply, {}});
+    return;
+  }
+  const overlay::DevkitTile& t = tile.tile;
+  const std::size_t before = waiting_.size();
+  ask(msg::Tile{next_id(), static_cast<msg::Map>(t.sheet), t.level, t.column, t.row}, now, tile.reply);
+  if (waiting_.size() != before + 1) drawn_.push_back({tile.reply, {}});  // it took no question, and is stopped
 }
 
 void Devkit::step(bool allowed, Open open, std::uint64_t now) {
@@ -133,6 +165,7 @@ void Devkit::step(bool allowed, Open open, std::uint64_t now) {
   if (now >= open_until_) return close(now);
   read(now);
   if (facts_.state == Facts::State::Open) ask_for(open, now);
+  if (now - tiles_noted_ >= kTilesMs) note_tiles(now);
 }
 
 std::uint32_t Devkit::next_id() noexcept {
@@ -145,6 +178,10 @@ void Devkit::ask_for(Open open, std::uint64_t now) {
   if (open.test && !facts_.checked && !facts_.checking) {
     facts_.checking = true;
     ask(msg::Check{next_id()}, now);
+  }
+  if (open.map && !facts_.map.known && !facts_.map.reading && facts_.state == Facts::State::Open) {
+    facts_.map.reading = true;
+    ask(msg::Maps{next_id()}, now);
   }
   overlay::DevkitTexts& texts = facts_.texts;
   if (open.texts && !texts.listing) {
@@ -194,9 +231,10 @@ bool Devkit::take(msg::Answer& answer, std::uint64_t now) {
   };
   if (waiting_.empty() || msg::id_of(answer) != msg::id_of(waiting_.front().question)) return broken();
   const msg::Question asked = std::move(waiting_.front().question);
-  const std::uint64_t took = now - waiting_.front().at;
+  const std::uint64_t took = now - waiting_.front().at, reply = waiting_.front().reply;
   waiting_.pop_front();
   oldest_since_ = now;
+  if (std::holds_alternative<msg::Tile>(asked)) return take_tile(reply, took, answer) || broken();
   const auto* fault = std::get_if<msg::Fault>(&answer);
   notes_.push_back({Note::What::Asked, word_of(asked), msg::to_string(fault != nullptr ? fault->why : msg::Outcome::Ok),
                     took, {}});
@@ -213,6 +251,7 @@ bool Devkit::take(msg::Answer& answer, std::uint64_t now) {
       return false;
     }
     facts_.state = Facts::State::Open;
+    facts_.opened = ++openings_;
     facts_.version = ready->game;
     facts_.archives = ready->archives;
     facts_.usable = ready->usable;
@@ -234,9 +273,43 @@ bool Devkit::take(msg::Answer& answer, std::uint64_t now) {
     facts_.millis = checked->millis;
     return true;
   }
+  if (std::holds_alternative<msg::Maps>(asked)) return take_maps(answer) || broken();
   if (const auto* tables = std::get_if<msg::Tables>(&asked)) return take_tables(*tables, answer) || broken();
   if (const auto* text = std::get_if<msg::Text>(&asked)) return take_text(*text, answer) || broken();
   return broken();
+}
+
+bool Devkit::take_maps(const msg::Answer& answer) {
+  overlay::DevkitMap& map = facts_.map;
+  map.reading = false;
+  map.known = true;
+  if (const auto* fault = std::get_if<msg::Fault>(&answer)) {
+    map.why = fault_of(fault->why);
+    return true;
+  }
+  const auto* found = std::get_if<msg::MapsFound>(&answer);
+  if (found == nullptr) return false;
+  map.places = {found->base, found->under, found->expansion};
+  return true;
+}
+
+bool Devkit::take_tile(std::uint64_t reply, std::uint64_t took, const msg::Answer& answer) {
+  const auto* fault = std::get_if<msg::Fault>(&answer);
+  const auto* tile = std::get_if<msg::TileDrawn>(&answer);
+  drawn_.push_back({reply, {}});
+  if (tile != nullptr) drawn_.back().pixels.assign(tile->pixels.begin(), tile->pixels.end());
+  if (fault == nullptr && tile == nullptr) return false;
+  tiles_.what = Note::What::Tiles;
+  ++tiles_.tiles;
+  tiles_.ms = std::max(tiles_.ms, took);
+  if (tiles_.how.empty()) tiles_.how = msg::to_string(msg::Outcome::Ok);
+  if (fault != nullptr) {
+    tiles_.how = msg::to_string(fault->why);
+    ++tiles_.failed;
+    ++facts_.map.failed;
+    facts_.map.last = fault_of(fault->why);
+  }
+  return true;
 }
 
 bool Devkit::take_tables(const msg::Tables& asked, const msg::Answer& answer) {

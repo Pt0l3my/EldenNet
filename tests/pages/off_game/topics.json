@@ -858,6 +858,94 @@
     ],
     "sentence": "The devkit can read your copy of the game."
   },
+  "devkit.map": {
+    "agreed": true,
+    "items": [
+      {
+        "label": "Above ground",
+        "value": "700 pictures at the finest size."
+      },
+      {
+        "label": "Below ground",
+        "value": "300 pictures at the finest size."
+      },
+      {
+        "label": "The expansion",
+        "value": "1 picture at the finest size."
+      }
+    ],
+    "sentence": "The map as your copy of the game has it, with every map fragment found."
+  },
+  "devkit.texts": {
+    "agreed": true,
+    "columns": [
+      {
+        "id": "table",
+        "label": "Table"
+      },
+      {
+        "id": "kind",
+        "label": "Texts of"
+      },
+      {
+        "id": "numbers",
+        "label": "Numbers"
+      },
+      {
+        "id": "texts",
+        "label": "With a text"
+      }
+    ],
+    "items": [
+      {
+        "label": "Text before",
+        "value": "None"
+      },
+      {
+        "label": "Text after",
+        "value": "1010"
+      }
+    ],
+    "parts": [
+      {
+        "fields": [
+          {
+            "code": true,
+            "label": "As your game has it",
+            "value": "An invented text,\nin two lines."
+          }
+        ],
+        "id": "text",
+        "included": true,
+        "label": "The text",
+        "optional": false
+      }
+    ],
+    "rows": [
+      {
+        "id": "items/10",
+        "kind": "Items",
+        "numbers": "40",
+        "table": "10",
+        "texts": "30"
+      },
+      {
+        "id": "items/11",
+        "kind": "Items",
+        "numbers": "5",
+        "table": "11",
+        "texts": "0"
+      },
+      {
+        "id": "menus/10",
+        "kind": "Menus and spoken lines",
+        "numbers": "3",
+        "table": "10",
+        "texts": "3"
+      }
+    ],
+    "sentence": "Number 1000 in table 10 of the item texts."
+  },
   "docs.list": {
     "columns": [
       {

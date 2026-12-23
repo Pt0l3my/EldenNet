@@ -80,12 +80,17 @@ struct Bench {
 
   void step(std::uint64_t ms = 100, bool open = true, bool allowed = true) {
     now += ms;
-    kit.step(allowed, {open, false}, now);
+    kit.step(allowed, {open, false, false}, now);
   }
   // Game texts open alone.
   void texts_step(std::uint64_t ms = 100) {
     now += ms;
-    kit.step(true, {false, true}, now);
+    kit.step(true, {false, true, false}, now);
+  }
+  // Game map open alone.
+  void map_step(std::uint64_t ms = 100) {
+    now += ms;
+    kit.step(true, {false, false, true}, now);
   }
   std::uint32_t last_id() const { return msg::id_of(process.asked.back()); }
   // Opened and asked for its check, which is yet to be answered.
@@ -118,6 +123,21 @@ struct Bench {
     process.says(msg::TablesFound{last_id(), 1, {{10, 3, 3}}});
     texts_step();
     (void)kit.take_notes();
+  }
+  // Opened for Game map, with invented maps.
+  void mapped() {
+    map_step();
+    process.says(ready());
+    map_step();
+    REQUIRE(std::holds_alternative<msg::Maps>(process.asked.back()));
+    CHECK(kit.facts().map.reading);
+    process.says(msg::MapsFound{last_id(), 700, 300, 0});
+    map_step();
+    REQUIRE(kit.facts().map.known);
+    (void)kit.take_notes();
+  }
+  void draw(std::uint64_t reply, std::uint8_t column = 0) {
+    kit.draw({reply, {en::overlay::DevkitSheet::Under, 1, column, 5}}, now);
   }
   const msg::Text& last_text() const { return std::get<msg::Text>(process.asked.back()); }
 };
@@ -435,7 +455,7 @@ TEST_CASE("devkit: what was asked for and shown goes with the reader") {
   b.kit.show({Binder::Items, 10, 1});
   b.texts_step();
   b.kit.show({Binder::Items, 10, 2});
-  b.kit.step(false, {false, true}, b.now += 100);  // the agreement is taken back
+  b.kit.step(false, {false, true, false}, b.now += 100);  // the agreement is taken back
   CHECK(b.kit.facts().state == State::Closed);
   CHECK(b.kit.facts().texts.tables.empty());
   b.listed();
@@ -452,10 +472,131 @@ TEST_CASE("devkit: what was asked for and shown goes with the reader") {
   CHECK_FALSE(b.kit.facts().texts.shown.has_value());
 }
 
+TEST_CASE("devkit: Game map asks which maps there are once, and each opening of the game has a number of its own") {
+  Bench b;
+  b.mapped();
+  CHECK(b.process.asked.size() == 2);
+  const auto& f = b.kit.facts();
+  CHECK(f.opened == 1);
+  CHECK(f.map.places == std::array<std::uint32_t, 3>{700, 300, 0});
+  CHECK(f.map.why == DevkitFault::None);
+  CHECK_FALSE(f.map.reading);
+  b.map_step();
+  CHECK(b.process.asked.size() == 2);
+  b.kit.check();
+  b.mapped();
+  CHECK(f.opened == 2);
+
+  b.kit.check();
+  b.map_step();
+  b.process.says(ready());
+  b.map_step();
+  b.process.says(msg::Fault{b.last_id(), msg::Outcome::NotFound});
+  b.map_step();
+  CHECK(f.map.known);
+  CHECK(f.map.why == DevkitFault::NotFound);
+  b.kit.check();
+  b.map_step();
+  b.process.says(ready());
+  b.map_step();
+  b.process.says(msg::TablesFound{b.last_id(), 0, {}});  // another question's answer
+  b.map_step();
+  CHECK(f.why == Why::Broken);
+}
+
+TEST_CASE("devkit: tiles are asked for at once, several at a time, and each is answered with its own reply handle") {
+  Bench b;
+  b.mapped();
+  const std::size_t before = b.process.asked.size();
+  b.draw(71, 1);
+  b.draw(72, 2);
+  b.draw(73, 3);
+  REQUIRE(b.process.asked.size() == before + 3);
+  const auto asked = [&](std::size_t i) { return std::get<msg::Tile>(b.process.asked[before + i]); };
+  CHECK(asked(0).map == msg::Map::Under);
+  CHECK(asked(0).level == 1);
+  CHECK(asked(0).column == 1);
+  CHECK(asked(0).row == 5);
+  CHECK(b.kit.take_tiles().empty());
+  const std::string pixels(msg::kTileBytes, 'p');
+  b.process.says(msg::TileDrawn{asked(0).id, 9, pixels});
+  b.process.says(msg::TileDrawn{asked(1).id, 0, {}});
+  b.map_step(40);
+  auto drawn = b.kit.take_tiles();
+  REQUIRE(drawn.size() == 2);
+  CHECK(drawn[0].reply == 71);
+  CHECK(drawn[0].pixels == std::vector<std::uint8_t>(pixels.begin(), pixels.end()));
+  CHECK(drawn[1].reply == 72);
+  CHECK(drawn[1].pixels.empty());
+  CHECK(b.kit.take_tiles().empty());
+  b.process.says(msg::Fault{asked(2).id, msg::Outcome::Damaged});
+  b.map_step(60);
+  drawn = b.kit.take_tiles();
+  REQUIRE(drawn.size() == 1);
+  CHECK(drawn[0].reply == 73);
+  CHECK(drawn[0].pixels.empty());
+  CHECK(b.kit.facts().map.failed == 1);
+  CHECK(b.kit.facts().map.last == DevkitFault::Damaged);
+  CHECK(b.kit.facts().state == State::Open);
+
+  // The log tells the tiles together: how many, the slowest, and those that failed; at most one line in half a minute.
+  auto notes = b.kit.take_notes();
+  b.map_step(Devkit::kTilesMs);
+  for (Devkit::Note& n : b.kit.take_notes()) notes.push_back(n);
+  std::uint32_t tiles = 0, failed = 0;
+  for (const Devkit::Note& n : notes) {
+    CHECK(n.what == Devkit::Note::What::Tiles);
+    tiles += n.tiles;
+    failed += n.failed;
+  }
+  CHECK(notes.size() <= 2);
+  CHECK(notes.back().how == "damaged");
+  CHECK(notes.back().ms == 100);
+  CHECK(tiles == 3);
+  CHECK(failed == 1);
+  b.map_step(Devkit::kTilesMs);
+  CHECK(b.kit.take_notes().empty());
+}
+
+TEST_CASE("devkit: a tile nobody can draw is answered with none, so that no view waits for it") {
+  Bench b;
+  b.draw(1);  // nothing runs
+  REQUIRE(b.kit.take_tiles().size() == 1);
+  b.mapped();
+  for (std::uint64_t reply = 1; reply <= Devkit::kMostTiles + 2; ++reply) b.draw(reply);
+  auto drawn = b.kit.take_tiles();
+  REQUIRE(drawn.size() == 2);  // past what the reader takes at once
+  CHECK(drawn[0].reply == Devkit::kMostTiles + 1);
+  b.kit.step(false, {false, false, true}, b.now += 10);  // the agreement is taken back
+  drawn = b.kit.take_tiles();
+  CHECK(drawn.size() == Devkit::kMostTiles);
+  for (const auto& t : drawn) CHECK(t.pixels.empty());
+
+  b.mapped();
+  b.draw(5);
+  b.process.takes = false;  // it takes no question any more
+  b.draw(6);
+  CHECK(b.kit.facts().why == Why::Ended);
+  drawn = b.kit.take_tiles();
+  REQUIRE(drawn.size() == 2);
+  CHECK(drawn[0].reply == 5);
+  CHECK(drawn[1].reply == 6);
+  b.process.takes = true;
+  b.kit.check();
+  b.mapped();
+  b.draw(7);
+  b.process.says(msg::MapsFound{b.last_id(), 1, 1, 1});  // another question's answer
+  b.map_step();
+  CHECK(b.kit.facts().why == Why::Broken);
+  drawn = b.kit.take_tiles();
+  REQUIRE(drawn.size() == 1);
+  CHECK(drawn[0].reply == 7);
+}
+
 TEST_CASE("devkit: no game known is said, and starts nothing") {
   Scripted process;
   Devkit kit(process, "x", "");
-  kit.step(true, {true, false}, 5);
+  kit.step(true, {true, false, false}, 5);
   CHECK(process.starts == 0);
   CHECK(kit.facts().state == State::Stopped);
   CHECK(kit.facts().why == Why::NoGame);

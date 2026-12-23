@@ -97,7 +97,7 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   std::string caps = "notices world-state hotkeys hotkey-bindings log";
   if (options.view || options.surfaces) caps += " panels textures";
   if (options.space_views != 0) caps += " pages browser-view";
-  if (options.closed) caps += " wake";
+  if (options.closed) caps += " wake tiles";
   if (options.surfaces) {
     caps += " faces input holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page";
   }
@@ -451,6 +451,14 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
       if (answered != GRACEUI_OK) out.page_refused = answered;
       continue;
     }
+    if (event.kind == GRACEUI_EVENT_TILE) {  // a map's (D298): answered now, or by answer_tile once the DLL has it
+      const Space::TileGiven given = serving ? space->tile(frame, *facts, event.reply) : Space::TileGiven::None;
+      if (given == Space::TileGiven::Later) continue;
+      const GraceUiStatus answered = api_.answer_tile(
+          me_, event.reply, given == Space::TileGiven::Stale ? GRACEUI_TILE_STALE : GRACEUI_TILE_NONE);
+      if (answered != GRACEUI_OK && answered != GRACEUI_TOO_LATE) out.page_refused = answered;
+      continue;
+    }
     if (event.kind == GRACEUI_EVENT_HOTKEY_CHANGED) {
       rebound(event.hotkey_id);  // the view's or the Mark's, bound or unbound on GraceUI's Hotkeys page (D210)
       continue;
@@ -536,6 +544,12 @@ std::uint32_t Overlay::answer_later(Space& space) {
     if (api_.answer(me_, reply, frame) == GRACEUI_OK) ++n;
   }
   return n;
+}
+
+bool Overlay::answer_tile(std::uint64_t reply, std::span<const std::uint8_t> pixels) noexcept {
+  if (lost_ || !pages_) return false;
+  if (pixels.size() != GRACEUI_TILE_IMAGE_LENGTH) return api_.answer_tile(me_, reply, GRACEUI_TILE_NONE) == GRACEUI_OK;
+  return api_.answer_tile(me_, reply, GRACEUI_TILE_BYTES, pixels.data(), pixels.size()) == GRACEUI_OK;
 }
 
 void Overlay::fault() noexcept {

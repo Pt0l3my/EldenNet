@@ -48,6 +48,10 @@
 #include "en/shell/settings.hpp"
 #include "en/shell/spikerun.hpp"
 
+namespace en::overlay {
+class Overlay;  // overlay.hpp: en-overlay's connection, for devkit_tiles
+}
+
 namespace eldennet {
 
 inline constexpr std::array<std::uint16_t, 3> kVersion = {0, 1, 0};
@@ -374,6 +378,8 @@ const en::proto::WorkshopView* workshop_tick(Shell& s, const en::core::Core& cor
 const en::overlay::DevkitFacts* devkit_tick(Shell& s, en::overlay::Space& space, std::uint64_t now) noexcept;
 // T6, once, at the dashboard's end: the reader ended.
 void devkit_stop(std::uint64_t now) noexcept;
+// Game map: the tiles the views asked for in this tick's step, asked of the reader; and those it has drawn, answered.
+void devkit_tiles(en::overlay::Space& space, en::overlay::Overlay& overlay, std::uint64_t now) noexcept;
 
 // ---- The config folder while the game runs (ARCH §11.6) ----
 // Its files as they were at `at_ms`; none for a file that is not there, or could not be read then.

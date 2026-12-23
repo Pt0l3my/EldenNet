@@ -3069,8 +3069,12 @@ json fixture_topics(const char* state) {
     // Tools › Devkit: Developer views on and Safe use agreed to, and the self-test's answer.
     s.set_value("debug.panel", true);
     (void)s.command(cmd({{"on", true}}, en::overlay::kDevkitAgree), f);
-    topics[std::string(en::overlay::kDevkitTopic)] = s.body(en::overlay::kDevkitTopic, f);
-    // Its own pages' topics alone; each that is not a family's has a body, or a page would stand empty.
+    for (const std::string_view topic :
+         {en::overlay::kDevkitTopic, en::overlay::kDevkitTexts, en::overlay::kDevkitMap}) {
+      topics[std::string(topic)] = s.body(topic, f);
+    }
+    // Its own pages' topics alone; each that is not a family's has a body, or a page would stand empty. The revisions of
+    // the game's maps are left out: a preview has no reader to draw their tiles, and without one no tile is asked for.
     std::set<std::string> declared;
     const json pages = json::parse(en::overlay::off_game_pages());
     for (const json& t : pages["topics"]) declared.insert(t["id"].get<std::string>());

@@ -8,12 +8,15 @@
 //   unwatch TOPIC
 //   cmd NAME ARGS          a view's command, its args as JSON
 //   until TOPIC TEXT       waits for a newest frame of the topic that holds the text
+//   tile MAP REV LEVEL X Y   a view's request for a tile of a map
 //   wait MS
 //   # ...                  nothing
 // played.txt beside it: `frame ...` for each frame as it is published, `answer NAME ...` for each command's result,
-// `step ...` as each step is done, and `done`.
+// `tile MAP REV LEVEL X Y: STATUS SUM` for each tile's (GRACEUI_TILE_*, and a sum of its bytes, 0 for none), `step ...`
+// as each step is done, and `done` once the last is and nothing it asked for is still to come.
 #include <windows.h>
 
+#include <array>
 #include <cstdint>
 #include <fstream>
 #include <map>
@@ -30,12 +33,13 @@ HMODULE g_self = nullptr;
 decltype(GraceUiApi1::poll) g_poll = nullptr;
 
 struct Play {
-  bool begun = false;
+  bool begun = false, done = false;
   std::vector<std::string> steps;
   std::size_t at = 0;
   std::size_t frames = 0;
   std::uint64_t since = 0;                      // the step's first look
   std::map<std::uint64_t, std::string> asked;  // the commands that wait for their answers
+  std::map<std::uint64_t, std::string> tiles;  // and the tiles
   std::ofstream out;
 };
 Play* g_play = nullptr;
@@ -64,6 +68,12 @@ bool step(Play& p, std::string line) {
   } else if (what == "cmd") {
     const std::string name = word(line);
     p.asked[g.command(name, line)] = name;
+  } else if (what == "tile") {
+    std::string rest = line;
+    const std::string map = word(rest);
+    std::array<std::uint32_t, 4> n{};
+    for (std::uint32_t& v : n) v = static_cast<std::uint32_t>(std::stoul(word(rest)));
+    p.tiles[g.tile(map, n[0], n[1], n[2], n[3])] = line;
   } else if (what == "until") {
     const std::vector<std::string> all = g.published_of(word(line));
     return !all.empty() && all.back().find(line) != std::string::npos;
@@ -96,12 +106,29 @@ void play() {
     p.out << "answer " << it->second << " " << answer->second << "\n";
     it = p.asked.erase(it);
   }
-  // One step at a poll, and a command's answer before the next: the order of a view with one hand.
-  if (p.asked.empty() && p.at < p.steps.size() && step(p, p.steps[p.at])) {
+  for (auto it = p.tiles.begin(); it != p.tiles.end();) {
+    const auto tile = g.tiles.find(it->first);
+    if (tile == g.tiles.end()) {
+      ++it;
+      continue;
+    }
+    std::uint32_t sum = 0;  // FNV-1a, which the harness makes of the pixels it wants
+    if (!tile->second.bytes.empty()) sum = 2166136261u;
+    for (const char c : tile->second.bytes) sum = (sum ^ static_cast<unsigned char>(c)) * 16777619u;
+    p.out << "tile " << it->second << ": " << tile->second.status << " " << sum << "\n";
+    it = p.tiles.erase(it);
+  }
+  // One step at a poll, and a command's answer before the next: the order of a view with one hand. Several tiles may be
+  // asked for at once; the step after them waits for them all.
+  const bool more_tiles = p.at < p.steps.size() && p.steps[p.at].rfind("tile ", 0) == 0;
+  if (p.asked.empty() && (p.tiles.empty() || more_tiles) && p.at < p.steps.size() && step(p, p.steps[p.at])) {
     p.out << "step " << p.steps[p.at] << "\n";
     ++p.at;
     p.since = GetTickCount64();
-    if (p.at == p.steps.size()) p.out << "done\n";
+  }
+  if (!p.done && p.at == p.steps.size() && p.asked.empty() && p.tiles.empty()) {
+    p.done = true;
+    p.out << "done\n";
   }
   p.out.flush();
 }

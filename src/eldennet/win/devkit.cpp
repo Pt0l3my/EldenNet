@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "dll.hpp"
+#include "en/overlay/overlay.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/devkit.hpp"
 #include "reader_process.hpp"
@@ -45,6 +46,10 @@ void write_notes(Devkit& devkit) {
     switch (n.what) {
       case What::Started: l.word("what", "start"); break;
       case What::Asked: l.word("what", n.asked).word("result", n.how).num("ms", n.ms); break;
+      case What::Tiles:
+        l.word("what", "tiles").num("count", n.tiles).word("result", n.how).num("ms", n.ms);
+        if (n.failed != 0) l.num("failed", n.failed);
+        break;
       case What::Stopped: l.word("what", "stopped").word("why", n.how).num("ms", n.ms); break;
       case What::Closed: l.word("what", "closed").num("ms", n.ms); break;
     }
@@ -63,9 +68,20 @@ const en::overlay::DevkitFacts* devkit_tick(Shell& s, en::overlay::Space& space,
     }
     if (space.take_devkit_check()) g_tools->devkit.check();
     if (const auto text = space.take_devkit_ask()) g_tools->devkit.show(*text);
-    g_tools->devkit.step(space.devkit_allowed(), {space.devkit_open(), space.devkit_texts_open()}, now);
+    const Devkit::Open open{space.devkit_open(), space.devkit_texts_open(), space.devkit_map_open()};
+    g_tools->devkit.step(space.devkit_allowed(), open, now);
     write_notes(g_tools->devkit);
     return &g_tools->devkit.facts();
+  });
+}
+
+void devkit_tiles(en::overlay::Space& space, en::overlay::Overlay& overlay, std::uint64_t now) noexcept {
+  if (g_tools == nullptr) return;
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
+    for (const en::overlay::DevkitTileAsked& t : space.take_devkit_tiles()) g_tools->devkit.draw(t, now);
+    for (const en::overlay::DevkitTileDrawn& t : g_tools->devkit.take_tiles()) {
+      (void)overlay.answer_tile(t.reply, t.pixels);
+    }
   });
 }
 

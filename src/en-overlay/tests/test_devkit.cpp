@@ -306,11 +306,24 @@ TEST_CASE("devkit: the pages are off game's alone, on this PC, behind Developer 
   }
   int topics = 0;
   for (const json& t : off["topics"]) {
-    if (t["id"] != json(kDevkitTopic) && t["id"] != json(kDevkitTexts)) continue;
+    if (t["id"].get<std::string>().rfind("devkit", 0) != 0) continue;
     ++topics;
     CHECK(t["pc_only"] == true);
   }
-  CHECK(topics == 2);
+  CHECK(topics == 6);
+  // The maps, as the reader's tiles have them: their levels' places, and the finest first.
+  CHECK_FALSE(game.contains("maps"));
+  REQUIRE(off["maps"].size() == kDevkitSheets.size());
+  for (std::size_t i = 0; i < kDevkitSheets.size(); ++i) {
+    const json& m = off["maps"][i];
+    CHECK(m["id"] == json(kDevkitSheets[i]));
+    CHECK(m["revision"] == json(kDevkitSheets[i]));
+    REQUIRE(m["levels"].size() == kDevkitPlaces.size());
+    for (std::size_t level = 0; level < kDevkitPlaces.size(); ++level) {
+      CHECK(m["levels"][level]["tiles"] == json::array({kDevkitPlaces[level], kDevkitPlaces[level]}));
+    }
+    CHECK_FALSE(m.contains("name"));  // the game's own names for its maps are not ours to ship
+  }
   // Proposal 0002 §2.4, word for word, with O78's line on the viewers.
   const std::string safe_use =
       "The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and "
@@ -321,18 +334,140 @@ TEST_CASE("devkit: the pages are off game's alone, on this PC, behind Developer 
       "images, captures or copies. The devkit is not built for any of these, and we will not help with them.";
   int pages = 0;
   for (const json& page : off["pages"]) {
-    if (page["id"] != "tools.devkit" && page["id"] != "tools.texts") continue;
+    if (page["id"] != "tools.devkit" && page["id"] != "tools.texts" && page["id"] != "tools.map") continue;
     ++pages;
     CHECK(page["browser_only"] == true);
     CHECK(page["pc_only"] == true);
     CHECK(page["shown_with"] == "debug.panel");
-    std::string text;
-    for (const json& s : page["sections"]) {
-      for (const json& b : s["blocks"]) {
-        if (b["component"] == "statement") text += (text.empty() ? "" : " ") + b["props"]["text"].get<std::string>();
-      }
+    std::vector<json> lists;  // of sections: the page's own, or each tab's
+    if (page.contains("sections")) lists.push_back(page["sections"]);
+    if (page.contains("tabs")) {
+      for (const json& tab : page["tabs"]) lists.push_back(tab["sections"]);
     }
-    CHECK(text == safe_use);
+    CHECK(lists.size() == (page["id"] == "tools.map" ? 3 : 1));
+    for (const json& sections : lists) {
+      std::string text;
+      for (const json& s : sections) {
+        for (const json& b : s["blocks"]) {
+          if (b["component"] == "statement") text += (text.empty() ? "" : " ") + b["props"]["text"].get<std::string>();
+        }
+      }
+      CHECK(text == safe_use);
+    }
   }
-  CHECK(pages == 2);
+  CHECK(pages == 3);
+}
+
+TEST_CASE("devkit: Game map in words") {
+  DevkitFacts f = devkit_fixture();
+  json b = devkit_map_body(f, true);
+  CHECK(b["sentence"] == "The map as your copy of the game has it, with every map fragment found.");
+  CHECK(item(b, "Above ground") == "700 pictures at the finest size.");
+  CHECK(item(b, "The expansion") == "1 picture at the finest size.");
+  f.map.places[2] = 0;
+  CHECK(item(devkit_map_body(f, true), "The expansion") == "Not in your copy of the game.");
+  f.map.failed = 1;
+  f.map.last = DevkitFault::Damaged;
+  CHECK(devkit_map_body(f, true)["sentence"].get<std::string>().find("A piece of the map could not be read. ") == 0);
+  f.map.failed = 12;
+  CHECK(devkit_map_body(f, true)["sentence"].get<std::string>().find("12 pieces of the map could not be read. ") == 0);
+  f.map.places = {};
+  CHECK(devkit_map_body(f, true)["sentence"] == "The devkit found no map picture in your copy of the game.");
+  f.map.why = DevkitFault::Busy;
+  b = devkit_map_body(f, true);
+  CHECK(b["sentence"].get<std::string>().find("Another program") != std::string::npos);
+  CHECK(b["items"].empty());
+  f.map = {};
+  CHECK(devkit_map_body(f, true)["sentence"] == "Reading the list of your game's map pictures.");
+  f = devkit_fixture();
+  b = devkit_map_body(f, false);
+  CHECK(b["sentence"].get<std::string>().find("Nothing has been read") == 0);
+  CHECK(b["items"].empty());
+}
+
+TEST_CASE("devkit: which tile a view asks for") {
+  const json good{{"v", 1}, {"t", "tile"}, {"space", "eldennet"}, {"map", kDevkitSheets[1]}, {"kind", "image"},
+                  {"rev", 1}, {"level", 1}, {"x", 30}, {"y", 2}};
+  const auto read = [](const json& f) { return devkit_tile(json::parse(f.dump())); };  // as it comes: from its text
+  const auto with = [&](const char* key, json value) {
+    json f = good;
+    f[key] = std::move(value);
+    return read(f);
+  };
+  CHECK(read(good) == DevkitTile{DevkitSheet::Under, 1, 30, 2});
+  CHECK(with("y", 30) == DevkitTile{DevkitSheet::Under, 1, 30, 30});
+  CHECK_FALSE(with("map", "devkit.map").has_value());
+  CHECK_FALSE(with("kind", "height").has_value());
+  CHECK_FALSE(with("level", 3).has_value());
+  CHECK_FALSE(with("x", 31).has_value());
+  CHECK_FALSE(with("x", -1).has_value());
+  CHECK_FALSE(with("y", 31).has_value());
+  CHECK_FALSE(with("y", "2").has_value());
+  CHECK_FALSE(with("level", 2).has_value());  // whose places end at 9
+  json none = good;
+  none.erase("x");
+  CHECK_FALSE(read(none).has_value());
+  CHECK_FALSE(read(json("tile")).has_value());
+}
+
+TEST_CASE("devkit: a map's revision goes up when its tiles come and when they go, also once nobody watches it") {
+  using Given = Space::TileGiven;
+  Page p;
+  const auto revisions = [&](std::uint64_t now) {
+    json out = json::object();
+    for (const std::string& f : p.frames(now)) {
+      const json frame = json::parse(f);
+      if (frame["topic"] != json(kDevkitMap)) out[frame["topic"].get<std::string>()] = frame["body"]["rev"];
+    }
+    return out;
+  };
+  const auto asked = [&](std::uint64_t rev, std::uint64_t reply, std::size_t sheet = 0) {
+    return p.space.tile(json{{"v", 1}, {"t", "tile"}, {"space", "eldennet"}, {"map", kDevkitSheets[sheet]},
+                             {"kind", "image"}, {"rev", rev}, {"level", 0}, {"x", 3}, {"y", 4}}.dump(),
+                        p.facts, reply);
+  };
+  const std::string base(kDevkitSheets[0]), under(kDevkitSheets[1]), expansion(kDevkitSheets[2]);
+  p.devkit.map.places[2] = 0;
+  p.space.watched(sub(kDevkitMap));
+  p.space.watched(sub(base));
+  CHECK(p.space.devkit_map_open());
+  CHECK(revisions(1'000).empty());  // not agreed to: nothing is shown, and nothing said
+  CHECK(asked(0, 1) == Given::None);
+  REQUIRE(p.send(kDevkitAgree, {{"on", true}})["ok"] == true);
+  CHECK(revisions(1'100) == json{{base, 1}});
+  CHECK(revisions(1'200).empty());
+  p.space.watched(sub(under));  // the other tabs are opened; the map that isn't there has no revision
+  p.space.watched(sub(expansion));
+  CHECK(revisions(1'300) == json{{under, 1}});
+  p.space.watched(sub(base));  // another view
+  CHECK(revisions(1'350) == json{{base, 1}});
+
+  CHECK(asked(1, 11) == Given::Later);
+  CHECK(asked(1, 12, 1) == Given::Later);
+  CHECK(asked(1, 13, 2) == Given::Stale);
+  CHECK(asked(2, 14) == Given::Stale);
+  CHECK(p.space.tile("nonsense", p.facts, 15) == Given::None);
+  const auto tiles = p.space.take_devkit_tiles();
+  REQUIRE(tiles.size() == 2);
+  CHECK(tiles[0] == DevkitTileAsked{11, {DevkitSheet::Base, 0, 3, 4}});
+  CHECK(tiles[1] == DevkitTileAsked{12, {DevkitSheet::Under, 0, 3, 4}});
+  CHECK(p.space.take_devkit_tiles().empty());
+
+  p.devkit.opened = 2;  // opened anew between two looks: the tiles are another opening's
+  CHECK(asked(1, 16) == Given::Stale);
+  CHECK(revisions(1'400) == json{{base, 2}, {under, 2}});
+  p.space.unwatched(sub(base, "unsub"));
+  p.space.unwatched(sub(under, "unsub"));
+  p.space.unwatched(sub(expansion, "unsub"));
+  p.devkit = {};  // the reader has ended, as nobody watches: GraceUI's tiles are to go too
+  CHECK(revisions(1'500) == json{{base, 3}, {under, 3}});
+  CHECK(asked(3, 17) == Given::None);
+  CHECK(revisions(1'600).empty());
+  p.devkit = devkit_fixture();
+  p.devkit.opened = 3;
+  CHECK(revisions(1'700) == json{{base, 4}, {under, 4}});
+  p.space.set_value("debug.panel", false);  // Developer views off
+  CHECK(asked(4, 18) == Given::Stale);
+  CHECK(revisions(1'800) == json{{base, 5}, {under, 5}});  // the expansion's was never told of
+  CHECK(p.space.take_devkit_tiles().empty());
 }

@@ -2,6 +2,7 @@
 #include "en/overlay/devkit.hpp"
 
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <cstdio>
 #include <string>
@@ -155,6 +156,24 @@ json text_part(const DevkitTexts::Shown& s) {
               {"fields", std::move(fields)}};
 }
 
+// ---- Game map.
+
+constexpr std::array<std::string_view, kDevkitSheets.size()> kSheetWords = {"Above ground", "Below ground",
+                                                                            "The expansion"};
+
+std::string map_words(const DevkitMap& m) {
+  if (!m.known) return "Reading the list of your game's map pictures.";
+  if (m.why != DevkitFault::None) return "Your game's map could not be read. " + std::string(fault_words(m.why));
+  if (std::all_of(m.places.begin(), m.places.end(), [](std::uint32_t n) { return n == 0; })) {
+    return "The devkit found no map picture in your copy of the game.";
+  }
+  if (m.failed != 0) {
+    return (m.failed == 1 ? "A piece" : std::to_string(m.failed) + " pieces") + " of the map could not be read. " +
+           std::string(fault_words(m.last));
+  }
+  return "The map as your copy of the game has it, with every map fragment found.";
+}
+
 }  // namespace
 
 json devkit_body(const DevkitFacts& f, bool agreed) {
@@ -226,6 +245,47 @@ json devkit_texts_body(const DevkitFacts& f, bool agreed) {
   out["rows"] = std::move(rows);
   out["parts"] = std::move(parts);
   return out;
+}
+
+json devkit_map_body(const DevkitFacts& f, bool agreed) {
+  std::string sentence = standing(f, agreed, "Open my game again");
+  json out{{"agreed", agreed}, {"sentence", sentence.empty() ? map_words(f.map) : std::move(sentence)}};
+  json items = json::array();
+  if (agreed && f.state == State::Open && f.map.known && f.map.why == DevkitFault::None) {
+    for (std::size_t i = 0; i < kSheetWords.size(); ++i) {
+      const std::uint32_t n = f.map.places[i];
+      items.push_back(item(kSheetWords[i], n == 0 ? "Not in your copy of the game."
+                                                  : std::to_string(n) + (n == 1 ? " picture" : " pictures") +
+                                                        " at the finest size."));
+    }
+  }
+  out["items"] = std::move(items);
+  return out;
+}
+
+std::uint32_t devkit_shows(const DevkitFacts& f, DevkitSheet sheet) noexcept {
+  const bool there = f.state == State::Open && f.map.known && f.map.why == DevkitFault::None &&
+                     f.map.places[static_cast<std::size_t>(sheet)] != 0;
+  return there ? f.opened : 0;
+}
+
+std::optional<DevkitTile> devkit_tile(const json& frame) {
+  if (!frame.is_object()) return std::nullopt;
+  const auto word = [&](const char* key) -> std::string_view {
+    const auto v = frame.find(key);
+    return v != frame.end() && v->is_string() ? std::string_view(v->get_ref<const std::string&>()) : std::string_view();
+  };
+  const auto below = [&](const char* key, std::size_t bound) -> std::optional<std::uint8_t> {
+    const auto v = frame.find(key);
+    if (v == frame.end() || !v->is_number_unsigned() || v->get<std::uint64_t>() >= bound) return std::nullopt;
+    return static_cast<std::uint8_t>(v->get<std::uint64_t>());
+  };
+  const auto sheet = std::find(kDevkitSheets.begin(), kDevkitSheets.end(), word("map"));
+  const auto level = below("level", kDevkitPlaces.size());
+  if (sheet == kDevkitSheets.end() || word("kind") != "image" || !level) return std::nullopt;
+  const auto column = below("x", kDevkitPlaces[*level]), row = below("y", kDevkitPlaces[*level]);
+  if (!column || !row) return std::nullopt;
+  return DevkitTile{static_cast<DevkitSheet>(sheet - kDevkitSheets.begin()), *level, *column, *row};
 }
 
 DevkitAsked devkit_ask(std::string_view command, const json& args, const DevkitTexts& texts) {

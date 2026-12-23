@@ -486,14 +486,20 @@ class Space {
   [[nodiscard]] std::vector<RecordingRequest> take_recording_requests();
   [[nodiscard]] nlohmann::json workshop_rows() const { return workshop_.rows(); }
 
-  // ---- Tools › Devkit and Game texts (devkit.hpp), for the DLL: whether the reader may run at all (Developer views are
-  // on and the player has agreed to Safe use, since the dashboard opened), which of its tools is open in a view, and,
-  // once each, whether the player asked for a check and the text asked for last.
+  // ---- Tools › Devkit, Game texts and Game map (devkit.hpp), for the DLL: whether the reader may run at all
+  // (Developer views are on and the player has agreed to Safe use, since the dashboard opened), which of its tools is
+  // open in a view, and, once each, whether the player asked for a check and the text asked for last.
   [[nodiscard]] bool devkit_allowed() const { return devkit_agreed_ && workshop_on(); }
   [[nodiscard]] bool devkit_open() const { return watching(kDevkitTopic); }
   [[nodiscard]] bool devkit_texts_open() const { return watching(kDevkitTexts); }
+  [[nodiscard]] bool devkit_map_open() const { return watching(kDevkitMap); }
   [[nodiscard]] bool take_devkit_check() noexcept { return std::exchange(devkit_check_, false); }
   [[nodiscard]] std::optional<DevkitAsk> take_devkit_ask() noexcept { return std::exchange(devkit_ask_, std::nullopt); }
+  // A map's tile a view asks for (GraceUI D298), `frame` as the event has it. Every one is answered once: now, with
+  // none or as a stale one, or later by the DLL, which has it from take_devkit_tiles.
+  enum class TileGiven : std::uint8_t { None, Stale, Later };
+  [[nodiscard]] TileGiven tile(std::string_view frame, const SpaceFacts& facts, std::uint64_t reply);
+  [[nodiscard]] std::vector<DevkitTileAsked> take_devkit_tiles() { return std::exchange(devkit_tiles_, {}); }
 
   // ---- The logs stream: one of the log's lines (its text, `<event> key=value ...`, EldenNet's own), `t_ms` since T1's
   // start, and its level, the logger's. The ring holds the newest 500, whether or not anyone watches.
@@ -546,6 +552,10 @@ class Space {
   // Tools › Workshop: recording.set, and its topics' frames (cleared the moment Developer views go off).
   std::string workshop_command(const nlohmann::json& id, const nlohmann::json& args);
   void collect_workshop(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames);
+  // The maps' revisions (devkit.hpp), published to a new watcher and whenever one changes, also one that was watched
+  // and no longer is: that is what lets GraceUI's tiles go once the reader has.
+  void collect_devkit_maps(const SpaceFacts& facts, std::vector<std::string>& frames);
+  [[nodiscard]] std::uint32_t devkit_map_of(const SpaceFacts& facts, std::size_t sheet) const;
   // Tools › Devkit's commands and Game texts'.
   std::string devkit_command(const nlohmann::json& id, std::string_view name, const nlohmann::json& args,
                              const SpaceFacts& facts);
@@ -606,6 +616,12 @@ class Space {
   bool devkit_agreed_ = false;       // to Safe use, until the dashboard closes
   bool devkit_check_ = false;        // Check my game was pressed
   std::optional<DevkitAsk> devkit_ask_;  // Game texts: the text asked for
+  struct DevkitRevision {
+    std::uint32_t rev = 0;  // published last; 0: none yet
+    std::uint32_t of = 0;   // the opening of the game whose tiles it has; 0: none
+  };
+  std::array<DevkitRevision, kDevkitSheets.size()> devkit_revisions_{};
+  std::vector<DevkitTileAsked> devkit_tiles_;  // Game map: asked for by the views
   bool valid_ = false;
 };
 
