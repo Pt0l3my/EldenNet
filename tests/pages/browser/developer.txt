@@ -324,7 +324,7 @@ page history.conversations:
   CONVERSATIONS
   OSWIN THE LAMPLIGHTER
   11 min
-  Oswin the Lamplighter
+  2 lines
   WHAT WAS SAID
   WHO LINE WHEN
   You Is the lamp yours? 11 min
@@ -344,12 +344,8 @@ page history.memories:
   THEIR JOURNAL
   Nothing written yet.
   BETWEEN YOU
-  Last met
-  After 12 min of play
-  First met
-  After 12 min of play
-  Times met
-  1
+  Met
+  Once, after 12 min of play
   Memory work
   One more is being written.
   KEEPSAKES
@@ -958,7 +954,7 @@ page history.conversations:
   CONVERSATIONS
   OSWIN THE LAMPLIGHTER
   11 min
-  Oswin the Lamplighter
+  2 lines
   WHAT WAS SAID
   WHO LINE WHEN
   You Is the lamp yours? 11 min
@@ -978,12 +974,8 @@ page history.memories:
   THEIR JOURNAL
   Nothing written yet.
   BETWEEN YOU
-  Last met
-  After 12 min of play
-  First met
-  After 12 min of play
-  Times met
-  1
+  Met
+  Once, after 12 min of play
   Memory work
   One more is being written.
   KEEPSAKES
@@ -1438,7 +1430,7 @@ page history.conversations:
   CONVERSATIONS
   OSWIN THE LAMPLIGHTER
   11 min
-  Oswin the Lamplighter
+  2 lines
   WHAT WAS SAID
   WHO LINE WHEN
   You Is the lamp yours? 11 min
@@ -1458,12 +1450,8 @@ page history.memories:
   THEIR JOURNAL
   Nothing written yet.
   BETWEEN YOU
-  Last met
-  After 12 min of play
-  First met
-  After 12 min of play
-  Times met
-  1
+  Met
+  Once, after 12 min of play
   Memory work
   One more is being written.
   KEEPSAKES

@@ -202,87 +202,81 @@ text    gold          919, 221  125x20   clip1 glyphs 12 "Their journal"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 text    ink.body      919, 271  169x25   clip1 glyphs 18 "Nothing written yet."
-fill    ground.2      894, 351  986x240  r5 clip1
-stroke  rule          894, 351  986x240  r5 w1 clip1
+fill    ground.2      894, 351  986x160  r5 clip1
+stroke  rule          894, 351  986x160  r5 w1 clip1
 text    gold          919, 371  106x20   clip1 glyphs 10 "Between you"
 segment ink.mute     1843, 379    4x4    w2 clip1 ^
 segment ink.mute     1847, 379    4x4    r1 w2 clip1 v
 line    rule          919, 406  936x1    clip1
-text    ink.hi        919, 412   75x28   clip1 glyphs 7 "Last met"
-text    ink.body     1231, 414  169x25   clip1 glyphs 16 "After 12 min of play"
+text    ink.hi        919, 412   28x28   clip1 glyphs 3 "Met"
+text    ink.body     1231, 414  219x25   clip1 glyphs 21 "Once, after 12 min of play"
 line    rule          919, 446  936x1    clip1
-text    ink.hi        919, 452   84x28   clip1 glyphs 8 "First met"
-text    ink.body     1231, 454  169x25   clip1 glyphs 16 "After 12 min of play"
-line    rule          919, 486  936x1    clip1
-text    ink.hi        919, 492   84x28   clip1 glyphs 8 "Times met"
-text    ink.body     1231, 494    8x25   clip1 glyphs 1 "1"
-line    rule          919, 526  936x1    clip1
-text    ink.hi        919, 532  103x28   clip1 glyphs 10 "Memory work"
-text    ink.body     1231, 534  219x25   clip1 glyphs 22 "One more is being written."
-fill    ground.2      894, 611  986x155  r5 clip1
-stroke  rule          894, 611  986x155  r5 w1 clip1
-text    gold          919, 631   86x20   clip1 glyphs 9 "Keepsakes"
-segment ink.mute     1843, 639    4x4    w2 clip1 ^
-segment ink.mute     1847, 639    4x4    r1 w2 clip1 v
-text    ink.mute      919, 656  717x25   clip1 glyphs 70 "What they keep of this journey, at most eight; the protected one is never pushed out."
-line    rule          919, 691  936x1    clip1
-text    ink.mute      919, 706  135x25   clip1 glyphs 14 "No keepsake yet."
-fill    ground.2      894, 786  986x168  r5 clip1
-stroke  rule          894, 786  986x168  r5 w1 clip1
-text    gold          919, 806   58x20   clip1 glyphs 6 "Forget"
-segment ink.mute     1843, 814    4x4    w2 clip1 ^
-segment ink.mute     1847, 814    4x4    r1 w2 clip1 v
-text    ink.mute      919, 831  793x25   clip1 glyphs 78 "A backup is taken first, and it keeps what was forgotten until three newer backups replace it."
-line    rule          919, 866  936x1    clip1
-text    ink.hi        919, 875  675x28   clip1 glyphs 63 "Everything Oswin the Lamplighter remembers of this journey: their facts,"
-text    ink.hi        919, 903  347x28   clip1 glyphs 34 "journal, keepsakes and conversations."
-fill    rot.fill     1648, 871  207x35   r3 clip1
-text    ink.hi       1663, 876  177x25   clip1 glyphs 19 "Forget this character"
-fill    ground.2      894, 974  986x180  r5 clip1
-stroke  rule          894, 974  986x180  r5 w1 clip1
-text    gold          919, 994   67x20   clip1 glyphs 7 "Backups"
-segment ink.mute     1843,1002    4x4    w2 clip1 ^
-segment ink.mute     1847,1002    4x4    r1 w2 clip1 v
-text    ink.mute      919,1019  920x25   clip1 glyphs 92 "Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups "
-text    ink.mute      919,1044   93x25   clip1 glyphs 10 "replace it."
-text    ink.body      919,1094  413x25   clip1 glyphs 41 "3 backups, the newest of 27 November 2026, 14:05."
-fill    ground.2      894,1174  986x361  r5 clip1
-stroke  rule          894,1174  986x361  r5 w1 clip1
-text    gold          919,1194   67x20   clip1 glyphs 7 "Related"
-line    rule          919,1224  292x1    clip1
-text    ink.hi        934,1234  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute      934,1262  263x25   clip1 glyphs 27 "Every conversation you had with "
-text    ink.mute      934,1287  219x25   clip1 glyphs 21 "a named character on this "
-text    ink.mute      934,1312  211x25   clip1 glyphs 21 "journey, as it was shown."
-segment gold         1179,1248   14x0    w2 clip1 v
-segment gold         1188,1243    5x5    w2 clip1 v
-segment gold         1188,1248    5x5    r1 w2 clip1 ^
-line    rule         1241,1224  292x1    clip1
-text    ink.hi       1256,1234   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute     1256,1262  262x25   clip1 glyphs 27 "Yourself, the named characters "
-text    ink.mute     1256,1287  262x25   clip1 glyphs 24 "who can talk with you, and the "
-text    ink.mute     1256,1312  262x25   clip1 glyphs 25 "people you have met, with what "
-text    ink.mute     1256,1337  152x25   clip1 glyphs 15 "you write of each."
-segment gold         1501,1248   14x0    w2 clip1 v
-segment gold         1510,1243    5x5    w2 clip1 v
-segment gold         1510,1248    5x5    r1 w2 clip1 ^
-line    rule         1563,1224  292x1    clip1
-text    ink.hi       1578,1234  103x28   clip1 glyphs 11 "Playthrough"
-text    ink.mute     1578,1262  263x25   clip1 glyphs 25 "The people you have met on this "
-text    ink.mute     1578,1287  245x25   clip1 glyphs 23 "journey, and how they are as "
-text    ink.mute     1578,1312  177x25   clip1 glyphs 17 "far as you have seen."
-segment gold         1823,1248   14x0    w2 clip1 v
-segment gold         1832,1243    5x5    w2 clip1 v
-segment gold         1832,1248    5x5    r1 w2 clip1 ^
-line    rule          919,1372  292x1    clip1
-text    ink.hi        934,1382   84x28   clip1 glyphs 9 "Awareness"
-text    ink.mute      934,1410  253x25   clip1 glyphs 24 "What people know of their own "
-text    ink.mute      934,1435  219x25   clip1 glyphs 20 "state, of you, and of the "
-text    ink.mute      934,1460  211x25   clip1 glyphs 21 "statuses they and others "
-text    ink.mute      934,1485   59x25   clip1 glyphs 7 "suffer."
-segment gold         1179,1396   14x0    w2 clip1 v
-segment gold         1188,1391    5x5    w2 clip1 v
-segment gold         1188,1396    5x5    r1 w2 clip1 ^
+text    ink.hi        919, 452  103x28   clip1 glyphs 10 "Memory work"
+text    ink.body     1231, 454  219x25   clip1 glyphs 22 "One more is being written."
+fill    ground.2      894, 531  986x155  r5 clip1
+stroke  rule          894, 531  986x155  r5 w1 clip1
+text    gold          919, 551   86x20   clip1 glyphs 9 "Keepsakes"
+segment ink.mute     1843, 559    4x4    w2 clip1 ^
+segment ink.mute     1847, 559    4x4    r1 w2 clip1 v
+text    ink.mute      919, 576  717x25   clip1 glyphs 70 "What they keep of this journey, at most eight; the protected one is never pushed out."
+line    rule          919, 611  936x1    clip1
+text    ink.mute      919, 626  135x25   clip1 glyphs 14 "No keepsake yet."
+fill    ground.2      894, 706  986x168  r5 clip1
+stroke  rule          894, 706  986x168  r5 w1 clip1
+text    gold          919, 726   58x20   clip1 glyphs 6 "Forget"
+segment ink.mute     1843, 734    4x4    w2 clip1 ^
+segment ink.mute     1847, 734    4x4    r1 w2 clip1 v
+text    ink.mute      919, 751  793x25   clip1 glyphs 78 "A backup is taken first, and it keeps what was forgotten until three newer backups replace it."
+line    rule          919, 786  936x1    clip1
+text    ink.hi        919, 795  675x28   clip1 glyphs 63 "Everything Oswin the Lamplighter remembers of this journey: their facts,"
+text    ink.hi        919, 823  347x28   clip1 glyphs 34 "journal, keepsakes and conversations."
+fill    rot.fill     1648, 791  207x35   r3 clip1
+text    ink.hi       1663, 796  177x25   clip1 glyphs 19 "Forget this character"
+fill    ground.2      894, 894  986x180  r5 clip1
+stroke  rule          894, 894  986x180  r5 w1 clip1
+text    gold          919, 914   67x20   clip1 glyphs 7 "Backups"
+segment ink.mute     1843, 922    4x4    w2 clip1 ^
+segment ink.mute     1847, 922    4x4    r1 w2 clip1 v
+text    ink.mute      919, 939  920x25   clip1 glyphs 92 "Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups "
+text    ink.mute      919, 964   93x25   clip1 glyphs 10 "replace it."
+text    ink.body      919,1014  413x25   clip1 glyphs 41 "3 backups, the newest of 27 November 2026, 14:05."
+fill    ground.2      894,1094  986x361  r5 clip1
+stroke  rule          894,1094  986x361  r5 w1 clip1
+text    gold          919,1114   67x20   clip1 glyphs 7 "Related"
+line    rule          919,1144  292x1    clip1
+text    ink.hi        934,1154  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute      934,1182  263x25   clip1 glyphs 27 "Every conversation you had with "
+text    ink.mute      934,1207  219x25   clip1 glyphs 21 "a named character on this "
+text    ink.mute      934,1232  211x25   clip1 glyphs 21 "journey, as it was shown."
+segment gold         1179,1168   14x0    w2 clip1 v
+segment gold         1188,1163    5x5    w2 clip1 v
+segment gold         1188,1168    5x5    r1 w2 clip1 ^
+line    rule         1241,1144  292x1    clip1
+text    ink.hi       1256,1154   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute     1256,1182  262x25   clip1 glyphs 27 "Yourself, the named characters "
+text    ink.mute     1256,1207  262x25   clip1 glyphs 24 "who can talk with you, and the "
+text    ink.mute     1256,1232  262x25   clip1 glyphs 25 "people you have met, with what "
+text    ink.mute     1256,1257  152x25   clip1 glyphs 15 "you write of each."
+segment gold         1501,1168   14x0    w2 clip1 v
+segment gold         1510,1163    5x5    w2 clip1 v
+segment gold         1510,1168    5x5    r1 w2 clip1 ^
+line    rule         1563,1144  292x1    clip1
+text    ink.hi       1578,1154  103x28   clip1 glyphs 11 "Playthrough"
+text    ink.mute     1578,1182  263x25   clip1 glyphs 25 "The people you have met on this "
+text    ink.mute     1578,1207  245x25   clip1 glyphs 23 "journey, and how they are as "
+text    ink.mute     1578,1232  177x25   clip1 glyphs 17 "far as you have seen."
+segment gold         1823,1168   14x0    w2 clip1 v
+segment gold         1832,1163    5x5    w2 clip1 v
+segment gold         1832,1168    5x5    r1 w2 clip1 ^
+line    rule          919,1292  292x1    clip1
+text    ink.hi        934,1302   84x28   clip1 glyphs 9 "Awareness"
+text    ink.mute      934,1330  253x25   clip1 glyphs 24 "What people know of their own "
+text    ink.mute      934,1355  219x25   clip1 glyphs 20 "state, of you, and of the "
+text    ink.mute      934,1380  211x25   clip1 glyphs 21 "statuses they and others "
+text    ink.mute      934,1405   59x25   clip1 glyphs 7 "suffer."
+segment gold         1179,1316   14x0    w2 clip1 v
+segment gold         1188,1311    5x5    w2 clip1 v
+segment gold         1188,1316    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1
@@ -301,4 +295,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 248  510x76   r5 w3 clip1
-# 263 items, 9174 vertices, 28437 indices, 4 commands; check_draw_list: passes
+# 259 items, 9242 vertices, 28539 indices, 4 commands; check_draw_list: passes

@@ -640,16 +640,33 @@ const MemberFacts* member(const MemoryFacts* f, std::string_view key) {
   return nullptr;
 }
 
+// The meetings: "once, after 50 min of play", "4 times, first after 10 min of play and last after 2 h 30". One time to
+// say where there was one meeting, or all of them came within the same minute; the first minute in words, not "0 min".
+std::string met_words(const MemberFacts& m) {
+  const auto after = [](std::uint64_t ms) { return ms < 60000 ? std::string("less than a minute") : play_clock(ms); };
+  const std::string first = m.first_met_pt ? after(*m.first_met_pt) : std::string();
+  const std::string last = m.last_met_pt ? after(*m.last_met_pt) : std::string();
+  std::string out = times(m.met);
+  if (!first.empty() && !last.empty() && m.met > 1 && first != last) {
+    out += ", first after " + first + " of play and last after " + last;
+  } else if (!first.empty() || !last.empty()) {
+    out += (first.empty() ? ", last after " : ", after ") + (first.empty() ? last : first) + " of play";
+  }
+  return out;
+}
+
 json status_items(const MemberFacts& m) {
   json items = json::array();
   const auto item = [&](std::string_view label, std::string value) {
     if (!value.empty()) items.push_back(json{{"label", label}, {"value", std::move(value)}});
   };
   item("Status", std::string(status_word(m)));
-  if (m.last_met_pt) item("Last met", "After " + play_clock(*m.last_met_pt) + " of play");
-  if (m.first_met_pt) item("First met", "After " + play_clock(*m.first_met_pt) + " of play");
-  if (m.met != 0) item("Times met", std::to_string(m.met));
-  if (m.journal) item("Disposition", std::string(disposition_word(m.disposition)));
+  if (m.met != 0) {
+    std::string met = met_words(m);
+    if (met.starts_with("once")) met[0] = 'O';
+    item("Met", std::move(met));
+  }
+  if (m.journal) item("How they feel", std::string(disposition_word(m.disposition)));
   // MEM §2.2's rendered facts alone (SP1), "fought beside you" without the boss (SP4).
   if (m.seen != 0) item("Seen you pass by", times(m.seen));
   if (m.fought_beside != 0) item("Fought beside you", times(m.fought_beside));
@@ -660,20 +677,8 @@ json status_items(const MemberFacts& m) {
 
 // How somebody is, as Playthrough says it: the same facts in a passage of their own.
 std::string status_sentence(const MemberFacts& m) {
-  // A play time as the sentence says it: in words where the clock would read 0 min.
-  const auto after = [](std::uint64_t ms) { return ms < 60000 ? std::string("less than a minute") : play_clock(ms); };
   std::string out = std::string(status_word(m)) + ".";
-  if (m.met != 0) {
-    const std::string first = m.first_met_pt ? after(*m.first_met_pt) : std::string();
-    const std::string last = m.last_met_pt ? after(*m.last_met_pt) : std::string();
-    out += " Met " + times(m.met);
-    if (!first.empty() && !last.empty() && m.met > 1 && first != last) {
-      out += ", first after " + first + " of play and last after " + last;
-    } else if (!first.empty() || !last.empty()) {  // one time to say: one meeting, or all within the same minute
-      out += (first.empty() ? ", last after " : ", after ") + (first.empty() ? last : first) + " of play";
-    }
-    out += ".";
-  }
+  if (m.met != 0) out += " Met " + met_words(m) + ".";
   if (m.journal) out += " " + std::string(disposition_line(m.disposition));
   std::vector<std::string> done;
   if (m.seen != 0) done.push_back("seen you pass by " + times(m.seen));
@@ -1139,7 +1144,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
                     {"state", m.speaking ? "Speaking" : "Here"}};
           if (m.journal) {
             r["disposition"] = disposition_word(m.disposition);
-            if (columns.size() == 2) columns.push_back(column("disposition", "Disposition"));  // with nobody's, no column
+            if (columns.size() == 2) columns.push_back(column("disposition", "How they feel"));  // with nobody's, no column
           }
           rows.push_back(std::move(r));
         }
@@ -1224,10 +1229,8 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
                             {"ended", end_word(c.end_reason)}});
       }
     }
-    json with = column("with", "With");
-    with["drawer"] = true;
-    return table(json::array({column("when", "Play time"), std::move(with), column("lines", "Lines"),
-                              column("ended", "How it ended")}),
+    // Whom with is the heading and the search's alone: a member no column names, or each row would repeat its heading.
+    return table(json::array({column("when", "Play time"), column("lines", "Lines"), column("ended", "How it ended")}),
                  std::move(rows));
   }
   if (const auto id = member_of(topic, kConversationFamily)) {
@@ -1281,13 +1284,13 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     const auto item = [&](std::string_view label, std::string value) {
       if (!value.empty()) card.push_back(json{{"label", label}, {"value", std::move(value)}});
     };
-    if (m->journal) item("Disposition", std::string(disposition_word(m->disposition)));
+    if (m->journal) item("How they feel", std::string(disposition_word(m->disposition)));
     if (!m->told_name.empty()) {
       item(m->told_name_heard ? "The name they overheard" : "The name you told them", m->told_name);
     }
-    if (m->written_pt) item("Written", "After " + play_clock(*m->written_pt) + " of play");
+    if (m->written_pt) item("Journal written", "After " + play_clock(*m->written_pt) + " of play");
     for (json& s : status_items(*m)) {
-      if (s["label"] != "Status" && s["label"] != "Disposition") card.push_back(std::move(s));
+      if (s["label"] != "Status" && s["label"] != "How they feel") card.push_back(std::move(s));
     }
     json keepsakes = json::array();
     std::size_t i = 0;
