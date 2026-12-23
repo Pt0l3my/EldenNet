@@ -4,8 +4,8 @@ EldenNet, the read-only round (package @LABEL@)
 RUN THIS ONE. It replaces every older package: delete their folders.
 
 ONE JOB, about 15 minutes. It starts the game, asks a few things of you, and ends when you quit the game. EldenNet
-only reads. You need one character: your usual one for tests, with armour, a talisman and some items to use up. The job
-uses up two items, one each of two kinds that you choose.
+only reads. You need one character: your usual one for tests, with armour, a talisman and some items to use up. You will
+use up two items yourself, one each of two kinds that you choose.
 
 
 The job
@@ -60,7 +60,8 @@ The steps
      Take off your headgear, and press on its empty place. You can put it on again afterwards.
 
    At each press the NAME of one item must be readable on the page: I count its letters in the picture and compare
-   them with the length EldenNet read. If you cannot get a name to show, press anyway and tell me which one.
+   them with the length EldenNet read. If you cannot get a name to show, press anyway and tell me which place on the
+   page it was (the head, the right hand), not the item's name.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
@@ -143,7 +144,9 @@ spots of the game's display that name a character; and the numbers that say whic
   Where a field names a character it says only whom: nobody, you, one near you by the number of their kind, or
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
   THE ITEMS: the number of each piece you wear and of each kind of goods you carry, how many of it, in which of the
-  game's tables its name was found, and how many letters the name has. Never the name itself.
+  game's tables its name was found, and how many letters the name has. Never the name itself. These numbers are in this
+  job's files alone (the report, the tape and the pictures): EldenNet keeps none of them for play. They stay on your PC
+  until you delete the job's folder, and in the copy you send me.
   A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
   thirty times a second, from the moment your save is loaded until two seconds after the last press: here the
   character's sheet. The tape also has the camera and the objects of the older tapes.
