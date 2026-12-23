@@ -60,18 +60,18 @@ A text is locked when it is of spoiler level 2 or 3, or when it hangs on an even
 
 | | Texts | Records |
 |---|---|---|
-| Open from the start | 556 | 241 wholly, 43 with some lines still to come |
-| Locked | 93 | 20 wholly |
+| Open from the start | 562 | 243 wholly, 44 with some lines still to come |
+| Locked | 103 | 20 wholly |
 
-Counted on 2026-12-23 with batches B42 (§6.1), B43, B44 (§7), B46 and B48 in, over the library's 220 entries, 56 notes
+Counted on 2026-12-23 with batches B42 (§6.1), B43, B44 (§7), B46 to B48 in, over the library's 220 entries, 72 notes
 and 93 profiles. B46 is the owner's word of that day that the land's people know its past however new the player is:
 what is past, or how the world is, is no longer locked for anyone who would know it (sheet B46).
 
-- **22 of the 93 open by place.** The journey already keeps which of the 21 regions the Tarnished has stood in. For
+- **22 of the 103 open by place.** The journey already keeps which of the 21 regions the Tarnished has stood in. For
   the page, having been there is enough: the Great Runes that the characters' condition also asks for are left out.
-- **71 open by a story sign**, one of 32, such as the fall of a lord or the start of the festival. They are the same
+- **81 open by a story sign**, one of 34, such as the fall of a lord or the start of the festival. They are the same
   signs the characters' knowledge waits for, so nothing is chased for the encyclopedia alone. A sign counts as soon as
-  research gives its number, proved in play or not (O209). 19 of the 32 have one today, which opens 50 of the 71 texts.
+  research gives its number, proved in play or not (O209). 21 of the 34 have one today, which opens 60 of the 81 texts.
   The other 21 wait for a number, and stay shut until then, unless the switch is on.
 - **Where a line waits for an event or for Great Runes,** whichever comes first, the page waits for the event. No
   line has that shape today.
@@ -155,7 +155,8 @@ character is given nothing, and the tag alone where it applies.
 2. **What is written but lies elsewhere**: the characters' public profiles and the great foes (B44, done: 84 records).
    Every region of the base game has a record of its own, Limgrave since B44 too. Done.
 3. **What the research holds and no line tells yet**, written for the reader in our own words: ingredients first,
-   since nothing there is locked (B43, done: 33 records), then the longer accounts of the story, which are.
+   since nothing there is locked (B43, done: 33 records), then the longer accounts of the story (B47, done: 16, of
+   which ten are locked).
 
 A text written for the reader alone gets a field of its own. What the characters are given is never changed for the
 page's sake. An item's name comes from the player's own game at run time, and never from our files. Its record holds a
