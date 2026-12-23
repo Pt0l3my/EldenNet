@@ -26,10 +26,14 @@ unset. The fields read, each type-checked (a wrong type refuses the render, nami
 | `voice.cadence`, `.diction`, `.deflection`, `.openers` (list), `.tics` (`[{text, max_per_conversation}]`, or texts) | `persona.…`; `persona.tics` holds the texts |
 | `instructions`, `address_forms` (list: the first, then the others) | `persona.instructions`, `persona.address`, `persona.address_also` |
 | `stage.identity` | `persona.identity` |
-| `stage.road`, `stage.where`, `stage.mood`, `stage.gist` | `stage.road`, `.where`, `.mood`, `.gist` |
+| `stage.road`, `stage.where`, `stage.mood`, `stage.gist` | `stage.road`, `.where`, `.mood`, `.gist`, `.left` |
 
 Phrases (`title`, `public.role`, `public.what_they_are`, `private.honesty`, `private.allegiance`, `stage.where`,
 `stage.mood`) lose a final full stop, since the templates end their clauses.
+
+`stage.left` is no field of the record: it is true, and `stage.where` null, where the persona is met away from its
+stage's place while a later stage that has it here can't be read yet (O219, O236). Block 5b then tells the road as what
+it was until lately, and block 7 names no place.
 
 ## The template data
 

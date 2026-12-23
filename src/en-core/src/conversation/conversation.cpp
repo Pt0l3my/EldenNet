@@ -1104,9 +1104,6 @@ struct Conversation::Impl {
     const Persona& p = cast()->persona(conv->persona);
     const std::size_t stage = stage_of(conv->persona);
     nlohmann::json record = p.resolved(stage);
-    // Met where its stage does not stand, since a later one can't be read (O219's guard): "You are ..." would name the
-    // wrong place, so the prompt says nothing of where it is. Its road stays.
-    if (p.away_at(stage, around.region) && record.contains("stage")) record["stage"].erase("where");
     // Block 6 (b) is what came before the newest run of the Tarnished's lines, which block 10 recaps (its last three).
     std::size_t split = conv->turns.size();
     while (split > 0 && conv->turns[split - 1].who == Turn::Who::Tarnished) --split;
@@ -1198,6 +1195,8 @@ struct Conversation::Impl {
     if (const KnowledgeView* k = in->world.knowledge; k != nullptr && conv->persona < k->personas.size()) {
       ctx.tied = k->personas[conv->persona].tied;
       ctx.land = k->personas[conv->persona].land;
+      // O219's guard let the talk through on a stage that can't be read yet (O236): the old stage's place is not here.
+      ctx.left_its_place = p.may_have_left(stage, around.region, k->personas[conv->persona].unread);
     }
     // Block 7's knowledge lines and block 3's later truths (MEM §5.4; proposal 0006 §5).
     const KnowledgeTurn known = knowledge(ctx, r);

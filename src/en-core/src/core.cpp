@@ -1639,6 +1639,12 @@ void Core::run_memory(Mono at, Outputs& out) {
   store_.pump(at, out.db);
 }
 
+bool Core::left_its_place(std::size_t persona) const noexcept {
+  if (persona >= known_.personas.size() || !flags_.region) return false;
+  const Grounding& g = known_.personas[persona];
+  return directory_.persona(persona).may_have_left(g.stage, *flags_.region, g.unread);
+}
+
 bool Core::lived_may(const std::string& persona) const noexcept {
   const auto next = lived_next_.find(persona);
   const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
@@ -1656,6 +1662,7 @@ void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& ou
   if (idx) {
     ctx.persona = &directory_.persona(*idx);
     ctx.stage = *idx < known_.personas.size() ? known_.personas[*idx].stage : 0;
+    ctx.left_its_place = left_its_place(*idx);
   }
   if (const auto f = store_.facts().find(r.job.persona); f != store_.facts().end()) ctx.facts = &f->second;
   for (const auto& [item, certainty] : store_.job_news(r.job.persona)) {
@@ -2169,7 +2176,9 @@ void Core::on_lived_input(const proto::db::LivedInputResult& r, const std::strin
       }
     }
   }
-  if (const auto st = rec.find("stage"); st != rec.end() && st->is_object()) in.road = st->value("road", std::string());
+  if (const auto st = rec.find("stage"); st != rec.end() && st->is_object() && !left_its_place(*idx)) {
+    in.road = st->value("road", std::string());
+  }
   if (r.lived) in.lived = lived_of(*r.lived);
   in.journal = *journal;
   proto::PersonaFacts facts;

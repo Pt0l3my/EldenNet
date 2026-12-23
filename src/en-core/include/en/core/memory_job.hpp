@@ -92,6 +92,7 @@ struct JobInput {
 struct InputCtx {
   const Persona* persona = nullptr;
   std::size_t stage = 0;
+  bool left_its_place = false;  // Persona::may_have_left: the stage's road is not where things stand now, and stays out
   const proto::PersonaFacts* facts = nullptr;
   std::vector<std::string> new_world;  // already in words, at most 3
   const Knowledge* knowledge = nullptr;

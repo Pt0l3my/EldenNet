@@ -580,6 +580,7 @@ class Core {
   std::map<std::string, proto::Pt> lived_next_;  // the earliest play time of its next update
   [[nodiscard]] bool fighting() const noexcept;  // the Tarnished is engaged with somebody, by Augur's world
   [[nodiscard]] bool lived_may(const std::string& persona) const noexcept;  // whether that time has come
+  [[nodiscard]] bool left_its_place(std::size_t persona) const noexcept;    // Persona::may_have_left, where it stands now
   std::map<std::string, int> lived_attempts_;
   std::optional<MemoryRun> memory_run_;
   std::optional<Mono> calm_since_;

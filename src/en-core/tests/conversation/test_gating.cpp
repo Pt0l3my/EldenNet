@@ -219,9 +219,7 @@ TEST_CASE("the refusals at the talk key give their toasts, or none") {
       r.open_box();
       r.say("Hello.");
       REQUIRE_FALSE(r.requests.empty());
-      const nlohmann::json& stage = r.stub.prompt.record["stage"];
-      CHECK(stage["road"] == "You mend nets by the ford.");
-      CHECK(stage.contains("where") == (std::string_view(region) == "limgrave"));
+      CHECK(r.stub.prompt.left_its_place == (std::string_view(region) == "caelid"));
     }
   }
   SUBCASE("O219: the same stage in its own region opens") {

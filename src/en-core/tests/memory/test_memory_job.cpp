@@ -173,6 +173,11 @@ TEST_CASE("memory job: a knowledge unit shown in block 7 is a context line, its 
   CHECK(in.context[2].text == "(believed) The castle road has gone quiet, and no guard comes down it.");
   CHECK(in.context[3].just_now);
 
+  // Where things stand now: its stage's road, but not while it is met away from that stage's place (O236).
+  CHECK_FALSE(in.road.empty());
+  ctx.left_its_place = true;
+  CHECK(assemble_input(r, ctx).road.empty());
+
   // With no knowledge to read, a unit is no line.
   ctx.knowledge = nullptr;
   CHECK(assemble_input(r, ctx).context.size() == 1);

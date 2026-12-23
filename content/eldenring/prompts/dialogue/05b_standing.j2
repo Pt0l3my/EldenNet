@@ -4,7 +4,7 @@
 [ system ]
 {% if not (empty(stage.road) and empty(standing.tied.known) and empty(standing.tied.heard) and empty(standing.tied.believed) and empty(standing.land.known) and empty(standing.land.heard) and empty(standing.land.believed)) %}
 As things stand now:
-{% if not empty(stage.road) %}Your own road: {{ stage.road }}{% endif %}
+{% if not empty(stage.road) %}{% if stage.left %}Your road until lately (you have left there since): {% else %}Your own road: {% endif %}{{ stage.road }}{% endif %}
 {% if not empty(standing.tied.known) %}Tied to your road, you know: {{ join(standing.tied.known, " ") }}{% endif %}
 {% if not empty(standing.tied.heard) %}Tied to your road, you have heard: {{ join(standing.tied.heard, " ") }}{% endif %}
 {% if not empty(standing.tied.believed) %}Tied to your road, you believe: {{ join(standing.tied.believed, " ") }}{% endif %}

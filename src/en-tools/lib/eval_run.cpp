@@ -547,7 +547,8 @@ class Runner {
     return std::move(*fs);
   }
 
-  // The game task's answer to the core's watch list: each watched id's bit as the state has its alias, every id valid.
+  // The game task's answer to the core's watch list: each watched id's bit as the state has its alias, every id valid
+  // but the state's `unproved` ones.
   std::optional<proto::FlagFrame> frame() const {
     if (!watch_ || !flags_) return std::nullopt;
     const core::WatchList& list = core_->watch_list();
@@ -555,7 +556,7 @@ class Runner {
     proto::FlagFrame f;
     f.watch_version = list.version;
     for (std::size_t b = 0; b < list.ids.size() && b < proto::kMaxWatchFlags; ++b) {
-      f.valid[b] = true;
+      f.valid[b] = list.flags[b] >= flags_->valid.size() || flags_->valid[list.flags[b]] != 0;  // not an `unproved` one
       f.bits[b] = list.flags[b] < flags_->bits.size() && flags_->bits[list.flags[b]] != 0;
     }
     return f;

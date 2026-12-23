@@ -289,6 +289,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   json stage;
   stage["road"] = r.text("stage.road");
   stage["where"] = r.text("stage.where", true);
+  stage["left"] = context.left_its_place;
+  if (context.left_its_place) stage["where"] = nullptr;
   stage["mood"] = r.text("stage.mood", true);
   stage["gist"] = r.text("stage.gist");
   const json register_name = r.text("register");

@@ -102,6 +102,9 @@ struct DialogueContext {
   std::optional<HardList> reminder;        // block 11's note after a hard lint hit (§8.4), never the word that hit
   // Part A's additions, each defaulting to what changes nothing:
   LintTally tally;  // the last reply's: block 11's note for each tic at its max_per_conversation (§3.3)
+  // Met where its stage does not stand, a later one not being readable yet (Persona::may_have_left): block 5b gives the
+  // stage's road as what it was until lately, and block 7 leaves out where the persona is.
+  bool left_its_place = false;
   Standing tied;    // block 5b: tied to the persona's own road
   Standing land;    // block 5b: the land's
   // Block 8 from the store (memory.hpp; MEM §4.3), composed by the core; null leaves it empty. Block 6 (a)'s header

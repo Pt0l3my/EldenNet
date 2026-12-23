@@ -230,6 +230,18 @@ TEST_CASE("the data: every name present, the record's types checked, defaults, n
   CHECK((*d)["reminder"] == "");
   CHECK((*d)["scene"]["nearby"] == json::array());
 
+  // Met away from its stage's place (O236): the road stays and is marked, and the place is left out.
+  rec["stage"]["where"] = "by the weir.";
+  for (const bool left : {false, true}) {
+    c.left_its_place = left;
+    d = dialogue_data(c);
+    REQUIRE(d);
+    CHECK((*d)["stage"]["left"] == left);
+    CHECK((*d)["stage"]["where"].is_null() == left);
+    CHECK((*d)["stage"]["road"] == "Mending the weir's nets.");
+  }
+  c.left_its_place = false;
+
   rec["public"] = {{"summary", 12}};
   d = dialogue_data(c);
   REQUIRE(!d);

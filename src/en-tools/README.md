@@ -507,7 +507,9 @@ order once the core is in the world, and end in the state's own region if it nam
 `[world] meet = true` as well, the walk then ends where the persona's active stage stands (its `at`, unless empty or
 `here`), as the game would have the Tarnished when they meet: O219's guard reads the region stood in, and a walk that
 ended elsewhere would leave a character of another region with no talk. That region is noted as reached as any other
-stood in. A failed `prompt_has` names its line and index.
+stood in. A state's `unproved` lists aliases the runner's FlagFrame marks as not read, as a flag with no number is in
+the game today: `roderika_in_the_hold` meets a character so, moved by a step nothing can read yet (O236). A failed
+`prompt_has` names its line and index.
 `tests/scenarios/talk/` holds five: `pilot-two-states` (the pilot asked for news on a fresh journey and again after the
 general's fall and the star: his prompt holds his road alone, then the star as known and the two falls as heard),
 `lantern-first-words` (the test persona's first words, a cut-off, Esc),

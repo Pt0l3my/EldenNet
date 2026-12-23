@@ -180,7 +180,7 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
     }
     if (const auto st = rec.find("stage"); st != rec.end() && st->is_object()) {
       in.gist = st->value("gist", std::string());
-      in.road = st->value("road", std::string());
+      if (!ctx.left_its_place) in.road = st->value("road", std::string());
     }
   }
   if (ctx.facts != nullptr) {

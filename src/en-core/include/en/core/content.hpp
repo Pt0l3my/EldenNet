@@ -335,6 +335,12 @@ struct Persona {
   // Whether one of the stages `unread` (Grounding's: after the active one, their condition not readable yet) would have
   // the persona in `region` and talking: it stands there or "here", awake and not refusing. The persona may be at it.
   [[nodiscard]] bool may_stand_in(std::string_view region, std::span<const std::size_t> unread) const noexcept;
+  // Both: the stage at `active` stands elsewhere and one not readable yet stands here. A prompt then tells of that
+  // stage's road as of the past and names no place of it.
+  [[nodiscard]] bool may_have_left(std::size_t active, std::string_view region,
+                                   std::span<const std::size_t> unread) const noexcept {
+    return away_at(active, region) && may_stand_in(region, unread);
+  }
   // The fallback lines of `key` (`greet` or `beckon`) at stage `active` (NPC §5.9; P21 §3): the latest stage up to it
   // that sets its own `seed.<key>`, else the persona's [seed]; empty when neither does. Never rendered in a prompt.
   [[nodiscard]] std::vector<std::string> seed_at(std::size_t active, std::string_view key) const;

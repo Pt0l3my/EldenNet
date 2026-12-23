@@ -381,6 +381,14 @@ TEST_CASE("the howl stage: Unknown in game, false at every fixture state, and sh
   CHECK(r["stage"]["road"] == w.pack.personas[w.kale].resolved(0)["stage"]["road"]);  // inherited
   // A fixture names catalogue aliases only.
   CHECK_FALSE(w.knowledge.fixture("schema = 1\n[flags]\n\"kale.secret\" = true\n").has_value());
+  CHECK_FALSE(w.knowledge.fixture("schema = 1\nunproved = [\"kale.secret\"]\n").has_value());
+  CHECK_FALSE(w.knowledge.fixture("schema = 1\nunproved = \"boss.godrick\"\n").has_value());
+  // An `unproved` one reads Unknown whatever its bit, as a flag with no number does in the game.
+  const auto unproved = w.knowledge.fixture("schema = 1\nunproved = [\"boss.godrick\"]\n[flags]\n\"boss.godrick\" = true\n");
+  REQUIRE(unproved.has_value());
+  const std::size_t castle = *w.knowledge.catalogue().find("boss.godrick");
+  CHECK(unproved->valid[castle] == 0);
+  CHECK(unproved->verified[castle] == 0);
 }
 
 TEST_CASE("Tanith's track at after_rykard: its last step whose flags are set holds, and no v0.2 persona knows it") {

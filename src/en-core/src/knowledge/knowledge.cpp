@@ -1787,7 +1787,7 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
   for (auto&& [key, v] : t) {
     const std::string_view kk = key.str();
     if (kk != "schema" && kk != "state" && kk != "journey" && kk != "region" && kk != "reached" && kk != "flags" &&
-        kk != "blocks" && kk != "tracks") {
+        kk != "blocks" && kk != "tracks" && kk != "unproved") {
       return proto::Unexpected{"an unknown key " + std::string(kk)};
     }
   }
@@ -1830,6 +1830,16 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
       if (!i) return proto::Unexpected{"flags: an alias the catalogue lacks: " + std::string(alias.str())};
       if (!v.is_boolean()) return proto::Unexpected{"flags: a value that is not true or false"};
       fs.bits[*i] = v.value_or(false) ? 1 : 0;
+    }
+  }
+  // Aliases no frame reads, as in the game where a flag has no number or no proof yet: Unknown, whatever its bit.
+  if (t.contains("unproved")) {
+    const toml::array* as = t["unproved"].as_array();
+    if (as == nullptr) return proto::Unexpected{std::string("unproved: is not a list of aliases")};
+    for (const toml::node& a : *as) {
+      const auto i = catalogue_.find(a.value_or(std::string_view()));
+      if (!i) return proto::Unexpected{std::string("unproved: an alias the catalogue lacks")};
+      fs.valid[*i] = fs.verified[*i] = 0;
     }
   }
   if (const toml::table* blocks = t["blocks"].as_table()) {
