@@ -1,0 +1,81 @@
+# What befalls somebody else in sight, through the eval runner (MEM §3.1, §3.4): the Tarnished strikes the
+# Lantern-Keeper a dozen steps from Kalé, and then kills them. Kalé saw both, writes both into one memory, and still
+# holds it after a reload, when he is asked. Our own scenario, invented data.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "felled_in_sight"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "felled_in_sight.mock.toml"
+store = true
+character = "Wren"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [19, 0]
+subtitles = true
+flags = "fresh"
+
+[[world.extra]]
+param = 81100
+distance_m = 12.0
+bearing_deg = 40.0
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Evening. Who keeps that lamp?"
+
+[[step]]
+do = "wait"
+ms = 7000
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "strike"
+who = 1
+
+[[step]]
+do = "expect"
+fact = { persona = "lantern_keeper", key = "times_attacked", value = "1" }
+audience = { kind = "PersonaAttacked", persona = "kale", how = "witnessed", count = 1 }
+
+[[step]]
+do = "slay"
+who = 1
+
+[[step]]
+do = "expect"
+audience = { kind = "PersonaDied", persona = "kale", how = "witnessed", count = 1 }
+
+[[step]]
+do = "wait"
+ms = 60000
+
+[[step]]
+do = "wait_jobs"
+
+[[step]]
+do = "reload"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "You look at me strangely."
+
+[[step]]
+do = "wait"
+ms = 7000
+
+[[step]]
+do = "expect"
+npc_lines = 2
+prompt_has = ["I saw the Tarnished kill the Lantern-Keeper"]
