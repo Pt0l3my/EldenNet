@@ -813,7 +813,7 @@ hour = { off = 0x8, ty = "bits", word = 8, shift = 34, width = 5, group = "place
 minute = { off = 0x8, ty = "bits", word = 8, shift = 39, width = 6, group = "place", status = "confirmed" }
 
 [class.save_data]
-copy_size = 0x100
+copy_size = 0x140
 status = "lead"
 [class.save_data.fields]
 player_data = { off = 0x8, ty = "ptr", group = "player", status = "confirmed" }
@@ -822,6 +822,10 @@ play_time = { off = 0xA0, ty = "u32", group = "player", status = "confirmed" }
 # One from the coming of a great foe's bar to the end of the banner of its defeat (package 50). CONFIRMED by round 39,
 # where it fell back to nothing 2.6 seconds after the player's own death: its end alone is no victory.
 boss_fight = { off = 0xC0, ty = "u8", group = "player", status = "confirmed" }
+# The journeys finished: nothing in the first, one in New Game Plus. A LEAD of rounds 38 and 40 to 42, from the tapes: in
+# eight recordings of four characters, nothing for the three in their first journey and one for the fourth, and the only
+# word of this object that did so outside a table that repeats. Confirmed only when EldenNet's own reader has read it.
+ng_level = { off = 0x120, ty = "u32", group = "player", range = [0, 7] }
 
 [class.player_data]
 copy_size = 0x100
