@@ -50,3 +50,9 @@ Volcano Manor and Rya, read by the manor's own people and only at the manor; and
 
 The library lint gives no error and no warning, and the Encyclopedia's check no fault: 229 entries, 579 texts open
 and 105 locked. A second reader has not read the new line yet.
+
+**Later (2026-12-23, K495):** the gap is closed in the Engine session's next batch: the kind `far` leaves out a line
+whose audience is only `faction:` or `tie:`. Gideon and Kalé alone lost lines by it. Kalé lost Alexander, Jar-Bairn
+and Sellen as well. **Alexander becomes talk of the road again**, with `kind:trader~rumour` and
+`kind:traveller~rumour` beside his line: a great living jar out in the world is what traders and travellers would
+speak of. The other two stay with their own: a child who has not left his village, and a teacher in hiding.

@@ -34,3 +34,8 @@ control, with the same questions on the same models.
   characters say theirs in the same words four times in four, the lines are written looser.
 - **Each repair stands or falls alone.** One that misses its bar does not hold back the others.
 - The reading is blind to the model, and the marks are written down before the key is opened.
+
+**Noted before any reply was seen (2026-12-23, K495).** Repair 1 was half there: the game says at a first meeting
+that it is one whenever memories are kept, and the test sets, which run without a store, did not show it. So the
+"before" of rows 1 and 1b is that of the sets and of a player with memories off. The questions and the bars stay as
+they are.

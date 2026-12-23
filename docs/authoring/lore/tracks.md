@@ -2944,3 +2944,8 @@ Rya's order is now `at_home`, `true_shape`, `hidden_way`, `asks_death`. The bare
 **Later (2026-12-22, sheet B36, "What is this place?"):** every stage's `where` names its place as the map does,
 where the map has a name for it. The drafts above keep their first wording; the persona files and the sheet are the
 record now.
+
+**Later (2026-12-23, K495):** a stage's `where` may differ by region (`where_in`), and D's four are split so. Two
+can't be told apart by region, so their `where` is true of both places: Iji's `in_service`, "on the Carian lands,
+where the manor and your lady's tower stand", and Yura's `after_gully`, "in the country about Agheel Lake and the
+river gully".

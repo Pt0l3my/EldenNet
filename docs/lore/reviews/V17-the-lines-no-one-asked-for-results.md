@@ -41,3 +41,11 @@ character starts a line at all is the pacing's work, then, and not the words'.
   on the road do to trade.
 - **The length.** The cap asks for at most 20 words, and A goes over by one to four in 26 of 168. None is long to
   hear.
+
+**Corrected the same day (the Engine session's K495, checked in the code).** The first point above holds for the
+test sets only, not for the game as a whole. With memories kept, block 8 already says "You have never spoken with
+this Tarnished" (src/en-core/src/memory/journal.cpp:40). These sets run without a store, and there the block was
+empty while the profile pointed at it. So Gideon's seven greetings show what an empty block does, and not what a
+player with memories on would have met. A player who has memories off would have. Both are mended in the Engine
+session's next batch: the pointer is out of the profiles, and block 8 says it with memories off too. The second
+point is mended with it: an unasked prompt holds the last talk's lines, with a store and without.
