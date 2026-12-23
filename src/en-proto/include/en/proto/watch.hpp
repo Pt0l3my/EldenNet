@@ -128,12 +128,15 @@ inline constexpr std::uint32_t kMomentSteady = 10;
 // round's next look, after that look's bits, so that the system page's rule holds for it as for any moment.
 inline constexpr std::uint32_t kMomentPress = 11;
 inline constexpr std::uint32_t kMomentKinds = 12;
+// The launcher's own, past the round's kinds: the picture taken as the tester opened the note box (notes.hpp). The
+// round never tells it and no row of a report counts it; its file's time is the launcher's log's, as the note's is.
+inline constexpr std::uint32_t kMomentNote = kMomentKinds;
 // Our own label for a kind, as a picture's name carries it; "moment" for a number that is no kind.
 [[nodiscard]] constexpr std::string_view moment_label(std::uint32_t kind) noexcept {
   constexpr std::string_view labels[kMomentKinds] = {"moment",        "test",        "flag",    "episode_open",
                                                      "episode_close", "health_zero", "episode", "menu",
                                                      "lead",          "after",       "steady",  "press"};
-  return kind < kMomentKinds ? labels[kind] : labels[0];
+  return kind < kMomentKinds ? labels[kind] : kind == kMomentNote ? std::string_view("note") : labels[0];
 }
 // A picture's file name: the round's time in milliseconds (nine digits or more) and our own label for the moment's
 // kind, nothing else: "shot-000012345-flag.jpg". One rule for whoever writes, clears or links a picture: the

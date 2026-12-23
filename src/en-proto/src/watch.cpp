@@ -302,7 +302,7 @@ std::optional<ShotParts> shot_parts(std::string_view name) noexcept {
   if (digits < 9 || i >= name.size() || name[i] != '-') return std::nullopt;
   const std::string_view label = name.substr(i + 1, name.size() - tail.size() - i - 1);
   if (label.empty()) return std::nullopt;
-  for (std::uint32_t kind = 0; kind < kMomentKinds; ++kind) {
+  for (std::uint32_t kind = 0; kind <= kMomentNote; ++kind) {
     if (label == moment_label(kind)) {
       parts.kind = kind;
       return parts;
