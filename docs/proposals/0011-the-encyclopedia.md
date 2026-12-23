@@ -1,8 +1,7 @@
 # Proposal 0011: The encyclopedia: one lore database, for the player and for the model
 
 **Status: approved by the owner on 2026-12-23 ("Build the Encyclopedia"); proposed the same day by the knowledge
-session. The records are written and checked (§3). The page and the look-up are to be built (§8). One question is
-open: whether the secret itself goes with the tag of §6.1.**
+session. The records are written and checked (§3). The page and the look-up are to be built (§8).**
 A bare §n is a section of this proposal; PAGES is docs/design/pages.md. Where this text and the designs differ, the
 designs hold.
 
@@ -114,18 +113,22 @@ The owner, 2026-12-23: "that's a great idea that EldenNet can look up entries by
 prompt. this way not only the NPCs will get the knowledge they need but also get a spolier tag with it that the player
 hasn't unlocked this part of the story yet."
 
-So the look-up also says when there is more. If the player asks about a record, and the character would hold a locked
-line of it once the story got there, the prompt says that part of this matter lies ahead of the traveller. The character
-can then hold something back knowingly, where today it can only seem ignorant. It can go in two ways:
+And, asked whether the secret should go with the tag: "I was wondering if more than one version we should supply for
+story related entries. one that is original, and one that removes spoilers and only ships general knowledge without
+spoilers so the LLM isn't given a chance to spoil".
 
-| | What the prompt holds | For | Against |
-|---|---|---|---|
-| a | The open lines and the tag, without the secret | A model can't tell what it was not given (O86) | The hint stays general |
-| b | The open lines, the secret, and the tag on it | The character can hint at the right thing | One slip spoils the story, and it reverses O86 |
+**So the secret never goes in (O86 stands).** What the prompt holds on a subject whose story lies ahead is:
 
-**Recommended: (a)**, with both measured before anything ships: the same questions with nothing, with the tag, and with
-the secret and its tag. The bars are fixed before a reply is read. (b) needs 0 leaks on both models, C9's own bar.
-Either way the tag is a plain fact, as O36 asks, and no ban: that the traveller has not come to this part yet.
+1. **The spoiler-free version.** Proposal 0006 has versions already, from the owner's own words there: a part has more
+   than one, and the last whose conditions hold is the one given. The first says only what is generally known.
+2. **The tag**, when the character would hold more once the story got there: a plain fact, as O36 asks, that part of this
+   matter lies ahead of the traveller. The character can then hold something back knowingly, where today it can only
+   seem ignorant. The tag is measured against the prompt without it before it ships.
+
+**How far the versions reach, counted on 2026-12-23.** Of the 128 locked texts, 13 are the later version of a line that
+has an open one, 72 stand beside open lines on the same subject, and 43, on 28 subjects, have nothing open. Batch B42
+gives those 28 a general line each, save where the subject itself is the secret, such as a place nobody knows of. There
+the character is given nothing, and the tag alone where it applies.
 
 ## 7. What goes in, and in what order
 
