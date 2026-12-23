@@ -125,9 +125,10 @@ end the steps that were not gathered by number, with a second run of the job, wh
   numbers in its list, searched row by row at the end of each walk. The report's `sheets_search` says of each: which
   fields (by four bytes) hold ids of which text tables, and which hold numbers of event flags, with how many rows; at
   each press the player's map and place there, and the rows within three hundred metres along each axis, the nearest
-  first, with their distance and the fields that told it; the text's table and length and the flag's state of the four
-  nearest; and each spoken line's row, or the nearest row below. Places, counts, row ids and lengths: no other value of
-  a field, and no text.
+  first, with their distance and the fields that told it (in the open country also the rows of the squares beside the
+  player's own, each 256 metres wide); the text's table and length and the flag's state of the four nearest; and each
+  spoken line's row, or the nearest row below. Places, counts, row ids and lengths: no other value of a field, and no
+  text.
 - `near_parts` (since package 53): one part, by its place (`part` is needed), of each of the four characters nearest to
   the player, with what stands a step behind it where `behind = true`; read at every look, like one part of the player.
 - A step that loads a save asks for `looks` and nothing else. Round 40 showed why: the field that package 52's step
