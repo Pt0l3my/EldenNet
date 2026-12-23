@@ -5,18 +5,15 @@ With this, DataPiler reads your game's own files by itself. You no longer have t
 Smithbox, or load maps in it to find out who stands where.
 
 Built from EldenNet's devkit branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
-alone, labelled @LABEL@.
+alone, labelled @LABEL@. Its interface is number @INTERFACE@.
 
 
-The steps
----------
+Where it belongs
+----------------
 
-  1. Unzip this package. You get one folder, @FOLDER@. Put it where you like, but not inside the game's
-     folder.
-  2. In DataPiler, open Settings and choose that folder as the EldenNet devkit folder.
-
-That is all. Nothing in here is started by hand. When a newer package comes, drop its zip on the devkit's part of
-DataPiler's Update window, or choose its folder instead.
+This folder, @FOLDER@, comes inside DataPiler's own, and DataPiler's updates bring a newer one when there
+is one. There is nothing for you to unpack, choose or start. Leave its files as they are: DataPiler loads the reader
+only while it is the one that this package lists.
 
 
 What it does, and what it does not

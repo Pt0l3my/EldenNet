@@ -61,7 +61,8 @@ take `--wine` for the Windows builds.
 and `--oodle` also plays the part of `devkit check` that runs beside the game.
 
 The package for the owner's PC is `python3 -I tools/spikepkg/build.py devkit`, from a clang-cl Release tree labelled
-`0.1.0-devkit.N`. `build.py library`, from the same tree, makes DataPiler's.
+`0.1.0-devkit.N`. `build.py library`, from the same tree, makes DataPiler's, which
+DataPiler's own release takes into its folder (DataPiler DP45).
 
 ## Safe use
 
