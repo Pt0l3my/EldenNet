@@ -735,3 +735,36 @@ y1.42; 0013§14; en-0056, en-0057; DataPiler S111, S112
   its runner, its helper and the reader as compiled for Linux, on an invented game made with the writers of the reader's
   own test. Run on 0.2.54's call, it gives the owner's error. The stand-in also checks each argument as ctypes does.
 - **What it can't show:** Windows itself, and what only the real files hold.
+
+### y1.45 The map lies on its ground on all three sheets; the castles' turned pieces are asked of the characters
+
+`2026-12-23` · FACT (what the second run showed), LIKELY (the rules made since, until the third; what the castles without a
+floor are built of) · `#devkit` `#map` `#graceui` `#datapiler` · refs: WHY§78, WHY§92, WHY§94, y1.42, y1.43; 0013§14;
+en-0058; DataPiler S114
+
+- **The formula of y1.43 holds on all three sheets,** measured on en-0058. Base map: 0 m across and 5 m down, over 29 windows
+  a median of 0 and 3; expansion: 1 and 5 m, over 11 windows 1 and 5. One pixel of the pictures is 8 m.
+- **The underground shares the frame, and the game's rows put its caves right.** Edges don't serve there, as most of what is
+  drawn has no ground. What does is how much lighter the drawn halls are than the rock round them, under the floors that the
+  reader found: over all caves it is greatest where they lie, 0.68 against 0.38 at best elsewhere. Four of five places taken
+  apart agree within 20 m; the fifth is drawn pale round a dark floor, and fits by eye.
+- **Two underground maps have no row that leads to their sheet,** `m12_08` and `m12_09`, and among the castles `m10_01`. How the
+  game places them isn't known, so the relief has no ground there. `m13_00`, `m15_00` and `m25_00` are left out as well: their
+  rows put parts of them far from each other, and WHY§78's nearest base point is a rule for one position, not for a map.
+- **Five castles have floors, six have next to none.** `m18_00`, `m20_00`, `m20_01`, `m21_00`, `m21_01` and `m28_00` have 16
+  pieces in all, and no more than three characters of one stand on them. LIKELY they are built of the assets that their
+  placement files put. For a map's relief that is no loss worth reading thousands of assets for; my advice is to leave
+  those places flat.
+- **Many pieces of the castles are turned,** 85 of the 315 of `m10_00`, and which way a turn goes was open (WHY§92). It is now
+  asked as the winding is: both ways are gathered, and what more characters stand on is taken. en-0059 shows both counts for
+  14 maps. If they all say the same, it becomes a rule and the asking goes.
+- **What a picture showed again and no count had:** specks of some metres in the squares that are all sea, and a square of
+  land 1,169 m wide round `m16_00` that passed for its floor. The count of its cells, twenty times another castle's, was the
+  hint; the picture was the proof.
+- **For WHY§78, when this is merged:** y1.43's line may say that the underground is measured too (en-0058), in place of "the
+  underground is shown by en-0058".
+- **A word of our own can hold one of the game's names.** Five lines of the exported log were left out for it. The check
+  stays as strict as it is; the word went.
+- **One end of the reader's process with the code 1 in place of 3,** once, under Wine, in a run of its test. The child gives 1
+  only after it has said why, and it had said nothing; 2,819 more starts of the same case under Wine and 2,052 on Linux all
+  gave 3. LIKELY it was Wine's own. The test now prints what came with such an end.
