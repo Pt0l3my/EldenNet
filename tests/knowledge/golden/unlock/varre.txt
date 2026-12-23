@@ -398,8 +398,8 @@ known topic rumour s0 text lore.peoples.albinaurics.made_folk#younger
 known topic rumour s0 text lore.peoples.albinaurics.made_folk#haven
     Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 known topic rumour s0 text lore.peoples.ancients.clay_priests
-    There was a dynasty here once, so old that little is told of it. Its priests went looking for a revelation, and walk
-    by the rivers underground still, slow and grown like clay.
+    The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
+    of it, and went down there to look for a revelation.
 known topic rumour s0 text lore.peoples.clergy.fire_monks
     The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
     wilds.
@@ -737,7 +737,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
 known topic rumour s0 text lore.powers.sorcery.glintstone#beginning
-    Sorcery is held to have begun with an astrologer, long ago, who caught sight of a current running behind the stars.
+    Sorcery is held to have begun with an astrologer, long ago, who caught sight of the primeval current, which runs
+    behind the stars.
 known topic rumour s0 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.

@@ -158,7 +158,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
 known topic fact s0 text lore.powers.sorcery.glintstone#beginning
-    Sorcery is held to have begun with an astrologer, long ago, who caught sight of a current running behind the stars.
+    Sorcery is held to have begun with an astrologer, long ago, who caught sight of the primeval current, which runs
+    behind the stars.
 known topic fact s0 text lore.powers.sorcery.teachers
     Sorceries and incantations are learned from those who teach them, for a price in runes.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
@@ -215,8 +216,8 @@ known topic rumour s0 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
 known topic rumour s0 text lore.peoples.ancients.clay_priests
-    There was a dynasty here once, so old that little is told of it. Its priests went looking for a revelation, and walk
-    by the rivers underground still, slow and grown like clay.
+    The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
+    of it, and went down there to look for a revelation.
 known topic rumour s0 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 known topic rumour s0 text lore.peoples.homelands.land_of_reeds#fighters
