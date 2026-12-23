@@ -203,8 +203,15 @@ see = [
   "people.perfumers", "people.omens", "place.altus_plateau", "place.mountaintops_of_the_giants",
   "power.ancient_dragons", "power.erdtree", "power.three_fingers", "power.elden_ring", "person.esgar",
   "person.godfrey_shade", "person.morgott", "person.mohg", "person.ordovis", "person.vargram", "person.wilhelm",
+  "event.war_with_the_ancient_dragons",
 ]
 opens = "part"
+
+  [[record.note]]
+  id = "ash"
+  spoiler = 3
+  when = ["world('capital_ashen')"]
+  text = "A burning Erdtree was not yet a dead one, since the queen had long ago taken Death out of the Elden Ring. She had given it to her own shadow, the beast Maliketh, to keep. A piece had been stolen from him once, and after that he carried the rest in his own body. The Tarnished killed him in the ruins in the sky, and Death was loose in the world again. Ash fell on Leyndell until its streets were gone, and the way to the throne stood open."
 
 [[record]]
 id = "place.limgrave"
@@ -511,7 +518,7 @@ see = [
   "person.queen_marika", "people.trolls", "place.leyndell_the_royal_capital", "place.consecrated_snowfield",
   "material.roadside_berries", "material.smouldering_flower", "material.crystal_buds", "person.shabriri",
   "person.arghanthy", "person.aureliette", "person.fire_giant", "person.juno_hoslow", "person.niall",
-  "beast.borealis",
+  "beast.borealis", "event.war_with_the_giants",
 ]
 opens = "start"
 

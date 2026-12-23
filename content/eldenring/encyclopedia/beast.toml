@@ -330,6 +330,12 @@ opens = "shut"
   spoiler = 2
   when = ["reached('farum_azula')"]
 
+  [[record.note]]
+  id = "fall"
+  spoiler = 3
+  when = ["boss('placidusax')"]
+  text = "There was an Elden Lord before there was an Erdtree, and he was a dragon. Placidusax ruled from Farum Azula beside a god whose name nobody remembers. One day the god was gone. He stayed where he was, at the still middle of the storm that is breaking his city to pieces, and waited for it through all the ages after. The Tarnished found the way in to him. He had already lost some of his heads by then, and he fought with what he had left."
+
 [[record]]
 id = "beast.regal_ancestor"
 kind = "beast"

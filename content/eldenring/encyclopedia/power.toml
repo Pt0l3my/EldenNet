@@ -63,7 +63,7 @@ entries = ["lore.powers.dragons.ancient"]
 see = [
   "beast.dragons", "person.godwyn", "event.shattering", "place.crumbling_farum_azula",
   "place.leyndell_the_royal_capital", "power.erdtree", "material.lightning_flowers", "material.dragon_gravel",
-  "beast.fortissax", "beast.lansseax", "beast.placidusax",
+  "beast.fortissax", "beast.lansseax", "beast.placidusax", "event.war_with_the_ancient_dragons",
 ]
 opens = "start"
 
@@ -79,9 +79,15 @@ see = [
   "place.haligtree", "place.leyndell_the_royal_capital", "place.roundtable_hold", "place.rivers_under_the_earth",
   "place.volcano_manor", "power.crucible_and_its_knights", "power.ancient_dragons", "power.golden_order",
   "power.tarnished", "power.grace", "material.dull_yellow_flowers", "material.sunflowers", "material.root_resin",
-  "material.fireflies", "person.melina", "power.greater_will",
+  "material.fireflies", "person.melina", "power.greater_will", "event.war_with_the_giants",
 ]
 opens = "part"
+
+  [[record.note]]
+  id = "burning"
+  spoiler = 3
+  when = ["world('erdtree_burned')"]
+  text = "With the king dead, the way into the Erdtree should have been open. Thorns barred it, and no weapon could cut them. One thing could: the flame in the giants' forge, which an order of monks had kept watch over so that nobody should use it. The Tarnished climbed the frozen mountains and killed the last giant. Such a fire wakes only for a life given to it, and it woke. The Erdtree caught, and has burned over the land since, seen from every country in it."
 
 [[record]]
 id = "power.two_fingers"
