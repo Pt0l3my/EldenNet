@@ -660,14 +660,17 @@ json status_items(const MemberFacts& m) {
 
 // How somebody is, as Playthrough says it: the same facts in a passage of their own.
 std::string status_sentence(const MemberFacts& m) {
+  // A play time as the sentence says it: in words where the clock would read 0 min.
+  const auto after = [](std::uint64_t ms) { return ms < 60000 ? std::string("less than a minute") : play_clock(ms); };
   std::string out = std::string(status_word(m)) + ".";
-  if (m.met == 1 && m.first_met_pt) {
-    out += " Met once, after " + play_clock(*m.first_met_pt) + " of play.";
-  } else if (m.met != 0) {
+  if (m.met != 0) {
+    const std::string first = m.first_met_pt ? after(*m.first_met_pt) : std::string();
+    const std::string last = m.last_met_pt ? after(*m.last_met_pt) : std::string();
     out += " Met " + times(m.met);
-    if (m.first_met_pt) out += ", first after " + play_clock(*m.first_met_pt) + " of play";
-    if (m.last_met_pt && m.last_met_pt != m.first_met_pt) {
-      out += std::string(m.first_met_pt ? " and last after " : ", last after ") + play_clock(*m.last_met_pt);
+    if (!first.empty() && !last.empty() && m.met > 1 && first != last) {
+      out += ", first after " + first + " of play and last after " + last;
+    } else if (!first.empty() || !last.empty()) {  // one time to say: one meeting, or all within the same minute
+      out += (first.empty() ? ", last after " : ", after ") + (first.empty() ? last : first) + " of play";
     }
     out += ".";
   }

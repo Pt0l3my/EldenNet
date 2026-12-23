@@ -54,6 +54,22 @@ TEST_CASE("memory pages: Playthrough lists the people met on the journey in view
   // Met once: one time, said once; no journal, so nothing of how they stand to you.
   CHECK(MemoryPages::body("met/1.ferry_warden", world())["sentence"].get<std::string>().find(
             "Met once, after 50 min of play.") != std::string::npos);
+  // All of it within a minute: one time again; and the first minute of a journey has words, not "0 min".
+  MemoryFacts close = *world();
+  for (JourneyFacts& j : close.journeys) {
+    for (MemberFacts& m : j.members) {
+      if (m.persona != "lantern_keeper") continue;
+      m.first_met_pt = 600000;
+      m.last_met_pt = 601000;
+    }
+  }
+  CHECK(MemoryPages::body("met/1.lantern_keeper", &close)["sentence"].get<std::string>().find(
+            "Met 4 times, after 10 min of play. ") != std::string::npos);
+  for (JourneyFacts& j : close.journeys) {
+    for (MemberFacts& m : j.members) m.first_met_pt = 59999;
+  }
+  CHECK(MemoryPages::body("met/1.lantern_keeper", &close)["sentence"].get<std::string>().find(
+            "Met 4 times, first after less than a minute of play and last after 10 min. ") != std::string::npos);
 }
 
 TEST_CASE("memory pages: how each stands to you, a line for every step") {
