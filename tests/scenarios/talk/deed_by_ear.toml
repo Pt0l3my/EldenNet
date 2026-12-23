@@ -1,0 +1,54 @@
+# What one who cannot see has of a kill near her (`[awareness] sight = false`), through the eval runner: the Tarnished
+# fells a soldier a dozen steps from Irina and then speaks to her. Her prompt has what she could hear, never who killed
+# whom, and never how the Tarnished looks. Our own scenario, invented data.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "deed_by_ear"
+persona = "irina"
+overrides = "pilot-overrides"
+mock = "deed_by_ear.mock.toml"
+
+[world]
+param = 81417
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "fresh"
+
+[[world.extra]]
+card = "godrick_soldier"
+distance_m = 12.0
+bearing_deg = 40.0
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "slay"
+who = 1
+
+[[step]]
+do = "wait"
+ms = 500
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "You need not be afraid. It is over."
+
+[[step]]
+do = "wait"
+ms = 7000
+
+[[step]]
+do = "expect"
+npc_lines = 1
+prompt_has = ["Just now: there was fighting nearby, and it has stopped."]
+prompt_lacks = ["killed", "castle soldier just"]
+
+[[step]]
+do = "esc"

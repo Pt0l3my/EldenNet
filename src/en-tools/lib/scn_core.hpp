@@ -16,7 +16,9 @@
 // Every problem is named by the scenario's line and words of ours, never a line's text.
 #include <cstdint>
 #include <filesystem>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "en/core/barks.hpp"
@@ -45,6 +47,12 @@ struct CoreRun {
 // `scripted = "none"`, checks verified), all as the overrides' files.
 [[nodiscard]] proto::Expected<std::vector<core::ContentFile>, std::string> core_content(
     const Scenario& sc, const std::filesystem::path& folder);
+
+// The card's match taken as verified, in the files' last word on it; what is wrong, in our words, or nothing. The eval's
+// realm alone: in the game a match stays a lead until S1 has recorded it (O162).
+[[nodiscard]] std::optional<std::string> verify_card(std::vector<core::ContentFile>& files, const std::string& id);
+// A row the card's match takes, or nothing for a card that is not there or has none.
+[[nodiscard]] std::optional<std::uint32_t> card_row(const core::Identity& identity, std::string_view id);
 
 // One run with the seed root `line_seed`.
 [[nodiscard]] proto::Expected<CoreRun, std::string> run_core_mode(const Scenario& sc,

@@ -379,6 +379,31 @@ TEST_CASE("speaker rules: each picks by its rule; ties within 2 m prefer on scre
   CHECK(pick_speaker(*r.triggers.find("foe_fell"), event_of(kn), r.w, any) == proto::ChrHandle{2});
 }
 
+TEST_CASE("speaker rules: a deed's nearest witness: a persona that saw it, never a card or one that only heard") {
+  Rig r;
+  const Eligible any = [](const BarkActor&) { return true; };
+  r.soldier(1, {3, 0, 0});
+  for (const int p : {0, 1, 2}) {
+    BarkActor& a = r.soldier(static_cast<std::uint64_t>(10 + p), {6.0f + 4.0f * static_cast<float>(p), 0, 0});
+    a.persona = p;
+    a.ref = augur::ActorRef{augur::ActorRef::Kind::Persona, a.handle, static_cast<std::uint32_t>(p), 0};
+  }
+  r.w.now.mono = 1000;
+  augur::Event kill = event_of(augur::KilledNear{});
+  const Trigger& t = *r.triggers.find("saw_kill");
+  CHECK(t.speaker == SpeakerRule::NearestWitness);
+  CHECK_FALSE(pick_speaker(t, kill, r.w, any));  // nobody saw it
+  kill.audience.push_back(augur::AudienceEntry{augur::PersonaId{0}});
+  kill.audience.back().how = augur::How::Overheard;
+  kill.audience.push_back(augur::AudienceEntry{augur::PersonaId{1}});
+  kill.audience.push_back(augur::AudienceEntry{augur::PersonaId{2}});
+  CHECK(pick_speaker(t, kill, r.w, any) == proto::ChrHandle{11});
+  CHECK(pick_speaker(t, kill, r.w, [](const BarkActor& a) { return a.handle.raw != 11; }) == proto::ChrHandle{12});
+  augur::Event won = event_of(augur::BossFightEnded{});
+  won.audience = kill.audience;
+  CHECK(pick_speaker(*r.triggers.find("saw_victory"), won, r.w, any) == proto::ChrHandle{11});
+}
+
 TEST_CASE("speaker rules: a tie within 2 m goes to the one on screen, then to the lower handle") {
   Rig r;
   const Eligible any = [](const BarkActor&) { return true; };

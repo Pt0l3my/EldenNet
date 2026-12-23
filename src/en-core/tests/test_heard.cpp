@@ -77,7 +77,7 @@ TEST_CASE("Heard::just_now: perceived lines only, never its own, one per speaker
   h.add(line(6, x, std::nullopt, "Heard this time.", {0}, "Smith", "", 1500));
   h.add(line(7, augur::ActorRef{augur::ActorRef::Kind::Card, proto::ChrHandle{0x900}, 0, 0}, std::nullopt, "Hold!",
              {0}, "a castle soldier", "", 1600));
-  const auto j = h.just_now(augur::PersonaId{0}, 1700);
+  const auto j = just_now_lines(h.lately(augur::PersonaId{0}, 1700), {});
   REQUIRE(j.size() == 3);
   CHECK(j[0] == "a castle soldier just called out: \"Hold!\"");
   CHECK(j[1] == "Smith just called out: \"Heard this time.\"");
@@ -87,14 +87,14 @@ TEST_CASE("Heard::just_now: perceived lines only, never its own, one per speaker
   two.add(line(1, w, std::nullopt, "First words.", {0}, "Warden", "", 1000));
   two.add(line(2, w, k, "Second words, to the keeper.", {0}, "Warden", "Keeper", 1100));
   two.add(line(3, k, w, "My own words.", {0, 1}, "Keeper", "Warden", 1200));
-  const auto mine = two.just_now(augur::PersonaId{0}, 1300);
+  const auto mine = just_now_lines(two.lately(augur::PersonaId{0}, 1300), {});
   REQUIRE(mine.size() == 1);
   CHECK(mine[0] == "Warden just said to you: \"Second words, to the keeper.\"");
-  const auto theirs = two.just_now(augur::PersonaId{1}, 1300);
+  const auto theirs = just_now_lines(two.lately(augur::PersonaId{1}, 1300), {});
   REQUIRE(theirs.size() == 1);
   CHECK(theirs[0] == "Keeper just said to you: \"My own words.\"");
   // Expired lines go.
   h.expire(1000 + 6000);
   CHECK(h.lines().size() == 6);
-  CHECK(h.just_now(augur::PersonaId{1}, 7300).empty());
+  CHECK(just_now_lines(h.lately(augur::PersonaId{1}, 7300), {}).empty());
 }

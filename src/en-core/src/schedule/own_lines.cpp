@@ -24,6 +24,10 @@ augur::Motive augur_motive(OwnMotive m) noexcept {
       return augur::Motive::Answer;
     case OwnMotive::GreetNpc:
       return augur::Motive::GreetNpc;
+    case OwnMotive::SawKill:
+      return augur::Motive::SawKill;
+    case OwnMotive::SawVictory:
+      return augur::Motive::SawVictory;
   }
   return augur::Motive::Autonomy;
 }
@@ -37,10 +41,12 @@ std::string named(const BarkActor& a) {
 }
 
 // How far from the Tarnished an own line may be prepared and stay ready: the prepare ring for a line to it, talk_m for
-// a remark, for an answer talk_m to the Tarnished or hear_m to an NPC (the Tarnished overhears it), and hear_m for a
-// greeting to another persona.
+// an autonomy remark; for an answer or a remark on a deed talk_m to the Tarnished, else hear_m (the Tarnished overhears
+// it); and hear_m for a greeting to another persona.
 float reach(OwnMotive m, bool to_player, const Behaviour& b) noexcept {
-  if (m == OwnMotive::Answer) return to_player ? b.range.talk_m : b.range.hear_m;
+  if (m == OwnMotive::Answer || m == OwnMotive::SawKill || m == OwnMotive::SawVictory) {
+    return to_player ? b.range.talk_m : b.range.hear_m;
+  }
   if (m == OwnMotive::GreetNpc) return b.range.hear_m;
   return to_player ? b.range.talk_m + kPrepareAddM : b.range.talk_m;
 }
@@ -69,6 +75,7 @@ void OwnLines::clear(Pacer& pacer) {
   view_.reset();
   after_.clear();
   heard_seen_.clear();
+  deeds_seen_.clear();
   arrivals_.clear();
 }
 
@@ -219,20 +226,22 @@ std::optional<OwnLines::Prepared> OwnLines::prepare(const BarkActor& a, OwnMotiv
   if (t == nullptr || t->lines != LineSource::LiveThenSeed || a.persona >= personas.size()) return std::nullopt;
   const bool answer = m == OwnMotive::Answer;
   const bool greet = m == OwnMotive::GreetNpc;
+  const bool deed = on_deed(m);
   if (answer && (aim == nullptr || aim->heard == nullptr)) return std::nullopt;
+  if (deed && (aim == nullptr || aim->deed == nullptr)) return std::nullopt;
   if (greet && (aim == nullptr || aim->to == nullptr || !aim->to->is_persona() || aim->to->persona >= personas.size())) {
     return std::nullopt;
   }
   const Behaviour defaults;
   const Behaviour& b = ctx.behaviour != nullptr ? *ctx.behaviour : defaults;
-  const bool to_player = answer ? aim->to_player : !greet && to_tarnished(m);
+  const bool to_player = answer || deed ? aim->to_player : !greet && to_tarnished(m);
   if (a.dist_m > reach(m, to_player, b)) return std::nullopt;
   if (answer && w.now.mono >= aim->heard->at + kAnswerExpiryMs) return std::nullopt;
-  const Mono greet_expiry = static_cast<Mono>(t->expiry_s * 1000.0f + 0.5f);
-  if (greet && w.now.mono >= aim->at + greet_expiry) return std::nullopt;
+  const Mono moment_expiry = static_cast<Mono>(t->expiry_s * 1000.0f + 0.5f);
+  if ((greet || deed) && w.now.mono >= aim->at + moment_expiry) return std::nullopt;
   // An NPC addressee (NPC §9.2): present, alive, never the speaker, within the speech radius and on its side; one
-  // greeted is also not read asleep.
-  if ((answer && !to_player) || greet) {
+  // greeted is also not read asleep. A remark on a deed may be to no one.
+  if ((answer && !to_player) || greet || (deed && aim->to != nullptr)) {
     const BarkActor* to = aim->to;
     if (to == nullptr || to->handle == a.handle || !to->present || to->dead || to->side != a.side ||
         dist3(to->pos, a.pos) > kSpeechM || (greet && to->asleep.value_or(false))) {
@@ -276,10 +285,10 @@ std::optional<OwnLines::Prepared> OwnLines::prepare(const BarkActor& a, OwnMotiv
   PaceRequest& r = out.pace;
   r.cls = LineClass::Autonomous;
   r.priority = t->priority;
-  r.event_mono = answer ? aim->heard->at : greet ? aim->at : w.now.mono;
-  r.deadline = answer  ? aim->heard->at + kAnswerExpiryMs
-               : greet ? aim->at + greet_expiry
-                       : w.now.mono + kOwnReadyMs;
+  r.event_mono = answer ? aim->heard->at : greet || deed ? aim->at : w.now.mono;
+  r.deadline = answer          ? aim->heard->at + kAnswerExpiryMs
+               : greet || deed ? aim->at + moment_expiry
+                               : w.now.mono + kOwnReadyMs;
   r.key = out.pace_key;
   r.generic_key = false;
   r.cooldown_ms = cooldown;
@@ -321,13 +330,16 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
   l.reservation = *res;
   l.epoch = w.epoch;
   l.sent_at = w.now.mono;
-  l.to_player = m == OwnMotive::Answer ? aim->to_player : m != OwnMotive::GreetNpc && to_tarnished(m);
+  l.to_player = m == OwnMotive::Answer || on_deed(m) ? aim->to_player : m != OwnMotive::GreetNpc && to_tarnished(m);
   if (m == OwnMotive::Answer) {
     if (!aim->to_player && aim->to != nullptr) l.to_npc = aim->to->ref;
     l.expires = aim->heard->at + kAnswerExpiryMs;
   } else if (m == OwnMotive::GreetNpc) {
     l.to_npc = aim->to->ref;
     l.expires = pr->pace.deadline;  // 8 s after the arrival (the row's expiry_s)
+  } else if (on_deed(m)) {
+    if (!aim->to_player && aim->to != nullptr) l.to_npc = aim->to->ref;
+    l.expires = pr->pace.deadline;  // the row's expiry_s after the deed
   }
   line_ = std::move(l);
   out.notes.push_back(note(BarkNote::What::Admitted, w.now.mono));
@@ -347,10 +359,13 @@ bool OwnLines::request(const BarkActor& a, OwnMotive m, const BarkWorld& w, cons
                                  std::uint64_t{b.autonomy.period_s} * 1000);
     if (i) subject = subjects[*i];
   }
-  const UnaskedTask task =
+  UnaskedTask task =
       m == OwnMotive::Answer     ? unasked_task(m, {}, {}, p.reply_words_max, aim->heard->speaker_name, aim->to_name)
       : m == OwnMotive::GreetNpc ? unasked_task(m, {}, {}, p.reply_words_max, aim->to_name, aim->to_name)
+      : on_deed(m)               ? unasked_task(m, {}, {}, p.reply_words_max, {}, aim->to_name)
                                  : unasked_task(m, beckon, subject, p.reply_words_max);
+  if (m == OwnMotive::Answer) task.moment = aim->heard->ev.id;
+  if (on_deed(m)) task.moment = aim->deed->ev.id;
   std::optional<RenderedPrompt> prompt;
   if (in.speech && in.parts != nullptr && in.host.prompt) prompt = in.host.prompt(a.persona, a.handle, task);
   if (!prompt) {
@@ -462,13 +477,6 @@ void OwnLines::decide(const std::vector<std::pair<const BarkActor*, OwnMotive>>&
 void OwnLines::answers(const OwnIn& in, const BarkWorld& w, const BarkContext& ctx, const Triggers& triggers,
                        const Directory& personas, Pacer& pacer, OwnOut& out) {
   if (in.heard == nullptr || triggers.find(trigger_id(OwnMotive::Answer)) == nullptr) return;
-  struct Pair {
-    const BarkActor* a = nullptr;
-    Aim aim;
-    int order = 0;  // 0 the rules' addressee, 1 the Tarnished, 2 another NPC
-    float dist = 0;  // the answerer's from the heard speaker; for another NPC, the addressee's from the answerer
-    std::size_t rank = 0;  // the answerer's place, nearest first
-  };
   for (const HeardLine& hl : in.heard->lines()) {
     if (heard_seen_.count(hl.ev.id) != 0 || w.now.mono >= hl.until) continue;
     const augur::NpcSaid& s = hl.said();
@@ -519,62 +527,156 @@ void OwnLines::answers(const OwnIn& in, const BarkWorld& w, const BarkContext& c
       continue;
     }
     heard_seen_.insert(hl.ev.id);
-    std::stable_sort(pairs.begin(), pairs.end(), [](const Pair& x, const Pair& y) {
-      if (x.order != y.order) return x.order < y.order;
-      if (x.order == 2) return x.dist < y.dist || (x.dist == y.dist && x.rank < y.rank);
-      return x.rank < y.rank;
-    });
-    if (pairs.size() > kNextSpeakerMaxOptions - 1) pairs.resize(kNextSpeakerMaxOptions - 1);
+    in_order(pairs);
     if (pairs.size() == 1 || !in.speech || !in.decisions || in.parts == nullptr) {
       for (const Pair& pr : pairs) {
         if (request(*pr.a, OwnMotive::Answer, w, ctx, in, triggers, personas, pacer, out, &pr.aim)) return;
       }
       continue;
     }
-    // The decision: one label per NPC, the answerers first (nearest first), then the heard speaker and the other
-    // addressees, each with its public summary; the moment the heard line as block 9 would quote it, under labels.
-    NextSpeakerInput ni;
+    // The decision: the moment the heard line as block 9 would quote it, under labels.
     Deciding d;
-    d.motive = OwnMotive::Answer;
     d.heard = hl;
-    std::map<std::uint64_t, std::string> labels;
-    const auto label_of = [&](const BarkActor& x, bool speaker) {
-      if (const auto it = labels.find(x.handle.raw); it != labels.end()) return it->second;
-      std::string l(1, static_cast<char>('A' + labels.size()));
-      labels.emplace(x.handle.raw, l);
-      NextSpeaker n = speaker_of(x, l, in, personas);
-      if (speaker) {
-        ni.speakers.push_back(std::move(n));
-      } else {
-        n.stirs.clear();
-        ni.others.push_back(std::move(n));
-      }
-      return l;
+    put(pairs, OwnMotive::Answer, sp,
+        [&](const LabelOf& label) {
+          const BarkActor* t = s.to ? w.find(s.to->handle) : nullptr;
+          return heard_line(sp != nullptr ? label(*sp) : std::string("Someone"),
+                            t != nullptr ? label(*t) : std::string(), s.text != nullptr ? *s.text : std::string());
+        },
+        std::move(d), w, in, personas, out);
+    return;
+  }
+}
+
+void OwnLines::in_order(std::vector<Pair>& pairs) {
+  std::stable_sort(pairs.begin(), pairs.end(), [](const Pair& x, const Pair& y) {
+    if (x.order != y.order) return x.order < y.order;
+    if (x.order == 2) return x.dist < y.dist || (x.dist == y.dist && x.rank < y.rank);
+    return x.rank < y.rank;
+  });
+  if (pairs.size() > kNextSpeakerMaxOptions - 1) pairs.resize(kNextSpeakerMaxOptions - 1);
+}
+
+void OwnLines::put(const std::vector<Pair>& pairs, OwnMotive m, const BarkActor* heard,
+                   const std::function<std::string(const LabelOf&)>& moment, Deciding d, const BarkWorld& w,
+                   const OwnIn& in, const Directory& personas, OwnOut& out) {
+  NextSpeakerInput ni;
+  d.motive = m;
+  std::map<std::uint64_t, std::string> labels;
+  const auto label_of = [&](const BarkActor& x, bool speaker) {
+    if (const auto it = labels.find(x.handle.raw); it != labels.end()) return it->second;
+    std::string l(1, static_cast<char>('A' + labels.size()));
+    labels.emplace(x.handle.raw, l);
+    NextSpeaker n = speaker_of(x, l, in, personas);
+    if (speaker) {
+      ni.speakers.push_back(std::move(n));
+    } else {
+      n.stirs.clear();
+      ni.others.push_back(std::move(n));
+    }
+    return l;
+  };
+  std::map<std::uint64_t, int> pairs_of;
+  for (const Pair& pr : pairs) {
+    label_of(*pr.a, true);
+    ++pairs_of[pr.a->handle.raw];
+  }
+  const bool one_each = std::all_of(pairs_of.begin(), pairs_of.end(), [](const auto& x) { return x.second == 1; });
+  if (heard != nullptr) label_of(*heard, false);
+  for (std::size_t i = 0; i < pairs.size(); ++i) {
+    const Pair& pr = pairs[i];
+    const std::string who = label_of(*pr.a, true);
+    const std::string to = pr.aim.to_player          ? std::string("the Tarnished")
+                           : pr.aim.to != nullptr ? label_of(*pr.aim.to, false)
+                                                  : std::string();  // a remark to no one
+    const std::string key = one_each ? who : std::to_string(i + 1);
+    ni.pairs.push_back(NextSpeakerPair{key, who, to});
+    d.options.push_back(Deciding::Option{key, pr.a->handle, m, pr.aim.to_player,
+                                         pr.aim.to != nullptr ? pr.aim.to->handle : proto::ChrHandle{}});
+  }
+  ni.moment = moment([&](const BarkActor& x) { return label_of(x, false); });
+  ni.rule = ni.pairs.front().key;
+  ask(std::move(ni), std::move(d), w, in, out);
+}
+
+// NPC §9.2 (O97): the personas that saw the deed, nearest it first (a kill's witnesses are kept so; a great foe's fall by
+// their distance from the Tarnished), and that no fight has had in the last 30 s for a kill: one in it has the combat
+// line (foe_fell). Their legal pairs: each to no one, which is the rule; each to the Tarnished; each to another persona
+// that saw it. The moment is told once, and the older deeds go with it.
+void OwnLines::remarks(const OwnIn& in, const BarkWorld& w, const BarkContext& ctx, const Triggers& triggers,
+                       const Directory& personas, Pacer& pacer, OwnOut& out) {
+  if (in.deeds == nullptr) return;
+  std::vector<const Deed*> deeds;
+  for (const Deed& d : in.deeds->deeds()) {
+    if (deeds_seen_.count(d.ev.id) == 0) deeds.push_back(&d);
+  }
+  const auto won = [](const Deed& d) { return std::holds_alternative<augur::BossFightEnded>(d.ev.kind); };
+  std::stable_sort(deeds.begin(), deeds.end(), [&](const Deed* x, const Deed* y) {
+    if (won(*x) != won(*y)) return won(*x);
+    return x->at > y->at;
+  });
+  for (const Deed* deed : deeds) {
+    const OwnMotive m = won(*deed) ? OwnMotive::SawVictory : OwnMotive::SawKill;
+    const auto* kill = std::get_if<augur::KilledNear>(&deed->ev.kind);
+    const auto place = [&](const BarkActor& a) {
+      if (kill == nullptr) return std::size_t{0};
+      const auto it = std::find(kill->witnesses.begin(), kill->witnesses.end(),
+                                augur::PersonaId{static_cast<std::uint32_t>(a.persona)});
+      return static_cast<std::size_t>(it - kill->witnesses.begin());
     };
-    std::map<std::uint64_t, int> pairs_of;
-    for (const Pair& pr : pairs) {
-      label_of(*pr.a, true);
-      ++pairs_of[pr.a->handle.raw];
+    std::vector<const BarkActor*> saw;
+    for (const BarkActor& a : w.actors) {
+      if (!a.is_persona() || !a.present || a.dead ||
+          !saw_it(deed->ev, augur::PersonaId{static_cast<std::uint32_t>(a.persona)})) {
+        continue;
+      }
+      const bool lately = a.engaged_last != 0 && w.now.mono - a.engaged_last <= kEngagedRecentMs;
+      if (a.engaged || (kill != nullptr && lately)) continue;
+      saw.push_back(&a);
     }
-    const bool one_each = std::all_of(pairs_of.begin(), pairs_of.end(), [](const auto& x) { return x.second == 1; });
-    if (sp != nullptr) label_of(*sp, false);
-    for (std::size_t i = 0; i < pairs.size(); ++i) {
-      const Pair& pr = pairs[i];
-      const std::string who = label_of(*pr.a, true);
-      const std::string to = pr.aim.to_player ? std::string("the Tarnished") : label_of(*pr.aim.to, false);
-      const std::string key = one_each ? who : std::to_string(i + 1);
-      ni.pairs.push_back(NextSpeakerPair{key, who, to});
-      d.options.push_back(Deciding::Option{key, pr.a->handle, OwnMotive::Answer, pr.aim.to_player,
-                                           pr.aim.to != nullptr ? pr.aim.to->handle : proto::ChrHandle{}});
+    std::sort(saw.begin(), saw.end(), [&](const BarkActor* x, const BarkActor* y) {
+      const std::size_t px = place(*x), py = place(*y);
+      if (px != py) return px < py;
+      return x->dist_m < y->dist_m || (x->dist_m == y->dist_m && x->handle.raw < y->handle.raw);
+    });
+    std::vector<Pair> pairs;
+    std::optional<Refused> first;
+    for (std::size_t i = 0; i < saw.size(); ++i) {
+      const BarkActor& a = *saw[i];
+      // One person, one voice: the nearest of two bodies.
+      if (std::any_of(saw.begin(), saw.begin() + static_cast<std::ptrdiff_t>(i),
+                      [&](const BarkActor* o) { return same_person(*o, a); })) {
+        continue;
+      }
+      const auto legal = [&](bool to_player, const BarkActor* to, std::string to_name, int order, float dist) {
+        const Aim aim{nullptr, to_player, to, std::move(to_name), deed->at, deed};
+        if (prepare(a, m, w, ctx, in, triggers, personas, pacer, &aim, first ? nullptr : &first)) {
+          pairs.push_back(Pair{&a, aim, order, dist, i});
+        }
+      };
+      legal(false, nullptr, {}, 0, 0);
+      legal(true, nullptr, "the Tarnished", 1, 0);
+      for (const BarkActor* o : saw) {
+        if (o->handle != a.handle && !same_person(*o, a)) legal(false, o, named(*o), 2, dist3(o->pos, a.pos));
+      }
     }
-    std::string said_by = sp != nullptr ? labels[sp->handle.raw] : std::string("Someone");
-    std::string said_to;
-    if (s.to) {
-      if (const BarkActor* t = w.find(s.to->handle); t != nullptr) said_to = label_of(*t, false);
+    if (pairs.empty()) {  // nothing admits a remark now (the banner, the gap, say): the deed waits while it lives
+      if (first) out.refused.push_back(std::move(*first));
+      continue;
     }
-    ni.moment = heard_line(said_by, said_to, s.text != nullptr ? *s.text : std::string());
-    ni.rule = ni.pairs.front().key;
-    ask(std::move(ni), std::move(d), w, in, out);
+    for (const Deed* d : deeds) deeds_seen_.insert(d->ev.id);
+    in_order(pairs);
+    if (pairs.size() == 1 || !in.speech || !in.decisions || in.parts == nullptr) {
+      for (const Pair& pr : pairs) {
+        if (request(*pr.a, m, w, ctx, in, triggers, personas, pacer, out, &pr.aim)) return;
+      }
+      return;
+    }
+    Deciding d;
+    d.deed = *deed;
+    std::string what = deed->line + ".";  // a fragment as block 9 has it, here a sentence of its own
+    if (what[0] >= 'a' && what[0] <= 'z') what[0] = static_cast<char>(what[0] - 'a' + 'A');
+    put(pairs, m, nullptr, [&](const LabelOf&) { return what; }, std::move(d), w, in, personas, out);
     return;
   }
 }
@@ -657,6 +759,14 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
     });
   } else {
     heard_seen_.clear();
+  }
+  if (in.deeds != nullptr) {
+    std::erase_if(deeds_seen_, [&](const augur::EventId& id) {
+      return std::none_of(in.deeds->deeds().begin(), in.deeds->deeds().end(),
+                          [&](const Deed& d) { return d.ev.id == id; });
+    });
+  } else {
+    deeds_seen_.clear();
   }
   // greet_npc's moments live their row's expiry_s (8 s) from the arrival; none without the row.
   {
@@ -750,7 +860,7 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
     } else if (w.native_talk && w.player_pos && dist3(sp->pos, *w.player_pos) <= kScriptedNearM) {
       why = "native_talk";
     } else if (line_->expires != 0 && now >= line_->expires && line_->phase != Line::Phase::Showing) {
-      why = "expired";  // an answer, 8 s after the line it answers
+      why = "expired";  // an answer, 8 s after the line it answers; a remark, its row's time after the deed
     } else if (line_->phase == Line::Phase::Calling && now - line_->sent_at >= kOwnCallMs) {
       // A timeout: the call is cancelled, and the motive falls back.
       out.cancels.push_back(line_->request);
@@ -809,9 +919,10 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
     const BarkActor* sp = w.find(line_->speaker);
     const auto t = sp != nullptr ? tracks_.find(sp->handle.raw) : tracks_.end();
     bool show = false;
-    if (sp != nullptr && (line_->motive == OwnMotive::Answer || line_->motive == OwnMotive::GreetNpc)) {
-      // An answer or a greeting to a persona shows at once within its reach; one to the Tarnished waits for the lower
-      // third.
+    if (sp != nullptr && (line_->motive == OwnMotive::Answer || line_->motive == OwnMotive::GreetNpc ||
+                          on_deed(line_->motive))) {
+      // An answer, a greeting to a persona or a remark on a deed shows at once within its reach; one to the Tarnished
+      // waits for the lower third.
       show = sp->dist_m <= reach(line_->motive, line_->to_player, b);
       if (line_->to_player && (!in.page_free || page_)) show = false;
     } else if (sp != nullptr && !line_->to_player) {
@@ -869,6 +980,16 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
                                                                             : named(*aim.to);
         }
         if (o->to_player || aim.to != nullptr) {
+          sent = request(*a, o->motive, w, ctx, in, *triggers, *personas, pacer, out, &aim);
+        }
+      } else if (on_deed(o->motive) && d.deed) {
+        // A remark's pick: to the Tarnished, to another that saw it, if it is still there, or to no one.
+        Aim aim{nullptr, o->to_player, nullptr, o->to_player ? std::string("the Tarnished") : std::string(),
+                d.deed->at, &*d.deed};
+        const bool other = o->to != proto::ChrHandle{};
+        if (other) aim.to = w.find(o->to);
+        if (aim.to != nullptr) aim.to_name = named(*aim.to);
+        if (!other || aim.to != nullptr) {
           sent = request(*a, o->motive, w, ctx, in, *triggers, *personas, pacer, out, &aim);
         }
       } else {
@@ -950,9 +1071,10 @@ OwnOut OwnLines::step(const OwnIn& in, const BarkWorld& w, const BarkContext& ct
         if (request(*a, m, w, ctx, in, *triggers, *personas, pacer, out)) break;
       }
     }
-    // Then an answer to a heard line (NPC §9.8; `answer` is below quest business and the greeting in priority), then
-    // a greeting between personas (`greet_npc`, below an answer).
+    // Then an answer to a heard line (NPC §9.8; `answer` is below quest business and the greeting in priority), then a
+    // remark on a deed just seen, then a greeting between personas (`greet_npc`, below both).
     if (!line_ && !deciding_) answers(in, w, ctx, *triggers, *personas, pacer, out);
+    if (!line_ && !deciding_) remarks(in, w, ctx, *triggers, *personas, pacer, out);
     if (!line_ && !deciding_) greetings(in, w, ctx, *triggers, *personas, pacer, out);
   }
   if (page_ && (!line_ || line_->phase == Line::Phase::Showing || line_->phase == Line::Phase::Shown)) {

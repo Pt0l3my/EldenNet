@@ -52,7 +52,8 @@
 //
 //   character = "Wren"                       # the Tarnished's invented name (default "Vessel")
 //   [[world.extra]]                          # more invented characters near the Tarnished, after the partner
-//   param = 81100
+//   param = 81100                            # or, for one of a card's kind, card = "godrick_soldier": its match is
+//                                            # then taken as verified, in this run alone
 //   distance_m = 12.0
 //   [[step]]
 //   do = "native_talk"                       # the game's own talk with the partner for `ms` (default 3000)
@@ -164,6 +165,7 @@ struct EvalScenario {
   std::string character = "Vessel";   // the Tarnished's name, invented
   struct Extra {
     std::uint32_t param = 0;
+    std::string card;  // in place of a row: one of the cards' kind, its match taken as verified (scn_core.hpp)
     float distance_m = 0, bearing_deg = 0;
   };
   std::vector<Extra> extras;

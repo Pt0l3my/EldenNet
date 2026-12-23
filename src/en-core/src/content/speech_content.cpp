@@ -286,6 +286,7 @@ void lint_unasked_tasks(const ContentPack& pack, const DialoguePrompt& prompt, s
     // long stand-in name, 32 bytes, for both.
     measure(OwnMotive::Answer, "", "", "answer", "a speaker with a long, long name");
     measure(OwnMotive::GreetNpc, "", "", "greet_npc", "a speaker with a long, long name");
+    measure(OwnMotive::SawKill, "", "", "saw_kill", "a speaker with a long, long name");
     if (broken) {
       errors.push_back(ContentError{p.file, 0, "the own-line task block (11_unasked) does not render"});
     } else if (largest > kUnaskedCap) {

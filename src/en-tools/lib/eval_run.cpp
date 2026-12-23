@@ -22,6 +22,7 @@
 #include "content_once.hpp"
 #include "golden_run.hpp"
 #include "prompt_fixture.hpp"  // find_flag_state
+#include "scn_core.hpp"        // verify_card, card_row
 
 namespace en::tools {
 
@@ -105,9 +106,10 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
         const toml::table& e = *n.as_table();
         EvalScenario::Extra x;
         x.param = static_cast<std::uint32_t>(e["param"].value_or(std::int64_t{0}));
+        x.card = e["card"].value_or(std::string());
         x.distance_m = static_cast<float>(e["distance_m"].value_or(10.0));
         x.bearing_deg = static_cast<float>(e["bearing_deg"].value_or(0.0));
-        if (x.param == 0) return proto::Unexpected{at(e, "world.extra: param is needed")};
+        if ((x.param == 0) == x.card.empty()) return proto::Unexpected{at(e, "world.extra: param or card is needed")};
         s.extras.push_back(x);
       }
     }
@@ -296,6 +298,12 @@ class Runner {
       if (!extra) return proto::Unexpected{"the arm: " + extra.error()};
       for (core::ContentFile& f : *extra) files.push_back(std::move(f));
     }
+    std::vector<std::string> cards;
+    for (const EvalScenario::Extra& x : s_.extras) {
+      if (x.card.empty() || std::find(cards.begin(), cards.end(), x.card) != cards.end()) continue;
+      if (const auto bad = verify_card(files, x.card)) return proto::Unexpected{"world.extra: " + *bad};
+      cards.push_back(x.card);
+    }
     // The content, made once for these files whatever the number of runs, and its speech, so that the tap can wrap it
     // (Core(SpeechParts)).
     std::vector<core::ContentError> errors;
@@ -307,8 +315,14 @@ class Runner {
       new_store();
     }
     extras_.clear();
-    for (const EvalScenario::Extra& x : s_.extras) extras_.push_back(ExtraNow{x.distance_m});
+    for (const EvalScenario::Extra& x : s_.extras) extras_.push_back(ExtraNow{x.param, x.distance_m});
     fresh_core();
+    for (std::size_t i = 0; i < extras_.size(); ++i) {
+      if (s_.extras[i].card.empty()) continue;
+      const auto row = card_row(core_->identity(), s_.extras[i].card);
+      if (!row) return proto::Unexpected{"world.extra: the card has no row: " + s_.extras[i].card};
+      extras_[i].param = *row;
+    }
     if (s_.flags) {
       auto f = flag_state(*s_.flags);
       if (!f) return proto::Unexpected{f.error()};
@@ -568,7 +582,7 @@ class Runner {
     for (std::size_t i = 0; i < s_.extras.size(); ++i) {
       proto::Chr x;
       x.handle = proto::ChrHandle{0x601 + i};
-      x.param = s_.extras[i].param;
+      x.param = extras_[i].param;
       x.dist_m = extras_[i].distance_m;
       x.bearing_deg = s_.extras[i].bearing_deg;
       x.hp = proto::Meter{extras_[i].hp, 100};
@@ -946,6 +960,7 @@ class Runner {
   std::optional<std::pair<std::uint64_t, std::size_t>> strike_;  // the snapshot the Tarnished's blow lands on, and on whom
   std::uint32_t partner_hp_ = 100;
   struct ExtraNow {
+    std::uint32_t param = 0;  // its row; a card's kind has the first its match takes
     float distance_m = 0;
     std::uint32_t hp = 100;
   };

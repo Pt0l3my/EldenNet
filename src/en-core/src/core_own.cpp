@@ -138,10 +138,11 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
   ctx.record = &record;
   ctx.name = p.display_name_fallback;
   if (last_ && last_->clock) ctx.scene.time_word = time_word(*last_->clock);
-  // What the persona heard said lately (MEM §1.4): an answer's heard line among them (NPC §9.8).
-  ctx.scene.just_now = heard_.just_now(augur::PersonaId{static_cast<std::uint32_t>(persona)}, heard_at_);
+  // What the persona heard said and saw happen lately (MEM §1.4): first what the line is about, an answer's heard line
+  // or a remark's deed (NPC §9.8).
+  ctx.scene.just_now = just_now(persona, heard_at_, task.moment ? &*task.moment : nullptr);
   std::optional<TarnishedBlock> tarnished;
-  const std::string& looks = directory_.pack().tarnished_seen;
+  const std::string looks = p.sees() ? directory_.pack().tarnished_seen : std::string();
   if (!looks.empty()) tarnished.emplace().looks = looks;  // without the store: the player's own words of them alone
   if (store_.mode() == StorePath::Mode::Open) {
     const auto f = store_.facts().find(p.id);
@@ -319,11 +320,30 @@ std::string Core::actor_named(const augur::ActorRef& r) const {
   return {};
 }
 
+std::vector<std::string> Core::just_now(std::size_t persona, Mono at, const augur::EventId* moment) const {
+  const augur::PersonaId p{static_cast<std::uint32_t>(persona)};
+  return just_now_lines(heard_.lately(p, at),
+                        seen_lately(p, at, augur_.kstore(), deeds_,
+                                    [this](const augur::ActorRef& a) { return actor_named(a); },
+                                    !content_loaded_ || directory_.persona(persona).sees()),
+                        moment);
+}
+
 // The step's NpcSaid events (a bark's, an own line's, a reply's first page), each kept heard_ttl_s for the next steps:
-// block 9's "just now" lines and the `answer` motive read them (heard.hpp).
+// block 9's "just now" lines and the `answer` motive read them (heard.hpp). Its deeds too, for `saw_kill` and
+// `saw_victory` (witnessed.hpp): a kill in a great foe's fight is part of that fight, whose end is the deed.
 void Core::hear(Mono at, const Outputs& out) {
   heard_.expire(at);
+  deeds_.expire(at);
   heard_at_ = at;
+  const bool boss = last_ && (last_->boss.active || !last_->boss.bars.empty());
+  for (const augur::Event& ev : out.events) {
+    const auto* end = std::get_if<augur::BossFightEnded>(&ev.kind);
+    const bool won = end != nullptr && end->outcome == augur::BossOutcome::Victory;
+    const bool kill = std::holds_alternative<augur::KilledNear>(ev.kind) && !ev.merged && !boss;
+    if (!won && !kill) continue;
+    deeds_.add(Deed{ev, seen_line(ev, [this](const augur::ActorRef& a) { return actor_named(a); }), at});
+  }
   const Mono ttl = static_cast<Mono>(triggers_.limits().heard_ttl_s * 1000.0f + 0.5f);
   for (const augur::Event& ev : out.events) {
     const auto* s = std::get_if<augur::NpcSaid>(&ev.kind);

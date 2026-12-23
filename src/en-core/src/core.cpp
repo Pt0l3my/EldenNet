@@ -450,6 +450,7 @@ void Core::take_content(ContentParts parts) {
   barks_.clear();
   callout_.clear();
   heard_.clear();
+  deeds_.clear();
   knowledge_ = std::move(parts.knowledge);
   realm_ = parts.realm;
   watch_ = knowledge_.watch(realm_, ++watch_version_);
@@ -561,6 +562,7 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
           barks_.clear();     // nor lines, rings, keys and squads (NPC §9.5)
           callout_.clear();
           heard_.clear();     // nor what was heard
+          deeds_.clear();     // or seen
         }
         break;
       }
@@ -1053,6 +1055,7 @@ void Core::run_barks(Mono at, const proto::UiEvent* ui, const proto::UiEvent* ow
   in.own.decisions_bound_ms = net_.decisions_first_token_ms;
   in.own.decision_prompts = decision_prompts_;
   in.own.heard = &heard_;  // NPC §9.8: the lines of earlier steps, each an `answer`'s moment
+  in.own.deeds = &deeds_;  // NPC §9.2: the kills and victories of earlier steps, each a remark's moment
   in.own.safety = behaviour_.safety;
   in.own.light = behaviour_.features.light_check && content_loaded_ ? light_.get() : nullptr;  // O224
   // NPC §9.9: a common fighter's own live line, from the pools' files and held to their rules.
@@ -1245,10 +1248,8 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
     for (const augur::PersonaId p : augur_.in_hearing(persona_ref(augur_, partner), view_)) out.push_back(p.index);
     return out;
   };
-  // Block 9's "just now" lines (MEM §1.4): what the persona heard said lately (heard.hpp).
-  w.just_now = [this, at](std::size_t persona) {
-    return heard_.just_now(augur::PersonaId{static_cast<std::uint32_t>(persona)}, at);
-  };
+  // Block 9's "just now" lines (MEM §1.4): what the persona heard said and saw happen lately.
+  w.just_now = [this, at](std::size_t persona) { return just_now(persona, at); };
   // NPC §9.2: the player's addressee, decided on the `decisions` slot while it is usable.
   w.decisions = net_.decisions && net_.decisions_first_token_ms > 0;
   w.decisions_bound_ms = net_.decisions_first_token_ms;

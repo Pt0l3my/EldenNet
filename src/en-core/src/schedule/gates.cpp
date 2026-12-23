@@ -7,6 +7,7 @@
 #include <variant>
 
 #include "en/core/bark_world.hpp"
+#include "en/core/witnessed.hpp"
 
 namespace en::core {
 
@@ -339,6 +340,15 @@ std::optional<proto::ChrHandle> pick_speaker(const Trigger& t, const augur::Even
         if (dist3(a.pos, sp->pos) <= kSpeechM) cands.push_back(&a);
       }
       return nearest(cands, sp->pos);
+    }
+    case SpeakerRule::NearestWitness: {
+      if (!w.player_pos) return std::nullopt;
+      for (const BarkActor& a : w.actors) {
+        if (a.is_persona() && ok(a) && saw_it(ev, augur::PersonaId{static_cast<std::uint32_t>(a.persona)})) {
+          cands.push_back(&a);
+        }
+      }
+      return nearest(cands, *w.player_pos);
     }
   }
   return std::nullopt;

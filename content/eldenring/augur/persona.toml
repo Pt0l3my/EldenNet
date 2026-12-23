@@ -116,8 +116,8 @@ confidence = 0.6
 audience = { radius = "subject" }
 priority = 10
 
-# KilledNear: the Tarnished cut down a character that is no persona, and personas saw it within 20 m (K, 120 s): a
-# "just now" line for its witnesses (MEM §1.4). The witness remark it also drives (`saw_kill`) waits for v0.4 (O147).
+# KilledNear: the Tarnished killed a character that is no persona, and personas saw it within 20 m (K, 120 s): a
+# "just now" line for its witnesses (MEM §1.4), and the remark of one of them that was not in the fight (`saw_kill`).
 [[rule]]
 id = "killed_near"
 emits = "KilledNear"

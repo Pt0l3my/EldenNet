@@ -705,6 +705,17 @@ behind its in-game check, as the shipped checks record holds nothing.
   the usual checks; silence, or a pick the checks no longer admit, is a `Dropped` note (`decided:silence`,
   `decided:held`) and reserves nothing. A new epoch or an open conversation cancels it with no line. Each call is a
   `CallNote::Decision`, and its end, in time or late, goes to the store's `decisions` table as the addressee's does.
+- **What was just seen** (S13.2.n; MEM §1.4, `witnessed.hpp`). Block 9's "Just now:" line holds, beside what was
+  heard, what the persona saw in the last 120 s: a blow, a fight begun or left, a kill, a fall, the steed, a great
+  foe's fall, at most three in all, the newest first. A line past 10 s stands in the past, after "a moment ago"; the
+  kills of one stretch are one line; one no name is held for has a form without a name, or no line. It goes only to a
+  persona in the event's frozen audience that saw it. One who cannot see (`[awareness] sight = false`,
+  `Persona::sees`) has one line at most, of what is heard of a fight, never who; and no prompt of theirs says how the
+  Tarnished looks.
+- **Remarks on a deed** (`saw_kill`, `saw_victory`): a kill, or a great foe's fall, may move the personas that saw it
+  to a line of their own, to nobody: the nearest, or the next speaker's call where two or more may speak. Never one
+  engaged now, nor for a kill one that fought in the last 30 s. A deed is put once, for 8 s (a victory for 20 s, past
+  its banner), and has no seed. In game no shipped character says one yet: S3 records nobody's approach.
 
 ## Tests
 

@@ -15,6 +15,7 @@
 #include "en/core/lived.hpp"
 #include "en/core/speech_lint.hpp"  // DeflectionRing
 #include "en/core/toasts.hpp"
+#include "en/core/witnessed.hpp"  // aged_line
 
 namespace en::core {
 
@@ -696,9 +697,14 @@ struct Conversation::Impl {
     }
     conv->shown_items.emplace_back(item, std::move(certainty));
   }
+  // A deed told again once it is "a moment ago" is the one already noted, never a second of its kind.
   void note_line(const std::string& line) {
     const auto& lines = conv->shown_lines;
-    if (line.empty() || std::find(lines.begin(), lines.end(), line) != lines.end()) return;
+    if (line.empty() || std::any_of(lines.begin(), lines.end(), [&](const std::string& l) {
+          return l == line || aged_line(l) == aged_line(line);
+        })) {
+      return;
+    }
     conv->shown_lines.push_back(line);
   }
 
@@ -1103,7 +1109,9 @@ struct Conversation::Impl {
     // ended conversation, across sessions; without the store, block 8 holds the player's own words of them alone, and
     // the tail is this session's.
     std::optional<TarnishedBlock> tarnished;
-    const std::string looks = in->world.cast != nullptr ? in->world.cast->pack().tarnished_seen : std::string();
+    // One who cannot see is never told how the Tarnished looks.
+    const std::string looks =
+        in->world.cast != nullptr && p.sees() ? in->world.cast->pack().tarnished_seen : std::string();
     bool moved_on = false;
     const MemoryBundle* bundle = nullptr;
     if (const StorePath* st = in->world.store) {

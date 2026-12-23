@@ -352,6 +352,16 @@ TEST_CASE("a character may be cut off from the news: its [awareness] says what r
                     "awareness.hears"));
 }
 
+TEST_CASE("a character may be one who cannot see: [awareness] sight, a yes or no") {
+  const auto with = [](std::string_view sight) {
+    return with_characters(kWarden, "home = [\"limgrave\"]\n", "home = [\"limgrave\"]\n" + std::string(sight));
+  };
+  CHECK(pack_of(with("")).persona("test_tollwarden")->sees());
+  CHECK(pack_of(with("sight = true\n")).persona("test_tollwarden")->sees());
+  CHECK_FALSE(pack_of(with("sight = false\n")).persona("test_tollwarden")->sees());
+  CHECK(has_problem(errors_of(with("sight = \"none\"\n")), "awareness.sight"));
+}
+
 TEST_CASE("a character's prompt: who it is, whom it serves and its ground, and never how others name it") {
   const ContentPack pack = pack_of(with_characters());
   const auto speech = load_speech(pack);

@@ -79,10 +79,10 @@ void Heard::expire(Mono now) {
   std::erase_if(lines_, [&](const HeardLine& l) { return now >= l.until; });
 }
 
-std::vector<std::string> Heard::just_now(augur::PersonaId p, Mono now) const {
-  std::vector<std::string> out;
+std::vector<JustNow> Heard::lately(augur::PersonaId p, Mono now) const {
+  std::vector<JustNow> out;
   std::set<std::string> speakers;
-  for (auto it = lines_.rbegin(); it != lines_.rend() && out.size() < 3; ++it) {
+  for (auto it = lines_.rbegin(); it != lines_.rend(); ++it) {
     const HeardLine& l = *it;
     if (now >= l.until) continue;
     const augur::NpcSaid& s = l.said();
@@ -90,7 +90,8 @@ std::vector<std::string> Heard::just_now(augur::PersonaId p, Mono now) const {
     if (!augur::visible_to(l.ev, p)) continue;
     if (!speakers.insert(l.speaker_name).second) continue;
     const bool to_me = s.to && s.to->kind == augur::ActorRef::Kind::Persona && s.to->id == p.index;
-    out.push_back(heard_line(l.speaker_name, to_me ? std::string_view("you") : std::string_view(l.to_name), *s.text));
+    const std::string_view to = to_me ? std::string_view("you") : std::string_view(l.to_name);
+    out.push_back(JustNow{heard_line(l.speaker_name, to, *s.text), l.at, l.ev.priority, {l.ev.id}});
   }
   return out;
 }

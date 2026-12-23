@@ -1,0 +1,7 @@
+# The scripted model for deed_by_ear.toml (mockllm): an invented reply in our own words.
+schema = 1
+
+[[reply]]
+text = "I heard it. Are you hurt? I could not tell who it was."
+first_token_ms = 600
+chunk_ms = 40

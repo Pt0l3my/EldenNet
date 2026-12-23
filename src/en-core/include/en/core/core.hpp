@@ -463,8 +463,12 @@ class Core {
   [[nodiscard]] OwnHost own_host() const;
   void speak_record(const std::vector<augur::Event>& events);
   void own_said(const OwnSaid& s, Outputs& out);
-  // Heard lines (heard.hpp; NPC §9.8): the step's NpcSaid events kept for the next steps' readers, the old ones gone.
+  // Heard lines (heard.hpp; NPC §9.8) and deeds seen (witnessed.hpp): the step's NpcSaid events, kills and victories
+  // kept for the next steps' readers, the old ones gone.
   void hear(Mono at, const Outputs& out);
+  // Block 9's "just now" lines for a persona (MEM §1.4): what it heard and saw lately, `moment`'s line first.
+  [[nodiscard]] std::vector<std::string> just_now(std::size_t persona, Mono at,
+                                                  const augur::EventId* moment = nullptr) const;
   [[nodiscard]] std::string actor_named(const augur::ActorRef& r) const;
   void speech_events(const std::vector<Commit>& commits, Mono at, Outputs& out);
   void on_store(const proto::DbResult& r, Mono now, Outputs& out);
@@ -628,6 +632,7 @@ class Core {
   std::map<std::string, SpeakSeen, std::less<>> speak_seen_;
   Heard heard_;      // every NpcSaid of the last heard_ttl_s (heard.hpp)
   Mono heard_at_ = 0;  // the time the ring was last brought up to date
+  Deeds deeds_;        // the kills and the great foes' falls personas saw lately (witnessed.hpp)
   std::optional<JourneyFrame> journey_frame_;
   std::map<std::string, proto::Pt, std::less<>> forgot_;
 };
