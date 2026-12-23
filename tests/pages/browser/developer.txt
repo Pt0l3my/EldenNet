@@ -6,6 +6,7 @@ rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
 rail: History (icon history): history.events, history.conversations, history.memories, history.world
+rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.monitor, tools.report, tools.workshop
@@ -624,6 +625,51 @@ page history.world:
   Who speaks without being spoken to, and about what.
   Events
   What you saw happen on this journey, as EldenNet recorded it.
+page encyclopedia:
+  Encyclopedia
+  Show the whole book
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
+  SUBJECTS
+  Theme
+  All
+  Travel
+  Danger
+  Power
+  War
+  Trade
+  Faith
+  Region
+  All
+  The low marsh
+  The far hills
+  PLACES
+  The marsh road
+  Travel, Danger · The low marsh
+  The old tower
+  Power, War · The low marsh, The far hills
+  PEOPLE
+  The lamplighter
+  Travel · The low marsh
+  PEOPLES AND ORDERS
+  The ferry folk
+  Trade, Faith
+  THINGS
+  The brass tally
+  Trade · The low marsh
+  WHAT IS KNOWN
+  The marsh road
+  A causeway of old stones crosses the marsh, and the lamps along it are lit every evening.
+  What people say
+  Whoever strays from it after dark is not seen again.
+  Travel, Danger · The low marsh
+  See also
+  The lamplighter
+  The brass tally
+  RELATED
+  Named NPCs
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
 page behaviour.combat: present
@@ -828,6 +874,7 @@ rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
 rail: History (icon history): history.events, history.conversations, history.memories, history.world
+rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.monitor, tools.report
@@ -1442,6 +1489,51 @@ page history.world:
   Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
   Speaking up
   Who speaks without being spoken to, and about what.
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
+page encyclopedia:
+  Encyclopedia
+  Show the whole book
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
+  SUBJECTS
+  Theme
+  All
+  Travel
+  Danger
+  Power
+  War
+  Trade
+  Faith
+  Region
+  All
+  The low marsh
+  The far hills
+  PLACES
+  The marsh road
+  Travel, Danger · The low marsh
+  The old tower
+  Power, War · The low marsh, The far hills
+  PEOPLE
+  The lamplighter
+  Travel · The low marsh
+  PEOPLES AND ORDERS
+  The ferry folk
+  Trade, Faith
+  THINGS
+  The brass tally
+  Trade · The low marsh
+  WHAT IS KNOWN
+  The marsh road
+  A causeway of old stones crosses the marsh, and the lamps along it are lit every evening.
+  What people say
+  Whoever strays from it after dark is not seen again.
+  Travel, Danger · The low marsh
+  See also
+  The lamplighter
+  The brass tally
+  RELATED
+  Named NPCs
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
   Events
   What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
@@ -1494,6 +1586,7 @@ rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
 rail: History (icon history): history.events, history.conversations, history.memories, history.world
+rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.monitor, tools.report
@@ -2108,6 +2201,51 @@ page history.world:
   Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
   Speaking up
   Who speaks without being spoken to, and about what.
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
+page encyclopedia:
+  Encyclopedia
+  Show the whole book
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
+  SUBJECTS
+  Theme
+  All
+  Travel
+  Danger
+  Power
+  War
+  Trade
+  Faith
+  Region
+  All
+  The low marsh
+  The far hills
+  PLACES
+  The marsh road
+  Travel, Danger · The low marsh
+  The old tower
+  Power, War · The low marsh, The far hills
+  PEOPLE
+  The lamplighter
+  Travel · The low marsh
+  PEOPLES AND ORDERS
+  The ferry folk
+  Trade, Faith
+  THINGS
+  The brass tally
+  Trade · The low marsh
+  WHAT IS KNOWN
+  The marsh road
+  A causeway of old stones crosses the marsh, and the lamps along it are lit every evening.
+  What people say
+  Whoever strays from it after dark is not seen again.
+  Travel, Danger · The low marsh
+  See also
+  The lamplighter
+  The brass tally
+  RELATED
+  Named NPCs
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
   Events
   What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present

@@ -4,6 +4,7 @@ rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
+rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.logs
 rail: Tools (icon tools): tools.report
@@ -570,6 +571,56 @@ page history.memories:
   The people you have met on this journey, and how they are as far as you have seen.
   Awareness
   What people know of their own state, of you, and of the statuses they and others suffer. Changes apply the next time you play.
+page encyclopedia:
+  Encyclopedia
+  Show the whole book
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
+  SUBJECTS
+  Theme
+  All
+  Travel
+  Danger
+  Power
+  War
+  Trade
+  Faith
+  Region
+  All
+  The low marsh
+  The far hills
+  PLACES
+  The marsh road
+  Travel, Danger · The low marsh
+  The old tower
+  Power, War · The low marsh, The far hills
+  PEOPLE
+  The lamplighter
+  Travel · The low marsh
+  PEOPLES AND ORDERS
+  The ferry folk
+  Trade, Faith
+  THINGS
+  The brass tally
+  Trade · The low marsh
+  EVENTS
+  The fall of the tower's keeper
+  Power · The far hills
+  WHAT IS KNOWN
+  The marsh road
+  A causeway of old stones crosses the marsh, and the lamps along it are lit every evening.
+  What people say
+  Whoever strays from it after dark is not seen again.
+  Later in the story
+  The road has gone under, and nobody walks it.
+  Travel, Danger · The low marsh
+  See also
+  The lamplighter
+  The brass tally
+  RELATED
+  Named NPCs
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
 page behaviour.combat: present
@@ -786,6 +837,7 @@ rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
+rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.logs
 rail: Tools (icon tools): tools.report
@@ -1352,6 +1404,56 @@ page history.memories:
   The people you have met on this journey, and how they are as far as you have seen.
   Awareness
   What people know of their own state, of you, and of the statuses they and others suffer. Changes apply the next time you play.
+page encyclopedia:
+  Encyclopedia
+  Show the whole book
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
+  SUBJECTS
+  Theme
+  All
+  Travel
+  Danger
+  Power
+  War
+  Trade
+  Faith
+  Region
+  All
+  The low marsh
+  The far hills
+  PLACES
+  The marsh road
+  Travel, Danger · The low marsh
+  The old tower
+  Power, War · The low marsh, The far hills
+  PEOPLE
+  The lamplighter
+  Travel · The low marsh
+  PEOPLES AND ORDERS
+  The ferry folk
+  Trade, Faith
+  THINGS
+  The brass tally
+  Trade · The low marsh
+  EVENTS
+  The fall of the tower's keeper
+  Power · The far hills
+  WHAT IS KNOWN
+  The marsh road
+  A causeway of old stones crosses the marsh, and the lamps along it are lit every evening.
+  What people say
+  Whoever strays from it after dark is not seen again.
+  Later in the story
+  The road has gone under, and nobody walks it.
+  Travel, Danger · The low marsh
+  See also
+  The lamplighter
+  The brass tally
+  RELATED
+  Named NPCs
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
 page behaviour.combat: present

@@ -39,6 +39,10 @@ does, that came from the model, not from the character's profile. Pressing Esc c
   the model and exactly as the model answered. A request can hold what a character keeps from you and what it knows of
   its own story, so it may tell you more than the game has. It asks nothing before it opens: leave it closed if you
   would rather not know.
+- **Encyclopedia** holds EldenNet's own texts on the land: its places, people, powers and events. What anyone might
+  know is open from the start. The rest opens once you have been to the place it tells of, or once the event has come to
+  pass, and until then nothing says that it is there: no title, no count, no greyed line. Here a sign counts before it
+  has been checked in the game, so a text may now and then open early, late or not at all.
 - Search, page titles and the browser's addresses never carry story or conversation text.
 - The developer views are off unless you turn on Developer views. The F11 view shows EldenNet's own numbers and
   words, never the story. Tools › Workshop, in the browser alone, shows EldenNet's raw workings, spoilers among them,
@@ -47,7 +51,11 @@ does, that came from the model, not from the character's profile. Pressing Esc c
 
 ## No spoiler setting
 
-There is no setting for spoilers: these rules always apply, and nothing turns them off.
+There is no setting for spoilers: these rules always apply to what characters know, and nothing turns them off.
+
+One switch lets you read ahead yourself: **Show the whole book**, at the top of Encyclopedia. It asks each time you turn
+it on, since the whole book tells the whole story. It changes that page alone: no character learns anything from it, and
+no other page shows more.
 
 ## See also
 

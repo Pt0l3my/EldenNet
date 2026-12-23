@@ -52,6 +52,16 @@ json words_of(const std::vector<std::string>& in) {
   return out;
 }
 
+// A record's themes and regions in one line, as its row in the list and the foot of its text give them.
+std::string marks_of(const proto::BookRecord& r) {
+  std::string out;
+  for (const std::string& t : r.themes) out += (out.empty() ? "" : ", ") + upper_first(t);
+  for (std::size_t i = 0; i < r.regions.size(); ++i) {
+    out += (i != 0 ? ", " : out.empty() ? "" : " \xC2\xB7 ") + r.regions[i];
+  }
+  return out;
+}
+
 }  // namespace
 
 std::string_view book_kind_words(std::string_view kind) noexcept {
@@ -71,18 +81,20 @@ json book_list_body(const proto::Book& book, std::uint16_t journey, bool whole) 
       if (!words.empty()) words += ' ';
       words += l.text;
     }
-    json row{{"id", key_of(journey, r.id)},   {"title", r.title},   {"kind", book_kind_words(r.kind)},
-             {"themes", words_of(r.themes)}, {"regions", r.regions}, {"words", std::move(words)}};
+    json row{{"id", key_of(journey, r.id)}, {"title", r.title},     {"kind", book_kind_words(r.kind)},
+             {"about", marks_of(r)},        {"themes", words_of(r.themes)}, {"regions", r.regions},
+             {"words", std::move(words)}};
     if (r.lines.empty()) {
       row["later"] = "Later";
       later = true;
     }
     rows.push_back(std::move(row));
   }
-  // The tag is there only with the whole book, on a record all of which is still to come.
+  // A row's second line is what the record is about: its kind stands over it already, as its heading. The tag is there
+  // only with the whole book, on a record all of which is still to come.
   json title{{"id", "title"}, {"label", "Name"}};
   if (later) title["tag"] = "later";
-  json columns = json::array({std::move(title), json{{"id", "kind"}, {"label", "Kind"}, {"drawer", true}}});
+  json columns = json::array({std::move(title), json{{"id", "about"}, {"label", "Themes and regions"}, {"drawer", true}}});
   if (later) columns.push_back(json{{"id", "later"}, {"label", "Later in the story"}, {"drawer", true}});
   return json{{"columns", std::move(columns)}, {"rows", std::move(rows)}};
 }
@@ -107,12 +119,9 @@ json book_record_body(const proto::Book& book, std::uint16_t journey, std::strin
     blocks.push_back(heading("Later in the story"));
     for (const proto::BookLine& l : at->later) blocks.push_back(paragraph(l.told ? "People say: " + l.text : l.text));
   }
-  std::string about;
-  for (const std::string& t : at->themes) about += (about.empty() ? "" : ", ") + upper_first(t);
-  for (std::size_t i = 0; i < at->regions.size(); ++i) {
-    about += (i != 0 ? ", " : about.empty() ? "" : " \xC2\xB7 ") + at->regions[i];
+  if (std::string about = marks_of(*at); !about.empty()) {
+    blocks.push_back(json{{"note", json::array({json{{"text", std::move(about)}}})}});
   }
-  if (!about.empty()) blocks.push_back(json{{"note", json::array({json{{"text", about}}})}});
   json links = json::array();
   const auto link = [&](std::string_view text, std::string doc, std::string_view page) {
     json span{{"text", text}, {"doc", std::move(doc)}};

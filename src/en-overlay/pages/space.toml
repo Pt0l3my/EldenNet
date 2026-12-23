@@ -42,7 +42,7 @@ commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "pr
             "providers.key", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
             "report.build", "report.part", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
             "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
-            "wizard.step", "wizard.restart"]
+            "wizard.step", "wizard.restart", "encyclopedia.whole"]
 # A model's draft of the player's notes: answered within 90 s (D216; NPC §4.7's 20 s to the first token, 60 s in all).
 slow_commands = ["profile.draft"]
 # From this PC alone, never a paired device (G9, D221; S11.4.e): a provider of one's own with its address, a provider's
@@ -372,6 +372,24 @@ shape = "state"
 
 # Content packs (PAGES §4.6.9): one topic, a member per section (GraceUI D185's props.field).
 
+# The Encyclopedia (proposal 0015; O234; encyclopedia.hpp): what a journey has opened of EldenNet's own texts on the land,
+# by its number; each record's document, "<journey>.<number>", a number and never the file's own word (SP9); and whether
+# the player shows the whole book.
+
+[[topic]]
+id = "encyclopedia"
+shape = "state"
+family = true
+
+[[topic]]
+id = "encyclopedia.record"
+shape = "state"
+family = true
+
+[[topic]]
+id = "encyclopedia.state"
+shape = "state"
+
 [[topic]]
 id = "content"
 shape = "state"
@@ -506,6 +524,12 @@ id = "history"
 name = "History"
 icon = "history"
 pages = ["history.events", "history.conversations", "history.memories", "history.world"]
+
+[[category]]
+id = "encyclopedia"
+name = "Encyclopedia"
+icon = "lamp"
+pages = ["encyclopedia"]
 
 [[category]]
 id = "behaviour"
@@ -2735,6 +2759,53 @@ props = { field = "heard", empty = "Nobody you have met has news of it." }
 
 [page.sections.blocks.filter_bar]
 filters = [{ column = "who", label = "Who" }, { column = "what", label = "Of what" }]
+
+# ---- Encyclopedia (PAGES §4.6.11; proposal 0015; S15.1.h; O234), scoped by the Journey, on GraceUI 0.2.153's list with
+# headings, filters over several values and links to another page's row (D409): the knowledge library as the player may
+# read it on that journey, the texts the characters' own knowledge comes from. What is not open is not there: no row, no
+# count, no greyed line (SP5). "Show the whole book" is the one exception, the player's own, asked once each time it is
+# turned on and never when it is turned off (D410); it is kept in settings.toml and moves this page alone. It reads
+# only: no model is asked, and no character learns anything by it.
+
+[[page]]
+id = "encyclopedia"
+category = "encyclopedia"
+name = "Encyclopedia"
+description = "What is known of the land, its people, its powers and its past, as far as this journey has come."
+increment = "0.4"
+scoped = true
+live = true
+related = ["characters.named", "history.events"]
+help.purpose = "Look up places, people, powers and events. More opens as you reach places and as your story moves on."
+help.steps = [
+  "Choose a subject in the list, or find one by its name or by a word of its text.",
+  "Narrow the list to a theme or to a region.",
+  "Follow See also at the end of a text to what belongs with it.",
+  "Choose an earlier journey at the top to read what was open on it.",
+]
+
+[[page.actions]]
+id = "whole"
+label = "Show the whole book"
+command = "encyclopedia.whole"
+tone = "secondary"
+state = { topic = "encyclopedia.state", field = "whole" }
+confirm = "The whole book tells the whole story: who people are, and what becomes of them and of the land. Show it?"
+
+[page.master]
+topic = "encyclopedia"
+key = "id"
+detail = "encyclopedia.record"
+label = "Subjects"
+group = "kind"
+empty = "Nothing is open on this journey yet."
+none = "Choose a subject to read about it."
+filter_bar = { filters = [{ column = "themes", label = "Theme" }, { column = "regions", label = "Region" }], search = { columns = ["title", "words"], label = "Find a subject" } }
+
+[[page.sections]]
+id = "record"
+title = "What is known"
+blocks = [{ kind = "document", topic = "encyclopedia.record" }]
 
 # ---- The foot: Content packs (PAGES §4.6.9; S11.4.a), read-only: the shipped content, the player's overrides, what
 # disable.toml turns off and this session's loads, from the topic `content`, a member per section (GraceUI D185). No

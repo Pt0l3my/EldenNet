@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 33,
+  "minor": 34,
   "categories": [
     {
       "id": "home",
@@ -42,6 +42,14 @@
         "history.events",
         "history.conversations",
         "history.memories"
+      ]
+    },
+    {
+      "id": "encyclopedia",
+      "name": "Encyclopedia",
+      "icon": "lamp",
+      "pages": [
+        "encyclopedia"
       ]
     },
     {
@@ -1813,6 +1821,81 @@
       "scoped": true
     },
     {
+      "id": "encyclopedia",
+      "category": "encyclopedia",
+      "name": "Encyclopedia",
+      "description": "What is known of the land, its people, its powers and its past, as far as this journey has come.",
+      "help": {
+        "purpose": "Look up places, people, powers and events. More opens as you reach places and as your story moves on.",
+        "steps": [
+          "Choose a subject in the list, or find one by its name or by a word of its text.",
+          "Narrow the list to a theme or to a region.",
+          "Follow See also at the end of a text to what belongs with it.",
+          "Choose an earlier journey at the top to read what was open on it."
+        ]
+      },
+      "related": [
+        "characters.named",
+        "history.events"
+      ],
+      "increment": "0.4",
+      "actions": [
+        {
+          "id": "whole",
+          "label": "Show the whole book",
+          "command": "encyclopedia.whole",
+          "tone": "secondary",
+          "state": {
+            "topic": "encyclopedia.state",
+            "field": "whole"
+          },
+          "confirm": "The whole book tells the whole story: who people are, and what becomes of them and of the land. Show it?"
+        }
+      ],
+      "master": {
+        "topic": "encyclopedia",
+        "key": "id",
+        "detail": "encyclopedia.record",
+        "label": "Subjects",
+        "group": "kind",
+        "empty": "Nothing is open on this journey yet.",
+        "none": "Choose a subject to read about it.",
+        "filter_bar": {
+          "filters": [
+            {
+              "column": "themes",
+              "label": "Theme"
+            },
+            {
+              "column": "regions",
+              "label": "Region"
+            }
+          ],
+          "search": {
+            "columns": [
+              "title",
+              "words"
+            ],
+            "label": "Find a subject"
+          }
+        }
+      },
+      "sections": [
+        {
+          "id": "record",
+          "title": "What is known",
+          "blocks": [
+            {
+              "kind": "document",
+              "topic": "encyclopedia.record"
+            }
+          ]
+        }
+      ],
+      "live": true,
+      "scoped": true
+    },
+    {
       "id": "content",
       "category": "content",
       "name": "Content packs",
@@ -2775,6 +2858,20 @@
       "shape": "state"
     },
     {
+      "id": "encyclopedia",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "encyclopedia.record",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "encyclopedia.state",
+      "shape": "state"
+    },
+    {
       "id": "content",
       "shape": "state"
     },
@@ -2818,7 +2915,8 @@
     "allow.save",
     "allow.reset",
     "wizard.step",
-    "wizard.restart"
+    "wizard.restart",
+    "encyclopedia.whole"
   ],
   "slow_commands": [
     "profile.draft"

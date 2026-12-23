@@ -44,7 +44,7 @@ INCREMENT = "0.4"  # en-overlay's kIncrement, as tests/pages/preview.py welcomes
 # The pages whose text the golden holds whole, with AI's: since v0.3 the memory pages too (S12.2), over the world's two
 # journeys, the second in view.
 WHOLE = ("home", "tools.workshop", "settings.developer", "characters.playthrough", "history.events",
-         "history.conversations", "history.memories", "history.world")
+         "history.conversations", "history.memories", "history.world", "encyclopedia")
 
 
 # With the game closed, those too whose words are the closed game's: they have no golden in game to be held by.

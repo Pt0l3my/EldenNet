@@ -6,7 +6,7 @@ eldennet-changes §19 item 2).
     python3 -I tests/pages/lint.py --graceui <a GraceUI checkout> src/en-overlay/pages/space.toml
 
 It runs `tools/pages/build.py --lint` of the GraceUI checkout given, once its version and every file that lint reads are
-the pinned commit's, by their SHA-256 (the pins below, GraceUI 3e6fe0f, graceui_pin.hpp's kCommit;
+the pinned commit's, by their SHA-256 (the pins below, GraceUI e63d945, graceui_pin.hpp's kCommit;
 third_party/graceui-sys holds its ABI 1.22 headers, the minor EldenNet connects at). A checkout at another version fails
 with the file that differs: move the pins with kCommit. Standard library only.
 """
@@ -16,17 +16,17 @@ import pathlib
 import subprocess
 import sys
 
-COMMIT = "3e6fe0f"
+COMMIT = "e63d945"
 PINS = {
     # Its version, first: the files below often stay the same from one version to the next, and the preview and the
     # browser check, which take the same checkout, would go on with the old one unsaid.
-    "CMakeLists.txt": "2b9a3abc828be74ca1d19a5a642f4ecc4c2a774ef1f16d33487ec2471758c116",
-    "tools/pages/build.py": "3b3fef671843f69913a3dbe54f5043fc166cefbeb9e8aba15eb176bc456d4194",
+    "CMakeLists.txt": "990a742fda45c037f6d7535d296b705713b324d6a99780738f4228c11addc3a7",
+    "tools/pages/build.py": "bd030becdbc81642c08247e0cd0953f4877761bfad19b7a9800fb279e450d0ad",
     "tools/protocol/generate.py": "56f07e5cfa331497e5294ff6dc4d08b884a4b0381289c1cac93a4402df6b79f7",
-    "src/grace-protocol/protocol.toml": "f4e2f5e5877ba2f2eb8af0cb0c4a1800c7cfdd6eac79e90168b1bfb09e2d75b5",
+    "src/grace-protocol/protocol.toml": "88d63c673f7b5ace2e430947191fb0682250fc4b1275b596787b976df4654814",
     # The built-in spaces, which the lint reads for the pages other spaces may link to ("graceui/<page>").
     "src/grace-pages/spaces/graceui/space.toml": "61afe9b90088b08ebc91711d9b41a25b533c062bd145ca23c097b45ce28c11ab",
-    "src/grace-pages/spaces/demo/space.toml": "89b535ed732d27b8ebda883aaf156e5a11d19c004227e83570a888458266c4c8",
+    "src/grace-pages/spaces/demo/space.toml": "2fdd0416e7944323321d44fdb019efcbb6baa81814e168a220d9eb105cbd1124",
 }
 
 

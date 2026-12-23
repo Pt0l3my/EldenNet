@@ -80,6 +80,9 @@ TEST_CASE("encyclopedia: the list is by kind in the reader's words, and its sear
   CHECK(bridge["regions"] == json::array({"The low road"}));
   CHECK(bridge["words"] == "A stone bridge crosses the gully. A drowned carter walks it at night.");
   CHECK(b["rows"][1]["kind"] == "People");
+  // A row's second line is what it is about, as the foot of its text gives it: the kind stands over it as a heading.
+  CHECK(b["columns"][1]["id"] == "about");
+  CHECK(bridge["about"] == "Trade, Travel \xC2\xB7 The low road");
   holds_nothing_locked(b.dump());
 
   const json w = book_list_body(whole_book(), 2, true);

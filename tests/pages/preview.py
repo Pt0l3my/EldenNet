@@ -60,6 +60,8 @@ import browser  # noqa: E402
 # world, where the file holds two journeys after NG+ (the spoiler goldens: the current, second journey in view, the
 # first read only, and a person met only on the first absent from the second's pages; the first row chosen: a
 # conversation still open, its transcript).
+# Encyclopedia (PAGES §4.6.11) over the title (greyed likewise) and over the world (the list under its kinds' headings, and
+# the first record: its lines, what people say, and See also; nothing still to come).
 # Tools › Event monitor (PAGES §4.6.8) over the title (nothing perceived yet: each view's own words) and over the world.
 # Behaviour's six pages (PAGES §4.6.6) over the world alone: settings and shortcuts, the same in every state but for
 # Pacing's words, which follow the pacing keys; of Reactions the first tab, In battle.
@@ -78,7 +80,8 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
          ("characters.playthrough", "world"), ("history.events", "title"), ("history.events", "world"),
          ("history.conversations", "title"), ("history.conversations", "world"),
          ("history.memories", "title"), ("history.memories", "world"),
-         ("history.world", "title"), ("history.world", "world"), ("characters.journey", "title"),
+         ("history.world", "title"), ("history.world", "world"), ("encyclopedia", "title"), ("encyclopedia", "world"),
+         ("characters.journey", "title"),
          ("characters.journey", "world"), ("tools.monitor", "title"), ("tools.monitor", "world"),
          ("behaviour.conversation", "world"), ("behaviour.speaking", "world"), ("behaviour.combat", "world"),
          ("behaviour.awareness", "world"), ("behaviour.reactions", "world"), ("behaviour.pacing", "world"),

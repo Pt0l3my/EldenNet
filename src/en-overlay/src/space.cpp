@@ -1294,7 +1294,7 @@ json space_state_body(const SpaceFacts& f, bool remembers) {
                                     : "They remember you is off, on Behaviour › Awareness. Turn it on, then load your "
                                       "character.";
     for (const char* page : {"characters.playthrough", "history.events", "history.conversations", "history.memories",
-                             "history.world"}) {
+                             "history.world", "encyclopedia"}) {
       if (greyed.contains(page)) continue;
       if (closed && std::string_view(page) == "history.world") continue;  // no such page (off_game.toml)
       greyed[page] = words;

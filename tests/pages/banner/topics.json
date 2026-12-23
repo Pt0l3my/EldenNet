@@ -973,6 +973,9 @@
     ],
     "title": "Getting started"
   },
+  "encyclopedia.state": {
+    "whole": false
+  },
   "errors": {
     "checks": [
       {
@@ -1644,6 +1647,7 @@
       "ai.requests": "EldenNet inactive: game build 3.14.15.0 not supported yet",
       "ai.selftest": "EldenNet inactive: game build 3.14.15.0 not supported yet",
       "characters.playthrough": "Load a character to see this.",
+      "encyclopedia": "Load a character to see this.",
       "history.conversations": "Load a character to see this.",
       "history.events": "Load a character to see this.",
       "history.memories": "Load a character to see this.",
