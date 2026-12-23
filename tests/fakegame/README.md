@@ -299,14 +299,14 @@ browser reads the page data's one quick switch and the live pages, sends the swi
 as GraceUI's quick switches do, sees `status.ai_paused` and Home's How it stands flip, is refused the self-test and the
 model list in en-proto's words while the server is asked nothing and the calls' record gains no row; then `{"on":
 false}`, the state back, and a model list, once the gate allows network, reaching the server and the record as a model
-list's row; no frame of `calls` or `usage` holding the server's address. Then Home's header switch (GraceUI 0.2.49's
+list's row; no frame of `payloads` or `usage` holding the server's address. Then Home's header switch (GraceUI 0.2.49's
 D256), read from the page data as §82 gives it: its command sent as GraceUI sends it, `{"on": ...}` flipped from
 `status.ai_paused`, on and then off, `status.ai_paused` following each time. `launcher-eldennet-graceui-talk-calls`: the
-first conversation's run with a browser reading AI › Requests' topics once the reply is shown: the reply's row in
-PAGES' words (Conversation, reply, the persona as shown, the model on its provider, its first token and total, the 36
-tokens the server reported, shown) with the page shown as its text, Home's card's row the same, and no frame of
-`calls` or `usage` holding the line typed, the persona's prompt words or the server's address (PV4, PV2). The pages
-case and the editor case take one more Page Down past AI › Requests on their way to System › Status and Named NPCs.
+first conversation's run with a browser reading AI › Payloads' list and figures once the reply is shown: the reply's
+line in PAGES' words (Conversation, reply, the persona as shown, the model, its first words and its time in all, the 36
+tokens the server reported, shown), and no frame of `payloads` or `usage` holding the line typed, the persona's prompt
+words or the server's address (PV4, PV2); then the line opened, `payload/<row>`: the line typed and the persona's words
+in what was sent, the reply in what came back, the address nowhere (O183, O239).
 `launcher-eldennet-graceui-talk-after-fight`: the first conversation again, 14 s after the player struck and killed a
 foe in sight of the persona: the death ends the fight, so the talk key opens the box as ever.
 `launcher-eldennet-graceui-talk-traces` (PAGES §4.6.7): the same run with a browser reading System › Traces' and

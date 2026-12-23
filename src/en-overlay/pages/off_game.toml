@@ -20,7 +20,7 @@ blocks = ["ai.models/bark_pool/ai.pools"]
 [note]
 text = "Changes apply the next time you play."
 pages = ["settings.interface", "settings.developer", "characters.named", "characters.types", "behaviour.conversation",
-         "behaviour.speaking", "behaviour.combat", "behaviour.awareness", "behaviour.reactions", "behaviour.pacing"]
+         "behaviour.speaking", "behaviour.awareness", "behaviour.reactions", "behaviour.pacing"]
 
 # The scope in every scoped page's header: a journey of the character open, or another character (saved.hpp).
 [scope]
@@ -443,12 +443,12 @@ from = "Press Run self-test. It takes a few seconds, and works at the title scre
 to = "Press Run self-test. It takes a few seconds."
 
 [[say]]
-from = "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
-to = "The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received."
+from = "What this session's model calls came to, and what each one sent and got back, word for word."
+to = "What the model calls made from here came to, and what each one sent and got back, word for word."
 
 [[say]]
-from = "See every call EldenNet made to a model this session: what it was for, how long it took, how it ended."
-to = "See every call made to a model from here, the self-test's and a profile draft's: how long it took, how it ended. The calls made while you play are not kept once the game closes."
+from = "Read exactly what EldenNet sent to a model, and exactly what the model answered, for each call kept."
+to = "Read exactly what was sent to a model from here, the self-test's and a profile draft's, and exactly what the model answered. The calls made while you play are not kept once the game closes."
 
 [[say]]
 from = "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the game closes."

@@ -374,7 +374,7 @@ SpaceFacts facts_of(std::string_view state) {
   f.characters = en::overlay::test::characters_fixture(state);  // Characters › Named NPCs (characters_fixture.hpp)
   f.types = en::overlay::test::types_fixture(state);            // Characters › NPC types (types_fixture.hpp)
   f.content = en::overlay::test::content_fixture(state);        // Content packs (content_fixture.hpp)
-  f.calls = en::overlay::test::calls_fixture(state);            // AI › Requests, Home's Model calls (calls_fixture.hpp)
+  f.calls = en::overlay::test::calls_fixture(state);            // the session's model calls (calls_fixture.hpp)
   f.payloads = en::overlay::test::payloads_fixture(state);      // AI › Payloads (calls_fixture.hpp)
   f.perf = en::overlay::test::perf_fixture(state);              // System › Performance (system_fixture.hpp)
   f.traces = en::overlay::test::traces_fixture(state);          // System › Traces (system_fixture.hpp)
@@ -402,7 +402,6 @@ const char* const kAiTopics[] = {"ai.status",
                                  "ai.choices.bark_pool.fallback",
                                  "ai.choices.memory.fallback",
                                  "ai.choices.selftest.fallback",
-                                 "calls",
                                  "usage"};
 
 json frame(const std::string& text) { return json::parse(text); }
@@ -455,11 +454,11 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   }
   CHECK(ids == std::vector<std::string>{"home", "system.status", "system.performance", "system.traces", "system.logs",
                                         "settings.interface", "setup", "settings.developer", "ai.providers", "ai.models",
-                                        "ai.selftest", "ai.requests", "ai.payloads", "characters.journey", "characters.playthrough",
+                                        "ai.selftest", "ai.payloads", "characters.journey", "characters.playthrough",
                                         "characters.named", "characters.types", "history.events",
                                         "history.conversations", "history.memories", "history.world",
                                         "encyclopedia",
-                                        "content", "behaviour.conversation", "behaviour.speaking", "behaviour.combat",
+                                        "content", "behaviour.conversation", "behaviour.speaking",
                                         "behaviour.awareness", "behaviour.reactions", "behaviour.pacing",
                                         "tools.monitor", "tools.report", "tools.workshop", "docs"});
   // The rail holds PAGES §4.2.1's categories in their order, the slice's pages in theirs.
@@ -520,7 +519,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   for (const json& p : pages["pages"]) {
     if (p.value("live", false)) live.push_back(p["id"].get<std::string>());
   }
-  CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.requests", "ai.payloads",
+  CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.payloads",
                                          "characters.journey", "characters.playthrough", "history.events",
                                          "history.conversations", "history.memories", "history.world",
                                          "encyclopedia", "tools.monitor", "tools.workshop"});
@@ -1083,11 +1082,11 @@ TEST_CASE("space: the AI pages' topics: projections only, the address on Provide
   CHECK(s.body("space.state", facts_of("world")) == json{{"greyed", json::object()}});
   CHECK(s.body("space.state", f)["greyed"].size() == 6);  // the title: the memory pages and the Encyclopedia alone
   const json greyed = s.body("space.state", facts_of("banner"))["greyed"];
-  CHECK(greyed.size() == 12);  // Home and AI (PAGES §4.4), and a journey's pages: System and Settings stay usable
+  CHECK(greyed.size() == 11);  // Home and AI (PAGES §4.4), and a journey's pages: System and Settings stay usable
   CHECK(greyed["ai.selftest"] == "EldenNet inactive: game build 3.14.15.0 not supported yet");
   CHECK(greyed["home"] == greyed["ai.selftest"]);
   CHECK(greyed.contains("ai.providers"));
-  CHECK(greyed["ai.requests"] == greyed["ai.selftest"]);
+  CHECK(greyed["ai.payloads"] == greyed["ai.selftest"]);
   CHECK(greyed["ai.payloads"] == greyed["ai.selftest"]);
   CHECK_FALSE(greyed.contains("system.status"));
   CHECK_FALSE(greyed.contains("settings.developer"));
@@ -2651,129 +2650,29 @@ TEST_CASE("space: Bug report: the shapes a shared report never holds, and EldenN
   }
 }
 
-TEST_CASE("space: AI › Requests and Home's line on the calls: PAGES' columns and words, the sort keys, PV4 and PV5") {
+TEST_CASE("space: the session's model calls in figures, over Payloads' list and on Home (O239): PV4 and PV5") {
   const Space s;
   const SpaceFacts f = facts_of("world");
-  const json calls = s.body("calls", f);
-  const json& requests = calls["requests"];
-  const auto ids_of = [](const json& columns) {
-    std::vector<std::string> ids;
-    for (const json& c : columns) ids.push_back(c["id"].get<std::string>());
-    return ids;
-  };
-  // The page data: Requests' table on `calls`' `requests` member, with its filter bar (GraceUI D250: job, purpose and
-  // outcome; sorted on the rows' hidden keys, newest first; no search, by PV4), and on no other page.
+  // The page data: AI › Payloads has the tiles and the hour's line, then the list, whose filter bar sorts on the rows'
+  // hidden keys, newest first, with no search (PV4). No page is left for the figures alone.
   const json pages = json::parse(space_pages());
-  json table;
+  json payloads;
   for (const json& page : pages["pages"]) {
-    for (const json& sec : page.value("sections", json::array())) {
-      for (const json& b : sec["blocks"]) {
-        if (b.value("topic", "") != "calls") continue;
-        CHECK(page["id"] == "ai.requests");
-        table = b;
-      }
-    }
+    CHECK(page["id"] != "ai.requests");
+    if (page["id"] == "ai.payloads") payloads = page;
   }
-  CHECK(table["props"]["field"] == "requests");
-  CHECK(table["filter_bar"]["filters"] == json::array({{{"column", "slot"}, {"label", "Job"}},
-                                                       {{"column", "purpose"}, {"label", "Purpose"}},
-                                                       {{"column", "outcome"}, {"label", "Outcome"}}}));
+  REQUIRE(payloads["sections"].size() == 2);
+  CHECK(payloads["sections"][0]["blocks"] ==
+        json::array({{{"kind", "component"}, {"component", "stat_tiles"}, {"topic", "usage"}},
+                     {{"kind", "component"}, {"component", "computed_sentence"}, {"topic", "usage"}}}));
+  const json& table = payloads["sections"][1]["blocks"][0];
+  CHECK(table["topic"] == "payloads");
+  CHECK(table["filter_bar"]["filters"] == json::array({{{"column", "job"}, {"label", "Job"}},
+                                                       {{"column", "ended"}, {"label", "How it ended"}}}));
   std::vector<std::string> keys;
   for (const json& o : table["filter_bar"]["sort"]) keys.push_back(o["key"].get<std::string>());
-  CHECK(keys == std::vector<std::string>{"at_ms", "first_token_ms", "total_ms", "tokens"});
-  CHECK(table["filter_bar"]["sort"][0]["direction"] == "descending");
+  CHECK(keys == std::vector<std::string>{"at_ms", "total_ms", "first_ms", "tokens_sum"});
   CHECK_FALSE(table["filter_bar"].contains("search"));
-  // PAGES' nine columns on the row, then why, the light check's catches (O224) and the text shown, the row's drawer
-  // (GraceUI D256): those three alone.
-  CHECK(ids_of(requests["columns"]) == std::vector<std::string>{"time", "slot", "purpose", "speaker", "provider_model",
-                                                                 "first_token", "total", "tokens", "outcome", "why",
-                                                                 "light", "text"});
-  const auto drawers_of = [](const json& columns) {
-    std::vector<std::string> ids;
-    for (const json& c : columns) {
-      if (c.value("drawer", false)) ids.push_back(c["id"].get<std::string>());
-    }
-    return ids;
-  };
-  CHECK(drawers_of(requests["columns"]) == std::vector<std::string>{"why", "light", "text"});
-  CHECK(requests["columns"][9] == json{{"id", "why"}, {"label", "Why"}, {"drawer", true}});
-  CHECK(requests["columns"][10] == json{{"id", "light"}, {"label", "Light check"}, {"drawer", true}});
-  CHECK(requests["columns"][11] == json{{"id", "text"}, {"label", "Text shown"}, {"drawer", true}});
-  REQUIRE(requests["rows"].size() == 8);
-  // Each row has an id, the record's, as words (a drawer follows its row by it: GraceUI reads a string id alone), one
-  // of its own.
-  std::set<std::string> row_ids;
-  for (const json& r : requests["rows"]) {
-    REQUIRE(r["id"].is_string());
-    row_ids.insert(r["id"].get<std::string>());
-  }
-  CHECK(row_ids.size() == requests["rows"].size());
-  // Newest first. A call still waiting has no first token, total or tokens: those keys are left out, so that it sorts
-  // last on them (GraceUI D250), and no text.
-  const json& waiting = requests["rows"][0];
-  CHECK(waiting["id"] == "19");
-  CHECK(waiting["at_ms"] == 3'905'000);
-  CHECK(waiting["time"] == "1:05:05");
-  CHECK(waiting["outcome"] == "waiting");
-  for (const char* key : {"first_token_ms", "first_token", "total_ms", "total", "tokens", "text", "why"}) {
-    CHECK_FALSE(waiting.contains(key));
-  }
-  const json& shown = requests["rows"][1];
-  CHECK(shown["slot"] == "Conversation");
-  CHECK(shown["purpose"] == "reply");
-  CHECK(shown["speaker"] == "Old Bram");
-  CHECK(shown["provider_model"] == "talker-small on openrouter");
-  CHECK(shown["first_token"] == "0.64 s");
-  CHECK(shown["first_token_ms"] == 640);
-  CHECK(shown["total"] == "1.72 s");
-  CHECK(shown["total_ms"] == 1720);
-  CHECK(shown["tokens"] == 858);  // in and out, a column and its sort key at once
-  CHECK(shown["outcome"] == "shown");
-  CHECK(shown["text"] == "Two coins for the crossing, friend, and the river decides how dry you land.");
-  CHECK_FALSE(shown.contains("why"));
-  // The fallback's answer reached the screen; why the first model did not answer is kept, in words.
-  CHECK(requests["rows"][2]["outcome"] == "fallback model");
-  CHECK(requests["rows"][2]["provider_model"] == "talker-large on openrouter");
-  CHECK(requests["rows"][2]["why"] == "Took too long to start its answer.");
-  // Not shown: no text, ever (PV4).
-  CHECK(requests["rows"][3]["outcome"] == "not shown");
-  CHECK_FALSE(requests["rows"][3].contains("text"));
-  CHECK(requests["rows"][4]["outcome"] == "timed out");
-  CHECK_FALSE(requests["rows"][4].contains("first_token_ms"));
-  CHECK_FALSE(requests["rows"][4].contains("tokens"));
-  CHECK(requests["rows"][5]["slot"] == "Profile drafts");
-  CHECK(requests["rows"][5]["purpose"] == "profile draft");
-  CHECK(requests["rows"][5]["outcome"] == "answered");
-  CHECK_FALSE(requests["rows"][5].contains("speaker"));
-  CHECK(requests["rows"][6]["outcome"] == "failed");
-  CHECK(requests["rows"][6]["why"] == "Failed on the provider's side.");
-  // How a call ended has its colour beside its word (call_tones.hpp), and none where there is nothing to say.
-  CHECK(requests["columns"][8] == json{{"id", "outcome"}, {"label", "Outcome"}, {"tone", "outcome_tone"}});
-  const std::vector<std::string> tones = {"", "moss", "ember", "", "rot", "moss", "rot", "moss"};
-  for (std::size_t i = 0; i < tones.size(); ++i) CHECK(requests["rows"][i].value("outcome_tone", "") == tones[i]);
-  // Every purpose and outcome a filter offers is in PAGES' words (en-proto's), every job its player's label.
-  std::vector<std::string> purposes, outcomes;
-  for (std::size_t i = 0; i < en::proto::kCallPurposes; ++i) {
-    purposes.emplace_back(en::proto::words(static_cast<en::proto::CallPurpose>(i)));
-  }
-  for (std::size_t i = 0; i < en::proto::kCallOutcomes; ++i) {
-    outcomes.emplace_back(en::proto::words(static_cast<en::proto::CallOutcome>(i)));
-  }
-  for (const json& r : requests["rows"]) {
-    CHECK(std::find(purposes.begin(), purposes.end(), r["purpose"].get<std::string>()) != purposes.end());
-    CHECK(std::find(outcomes.begin(), outcomes.end(), r["outcome"].get<std::string>()) != outcomes.end());
-    const std::string job = r["slot"].get<std::string>();
-    CHECK((job == "Conversation" || job == "Profile drafts"));
-  }
-  CHECK(calls.size() == 1);  // Home has one line on the calls, `usage`'s, and no table of its own (GR89's point 5)
-  // A model list has no job and no model: its provider alone.
-  const json title_rows = s.body("calls", facts_of("title"))["requests"]["rows"];
-  REQUIRE(title_rows.size() == 5);
-  CHECK(title_rows[0]["purpose"] == "model list");
-  CHECK(title_rows[0]["provider_model"] == "lantern-box");
-  CHECK_FALSE(title_rows[0].contains("slot"));
-  CHECK(title_rows[2]["slot"] == "Self-test");
-  CHECK(title_rows[4]["purpose"] == "self-test");
 
   // The tiles, and the hour's line against the bound; cost only where a provider reported one (D18).
   const json usage = s.body("usage", f);
@@ -2810,88 +2709,53 @@ TEST_CASE("space: AI › Requests and Home's line on the calls: PAGES' columns a
   g.calls = &one;
   CHECK(s.body("usage", g)["sentence"] == "In the last hour: 1 call for unasked lines, and 1 request sent.");  // no bound
 
-  // No row yet (starting, at L1): empty tables, the tiles at nought, the hour's line with no bound before the providers
-  // are read; and with no record at all, nothing (absence is silent).
-  CHECK(s.body("calls", facts_of("starting"))["requests"]["rows"].empty());
-  CHECK(s.body("calls", facts_of("banner"))["requests"]["rows"].empty());
+  // No call yet (starting, at L1): an empty list, the tiles at nought, the hour's line with no bound before the
+  // providers are read; and with no record at all, nothing (absence is silent).
+  CHECK(s.body("payloads", facts_of("starting"))["rows"].empty());
+  CHECK(s.body("payloads", facts_of("banner"))["rows"].empty());
   CHECK(s.body("usage", facts_of("banner"))["sentence"] ==
         "In the last hour: no calls for unasked lines, and no requests sent.");
   SpaceFacts bare = f;
   bare.calls = nullptr;
-  CHECK(s.body("calls", bare).empty());
   CHECK(s.body("usage", bare).empty());
 
-  // PV4 and PV5: no base URL, key, path or address in any frame; a model id shaped like a path left out.
+  // PV4 and PV5: no base URL, key, path or address in any frame, and no word of a line in the list.
   en::proto::CallsView odd = *f.calls;
   odd.rows[1].model = "C:\\Users\\someone\\models\\invented.gguf";
   odd.rows[2].model = "/home/someone/invented.gguf";
   g.calls = &odd;
   Space watching;
-  watching.watched(sub("calls"));
+  watching.watched(sub("payloads"));
   watching.watched(sub("usage"));
   for (const json& out : collect(watching, g, 0)) {
     CHECK(clean(out["body"]));
-    CHECK_FALSE(holds(out["body"], "example.invalid"));
-    CHECK_FALSE(holds(out["body"], "someone"));
-    CHECK_FALSE(holds(out["body"], "fk-"));
-  }
-  CHECK(watching.body("calls", g)["requests"]["rows"][1]["provider_model"] == "openrouter");
-
-  // The light check's catches (O224; K286 h): in Requests' drawer alone, by what came of each, with the keys' short
-  // ids, never a word; a row with none has no cell.
-  en::proto::CallsView caught = *f.calls;
-  caught.rows[0].light = {1, 1, 0, 0};
-  caught.rows[0].light_ids = {"3f9a2c", "81b0e4"};
-  caught.rows[1].light = {0, 0, 0, 3};
-  caught.rows[1].light_ids = {"0c4d11"};
-  g.calls = &caught;
-  const json with_catches = s.body("calls", g);
-  CHECK(with_catches["requests"]["rows"][0]["light"] == "1 asked again, 1 turned aside (keys 3f9a2c 81b0e4)");
-  CHECK(with_catches["requests"]["rows"][1]["light"] == "3 left out (keys 0c4d11)");
-  CHECK_FALSE(with_catches["requests"]["rows"][2].contains("light"));
-  g.calls = &odd;
-
-  // PV4 in the drawer, which shows only what its row holds: no frame of the table holds a text the record did not
-  // keep as shown. A row with none (not shown, timed out, failed, waiting, a draft) has no text in any frame, and a
-  // shown reply's is the record's own, on that row alone.
-  std::map<std::string, std::string> kept;
-  for (const en::proto::CallRow& r : f.calls->rows) {
-    if (!r.text.empty()) kept[std::to_string(r.id)] = r.text;
-  }
-  CHECK(kept.size() == 3);
-  Space drawn;
-  drawn.watched(sub("calls"));
-  const std::vector<json> frames = collect(drawn, f, 0);
-  REQUIRE(frames.size() == 1);
-  for (const json& r : frames[0]["body"]["requests"]["rows"]) {
-    const std::string id = r["id"].get<std::string>();
-    if (r.contains("text")) {
-      CHECK(kept.count(id) == 1);
-      CHECK(r["text"] == kept[id]);
-      CHECK((r["outcome"] == "shown" || r["outcome"] == "fallback model"));
-    } else {
-      CHECK(kept.count(id) == 0);
+    for (const char* bit : {"example.invalid", "someone", "fk-", "Recall", "The Tarnished:", "Two coins"}) {
+      CHECK_FALSE(holds(out["body"], bit));
     }
   }
 }
 
-TEST_CASE("space: Requests' rows hold no Recall line and no prompt, with Developer views or not (O183)") {
-  // The Recall line, with the rest of the model's whole answer, is AI › Payloads' alone (payloads.hpp).
-  Space s;
+TEST_CASE("space: an opened call's payload follows the payload and the record's row of it") {
+  // A page shown moves the record alone: what reached the screen joins the document then.
+  en::proto::CallsView calls = *facts_of("world").calls;
+  calls.rows[1].text.clear();
   SpaceFacts f = facts_of("world");
-  for (const bool developer : {false, true}) {
-    s.set_value("debug.panel", developer);
-    const json b = s.body("calls", f);
-    CHECK(b["requests"]["columns"].size() == 12);  // no Recall line column
-    const std::string text = b.dump();
-    CHECK(text.find("recall") == std::string::npos);
-    CHECK(text.find("Recall") == std::string::npos);
-    CHECK(text.find("The Tarnished:") == std::string::npos);  // the fixture's prompts never reach a row
-  }
+  f.calls = &calls;
+  Space watching;
+  watching.watched(sub("payload/18"));
+  const std::vector<json> before = collect(watching, f, 0);
+  REQUIRE(before.size() == 1);
+  CHECK_FALSE(holds(before[0]["body"], "Shown on the screen"));
+  CHECK(collect(watching, f, 1000).empty());  // nothing moved
+  calls.rows[1].text = "Two coins for the crossing.";
+  CHECK(collect(watching, f, 2000).empty());  // the record says so by its revision
+  ++calls.revision;
+  const std::vector<json> after = collect(watching, f, 3000);
+  REQUIRE(after.size() == 1);
+  CHECK(holds(after[0]["body"], "Shown on the screen"));
 }
 
-TEST_CASE("space: Requests' body stays within GraceUI's frame to a page; the oldest rows give up their text first") {
-  const Space s;
+TEST_CASE("space: Payloads' list of the longest record fits GraceUI's frame to a page") {
   en::proto::CallsView big;
   for (std::uint64_t i = 0; i < en::proto::kCallsKeptDeveloper; ++i) {
     en::proto::CallRow r;
@@ -2911,25 +2775,13 @@ TEST_CASE("space: Requests' body stays within GraceUI's frame to a page; the old
   }
   SpaceFacts f = facts_of("world");
   f.calls = &big;
-  const json body = s.body("calls", f);
-  const std::string text = body.dump();
-  CHECK(text.size() <= kCallsBodyMax);
-  const json& rows = body["requests"]["rows"];
-  REQUIRE_FALSE(rows.empty());
-  CHECK(rows[0].contains("text"));  // the newest keep their text
-  CHECK_FALSE(rows[rows.size() - 1].contains("text"));
-  bool gone = false;  // once a row gave its text up, every older one has too
-  for (const json& r : rows) {
-    if (!r.contains("text")) gone = true;
-    if (gone) CHECK_FALSE(r.contains("text"));
-  }
-  // A frame of it fits the frame to a page.
   Space watching;
-  watching.watched(sub("calls"));
+  watching.watched(sub("payloads"));
   std::vector<std::string> frames;
   watching.collect(f, 0, frames);
   REQUIRE(frames.size() == 1);
   CHECK(frames[0].size() <= GRACEUI_FRAME_TO_PAGE_MAX);
+  CHECK(frame(frames[0])["body"]["rows"].size() == en::proto::kCallsKeptDeveloper);
 }
 
 TEST_CASE("space: Pause AI: ai.pause {on} handed to the DLL at once; status.ai_paused; model calls refused while on") {
@@ -3181,10 +3033,10 @@ TEST_CASE("space: System › Traces: tiles against C5's targets, the table in PA
   }
   REQUIRE(page.is_object());
   CHECK(page["live"] == true);
-  CHECK(page["related"] == json::array({"ai.requests", "ai.selftest", "settings.developer"}));
+  CHECK(page["related"] == json::array({"ai.payloads", "ai.selftest", "settings.developer"}));
   // Requests and Self-test name Traces among their Related now that it exists, as PAGES gives them.
   for (const json& p : pages["pages"]) {
-    if (p["id"] == "ai.requests" || p["id"] == "ai.selftest") {
+    if (p["id"] == "ai.payloads" || p["id"] == "ai.selftest") {
       CHECK(std::find(p["related"].begin(), p["related"].end(), "system.traces") != p["related"].end());
     }
   }
@@ -3252,7 +3104,7 @@ TEST_CASE("space: System › Traces: tiles against C5's targets, the table in PA
   one.traces = &failed;
   b = s.body("traces", one);
   CHECK(b["sentence"] == "No line has reached the screen yet this session: 1 call for a line ended with no page "
-                         "shown. AI › Requests says why.");
+                         "shown. AI › Payloads says why.");
   CHECK(b["tiles"] == json::array({{{"label", "Lines this session"}, {"value", "0"}, {"unit", "of 1 shown"}}}));
   one.traces = nullptr;
   CHECK(s.body("traces", one) == json::object());
@@ -3415,7 +3267,7 @@ TEST_CASE("space: the fixture states' topics.json, which grace-dev previews (tes
 // Invariant 1 (PAGES §3) and its one exception (O183): a prompt as sent, a reasoning and a Recall line, which no view
 // shows anywhere else, reach a view in AI › Payloads' members alone, payload/<row>; not even its master list holds
 // them. Each needle is a line of the payloads fixture's own (calls_fixture.hpp). A reply's text that reached the screen
-// is no needle: AI › Requests and History show it by right.
+// is no needle: History shows it by right.
 TEST_CASE("space: a prompt and an unshown answer reach payload/<row> and no other topic (invariant 1, O183)") {
   for (const char* state : kStates) {
     INFO(state);
@@ -3487,7 +3339,7 @@ TEST_CASE("space: a bug report shares no chat, prompt, model text, profile text 
     for (auto it = topics.begin(); it != topics.end(); ++it) {
       for (const std::string_view family :
            {"payload/", "conversation", "workshop.", "memories/", "journal/", "named/", "profiles/", "met/", "journey",
-            "world", "nearby", "events", "calls", "monitor", "encyclopedia", "playthrough"}) {
+            "world", "nearby", "events", "monitor", "encyclopedia", "playthrough"}) {
         if (it.key().rfind(family, 0) == 0) look(it.value());
       }
     }

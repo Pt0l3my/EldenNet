@@ -1,5 +1,5 @@
 #pragma once
-// AI › Requests' and Home's Model calls card's invented facts for the fixture states (PAGES §4.6.1, §4.6.2;
+// The session's model calls' invented facts, for AI › Payloads and Home, for the fixture states (PAGES §4.6.1, §4.6.2;
 // tests/pages/<state>/topics.json): the model calls' record as the DLL keeps it (en-proto's calls.hpp). No game text:
 // every speaker is characters_fixture.hpp's, every line shown is ours, written for the tests, and every provider and
 // model is the AI fixture's. A row's text is a shown reply's alone, as the record keeps it (PV4).

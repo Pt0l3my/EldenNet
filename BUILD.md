@@ -178,7 +178,7 @@ cmake --build build-cl
   conversations' and journals' topics are private, D274).
   `launcher-eldennet-graceui-pages` drives EldenNet's pages through that GraceUI, Content
   packs, Docs, Bug report and Logs drawn in game among them, `-pause` Pause AI by its quick switch's command and by
-  Home's header switch's, `-talk-calls` AI › Requests after a reply and `-talk-traces` System › Traces and Performance
+  Home's header switch's, `-talk-calls` AI › Payloads after a reply and `-talk-traces` System › Traces and Performance
   after one, `-workshop` Tools › Workshop (its page data, its topics while Developer views are on, Record this session
   off and on, never in game by its words and by its id, GraceUI 0.2.62's `GraceUI_Test_MenuPage` through the fake
   game's `FAKEGAME_PAGES`, cleared once the switch is off) and `-talk-workshop` Workshop's request and reply after

@@ -5,19 +5,21 @@
 // and with no gate. The DLL keeps the payloads (en-shell's payloads.hpp) and hands them over in the facts (en-proto's
 // PayloadsView).
 //
-// - `payloads`: the table, {columns, rows}, a row per call kept that has a payload (a model list has none), newest
-//   first, keyed by the record's row id as words: what the call was for with its job as a chip and how it ended as a
-//   dot, the speaker as shown, the model as the configuration names it, its first words, its total, its tokens, how it
-//   ended and when it was sent. The times and the tokens are the record's (CallsView), as AI › Requests shows them; a
-//   figure the record hasn't is left out. Colour says nothing its words don't: a job's chip has its own, how it ended
+// - `payloads`: the table, {columns, rows}, a row per call the record keeps (CallsView; O239), newest first, keyed by
+//   the record's row id as words: what the call was for with its job as a chip and how it ended as a dot, the speaker as
+//   shown, the model as the configuration names it (a model list has none: its provider), its first words, its total,
+//   its tokens, how it ended and when it was sent. A figure the record hasn't is left out. Colour says nothing its words don't: a job's chip has its own, how it ended
 //   and the times a player waits on (System › Traces' rule: a reply's first words, a quick answer's whole) are moss,
 //   ember or rot. No text of the call's.
 // - `payload/<row>`: the opened call's, published only while watched, a document (GraceUI D251's, its document.h):
 //   "Sent" (each request's settings as the body carried them, then each message, its role a heading and its text in
 //   code blocks, line breaks kept), and beside it, where there is the width, "Received" (the whole answer and the
 //   reasoning in code blocks, then how it ended, its tokens and its times). A call with two requests shows each in
-//   turn, labelled ("First request", "Regeneration"). Once the record no longer keeps the call, the member is a document of one line, "This call is no
-//   longer kept." (a document block has no empty words of its own).
+//   turn, labelled ("First request", "Regeneration"). Last, "What EldenNet made of it" (O239, from the record): the words
+//   that reached the screen, where they are not the answer's own, and what the light check caught (O224), by what came of
+//   each and its keys' short ids, never a word. A call with no payload kept (a model list's always) shows its figures
+//   alone, a failure as its error class in words. Once the record no longer keeps the call, the member is a document of
+//   one line, "This call is no longer kept." (a document block has no empty words of its own).
 // - Invariant 1's one exception (PAGES §3, SP1; the owner's word, O183): the prompt and the whole answer, as sent and
 //   as received, the Tarnished's name with them. The DLL masked each configured key's value (kKeyMask); here, as it is
 //   published, each word shaped like a path is kPathMask, like a local address kAddressMask, and a SteamID64's shape
@@ -57,11 +59,12 @@ inline constexpr std::size_t kPayloadBlocksMax = kDocBlocksMax - 10;
 inline constexpr std::size_t kPayloadCodeMax = kDocCodeMax - 1024;      // 15 KiB a code block
 inline constexpr std::size_t kPayloadKeepFloor = 1024;                  // bytes a text keeps before the next is cut
 
-// The list's body, its times and tokens from the calls' record; an empty list without facts.
+// The list's body, from the calls' record; without one, the payloads' own words; an empty list without facts.
 [[nodiscard]] nlohmann::json payloads_body(const proto::PayloadsView* view, const proto::CallsView* calls);
-// A call's payload by its key (the row id as words), a document within kPayloadDocMax; payload_gone() when the record
-// no longer keeps it, or for a key that names no row.
-[[nodiscard]] nlohmann::json payload_body(const proto::PayloadsView* view, std::string_view key);
+// A call's payload by its key (the row id as words), a document within kPayloadDocMax; its figures alone when no payload
+// was kept; payload_gone() when the record no longer keeps it, or for a key that names no row.
+[[nodiscard]] nlohmann::json payload_body(const proto::PayloadsView* view, const proto::CallsView* calls,
+                                          std::string_view key);
 // The document that stands for a call the record no longer keeps: "This call is no longer kept."
 [[nodiscard]] nlohmann::json payload_gone();
 // The row id a member's key names; 0 for anything but a row id's digits.

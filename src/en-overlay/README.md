@@ -475,34 +475,23 @@ views: a preview, with Copy and Save (GraceUI D263). Two sections:
   from a paired device): the DLL's log thread writes `%APPDATA%\EldenNet\reports\<file>`, or `-2`, `-3` beside others of
   the day, never over one, and the answer's `detail` names the file (`Space::report_saved`).
 
-## AI › Requests, Home's Model calls card and Pause AI (`ai.requests`, `home`; PAGES §4.6.1, §4.6.2; S11.4.a)
+## The session's model calls, Home and Pause AI (`home`; PAGES §4.6.1, §4.6.2; S11.4.a; O239)
 
-On GraceUI 0.2.46's quick switches and live pages (D252, protocol 1.13), 0.2.49's row drawer and header switch (D256,
-protocol 1.15) and 0.2.43's filter bar (D250), from the model calls' record the DLL keeps (`SpaceFacts::calls`,
-en-proto's `CallsView`, `ai_calls()`) and Pause AI as the core holds it (`SpaceFacts::ai_paused`, `ai_paused()`):
+On GraceUI 0.2.46's quick switches and live pages (D252, protocol 1.13) and 0.2.49's header switch (D256, protocol
+1.15), from the model calls' record the DLL keeps (`SpaceFacts::calls`, en-proto's `CallsView`, `ai_calls()`) and Pause
+AI as the core holds it (`SpaceFacts::ai_paused`, `ai_paused()`). AI › Requests, the record's own page until O239, is
+gone: AI › Payloads (below) has each call, and over its list the session's figures:
 
-- **AI › Requests** (`ai.requests`, increment 0.2, live): Now (`ai.status`); This session, `stat_tiles` on `usage`
-  (Calls, Tokens in, Tokens out, Failures, Unasked lines, this hour, and Cost, by the provider only once a provider's
-  reply reported one, D18, "for N calls") and the hour's line, calls for unasked lines and every request the client sent
-  in the last hour against `budget.requests_per_hour`, which counts them all; Calls, a table on `calls`' `requests`
-  member, every row kept (20, or 200 with Developer views from the next start), newest first: Time, Job (the slot's
-  player label), Purpose and Outcome (PAGES' words, en-proto's), Speaker as shown, Provider and model ("model on
-  provider"; a model id shaped like a path left out, PV5), First token, Total, Tokens (in and out, a number), then Why
-  (the error class in words) and Text shown (a reply's displayed text once a page of it reached the screen, and nothing
-  else, PV4), the row's drawer (GraceUI 0.2.49's D256: columns marked `drawer`, left off the row and shown under it,
-  label above words, when the row is opened; an older GraceUI shows them on the row). Its filter bar (D250): Job,
-  Purpose and Outcome; sorted by Time (newest first), First token, Total or Tokens (most first) on each row's hidden
-  keys `at_ms`, `first_token_ms`, `total_ms` and `tokens`, a key the call has no value for left out so that it sorts
-  last; no search (PV4). Each row carries its `id`, the record's, as words, which the drawer follows.
+- **`usage`**, published once a second: tiles (Calls, Tokens in, Tokens out, Failures, Unasked lines, this hour, and
+  Cost, by the provider only once a provider's reply reported one, D18, "for N calls"), the hour's line, calls for
+  unasked lines and every request the client sent in the last hour against `budget.requests_per_hour`, which counts
+  them all, and `home`, Home's one line.
 - **Home** (live): How it stands, one sentence, in which a pause leads at L2 when not dormant ("AI is paused for this
   session.", en-proto's kAiPausedStatus, and how to end it) and comes last otherwise; and, at the page's end, Model
   calls, one line from `usage`'s `home` member: how many calls this session, and whether any failed. Its header has
   Pause AI's switch (GraceUI 0.2.49's D256, PAGES §4.6.1's chip): the quick switch's command and state, `{ id = "pause",
   label = "Pause AI", command = "ai.pause", tone = "secondary", state = { topic = "status", field = "ai_paused" } }`,
   sent by GraceUI as `{"on": ...}` flipped from `status.ai_paused`, "Not known yet" until it comes.
-- **The body's size**: `calls` stays within GraceUI's frame to a page (kCallsBodyMax, 240 KiB, below its 256 KiB):
-  past it, Requests' oldest rows give up their text, then go. `calls` is
-  published at most twice a second, `usage` once a second.
 - **Pause AI for this session** (D15): the space's quick switch (`[[space.quick]]`, GraceUI §78's form) and Home's
   header switch (§82's), `ai.pause`
   `{"on": bool}`, its state `status.ai_paused` (published from the first body, starting or not), living on Home. The
@@ -510,18 +499,21 @@ en-proto's `CallsView`, `ai_calls()`) and Pause AI as the core holds it (`SpaceF
   in the same wake); an argument that is not a boolean `on` is `invalid_value`; its note's key says on or off. It is
   not sensitive: a paired device may pause and resume, as it may run the self-test. While paused, `selftest.run` and
   `models.list` are refused `not_now` in en-proto's words (kAiPausedSelfTest, kAiPausedModelList), the AI pages lead
-  with the pause, and Requests is greyed at L1 with the other AI pages.
+  with the pause, and Payloads is greyed at L1 with the other AI pages.
 
-## AI › Payloads (`ai.payloads`; PAGES §4.6.2; O183 to O187; proposal 0007 §9; S13.2.k)
+## AI › Payloads (`ai.payloads`; PAGES §4.6.2; O183 to O187, O239; proposal 0007 §9; S13.2.k)
 
-On GraceUI's master and detail (D215, as History › Conversations) and its document block (D251), from the payloads the
+On GraceUI's table with a row's detail (0.2.149's `row_detail`) and its document block (D251), from the payloads the
 DLL keeps beside the calls' record (`SpaceFacts::payloads`, en-proto's `PayloadsView`, en-shell's `Payloads`,
 `ai_payloads()`), in both views, with no gate, no ribbon and no Developer views needed (O185 b, O186 a):
 
-- **The list** (`payloads`, the page's master): a row per call the record keeps that has a payload (a model list has
-  none), newest first, keyed by the record's row id: Call ("1:00:55 · reply") and Speaker, model and outcome ("Old Bram
-  · talker-small · shown"), the record's own words; published at most twice a second.
-- **A call** (`payload/<row>`, a family, private, GraceUI D274): published only while watched, when its call changes,
+- **This session**: `usage`'s tiles and the hour's line (above).
+- **The list** (`payloads`): a line per call the record keeps (20, or 200 with Developer views from the next start),
+  newest first, keyed by the record's row id: Call (its purpose, its job a chip), Speaker as shown, Model (a model id
+  shaped like a path left out, PV5; a model list's provider), First words, In all, Tokens, Ended and Time, a figure the
+  record hasn't left out; filtered by Job and How it ended, sorted by time (newest first), In all, First words or Tokens
+  on each row's hidden keys, no search (PV4); published at most twice a second.
+- **A call** (`payload/<row>`, a family, private, GraceUI D274): published only while watched, when its call or the record changes,
   at most four times a second while a reply streams; a member's last body is dropped when it is unwatched. One section,
   Sent and received, holding one `document` block on the member, a document `{title, blocks}`:
   - **Sent** (a level-2 heading; "Sent · First request" and "Sent · Regeneration" for a call of two requests): for each
@@ -532,6 +524,11 @@ DLL keeps beside the calls' record (`SpaceFacts::payloads`, en-proto's `Payloads
     the speech pipeline removed) in code blocks; "Reasoning", what the provider sent beside it; then a list: the finish
     reason, the model that answered, the tokens, the times, how it ended (en-proto's error words and the HTTP status)
     and each attempt's end.
+  - **What EldenNet made of it** (`made_blocks`, from the record; O239), last and only where there is something to say:
+    the words that reached the screen when they are not the answer's own, and what the light check caught (O224), by what
+    came of each and its keys' short ids, never a word.
+  - A call whose payload was not kept (a model list's never is): a line that says so, its provider, its times and how it
+    ended.
   - A call the record no longer keeps, or a key that names none: a document of one line, "This call is no longer
     kept." (`payload_gone()`; a document block has no empty words of its own), published once.
 - **What is never in it** (PV2, PV5): a configured key's value (the DLL's `ai_mask_keys`, `[key]`), a base URL, a
@@ -548,8 +545,8 @@ DLL keeps beside the calls' record (`SpaceFacts::payloads`, en-proto's `Payloads
   attempt's settings, the longest first, down to 1 KiB), then the reasoning, then the answer, then the same again down
   to nothing, each at a character's start and each cut said in a note of its own ("N bytes of this message left out,
   to fit the page."). Only the page's view is cut: the keeper holds the whole of each.
-- **AI › Requests** loses slice 13's Recall line drawer column with Developer views: the line is the payload's, in the
-  whole answer. Related: AI › Requests, Tools › Workshop. Greyed at L1 with the other AI pages.
+- A reply's Recall line is in the whole answer. Related: AI › Models, System › Traces, Tools › Workshop. Greyed at L1
+  with the other AI pages.
 
 ## System › Performance and System › Traces (`system.performance`, `system.traces`; PAGES §4.6.7; S11.4.a)
 
@@ -573,11 +570,11 @@ source in this version left out (absence is silent).
   lines show within, from 10 lines shown on; Half the answers start within; Lines this session, "of N shown" when some
   calls for a line showed none) and a sentence that says what EldenNet aims for where the Conversation job's model runs
   (C5's targets: a cloud provider's 1.6 s and 3.0 s, a local one's 2.5 s and 4.5 s) and whether it does; Lines, a
-  table of each line's call kept, newest first (Time, Kind in PAGES' words, Job as Requests shows it, Queue, First
+  table of each line's call kept, newest first (Time, Kind in PAGES' words, Job as Payloads shows it, Queue, First
   token, First page shown, Total, Verdict: quick within 1.6 s, acceptable within 3.0 s, slow beyond, a call-out's by
   1.5 s and 2.5 s, none for an unasked line or one with no page), a time it does not have left out. No text at
-  all: no line, prompt, speaker, provider or model. Related: AI › Requests, AI › Self-test, Settings › Developer.
-  Requests and Self-test name Traces among their Related now, and Status names Performance, as PAGES gives them.
+  all: no line, prompt, speaker, provider or model. Related: AI › Payloads, AI › Self-test, Settings › Developer.
+  Payloads and Self-test name Traces among their Related now, and Status names Performance, as PAGES gives them.
 
 ## Tools › Workshop (`tools.workshop`; PAGES §4.6.8, SP8; S11.4.a; GraceUI D258)
 

@@ -1,13 +1,13 @@
 # eldennet: the browser view at increment 0.4, by GraceUI's space check (D265)
 == this PC's browser
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
 rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
 rail: History (icon history): history.events, history.conversations, history.memories, history.world
 rail: Encyclopedia (icon lamp): encyclopedia
-rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.monitor, tools.report, tools.workshop
 rail: Settings (icon gear): settings.interface, settings.developer
@@ -47,7 +47,7 @@ page home:
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
   Payloads
-  What each model call sent and what came back, word for word.
+  What this session's model calls came to, and what each one sent and got back, word for word.
   Logs
   EldenNet's own log of this session, with nothing personal in it.
 page ai.providers:
@@ -169,11 +169,9 @@ page ai.selftest:
   Where EldenNet's model calls go, with whose key, and whether each answers.
   Traces
   How long each line took, from its request to the screen.
-page ai.requests:
-  Requests
-  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
-  NOW
-  AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
+page ai.payloads:
+  Payloads
+  What this session's model calls came to, and what each one sent and got back, word for word.
   THIS SESSION
   CALLS
   31
@@ -189,53 +187,6 @@ page ai.requests:
   0.0187 for 19 calls
   In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.
   CALLS
-  Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
-  Job
-  All
-  Conversation
-  Profile drafts
-  Purpose
-  All
-  reply
-  profile draft
-  Outcome
-  All
-  waiting
-  shown
-  fallback model
-  not shown
-  timed out
-  answered
-  failed
-  Sort
-  Time
-  First token
-  Total
-  Tokens
-  ↓
-  DETAILS
-  TIME JOB PURPOSE SPEAKER PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
-  1:05:05 Conversation reply Ysolde talker-small on openrouter waiting
-  1:00:55 Conversation reply Old Bram talker-small on openrouter 0.64 s 1.72 s 858 shown
-  1:00:42 Conversation reply Old Bram talker-large on openrouter 2.95 s 4.10 s 842 fallback model
-  1:00:10 Conversation reply Ysolde talker-small on openrouter 0.70 s 1.30 s 800 not shown
-  0:59:50 Conversation reply Ysolde talker-small on openrouter 6.00 s timed out
-  0:59:20 Profile drafts profile draft talker-small on openrouter 0.90 s 3.40 s 600 answered
-  0:58:20 Conversation reply Old Bram talker-small on openrouter 2.20 s failed
-  0:58:00 Conversation reply Old Bram talker-small on openrouter 0.61 s 1.54 s 740 shown
-  RELATED
-  Payloads
-  What each model call sent and what came back, word for word.
-  Models
-  Which model does each job, and the preset that sets them all.
-  Traces
-  How long each line took, from its request to the screen.
-  Logs
-  EldenNet's own log of this session, with nothing personal in it.
-page ai.payloads:
-  Payloads
-  What each model call sent and what came back, word for word.
-  CALLS
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
@@ -246,21 +197,31 @@ page ai.payloads:
   waiting
   shown
   fallback model
+  not shown
+  timed out
   answered
+  failed
   Sort
   Time
   In all
   First words
+  Tokens
   ↓
   DETAILS
   CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
   reply CONVERSATION Ysolde talker-small waiting 1:05:05
   reply CONVERSATION Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
   reply CONVERSATION Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
+  reply CONVERSATION Ysolde talker-small 1.45 s 1.30 s 800 not shown 1:00:10
+  reply CONVERSATION Ysolde talker-small 6.00 s timed out 0:59:50
   profile draft PROFILE DRAFTS talker-small 0.90 s 3.40 s 600 answered 0:59:20
+  reply CONVERSATION Old Bram talker-small 2.20 s failed 0:58:20
+  reply CONVERSATION Old Bram talker-small 1.09 s 1.54 s 740 shown 0:58:00
   RELATED
-  Requests
-  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
+  Models
+  Which model does each job, and the preset that sets them all.
+  Traces
+  How long each line took, from its request to the screen.
   Workshop
   EldenNet's raw workings, for testers: the last prompt and reply, every event, the world view and more.
 page characters.journey: present
@@ -439,7 +400,6 @@ page encyclopedia:
   What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
-page behaviour.combat: present
 page behaviour.awareness: present
 page behaviour.reactions: present
 page behaviour.pacing: present
@@ -636,13 +596,13 @@ page docs: present
 page content: present
 == a paired device
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
 rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
 rail: History (icon history): history.events, history.conversations, history.memories, history.world
 rail: Encyclopedia (icon lamp): encyclopedia
-rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.monitor, tools.report
 rail: Settings (icon gear): settings.interface, settings.developer
@@ -682,7 +642,7 @@ page home:
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
   Payloads
-  What each model call sent and what came back, word for word.
+  What this session's model calls came to, and what each one sent and got back, word for word.
   Logs
   EldenNet's own log of this session, with nothing personal in it.
 page ai.providers:
@@ -804,11 +764,9 @@ page ai.selftest:
   Where EldenNet's model calls go, with whose key, and whether each answers.
   Traces
   How long each line took, from its request to the screen.
-page ai.requests:
-  Requests
-  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
-  NOW
-  AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
+page ai.payloads:
+  Payloads
+  What this session's model calls came to, and what each one sent and got back, word for word.
   THIS SESSION
   CALLS
   31
@@ -824,53 +782,6 @@ page ai.requests:
   0.0187 for 19 calls
   In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.
   CALLS
-  Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
-  Job
-  All
-  Conversation
-  Profile drafts
-  Purpose
-  All
-  reply
-  profile draft
-  Outcome
-  All
-  waiting
-  shown
-  fallback model
-  not shown
-  timed out
-  answered
-  failed
-  Sort
-  Time
-  First token
-  Total
-  Tokens
-  ↓
-  DETAILS
-  TIME JOB PURPOSE SPEAKER PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
-  1:05:05 Conversation reply Ysolde talker-small on openrouter waiting
-  1:00:55 Conversation reply Old Bram talker-small on openrouter 0.64 s 1.72 s 858 shown
-  1:00:42 Conversation reply Old Bram talker-large on openrouter 2.95 s 4.10 s 842 fallback model
-  1:00:10 Conversation reply Ysolde talker-small on openrouter 0.70 s 1.30 s 800 not shown
-  0:59:50 Conversation reply Ysolde talker-small on openrouter 6.00 s timed out
-  0:59:20 Profile drafts profile draft talker-small on openrouter 0.90 s 3.40 s 600 answered
-  0:58:20 Conversation reply Old Bram talker-small on openrouter 2.20 s failed
-  0:58:00 Conversation reply Old Bram talker-small on openrouter 0.61 s 1.54 s 740 shown
-  RELATED
-  Payloads
-  What each model call sent and what came back, word for word.
-  Models
-  Which model does each job, and the preset that sets them all.
-  Traces
-  How long each line took, from its request to the screen.
-  Logs
-  EldenNet's own log of this session, with nothing personal in it.
-page ai.payloads:
-  Payloads
-  What each model call sent and what came back, word for word.
-  CALLS
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
@@ -881,21 +792,31 @@ page ai.payloads:
   waiting
   shown
   fallback model
+  not shown
+  timed out
   answered
+  failed
   Sort
   Time
   In all
   First words
+  Tokens
   ↓
   DETAILS
   CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
   reply CONVERSATION Ysolde talker-small waiting 1:05:05
   reply CONVERSATION Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
   reply CONVERSATION Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
+  reply CONVERSATION Ysolde talker-small 1.45 s 1.30 s 800 not shown 1:00:10
+  reply CONVERSATION Ysolde talker-small 6.00 s timed out 0:59:50
   profile draft PROFILE DRAFTS talker-small 0.90 s 3.40 s 600 answered 0:59:20
+  reply CONVERSATION Old Bram talker-small 2.20 s failed 0:58:20
+  reply CONVERSATION Old Bram talker-small 1.09 s 1.54 s 740 shown 0:58:00
   RELATED
-  Requests
-  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
+  Models
+  Which model does each job, and the preset that sets them all.
+  Traces
+  How long each line took, from its request to the screen.
 page characters.journey: present
 page characters.playthrough:
   Playthrough
@@ -1072,7 +993,6 @@ page encyclopedia:
   What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
-page behaviour.combat: present
 page behaviour.awareness: present
 page behaviour.reactions: present
 page behaviour.pacing: present
@@ -1115,13 +1035,13 @@ page setup#lines: present
 page setup#ready: present
 == this PC's browser, debug.panel off
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
 rail: Voice: absent
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: Map: absent
 rail: History (icon history): history.events, history.conversations, history.memories, history.world
 rail: Encyclopedia (icon lamp): encyclopedia
-rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.performance, system.traces, system.logs
 rail: Tools (icon tools): tools.monitor, tools.report
 rail: Settings (icon gear): settings.interface, settings.developer
@@ -1161,7 +1081,7 @@ page home:
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
   Payloads
-  What each model call sent and what came back, word for word.
+  What this session's model calls came to, and what each one sent and got back, word for word.
   Logs
   EldenNet's own log of this session, with nothing personal in it.
 page ai.providers:
@@ -1283,11 +1203,9 @@ page ai.selftest:
   Where EldenNet's model calls go, with whose key, and whether each answers.
   Traces
   How long each line took, from its request to the screen.
-page ai.requests:
-  Requests
-  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
-  NOW
-  AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
+page ai.payloads:
+  Payloads
+  What this session's model calls came to, and what each one sent and got back, word for word.
   THIS SESSION
   CALLS
   31
@@ -1303,53 +1221,6 @@ page ai.requests:
   0.0187 for 19 calls
   In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.
   CALLS
-  Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
-  Job
-  All
-  Conversation
-  Profile drafts
-  Purpose
-  All
-  reply
-  profile draft
-  Outcome
-  All
-  waiting
-  shown
-  fallback model
-  not shown
-  timed out
-  answered
-  failed
-  Sort
-  Time
-  First token
-  Total
-  Tokens
-  ↓
-  DETAILS
-  TIME JOB PURPOSE SPEAKER PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
-  1:05:05 Conversation reply Ysolde talker-small on openrouter waiting
-  1:00:55 Conversation reply Old Bram talker-small on openrouter 0.64 s 1.72 s 858 shown
-  1:00:42 Conversation reply Old Bram talker-large on openrouter 2.95 s 4.10 s 842 fallback model
-  1:00:10 Conversation reply Ysolde talker-small on openrouter 0.70 s 1.30 s 800 not shown
-  0:59:50 Conversation reply Ysolde talker-small on openrouter 6.00 s timed out
-  0:59:20 Profile drafts profile draft talker-small on openrouter 0.90 s 3.40 s 600 answered
-  0:58:20 Conversation reply Old Bram talker-small on openrouter 2.20 s failed
-  0:58:00 Conversation reply Old Bram talker-small on openrouter 0.61 s 1.54 s 740 shown
-  RELATED
-  Payloads
-  What each model call sent and what came back, word for word.
-  Models
-  Which model does each job, and the preset that sets them all.
-  Traces
-  How long each line took, from its request to the screen.
-  Logs
-  EldenNet's own log of this session, with nothing personal in it.
-page ai.payloads:
-  Payloads
-  What each model call sent and what came back, word for word.
-  CALLS
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
@@ -1360,21 +1231,31 @@ page ai.payloads:
   waiting
   shown
   fallback model
+  not shown
+  timed out
   answered
+  failed
   Sort
   Time
   In all
   First words
+  Tokens
   ↓
   DETAILS
   CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
   reply CONVERSATION Ysolde talker-small waiting 1:05:05
   reply CONVERSATION Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
   reply CONVERSATION Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
+  reply CONVERSATION Ysolde talker-small 1.45 s 1.30 s 800 not shown 1:00:10
+  reply CONVERSATION Ysolde talker-small 6.00 s timed out 0:59:50
   profile draft PROFILE DRAFTS talker-small 0.90 s 3.40 s 600 answered 0:59:20
+  reply CONVERSATION Old Bram talker-small 2.20 s failed 0:58:20
+  reply CONVERSATION Old Bram talker-small 1.09 s 1.54 s 740 shown 0:58:00
   RELATED
-  Requests
-  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
+  Models
+  Which model does each job, and the preset that sets them all.
+  Traces
+  How long each line took, from its request to the screen.
 page characters.journey: present
 page characters.playthrough:
   Playthrough
@@ -1551,7 +1432,6 @@ page encyclopedia:
   What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
-page behaviour.combat: present
 page behaviour.awareness: present
 page behaviour.reactions: present
 page behaviour.pacing: present

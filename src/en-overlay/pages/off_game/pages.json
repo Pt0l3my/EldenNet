@@ -19,7 +19,6 @@
         "ai.providers",
         "ai.models",
         "ai.selftest",
-        "ai.requests",
         "ai.payloads"
       ]
     },
@@ -59,7 +58,6 @@
       "pages": [
         "behaviour.conversation",
         "behaviour.speaking",
-        "behaviour.combat",
         "behaviour.awareness",
         "behaviour.reactions",
         "behaviour.pacing"
@@ -1131,37 +1129,25 @@
       ]
     },
     {
-      "id": "ai.requests",
+      "id": "ai.payloads",
       "category": "ai",
-      "name": "Requests",
-      "description": "The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.",
+      "name": "Payloads",
+      "description": "What the model calls made from here came to, and what each one sent and got back, word for word.",
       "help": {
-        "purpose": "See every call made to a model from here, the self-test's and a profile draft's: how long it took, how it ended. The calls made while you play are not kept once the game closes.",
+        "purpose": "Read exactly what was sent to a model from here, the self-test's and a profile draft's, and exactly what the model answered. The calls made while you play are not kept once the game closes.",
         "steps": [
-          "Read the tiles: this session's calls, the tokens they used, the failures, and the last hour's calls for lines people say unasked.",
-          "Narrow the table to one job, purpose or outcome, and sort it by time, first token, total or tokens.",
-          "Open a row for Why, what went wrong, and Text shown: a reply's text once it reached the screen, and nothing else.",
-          "With Developer views on (Settings › Developer), the next start keeps the last 200 calls rather than 20."
+          "Read the figures at the top: this session's calls, the tokens they used, and how many failed.",
+          "Under Calls, each call has a line: what it was for, its speed, its tokens and how it ended. Narrow or sort it as you like.",
+          "Open a call: Sent holds its settings and each message as the model read it, Received the whole answer as it came.",
+          "A reply EldenNet asked for again shows two requests: the first one, then the regeneration.",
+          "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the dashboard closes."
         ]
       },
       "related": [
-        "ai.payloads",
-        "ai.models",
-        "system.logs"
+        "ai.models"
       ],
       "increment": "0.2",
       "sections": [
-        {
-          "id": "now",
-          "title": "Now",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "computed_sentence",
-              "topic": "ai.status"
-            }
-          ]
-        },
         {
           "id": "usage",
           "title": "This session",
@@ -1178,81 +1164,6 @@
             }
           ]
         },
-        {
-          "id": "calls",
-          "title": "Calls",
-          "description": "Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "table",
-              "topic": "calls",
-              "props": {
-                "field": "requests",
-                "empty": "No model call yet this session."
-              },
-              "filter_bar": {
-                "filters": [
-                  {
-                    "column": "slot",
-                    "label": "Job"
-                  },
-                  {
-                    "column": "purpose",
-                    "label": "Purpose"
-                  },
-                  {
-                    "column": "outcome",
-                    "label": "Outcome"
-                  }
-                ],
-                "sort": [
-                  {
-                    "key": "at_ms",
-                    "label": "Time",
-                    "direction": "descending"
-                  },
-                  {
-                    "key": "first_token_ms",
-                    "label": "First token"
-                  },
-                  {
-                    "key": "total_ms",
-                    "label": "Total"
-                  },
-                  {
-                    "key": "tokens",
-                    "label": "Tokens",
-                    "direction": "descending"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      ],
-      "live": true
-    },
-    {
-      "id": "ai.payloads",
-      "category": "ai",
-      "name": "Payloads",
-      "description": "What each model call sent and what came back, word for word.",
-      "help": {
-        "purpose": "Read exactly what EldenNet sent to a model, and exactly what the model answered, for each call kept.",
-        "steps": [
-          "Read the list, a line for each call, the newest first: what it was for, its speed, its tokens and how it ended.",
-          "Narrow it to one job or one ending, or sort it by time, by first words or by the time in all.",
-          "Open a call: Sent holds its settings and each message as the model read it, Received the whole answer as it came.",
-          "A reply EldenNet asked for again shows two requests: the first one, then the regeneration.",
-          "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the dashboard closes."
-        ]
-      },
-      "related": [
-        "ai.requests"
-      ],
-      "increment": "0.2",
-      "sections": [
         {
           "id": "calls",
           "title": "Calls",
@@ -1294,6 +1205,11 @@
                   {
                     "key": "first_ms",
                     "label": "First words",
+                    "direction": "descending"
+                  },
+                  {
+                    "key": "tokens_sum",
+                    "label": "Tokens",
                     "direction": "descending"
                   }
                 ]
@@ -2068,7 +1984,7 @@
         "purpose": "Choose who may start talking on their own. Replies to you are never affected.",
         "steps": [
           "Turn named characters, everyone else, or talk among themselves on or off at the top of each part.",
-          "Under each kind of line, set whether they may start it and how long they wait before the next.",
+          "Under each kind of line, set whether they may start it. Reactions has the rest: the moments of a fight, and how long each waits before the next.",
           "Pacing sets how much may be said in all, whoever says it."
         ]
       },
@@ -2107,11 +2023,8 @@
               "kind": "shortcuts",
               "keys": [
                 "reactions.greet_player.on",
-                "reactions.greet_player.cooldown_s",
                 "reactions.stage_talk.on",
-                "reactions.stage_talk.cooldown_s",
-                "reactions.news.on",
-                "reactions.news.cooldown_s"
+                "reactions.news.on"
               ]
             }
           ]
@@ -2130,9 +2043,7 @@
               "kind": "shortcuts",
               "keys": [
                 "reactions.greet_npc.on",
-                "reactions.greet_npc.cooldown_s",
                 "reactions.answer.on",
-                "reactions.answer.cooldown_s",
                 "range.hear_m"
               ]
             }
@@ -2159,77 +2070,7 @@
               "kind": "shortcuts",
               "keys": [
                 "reactions.idle.on",
-                "reactions.idle.cooldown_s",
                 "pacing.idle_max"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "behaviour.combat",
-      "category": "behaviour",
-      "name": "Combat",
-      "description": "Lines in a fight, on either side, great foes included. Changes apply the next time you play.",
-      "help": {
-        "purpose": "Everything about lines in a fight, in one place. Each row is kept on another page, and changes there too.",
-        "steps": [
-          "Turn call-outs in a fight on or off for everyone but named characters.",
-          "Choose which moments of a fight make people speak.",
-          "Set how often they may, and how close you must be to see it."
-        ]
-      },
-      "related": [
-        "behaviour.reactions",
-        "behaviour.pacing",
-        "ai.models",
-        "characters.types"
-      ],
-      "increment": "0.4",
-      "sections": [
-        {
-          "id": "who",
-          "title": "Who speaks",
-          "blocks": [
-            {
-              "kind": "shortcuts",
-              "keys": [
-                "features.barks",
-                "pools.max_jobs_per_session"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "moments",
-          "title": "In a fight",
-          "blocks": [
-            {
-              "kind": "shortcuts",
-              "keys": [
-                "reactions.engaged.on",
-                "reactions.struck_hard.on",
-                "reactions.low_hp.on",
-                "reactions.ally_fell.on",
-                "reactions.foe_fell.on",
-                "reactions.player_fell.on",
-                "reactions.foe_fled.on",
-                "reactions.foe_healed.on"
-              ]
-            }
-          ]
-        },
-        {
-          "id": "often",
-          "title": "How often, and how near",
-          "blocks": [
-            {
-              "kind": "shortcuts",
-              "keys": [
-                "pacing.group_gap_s",
-                "pacing.fight_max",
-                "range.fight_m"
               ]
             }
           ]
@@ -3356,10 +3197,6 @@
     },
     {
       "id": "wizard",
-      "shape": "state"
-    },
-    {
-      "id": "calls",
       "shape": "state"
     },
     {

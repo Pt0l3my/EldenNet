@@ -44,12 +44,9 @@ import browser  # noqa: E402
 # Docs (PAGES §4.6.9) over the title (its list and the first document, Getting started, chosen: GraceUI D251's reader);
 # Tools › Bug report (PAGES §4.6.8) over the title (nothing typed: the five parts) and over the world (the player's
 # words of the fixture's own, and the content left out: drawn in the muted ink, its fields hidden).
-# AI › Requests (PAGES §4.6.2) over the title (the self-test's run and a model list: no cost reported) and over the
-# world (a conversation's replies before AI was paused: shown, by the fallback, not shown, timed out, failed, waiting,
-# a cost reported); Home over the world too (its Model calls card with the replies' text, and Pause AI on).
-# AI › Payloads (PAGES §4.6.2; O183) over the title (the self-test's two requests, the first row chosen: its JSON check,
-# a response format among its fields) and over the world (the first row chosen: a reply still streaming, its prompt
-# whole and its answer so far).
+# AI › Payloads (PAGES §4.6.2; O183, O239) over the title (the self-test's run and two model lists: no cost reported)
+# and over the world (a conversation's replies before AI was paused: shown, by the fallback, not shown, timed out,
+# failed, waiting, a cost reported); Home over the world too (its line on the calls, and Pause AI on).
 # System › Performance (PAGES §4.6.7) over the title (every kind of step within C3's limits, the log empty) and over the
 # world (the reader's p99 over its limit: a warning; the log's entries); System › Traces over the title (no line yet:
 # the lines' tile alone and each section's own words) and over the world (a conversation's lines, the 90th percentile
@@ -63,7 +60,7 @@ import browser  # noqa: E402
 # Encyclopedia (PAGES §4.6.11) over the title (greyed likewise) and over the world (the list under its kinds' headings, and
 # the first record: its lines, what people say, and See also; nothing still to come).
 # Tools › Event monitor (PAGES §4.6.8) over the title (nothing perceived yet: each view's own words) and over the world.
-# Behaviour's six pages (PAGES §4.6.6) over the world alone: settings and shortcuts, the same in every state but for
+# Behaviour's five pages (PAGES §4.6.6) over the world alone: settings and shortcuts, the same in every state but for
 # Pacing's words, which follow the pacing keys; of Reactions the first tab, In battle.
 # First light (PAGES §4.6.10), a flow's step in each state: the notices, this game under a banner, the provider's, the
 # self-test's, and the last.
@@ -73,7 +70,7 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
          ("characters.named", "title"), ("characters.named", "world"), ("characters.named", "starting"),
          ("characters.types", "title"), ("characters.types", "world"),
          ("content", "title"), ("content", "world"), ("content", "starting"), ("docs", "title"),
-         ("tools.report", "title"), ("tools.report", "world"), ("ai.requests", "title"), ("ai.requests", "world"),
+         ("tools.report", "title"), ("tools.report", "world"),
          ("ai.payloads", "title"), ("ai.payloads", "world"),
          ("home", "world"), ("system.performance", "title"), ("system.performance", "world"),
          ("system.traces", "title"), ("system.traces", "world"), ("characters.playthrough", "title"),
@@ -83,7 +80,7 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
          ("history.world", "title"), ("history.world", "world"), ("encyclopedia", "title"), ("encyclopedia", "world"),
          ("characters.journey", "title"),
          ("characters.journey", "world"), ("tools.monitor", "title"), ("tools.monitor", "world"),
-         ("behaviour.conversation", "world"), ("behaviour.speaking", "world"), ("behaviour.combat", "world"),
+         ("behaviour.conversation", "world"), ("behaviour.speaking", "world"),
          ("behaviour.awareness", "world"), ("behaviour.reactions", "world"), ("behaviour.pacing", "world"),
          ("settings.interface", "title"), ("setup", "starting"), ("setup", "banner"), ("setup", "title"),
          ("setup", "multiplayer"), ("setup", "world"))

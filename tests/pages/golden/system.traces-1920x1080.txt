@@ -206,9 +206,9 @@ fill    ground.2      340, 631 1540x163  r5 clip1
 stroke  rule          340, 631 1540x163  r5 w1 clip1
 text    gold          365, 651   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 681  476x1    clip1
-text    ink.hi        380, 691   75x28   clip1 glyphs 8 "Requests"
-text    ink.mute      380, 719  447x25   clip1 glyphs 42 "Every model call this session and what it cost. AI › "
-text    ink.mute      380, 744  397x25   clip1 glyphs 40 "Payloads shows what each one sent and received."
+text    ink.hi        380, 691   75x28   clip1 glyphs 8 "Payloads"
+text    ink.mute      380, 719  422x25   clip1 glyphs 41 "What this session's model calls came to, and what "
+text    ink.mute      380, 744  354x25   clip1 glyphs 34 "each one sent and got back, word for word."
 segment gold          809, 705   14x0    w2 clip1 v
 segment gold          818, 700    5x5    w2 clip1 v
 segment gold          818, 705    5x5    r1 w2 clip1 ^
@@ -236,4 +236,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 237 items, 7912 vertices, 25626 indices, 4 commands; check_draw_list: passes
+# 237 items, 7884 vertices, 25584 indices, 4 commands; check_draw_list: passes

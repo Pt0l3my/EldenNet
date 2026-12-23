@@ -939,7 +939,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       facts.saved = saved_facts(s);   // and, with the game closed, whose they may be
       // Content packs (PAGES §4.6.9): the loads recorded so far (conversation.cpp, profiles.cpp); none before one.
       facts.content = s.content_view.revision != 0 ? &s.content_view : nullptr;
-      // AI › Requests and Home's Model calls (the record, ai.cpp), and Pause AI's state as the core holds it (D15).
+      // AI › Payloads and Home's line on the calls (the record, ai.cpp), and Pause AI's state as the core holds it (D15).
       facts.calls = &ai_calls(s);
       facts.ai_paused = ai_paused(s);
       // AI › Payloads (O183): the kept rows' payloads, joined to the record as it stands now.

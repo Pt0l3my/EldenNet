@@ -338,9 +338,77 @@ void received_blocks(json& blocks, const pr::PayloadRequest& r, const Shown& ans
   if (!facts.empty()) blocks.push_back(json{{"list", std::move(facts)}});
 }
 
+// The words of a text, whatever stands between them.
+std::string words_of(std::string_view text) {
+  std::string out;
+  bool gap = false;
+  for (const char c : text) {
+    if (c == ' ' || c == '\n' || c == '\t' || c == '\r') {
+      gap = !out.empty();
+      continue;
+    }
+    if (gap) out.push_back(' ');
+    gap = false;
+    out.push_back(c);
+  }
+  return out;
+}
+
+// The light check's catches in one call (O224), by what came of each, with the keys' short ids, never a word; empty
+// with none.
+std::string light_words(const pr::CallRow& r) {
+  std::string out;
+  for (std::size_t i = 0; i < pr::kLightEnds; ++i) {
+    if (r.light[i] == 0) continue;
+    out += (out.empty() ? "" : ", ") + std::to_string(r.light[i]) + " " + pr::words(static_cast<pr::LightEnd>(i));
+  }
+  if (!out.empty() && !r.light_ids.empty()) {
+    out += " (keys";
+    for (const std::string& id : r.light_ids) out += " " + id;
+    out += ")";
+  }
+  return out;
+}
+
+// What EldenNet made of the answer, by the calls' record (O239): the words that reached the screen, unless they are the
+// answer's own, and what the light check caught.
+void made_blocks(json& blocks, const pr::PayloadCall& c, const pr::CallRow& r) {
+  const std::string seen = words_of(r.text);
+  const bool cut = r.text.size() + 4 >= pr::kCallTextMaxBytes;  // the record keeps no more of it than that
+  const bool same = seen.empty() || std::ranges::any_of(c.requests, [&](const pr::PayloadRequest& q) {
+                      const std::string answer = words_of(q.content);
+                      return cut ? answer.starts_with(seen) : answer == seen;
+                    });
+  const std::string light = light_words(r);
+  if (same && light.empty()) return;
+  blocks.push_back(heading("What EldenNet made of it", 2));
+  if (!same) {
+    blocks.push_back(heading("Shown on the screen", 3));
+    code(blocks, payload_scrubbed(r.text));
+  }
+  if (!light.empty()) blocks.push_back(json{{"list", json::array({"Light check: " + light})}});
+}
+
+// A call of the record's that kept no payload, a model list's always: its figures alone.
+json figures_of(const pr::CallRow& r) {
+  json blocks = json::array(
+      {paragraph("Only this call's figures are kept, not what was sent and what came back.")});
+  json facts = json::array();
+  if (!r.provider.empty()) facts.push_back("Provider: " + r.provider);
+  std::string time;
+  if (r.first_token_ms >= 0) time = "the answer began after " + seconds(r.first_token_ms);
+  if (r.total_ms >= 0) time += (time.empty() ? "" : "; ") + seconds(r.total_ms) + " in all";
+  if (!time.empty()) facts.push_back("Time: " + time);
+  facts.push_back("Ended: " + (r.outcome == pr::CallOutcome::Waiting ? std::string("Not yet: waiting.")
+                                                                      : ended_words(r.error, r.http_status)));
+  blocks.push_back(json{{"list", std::move(facts)}});
+  return json{{"title", within(clock_of(r.at_ms) + " · " + std::string(pr::words(r.purpose)), kDocHeadingMax)},
+              {"blocks", std::move(blocks)}};
+}
+
 // The call's document with its texts as `t` keeps them. Received is built first, so that the messages (the only
 // blocks there can be many of) take only the blocks left, less kHeadRoom for each later request's settings.
-json document_of(const pr::PayloadCall& c, const CallTexts& t) {
+json document_of(const pr::PayloadCall& c, const pr::CallRow* row, const CallTexts& t) {
   const bool several = c.requests.size() > 1;
   json received = json::array();
   for (std::size_t i = 0; i < c.requests.size(); ++i) {
@@ -349,6 +417,7 @@ json document_of(const pr::PayloadCall& c, const CallTexts& t) {
   if (c.requests_cut > 0) {
     received.push_back(paragraph("Later requests not kept: " + std::to_string(c.requests_cut) + " more."));
   }
+  if (row != nullptr) made_blocks(received, c, *row);
   constexpr std::size_t kHeadRoom = 24;  // a request's heading, its four attempts' settings and its notes
   json blocks = json::array();
   for (std::size_t i = 0; i < c.requests.size(); ++i) {
@@ -394,10 +463,10 @@ json payload_gone() { return json{{"blocks", json::array({paragraph("This call i
 namespace {
 
 // The call's document within kPayloadDocMax: cut, one text at a time, until it fits (payloads.hpp).
-json payload_document(const pr::PayloadCall& c) {
+json payload_document(const pr::PayloadCall& c, const pr::CallRow* row) {
   CallTexts t = texts_of(c);
   for (int round = 0; round < 64; ++round) {
-    json doc = document_of(c, t);
+    json doc = document_of(c, row, t);
     const std::size_t size = published_size(doc);
     if (size <= kPayloadDocMax) return doc;
     Shown* s = next_cut(t);
@@ -462,8 +531,10 @@ namespace {
 
 // ---- The list's row ----
 
-json payload_row(const pr::PayloadCall& c, const pr::CallRow* timed) {
-  json row{{"id", std::to_string(c.row)},
+// A call's line from what both of its records hold: Call is the calls' record's or the payloads'.
+template <class Call>
+json line_of(std::uint64_t id, const Call& c) {
+  json row{{"id", std::to_string(id)},
            {"call", pr::words(c.purpose)},
            {"ended", pr::words(c.outcome)},
            {"time", clock_of(c.at_ms)},
@@ -473,20 +544,32 @@ json payload_row(const pr::PayloadCall& c, const pr::CallRow* timed) {
     tone(row, "job_tone", job_tone(c.slot));
   }
   if (!c.speaker.empty()) row["who"] = c.speaker;
-  if (!c.model.empty()) row["model"] = c.model;
+  // A model list names no model: the provider asked stands there.
+  if (!c.model.empty() && pr::shown_model(c.model)) {
+    row["model"] = c.model;
+  } else if (!c.provider.empty()) {
+    row["model"] = c.provider;
+  }
   tone(row, "ended_tone", outcome_tone(c.outcome));
-  if (timed == nullptr) return row;
+  return row;
+}
+
+json payload_row(const pr::CallRow& c) {
+  json row = line_of(c.id, c);
   // First words: how soon they were on the screen, or, for a call that shows none, how soon its answer began.
-  if (const std::int64_t first = timed->first_page_ms >= 0 ? timed->first_page_ms : timed->first_token_ms; first >= 0) {
+  if (const std::int64_t first = c.first_page_ms >= 0 ? c.first_page_ms : c.first_token_ms; first >= 0) {
     row["first"] = seconds(first);
     row["first_ms"] = first;
-    tone(row, "first_tone", speed_tone(*timed));
+    tone(row, "first_tone", speed_tone(c));
   }
-  if (timed->total_ms >= 0) {
-    row["total"] = seconds(timed->total_ms);
-    row["total_ms"] = timed->total_ms;
+  if (c.total_ms >= 0) {
+    row["total"] = seconds(c.total_ms);
+    row["total_ms"] = c.total_ms;
   }
-  if (timed->tokens() >= 0) row["tokens"] = grouped(static_cast<std::uint64_t>(timed->tokens()));
+  if (c.tokens() >= 0) {
+    row["tokens"] = grouped(static_cast<std::uint64_t>(c.tokens()));
+    row["tokens_sum"] = c.tokens();
+  }
   return row;
 }
 
@@ -494,15 +577,10 @@ json payload_row(const pr::PayloadCall& c, const pr::CallRow* timed) {
 
 json payloads_body(const proto::PayloadsView* view, const proto::CallsView* calls) {
   json rows = json::array();
-  if (view != nullptr) {
-    for (const pr::PayloadCall& c : view->calls) {
-      const pr::CallRow* timed = nullptr;
-      if (calls != nullptr) {
-        const auto it = std::ranges::find(calls->rows, c.row, &pr::CallRow::id);
-        if (it != calls->rows.end()) timed = &*it;
-      }
-      rows.push_back(payload_row(c, timed));
-    }
+  if (calls != nullptr) {
+    for (const pr::CallRow& c : calls->rows) rows.push_back(payload_row(c));
+  } else if (view != nullptr) {  // no record of the calls to hand: the payloads' own words
+    for (const pr::PayloadCall& c : view->calls) rows.push_back(line_of(c.row, c));
   }
   const auto column = [](const char* id, const char* label, json more = json::object()) {
     json out{{"id", id}, {"label", label}};
@@ -520,10 +598,16 @@ json payloads_body(const proto::PayloadsView* view, const proto::CallsView* call
       {"rows", std::move(rows)}};
 }
 
-json payload_body(const proto::PayloadsView* view, std::string_view key) {
-  const std::uint64_t row = payload_row(key);
-  const pr::PayloadCall* c = view != nullptr && row != 0 ? view->find(row) : nullptr;
-  return c == nullptr ? payload_gone() : payload_document(*c);
+json payload_body(const proto::PayloadsView* view, const proto::CallsView* calls, std::string_view key) {
+  const std::uint64_t id = payload_row(key);
+  if (id == 0) return payload_gone();
+  const pr::PayloadCall* c = view != nullptr ? view->find(id) : nullptr;
+  const pr::CallRow* row = nullptr;
+  if (calls != nullptr) {
+    const auto it = std::ranges::find(calls->rows, id, &pr::CallRow::id);
+    if (it != calls->rows.end()) row = &*it;
+  }
+  return c != nullptr ? payload_document(*c, row) : row != nullptr ? figures_of(*row) : payload_gone();
 }
 
 }  // namespace en::overlay

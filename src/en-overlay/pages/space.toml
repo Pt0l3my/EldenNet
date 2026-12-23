@@ -22,14 +22,13 @@
 # Docs and Tools › Bug report (S11.4.a), on GraceUI 0.2.44 (D251, protocol 1.12): the bundled documents as a master
 # page whose one section holds the chosen row's document, with a search on the list's titles and headings (D250); and a
 # bug report's preview, the player's words in a prose field and the bundle's parts, the optional ones switched.
-# AI › Requests and Home's Model calls card (S11.4.a), on GraceUI 0.2.46 (D252, protocol 1.13, which an older GraceUI
-# reads past): every model call this session as a table with its filter bar (D250), the session's usage as tiles, both
-# pages live (Live updates holds them), and Pause AI for this session as a quick switch of the space's own.
+# The model calls' figures, over AI › Payloads' list and on Home (S11.4.a; O239), on GraceUI 0.2.46 (D252, protocol
+# 1.13, which an older GraceUI reads past): the session's usage as tiles, both pages live (Live updates holds them), and
+# Pause AI for this session as a quick switch of the space's own.
 # System › Performance and System › Traces (S11.4.a), on the same: EldenNet's own steps' times this session against
 # C3's limits, and what this version keeps; and how long each line took to reach the screen against C5's targets. Both
 # live, and both with EldenNet's own figures alone.
-# On GraceUI 0.2.49 and 0.2.50 (D256, D257; protocol 1.15 and 1.16): Requests' and Home's card's Why and Text shown in
-# each row's drawer, Pause AI as Home's header switch beside its quick switch, and Logs' filter bar on its log tail (a
+# On GraceUI 0.2.49 and 0.2.50 (D256, D257; protocol 1.15 and 1.16): Pause AI as Home's header switch beside its quick switch, and Logs' filter bar on its log tail (a
 # level filter and a search in the scrubbed tail, in place of PAGES' level tiles), which an older GraceUI refuses.
 # The rail holds every category of PAGES §4.2.1 in its order; a category with no page yet holds none,
 # and GraceUI shows no category that is empty (D173). Every word a player reads here is a draft for the owner's review
@@ -142,18 +141,14 @@ shape = "state"
 id = "wizard"
 shape = "state"
 
-# AI › Requests' and Home's Model calls card's (GraceUI DESIGN §6.5's `calls` and `usage`; GraceUI proposal 0012 §7):
-# `calls` the whole set kept, a member per table (D185's props.field), `usage` the tiles and the hour's line.
-
-[[topic]]
-id = "calls"
-shape = "state"
+# The session's model calls in figures (GraceUI DESIGN §6.5's `usage`; O239): the tiles and the hour's line over AI ›
+# Payloads' list, and Home's one line on the calls.
 
 [[topic]]
 id = "usage"
 shape = "state"
 
-# AI › Payloads' (PAGES §4.6.2; O183 to O187): `payloads`, the calls kept as the page's list, and
+# AI › Payloads' (PAGES §4.6.2; O183 to O187): `payloads`, every call the record keeps as the page's list, and
 # the family `payload`, each call's prompt as sent and whole answer as received, keyed by the record's row id: private
 # (GraceUI D274), since it holds the player's and the model's words (invariant 1's one exception, PAGES §3).
 
@@ -494,7 +489,7 @@ pages = ["home"]
 id = "ai"
 name = "AI"
 icon = "spark"
-pages = ["ai.providers", "ai.models", "ai.selftest", "ai.requests", "ai.payloads"]
+pages = ["ai.providers", "ai.models", "ai.selftest", "ai.payloads"]
 
 [[category]]
 id = "voice"
@@ -530,7 +525,7 @@ pages = ["encyclopedia"]
 id = "behaviour"
 name = "Behaviour"
 icon = "sliders"
-pages = ["behaviour.conversation", "behaviour.speaking", "behaviour.combat", "behaviour.awareness", "behaviour.reactions", "behaviour.pacing"]
+pages = ["behaviour.conversation", "behaviour.speaking", "behaviour.awareness", "behaviour.reactions", "behaviour.pacing"]
 
 [[category]]
 id = "system"
@@ -1959,13 +1954,13 @@ category = "system"
 name = "Traces"
 description = "How long each line took, from its request to the screen."
 increment = "0.2"
-related = ["ai.requests", "ai.selftest", "settings.developer"]
+related = ["ai.payloads", "ai.selftest", "settings.developer"]
 help.purpose = "See how quickly each line reached the screen this session, against EldenNet's targets."
 help.steps = [
   "Read the tiles: how soon half the lines show, how soon 9 in 10 do (from 10 lines on), and how many there were.",
   "The sentence under them says what EldenNet aims for where your Conversation model runs, and whether it does.",
   "Read Lines: each line's wait to be sent, its first token, its first page on screen, its total and its verdict.",
-  "Quick is a first page within 1.6 s, acceptable within 3.0 s, slow beyond. AI › Requests says how each call ended.",
+  "Quick is a first page within 1.6 s, acceptable within 3.0 s, slow beyond. AI › Payloads says how each call ended.",
 ]
 
 [[page.sections]]
@@ -2293,64 +2288,8 @@ id = "earlier"
 title = "Earlier runs this session"
 blocks = [{ kind = "component", component = "table", topic = "selftest", props = { empty = "No earlier run this session." } }]
 
-# AI › Requests (PAGES §4.6.2): the session's usage as tiles, cost only where a provider reported one (D18), and the
-# hour's line; every call kept as a table with its filter bar (GraceUI D250: by job, purpose and outcome, sorted on the
-# rows' hidden keys, no search, by PV4). Why a call failed and the text shown are each row's drawer (GraceUI D256),
-# which holds only what the row holds; no prompt, unshown text or base URL is ever in a row (invariant 1).
-[[page]]
-id = "ai.requests"
-live = true  # its topics move by themselves: Live updates holds them (GraceUI D252)
-category = "ai"
-name = "Requests"
-description = "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
-increment = "0.2"
-related = ["ai.payloads", "ai.models", "system.traces", "system.logs"]
-help.purpose = "See every call EldenNet made to a model this session: what it was for, how long it took, how it ended."
-help.steps = [
-  "Read the tiles: this session's calls, the tokens they used, the failures, and the last hour's calls for lines people say unasked.",
-  "Narrow the table to one job, purpose or outcome, and sort it by time, first token, total or tokens.",
-  "Open a row for Why, what went wrong, and Text shown: a reply's text once it reached the screen, and nothing else.",
-  "With Developer views on (Settings › Developer), the next start keeps the last 200 calls rather than 20.",
-]
-
-[[page.sections]]
-id = "now"
-title = "Now"
-blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.status" }]
-
-[[page.sections]]
-id = "usage"
-title = "This session"
-
-[[page.sections.blocks]]
-kind = "component"
-component = "stat_tiles"
-topic = "usage"
-
-[[page.sections.blocks]]
-kind = "component"
-component = "computed_sentence"
-topic = "usage"
-
-[[page.sections]]
-id = "calls"
-title = "Calls"
-description = "Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole."
-
-[[page.sections.blocks]]
-kind = "component"
-component = "table"
-topic = "calls"
-props = { field = "requests", empty = "No model call yet this session." }
-
-[page.sections.blocks.filter_bar]
-filters = [{ column = "slot", label = "Job" }, { column = "purpose", label = "Purpose" },
-           { column = "outcome", label = "Outcome" }]
-sort = [{ key = "at_ms", label = "Time", direction = "descending" }, { key = "first_token_ms", label = "First token" },
-        { key = "total_ms", label = "Total" }, { key = "tokens", label = "Tokens", direction = "descending" }]
-
-# AI › Payloads (PAGES §4.6.2; O183 to O187; proposal 0007 §9; roadmap S13.2.k): each call the record keeps (20, or 200
-# with Developer views) as a line of one compact list, its speeds and how it ended in sight (the owner's word of
+# AI › Payloads (PAGES §4.6.2; O183 to O187, O239; proposal 0007 §9; roadmap S13.2.k): the session's figures (cost only
+# where a provider reported one, D18), then each call the record keeps (20, or 200 with Developer views) as a line of one compact list, its speeds and how it ended in sight (the owner's word of
 # 2026-12-22; GraceUI 0.2.149's row_detail and tones), and below the line a player opens the call's payload:
 # its requests exactly as they were sent and its answers exactly as they came, the reasoning and all the
 # speech pipeline removed included, a regeneration as a request of its own. Both views, no gate and no ribbon (O185 b,
@@ -2363,13 +2302,13 @@ id = "ai.payloads"
 live = true  # its topics move by themselves: Live updates holds them (GraceUI D252)
 category = "ai"
 name = "Payloads"
-description = "What each model call sent and what came back, word for word."
+description = "What this session's model calls came to, and what each one sent and got back, word for word."
 increment = "0.2"
-related = ["ai.requests", "tools.workshop"]
+related = ["ai.models", "system.traces", "tools.workshop"]
 help.purpose = "Read exactly what EldenNet sent to a model, and exactly what the model answered, for each call kept."
 help.steps = [
-  "Read the list, a line for each call, the newest first: what it was for, its speed, its tokens and how it ended.",
-  "Narrow it to one job or one ending, or sort it by time, by first words or by the time in all.",
+  "Read the figures at the top: this session's calls, the tokens they used, and how many failed.",
+  "Under Calls, each call has a line: what it was for, its speed, its tokens and how it ended. Narrow or sort it as you like.",
   "Open a call: Sent holds its settings and each message as the model read it, Received the whole answer as it came.",
   "A reply EldenNet asked for again shows two requests: the first one, then the regeneration.",
   "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the game closes.",
@@ -2378,6 +2317,11 @@ help.steps = [
 # An opened call is one document (GraceUI D251): Sent, its settings and its messages, and beside it Received, the
 # answer, the reasoning and how it ended; each text in code blocks, line breaks kept, within the document's caps
 # (payloads.hpp).
+[[page.sections]]
+id = "usage"
+title = "This session"
+blocks = [{ kind = "component", component = "stat_tiles", topic = "usage" }, { kind = "component", component = "computed_sentence", topic = "usage" }]
+
 [[page.sections]]
 id = "calls"
 title = "Calls"
@@ -2394,7 +2338,8 @@ row_detail = { family = "payload", key = "id" }
 filters = [{ column = "job", label = "Job" }, { column = "ended", label = "How it ended" }]
 sort = [{ key = "at_ms", label = "Time", direction = "descending" },
         { key = "total_ms", label = "In all", direction = "descending" },
-        { key = "first_ms", label = "First words", direction = "descending" }]
+        { key = "first_ms", label = "First words", direction = "descending" },
+        { key = "tokens_sum", label = "Tokens", direction = "descending" }]
 
 # ---- Characters › Named NPCs (PAGES §4.6.4; NPC §4.7; S7.2.b): the roster as the master list (D215), the chosen row's
 # general profile and the player's own notes on it in an editor (D217). PAGES ships the page in 0.3 for the pilot; it
@@ -2870,8 +2815,8 @@ id = "replies"
 title = "Their replies"
 blocks = [{ kind = "settings", keys = ["knowledge.lines"] }]
 
-# ---- Behaviour › Speaking up (PAGES §4.6.6), increment 0.4: who speaks unasked, and each kind of line they start, its
-# reactions' rows as shortcuts to Reactions. Its words are drafts for the owner's review.
+# ---- Behaviour › Speaking up (PAGES §4.6.6; O239), increment 0.4: who speaks unasked, and each kind of line they start,
+# its reactions' switches as shortcuts to Reactions, where their waits stand. Its words are drafts for the owner's review.
 
 [[page]]
 id = "behaviour.speaking"
@@ -2883,7 +2828,7 @@ related = ["behaviour.conversation", "behaviour.reactions", "behaviour.pacing", 
 help.purpose = "Choose who may start talking on their own. Replies to you are never affected."
 help.steps = [
   "Turn named characters, everyone else, or talk among themselves on or off at the top of each part.",
-  "Under each kind of line, set whether they may start it and how long they wait before the next.",
+  "Under each kind of line, set whether they may start it. Reactions has the rest: the moments of a fight, and how long each waits before the next.",
   "Pacing sets how much may be said in all, whoever says it.",
 ]
 
@@ -2895,12 +2840,12 @@ blocks = [{ kind = "settings", keys = ["features.speak_up", "features.barks"] },
 [[page.sections]]
 id = "you"
 title = "To you"
-blocks = [{ kind = "shortcuts", keys = ["reactions.greet_player.on", "reactions.greet_player.cooldown_s", "reactions.stage_talk.on", "reactions.stage_talk.cooldown_s", "reactions.news.on", "reactions.news.cooldown_s"] }]
+blocks = [{ kind = "shortcuts", keys = ["reactions.greet_player.on", "reactions.stage_talk.on", "reactions.news.on"] }]
 
 [[page.sections]]
 id = "among"
 title = "Among themselves"
-blocks = [{ kind = "settings", keys = ["features.npc_to_npc"] }, { kind = "shortcuts", keys = ["reactions.greet_npc.on", "reactions.greet_npc.cooldown_s", "reactions.answer.on", "reactions.answer.cooldown_s", "range.hear_m"] }]
+blocks = [{ kind = "settings", keys = ["features.npc_to_npc"] }, { kind = "shortcuts", keys = ["reactions.greet_npc.on", "reactions.answer.on", "range.hear_m"] }]
 
 [[page.sections]]
 id = "thoughts"
@@ -2910,39 +2855,7 @@ blocks = [{ kind = "settings", keys = ["autonomy.enabled", "autonomy.period_s"] 
 [[page.sections]]
 id = "rest"
 title = "At rest"
-blocks = [{ kind = "shortcuts", keys = ["reactions.idle.on", "reactions.idle.cooldown_s", "pacing.idle_max"] }]
-
-# ---- Behaviour › Combat (PAGES §4.6.6; O42), increment 0.4: a hub, each row a shortcut to its home (D47). The kinds'
-# own switches join it with Characters › NPC types.
-
-[[page]]
-id = "behaviour.combat"
-category = "behaviour"
-name = "Combat"
-description = "Lines in a fight, on either side, great foes included."
-increment = "0.4"
-related = ["behaviour.reactions", "behaviour.pacing", "ai.models", "characters.types"]
-help.purpose = "Everything about lines in a fight, in one place. Each row is kept on another page, and changes there too."
-help.steps = [
-  "Turn call-outs in a fight on or off for everyone but named characters.",
-  "Choose which moments of a fight make people speak.",
-  "Set how often they may, and how close you must be to see it.",
-]
-
-[[page.sections]]
-id = "who"
-title = "Who speaks"
-blocks = [{ kind = "shortcuts", keys = ["features.barks", "pools.max_jobs_per_session"] }]
-
-[[page.sections]]
-id = "moments"
-title = "In a fight"
-blocks = [{ kind = "shortcuts", keys = ["reactions.engaged.on", "reactions.struck_hard.on", "reactions.low_hp.on", "reactions.ally_fell.on", "reactions.foe_fell.on", "reactions.player_fell.on", "reactions.foe_fled.on", "reactions.foe_healed.on"] }]
-
-[[page.sections]]
-id = "often"
-title = "How often, and how near"
-blocks = [{ kind = "shortcuts", keys = ["pacing.group_gap_s", "pacing.fight_max", "range.fight_m"] }]
+blocks = [{ kind = "shortcuts", keys = ["reactions.idle.on", "pacing.idle_max"] }]
 
 # ---- Behaviour › Awareness (PAGES §4.6.6; O35, O40), increment 0.4: what people know of how they and others are.
 
@@ -3087,7 +3000,7 @@ category = "tools"
 name = "Event monitor"
 description = "What EldenNet decided about each line somebody had a mind to say: why it did or did not play."
 increment = "0.4"
-related = ["history.events", "behaviour.reactions", "behaviour.pacing", "ai.requests"]
+related = ["history.events", "behaviour.reactions", "behaviour.pacing", "ai.payloads"]
 help.purpose = "Find out why somebody spoke, or why they stayed quiet."
 help.steps = [
   "Read Decisions from the top: the newest moment somebody might have said something.",

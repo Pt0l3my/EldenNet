@@ -80,7 +80,7 @@ a dynamic initialiser or an exit-time destructor (ARCH §3.1, §1.7).
   `profile draft` and `decision` (a decision call's, ARCH §11.8) are our purposes beside PAGES' six. Plain data that en-core
   builds and en-overlay's space publishes: never a prompt, an unshown answer, a key, a base URL or a server's message.
   `Usage` carries `cost` (-1: not reported) since the record came. A row also holds System › Traces' two times, its
-  queue and a line's first page shown, which AI › Requests does not show.
+  queue and a line's first page shown, which AI › Payloads' list shows as its first words.
 - **AI › Models' Prepared lines card** (`pools.hpp`; PAGES §4.6.2; NPC §9.5): `PoolsView`, the bark pools' state
   (`PoolState`, the first that holds in the core's order), the batch in flight's kind, whether Prepare lines now runs,
   the session's batches within the cap and outside it, the batches filled and the moments that failed twice, and a
