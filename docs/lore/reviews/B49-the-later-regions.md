@@ -38,3 +38,12 @@ town" now ask about the place the two stand in. "Mends the ring" stands for the 
 Please look at two things: whether "this castle" and "this town" can pull a line about the wrong place, when the
 talk is of another castle; and whether "puppet" brings the academy's guards into a talk about a certain sorcerer's
 puppets, which would be a hint to neither.
+
+## Read by the Engine (2026-12-23, K475), from the code and the lines, before the merge
+
+- **"This castle", "this town", "this village":** kept. They can match when the talk is of another castle, and do
+  little harm: they open nothing, give at most 3 points to lines on the speaker's own region, and only for words the
+  talk has not named.
+- **"Puppet":** harmless to the secret, since the line is open to its audience anyway. Whether a model runs the two
+  kinds of puppet together is not known. One question on puppets to each of the two characters goes into V14's or
+  V18's scenarios.

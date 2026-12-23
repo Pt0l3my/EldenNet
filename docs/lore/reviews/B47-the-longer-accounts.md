@@ -50,3 +50,17 @@ Each sign has its number today, so all ten can open.
 Please read them for three things: a secret in an open account; a fact that a player's own road could make untrue;
 and a sentence too near the game's own text. The library's lines on the same matters are the shorter word and stand
 first on the page.
+
+## Read by the Engine (2026-12-23, K475)
+
+No secret in the six open accounts, and no sentence too near the game's own. Three sentences changed, in the
+Engine's tree:
+
+- **The burning:** the account said that such a fire wakes only for a life given to it. That is untrue on one road,
+  where the Tarnished brings a flame of their own. It now says that the fire was given what it asked for. The point
+  above on whose life lit the forge is replaced by this one.
+- **The battle of Caelid:** "General Radahn" is "Radahn", since no text of the library gives him the title.
+- **The ash:** "was not yet a dead one" fell under the rule against telling what has not happened yet, and is said
+  as what did.
+
+A note may hold 700 characters now (300 before), and a record's title counts as a name in a note.
