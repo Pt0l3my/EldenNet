@@ -875,7 +875,7 @@ TEST_CASE("O216: the shipped great foes, Lore's forty-three, with the bars the n
   CHECK(files.foes_review == "P20-the-great-foes-file");
   REQUIRE(files.foes.size() == 43);
   std::size_t bosses = 0, regions = 0, personas = 0;
-  std::vector<std::string> unknown;  // no number holds their name, or two do and only one of them is theirs
+  std::vector<std::string> unknown;  // whose fight shows no bar
   for (const KnowledgeFiles::Foe& f : files.foes) {
     if (f.bars.empty() && f.boss.empty()) unknown.push_back(f.key);
     CHECK_MESSAGE(!f.ground.empty(), f.key);
@@ -892,7 +892,7 @@ TEST_CASE("O216: the shipped great foes, Lore's forty-three, with the bars the n
       CHECK_MESSAGE(!f.faced.empty(), f.key);
     }
   }
-  CHECK(unknown == std::vector<std::string>{"gideon", "silver_double", "root_champions", "earth_shadow"});
+  CHECK(unknown == std::vector<std::string>{"earth_shadow"});
   CHECK(bosses == 12);
   CHECK(regions == 0);  // every fight has a number of its own (y1.56)
   CHECK(personas == 1);
@@ -913,6 +913,9 @@ TEST_CASE("O216: the shipped great foes, Lore's forty-three, with the bars the n
   CHECK(key(903575000, "") == "hooded_pair");
   CHECK(key(904950600, "") == "drowned_mariner");
   CHECK(key(904950601, "").empty());  // the lake country's, no step of the road
+  CHECK(key(132400, "") == "gideon");
+  CHECK(key(903320000, "") == "silver_double");
+  CHECK(key(132500, "") == "root_champions");  // under another's name, and it is their fight all the same
   CHECK(key(902100301, "") == "catacomb_assassin");
   CHECK(key(904340540, "") == "cellar_keeper");
   CHECK(key(904340541, "").empty());

@@ -135,6 +135,7 @@ bindings = [
   { param = 523040020, form = "invader", expect_name_id = 130400, verified = true },
   { param = 523040050, form = "boss", expect_name_id = 130401, verified = true },
   { param = 533040100, form = "default", expect_name_id = 130401, verified = true },
+  { bar = 130401, verified = true },
 ]
 
 [[character]]
@@ -276,7 +277,9 @@ bindings = [
 [[character]]
 id = "hugues"
 file = "characters/hugues.toml"
-bindings = []
+bindings = [
+  { bar = 903704520, verified = true },
+]
 boss = true
 
 [[character]]
@@ -393,7 +396,9 @@ boss = true
 [[character]]
 id = "tricia"
 file = "characters/tricia.toml"
-bindings = []
+bindings = [
+  { bar = 903700300, verified = true },
+]
 boss = true
 
 [[character]]
