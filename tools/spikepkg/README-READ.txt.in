@@ -3,21 +3,15 @@ EldenNet, the read-only round (package @LABEL@)
 
 RUN THIS ONE. It replaces every older package: delete their folders.
 
-TWO SHORT JOBS: the first takes about 20 minutes, the second about 5. Each has its own start file, its own list of
-steps and its own folder for its files. Each starts the game, asks a few things of you, and ends when you quit the
-game. EldenNet only reads. In package 53 EldenNet's own reader failed on the names' tables again: my mistake, not
-yours. It took a place in a table for an address. This package tries the names once more with that put right.
+ONE SHORT JOB, about 10 minutes. It starts the game, asks a few things of you, and ends when you quit the game. EldenNet
+only reads. You need two characters: one in its first journey and one in New Game Plus. The two you used for package
+54's second job will do.
 
 
-The two jobs, in this order
----------------------------
+The job
+-------
 
-  1-names.cmd    the names, the places found and a few fights  about 20 minutes
-  2-journey.cmd  the journey's number                          about 5 minutes
-
-You can stop after the first and do the second another day: neither needs the other's files, and a job that goes wrong
-does not spoil the other. Play job 1 with the character of package 53's second job. Job 2 needs two characters: one in
-its first journey and one in New Game Plus. Without one of these, leave job 2 out and tell me.
+  1-journey.cmd  the journey's number, and a first try of the note box  about 10 minutes
 
 
 Before you start
@@ -41,14 +35,14 @@ Before you start
 The steps
 ---------
 
-1. Double-click the job's start file. The game starts. (The launcher asks where eldenring.exe is only if it cannot
-   find it through Steam.) Each start file runs one command, the launcher with the job's own file from the jobs
-   folder: a short text that says what the job reads and what it asks of you. You can open it and read it, but do not
-   change it: the launcher refuses a job file that is not the one this package was made with.
+1. Double-click 1-journey.cmd. The game starts. (The launcher asks where eldenring.exe is only if it cannot find it
+   through Steam.) The start file runs one command, the launcher with the job's own file from the jobs folder: a short
+   text that says what the job reads and what it asks of you. You can open it and read it, but do not change it: the
+   launcher refuses a job file that is not the one this package was made with.
 
 2. AT THE TITLE SCREEN, WAIT. A small panel lists the job's steps. Do not load a save until its first row turns grey
    (about a minute). Meanwhile the launcher takes one test picture of the game's window and says so on its console.
-   In the first job, look at it before you load: it is shot-000000000-test.jpg in the job's shots folder (step 6). It
+   Look at it before you load: it is shot-000000000-test.jpg in the job's shots folder (step 5). It
    must show the title screen and nothing else. If it shows anything you would not send, quit and tell me.
 
 3. DO THE PANEL'S ROWS, ONE AFTER ANOTHER. A row with a time runs by itself. A row that asks you to do something is
@@ -57,21 +51,19 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-     The names         a minute at the title; load and stand still for two minutes; the smith in the Roundtable Hold,
-                       then someone else there: stand close to each for five seconds, without talking; a grace near a
-                       church, a ruin or a fort whose name you have already seen, then that place itself; a place you
-                       have never been to, pressing while the game writes its name; three ordinary enemies felled; then
-                       two minutes of fighting where package 53's second job began.
-                       Never press in a fight: press after it, once no enemy is near.
-     The journey       load a character in its first journey and stand still; load one in New Game Plus and stand
-                       still; load the first again and stand still. Change characters by the game's own menu, to the
-                       title and back, and do not quit the game in between.
+     Load a character in its first journey and stand still.
+     Travel to a grace with no enemy near and try the note box (below).
+     Load a character in New Game Plus and stand still.
+     Load the first character again and stand still.
+
+   Change characters by the game's own menu, to the title and back, and do not quit the game in between.
 
    NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
    otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
    game. THE GAME GOES ON WHILE YOU TYPE, so do it where nothing can reach you. The note is kept with the time, the
-   step and a picture of that moment. Write no name of a person or an account in it. Try it once where you stand safe:
-   if your character moves or a menu opens as you type, the game reads the keys too. Then stop using it and tell me.
+   step and a picture of that moment. Write no name of a person or an account in it. The job has you try it
+   once: if your character moves or a menu opens as you type, the game reads the keys too. Then stop using it and tell
+   me. If your keyboard has no Scroll Lock key, click the panel's last line instead.
 
    When a row says "Not gathered", the panel asks what happened: what was on the screen, and what you did. Answer the
    same way, at that moment or some steps later, or not at all, and go on with the next row. The box never opens by
@@ -80,9 +72,7 @@ The steps
    The box needs the game in a window or borderless window: in exclusive full screen the game may minimise when the box
    takes the keyboard.
 
-   A STEP YOU CANNOT DO may be left out: a place you have never been to, someone else in the Hold, a foe that will not
-   come. Press Pause where you are, go on, and tell me which one. The rest still counts, and so does each job without
-   the other.
+   A STEP YOU CANNOT DO may be left out: press Pause where you are, go on, and tell me which one. The rest still counts.
 
    If a press came at the wrong moment, go on all the same and tell me which one: that is worth more than a fresh start.
 
@@ -90,49 +80,42 @@ The steps
    file then writes a page of the job's pictures for you to look at (foes-sheet.html in the job's folder). It stays
    on your PC.
 
-5. Go on with the next start file, or stop here for today.
-
-6. SEND BACK, when you have done the jobs you mean to do, the whole folder
+5. SEND BACK the whole folder
 
      %APPDATA%\EldenNet\probe
 
-   (type %APPDATA%\EldenNet into Explorer's address bar) with the two folders of this package in it:
+   (type %APPDATA%\EldenNet into Explorer's address bar) with this package's folder in it, job-p55-journey.
 
-     job-p54-names     job-p54-journey
-
-   In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
+   In it: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
    lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
-   (your notes, and the steps you were asked about: open it, and change or remove any line you like) and, in job 2,
+   (your notes, and the steps you were asked about: open it, and change or remove any line you like) and
    lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks
    nothing. You can leave out foes-sheet.html and the older jobs' folders. Of the files that lie in the probe folder
-   itself, send start-files.log and launcher-last.log; the others are older rounds'. Pack with 7-Zip. If the pack is
-   too big to attach, pack and send one job's folder at a time, in the jobs' order: each folder is complete by itself.
+   itself, send start-files.log and launcher-last.log; the others are older rounds'. Pack with 7-Zip.
    If the game ended with an error, add the newest file of %APPDATA%\EldenNet\crashes.
 
-   Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
+   Doing the job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
    then again-2), and the first run's stay as they are. Send both.
 
-7. TELL ME IN THE CHAT, in a line or two: whether the game stuttered, which press went wrong if one did, in job 1 whom
-   you stood by and which places you went to, and in job 2 which journey the second character is in (New Game Plus is
-   the second, and so on). The names of places, people and foes stay in the chat.
+6. TELL ME IN THE CHAT, in a line or two: whether the game stuttered; whether your character moved or a menu opened
+   while you typed in the note box; and which journey the second character is in (New Game Plus is the second, and so
+   on).
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
-do not try that job again: go on with the next one, and send that job's folder as it is. You never need to copy a line
-from the console: everything it says is in the logs, and start-files.log and launcher-last.log are written even when a
+do not try the job again, and send its folder as it is. You never need to copy a line
+from the console: everything it says is in the logs, and start-files.log and launcher-last.log are written even when the
 job did not start. The logs hold numbers and fixed words; the launcher checks their copies too, and withholds a line
 that has a path, an address, or the name your PC knows you or itself by.
 
 
-What each job is after
-----------------------
+What the job is after
+---------------------
 
-  THE NAMES. EldenNet's own reader looks up the names of the people and foes near you, now by the tables' true shape.
-  Beside it, three smaller things: whether a place you have found and one you have not are told apart by a flag, so
-  that EldenNet never speaks of a place you have not seen; whether the list of players holds you alone, which EldenNet
-  asks before it does anything; and whether the game's own mark for the dead can stand on one who lives, as it seemed
-  to once.
   THE JOURNEY. The number that says how often a character has begun the game again. EldenNet's people should know that,
-  and a release needs it. It is found by its difference between two characters.
+  and a release needs it. Package 54 found where it stands, by its difference between two of your characters. Now
+  EldenNet's own reader reads it there, as it will in play, beside the reading that found it.
+  THE NOTE BOX. You asked for it. It has been tried against a stand-in for the game, never in the game itself, and
+  whether the game reads the keys that you type into it can only be seen there.
 
 
 What it reads, and what goes into the files
@@ -140,36 +123,19 @@ What it reads, and what goes into the files
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). Job 2 reads the save data for its one number; job 1 asks for nothing of the
-sheet or the save data.
+data on 22 December ("Allow from now on"). This job reads the save data for the journey's number,
+the play time and the count of deaths.
 
-In every job, as in the rounds before: which of the 217 places in the game's memory holds which of its main objects;
+As in the rounds before: which of the 217 places in the game's memory holds which of its main objects;
 your character and the characters near you, five times a second (health, distance, and the game's own two numbers for
-each; new: how many of them are marked as dead, beside their health); 209 of the game's event flags, once a second; the
+each; and how many of them are marked as dead, beside their health); 209 of the game's event flags, once a second; the
 spots of the game's display that name a character; and the numbers that say which menu is up.
 
-  In every job: EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
+  EldenNet's own reader reads a short list of fields, twenty times a second, by the table of places in
   gal\. The list is in the job's file, by our own labels. The report says when each field changed and to what number.
   Where a field names a character it says only whom: nobody, you, one near you by the number of their kind, or
   another. Your character's name is not on any list and cannot be: the program refuses a job file that asks for it.
-  Job 1: THE TWO STORES OF TABLES, walked twice (at the title, and once you are in the world). Of a text table
-  it reads the header, the groups of ids and the places of the strings. Of a STRING it takes only the length, and no
-  letter is kept. Of a table of numbers it reads the header, the rows' ids and where each row lies, and it makes one
-  number of our own (a mark) from the table's own name. It reads the ROWS of the characters' kinds, and counts for each
-  number in them how often it is the number of a name. Of those rows the report holds counts and one number, the
-  name's: with its table, its length, and whether the text has a "<" or a line's end in it. Never the name.
-  EldenNet's own reader looks the same names up by itself. For that it copies a name into its own memory, as it will in
-  play, counts its letters and lets it go; the report has the count.
-  The report also says how many letters your character's name has, and no letter of it. The picture you sent me shows
-  that the count is right, so I ask no more about it.
-  Job 1 adds: TWO OF THE GAME'S TABLES OF ROWS (the graces and the places of the map), searched row by row. Of each the
-  report says which of its columns hold the number of a text or of an event flag, and how many rows do. At each press it
-  notes where you stood in the map, which rows lie within three hundred metres, how far off they are, how long the text
-  of the nearest is, and whether its flag is set.
-  New: EldenNet's own reader says WHERE YOU ARE by the same two tables, at each press and twice a second: the number of
-  the name of the nearest place you have found, or else of the nearest grace you have lit, how far off it is, and how
-  long its name is; and the number of the land's name at the nearest grace. Numbers only: no name, and no text.
-  Job 2 adds: A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
+  A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
   thirty times a second, from the moment your save is loaded until two seconds after the last press: here the save
   data's object of the character that is loaded. The tape also has the camera and the objects of the older tapes.
   Before anything reaches a tape, text is blanked, and so are your character's name and your account's number. The
@@ -177,11 +143,11 @@ spots of the game's display that name a character; and the numbers that say whic
   most.
 
   The pictures: at each press while a save is loaded, when a watched flag or a menu changes, when a bar comes or
-  goes, every ten seconds of a fight, two seconds after some of these, and one each half minute otherwise. At most
-  1,200 and 300 MB a job. Only the game's own window, only while it is in front with no ordinary window over it, and
-  none while the main menu's system page or its status page is up, since both show your character's name. No picture
-  is taken at the title but the test picture, and none at the list of your characters. A picture shows whatever the
-  game showed: other pages with your character's name may be in one, so please look through them. An overlay's
+  goes, every ten seconds of a fight, two seconds after some of these, one each half minute otherwise, and one for each
+  note. At most 1,200 and 300 MB. Only the game's own window, only while it is in front with no ordinary window over
+  it, and none while the main menu's system page or its status page is up, since both show your character's name. No
+  picture is taken at the title but the test picture, and none at the list of your characters. A picture shows whatever
+  the game showed: other pages with your character's name may be in one, so please look through them. An overlay's
   drawing over the game would be in them too.
 
 Where they go: to my scratch folder and nowhere else. The pictures are looked at by me alone and deleted after the
@@ -199,10 +165,10 @@ What it never does
   - It never changes your saves or the game's files (steam_appid.txt aside, which the launcher writes beside the game
     while it starts, and removes; eldennet-launcher.exe --cleanup removes it if a crash left it).
   - It never runs anything else, uses the network, keeps keys or sends anything anywhere. You send the files yourself.
-    The launcher holds two keys while a job runs, Pause and Scroll Lock, and gives them back when the game ends. The
+    The launcher holds two keys while the job runs, Pause and Scroll Lock, and gives them back when the game ends. The
     note box takes the keyboard only while it is open.
   - It never writes a letter of any text, your character's name or your account's number into a report, a table, a tape
-    or a log. The pictures are pictures, and the only files of these jobs that can show one. Your notes are in notes.txt
+    or a log. The pictures are pictures, and the only files of this job that can show one. Your notes are in notes.txt
     alone, in your own words: I read them, write down what they teach me and not the words, and delete the file.
   - When the game's window closes, EldenNet writes its last files and touches nothing of the game after that.
 
@@ -213,12 +179,11 @@ alone, labelled @LABEL@.
 What is in it
 -------------
 
-  1-names.cmd, 2-journey.cmd
-                          The two jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
-  jobs\                   The two jobs' own files: what each job reads and what it asks of you, as plain text.
+  1-journey.cmd           The job's start file. JOBS.json lists it, with its SHA-256 and its folder.
+  jobs\                   The job's own file: what it reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
                           loads EldenNet, shows the panel, takes the pictures and watches the game until it ends.
-  eldennet.dll            EldenNet in the game: the probe build, which runs these jobs and nothing else.
+  eldennet.dll            EldenNet in the game: the probe build, which runs this job and nothing else.
   eldennet-engine.exe     EldenNet's command-line tool: checks a report, and writes the page of a job's pictures.
   gal\                    What the round works from: your game's version, our own numbers and labels, and the table of
                           places found so far. Nothing taken from the game.
@@ -236,7 +201,7 @@ If the game crashes or freezes
     EldenNet; only if the game itself reports a damaged save, copy ER0000.sl2 (and ER0000.sl2.bak) from the newest
     backup back into %APPDATA%\EldenRing\<the same number>\, with the game closed.
   - If the game freezes, close it with Alt+F4, or end eldenring.exe in Task Manager.
-  - Send the files of step 6, the newest crash record included. The next start of the launcher explains it once,
+  - Send the files of step 5, the newest crash record included. The next start of the launcher explains it once,
     if the game was still on screen when it ended.
   - To play normally again, start the game from Steam as usual. Nothing of EldenNet stays loaded.
 
