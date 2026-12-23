@@ -1,8 +1,11 @@
 // The core's side of a persona's own lines (own_lines.hpp, speak.hpp; MEM §12.14; NPC §5.9, §7.8; v0.4 slice 4): the
 // host that answers quest business, the spoken keys and the prompt; this session's record of what the motive reads
 // while the store is not open; and the NpcSaid (P, no conversation) a shown line becomes.
+#include <limits>
+
 #include <nlohmann/json.hpp>
 
+#include "en/augur/audience.hpp"  // audience_size
 #include "en/core/core.hpp"
 #include "en/core/facts.hpp"
 #include "en/core/lived.hpp"
@@ -128,9 +131,10 @@ std::optional<PlayMs> Core::spoke_of(std::size_t persona, std::string_view key) 
   return k->second;
 }
 
-// The persona's own prompt (NPC §7.8): blocks 1 to 5b as a reply's, block 7 at its stage (no since-line or cue: a
-// greeting's news cue waits), block 8 from the store, block 9's time of day and "just now" lines, then the task. Block 6 (c), the persona's
-// own recent lines, waits for the memory job's "said unasked" notes.
+// The persona's own prompt (NPC §7.8): blocks 1 to 5b as a reply's, block 6 (a) the last talk's lines, as a new talk's
+// first reply has them, block 7 at its stage (no since-line or cue: a greeting's news cue waits), block 8 from the
+// store, block 9's time of day and "just now" lines, then the task. Block 6 (c), the persona's own recent lines, waits
+// for the memory job's "said unasked" notes.
 std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const UnaskedTask& task) const {
   if (!content_loaded_ || persona >= directory_.size()) return std::nullopt;
   const Persona& p = directory_.persona(persona);
@@ -147,9 +151,29 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
   std::optional<TarnishedBlock> tarnished;
   const std::string looks = p.sees() ? directory_.pack().tarnished_seen : std::string();
   if (!looks.empty()) tarnished.emplace().looks = looks;  // without the store: the player's own words of them alone
+  std::vector<Turn> earlier;
+  if (store_.mode() == StorePath::Mode::Off) {
+    for (const LoggedEvent& e : log_.last_lines(p.id, std::numeric_limits<proto::ConvId>::max(), 6)) {
+      earlier.push_back(Turn{e.kind == Commit::Kind::PlayerSaid ? Turn::Who::Tarnished : Turn::Who::Persona, e.text});
+    }
+    if (earlier.empty()) {
+      BlockNow first;
+      first.looks = looks;
+      tarnished = tarnished_block(nullptr, nullptr, first, {});  // never spoken with, said outright
+    }
+  }
   if (store_.mode() == StorePath::Mode::Open) {
     const auto f = store_.facts().find(p.id);
     const MemoryBundle* bundle = store_.bundle(p.id);
+    if (bundle != nullptr) {
+      for (const proto::StoredEvent& e : bundle->prev_tail) {
+        if (e.text) earlier.push_back(Turn{e.kind == "PlayerSaid" ? Turn::Who::Tarnished : Turn::Who::Persona, *e.text});
+      }
+    }
+    if (const proto::FactRow* met = f != store_.facts().end() ? find_fact(f->second, fact::kStageSeen) : nullptr) {
+      const std::size_t stage = persona_stage(persona);
+      ctx.earlier_moved_on = !earlier.empty() && stage < p.stages.size() && met->value != p.stages[stage].id;
+    }
     BlockNow at;
     at.pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
     at.looks = looks;
@@ -170,6 +194,7 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
     }
   }
   ctx.tarnished = tarnished ? &*tarnished : nullptr;
+  ctx.earlier = earlier;
   if (persona < known_.personas.size()) {
     ctx.tied = known_.personas[persona].tied;
     ctx.land = known_.personas[persona].land;
@@ -321,6 +346,36 @@ std::string Core::actor_named(const augur::ActorRef& r) const {
       break;
   }
   return {};
+}
+
+std::optional<HeardLine> Core::overhear(proto::ChrHandle speaker, std::string_view text,
+                                        const std::optional<augur::ActorRef>& to) {
+  HeardLine l;
+  for (const augur::Tracker& t : augur_.world().trackers()) {
+    if (!t.present || t.handle != speaker) continue;
+    augur::NpcSaid said;
+    said.speaker = augur::ActorRef::of(t.subject, t.handle);
+    said.to = to;
+    said.text = std::make_shared<const std::string>(text);
+    said.pages = 1;
+    l.speaker_name = actor_named(said.speaker);
+    if (to) l.to_name = actor_named(*to);
+    l.ev.id = augur_.next_id();
+    l.ev.t_mono_ms = heard_at_;
+    l.ev.source = augur::SourceId::Subscriber;
+    l.ev.subject = said.speaker;
+    l.ev.object = to;
+    l.ev.event_class = augur::Class::P;
+    l.ev.radius = augur::Radius::Speech;
+    l.ev.kind = std::move(said);
+  }
+  if (l.speaker_name.empty()) return std::nullopt;
+  augur_.resolve_audience(l.ev, view_);
+  if (augur::audience_size(l.ev) == 0) return std::nullopt;
+  l.at = heard_at_;
+  l.until = heard_at_ + static_cast<Mono>(triggers_.limits().heard_ttl_s * 1000.0f + 0.5f);
+  heard_.add(l);
+  return l;
 }
 
 std::vector<std::string> Core::just_now(std::size_t persona, Mono at, const augur::EventId* moment) const {

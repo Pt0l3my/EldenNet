@@ -1166,6 +1166,12 @@ struct Conversation::Impl {
         moved_on = seen != nullptr && stage < p.stages.size() && seen->value != p.stages[stage].id;
       }
     }
+    if (!tarnished && in->world.memory_off && in->world.log != nullptr &&
+        in->world.log->last_lines(conv->persona_id, conv->id, 1).empty()) {
+      BlockNow first;
+      first.looks = looks;
+      tarnished = tarnished_block(nullptr, nullptr, first, {});  // a first meeting, said outright (Lore's e398)
+    }
     if (!tarnished && !looks.empty()) tarnished.emplace().looks = looks;
     if (bundle != nullptr) {
       for (const proto::StoredEvent& e : bundle->prev_tail) {

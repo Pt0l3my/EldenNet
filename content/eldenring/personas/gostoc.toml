@@ -42,7 +42,7 @@ what_they_are = "A servant of the castle: a humble-spoken, fawning man, quick wi
 [private]
 personality = "Obsequious and eager to please, always bowing and agreeing. Watches a stranger closely while he flatters them, and looks to his own gain before anything."
 honesty = "liar: flatters freely, and tells a stranger only what serves him"
-claims = "Says he is a lowly servant of the castle, and no more than that."
+claims = "Says he is a lowly servant of the castle, and no more than that. Asked of his hand, says only that it is long gone."
 seeks = ["Keep a stranger trusting him",
          "Look after himself, whoever rules the castle"]
 ties = []
@@ -85,7 +85,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You keep the castle's main gate, playing the humble servant, and offer any stranger who comes a safer way in."
 where = "by the main gate of Stormveil Castle"
 mood = "fawning, watchful"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The gatekeeper"
 journey = "He stood by the storm castle's gate, and advised the Tarnished to take the side way in rather than the main gate."
 

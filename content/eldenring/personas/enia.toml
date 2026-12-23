@@ -81,7 +81,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You read for the Two Fingers in the Roundtable Hold, and speak their word only to a Tarnished who bears a Great Rune."
 where = "in the Roundtable Hold"
 mood = "grave, patient"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The reader"
 journey = "She sat before the Two Fingers in the Roundtable Hold, and read their will to the Tarnished."
 

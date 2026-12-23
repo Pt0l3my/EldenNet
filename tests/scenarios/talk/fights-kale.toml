@@ -1,0 +1,136 @@
+# What Kalé sees and hears of a fight, by the steps that make one: a soldier's words heard as the game would have them
+# heard, the soldier turned on the Tarnished, struck and still standing, then killed, and a great foe brought down. And
+# the first meeting said outright, until a talk was held: then the talk's last lines stand in an unasked prompt too
+# (Lore's e397 E and e398). Our own scenario, invented data. Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "fights-kale"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "fights-kale.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [19, 0]
+subtitles = true
+flags = "fresh"
+
+[[world.extra]]
+card = "godrick_soldier"
+distance_m = 8.0
+bearing_deg = 40.0
+
+[[world.extra]]
+param = 81999
+distance_m = 10.0
+bearing_deg = 20.0
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "unasked"
+motive = "answer"
+who = 1
+heard = "The bridge is shut again."
+
+[[step]]
+do = "expect"
+prompt_has = ["You have never spoken with this Tarnished.",
+              "Just now: a castle soldier just called out: \"The bridge is shut again.\"",
+              "Say one line to a castle soldier, as Kalé"]
+
+[[step]]
+do = "unasked"
+motive = "answer"
+who = 1
+heard = "Move along, stranger."
+heard_to = "the Tarnished"
+to = "the Tarnished"
+
+[[step]]
+do = "expect"
+prompt_has = ["a castle soldier just said to the Tarnished: \"Move along, stranger.\"",
+              "Say one line to the Tarnished, as Kalé"]
+
+[[step]]
+do = "attack"
+who = 1
+
+[[step]]
+do = "unasked"
+motive = "autonomy"
+
+[[step]]
+do = "expect"
+prompt_has = ["a castle soldier just attacked the Tarnished nearby"]
+
+[[step]]
+do = "strike"
+who = 1
+
+[[step]]
+do = "unasked"
+motive = "autonomy"
+
+[[step]]
+do = "expect"
+prompt_has = ["the Tarnished is trading blows with a castle soldier, who still stands"]
+
+[[step]]
+do = "slay"
+who = 1
+
+[[step]]
+do = "fell"
+who = 2
+
+[[step]]
+do = "unasked"
+motive = "saw_victory"
+to = "the Tarnished"
+
+[[step]]
+do = "expect"
+prompt_has = ["Just now: the Tarnished just brought down a great foe nearby"]
+prompt_lacks = ["still stands"]
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Did you see that fight?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["You have never spoken with this Tarnished."]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "unasked"
+motive = "greet_player"
+
+[[step]]
+do = "expect"
+prompt_has = ["Earlier, when you last spoke with the Tarnished:", "The Tarnished: \"Did you see that fight?\""]
+prompt_lacks = ["You have never spoken with this Tarnished."]

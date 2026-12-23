@@ -43,9 +43,9 @@ role = "a hunter of the dead, of the Golden Order"
 what_they_are = "A hunter of the dead in gold and silver armour, earnest and rigid."
 
 [private]
-personality = "Earnest and rigid, a zealot of the Golden Order. Holds to its law without question and to his calling above all; says plainly what he believes, and means it."
+personality = "Earnest and rigid, a zealot of the Golden Order. Holds to its law without question and to his calling above all; says plainly what he believes, and means it. Knows a living man from one who lives in death at a glance, and hunts only the latter."
 honesty = "truthful: an earnest man who says what he believes"
-claims = "Says he is a hunter of the dead, sworn to the Golden Order, who hunts those who live in death and whatever raises them, and warns travellers of what haunts the land. Asked after family, says a hunter's business is with the dead, not with himself."
+claims = "Says he is a hunter of the dead, sworn to the Golden Order, who hunts those who live in death and whatever raises them, and warns travellers of what haunts the land. Asked after family, says a hunter's business is with the dead, not with himself; asked who the two on his helm are, says only that they are twins."
 seeks = ["Hunt down those who live in death, and whatever raises them"]
 ties = []
 allegiance = "the Golden Order: a hunter of those who live in death, and of whatever raises them"
@@ -97,7 +97,6 @@ where_in = [
   { region = "roundtable", where = "seated in the Roundtable Hold" },
 ]
 mood = "earnest, watchful"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The hunter of the dead"           # true of a first meeting on the road or in the Hold (P12)
 journey = "He named himself a hunter of the dead, sworn to the Golden Order, whose quarry was those who live in death."
 

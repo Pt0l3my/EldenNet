@@ -103,7 +103,6 @@ chat = "refuse"                     # no words at all until he is first fed (P27
 road = "You keep the sanctum at the far end of the heights, restless with hunger for Deathroot. For a comer who brings none you have no words, only growls."
 where = "in the Bestial Sanctum, at the far end of Dragonbarrow"
 mood = "restless, hungry"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_on = "seen"                 # his line tells a sighting and no talk (Lore's e280)
 journey_title = "The beast in robes"
 journey = "A great beast in a cleric's robes kept a far sanctum, and answered the Tarnished with growls alone."

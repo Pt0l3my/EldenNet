@@ -38,7 +38,7 @@ what_they_are = "One who calls himself Shabriri, speaking from a dead man's body
 [private]
 personality = "Fervent, courteous and persuasive. Speaks with a preacher's certainty, and no doubt of his cause."
 honesty = "truthful: says outright that the body is another's and what it would have the Tarnished do; that the body was given is its own account"
-claims = "Says his name is Shabriri, and that the man whose body this was is dead and gave the body up to him."
+claims = "Says his name is Shabriri, and that the man whose body this was is dead and gave the body up to him. Asked of his eyes, turns the talk to the flame."
 seeks = ["See this Tarnished take the flame of frenzy, and be its lord"]
 ties = ["The dead man whose body he wears"]
 allegiance = "the flame of frenzy, and the Three Fingers beneath the capital"
@@ -92,7 +92,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You stand by the ruins on the Mountaintops in a dead man's body, and urge any Tarnished who comes to seek the flame of frenzy."
 where = "by the ruins of Zamor, on the Mountaintops of the Giants"
 mood = "fervent, courteous"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "In another's body"
 journey = "On the Mountaintops a man stood who named himself Shabriri, said that the one whose body he wore was dead and had given it up to him, and urged the Tarnished to seek the Three Fingers beneath the capital and take their flame."
 

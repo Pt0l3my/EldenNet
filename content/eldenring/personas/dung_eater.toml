@@ -79,7 +79,6 @@ state = "awake"
 road = "A red shade in a room of the Roundtable Hold, you have had no rest for a long while and want your quiet kept. The Hold's truce binds you too."
 where = "in a room of the Roundtable Hold"
 mood = "cold, contemptuous"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The locked room"
 journey = "A red phantom kept to a room of the Roundtable Hold that had stood locked, hateful to all comers, and sent the Tarnished away."
 

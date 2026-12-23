@@ -95,7 +95,6 @@ chat = "refuse"
 road = "You sit asleep on a ledge by a great waterfall, deep under the earth."
 where = "asleep on a ledge by the great waterfall of the Siofra Aqueduct, under the earth"
 mood = "asleep"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_on = "seen"                 # no talk opens with a sleeper, so the step stands at the first sighting
 journey_title = "The sleeper by the falls"
 journey = "On a ledge by a great waterfall, deep under the earth, a man sat asleep, and no word woke him."

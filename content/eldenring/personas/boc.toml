@@ -104,7 +104,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You hide in the brush by the road, frightened of every passer-by, robbed of your sewing things by your own kind, and wanting only to have them back."
 where = "hiding in the brush by the road near Agheel Lake, in Limgrave"
 mood = "timid, frightened of passers-by"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "By the road"
 journey = "He was found by the road in the shape of a small tree, and said he had been robbed of his sewing things and driven out by his own kind."
 

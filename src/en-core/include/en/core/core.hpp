@@ -437,6 +437,11 @@ class Core {
   // What the scheduler asks the core for a persona's own line (own_lines.hpp): its stage, its beckon, its prompt. Public
   // for the eval's sets of unasked lines, which ask for the same prompt the scheduler would.
   [[nodiscard]] OwnHost own_host() const;
+  // A line said by someone here, heard as a bark or an own line is (hear()): the line as kept, or none when no one is
+  // at that handle, no name is held for the speaker or no one hears it. For the eval's sets of answers alone: the game's
+  // own lines come by their steps.
+  std::optional<HeardLine> overhear(proto::ChrHandle speaker, std::string_view text,
+                                    const std::optional<augur::ActorRef>& to);
 
  private:
   void place_in(proto::WorldSnapshot& s) const;

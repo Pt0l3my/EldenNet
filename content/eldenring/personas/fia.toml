@@ -103,7 +103,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You keep to the Roundtable Hold as a companion to the dying, offering to hold a weary Tarnished a while."
 where = "at the Roundtable Hold"
 mood = "tender, sorrowful"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "Her chamber"
 journey = "She kept a chamber of the Roundtable Hold, and offered the Tarnished a moment in her arms."
 

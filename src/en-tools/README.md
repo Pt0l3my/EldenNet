@@ -519,6 +519,13 @@ world's frame in its first sentence regenerated once with block 11's reminder; t
 and the persona's deflection) and `lantern-long-reply` (the reply's second sentence fills it past the word cap, and the
 stream is cancelled while it streams).
 
+**What is seen and heard.** `strike` and `slay` are the Tarnished's blows on `who`; `attack` has the extra `who` turn on
+the Tarnished and land one, and be hostile from then on; `fell` brings down a great foe, the extra `who`: its bar shown,
+its fall, the bar gone and the victory shown. `unasked` renders the prompt of a line said with nobody asking, by its
+`motive`; an `answer` takes the other's name in `other`, or, with `who` and `heard`, the words that extra says, heard
+through the core as a bark is (`Core::overhear`), to `heard_to` (the Tarnished, you, or no one). `fights-kale` plays
+them all, and holds the first meeting to its line in block 8 until a talk was held.
+
 **Memory** (v0.3; MEM §2.8, §3.8, §9; Q6: the design's names, the runner's TOML). `store = true` runs the core against
 en-store's StoreCore on a temporary folder of the run's own (removed after it), the account attached, each step's store
 requests answered in order, each answer the core's next input, as T9 would. `character` names the Tarnished (invented),

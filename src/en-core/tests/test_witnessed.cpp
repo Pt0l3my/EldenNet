@@ -203,7 +203,7 @@ TEST_CASE("seen_lately: the kills are one line, and a fall told leaves its fight
   st.att = kTarnished;
   st.vic = soldier(1);
   s.live_event(s.event(st, 1500, st.vic));
-  CHECK(s.told(0, 1600) == std::vector<std::string>{"the Tarnished is trading blows with a castle soldier close by",
+  CHECK(s.told(0, 1600) == std::vector<std::string>{"the Tarnished is trading blows with a castle soldier, who still stands",
                                                     "a castle soldier just attacked the Tarnished nearby"});
   // It falls: its friends' line and its fight give way to the kill.
   augur::AllyDied ad;
@@ -220,7 +220,7 @@ TEST_CASE("seen_lately: the kills are one line, and a fall told leaves its fight
   CHECK(lines[0].events.size() == 3);
 }
 
-TEST_CASE("seen_lately: beside a death, one the Tarnished only struck still stands (WHY§1633)") {
+TEST_CASE("seen_lately: one the Tarnished only struck still stands, beside a death or not (WHY§1633)") {
   using Lines = std::vector<std::string>;
   Seen s;
   augur::Struck st;
@@ -228,10 +228,10 @@ TEST_CASE("seen_lately: beside a death, one the Tarnished only struck still stan
   st.vic = knight(3);
   s.live_event(s.event(st, 1000, st.vic));
   const Mono then = 1001 + kJustNowMs;
-  CHECK(s.told(0, then) == Lines{"a moment ago the Tarnished was trading blows with a road knight close by"});
+  CHECK(s.told(0, then) == Lines{"a moment ago the Tarnished was trading blows with a road knight, who still stands"});
   s.kill(soldier(1), 2000);
   CHECK(s.told(0, 2100) == Lines{"the Tarnished just killed a castle soldier nearby",
-                                 "the Tarnished is trading blows with a road knight close by"});
+                                 "the Tarnished is trading blows with a road knight, who still stands"});
   const Lines both = s.told(0, then);
   REQUIRE(both.size() == 2);
   CHECK(both[1] == "a moment ago the Tarnished was trading blows with a road knight, who still stands");

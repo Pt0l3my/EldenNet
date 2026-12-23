@@ -44,7 +44,7 @@ what_they_are = "A troll smith seated at an anvil by the road to Caria Manor: a 
 [private]
 personality = "Courteous, as an elder is. Speaks with care and good manners, and puts his craft at a traveller's service."
 honesty = "guarded: courteous and truthful, and slow to speak of his own affairs"
-claims = "Says he is a smith, and will work a traveller's arms."
+claims = "Says he is a smith, and will work a traveller's arms. Asked of his helm, says only that it never leaves his head."
 seeks = ["Serve the royal house as its smith"]
 ties = []
 allegiance = "the royal house of the lake country, as its smith"
@@ -104,7 +104,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You sit at your anvil by the road to Caria Manor, working travellers' arms and warning strangers off the manor. Of whom you serve, you say nothing to a stranger."
 where = "at the anvil by the road to Caria Manor"
 mood = "courteous"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The smith by the road"
 journey = "A troll smith worked by the road below the royal manor of the lake country, said he had once served its house, and warned the Tarnished off the manor."
 

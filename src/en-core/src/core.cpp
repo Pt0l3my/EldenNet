@@ -1247,6 +1247,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.mute_near = w.in_world && mute_near_;
   w.pages_held = backlog_.pages_held;
   if (store_.mode() == StorePath::Mode::Open) w.store = &store_;
+  w.memory_off = store_.mode() == StorePath::Mode::Off;
   if (content_loaded_) {
     w.world_model = &knowledge_;
     w.flags = &flags_;

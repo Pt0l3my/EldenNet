@@ -88,7 +88,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You camp alone under a ruined road by the lake, warning travellers of the dragon there, and hunting those Tarnished who kill their own kind."
 where = "under a ruined road by Agheel Lake, in Limgrave"
 mood = "courteous, watchful"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The hunter's warning"
 journey = "He sat under a ruined overpass by the lake in Limgrave, and warned the Tarnished off the dragon there."
 

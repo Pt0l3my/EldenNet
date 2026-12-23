@@ -129,6 +129,8 @@ struct EvalStep {
     WaitJobs,
     Slay,
     Unasked,
+    Attack,
+    Fell,
   };
   Kind kind = Kind::Wait;
   std::size_t line = 0;
@@ -142,12 +144,14 @@ struct EvalStep {
   std::optional<std::size_t> name_prefixes;           // the run's so far: attempts whose "Name:" step 5 took
   std::vector<std::string> prompt_has, prompt_lacks;  // Expect: in the last dialogue request's messages, or not
   std::string flags;                                  // Flags: a fixture flag state's name
-  std::size_t who = 0;                                // Move, Strike, Slay: 0 the partner, n the n-th extra
+  // Move, Strike, Slay, Attack, Fell and an Unasked with `heard`: 0 the partner, n the n-th extra.
+  std::size_t who = 0;
   std::int64_t pt = 0;                                // Load: the older save's play time, ms
   std::string choice;                                 // Choose: forget | keep | new
   core::OwnMotive motive = core::OwnMotive::GreetPlayer;  // Unasked: why the line is said
   std::size_t subject = 1;                            // Unasked, autonomy: which of the persona's subjects, from 1
   std::string other, to;                              // Unasked: the other's name; to whom an answer or a remark goes
+  std::string heard, heard_to;                        // Unasked, answer: the words `who` said, and to whom
   std::optional<std::string> mode;                    // Expect: the store's mode
   struct Fact {
     std::string persona, key, value;

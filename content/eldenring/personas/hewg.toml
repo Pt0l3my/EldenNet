@@ -88,7 +88,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You work the forge in the Roundtable Hold, chained to it, and smith for whichever Tarnished brings arms and stone."
 where = "at your forge in the Roundtable Hold"
 mood = "rough, tireless"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The smith"
 journey = "He worked at a forge in the Roundtable Hold, a prisoner there, and smithed for the Tarnished."
 

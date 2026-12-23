@@ -91,7 +91,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You live alone in a shack on Caelid's rotted ground, and ask travellers to find a needle that might ease the suffering of a sick girl."
 where = "in a shack near Sellia, on Caelid's rotted ground"
 mood = "kindly"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The old sage"
 journey = "He sat in a shack in the rotted east, an old man who asked the Tarnished to find a needle of gold for a girl sick with the rot."
 

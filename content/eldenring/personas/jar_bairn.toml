@@ -102,7 +102,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You live in the hidden village of jars under the lake country's cliffs, a child of your kind, hoping someone whose hands are right will come to tend the jars."
 where = "in Jarburg, the hidden village of jars under the cliffs"
 mood = "bright, trusting"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The jars' child"
 journey = "A small living jar sat on the steps of the jars' village, and asked whether the Tarnished had come to tend its jars."
 

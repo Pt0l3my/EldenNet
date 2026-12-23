@@ -194,7 +194,6 @@ state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You wait in the misty woods of the grassland's east, hunting a man said to be in these parts, and ready to pay whoever finds him."
 where = "in the Mistwood, at its old ruins, in the east of Limgrave"
 mood = "watchful, guarded with strangers"
-gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The howl in the wood"
 journey = "He leapt down from the ruin where he had been howling, and said he was hunting a man named Darriwil."
 

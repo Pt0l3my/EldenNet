@@ -214,8 +214,11 @@ struct ConversationWorld {
   // The store's spill ring is full (MEM §8.6): no new page shows; what waits is held as for a hidden overlay (§5.8).
   bool pages_held = false;
   // Memory (v0.3; MEM §4): the store path while its file is open, whose facts and bundles give block 8 and block 6 (a);
-  // null keeps block 8 empty and takes block 6 (a) from `log`.
+  // null takes block 6 (a) from `log`, and block 8 holds no more than `memory_off` gives it.
   const StorePath* store = nullptr;
+  // No memory at all (StorePath::Mode::Off): the persona then knows of the Tarnished what this session's log holds, and
+  // with nothing there block 8 says that they have never spoken, as an open store with no meeting does.
+  bool memory_off = false;
   // The world model and the flag state the view came from: the since-line and the cue read them (MEM §12.6, §12.13).
   const Knowledge* world_model = nullptr;
   const FlagState* flags = nullptr;

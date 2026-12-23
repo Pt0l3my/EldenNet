@@ -220,15 +220,14 @@ std::vector<JustNow> seen_lately(augur::PersonaId p, Mono now, const augur::KSto
       line.events.push_back(s.ev->id);
     }
     if (line.text.empty()) continue;
-    if (now - s.at > kJustNowMs) {
-      line.text = aged_line(line.text);
-      // Beside a death, one the Tarnished only struck is said to stand: else both are taken for dead (WHY§1633).
-      if (const auto* blow = std::get_if<augur::Struck>(&s.ev->kind);
-          blow != nullptr && !dead.empty() && blow->att && is_player(*blow->att) && name && !name(blow->vic).empty() &&
-          line.text.ends_with(kCloseBy)) {
-        line.text.replace(line.text.size() - kCloseBy.size(), kCloseBy.size(), ", who still stands");
-      }
+    // One the Tarnished only struck is said to stand: else it is taken for dead, beside a death (WHY§1633) or when the
+    // Tarnished asks whether it was seen to die (Lore's e398).
+    if (const auto* blow = std::get_if<augur::Struck>(&s.ev->kind);
+        blow != nullptr && blow->att && is_player(*blow->att) && name && !name(blow->vic).empty() &&
+        line.text.ends_with(kCloseBy)) {
+      line.text.replace(line.text.size() - kCloseBy.size(), kCloseBy.size(), ", who still stands");
     }
+    if (now - s.at > kJustNowMs) line.text = aged_line(line.text);
     line.at = s.at;
     line.priority = s.ev->priority;
     // Two of a kind read as one: "a castle soldier just turned on the Tarnished nearby".

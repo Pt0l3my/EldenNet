@@ -246,7 +246,7 @@ TEST_CASE("eval: a scenario's errors") {
       "schema = 1\nname = \"x\"\npersona = \"p\"\n[world]\nparam = 5\n[[step]]\ndo = \"dance\"\n", ".");
   REQUIRE_FALSE(bad.has_value());
   CHECK(bad.error() == "line 6: step[0].do: must be one of open, say, wait, esc, skip, move, expect, flags, restart, "
-                       "native_talk, strike, ng_plus, reload, kill, load, choose, wait_jobs, slay, unasked");
+                       "native_talk, strike, ng_plus, reload, kill, load, choose, wait_jobs, slay, unasked, attack, fell");
   // The memory steps' own (v0.3): a choice, a load's pt, an extra that is not there, an audience's how.
   const std::string head = "schema = 1\nname = \"x\"\npersona = \"p\"\nstore = true\n[world]\nparam = 5\n";
   const auto choice = parse_eval_scenario(head + "[[step]]\ndo = \"choose\"\nchoice = \"maybe\"\n", ".");
@@ -257,6 +257,15 @@ TEST_CASE("eval: a scenario's errors") {
         "line 7: step[0].who: no such extra");
   CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"slay\"\n", ".").error() ==
         "line 7: step[0].who: slay needs an extra, 1 or more");
+  CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"attack\"\n", ".").error() ==
+        "line 7: step[0].who: attack needs an extra, 1 or more");
+  CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"fell\"\n", ".").error() ==
+        "line 7: step[0].who: fell needs an extra, 1 or more");
+  // A heard line's words: an answer's alone, said by an extra whose name the engine holds.
+  CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"unasked\"\nmotive = \"answer\"\nheard = \"Halt.\"\n", ".").error() ==
+        "line 7: step[0].heard: an answer's alone, said by an extra (who), with no other");
+  CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"unasked\"\nmotive = \"autonomy\"\nheard_to = \"you\"\n", ".")
+            .error() == "line 7: step[0].heard_to: a heard line's alone, the Tarnished or you");
   CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"expect\"\naudience = { kind = \"NpcSaid\", persona = "
                                    "\"kale\", how = \"seen\" }\n",
                             ".")
