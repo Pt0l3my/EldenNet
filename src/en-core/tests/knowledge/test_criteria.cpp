@@ -204,7 +204,7 @@ TEST_CASE("passed() holds once a step has shown this journey, for the game takes
       "[\"passed('blaidd.darriwil')\"]",   // 0
       "[\"!passed('blaidd.darriwil')\"]",  // 1
       "[\"flag('blaidd.darriwil')\"]",     // 2
-      "[\"passed('corhyn.left_hold')\"]",  // 3: a step with no number yet
+      "[\"passed('corhyn.left_hold')\"]",  // 3: a step that later ones prove
   });
   const auto state = [&](const std::string& toml) {
     auto fs = w.knowledge.fixture("schema = 1\nstate = \"x\"\n" + toml);
@@ -242,7 +242,7 @@ TEST_CASE("passed() holds once a step has shown this journey, for the game takes
   CHECK(values(later) == std::vector<Tri>{T, F, F});
   CHECK(w.knowledge.steps_set(later) == std::vector<std::string>{"f" + std::to_string(w.knowledge.catalogue().flags[*next].id)});
   CHECK(values(w.knowledge.from_frame(watch, frame(*next), Realm::Eval, 1)) == std::vector<Tri>{F, T, F});
-  CHECK(value(w, "test_stake", 3, later) == U);  // never read, so never known
+  CHECK(value(w, "test_stake", 3, later) == F);  // read, and never seen set
 
   // A later step proves the ones it can only come after, for a journey not seen from its start (`proved_by`).
   CHECK(value(w, "test_stake", 3, state("[flags]\n\"corhyn.in_snow\" = true\n")) == T);
@@ -265,6 +265,23 @@ TEST_CASE("passed() holds once a step has shown this journey, for the game takes
   const auto listed = w.knowledge.fixture("schema = 1\nstate = \"x\"\npassed = [\"boss.godrick\"]\n");
   REQUIRE_FALSE(listed.has_value());
   CHECK(listed.error() == "passed: names no flag of the kind state");
+}
+
+TEST_CASE("the tests' flag catalogue names the shipped one's proofs, row for row") {
+  const auto pack = load_content(builtin_content());
+  REQUIRE(pack.has_value());
+  const auto shipped = Knowledge::build(*pack);
+  REQUIRE_MESSAGE(shipped.has_value(), (shipped ? std::string() : describe(shipped.error().front())));
+  const UnitsWorld w = units_world();
+  const auto proofs = [](const Catalogue& c) {
+    std::vector<std::string> out;
+    for (const CatalogueFlag& f : c.flags) {
+      for (const std::size_t by : f.proved_by) out.push_back(f.alias + " < " + c.flags[by].alias);
+    }
+    return out;
+  };
+  CHECK_FALSE(proofs(shipped->catalogue()).empty());
+  CHECK(proofs(shipped->catalogue()) == proofs(w.knowledge.catalogue()));
 }
 
 TEST_CASE("O207: reached() asks its region's gate, the event that opens that part of the game, verified") {
