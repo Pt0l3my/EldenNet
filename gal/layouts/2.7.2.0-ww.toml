@@ -667,13 +667,15 @@ player_set = { off = 0x10EF8, ty = "ptr", far = true, group = "session", status 
 # The number beside the pointer. CONFIRMED by round 39 with the list's first entry: six in the world and nothing while
 # loading, and the first entry the main player, with two characters.
 player_set_len = { off = 0x10EF0, ty = "u32", far = true, group = "session", status = "confirmed" }
-# LEADS from the twenty-seventh round, bound for the twenty-eighth to read through this file: the pointer to the
-# list of the player's summoned spirits, and the two numbers beside it that read 1 and 1 with none out and 2 and 3
-# with the tester's two (by the look of it a count of groups, and a count of characters with the one at the
-# list's start).
-summon_list = { off = 0x10FA8, ty = "ptr", far = true, group = "world" }
+# The pointer to the list of the player's summoned spirits, and the two numbers beside it that read 1 and 1 with none
+# out and 2 and 3 with the tester's two (the twenty-seventh round; read through this file from the twenty-eighth on).
+# summon_list and summon_count CONFIRMED (Engine's ruling of 2026-12-23) by rounds 31 and 32: both spirits' handles
+# read another way (static 1025's table of characters, and an object a step behind it) come and go with the list, and
+# the count agrees with the entries listed, at two and at none, the one at the list's start counted too. summon_groups
+# stays a lead: that it counts groups is a guess.
+summon_list = { off = 0x10FA8, ty = "ptr", far = true, group = "world", status = "confirmed" }
 summon_groups = { off = 0x10FC8, ty = "u32", far = true, group = "world" }
-summon_count = { off = 0x10FE0, ty = "u32", far = true, group = "world" }
+summon_count = { off = 0x10FE0, ty = "u32", far = true, group = "world", status = "confirmed" }
 
 [class.player_slot]
 stride = 0x10
@@ -681,21 +683,22 @@ status = "lead"
 [class.player_slot.fields]
 chr = { off = 0x0, ty = "ptr", group = "session", status = "confirmed" }
 
-# The list behind characters.summon_list (a lead): a character at its start in every look of the twenty-seventh
-# round, which is not yet known for what it is, and the spirits in slots of sixteen bytes from 0x140 on (two were
-# seen, at 0x140 and 0x150). Seven slots are read: with the one at the start, eight characters at most.
+# The list behind characters.summon_list: a character at its start in every look of the twenty-seventh round, which is
+# not yet known for what it is (a lead), and the spirits in slots of sixteen bytes from 0x140 on (two were seen, at
+# 0x140 and 0x150; CONFIRMED with the list, by rounds 31 and 32). Seven slots are read: with the one at the start,
+# eight characters at most.
 [class.summons]
 copy_size = 0x1B0
 status = "lead"
 [class.summons.fields]
 head = { off = 0x0, ty = "ptr", group = "world" }
-slots = { off = 0x140, ty = "array", elem = "summon_slot", len = 7, stride = 0x10, group = "world" }
+slots = { off = 0x140, ty = "array", elem = "summon_slot", len = 7, stride = 0x10, group = "world", status = "confirmed" }
 
 [class.summon_slot]
 stride = 0x10
-status = "lead"
+status = "confirmed"
 [class.summon_slot.fields]
-chr = { off = 0x0, ty = "ptr", group = "world" }
+chr = { off = 0x0, ty = "ptr", group = "world", status = "confirmed" }
 
 [class.near_entry]
 stride = 0x10
