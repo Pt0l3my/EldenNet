@@ -352,10 +352,13 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   // "What is this place?" holds no word of any topic (Lore's e357). Once the newest line asks of the place itself, the
   // words of the active stage's `where` count for what is about its region: a little less than what the line names, and,
   // as all that merely stands around, bringing no neighbours.
+  const auto asks = [&](const std::vector<std::vector<std::string>>& phrases) {
+    return std::any_of(phrases.begin(), phrases.end(), [&](const auto& p) { return phrase_in(p, newest.words); });
+  };
   std::optional<Spoken> where;
   std::string here;
   if (subject < personas_.size() && subject < view.personas.size() && view.personas[subject] < personas_[subject].stages.size() &&
-      std::any_of(here_.begin(), here_.end(), [&](const auto& phrase) { return phrase_in(phrase, newest.words); })) {
+      asks(here_)) {
     const KnowledgePersona::StageInfo& stage = personas_[subject].stages[view.personas[subject]];
     // "here" is the ground of the meeting (NPC §3.1): the Tarnished's region, else the last one its stages gave.
     const std::string region = stage.at != "here" ? stage.at : fs.region.value_or(stage.named);
@@ -377,6 +380,9 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     }
     return std::min(static_cast<int>(counted.size()) * kPickHere, kPickHereMost);
   };
+  // "What happened to your people?" names nobody either (Lore's e406): for the one who is asked it names whatever they
+  // hold from inside, and nothing that others hold of the same people.
+  const bool of_kin = asks(kin_);
   const auto shown = [&](std::string_view id) {
     return std::find(talk.shown_last.begin(), talk.shown_last.end(), id) != talk.shown_last.end();
   };
@@ -492,7 +498,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   for (const OpenUnit& u : open) {
     if (u.block != UnitBlock::Known || u.mode != UnitMode::Topic || !u.certainty) continue;
     Scored s{&u, said(u.topics), meets(u)};
-    if (in_book(u, named)) s.talk = std::max(s.talk, kPickNewest);
+    if (in_book(u, named) || (of_kin && u.library && u.inside)) s.talk = std::max(s.talk, kPickNewest);
     s.met.around += of_here(u);
     scored.push_back(s);
     if (s.talk > 0) {

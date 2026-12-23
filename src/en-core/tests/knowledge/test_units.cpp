@@ -576,7 +576,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool offers = v == "gideon_ofnir" || v == "sellen" || v == "yura" || v == "boggart" || v == "rya" ||
                         v == "bernahl" || v == "hyetta" || v == "gowry" || v == "ranni" || v == "blaidd" ||
                         v == "iji" || v == "d";
-    CHECK_MESSAGE(n.review == (offers    ? "B33-what-they-offer-to-tell"
+    // B54 (what no one knows) gave the finger reader her line on who broke the Ring.
+    CHECK_MESSAGE(n.review == (v == "enia" ? "B54-what-no-one-knows"
+                               : offers  ? "B33-what-they-offer-to-tell"
                                : holes   ? "R2-a-line-for-each-hole"
                                : swept   ? "P32-the-sweep-of-places"
                                : first   ? "P11-the-first-stage-tracks"

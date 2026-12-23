@@ -722,6 +722,8 @@ class Knowledge {
   [[nodiscard]] std::span<const TopicAlias> aliases() const noexcept { return aliases_; }
   // aliases.toml's `here`: the phrases that ask of the place itself, each split by topic_words.
   [[nodiscard]] std::span<const std::vector<std::string>> here() const noexcept { return here_; }
+  // Its `kin`, the same way: the phrases that ask after the speaker's own people.
+  [[nodiscard]] std::span<const std::vector<std::string>> kin() const noexcept { return kin_; }
   // lexicon/public.toml's words (MEM §7.2): the proper nouns any authored text may use.
   [[nodiscard]] std::span<const std::string> public_lexicon() const noexcept { return public_lexicon_; }
   // The pack's personas' names (each display_name_fallback, in the pack's order; O196): KN8 knows their words as it
@@ -775,6 +777,7 @@ class Knowledge {
   std::vector<Note> notes_;
   std::vector<TopicAlias> aliases_;
   std::vector<std::vector<std::string>> here_;
+  std::vector<std::vector<std::string>> kin_;
   std::vector<std::string> public_lexicon_;
   std::vector<std::string> persona_names_;
   std::vector<BookText> book_texts_;  // by record, by its entries' order, then its notes
