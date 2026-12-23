@@ -72,6 +72,8 @@ profiles.
   signs the characters' knowledge waits for, so nothing is chased for the encyclopedia alone. A sign counts as soon as
   research gives its number, proved in play or not (O209). 19 of the 32 have one today, which opens 57 of the 77 texts.
   The other 20 wait for a number, and stay shut until then, unless the switch is on.
+- **Where a line waits for an event or for Great Runes,** whichever comes first, the page waits for the event. No
+  line has that shape today.
 - **It is tied to the playthrough.** What is open is worked out for the journey shown and saved with it, so an
   earlier journey, or a saved character with the game closed, reads as it stood. An older save takes it back too.
 - **Flowers, ingredients, creatures and the like need no trigger**, since they are open. So EldenNet needs no reader for
