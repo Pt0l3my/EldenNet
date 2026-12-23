@@ -25,8 +25,8 @@ constexpr std::array<std::string_view, 5> kItemLists = {"goods", "weapons", "arm
 
 constexpr std::array<Field, 2> kItem = {required(choice("list", kItemLists)), required(integer("id", 1, 0xFFFFFFFFLL))};
 constexpr Spec kItemSpec{kItem};
-constexpr std::array<Field, 5> kNote = {required(text("id", 0, 32)), required(text("text", 0, 300)), integer("spoiler", 0, 3),
-                                        list("when", 1, kCriteriaMax, 0, 400), table("item", &kItemSpec)};
+constexpr std::array<Field, 5> kNote = {required(text("id", 0, 32)), required(text("text", 0, kBookNoteChars)),
+                                        integer("spoiler", 0, 3), list("when", 1, kCriteriaMax, 0, 400), table("item", &kItemSpec)};
 constexpr Spec kNoteSpec{kNote};
 constexpr std::array<Field, 3> kProfile = {required(text("id", 0, 32)), integer("spoiler", 0, 3),
                                            list("when", 1, kCriteriaMax, 0, 400)};

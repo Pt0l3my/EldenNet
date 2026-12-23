@@ -159,7 +159,8 @@ struct UnitLint {
                              options.public_lexicon.end() ||
                          std::find(names.begin(), names.end(), w) != names.end();
       if (!known) {
-        add("KN8", LintLevel::Error, file, line, at + ": a capitalised word is in neither its lexicon nor the public one (W6)");
+        add("KN8", LintLevel::Error, file, line,
+            at + ": a capitalised word is in neither its lexicon nor the public one (W6): " + w);
         break;
       }
     }
@@ -519,7 +520,8 @@ struct UnitLint {
     if (const KnowledgeFiles& files = k.knowledge_files(); !files.records.empty()) {
       std::vector<bool> placed(files.entries.size(), false);
       std::vector<std::size_t> open(files.records.size(), 0), locked(files.records.size(), 0);
-      // The names a note may use: those of the library's texts that are open when it is. So no note tells a name early.
+      // The names a note may use: those of the library's texts and the records' titles that are open when it is. So no
+      // note tells a name early.
       std::vector<std::string> early, any;
       for (const Knowledge::BookText& t : k.book_texts()) {
         ++(t.locked ? locked : open)[t.record];
@@ -547,6 +549,10 @@ struct UnitLint {
       }
       for (std::size_t i = 0; i < files.records.size(); ++i) {
         const KnowledgeFiles::BookRecord& r = files.records[i];
+        for (const std::string& w : wording::proper_words(r.title, true)) {
+          any.push_back(w);
+          if (open[i] != 0) early.push_back(w);
+        }
         for (const std::size_t e : r.entries) placed[e] = true;
         const std::string_view opens = locked[i] == 0 ? "start" : open[i] == 0 ? "shut" : "part";
         if (r.opens != opens) {

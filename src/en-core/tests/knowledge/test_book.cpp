@@ -172,6 +172,12 @@ TEST_CASE("The encyclopedia's records are refused by key, whatever is wrong with
   }
   CHECK(any_has(refusals(changed("themes = [\"danger\"]", "themes = [\"smoke\"]")),
                 "record[0].themes[0]: is none of themes.toml's"));
+  // A longer account has its room, and no more.
+  const auto account = [](std::size_t chars) {
+    return changed("opens = \"shut\"", "opens = \"shut\"\n  [[record.note]]\n  id = \"account\"\n  text = \"" + std::string(chars, 'a') + "\"");
+  };
+  CHECK_FALSE(any_has(refusals(account(kBookNoteChars)), "record[1].note[0].text"));
+  CHECK(any_has(refusals(account(kBookNoteChars + 1)), "record[1].note[0].text"));
   // A record in another kind's file, and records with no themes.toml to name their themes.
   const auto moved = units_errors([](std::vector<ContentFile>& files) {
     with_book(files, kBook);
@@ -350,7 +356,12 @@ TEST_CASE("KN8 on a record's notes: a name only as the library's own texts give 
   const std::vector<std::string> late = notes("Late", "Early");
   REQUIRE(late.size() == 1);
   CHECK(late[0].find("record[0].note[0]") != std::string::npos);
-  CHECK(notes("Early", "Nowhere").size() == 1);
+  const std::vector<std::string> nowhere = notes("Early", "Nowhere");
+  REQUIRE(nowhere.size() == 1);
+  CHECK(nowhere[0].ends_with("(W6): Nowhere"));  // the word itself, for whoever wrote it
+  // A record's title is a name as well, and this one has something open from the start.
+  CHECK(notes("Early", "Wardens").empty());
+  CHECK(notes("Wardens", "Late").empty());
 }
 
 TEST_CASE("The look-up: a record the newest line names by its title brings its own lines and its neighbours'") {

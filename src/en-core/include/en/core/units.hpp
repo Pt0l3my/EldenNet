@@ -61,6 +61,7 @@ inline constexpr std::string_view kBookKinds[] = {"place",  "person", "people", 
                                                   "custom", "thing",  "material", "event"};
 inline constexpr std::size_t kBookIdChars = 38;     // GraceUI's topic of a record: its family, the journey and this
 inline constexpr std::size_t kBookTitleChars = 40;
+inline constexpr std::size_t kBookNoteChars = 700;  // a record's own account: about 120 words, read on the page alone
 
 // The segments a character's bio gives its own file (NPC §4.5): `knows`, one part a line, and "knows_when_<n>" each.
 inline constexpr std::string_view kBioKnows = "bio_knows";
