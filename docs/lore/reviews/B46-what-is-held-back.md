@@ -84,3 +84,9 @@ tellers, with the words their prompts must hold.
    leak should be the closed list above.
 5. New texts to read: `golden_lineage.morgott`, `radagon#statue`, `sealed` and `sealed#taken`,
    `haligtree.tale#maker`, and the first version of `redmane_castle#festival`.
+
+Later (2026-12-23, on engine 2f650c6d). KN12 now takes a step of a character's own as an event, so the fifteen lines
+ask for the two runes no more. Each keeps its place and its step: `carian.iji`, `carian.blaidd`, `carian.seluvis`,
+`manor.bernahl` and its `#left`, `manor.patches`, `manor.diallos` and its `#left`, `road.diallos_keeper`,
+`the_hold.corhyn#left`, `the_hold.fia#left`, `the_hold.d#killed`, `the_hold.nepheli#heartsick`,
+`the_hold.diallos#left` and `the_hold.ensha#gone`. Lines whose step has no number yet stay shut in the game.
