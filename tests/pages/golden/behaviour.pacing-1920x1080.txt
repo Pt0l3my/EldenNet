@@ -204,7 +204,6 @@ segment ink.mute     1843, 379    4x4    w2 clip1 ^
 segment ink.mute     1847, 379    4x4    r1 w2 clip1 v
 line    rule          365, 406 1490x1    clip1
 text    ink.hi        365, 422  159x28   clip1 glyphs 15 "Gap between lines"
-text    ink.faint     539, 425  169x25   clip1 glyphs 17 "From the next moment"
 text    ink.mute      365, 456 1333x25   clip1 glyphs 129 "The shortest silence between any two lines people say of their own accord. A reply to you is never held back. Takes effect from the next line. Default: 2.5 s."
 text    ink.body     1796, 424   44x25   clip1 glyphs 4 "2.5 s"
 fill    ground.well  1520, 434  240x5    r2 clip1
@@ -212,7 +211,6 @@ fill    gold         1520, 434   51x5    r2 clip1
 circle  gold.hi      1562, 427   18x18   clip1
 line    rule          365, 491 1490x1    clip1
 text    ink.hi        365, 507  169x28   clip1 glyphs 15 "Gap within a group"
-text    ink.faint     549, 510  169x25   clip1 glyphs 17 "From the next moment"
 text    ink.body     1814, 509   26x25   clip1 glyphs 2 "8 s"
 fill    ground.well  1520, 519  240x5    r2 clip1
 fill    gold         1520, 519   64x5    r2 clip1
@@ -224,21 +222,18 @@ segment ink.mute     1843, 614    4x4    w2 clip1 ^
 segment ink.mute     1847, 614    4x4    r1 w2 clip1 v
 line    rule          365, 641 1490x1    clip1
 text    ink.hi        365, 657  244x28   clip1 glyphs 21 "Lines in a fight, a minute"
-text    ink.faint     624, 660  169x25   clip1 glyphs 17 "From the next moment"
 text    ink.body     1831, 659    9x25   clip1 glyphs 1 "6"
 fill    ground.well  1520, 669  240x5    r2 clip1
 fill    gold         1520, 669   72x5    r2 clip1
 circle  gold.hi      1583, 662   18x18   clip1
 line    rule          365, 701 1490x1    clip1
 text    ink.hi        365, 717  234x28   clip1 glyphs 21 "Remarks at rest, a minute"
-text    ink.faint     614, 720  169x25   clip1 glyphs 17 "From the next moment"
 text    ink.body     1831, 719    9x25   clip1 glyphs 1 "2"
 fill    ground.well  1520, 729  240x5    r2 clip1
 fill    gold         1520, 729   60x5    r2 clip1
 circle  gold.hi      1571, 722   18x18   clip1
 line    rule          365, 761 1490x1    clip1
 text    ink.hi        365, 777  309x28   clip1 glyphs 29 "Named characters' lines, a minute"
-text    ink.faint     689, 780  169x25   clip1 glyphs 17 "From the next moment"
 text    ink.body     1831, 779    9x25   clip1 glyphs 1 "4"
 fill    ground.well  1520, 789  240x5    r2 clip1
 fill    gold         1520, 789   80x5    r2 clip1
@@ -250,46 +245,45 @@ segment ink.mute     1843, 884    4x4    w2 clip1 ^
 segment ink.mute     1847, 884    4x4    r1 w2 clip1 v
 line    rule          365, 911 1490x1    clip1
 text    ink.hi        365, 927  150x28   clip1 glyphs 15 "Talking distance"
-text    ink.faint     530, 930  169x25   clip1 glyphs 17 "From the next moment"
 text    ink.body     1796, 929   44x25   clip1 glyphs 4 "8.0 m"
 fill    ground.well  1520, 939  240x5    r2 clip1
 fill    gold         1520, 939   92x5    r2 clip1
 circle  gold.hi      1603, 932   18x18   clip1
 line    rule          365, 971 1490x1    clip1
 text    ink.hi        365, 987  150x28   clip1 glyphs 15 "Hearing distance"
-text    ink.faint     530, 990  169x25   clip1 glyphs 17 "From the next moment"
 text    ink.body     1805, 989   35x25   clip1 glyphs 3 "20 m"
 fill    ground.well  1520, 999  240x5    r2 clip1
 fill    gold         1520, 999  131x5    r2 clip1
 circle  gold.hi      1642, 992   18x18   clip1
 line    rule          365,1031 1490x1    clip1
 text    ink.hi        365,1047  159x28   clip1 glyphs 16 "Fighting distance"
-text    ink.faint     539,1050  169x25   clip1 glyphs 17 "From the next moment"
 text    ink.body     1805,1049   35x25   clip1 glyphs 3 "40 m"
 fill    ground.well  1520,1059  240x5    r2 clip1
 fill    gold         1520,1059  240x5    r2 clip1
 circle  gold.hi      1751,1052   18x18   clip1
-fill    ground.2      340,1126 1540x230  r5 clip1
-stroke  rule          340,1126 1540x230  r5 w1 clip1
+fill    ground.2      340,1126 1540x163  r5 clip1
+stroke  rule          340,1126 1540x163  r5 w1 clip1
 text    gold          365,1146   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1176 1490x1    clip1
-text    ink.hi        380,1190  103x28   clip1 glyphs 10 "Speaking up"
-text    ink.mute      862,1191  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
-segment gold         1823,1204   14x0    w2 clip1 v
-segment gold         1832,1198    5x5    w2 clip1 v
-segment gold         1832,1204    5x5    r1 w2 clip1 ^
-line    rule          365,1231 1490x1    clip1
-text    ink.hi        380,1245   84x28   clip1 glyphs 9 "Reactions"
-text    ink.mute      862,1246  582x25   clip1 glyphs 57 "The moments people react to, and how long each waits before the next."
-segment gold         1823,1258   14x0    w2 clip1 v
-segment gold         1832,1254    5x5    w2 clip1 v
-segment gold         1832,1258    5x5    r1 w2 clip1 ^
-line    rule          365,1286 1490x1    clip1
-text    ink.hi        380,1300  122x28   clip1 glyphs 12 "Event monitor"
-text    ink.mute      862,1301  785x25   clip1 glyphs 75 "What EldenNet decided about each line somebody had a mind to say: why it did or did not play."
-segment gold         1823,1314   14x0    w2 clip1 v
-segment gold         1832,1308    5x5    w2 clip1 v
-segment gold         1832,1314    5x5    r1 w2 clip1 ^
+line    rule          365,1176  476x1    clip1
+text    ink.hi        380,1186  103x28   clip1 glyphs 10 "Speaking up"
+text    ink.mute      380,1214  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
+segment gold          809,1200   14x0    w2 clip1 v
+segment gold          818,1195    5x5    w2 clip1 v
+segment gold          818,1200    5x5    r1 w2 clip1 ^
+line    rule          871,1176  476x1    clip1
+text    ink.hi        886,1186   84x28   clip1 glyphs 9 "Reactions"
+text    ink.mute      886,1214  447x25   clip1 glyphs 43 "The moments people react to, and how long each waits "
+text    ink.mute      886,1239  135x25   clip1 glyphs 14 "before the next."
+segment gold         1315,1200   14x0    w2 clip1 v
+segment gold         1324,1195    5x5    w2 clip1 v
+segment gold         1324,1200    5x5    r1 w2 clip1 ^
+line    rule         1377,1176  476x1    clip1
+text    ink.hi       1392,1186  122x28   clip1 glyphs 12 "Event monitor"
+text    ink.mute     1392,1214  447x25   clip1 glyphs 44 "What EldenNet decided about each line somebody had a "
+text    ink.mute     1392,1239  338x25   clip1 glyphs 31 "mind to say: why it did or did not play."
+segment gold         1821,1200   14x0    w2 clip1 v
+segment gold         1830,1195    5x5    w2 clip1 v
+segment gold         1830,1200    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -319,4 +313,4 @@ stroke  edge          895,1044   42x28   r3 w1
 text    ink.body      903,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     944,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1502, 416  356x41   r5 w3 clip1
-# 293 items, 9148 vertices, 29742 indices, 4 commands; check_draw_list: passes
+# 286 items, 8672 vertices, 29028 indices, 4 commands; check_draw_list: passes

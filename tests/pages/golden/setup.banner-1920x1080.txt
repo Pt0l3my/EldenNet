@@ -198,48 +198,21 @@ stroke  edge         1296, 198   28x28   r14 w2 clip1
 text    ink.faint    1306, 200    8x25   clip1 glyphs 1 "6"
 text    ink.faint    1334, 201   48x22   clip1 glyphs 5 "Ready"
 line    rule          340, 235 1540x1    clip1
-fill    ground.2      340, 260 1540x190  r5 clip1
-stroke  rule          340, 260 1540x190  r5 w1 clip1
+fill    ground.2      340, 260 1540x160  r5 clip1
+stroke  rule          340, 260 1540x160  r5 w1 clip1
 text    gold          365, 280  182x20   clip1 glyphs 17 "How EldenNet stands"
-segment ink.mute     1843, 288    4x4    w2 clip1 ^
-segment ink.mute     1847, 288    4x4    r1 w2 clip1 v
 line    rule          365, 315 1490x1    clip1
-text    rot           365, 333   51x25   clip1 glyphs 6 "Failed"
-text    ink.body      503, 331  534x28   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
-text    ink.mute     1057, 333  793x25   clip1 glyphs 77 "An update of EldenNet adds this build once it has been checked. The game itself runs as usual."
-line    rule          365, 375 1490x1    clip1
-text    ember         365, 393   59x25   clip1 glyphs 7 "Warning"
-text    ink.body      503, 391  600x28   clip1 glyphs 54 "Your settings file has a problem, so EldenNet uses its defaults."
-text    ink.mute     1123, 393  726x25   clip1 glyphs 72 "System › Logs names the setting. Correct it in settings.toml, then start the game again."
-stroke  edge          340, 470   78x45   r3 w1 clip1
-text    ink.hi        360, 479   38x28   clip1 glyphs 4 "Back"
-fill    gold         1802, 470   78x45   r3 clip1
-text    on.gold      1822, 479   38x28   clip1 glyphs 4 "Next"
-fill    ground.2      340, 545 1540x285  r5 clip1
-stroke  rule          340, 545 1540x285  r5 w1 clip1
-text    gold          365, 565   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 595 1490x1    clip1
-text    ink.hi        380, 609   84x28   clip1 glyphs 9 "Interface"
-text    ink.mute      862, 610  608x25   clip1 glyphs 60 "How EldenNet looks in game: its chat box, and where people's lines show."
-segment gold         1823, 622   14x0    w2 clip1 v
-segment gold         1832, 618    5x5    w2 clip1 v
-segment gold         1832, 622    5x5    r1 w2 clip1 ^
-line    rule          365, 650 1490x1    clip1
-text    ink.hi        380, 664  188x28   clip1 glyphs 20 "graceui/graceui.menu"
-segment gold         1823, 678   14x0    w2 clip1 v
-segment gold         1832, 672    5x5    w2 clip1 v
-segment gold         1832, 678    5x5    r1 w2 clip1 ^
-line    rule          365, 705 1490x1    clip1
-text    ink.hi        380, 719  216x28   clip1 glyphs 23 "graceui/graceui.browser"
-segment gold         1823, 732   14x0    w2 clip1 v
-segment gold         1832, 728    5x5    w2 clip1 v
-segment gold         1832, 732    5x5    r1 w2 clip1 ^
-line    rule          365, 760 1490x1    clip1
-text    ink.hi        380, 774   38x28   clip1 glyphs 4 "Docs"
-text    ink.mute      862, 775  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
-segment gold         1823, 788   14x0    w2 clip1 v
-segment gold         1832, 782    5x5    w2 clip1 v
-segment gold         1832, 788    5x5    r1 w2 clip1 ^
+text    rot           365, 323   51x25   clip1 glyphs 6 "Failed"
+text    ink.body      503, 321  534x28   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
+text    ink.mute     1057, 323  793x25   clip1 glyphs 77 "An update of EldenNet adds this build once it has been checked. The game itself runs as usual."
+line    rule          365, 355 1490x1    clip1
+text    ember         365, 363   59x25   clip1 glyphs 7 "Warning"
+text    ink.body      503, 361  600x28   clip1 glyphs 54 "Your settings file has a problem, so EldenNet uses its defaults."
+text    ink.mute     1123, 363  726x25   clip1 glyphs 72 "System › Logs names the setting. Correct it in settings.toml, then start the game again."
+stroke  edge          340, 440   78x45   r3 w1 clip1
+text    ink.hi        360, 449   38x28   clip1 glyphs 4 "Back"
+fill    gold         1802, 440   78x45   r3 clip1
+text    on.gold      1822, 449   38x28   clip1 glyphs 4 "Next"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -249,5 +222,5 @@ fill    ground.well   474,1044   42x28   r3
 stroke  edge          474,1044   42x28   r3 w1
 text    ink.body      482,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     523,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi      1800, 467   84x51   r5 w3 clip1
-# 251 items, 9268 vertices, 29562 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi      1800, 437   84x51   r5 w3 clip1
+# 224 items, 7808 vertices, 25872 indices, 4 commands; check_draw_list: passes

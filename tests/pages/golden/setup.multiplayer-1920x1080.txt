@@ -199,58 +199,31 @@ stroke  edge         1296, 198   28x28   r14 w2 clip1
 text    ink.faint    1306, 200    8x25   clip1 glyphs 1 "6"
 text    ink.faint    1334, 201   48x22   clip1 glyphs 5 "Ready"
 line    rule          340, 235 1540x1    clip1
-fill    ground.2      340, 260 1540x353  r5 clip1
-stroke  rule          340, 260 1540x353  r5 w1 clip1
-text    gold          365, 289  173x20   clip1 glyphs 16 "Test your provider"
-segment ink.mute     1843, 297    4x4    w2 clip1 ^
-segment ink.mute     1847, 297    4x4    r1 w2 clip1 v
-fill    gold         1680, 282  140x35   r3 clip1
-text    on.gold      1695, 287  110x25   clip1 glyphs 12 "Run self-test"
-text    ink.mute      365, 323  844x25   clip1 glyphs 83 "This checks in a few seconds whether the model answers, how quickly, and in the form EldenNet needs."
-text    ink.body      365, 373  616x25   clip1 glyphs 64 "Quick: talker-small on openrouter answers soon enough for a conversation."
-line    rule          365, 418 1490x1    clip1
-text    moss          365, 436   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503, 434  169x28   clip1 glyphs 17 "Reaches openrouter"
-text    ink.mute      692, 436  397x25   clip1 glyphs 40 "Lists 214 models, every job's model among them."
-line    rule          365, 478 1490x1    clip1
-text    moss          365, 496   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503, 494  122x28   clip1 glyphs 11 "A short reply"
-text    ink.mute      645, 496  591x25   clip1 glyphs 57 "The first words show after about 0.67 s. It writes 61 tokens a second."
-line    rule          365, 538 1490x1    clip1
-text    moss          365, 556   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503, 554  159x28   clip1 glyphs 14 "An answer in JSON"
-text    ink.mute      682, 556  295x25   clip1 glyphs 30 "Answered with the object asked for."
-stroke  edge          340, 633   78x45   r3 w1 clip1
-text    ink.hi        360, 642   38x28   clip1 glyphs 4 "Back"
-fill    gold         1802, 633   78x45   r3 clip1
-text    on.gold      1822, 642   38x28   clip1 glyphs 4 "Next"
-stroke  edge         1710, 633   78x45   r3 w1 clip1
-text    ink.hi       1730, 642   38x28   clip1 glyphs 4 "Skip"
-fill    ground.2      340, 708 1540x285  r5 clip1
-stroke  rule          340, 708 1540x285  r5 w1 clip1
-text    gold          365, 728   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 758 1490x1    clip1
-text    ink.hi        380, 772   84x28   clip1 glyphs 9 "Interface"
-text    ink.mute      862, 773  608x25   clip1 glyphs 60 "How EldenNet looks in game: its chat box, and where people's lines show."
-segment gold         1823, 786   14x0    w2 clip1 v
-segment gold         1832, 780    5x5    w2 clip1 v
-segment gold         1832, 786    5x5    r1 w2 clip1 ^
-line    rule          365, 813 1490x1    clip1
-text    ink.hi        380, 827  188x28   clip1 glyphs 20 "graceui/graceui.menu"
-segment gold         1823, 840   14x0    w2 clip1 v
-segment gold         1832, 836    5x5    w2 clip1 v
-segment gold         1832, 840    5x5    r1 w2 clip1 ^
-line    rule          365, 868 1490x1    clip1
-text    ink.hi        380, 882  216x28   clip1 glyphs 23 "graceui/graceui.browser"
-segment gold         1823, 896   14x0    w2 clip1 v
-segment gold         1832, 890    5x5    w2 clip1 v
-segment gold         1832, 896    5x5    r1 w2 clip1 ^
-line    rule          365, 923 1490x1    clip1
-text    ink.hi        380, 937   38x28   clip1 glyphs 4 "Docs"
-text    ink.mute      862, 938  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
-segment gold         1823, 950   14x0    w2 clip1 v
-segment gold         1832, 946    5x5    w2 clip1 v
-segment gold         1832, 950    5x5    r1 w2 clip1 ^
+fill    ground.2      340, 260 1540x328  r5 clip1
+stroke  rule          340, 260 1540x328  r5 w1 clip1
+text    gold          365, 280  173x20   clip1 glyphs 16 "Test your provider"
+text    ink.mute      365, 305  844x25   clip1 glyphs 83 "This checks in a few seconds whether the model answers, how quickly, and in the form EldenNet needs."
+text    ink.body      365, 355  616x25   clip1 glyphs 64 "Quick: talker-small on openrouter answers soon enough for a conversation."
+line    rule          365, 400 1490x1    clip1
+text    moss          365, 408   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503, 406  169x28   clip1 glyphs 17 "Reaches openrouter"
+text    ink.mute      692, 408  397x25   clip1 glyphs 40 "Lists 214 models, every job's model among them."
+line    rule          365, 440 1490x1    clip1
+text    moss          365, 448   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503, 446  122x28   clip1 glyphs 11 "A short reply"
+text    ink.mute      645, 448  591x25   clip1 glyphs 57 "The first words show after about 0.67 s. It writes 61 tokens a second."
+line    rule          365, 480 1490x1    clip1
+text    moss          365, 488   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503, 486  159x28   clip1 glyphs 14 "An answer in JSON"
+text    ink.mute      682, 488  295x25   clip1 glyphs 30 "Answered with the object asked for."
+fill    gold         1715, 532  140x35   r3 clip1
+text    on.gold      1730, 537  110x25   clip1 glyphs 12 "Run self-test"
+stroke  edge          340, 608   78x45   r3 w1 clip1
+text    ink.hi        360, 617   38x28   clip1 glyphs 4 "Back"
+fill    gold         1802, 608   78x45   r3 clip1
+text    on.gold      1822, 617   38x28   clip1 glyphs 4 "Next"
+stroke  edge         1710, 608   78x45   r3 w1 clip1
+text    ink.hi       1730, 617   38x28   clip1 glyphs 4 "Skip"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -260,5 +233,5 @@ fill    ground.well   474,1044   42x28   r3
 stroke  edge          474,1044   42x28   r3 w1
 text    ink.body      482,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     523,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi      1677, 279  146x41   r5 w3 clip1
-# 262 items, 9736 vertices, 30636 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi      1712, 529  146x41   r5 w3 clip1
+# 235 items, 8276 vertices, 26946 indices, 4 commands; check_draw_list: passes

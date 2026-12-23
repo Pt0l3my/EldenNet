@@ -228,27 +228,30 @@ text    gold          365,1046  106x20   clip1 glyphs 10 "Model calls"
 segment ink.mute     1843,1054    4x4    w2 clip1 ^
 segment ink.mute     1847,1054    4x4    r1 w2 clip1 v
 text    ink.body      365,1096  380x25   clip1 glyphs 37 "5 calls to a model this session, none failed."
-fill    ground.2      340,1176 1540x230  r5 clip1
-stroke  rule          340,1176 1540x230  r5 w1 clip1
+fill    ground.2      340,1176 1540x163  r5 clip1
+stroke  rule          340,1176 1540x163  r5 w1 clip1
 text    gold          365,1196   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1226 1490x1    clip1
-text    ink.hi        380,1240   56x28   clip1 glyphs 6 "Status"
-text    ink.mute      862,1241  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
-segment gold         1823,1254   14x0    w2 clip1 v
-segment gold         1832,1248    5x5    w2 clip1 v
-segment gold         1832,1254    5x5    r1 w2 clip1 ^
-line    rule          365,1281 1490x1    clip1
-text    ink.hi        380,1295   75x28   clip1 glyphs 8 "Payloads"
-text    ink.mute      862,1296  506x25   clip1 glyphs 49 "What each model call sent and what came back, word for word."
-segment gold         1823,1308   14x0    w2 clip1 v
-segment gold         1832,1304    5x5    w2 clip1 v
-segment gold         1832,1308    5x5    r1 w2 clip1 ^
-line    rule          365,1336 1490x1    clip1
-text    ink.hi        380,1350   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      862,1351  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-segment gold         1823,1364   14x0    w2 clip1 v
-segment gold         1832,1358    5x5    w2 clip1 v
-segment gold         1832,1364    5x5    r1 w2 clip1 ^
+line    rule          365,1226  476x1    clip1
+text    ink.hi        380,1236   56x28   clip1 glyphs 6 "Status"
+text    ink.mute      380,1264  405x25   clip1 glyphs 39 "Whether EldenNet is healthy on this PC and game "
+text    ink.mute      380,1289  194x25   clip1 glyphs 19 "build, and if not, why."
+segment gold          809,1250   14x0    w2 clip1 v
+segment gold          818,1245    5x5    w2 clip1 v
+segment gold          818,1250    5x5    r1 w2 clip1 ^
+line    rule          871,1226  476x1    clip1
+text    ink.hi        886,1236   75x28   clip1 glyphs 8 "Payloads"
+text    ink.mute      886,1264  430x25   clip1 glyphs 41 "What each model call sent and what came back, word "
+text    ink.mute      886,1289   76x25   clip1 glyphs 8 "for word."
+segment gold         1315,1250   14x0    w2 clip1 v
+segment gold         1324,1245    5x5    w2 clip1 v
+segment gold         1324,1250    5x5    r1 w2 clip1 ^
+line    rule         1377,1226  476x1    clip1
+text    ink.hi       1392,1236   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute     1392,1264  413x25   clip1 glyphs 41 "EldenNet's own log of this session, with nothing "
+text    ink.mute     1392,1289  127x25   clip1 glyphs 13 "personal in it."
+segment gold         1821,1250   14x0    w2 clip1 v
+segment gold         1830,1245    5x5    w2 clip1 v
+segment gold         1830,1250    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -258,5 +261,5 @@ fill    ground.well   466,1044   42x28   r3
 stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
+stroke  gold.hi       352, 368 1516x26   r5 w3 clip1
 # 235 items, 8120 vertices, 27204 indices, 4 commands; check_draw_list: passes

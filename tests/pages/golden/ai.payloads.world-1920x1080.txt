@@ -278,15 +278,15 @@ text    ink.body     1358, 514   51x25   clip1 glyphs 5 "3.40 s"
 text    ink.body     1496, 514   25x25   clip1 glyphs 3 "600"
 text    moss         1552, 514   68x25   clip1 glyphs 8 "answered"
 text    ink.body     1781, 514   59x25   clip1 glyphs 7 "0:59:20"
-fill    ground.2      340, 584 1540x120  r5 clip1
-stroke  rule          340, 584 1540x120  r5 w1 clip1
+fill    ground.2      340, 584 1540x138  r5 clip1
+stroke  rule          340, 584 1540x138  r5 w1 clip1
 text    gold          365, 604   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 634 1490x1    clip1
-text    ink.hi        380, 648   75x28   clip1 glyphs 8 "Requests"
-text    ink.mute      862, 649  844x25   clip1 glyphs 82 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
-segment gold         1823, 662   14x0    w2 clip1 v
-segment gold         1832, 656    5x5    w2 clip1 v
-segment gold         1832, 662    5x5    r1 w2 clip1 ^
+text    ink.hi        380, 644   75x28   clip1 glyphs 8 "Requests"
+text    ink.mute      380, 672  844x25   clip1 glyphs 82 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
+segment gold         1823, 658   14x0    w2 clip1 v
+segment gold         1832, 653    5x5    w2 clip1 v
+segment gold         1832, 658    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1

@@ -195,27 +195,30 @@ segment ink.mute     1843, 304    4x4    w2 clip1 ^
 segment ink.mute     1847, 304    4x4    r1 w2 clip1 v
 text    ink.mute      365, 321  785x25   clip1 glyphs 78 "Newest first, the last 500 you saw or felt yourself. What people said is under Conversations."
 text    ink.mute      365, 371  135x25   clip1 glyphs 14 "Nothing to show."
-fill    ground.2      340, 451 1540x230  r5 clip1
-stroke  rule          340, 451 1540x230  r5 w1 clip1
+fill    ground.2      340, 451 1540x163  r5 clip1
+stroke  rule          340, 451 1540x163  r5 w1 clip1
 text    gold          365, 471   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 501 1490x1    clip1
-text    ink.hi        380, 515  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute      862, 516  700x25   clip1 glyphs 69 "Every conversation you had with a named character on this journey, as it was shown."
-segment gold         1823, 528   14x0    w2 clip1 v
-segment gold         1832, 524    5x5    w2 clip1 v
-segment gold         1832, 528    5x5    r1 w2 clip1 ^
-line    rule          365, 556 1490x1    clip1
-text    ink.hi        380, 570  122x28   clip1 glyphs 12 "Event monitor"
-text    ink.mute      862, 571  785x25   clip1 glyphs 75 "What EldenNet decided about each line somebody had a mind to say: why it did or did not play."
-segment gold         1823, 584   14x0    w2 clip1 v
-segment gold         1832, 578    5x5    w2 clip1 v
-segment gold         1832, 584    5x5    r1 w2 clip1 ^
-line    rule          365, 611 1490x1    clip1
-text    ink.hi        380, 625   84x28   clip1 glyphs 9 "Reactions"
-text    ink.mute      862, 626  582x25   clip1 glyphs 57 "The moments people react to, and how long each waits before the next."
-segment gold         1823, 638   14x0    w2 clip1 v
-segment gold         1832, 634    5x5    w2 clip1 v
-segment gold         1832, 638    5x5    r1 w2 clip1 ^
+line    rule          365, 501  476x1    clip1
+text    ink.hi        380, 511  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute      380, 539  447x25   clip1 glyphs 44 "Every conversation you had with a named character on "
+text    ink.mute      380, 564  253x25   clip1 glyphs 25 "this journey, as it was shown."
+segment gold          809, 525   14x0    w2 clip1 v
+segment gold          818, 520    5x5    w2 clip1 v
+segment gold          818, 525    5x5    r1 w2 clip1 ^
+line    rule          871, 501  476x1    clip1
+text    ink.hi        886, 511  122x28   clip1 glyphs 12 "Event monitor"
+text    ink.mute      886, 539  447x25   clip1 glyphs 44 "What EldenNet decided about each line somebody had a "
+text    ink.mute      886, 564  338x25   clip1 glyphs 31 "mind to say: why it did or did not play."
+segment gold         1315, 525   14x0    w2 clip1 v
+segment gold         1324, 520    5x5    w2 clip1 v
+segment gold         1324, 525    5x5    r1 w2 clip1 ^
+line    rule         1377, 501  476x1    clip1
+text    ink.hi       1392, 511   84x28   clip1 glyphs 9 "Reactions"
+text    ink.mute     1392, 539  447x25   clip1 glyphs 43 "The moments people react to, and how long each waits "
+text    ink.mute     1392, 564  135x25   clip1 glyphs 14 "before the next."
+segment gold         1821, 525   14x0    w2 clip1 v
+segment gold         1830, 520    5x5    w2 clip1 v
+segment gold         1830, 525    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -226,4 +229,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 293 1516x26   r5 w3 clip1
-# 227 items, 7696 vertices, 24858 indices, 4 commands; check_draw_list: passes
+# 230 items, 7696 vertices, 24858 indices, 4 commands; check_draw_list: passes

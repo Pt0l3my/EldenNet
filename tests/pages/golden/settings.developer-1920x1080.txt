@@ -202,27 +202,27 @@ stroke  edge         1805, 382   50x28   r14 w1 clip1
 circle  ink.mute     1809, 386   20x20   clip1
 line    rule          365, 426 1490x1    clip1
 text    ink.hi        365, 442   94x28   clip1 glyphs 9 "Log detail"
-stroke  edge         1505, 437  350x38   r3 w1 clip1
-text    ink.mute     1510, 444   93x25   clip1 glyphs 10 "Errors only"
-text    ink.mute     1615, 444   68x25   clip1 glyphs 8 "Warnings"
-fill    ground.3     1691, 438   80x36   r3 clip1
-text    gold.hi      1706, 444   51x25   clip1 glyphs 6 "Normal"
-text    ink.mute     1780, 444   68x25   clip1 glyphs 8 "Detailed"
-fill    ground.2      340, 521 1540x175  r5 clip1
-stroke  rule          340, 521 1540x175  r5 w1 clip1
+stroke  edge         1455, 437  400x38   r3 w1 clip1
+text    ink.mute     1470, 444   93x25   clip1 glyphs 10 "Errors only"
+text    ink.mute     1593, 444   68x25   clip1 glyphs 8 "Warnings"
+fill    ground.3     1677, 438   79x36   r3 clip1
+text    gold.hi      1691, 444   51x25   clip1 glyphs 6 "Normal"
+text    ink.mute     1772, 444   68x25   clip1 glyphs 8 "Detailed"
+fill    ground.2      340, 521 1540x138  r5 clip1
+stroke  rule          340, 521 1540x138  r5 w1 clip1
 text    gold          365, 541   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 571 1490x1    clip1
-text    ink.hi        380, 585   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      862, 586  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-segment gold         1823, 598   14x0    w2 clip1 v
-segment gold         1832, 594    5x5    w2 clip1 v
-segment gold         1832, 598    5x5    r1 w2 clip1 ^
-line    rule          365, 626 1490x1    clip1
-text    ink.hi        380, 640   56x28   clip1 glyphs 6 "Status"
-text    ink.mute      862, 641  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
-segment gold         1823, 654   14x0    w2 clip1 v
-segment gold         1832, 648    5x5    w2 clip1 v
-segment gold         1832, 654    5x5    r1 w2 clip1 ^
+line    rule          365, 571  730x1    clip1
+text    ink.hi        380, 581   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute      380, 609  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+segment gold         1063, 595   14x0    w2 clip1 v
+segment gold         1072, 590    5x5    w2 clip1 v
+segment gold         1072, 595    5x5    r1 w2 clip1 ^
+line    rule         1125, 571  730x1    clip1
+text    ink.hi       1140, 581   56x28   clip1 glyphs 6 "Status"
+text    ink.mute     1140, 609  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
+segment gold         1823, 595   14x0    w2 clip1 v
+segment gold         1832, 590    5x5    w2 clip1 v
+segment gold         1832, 595    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1

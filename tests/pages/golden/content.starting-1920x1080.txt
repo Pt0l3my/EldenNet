@@ -206,21 +206,22 @@ text    gold          365, 746  144x20   clip1 glyphs 14 "Shipped content"
 segment ink.mute     1843, 754    4x4    w2 clip1 ^
 segment ink.mute     1847, 754    4x4    r1 w2 clip1 v
 text    ink.mute      365, 796  363x25   clip1 glyphs 37 "Shown once EldenNet has loaded its content."
-fill    ground.2      340, 876 1540x175  r5 clip1
-stroke  rule          340, 876 1540x175  r5 w1 clip1
+fill    ground.2      340, 876 1540x163  r5 clip1
+stroke  rule          340, 876 1540x163  r5 w1 clip1
 text    gold          365, 896   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 926 1490x1    clip1
-text    ink.hi        380, 940   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      862, 941  937x25   clip1 glyphs 91 "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each."
-segment gold         1823, 954   14x0    w2 clip1 v
-segment gold         1832, 948    5x5    w2 clip1 v
-segment gold         1832, 954    5x5    r1 w2 clip1 ^
-line    rule          365, 981 1490x1    clip1
-text    ink.hi        380, 995   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      862, 996  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-segment gold         1823,1008   14x0    w2 clip1 v
-segment gold         1832,1004    5x5    w2 clip1 v
-segment gold         1832,1008    5x5    r1 w2 clip1 ^
+line    rule          365, 926  730x1    clip1
+text    ink.hi        380, 936   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      380, 964  700x25   clip1 glyphs 68 "Yourself, the named characters who can talk with you, and the people you have met, "
+text    ink.mute      380, 989  236x25   clip1 glyphs 23 "with what you write of each."
+segment gold         1063, 950   14x0    w2 clip1 v
+segment gold         1072, 945    5x5    w2 clip1 v
+segment gold         1072, 950    5x5    r1 w2 clip1 ^
+line    rule         1125, 926  730x1    clip1
+text    ink.hi       1140, 936   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute     1140, 964  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+segment gold         1823, 950   14x0    w2 clip1 v
+segment gold         1832, 945    5x5    w2 clip1 v
+segment gold         1832, 950    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -231,4 +232,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 232 items, 8492 vertices, 26988 indices, 4 commands; check_draw_list: passes
+# 233 items, 8492 vertices, 26988 indices, 4 commands; check_draw_list: passes

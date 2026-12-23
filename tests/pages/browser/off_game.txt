@@ -37,7 +37,6 @@ page ai.providers:
   Add the preset's provider
   List models
   Where EldenNet's model calls go, with whose key, and whether each answers.
-  NOW
   PROVIDERS
   Each key is kept on this PC, sent to its provider alone, and never shown again.
   DETAILS
@@ -75,10 +74,8 @@ page ai.providers:
 page ai.models:
   Models
   Which model does each job, and the preset that sets them all.
-  NOW
   PRESET
   Preset
-  From the next request
   Cloud budget, on OpenRouter
   Cloud, on NanoGPT
   Custom
@@ -97,7 +94,6 @@ page ai.models:
   Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
   pool-flash on openrouter.
   Prepared-line batches per session
-  From the next request
   60
   Advanced
   MEMORY
@@ -121,7 +117,6 @@ page ai.selftest:
   Self-test
   Run self-test
   Does the model answer fast enough, and in the form EldenNet needs?
-  NOW
   THE LAST RUN
   Quick: talker-small on openrouter answers soon enough for a conversation.
   Passed
@@ -144,7 +139,6 @@ page ai.selftest:
 page ai.requests:
   Requests
   The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
-  NOW
   THIS SESSION
   CALLS
   5
@@ -175,8 +169,7 @@ page ai.requests:
   Total
   Tokens
   ↓
-  DETAILS
-  TIME JOB PURPOSE SPEAKER PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
+  TIME JOB PURPOSE PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
   0:11:45 model list lantern-box 0.14 s answered
   0:11:45 model list openrouter 0.61 s answered
   0:11:30 Self-test self-test talker-small on openrouter 0.38 s 1.02 s 120 answered
@@ -206,7 +199,7 @@ page ai.payloads:
   First words
   ↓
   DETAILS
-  CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
   self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
   self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
   RELATED
@@ -216,6 +209,11 @@ page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
   YOUR JOURNEY
+  Zoom in
+  Zoom out
+  Turn left
+  Turn right
+  Whole graph
   Drag to turn the graph; drag with the right button or Shift held to move it; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
   Oswin the Lamplighter
   2 steps
@@ -229,26 +227,13 @@ page characters.journey:
   A sentinel at the old tower
   Great foes still standing
   1
-  Foes felled
-  0
   Fought beside
   1
-  Deaths seen
-  0
-  Quest steps
-  0
-  Talks
-  0
   People met
   1
   From
   to
   11 min to 12 min of play
-  Zoom in
-  Zoom out
-  Turn left
-  Turn right
-  Whole graph
   RELATED
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
@@ -563,7 +548,6 @@ page ai.providers:
   Add the preset's provider
   List models
   Where EldenNet's model calls go, with whose key, and whether each answers.
-  NOW
   PROVIDERS
   Each key is kept on this PC, sent to its provider alone, and never shown again.
   DETAILS
@@ -601,10 +585,8 @@ page ai.providers:
 page ai.models:
   Models
   Which model does each job, and the preset that sets them all.
-  NOW
   PRESET
   Preset
-  From the next request
   Cloud budget, on OpenRouter
   Cloud, on NanoGPT
   Custom
@@ -623,7 +605,6 @@ page ai.models:
   Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
   pool-flash on openrouter.
   Prepared-line batches per session
-  From the next request
   60
   Advanced
   MEMORY
@@ -647,7 +628,6 @@ page ai.selftest:
   Self-test
   Run self-test
   Does the model answer fast enough, and in the form EldenNet needs?
-  NOW
   THE LAST RUN
   Quick: talker-small on openrouter answers soon enough for a conversation.
   Passed
@@ -670,7 +650,6 @@ page ai.selftest:
 page ai.requests:
   Requests
   The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
-  NOW
   THIS SESSION
   CALLS
   5
@@ -701,8 +680,7 @@ page ai.requests:
   Total
   Tokens
   ↓
-  DETAILS
-  TIME JOB PURPOSE SPEAKER PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
+  TIME JOB PURPOSE PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
   0:11:45 model list lantern-box 0.14 s answered
   0:11:45 model list openrouter 0.61 s answered
   0:11:30 Self-test self-test talker-small on openrouter 0.38 s 1.02 s 120 answered
@@ -732,7 +710,7 @@ page ai.payloads:
   First words
   ↓
   DETAILS
-  CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
   self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
   self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
   RELATED
@@ -742,6 +720,11 @@ page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
   YOUR JOURNEY
+  Zoom in
+  Zoom out
+  Turn left
+  Turn right
+  Whole graph
   Drag to turn the graph; drag with the right button or Shift held to move it; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
   Oswin the Lamplighter
   2 steps
@@ -755,26 +738,13 @@ page characters.journey:
   A sentinel at the old tower
   Great foes still standing
   1
-  Foes felled
-  0
   Fought beside
   1
-  Deaths seen
-  0
-  Quest steps
-  0
-  Talks
-  0
   People met
   1
   From
   to
   11 min to 12 min of play
-  Zoom in
-  Zoom out
-  Turn left
-  Turn right
-  Whole graph
   RELATED
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
@@ -1091,7 +1061,6 @@ page ai.providers:
   Add the preset's provider
   List models
   Where EldenNet's model calls go, with whose key, and whether each answers.
-  NOW
   PROVIDERS
   Each key is kept on this PC, sent to its provider alone, and never shown again.
   DETAILS
@@ -1129,10 +1098,8 @@ page ai.providers:
 page ai.models:
   Models
   Which model does each job, and the preset that sets them all.
-  NOW
   PRESET
   Preset
-  From the next request
   Cloud budget, on OpenRouter
   Cloud, on NanoGPT
   Custom
@@ -1151,7 +1118,6 @@ page ai.models:
   Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
   pool-flash on openrouter.
   Prepared-line batches per session
-  From the next request
   60
   Advanced
   MEMORY
@@ -1175,7 +1141,6 @@ page ai.selftest:
   Self-test
   Run self-test
   Does the model answer fast enough, and in the form EldenNet needs?
-  NOW
   THE LAST RUN
   Quick: talker-small on openrouter answers soon enough for a conversation.
   Passed
@@ -1198,7 +1163,6 @@ page ai.selftest:
 page ai.requests:
   Requests
   The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
-  NOW
   THIS SESSION
   CALLS
   5
@@ -1229,8 +1193,7 @@ page ai.requests:
   Total
   Tokens
   ↓
-  DETAILS
-  TIME JOB PURPOSE SPEAKER PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
+  TIME JOB PURPOSE PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
   0:11:45 model list lantern-box 0.14 s answered
   0:11:45 model list openrouter 0.61 s answered
   0:11:30 Self-test self-test talker-small on openrouter 0.38 s 1.02 s 120 answered
@@ -1260,7 +1223,7 @@ page ai.payloads:
   First words
   ↓
   DETAILS
-  CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
   self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
   self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
   RELATED
@@ -1270,6 +1233,11 @@ page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
   YOUR JOURNEY
+  Zoom in
+  Zoom out
+  Turn left
+  Turn right
+  Whole graph
   Drag to turn the graph; drag with the right button or Shift held to move it; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
   Oswin the Lamplighter
   2 steps
@@ -1283,26 +1251,13 @@ page characters.journey:
   A sentinel at the old tower
   Great foes still standing
   1
-  Foes felled
-  0
   Fought beside
   1
-  Deaths seen
-  0
-  Quest steps
-  0
-  Talks
-  0
   People met
   1
   From
   to
   11 min to 12 min of play
-  Zoom in
-  Zoom out
-  Turn left
-  Turn right
-  Whole graph
   RELATED
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
