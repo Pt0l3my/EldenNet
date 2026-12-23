@@ -52,3 +52,6 @@ should be: a scholar can talk about it, and a soldier says that they would not k
 Please look at three things: whether "song" and "law" are everyday words that would bring their line in too often;
 whether the storied arms give away a place the player should find (it names the houses the blades come from, not
 where they are); and whether the food line is one a Tarnished would say.
+
+Later (2026-12-23, after V20): the lines on the priests of clay and on how sorcery began were reworded, so that they
+use the words of the question: "men of clay" and "the primeval current".
