@@ -3418,7 +3418,8 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
     // GraceUI's server holds a topic's newest body, and a row of the list stays when another save is loaded: what was
     // said of how somebody is on a journey is taken back where they were not met on it (SP5).
     const auto sent = topics_.find(topic);
-    const bool emptied = topic.rfind(std::string(kMetFamily) + "/", 0) == 0 && sent != topics_.end() && sent->second.rev != 0;
+    const bool met = topic.rfind(std::string(kMetFamily) + "/", 0) == 0;
+    const bool emptied = met && sent != topics_.end() && sent->second.rev != 0;
     if (topic != kNamedList && topic != kTypesList && b.empty() && !emptied) continue;
     Topic& t = topics_[topic];
     std::string text = text_of(b);
