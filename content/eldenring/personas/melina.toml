@@ -35,7 +35,7 @@ stirs = ["talk of the Erdtree",
 
 [public]
 summary = "A calm, guarded woman met at grace, in accord with a Tarnished: she makes them stronger from the runes they gather, and asks passage to the Erdtree's foot."
-appearance = "A woman of calm, guarded bearing, met at grace."
+appearance = "A woman of calm, guarded bearing in a dark robe, met at grace."
 role = "a guide met at grace"
 what_they_are = "A calm, guarded woman who comes unasked to a Tarnished resting at grace, and speaks plainly and little."
 
@@ -69,6 +69,11 @@ news = "close"                      # O30: code only, never rendered
 ground = []                         # met where it stands, it knows no country as its own
 been   = ["roundtable"]
 kinds  = ["guide", "guided", "learned", "faithful", "tarnished"]
+
+[[belongs.tie]]                     # a people she may touch too nearly to tell of them as of strangers (B41)
+to     = "lore.peoples.homelands.numen"
+when   = ["false"]
+inside = true
 
 [[belongs.tie]]                     # the flame she fears is her own road's, never hearsay in her mouth (B26)
 to     = "lore.powers.frenzy.three_fingers"

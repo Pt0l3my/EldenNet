@@ -58,7 +58,7 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
   id      = "well"
   when    = ["runes >= 1"]
   spoiler = 1
-  topics  = ["the well", "a well", "old well", "go underground", "go down"]
+  topics  = ["the well", "a well", "old well", "go underground", "down the well"]
   text    = "An old well in the Mistwood goes down further than a well should."
 
   # B18: where the star came down, told once that is news. What the pit leads to is level 2.

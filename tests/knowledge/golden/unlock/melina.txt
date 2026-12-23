@@ -278,9 +278,6 @@ known topic fact s0 text lore.things.wayside.lone_towers
     their own.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
-+ known topic rumour s1 text lore.peoples.homelands.numen
-    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
-    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -465,9 +462,6 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.homelands.numen
-    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
-    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -737,9 +731,6 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.homelands.numen
-    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
-    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -988,9 +979,6 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.homelands.numen
-    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
-    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -1198,9 +1186,6 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.homelands.numen
-    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
-    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -1425,9 +1410,6 @@ known topic fact s0 text lore.things.wayside.lone_towers
     No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good.
 + known topic rumour s3 text lore.peoples.giants.trolls#god
     The giants are said to have had their fire from a dark god, and the tale puts that god in the last of them.
-+ known topic rumour s1 text lore.peoples.homelands.numen
-    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
-    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -1729,9 +1711,6 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.homelands.numen
-    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
-    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -1975,9 +1954,6 @@ known topic fact s0 text lore.things.wayside.lone_towers
     No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good.
 + known topic rumour s3 text lore.peoples.giants.trolls#god
     The giants are said to have had their fire from a dark god, and the tale puts that god in the last of them.
-+ known topic rumour s1 text lore.peoples.homelands.numen
-    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
-    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -2246,9 +2222,6 @@ known topic fact s0 text lore.things.wayside.lone_towers
     their own.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
-+ known topic rumour s1 text lore.peoples.homelands.numen
-    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
-    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -2419,9 +2392,6 @@ known topic fact s0 text lore.things.wayside.lone_towers
     their own.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
-+ known topic rumour s1 text lore.peoples.homelands.numen
-    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
-    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters

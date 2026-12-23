@@ -34,7 +34,7 @@ stirs = ["talk of sorcery",
 
 [public]
 summary = "A sorcerer and preceptor among the Three Sisters, who looks down on his lady's servants."
-appearance = "A haughty sorcerer."         # shorter, for block 2's cap of 120 tokens with P27's role
+appearance = "A man in a wide hat."         # shorter, for block 2's cap of 120 tokens with P27's role
 role = "a preceptor in sorcery, in the service of the lady of the Three Sisters"
 what_they_are = "A sorcerer who holds the title of preceptor, keeping a tower of his own among the Three Sisters, who meets a newcomer with open contempt."
 
