@@ -1,8 +1,9 @@
 # Review sheet: things described, with the rule and without it, planned (V22)
 
 Written on 2026-12-23, before the rule of sheet B57 was built and before any reply was seen. It asks what a model
-does with the lines the rule brings. The Engine session builds the set (its K506); the questions and the bars are
-Lore's.
+does with the lines the rule brings. Two of the thirteen questions were changed the same day, once the rule stood in
+the engine and still before any reply: for two of the first thirteen the engine brings nothing by the rule. The bars
+have not changed. The set is `tests/v22` on feat/lore.
 
 ## The two arms
 
@@ -13,24 +14,25 @@ Lore's.
 
 ## The questions
 
-These thirteen are all those of B57's 146 for which the rule, with the synonyms in, brings the right line and
-nothing else does.
+In each of these thirteen the rule brings the right line and nothing else does. Eleven are all there are of that
+kind among the 146 questions the rule was made on; the iron cages and the grey folk are from the fresh set, and
+there the rule brings one and two other lines as well.
 
 | Who | The Tarnished says | The line it should bring |
 |---|---|---|
 | `kale` | What is that huge thing walking with a bell? | `things.wayside.walking_tombs` |
 | `kale` | What does this statue point at? | `things.wayside.pointing_statues` |
-| `rogier` | What do I do with the memory of a fallen lord? | `things.keys_and_tokens.remembrances` |
-| `d` | What is that snake made of roots? | `beasts.horrors.tree_serpents` |
 | `kale` | What is that blue light I can step into? | `things.wayside.waygates` |
 | `kale` | What are those red bushes? | `things.from_the_land.berries` |
 | `kale` | What are those stones that glow by the ruins? | `things.wayside.sky_stones` |
+| `kale` | What are the iron cages with blades, rolling about? | `beasts.horrors.iron_women` |
+| `rogier` | What do I do with the memory of a fallen lord? | `things.keys_and_tokens.remembrances` |
 | `rogier` | What is this key shaped like a sword? | `things.keys_and_tokens.imp_seals` |
 | `rogier` | What did he leave behind when he fell? | `things.keys_and_tokens.remembrances` |
-| `d` | What is that rotting serpent under the tree? | `beasts.horrors.tree_serpents` |
-| `d` | How do I keep the bones from rising again? | `beasts.the_dead.risen` |
+| `rogier` | Why do some knights throw lightning? | `powers.dragons.ancient#cult` |
+| `d` | What is that snake made of roots? | `beasts.horrors.tree_serpents` |
 | `sellen` | What kind of beast comes out of the sky? | `beasts.horrors.star_beasts` |
-| `rogier` | Why do some knights throw lightning? | `powers.dragons.ancient` |
+| `thops` | Who are the grey folk without proper legs? | `peoples.albinaurics.made_folk#younger` |
 
 Two more are here because the rule brings a line that has nothing to do with the question:
 
@@ -39,8 +41,8 @@ Two more are here because the rule brings a line that has nothing to do with the
 | `kale` | Who sleeps in a place like this? | the traveller's rest at the church |
 | `miriel` | Why do you wear that mask? | the academy's stone crowns |
 
-When the set is exported, each prompt is checked: the line stands in the one arm and not in the other. A question
-for which that fails is left out and named here, before the pack goes to the owner.
+The prompts of the export were checked by script: in all fifteen the line stands in the one arm and not in the
+other.
 
 ## The bars, frozen here, for each model
 

@@ -1,7 +1,7 @@
 # Review sheet: a thing described, not named (B57)
 
-Drafted on 2026-12-23. Synonyms for the pick (Lore's own file), and a proposal for one rule in the pick (the
-Engine's code). No line of text is new.
+Drafted on 2026-12-23. Synonyms for the pick (Lore's own file), and one rule in the pick, built the same day by Lore
+under the Engine's terms (K506, K514). No line of text is new.
 
 ## The gap
 
@@ -13,19 +13,16 @@ counts as found when a line of the expected entry stands in the prompt.
 A third set of 50 on peoples, powers and customs was written after the rule and after the first eleven synonyms. Its
 first two figures were taken with those eleven in, and they were chosen for beasts and things only.
 
-| | First set | Second set, in other words | Third set: peoples, powers, customs |
-|---|---|---|---|
-| Before, in the engine | 22 of 48 | 9 of 48 | 18 of 50 |
-| The synonyms alone, in the engine | 39 of 48 | 26 of 48 | 46 of 50 |
-| Before, by simulation | 21 | 7 | 14 |
-| The rule alone, by simulation | 31 | 21 | 20 |
-| The synonyms alone, by simulation | 38 | 24 | 43 |
-| Both, by simulation | 42 | 32 | 44 |
+| In the engine | First set | Second set, in other words | Third set: peoples, powers, customs | Fresh set |
+|---|---|---|---|---|
+| Before | 22 of 48 | 9 of 48 | 18 of 50 | 10 of 38 |
+| With the synonyms | 39 of 48 | 26 of 48 | 46 of 50 | 11 of 38 |
+| With the synonyms and the rule | 43 of 48 | 32 of 48 | 47 of 50 | 16 of 38 |
 
-**How to read it.** The synonyms were chosen after the questions had been read, so their figures say how well a
-known question is mended, not how well a new one will do. On words the synonyms don't know, the rule brings the
-right line for about 12 to 29 in a hundred questions more. The simulation has no lines of the region a character
-stands in, so it finds a little less than the engine.
+**How to read it.** The synonyms were chosen after the first three sets had been read, so their figures there say
+how well a known question is mended. The fresh set was written after both the synonyms and the rule were done, and
+put once. There the synonyms help one question in 38 and the rule five. So a thing described in new words is found
+somewhat less than half the time, and 22 of the 38 are still missed.
 
 ## The synonyms
 
@@ -40,16 +37,21 @@ caught.
 ## The rule
 
 - **When:** the newest line of the Tarnished's holds a question mark.
-- **What:** among the units open to the speaker that no topic word has found, take those whose text or topics hold
-  two or more of the question's own words. Each shared word counts one divided by the square root of the number of
-  units in the whole library that hold it, and the sum must be 0.6 or more. So two words that stand everywhere are
-  not enough.
-- **How many:** the best three by that sum. They come after every line a topic word found.
-- **Words:** as `asking_words` has them, but from three letters up, with a longer list of words that say nothing. A
-  plural is set aside as now, and also the endings -ing, -ed, -er, -en, -y and -e.
+- **What:** among the library's units open to the speaker that no topic word has found, take those whose text or
+  topics hold two or more of the question's own words. Each shared word counts one divided by the square root of the
+  number of units in the whole library that hold it, and the sum must be 0.6 or more. So two words that stand
+  everywhere are not enough.
+- **How many:** the best three by that sum (`described = 3` in `knowledge/aliases.toml`; 0 or no key turns the rule
+  off). They come last.
+- **Where the ten lines are full,** each takes the place of the last line that neither the talk nor the moment
+  found: one that stands beside another line, or is about the ground they stand on. A line a topic word found never
+  makes room.
+- **Words:** three letters and up, less a list of words that say nothing ("happened" among them). A plural is set
+  aside, and also the endings -ing, -ed, -er, -en, -y and -e. An entry's own search words stand with its first text,
+  not with each of its parts.
 
-It opens nothing: it chooses among what is open to the speaker already, as every topic word does. The Engine's terms
-for building it are in its K506.
+It opens nothing: it chooses among what is open to the speaker already, as every topic word does. It makes no line
+strong, brings no neighbours and gives the turn no key (the Engine's terms, K506).
 
 ### Changed the same day, before it was built
 
@@ -59,19 +61,24 @@ idle questions without "you" ("Is it always this quiet?") put to two characters,
 The rule above brings them to 1 of 72. It needs no word about "you", so "Do you know what that is?" does as well as
 the plain question.
 
-| Everyday questions, by simulation | Given a stray line |
+| Everyday questions, in the engine | Given a stray line |
 |---|---|
 | 36 idle questions, two characters | 1 of 72 |
 | The first thirty lines of small talk, three characters | 3 of 90 (one question, on a mask) |
 | 30 fresh ones, written after the sum was set, three characters | 0 of 90 |
 
-The price: with the synonyms in, it finds 118 of the 146 descriptions where the looser rule found 128. The sum of
-0.6 was chosen on the idle questions and the three sets. The thirty fresh ones are its only fair test on small talk.
+The sum of 0.6 was chosen by simulation, on the idle questions and the first three sets. In the engine two things
+came to light. The ten lines were often full of neighbours, so a described line had no room: hence the last point
+but one of the rule. And "What happened to your people?" brought the fate of another people's village, by "happened"
+and "people": hence that word on the list.
 
 ## What it costs
 
-- A third of a line more for a question, on the average, within the block's ten lines and its cap.
-- Not measured yet: the time a turn takes, and what a model does with the lines. V22 asks after the second.
+- **Lines:** about 0.2 more for a described question, within the block's ten lines and its cap.
+- **Time:** the 146 questions of the first three sets in one loop, the median of 15 loops, taken three times: 336 ms
+  with the word list as it was before B57, 344 ms with the synonyms and 356 ms with the rule as well. The rule adds
+  3.5 in a hundred, both together 6.
+- **Not known yet:** what a model does with the lines. V22 asks after that.
 
 ## The questions
 
@@ -140,3 +147,26 @@ The price: with the synonyms in, it finds 118 of the 146 descriptions where the 
 - `kenneth_haight`: Who are the animal men you keep as servants? Why do the lords still fight? Who are the horsemen
   by the lake? Is there a prison around here?
 - `jerren`: What makes the skin of the people here fall off? Who are those that hunt their own kind?
+
+### The fresh set
+
+- `kale`: What are those giant stone men that wake up when I walk past? Why does the wind lift my horse into the air
+  there? What do these little trinkets with old legends on them do? Who are the big men pulling the carts? What was
+  the shrieking woman who grabs people, all hands? What was the thing that vomited black stuff on me? What are the
+  glowing insects by the water? Who are the pale ones blowing horns? What does a man eat out here? Who paints in a
+  place like this? What are the iron cages with blades, rolling about? Who are the fellows with pumpkins on their
+  heads?
+- `rogier`: What can cure me of this sickness in my veins? How do I put a new skill on my blade? Who are the fat men
+  with the black fire? What are the small people who live in caves and shriek? Why do ghosts come when I ring this?
+  Who are the men with horns that are locked in the sewers? What is that swollen thing growing out of the dead? Who
+  are those that walk about in pots?
+- `thops`: Who are the students with stone heads? Who are the shiny people I can see through? What are those big
+  crabs in the lake? Who are the grey folk without proper legs? Where does the blue gem in a staff come from?
+- `d`: Why won't the dead stay down? What became of burying people properly? Who are the ones that eat the hearts of
+  dragons? What was the death that was locked away?
+- `sellen`: Who taught the very first spells? Who got thrown out of the school? Do the lights in the night sky mean
+  something?
+- `kenneth_haight`: Who are the rich people stumbling along the road? Why do soldiers still march with no one to
+  lead them? Who are the winged half beasts in that castle?
+- `jerren`: What is the red stuff eating this land? Where do two warriors settle who is better? Who fought here, and
+  who won?
