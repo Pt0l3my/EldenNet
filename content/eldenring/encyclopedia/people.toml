@@ -1,0 +1,225 @@
+# SPDX-License-Identifier: MIT
+# The encyclopedia's records of the kind "people". The rules are in themes.toml.
+
+schema = 1
+
+[[record]]
+id = "people.albinaurics"
+kind = "people"
+title = "Albinaurics"
+themes = ["outcasts", "craft"]
+regions = ["liurnia"]
+entries = ["lore.peoples.albinaurics.made_folk"]
+see = ["person.albus", "place.haligtree", "place.village_of_the_albinaurics", "power.erdtree", "power.golden_order"]
+opens = "part"
+
+[[record]]
+id = "people.people_of_the_night"
+kind = "people"
+title = "The people of the night"
+themes = ["stars"]
+entries = ["lore.peoples.ancients.night_tale", "lore.peoples.ancients.night_folk"]
+see = ["place.rivers_under_the_earth", "power.two_fingers"]
+opens = "part"
+
+[[record]]
+id = "people.fire_monks"
+kind = "people"
+title = "Fire monks"
+themes = ["faith", "war"]
+entries = ["lore.peoples.clergy.fire_monks"]
+see = ["place.fort_laiedd", "place.liurnia_of_the_lakes", "power.golden_order"]
+opens = "part"
+
+[[record]]
+id = "people.perfumers"
+kind = "people"
+title = "Perfumers"
+themes = ["craft"]
+regions = ["leyndell"]
+entries = ["lore.peoples.clergy.perfumers"]
+see = [
+  "event.shattering", "place.altus_plateau", "place.leyndell_the_royal_capital", "material.perfumers_flower",
+  "material.pollen_of_the_great_flowers", "material.cave_moss",
+]
+opens = "start"
+
+[[record]]
+id = "people.godskins"
+kind = "people"
+title = "The godskins"
+themes = ["death", "danger"]
+entries = ["lore.peoples.clergy.pale_skins", "lore.peoples.clergy.godskins"]
+see = ["person.queen_marika", "power.death_sealed_away"]
+opens = "part"
+
+[[record]]
+id = "people.common_folk"
+kind = "people"
+title = "Common folk"
+themes = ["outcasts"]
+entries = ["lore.peoples.commoners.folk"]
+see = ["event.shattering", "people.helmed_madmen", "power.flame_of_frenzy"]
+opens = "start"
+
+[[record]]
+id = "people.demi_humans"
+kind = "people"
+title = "Demi-humans"
+themes = ["outcasts", "danger"]
+entries = ["lore.peoples.demi_humans.packs"]
+see = ["place.coast_of_limgrave", "material.string", "material.meat_and_liver"]
+opens = "start"
+
+[[record]]
+id = "people.trolls"
+kind = "people"
+title = "Trolls"
+themes = ["war", "outcasts"]
+entries = ["lore.peoples.giants.trolls"]
+see = [
+  "person.queen_marika", "person.godfrey", "people.soldiers_of_the_hosts", "place.mountaintops_of_the_giants",
+  "place.stormhill", "power.erdtree",
+]
+opens = "part"
+
+[[record]]
+id = "people.land_of_reeds"
+kind = "people"
+title = "The Land of Reeds"
+themes = ["war", "blood"]
+entries = ["lore.peoples.homelands.land_of_reeds"]
+see = ["person.okina", "people.badlands", "people.kaiden"]
+opens = "start"
+
+[[record]]
+id = "people.badlands"
+kind = "people"
+title = "The badlands"
+themes = ["war"]
+entries = ["lore.peoples.homelands.badlands"]
+see = ["people.land_of_reeds", "people.numen"]
+opens = "start"
+
+[[record]]
+id = "people.numen"
+kind = "people"
+title = "The Numen"
+themes = ["rule"]
+entries = ["lore.peoples.homelands.numen"]
+see = ["person.queen_marika", "people.badlands"]
+opens = "start"
+
+[[record]]
+id = "people.bloody_fingers"
+kind = "people"
+title = "Bloody fingers"
+themes = ["blood", "danger"]
+entries = ["lore.peoples.invaders.bloody_fingers"]
+see = ["people.recusants", "place.palace_of_blood", "power.power_of_blood", "power.tarnished", "material.blood_roses"]
+opens = "part"
+
+[[record]]
+id = "people.living_jars"
+kind = "people"
+title = "Living jars"
+themes = ["craft", "death"]
+entries = ["lore.peoples.jars.living_jars"]
+see = ["person.diallos", "place.jarburg", "material.shards_of_living_jars"]
+opens = "part"
+
+[[record]]
+id = "people.nomadic_merchants"
+kind = "people"
+title = "Nomadic merchants"
+themes = ["trade", "travel"]
+entries = ["lore.peoples.merchants.road_traders"]
+see = ["custom.wayside_trade", "place.roads_of_limgrave"]
+opens = "part"
+
+[[record]]
+id = "people.misbegotten"
+kind = "people"
+title = "The misbegotten"
+themes = ["outcasts"]
+regions = ["weeping_peninsula"]
+entries = ["lore.peoples.misbegotten.servants"]
+see = ["person.hewg", "place.weeping_peninsula", "power.golden_order"]
+opens = "start"
+
+[[record]]
+id = "people.wandering_nobles"
+kind = "people"
+title = "Wandering nobles"
+themes = ["outcasts"]
+entries = ["lore.peoples.nobles.wandering"]
+see = ["people.house_hoslow"]
+opens = "start"
+
+[[record]]
+id = "people.house_hoslow"
+kind = "people"
+title = "House Hoslow"
+themes = ["war", "blood"]
+entries = ["lore.peoples.nobles.hoslow"]
+see = ["person.diallos", "people.wandering_nobles"]
+opens = "start"
+
+[[record]]
+id = "people.omens"
+kind = "people"
+title = "Omens"
+themes = ["outcasts"]
+regions = ["leyndell"]
+entries = ["lore.peoples.omens.horned"]
+see = ["place.leyndell_the_royal_capital", "power.golden_order"]
+opens = "part"
+
+[[record]]
+id = "people.recusants"
+kind = "people"
+title = "Recusants"
+themes = ["outcasts", "danger"]
+entries = ["lore.peoples.recusants.hunters_of_kin"]
+see = ["people.bloody_fingers", "place.volcano_manor", "power.tarnished"]
+opens = "start"
+
+[[record]]
+id = "people.soldiers_of_the_hosts"
+kind = "people"
+title = "Soldiers of the hosts"
+themes = ["war"]
+entries = ["lore.peoples.soldiery.hosts"]
+see = [
+  "custom.hosts_and_their_camps", "event.shattering", "people.trolls", "people.kaiden",
+  "power.crucible_and_its_knights",
+]
+opens = "start"
+
+[[record]]
+id = "people.kaiden"
+kind = "people"
+title = "The Kaiden"
+themes = ["war", "trade"]
+entries = ["lore.peoples.soldiery.kaiden"]
+see = ["people.land_of_reeds", "people.soldiers_of_the_hosts"]
+opens = "start"
+
+[[record]]
+id = "people.helmed_madmen"
+kind = "people"
+title = "The helmed madmen"
+themes = ["outcasts", "danger"]
+entries = ["lore.peoples.soldiery.helmed"]
+see = ["people.common_folk"]
+opens = "start"
+
+[[record]]
+id = "people.sorcerers_of_the_academy"
+kind = "people"
+title = "Sorcerers of the academy"
+themes = ["sorcery"]
+regions = ["raya_lucaria", "liurnia"]
+entries = ["lore.peoples.sorcerers.academy_folk"]
+see = ["person.rennala", "place.liurnia_of_the_lakes", "place.academy_of_raya_lucaria", "power.glintstone_sorcery"]
+opens = "start"

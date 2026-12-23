@@ -165,6 +165,17 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.things.from_the_land.game
+    Travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater against
+    something.
+known topic fact s0 text lore.things.from_the_land.bones
+    Whoever runs short of arrows makes them of bone: thin bones from any beast will do, and the heavy ones of great
+    beasts make great arrows.
+known topic fact s0 text lore.things.from_the_land.feathers
+    The wing feathers of hunting birds make an arrow fly further. A fowl's foot with four toes is counted lucky.
+known topic fact s0 text lore.things.from_the_land.fireflies
+    Fireflies gather over still water. Those by the minor Erdtrees shine gold, and folk say that they draw runes to
+    whoever carries them.
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.

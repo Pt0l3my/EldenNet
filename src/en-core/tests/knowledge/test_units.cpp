@@ -289,6 +289,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b40 = e.id == "lore.things.crafts.poison_cure" || e.id == "lore.things.wayside.talismans" ||
                      e.id == "lore.things.wayside.lone_towers" || e.id == "lore.customs.faith.saint_trina";
     // B41, people, powers and old days: two homelands, the pipers of the capital (level 2), and the rot while new.
+    const bool b43 = in(".things.from_the_land.");
     const bool b42 = in(".figures.as_found.") || e.id == "lore.figures.golden_lineage.radagon_champion" ||
                      e.id == "lore.places.haligtree.tale" ||
                      e.id == "lore.powers.sorcery.cast_out" ||
@@ -342,6 +343,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const char* sheet = a1    ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
+                        : b43 ? "B43-what-the-land-gives"
                         : b42 ? "B42-without-the-spoiler"
                         : b41 ? "B41-people-powers-and-old-days"
                         : b40 ? "B40-what-a-newcomer-asks"
@@ -489,7 +491,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.crafts.smithing",
                    "lore.things.crafts.battle_arts", "lore.things.crafts.poison_cure",
                    "lore.things.crafts.rot_cure",
-                   "lore.things.flasks.tears", "lore.things.keys_and_tokens.imp_seals",
+                   "lore.things.flasks.tears",
+                   "lore.things.from_the_land.berries", "lore.things.from_the_land.herbs",
+                   "lore.things.from_the_land.mushrooms", "lore.things.from_the_land.yellow_flowers",
+                   "lore.things.from_the_land.lightning_flowers", "lore.things.from_the_land.sunflowers",
+                   "lore.things.from_the_land.game", "lore.things.from_the_land.bones",
+                   "lore.things.from_the_land.feathers", "lore.things.from_the_land.fireflies", "lore.things.keys_and_tokens.imp_seals",
                    "lore.things.keys_and_tokens.remembrances",
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",

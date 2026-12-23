@@ -1,0 +1,487 @@
+# SPDX-License-Identifier: MIT
+# The encyclopedia's records of the kind "material". The rules are in themes.toml.
+
+schema = 1
+
+[[record]]
+id = "material.roadside_berries"
+kind = "material"
+title = "Roadside berries"
+themes = ["nature", "craft"]
+entries = ["lore.things.from_the_land.berries"]
+see = ["place.roads_of_limgrave", "place.altus_plateau", "place.mountaintops_of_the_giants", "custom.wayside_trade"]
+opens = "start"
+
+  [[record.note]]
+  id = "golden"
+  text = "On the Altus Plateau, close under the Erdtree, the same bush bears berries with a touch of gold."
+
+  [[record.note]]
+  id = "frozen"
+  text = "A hardy kind grows in the snow of the Mountaintops."
+
+[[record]]
+id = "material.healing_herbs"
+kind = "material"
+title = "Healing herbs"
+themes = ["nature", "craft"]
+entries = ["lore.things.from_the_land.herbs"]
+see = ["place.mistwood", "place.rivers_under_the_earth", "thing.cures_for_poison", "thing.cures_for_the_rot"]
+opens = "start"
+
+  [[record.note]]
+  id = "dewy"
+  text = "By the rivers under the earth grows a kind that is always wet with dew and glows a little. It goes into the remedies for the worst ills."
+
+[[record]]
+id = "material.blood_red_leaves"
+kind = "material"
+title = "Blood-red leaves"
+themes = ["nature", "craft"]
+see = ["power.scarlet_rot", "thing.arts_of_battle"]
+opens = "start"
+
+  [[record.note]]
+  id = "leaf"
+  text = "A rare plant with swollen, dark red leaves. It goes into food and smoke that lend strength for a fight."
+
+[[record]]
+id = "material.mushrooms"
+kind = "material"
+title = "Mushrooms"
+themes = ["nature", "craft"]
+regions = ["caelid"]
+entries = ["lore.things.from_the_land.mushrooms"]
+see = ["place.caelid", "place.rivers_under_the_earth", "place.mistwood"]
+opens = "start"
+
+  [[record.note]]
+  id = "poisonous"
+  text = "Those that grow in Caelid are poisonous, and go into pots meant to poison."
+
+  [[record.note]]
+  id = "oily"
+  text = "Under the earth grows one that drips a kind of oil. A pot of it makes whatever it hits burn better."
+
+[[record]]
+id = "material.dull_yellow_flowers"
+kind = "material"
+title = "Dull yellow flowers"
+themes = ["nature", "grace"]
+regions = ["caelid"]
+entries = ["lore.things.from_the_land.yellow_flowers"]
+see = ["power.erdtree", "place.caelid", "custom.summoning_signs"]
+opens = "start"
+
+  [[record.note]]
+  id = "use"
+  text = "The remedy that lets a Tarnished see summoning signs is made from it, and so is a stone that gives warmth."
+
+  [[record.note]]
+  id = "scarlet"
+  text = "In Caelid the same flower has turned scarlet, and serves for pots that carry the rot."
+
+[[record]]
+id = "material.smouldering_flower"
+kind = "material"
+title = "The smouldering flower"
+themes = ["nature", "craft"]
+regions = ["mountaintops"]
+see = ["place.mountaintops_of_the_giants"]
+opens = "start"
+
+  [[record.note]]
+  id = "flower"
+  text = "A flower of the high snows that smoulders without burning up, half of it ash already. The fiercest fire pots are made with it."
+
+[[record]]
+id = "material.poison_flowers"
+kind = "material"
+title = "Poison flowers"
+themes = ["nature", "danger"]
+see = ["thing.cures_for_poison", "place.waypoint_ruins"]
+opens = "start"
+
+  [[record.note]]
+  id = "flower"
+  text = "It grows about foul water. Makers of poison want it, and so do healers, who turn it against the same poison."
+
+[[record]]
+id = "material.lightning_flowers"
+kind = "material"
+title = "Lightning flowers"
+themes = ["nature", "craft"]
+entries = ["lore.things.from_the_land.lightning_flowers"]
+see = ["power.ancient_dragons"]
+opens = "start"
+
+[[record]]
+id = "material.perfumers_flower"
+kind = "material"
+title = "The perfumers' flower"
+themes = ["nature", "craft"]
+regions = ["altus"]
+see = ["people.perfumers", "place.altus_plateau"]
+opens = "start"
+
+  [[record.note]]
+  id = "flower"
+  text = "A fleshy plant of the Altus Plateau with a golden flower, which perfumers use for much of what they make. It is said to have been a flower for the dead, before there was an Erdtree."
+
+[[record]]
+id = "material.blood_roses"
+kind = "material"
+title = "Blood roses"
+themes = ["nature", "blood"]
+regions = ["liurnia"]
+see = ["place.lake_of_liurnia", "people.bloody_fingers"]
+opens = "start"
+
+  [[record.note]]
+  id = "rose"
+  text = "Red roses that grow where blood has soaked into the ground. The Rose Church in Liurnia's lake is overgrown with them. They go into a grease that makes a blade draw more blood."
+
+  [[record.note]]
+  id = "bud"
+  text = "There is also a rare bud, found in Caelid, that is full of fresh blood when it is cut."
+
+[[record]]
+id = "material.grave_violets"
+kind = "material"
+title = "Grave violets"
+themes = ["nature", "death"]
+see = ["custom.burial_and_the_catacombs", "beast.risen_dead"]
+opens = "start"
+
+  [[record.note]]
+  id = "violet"
+  text = "A purple flower of graveyards and catacombs. Whoever has dealings with spirits gathers it."
+
+[[record]]
+id = "material.sunflowers"
+kind = "material"
+title = "Sunflowers"
+themes = ["nature", "faith"]
+entries = ["lore.things.from_the_land.sunflowers"]
+see = ["power.erdtree", "beast.risen_dead"]
+opens = "start"
+
+  [[record.note]]
+  id = "faded"
+  text = "Most of them are faded now. Even those keep a little of their strength."
+
+[[record]]
+id = "material.water_lilies"
+kind = "material"
+title = "Water lilies"
+themes = ["nature", "faith"]
+see = ["custom.saint_trina"]
+opens = "start"
+
+  [[record.note]]
+  id = "purple"
+  text = "A rare lily, pale purple, is sacred to those who follow Saint Trina. It is used to put a foe to sleep."
+
+  [[record.note]]
+  id = "golden"
+  text = "One of a fading gold is rarer still. A branch worked with it wins an enemy over for a while."
+
+[[record]]
+id = "material.crystal_buds"
+kind = "material"
+title = "Crystal buds"
+themes = ["nature", "sorcery"]
+regions = ["liurnia", "mountaintops"]
+see = ["place.lake_of_liurnia", "power.glintstone_sorcery", "place.mountaintops_of_the_giants"]
+opens = "start"
+
+  [[record.note]]
+  id = "bud"
+  text = "About Liurnia's lake many young plants have turned to crystal before they could open. They put magic into a blade's grease."
+
+  [[record.note]]
+  id = "frozen"
+  text = "In the snow country the frost does the same to them, and those buds carry its cold."
+
+[[record]]
+id = "material.fruit_of_the_yellow_madness"
+kind = "material"
+title = "Fruit of the yellow madness"
+themes = ["nature", "frenzy"]
+see = ["power.flame_of_frenzy", "place.frenzy_flaming_tower"]
+opens = "start"
+
+  [[record.note]]
+  id = "fruit"
+  text = "Where the yellow madness has been, a shrub bears a soft, overripe fruit. It takes away pain, and clouds the wits."
+
+  [[record.note]]
+  id = "ember"
+  text = "Yellow embers lie in the eye sockets of those whom the madness killed. The flame can be fed with them."
+
+[[record]]
+id = "material.pollen_of_the_great_flowers"
+kind = "material"
+title = "Pollen of the great flowers"
+themes = ["nature", "danger"]
+see = ["place.waypoint_ruins", "people.perfumers"]
+opens = "start"
+
+  [[record.note]]
+  id = "pollen"
+  text = "The great poison flowers scatter a strongly scented powder. Perfumers want it from the young ones, before it has flown."
+
+[[record]]
+id = "material.root_resin"
+kind = "material"
+title = "Root resin"
+themes = ["nature", "craft"]
+see = ["custom.burial_and_the_catacombs", "power.erdtree"]
+opens = "start"
+
+  [[record.note]]
+  id = "resin"
+  text = "A resin that seeps from great roots. It is found in catacombs, which are dug among such roots, and by some trees above ground. Most greases for a blade begin with it."
+
+[[record]]
+id = "material.cave_moss"
+kind = "material"
+title = "Cave moss"
+themes = ["nature", "craft"]
+see = ["thing.cures_for_poison", "people.perfumers", "thing.cures_for_the_rot"]
+opens = "start"
+
+  [[record.note]]
+  id = "plain"
+  text = "Moss with a faint glow grows on the walls of dark caves. Most of the small round remedies are made with it."
+
+  [[record.note]]
+  id = "flowering"
+  text = "One kind has tiny yellow flowers, and goes to perfumers."
+
+  [[record.note]]
+  id = "crystal"
+  text = "One has fine crystals in it, and is used against the rot, madness and the blight of death."
+
+[[record]]
+id = "material.string"
+kind = "material"
+title = "String"
+themes = ["craft"]
+see = ["people.demi_humans"]
+opens = "start"
+
+  [[record.note]]
+  id = "string"
+  text = "Plain string, often found on demi-humans. Tied about a pot or a packet of grease, it makes the thing quicker to use."
+
+[[record]]
+id = "material.stones_of_gas_and_acid"
+kind = "material"
+title = "Stones of gas and acid"
+themes = ["craft", "danger"]
+regions = ["gelmir"]
+see = ["place.mount_gelmir", "place.rivers_under_the_earth"]
+opens = "start"
+
+  [[record.note]]
+  id = "gas"
+  text = "On Mount Gelmir lie smoking stones with hot gas shut up in them."
+
+  [[record.note]]
+  id = "acid"
+  text = "Where giant ants live, as by the Ainsel, their venom hardens to a stone that eats at armour."
+
+[[record]]
+id = "material.cracked_crystal"
+kind = "material"
+title = "Cracked crystal"
+themes = ["craft"]
+see = ["thing.smithing_and_the_mines", "power.glintstone_sorcery"]
+opens = "start"
+
+  [[record.note]]
+  id = "crystal"
+  text = "Poor crystal, common in the crystal tunnels. It is good enough for darts, and for arrowheads that splinter."
+
+[[record]]
+id = "material.dragon_gravel"
+kind = "material"
+title = "Dragon gravel"
+themes = ["craft", "dragons"]
+see = ["power.ancient_dragons", "beast.dragons"]
+opens = "start"
+
+  [[record.note]]
+  id = "gravel"
+  text = "Small, sharp stones found where ancient dragons once fought. Many hold them to be the dragons' own scales, and use them against dragons."
+
+[[record]]
+id = "material.meat_and_liver"
+kind = "material"
+title = "Meat and liver"
+themes = ["nature", "craft"]
+entries = ["lore.things.from_the_land.game"]
+see = ["beast.wild_herds", "people.demi_humans", "beast.beasts_of_shore_and_marsh"]
+opens = "start"
+
+  [[record.note]]
+  id = "bloodless"
+  text = "The pale flesh of things that have no blood is eaten too, and the good of it lasts longer."
+
+  [[record.note]]
+  id = "turtle"
+  text = "A turtle's long neck is pickled. It gives a tired fighter breath again."
+
+[[record]]
+id = "material.beast_blood_horns_and_fangs"
+kind = "material"
+title = "Beast blood, horns and fangs"
+themes = ["nature", "craft"]
+see = ["beast.wolves_and_hounds", "beast.wild_herds", "power.dragon_communion"]
+opens = "start"
+
+  [[record.note]]
+  id = "blood"
+  text = "The blood of hunting beasts shines a little with gold, and stays fresh. It goes into lures for beasts, and into greases for use against dragons."
+
+  [[record.note]]
+  id = "odd"
+  text = "Now and then a hunter finds a horn on a beast whose kind has none, or several fangs grown from one root. They are rare, and wanted for food and for pots."
+
+[[record]]
+id = "material.bones"
+kind = "material"
+title = "Bones"
+themes = ["nature", "craft"]
+entries = ["lore.things.from_the_land.bones"]
+see = ["beast.risen_dead", "beast.bears"]
+opens = "start"
+
+  [[record.note]]
+  id = "human"
+  text = "Those of the risen dead are brittle. They are used where spirits are to be stirred."
+
+[[record]]
+id = "material.feathers_and_fowls_feet"
+kind = "material"
+title = "Feathers and fowl's feet"
+themes = ["nature", "craft"]
+entries = ["lore.things.from_the_land.feathers"]
+see = ["beast.eagles_and_other_birds", "place.stormveil_castle", "custom.runes_as_coin"]
+opens = "start"
+
+  [[record.note]]
+  id = "storm"
+  text = "The feathers of the storm hawks about Stormveil Castle seem to have the wind in them still."
+
+  [[record.note]]
+  id = "foot"
+  text = "Pickled, a four-toed foot is eaten before a fight, to win more runes by it."
+
+[[record]]
+id = "material.eggs_and_roe"
+kind = "material"
+title = "Eggs and roe"
+themes = ["nature", "craft"]
+see = ["beast.beasts_of_shore_and_marsh", "beast.eagles_and_other_birds"]
+opens = "start"
+
+  [[record.note]]
+  id = "crab"
+  text = "The eggs of the great crabs make a rich food, good against the cold."
+
+  [[record.note]]
+  id = "octopus"
+  text = "The roe of a land octopus helps to stop bleeding."
+
+  [[record.note]]
+  id = "owl"
+  text = "Some owls' eggs never hatch. They are used in a remedy that keeps sleep away."
+
+[[record]]
+id = "material.dragonfly_heads"
+kind = "material"
+title = "Dragonfly heads"
+themes = ["nature", "craft"]
+see = ["thing.cures_for_poison"]
+opens = "start"
+
+  [[record.note]]
+  id = "head"
+  text = "Hunters keep the heads of large dragonflies, since they work against poison."
+
+[[record]]
+id = "material.fireflies"
+kind = "material"
+title = "Fireflies"
+themes = ["nature", "sorcery"]
+regions = ["liurnia"]
+entries = ["lore.things.from_the_land.fireflies"]
+see = ["place.lake_of_liurnia", "power.erdtree", "power.glintstone_sorcery"]
+opens = "start"
+
+  [[record.note]]
+  id = "silver"
+  text = "By cold water that the sun never reaches they shine silver, and are said to draw good finds."
+
+  [[record.note]]
+  id = "glintstone"
+  text = "Those of Liurnia's lake have a tail of glintstone, and put magic into pots and arrows."
+
+[[record]]
+id = "material.butterflies"
+kind = "material"
+title = "Butterflies"
+themes = ["nature", "rot"]
+regions = ["caelid"]
+see = ["place.swamp_of_aeonia", "power.scarlet_rot"]
+opens = "start"
+
+  [[record.note]]
+  id = "burning"
+  text = "One kind burns and is never burnt up. It is found near fires, and serves to light whatever is meant to burn."
+
+  [[record.note]]
+  id = "scarlet"
+  text = "In the Swamp of Aeonia they have withered scarlet wings, and carry the rot."
+
+  [[record.note]]
+  id = "clear"
+  text = "The rarest has wings that one can see through."
+
+[[record]]
+id = "material.golden_centipedes"
+kind = "material"
+title = "Golden centipedes"
+themes = ["faith", "nature"]
+see = ["power.golden_order", "custom.churches"]
+opens = "start"
+
+  [[record.note]]
+  id = "centipede"
+  text = "Dried centipedes with a golden shine turn up about churches. Hunters of the risen dead carry them as charms."
+
+[[record]]
+id = "material.shards_of_living_jars"
+kind = "material"
+title = "Shards of living jars"
+themes = ["craft", "danger"]
+see = ["people.living_jars"]
+opens = "start"
+
+  [[record.note]]
+  id = "shard"
+  text = "When a living jar dies its pieces harden, and some power stays in them. They sell well, and that is what poachers are after."
+
+[[record]]
+id = "material.dung_with_a_golden_shine"
+kind = "material"
+title = "Dung with a golden shine"
+themes = ["nature"]
+see = ["place.mistwood"]
+opens = "start"
+
+  [[record.note]]
+  id = "dung"
+  text = "It lies hidden in woods and thickets, and stays fresh for ever. People throw it at one another in pots."

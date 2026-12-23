@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT
+# The encyclopedia's records of the kind "event". The rules are in themes.toml.
+
+schema = 1
+
+[[record]]
+id = "event.wars_of_the_lake_country"
+kind = "event"
+title = "The wars of the lake country"
+themes = ["war", "rule", "sorcery"]
+regions = ["liurnia", "raya_lucaria"]
+entries = ["lore.history.age_of_the_tree.lake_wars"]
+see = ["person.rennala", "place.church_of_vows", "power.golden_order"]
+opens = "start"
+
+[[record]]
+id = "event.shattering"
+kind = "event"
+title = "The Shattering"
+themes = ["war", "rule"]
+entries = ["lore.history.shattering.war"]
+see = [
+  "beast.risen_dead", "custom.hosts_and_their_camps", "person.queen_marika", "person.godwyn",
+  "event.battle_of_caelid", "people.perfumers", "people.common_folk", "people.soldiers_of_the_hosts",
+  "place.mount_gelmir", "place.leyndell_the_royal_capital", "power.ancient_dragons", "power.golden_order",
+  "power.elden_ring",
+]
+opens = "start"
+
+[[record]]
+id = "event.battle_of_caelid"
+kind = "event"
+title = "The battle of Caelid"
+themes = ["war", "rot"]
+regions = ["caelid"]
+entries = ["lore.history.shattering.caelid_battle"]
+see = ["person.malenia", "person.radahn", "event.shattering", "place.caelid", "power.scarlet_rot"]
+opens = "start"

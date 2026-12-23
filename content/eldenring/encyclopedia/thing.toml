@@ -1,0 +1,166 @@
+# SPDX-License-Identifier: MIT
+# The encyclopedia's records of the kind "thing". The rules are in themes.toml.
+
+schema = 1
+
+[[record]]
+id = "thing.stones_from_the_sky"
+kind = "thing"
+title = "Stones from the sky"
+themes = ["dragons", "travel"]
+entries = ["lore.things.wayside.sky_stones"]
+see = ["place.crumbling_farum_azula"]
+opens = "start"
+
+[[record]]
+id = "thing.smithing_and_the_mines"
+kind = "thing"
+title = "Smithing and the mines"
+themes = ["craft"]
+entries = ["lore.things.crafts.smithing"]
+see = [
+  "beast.wild_herds", "person.hewg", "place.church_of_elleh", "place.roundtable_hold", "thing.arts_of_battle",
+  "material.cracked_crystal",
+]
+opens = "start"
+
+[[record]]
+id = "thing.arts_of_battle"
+kind = "thing"
+title = "The arts of battle"
+themes = ["war", "craft"]
+entries = ["lore.things.crafts.battle_arts"]
+see = [
+  "beast.scarabs", "person.bernahl", "power.teachers_of_sorcery_and_prayer", "thing.smithing_and_the_mines",
+  "thing.golems", "material.blood_red_leaves",
+]
+opens = "start"
+
+[[record]]
+id = "thing.cures_for_poison"
+kind = "thing"
+title = "Cures for poison"
+themes = ["craft"]
+entries = ["lore.things.crafts.poison_cure"]
+see = [
+  "thing.cures_for_the_rot", "material.healing_herbs", "material.poison_flowers", "material.cave_moss",
+  "material.dragonfly_heads",
+]
+opens = "start"
+
+[[record]]
+id = "thing.cures_for_the_rot"
+kind = "thing"
+title = "Cures for the rot"
+themes = ["craft", "rot"]
+entries = ["lore.things.crafts.rot_cure"]
+see = ["power.scarlet_rot", "thing.cures_for_poison", "material.healing_herbs", "material.cave_moss"]
+opens = "start"
+
+[[record]]
+id = "thing.flasks_of_tears"
+kind = "thing"
+title = "Flasks of tears"
+themes = ["grace"]
+entries = ["lore.things.flasks.tears"]
+see = ["power.tarnished", "power.grace"]
+opens = "start"
+
+[[record]]
+id = "thing.imp_seals"
+kind = "thing"
+title = "Imp seals"
+themes = ["travel"]
+entries = ["lore.things.keys_and_tokens.imp_seals"]
+see = ["custom.burial_and_the_catacombs", "thing.trapped_chests"]
+opens = "start"
+
+[[record]]
+id = "thing.remembrances"
+kind = "thing"
+title = "Remembrances"
+themes = ["death", "grace"]
+entries = ["lore.things.keys_and_tokens.remembrances"]
+see = ["person.enia", "place.roundtable_hold", "power.two_fingers"]
+opens = "start"
+
+[[record]]
+id = "thing.map_stones"
+kind = "thing"
+title = "Map stones"
+themes = ["travel"]
+entries = ["lore.things.wayside.map_pillars"]
+see = ["place.roads_of_limgrave"]
+opens = "start"
+
+[[record]]
+id = "thing.statues_that_point_to_catacombs"
+kind = "thing"
+title = "The statues that point to catacombs"
+themes = ["travel", "death"]
+entries = ["lore.things.wayside.pointing_statues"]
+see = ["custom.burial_and_the_catacombs"]
+opens = "start"
+
+[[record]]
+id = "thing.waygates"
+kind = "thing"
+title = "Waygates"
+themes = ["travel"]
+entries = ["lore.things.wayside.waygates"]
+see = ["thing.trapped_chests", "thing.lone_rises"]
+opens = "start"
+
+[[record]]
+id = "thing.trapped_chests"
+kind = "thing"
+title = "Trapped chests"
+themes = ["danger", "travel"]
+entries = ["lore.things.wayside.trap_chests"]
+see = ["place.dragon_burnt_ruins", "thing.imp_seals", "thing.waygates"]
+opens = "start"
+
+[[record]]
+id = "thing.walking_mausoleums"
+kind = "thing"
+title = "The walking mausoleums"
+themes = ["death"]
+entries = ["lore.things.wayside.walking_tombs"]
+see = ["custom.burial_and_the_catacombs", "person.shardbearers"]
+opens = "part"
+
+[[record]]
+id = "thing.spirit_springs"
+kind = "thing"
+title = "Spirit springs"
+themes = ["travel"]
+entries = ["lore.things.wayside.updraughts"]
+see = ["beast.spirit_beasts"]
+opens = "start"
+
+[[record]]
+id = "thing.golems"
+kind = "thing"
+title = "Golems"
+themes = ["danger"]
+entries = ["lore.things.wayside.golems"]
+see = ["beast.fallen_star_beasts", "beast.gargoyles", "thing.arts_of_battle"]
+opens = "start"
+
+[[record]]
+id = "thing.talismans"
+kind = "thing"
+title = "Talismans"
+themes = ["trade", "craft"]
+entries = ["lore.things.wayside.talismans"]
+see = ["custom.wayside_trade"]
+opens = "start"
+
+[[record]]
+id = "thing.lone_rises"
+kind = "thing"
+title = "The lone rises"
+themes = ["sorcery", "travel"]
+entries = ["lore.things.wayside.lone_towers"]
+see = ["place.three_sisters", "thing.waygates"]
+opens = "start"

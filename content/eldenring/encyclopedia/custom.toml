@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: MIT
+# The encyclopedia's records of the kind "custom". The rules are in themes.toml.
+
+schema = 1
+
+[[record]]
+id = "custom.burial_and_the_catacombs"
+kind = "custom"
+title = "Burial and the catacombs"
+themes = ["death", "faith"]
+entries = ["lore.customs.burial.rites"]
+see = [
+  "beast.deathbirds", "beast.tree_spirits", "beast.risen_dead", "beast.vermin", "power.erdtree", "thing.imp_seals",
+  "thing.statues_that_point_to_catacombs", "thing.walking_mausoleums", "material.grave_violets",
+  "material.root_resin",
+]
+opens = "start"
+
+[[record]]
+id = "custom.churches"
+kind = "custom"
+title = "Churches"
+themes = ["faith", "travel"]
+entries = ["lore.customs.faith.churches"]
+see = ["custom.saint_trina", "place.church_of_elleh", "power.erdtree", "material.golden_centipedes"]
+opens = "start"
+
+[[record]]
+id = "custom.saint_trina"
+kind = "custom"
+title = "Saint Trina"
+themes = ["faith"]
+entries = ["lore.customs.faith.saint_trina"]
+see = ["custom.churches", "custom.oracle_envoys", "material.water_lilies"]
+opens = "start"
+
+[[record]]
+id = "custom.oracle_envoys"
+kind = "custom"
+title = "The oracle envoys"
+themes = ["faith"]
+entries = ["lore.customs.faith.pipers", "lore.customs.faith.oracle_envoys"]
+see = ["custom.saint_trina", "place.leyndell_the_royal_capital"]
+opens = "part"
+
+[[record]]
+id = "custom.evergaols"
+kind = "custom"
+title = "Evergaols"
+themes = ["rule", "danger"]
+entries = ["lore.customs.law.gaols"]
+see = ["place.forlorn_hound_evergaol"]
+opens = "start"
+
+[[record]]
+id = "custom.summoning_signs"
+kind = "custom"
+title = "Summoning signs"
+themes = ["war", "grace"]
+entries = ["lore.customs.oaths.signs"]
+see = ["power.tarnished", "material.dull_yellow_flowers"]
+opens = "start"
+
+[[record]]
+id = "custom.roads_by_night"
+kind = "custom"
+title = "The roads by night"
+themes = ["travel", "danger"]
+entries = ["lore.customs.roads.night_roads"]
+see = ["beast.deathbirds", "beast.vermin", "beast.wolves_and_hounds", "place.roads_of_limgrave"]
+opens = "start"
+
+[[record]]
+id = "custom.runes_as_coin"
+kind = "custom"
+title = "Runes as coin"
+themes = ["trade", "grace"]
+entries = ["lore.customs.trade.runes_as_coin"]
+see = ["custom.wayside_trade", "power.tarnished", "power.elden_ring", "material.feathers_and_fowls_feet"]
+opens = "start"
+
+[[record]]
+id = "custom.wayside_trade"
+kind = "custom"
+title = "Wayside trade"
+themes = ["trade", "travel"]
+entries = ["lore.customs.trade.wayside"]
+see = ["custom.runes_as_coin", "people.nomadic_merchants", "thing.talismans", "material.roadside_berries"]
+opens = "start"
+
+[[record]]
+id = "custom.hosts_and_their_camps"
+kind = "custom"
+title = "The hosts and their camps"
+themes = ["war"]
+entries = ["lore.customs.war.hosts_at_war"]
+see = ["event.shattering", "people.soldiers_of_the_hosts"]
+opens = "start"
+
+[[record]]
+id = "custom.great_arenas"
+kind = "custom"
+title = "The great arenas"
+themes = ["war", "faith"]
+entries = ["lore.customs.war.arenas"]
+see = ["place.arena_of_caelid", "place.roads_of_limgrave"]
+opens = "start"

@@ -243,6 +243,33 @@ known topic fact s0 text lore.things.crafts.poison_cure
 known topic fact s0 text lore.things.crafts.rot_cure
     The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of
     flame.
+known topic fact s0 text lore.things.from_the_land.berries
+    Low bushes by almost every road carry red berries. Travellers dry them for the way, and use them to keep meat and
+    fowl from spoiling.
+known topic fact s0 text lore.things.from_the_land.herbs
+    A small herb, faintly shining, grows in every thicket and stays green all year. Travellers gather it for their
+    remedies.
+known topic fact s0 text lore.things.from_the_land.mushrooms
+    Mushrooms grow wherever the ground is damp. Nearly every pot made for throwing is packed with their flesh.
+known topic fact s0 text lore.things.from_the_land.yellow_flowers
+    A small flower of a dusty yellow grows all over the land, and folk say it comes up where the Erdtree's leaves once
+    fell.
+known topic fact s0 text lore.things.from_the_land.lightning_flowers
+    Where lightning has struck, a yellow flower comes up. It gives pots, arrows and greases their spark.
+known topic fact s0 text lore.things.from_the_land.sunflowers
+    Tall golden flowers stand about the minor Erdtrees, with their faces turned to the great one. What is made from them
+    hurts the risen dead.
+known topic fact s0 text lore.things.from_the_land.game
+    Travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater against
+    something.
+known topic fact s0 text lore.things.from_the_land.bones
+    Whoever runs short of arrows makes them of bone: thin bones from any beast will do, and the heavy ones of great
+    beasts make great arrows.
+known topic fact s0 text lore.things.from_the_land.feathers
+    The wing feathers of hunting birds make an arrow fly further. A fowl's foot with four toes is counted lucky.
+known topic fact s0 text lore.things.from_the_land.fireflies
+    Fireflies gather over still water. Those by the minor Erdtrees shine gold, and folk say that they draw runes to
+    whoever carries them.
 known topic fact s0 text lore.things.keys_and_tokens.imp_seals
     Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the
     opening.

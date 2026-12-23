@@ -1,0 +1,398 @@
+# SPDX-License-Identifier: MIT
+# The encyclopedia's records of the kind "person". The rules are in themes.toml.
+
+schema = 1
+
+[[record]]
+id = "person.rennala"
+kind = "person"
+title = "Rennala"
+themes = ["rule", "sorcery"]
+regions = ["raya_lucaria", "liurnia"]
+entries = ["lore.figures.carian.rennala"]
+see = [
+  "person.queen_marika", "person.shardbearers", "person.radagon", "person.radahn", "event.wars_of_the_lake_country",
+  "people.sorcerers_of_the_academy", "place.liurnia_of_the_lakes", "place.caria_manor",
+]
+opens = "part"
+
+[[record]]
+id = "person.iji"
+kind = "person"
+title = "Iji"
+themes = ["craft", "rule"]
+entries = ["lore.figures.as_found.iji", "lore.figures.carian.iji"]
+see = ["place.caria_manor"]
+opens = "part"
+
+[[record]]
+id = "person.blaidd"
+kind = "person"
+title = "Blaidd"
+themes = ["war", "rule"]
+entries = ["lore.figures.as_found.blaidd", "lore.figures.carian.blaidd", "lore.figures.road.blaidd_festival"]
+see = ["place.redmane_castle", "place.caria_manor"]
+opens = "part"
+
+[[record]]
+id = "person.seluvis"
+kind = "person"
+title = "Seluvis"
+themes = ["sorcery"]
+entries = ["lore.figures.as_found.seluvis", "lore.figures.carian.seluvis"]
+see = ["place.caria_manor", "place.three_sisters"]
+opens = "part"
+
+[[record]]
+id = "person.queen_marika"
+kind = "person"
+title = "Queen Marika"
+themes = ["rule", "faith"]
+entries = ["lore.figures.golden_lineage.marika"]
+see = [
+  "person.rennala", "person.godrick", "person.godfrey", "person.godwyn", "person.shardbearers", "person.radagon",
+  "event.shattering", "people.godskins", "people.trolls", "people.numen", "place.altus_plateau",
+  "place.third_church_of_marika", "place.mountaintops_of_the_giants", "power.death_sealed_away", "power.elden_ring",
+]
+opens = "start"
+
+[[record]]
+id = "person.godrick"
+kind = "person"
+title = "Godrick"
+themes = ["rule", "war"]
+regions = ["stormveil", "stormhill"]
+entries = ["lore.figures.golden_lineage.godrick"]
+see = ["person.queen_marika", "person.shardbearers", "place.stormveil_castle", "place.inside_stormveil_castle"]
+opens = "part"
+
+[[record]]
+id = "person.godfrey"
+kind = "person"
+title = "Godfrey"
+themes = ["rule", "war"]
+entries = ["lore.figures.golden_lineage.godfrey"]
+see = [
+  "person.queen_marika", "person.godwyn", "person.radagon", "people.trolls", "power.crucible_and_its_knights",
+  "power.tarnished",
+]
+opens = "start"
+
+[[record]]
+id = "person.godwyn"
+kind = "person"
+title = "Godwyn"
+themes = ["rule", "death", "dragons"]
+entries = ["lore.figures.golden_lineage.godwyn"]
+see = [
+  "person.queen_marika", "person.godfrey", "person.shardbearers", "event.shattering", "place.deeproot_depths",
+  "power.death_sealed_away", "power.ancient_dragons", "power.elden_ring",
+]
+opens = "part"
+
+[[record]]
+id = "person.malenia"
+kind = "person"
+title = "Malenia"
+themes = ["war", "rot"]
+entries = ["lore.figures.golden_lineage.malenia"]
+see = [
+  "person.shardbearers", "person.radahn", "event.battle_of_caelid", "place.caelid", "place.redmane_castle",
+  "power.scarlet_rot",
+]
+opens = "part"
+
+[[record]]
+id = "person.shardbearers"
+kind = "person"
+title = "The shardbearers"
+themes = ["rule", "war"]
+entries = ["lore.figures.golden_lineage.shardbearers"]
+see = [
+  "person.rennala", "person.queen_marika", "person.godrick", "person.godwyn", "person.malenia", "person.radahn",
+  "place.altus_plateau", "place.caelid", "place.mount_gelmir", "place.leyndell_the_royal_capital",
+  "place.roads_of_limgrave", "place.stormveil_castle", "place.liurnia_of_the_lakes", "place.volcano_manor",
+  "power.erdtree", "power.elden_ring", "power.scarlet_rot", "thing.walking_mausoleums",
+]
+opens = "part"
+
+[[record]]
+id = "person.radagon"
+kind = "person"
+title = "Radagon"
+themes = ["rule", "faith"]
+entries = ["lore.figures.golden_lineage.radagon_champion", "lore.figures.golden_lineage.radagon"]
+see = ["person.rennala", "person.queen_marika", "person.godfrey", "power.golden_order", "power.elden_ring"]
+opens = "part"
+
+[[record]]
+id = "person.tanith"
+kind = "person"
+title = "Tanith"
+themes = ["rule", "outcasts"]
+entries = ["lore.figures.as_found.tanith", "lore.figures.manor.tanith"]
+see = ["place.volcano_manor"]
+opens = "part"
+
+[[record]]
+id = "person.rya"
+kind = "person"
+title = "Rya"
+themes = ["outcasts"]
+entries = ["lore.figures.as_found.rya", "lore.figures.manor.rya"]
+see = ["place.volcano_manor"]
+opens = "part"
+
+[[record]]
+id = "person.bernahl"
+kind = "person"
+title = "Bernahl"
+themes = ["war", "outcasts"]
+entries = ["lore.figures.as_found.bernahl", "lore.figures.manor.bernahl"]
+see = ["place.volcano_manor", "thing.arts_of_battle"]
+opens = "part"
+
+[[record]]
+id = "person.patches"
+kind = "person"
+title = "Patches"
+themes = ["trade", "outcasts"]
+entries = ["lore.figures.as_found.patches", "lore.figures.manor.patches"]
+see = ["place.volcano_manor"]
+opens = "part"
+
+[[record]]
+id = "person.diallos"
+kind = "person"
+title = "Diallos"
+themes = ["war", "outcasts", "craft"]
+entries = ["lore.figures.the_hold.diallos", "lore.figures.manor.diallos", "lore.figures.road.diallos_keeper"]
+see = ["people.living_jars", "people.house_hoslow", "place.jarburg", "place.roundtable_hold", "place.volcano_manor"]
+opens = "part"
+
+[[record]]
+id = "person.radahn"
+kind = "person"
+title = "Radahn"
+themes = ["war", "stars", "rot"]
+regions = ["caelid"]
+entries = ["lore.figures.redmane.radahn"]
+see = [
+  "person.rennala", "person.malenia", "person.shardbearers", "event.battle_of_caelid", "place.redmane_castle",
+  "power.stars_and_fate",
+]
+opens = "part"
+
+[[record]]
+id = "person.jerren"
+kind = "person"
+title = "Jerren"
+themes = ["war"]
+entries = ["lore.figures.as_found.jerren", "lore.figures.road.jerren"]
+see = ["place.redmane_castle"]
+opens = "part"
+
+[[record]]
+id = "person.alexander"
+kind = "person"
+title = "Alexander"
+themes = ["war"]
+entries = ["lore.figures.road.alexander_jarburg", "lore.figures.road.alexander_festival"]
+see = ["place.redmane_castle"]
+opens = "part"
+
+[[record]]
+id = "person.tragoth"
+kind = "person"
+title = "Tragoth"
+themes = ["war"]
+entries = ["lore.figures.road.tragoth"]
+see = ["place.redmane_castle"]
+opens = "part"
+
+  [[record.note]]
+  id = "as_found"
+  text = "A huge knight in heavy plate set with two great horns, leaning on a hammer, easy in his manner and glad of company."
+
+[[record]]
+id = "person.therolina"
+kind = "person"
+title = "Therolina"
+themes = ["faith"]
+entries = ["lore.figures.road.therolina"]
+see = ["place.redmane_castle"]
+opens = "part"
+
+  [[record.note]]
+  id = "as_found"
+  text = "A slight young woman in a maiden's white dress and hood, who bows to strangers and says nothing."
+
+[[record]]
+id = "person.lionel"
+kind = "person"
+title = "Lionel"
+themes = ["war"]
+entries = ["lore.figures.road.lionel"]
+see = ["place.redmane_castle"]
+opens = "part"
+
+  [[record.note]]
+  id = "as_found"
+  text = "A very broad knight in heavy, rounded plate, with a long thrusting sword, who is courtly to everyone he meets."
+
+[[record]]
+id = "person.okina"
+kind = "person"
+title = "Okina"
+themes = ["war"]
+entries = ["lore.figures.road.okina"]
+see = ["people.land_of_reeds", "place.redmane_castle"]
+opens = "part"
+
+  [[record.note]]
+  id = "as_found"
+  text = "A slender swordsman in white, his face behind a carved, snarling mask. He is still, and very polite."
+
+[[record]]
+id = "person.nepheli_loux"
+kind = "person"
+title = "Nepheli Loux"
+themes = ["rule", "war"]
+entries = ["lore.figures.the_hold.nepheli", "lore.figures.road.nepheli_court"]
+see = ["person.gideon_ofnir", "place.stormveil_castle", "place.roundtable_hold", "power.tarnished"]
+opens = "part"
+
+[[record]]
+id = "person.kenneth_haight"
+kind = "person"
+title = "Kenneth Haight"
+themes = ["rule"]
+entries = ["lore.figures.as_found.kenneth", "lore.figures.road.kenneth"]
+see = ["place.roads_of_limgrave", "place.stormveil_castle"]
+opens = "part"
+
+[[record]]
+id = "person.gostoc"
+kind = "person"
+title = "Gostoc"
+themes = ["trade", "rule"]
+entries = ["lore.figures.as_found.gostoc", "lore.figures.road.gostoc"]
+see = ["place.stormveil_castle"]
+opens = "part"
+
+[[record]]
+id = "person.jar_bairn"
+kind = "person"
+title = "Jar-Bairn"
+themes = ["craft"]
+entries = ["lore.figures.road.jar_bairn"]
+see = ["place.jarburg"]
+opens = "start"
+
+[[record]]
+id = "person.albus"
+kind = "person"
+title = "Albus"
+themes = ["outcasts"]
+entries = ["lore.figures.road.albus"]
+see = ["people.albinaurics", "place.village_of_the_albinaurics"]
+opens = "start"
+
+[[record]]
+id = "person.sellen"
+kind = "person"
+title = "Sellen"
+themes = ["sorcery", "outcasts"]
+entries = ["lore.figures.road.sellen"]
+see = ["place.academy_of_raya_lucaria", "power.glintstone_sorcery"]
+opens = "start"
+
+[[record]]
+id = "person.hewg"
+kind = "person"
+title = "Hewg"
+themes = ["craft", "outcasts"]
+entries = ["lore.figures.the_hold.hewg"]
+see = ["people.misbegotten", "place.roundtable_hold", "power.tarnished", "thing.smithing_and_the_mines"]
+opens = "start"
+
+[[record]]
+id = "person.enia"
+kind = "person"
+title = "Enia"
+themes = ["faith"]
+entries = ["lore.figures.the_hold.enia"]
+see = ["place.roundtable_hold", "power.two_fingers", "power.tarnished", "thing.remembrances"]
+opens = "start"
+
+[[record]]
+id = "person.corhyn"
+kind = "person"
+title = "Corhyn"
+themes = ["faith"]
+entries = ["lore.figures.the_hold.corhyn"]
+see = ["place.roundtable_hold", "power.erdtree", "power.golden_order"]
+opens = "part"
+
+[[record]]
+id = "person.gideon_ofnir"
+kind = "person"
+title = "Gideon Ofnir"
+themes = ["rule"]
+entries = ["lore.figures.the_hold.gideon"]
+see = ["person.nepheli_loux", "person.ensha", "place.roundtable_hold"]
+opens = "part"
+
+[[record]]
+id = "person.fia"
+kind = "person"
+title = "Fia"
+themes = ["death"]
+entries = ["lore.figures.the_hold.fia"]
+see = ["place.roundtable_hold", "power.tarnished"]
+opens = "part"
+
+[[record]]
+id = "person.d"
+kind = "person"
+title = "D"
+themes = ["faith", "death"]
+entries = ["lore.figures.the_hold.d"]
+see = ["place.roundtable_hold", "power.golden_order"]
+opens = "part"
+
+[[record]]
+id = "person.rogier"
+kind = "person"
+title = "Rogier"
+themes = ["sorcery"]
+entries = ["lore.figures.the_hold.rogier"]
+see = ["place.stormveil_castle", "place.roundtable_hold", "power.tarnished"]
+opens = "part"
+
+[[record]]
+id = "person.roderika"
+kind = "person"
+title = "Roderika"
+themes = ["grace", "death"]
+entries = ["lore.figures.as_found.roderika", "lore.figures.the_hold.roderika"]
+see = ["place.roundtable_hold", "power.spirit_ashes"]
+opens = "part"
+
+[[record]]
+id = "person.twin_maidens"
+kind = "person"
+title = "The Twin Maidens"
+themes = ["trade"]
+entries = ["lore.figures.the_hold.twin_maidens"]
+see = ["place.roundtable_hold"]
+opens = "start"
+
+[[record]]
+id = "person.ensha"
+kind = "person"
+title = "Ensha"
+themes = ["war"]
+entries = ["lore.figures.the_hold.ensha"]
+see = ["person.gideon_ofnir", "place.roundtable_hold"]
+opens = "part"

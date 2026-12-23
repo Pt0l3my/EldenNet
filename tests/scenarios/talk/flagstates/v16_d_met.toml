@@ -1,0 +1,11 @@
+# A flag state of V16's questions alone (tests/v16/v16.toml; docs/lore/reviews/V16 on
+# docs/lore). Invented test data, our own: catalogue aliases and their values; an alias not listed reads false. No flag
+# id and no text of the game.
+schema = 1
+state = "v16_d_met"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "liurnia", "roundtable"]
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
