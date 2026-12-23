@@ -240,8 +240,8 @@ segment ink.mute     1847, 922    4x4    r1 w2 clip1 v
 text    ink.mute      919, 939  920x25   clip1 glyphs 92 "Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups "
 text    ink.mute      919, 964   93x25   clip1 glyphs 10 "replace it."
 text    ink.body      919,1014  413x25   clip1 glyphs 41 "3 backups, the newest of 27 November 2026, 14:05."
-fill    ground.2      894,1094  986x361  r5 clip1
-stroke  rule          894,1094  986x361  r5 w1 clip1
+fill    ground.2      894,1094  986x213  r5 clip1
+stroke  rule          894,1094  986x213  r5 w1 clip1
 text    gold          919,1114   67x20   clip1 glyphs 7 "Related"
 line    rule          919,1144  292x1    clip1
 text    ink.hi        934,1154  122x28   clip1 glyphs 13 "Conversations"
@@ -253,30 +253,22 @@ segment gold         1188,1163    5x5    w2 clip1 v
 segment gold         1188,1168    5x5    r1 w2 clip1 ^
 line    rule         1241,1144  292x1    clip1
 text    ink.hi       1256,1154   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute     1256,1182  262x25   clip1 glyphs 27 "Yourself, the named characters "
-text    ink.mute     1256,1207  262x25   clip1 glyphs 24 "who can talk with you, and the "
-text    ink.mute     1256,1232  262x25   clip1 glyphs 25 "people you have met, with what "
-text    ink.mute     1256,1257  152x25   clip1 glyphs 15 "you write of each."
+text    ink.mute     1256,1182  253x25   clip1 glyphs 25 "You, the named characters who "
+text    ink.mute     1256,1207  219x25   clip1 glyphs 20 "can talk with you and the "
+text    ink.mute     1256,1232  253x25   clip1 glyphs 24 "people you have met: how they "
+text    ink.mute     1256,1257  236x25   clip1 glyphs 23 "are, and your notes on each."
 segment gold         1501,1168   14x0    w2 clip1 v
 segment gold         1510,1163    5x5    w2 clip1 v
 segment gold         1510,1168    5x5    r1 w2 clip1 ^
 line    rule         1563,1144  292x1    clip1
-text    ink.hi       1578,1154  103x28   clip1 glyphs 11 "Playthrough"
-text    ink.mute     1578,1182  263x25   clip1 glyphs 25 "The people you have met on this "
-text    ink.mute     1578,1207  245x25   clip1 glyphs 23 "journey, and how they are as "
-text    ink.mute     1578,1232  177x25   clip1 glyphs 17 "far as you have seen."
+text    ink.hi       1578,1154   84x28   clip1 glyphs 9 "Awareness"
+text    ink.mute     1578,1182  253x25   clip1 glyphs 24 "What people know of their own "
+text    ink.mute     1578,1207  219x25   clip1 glyphs 20 "state, of you, and of the "
+text    ink.mute     1578,1232  211x25   clip1 glyphs 21 "statuses they and others "
+text    ink.mute     1578,1257   59x25   clip1 glyphs 7 "suffer."
 segment gold         1823,1168   14x0    w2 clip1 v
 segment gold         1832,1163    5x5    w2 clip1 v
 segment gold         1832,1168    5x5    r1 w2 clip1 ^
-line    rule          919,1292  292x1    clip1
-text    ink.hi        934,1302   84x28   clip1 glyphs 9 "Awareness"
-text    ink.mute      934,1330  253x25   clip1 glyphs 24 "What people know of their own "
-text    ink.mute      934,1355  219x25   clip1 glyphs 20 "state, of you, and of the "
-text    ink.mute      934,1380  211x25   clip1 glyphs 21 "statuses they and others "
-text    ink.mute      934,1405   59x25   clip1 glyphs 7 "suffer."
-segment gold         1179,1316   14x0    w2 clip1 v
-segment gold         1188,1311    5x5    w2 clip1 v
-segment gold         1188,1316    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1

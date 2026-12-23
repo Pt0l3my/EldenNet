@@ -2,7 +2,7 @@
 == this PC's browser
 rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
-rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
+rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
@@ -19,7 +19,7 @@ page home:
   PROBLEMS
   No problems.
   SAVED CHARACTERS
-  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Playthrough and the pages of History.
+  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Named NPCs and the pages of History.
   SAVE SLOT JOURNEY PLAY TIME LAST PLAYED NOW
   Slot 1 Journey 2 2 h 40 27 November 2026, 14:05 Shown now
   Slot 4 Journey 1 21 min 20 November 2026, 21:40
@@ -205,30 +205,30 @@ page characters.journey:
   to
   11 min to 12 min of play
   RELATED
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Interface
   How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.
-page characters.playthrough:
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
-  PEOPLE MET
-  Oswin the Lamplighter
-  Alive when last met
-  HOW THEY ARE
-  Alive when last met. Met once, after 12 min of play.
-  RELATED
+page characters.named:
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
-  Memories
-  What each character remembered of this journey when you last played.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  NAMED NPCS
+  PEOPLE YOU HAVE MET
+  Oswin the Lamplighter
+  OTHERS WHO CAN TALK
+  Old Bram
+  a ferryman on the grey river
+  Ysolde
+  a weaver of fishing nets
+  RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
-page characters.named: present
+  Memories
+  What each character remembered of this journey when you last played.
+  Encyclopedia
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
 page history.events:
   Events
@@ -277,7 +277,7 @@ page history.conversations:
   Memories
   What each character remembered of this journey when you last played.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
 page history.memories:
   Memories
   What each character remembered of this journey when you last played.
@@ -301,9 +301,7 @@ page history.memories:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Awareness
   What people know of their own state, of you, and of the statuses they and others suffer. Changes apply the next time you play.
 page encyclopedia:
@@ -354,7 +352,7 @@ page encyclopedia:
   The brass tally
   RELATED
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Events
   What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
@@ -481,7 +479,7 @@ page content: present
 == a paired device
 rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
-rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
+rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
@@ -498,7 +496,7 @@ page home:
   PROBLEMS
   No problems.
   SAVED CHARACTERS
-  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Playthrough and the pages of History.
+  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Named NPCs and the pages of History.
   SAVE SLOT JOURNEY PLAY TIME LAST PLAYED NOW
   Slot 1 Journey 2 2 h 40 27 November 2026, 14:05 Shown now
   Slot 4 Journey 1 21 min 20 November 2026, 21:40
@@ -684,30 +682,30 @@ page characters.journey:
   to
   11 min to 12 min of play
   RELATED
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Interface
   How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.
-page characters.playthrough:
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
-  PEOPLE MET
-  Oswin the Lamplighter
-  Alive when last met
-  HOW THEY ARE
-  Alive when last met. Met once, after 12 min of play.
-  RELATED
+page characters.named:
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
-  Memories
-  What each character remembered of this journey when you last played.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  NAMED NPCS
+  PEOPLE YOU HAVE MET
+  Oswin the Lamplighter
+  OTHERS WHO CAN TALK
+  Old Bram
+  a ferryman on the grey river
+  Ysolde
+  a weaver of fishing nets
+  RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
-page characters.named: present
+  Memories
+  What each character remembered of this journey when you last played.
+  Encyclopedia
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
 page history.events:
   Events
@@ -756,7 +754,7 @@ page history.conversations:
   Memories
   What each character remembered of this journey when you last played.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
 page history.memories:
   Memories
   What each character remembered of this journey when you last played.
@@ -780,9 +778,7 @@ page history.memories:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Awareness
   What people know of their own state, of you, and of the statuses they and others suffer. Changes apply the next time you play.
 page encyclopedia:
@@ -833,7 +829,7 @@ page encyclopedia:
   The brass tally
   RELATED
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Events
   What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
@@ -962,7 +958,7 @@ page setup#ready: present
 == this PC's browser, debug.panel on
 rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
-rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
+rail: Characters (icon people): characters.journey, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
@@ -979,7 +975,7 @@ page home:
   PROBLEMS
   No problems.
   SAVED CHARACTERS
-  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Playthrough and the pages of History.
+  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Named NPCs and the pages of History.
   SAVE SLOT JOURNEY PLAY TIME LAST PLAYED NOW
   Slot 1 Journey 2 2 h 40 27 November 2026, 14:05 Shown now
   Slot 4 Journey 1 21 min 20 November 2026, 21:40
@@ -1165,30 +1161,30 @@ page characters.journey:
   to
   11 min to 12 min of play
   RELATED
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Interface
   How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.
-page characters.playthrough:
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
-  PEOPLE MET
-  Oswin the Lamplighter
-  Alive when last met
-  HOW THEY ARE
-  Alive when last met. Met once, after 12 min of play.
-  RELATED
+page characters.named:
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
-  Memories
-  What each character remembered of this journey when you last played.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
+  NAMED NPCS
+  PEOPLE YOU HAVE MET
+  Oswin the Lamplighter
+  OTHERS WHO CAN TALK
+  Old Bram
+  a ferryman on the grey river
+  Ysolde
+  a weaver of fishing nets
+  RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
-page characters.named: present
+  Memories
+  What each character remembered of this journey when you last played.
+  Encyclopedia
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
 page characters.types: present
 page history.events:
   Events
@@ -1237,7 +1233,7 @@ page history.conversations:
   Memories
   What each character remembered of this journey when you last played.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
 page history.memories:
   Memories
   What each character remembered of this journey when you last played.
@@ -1261,9 +1257,7 @@ page history.memories:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
-  Playthrough
-  The people you have met on this journey, and how they are as far as you have seen.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Awareness
   What people know of their own state, of you, and of the statuses they and others suffer. Changes apply the next time you play.
 page encyclopedia:
@@ -1314,7 +1308,7 @@ page encyclopedia:
   The brass tally
   RELATED
   Named NPCs
-  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.
   Events
   What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present

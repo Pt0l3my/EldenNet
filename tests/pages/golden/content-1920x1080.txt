@@ -237,8 +237,8 @@ stroke  rule          340,1042 1540x163  r5 w1 clip1
 text    gold          365,1062   67x20   clip1 glyphs 7 "Related"
 line    rule          365,1092  730x1    clip1
 text    ink.hi        380,1102   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      380,1130  700x25   clip1 glyphs 68 "Yourself, the named characters who can talk with you, and the people you have met, "
-text    ink.mute      380,1155  236x25   clip1 glyphs 23 "with what you write of each."
+text    ink.mute      380,1130  683x25   clip1 glyphs 65 "You, the named characters who can talk with you and the people you have met: how "
+text    ink.mute      380,1155  278x25   clip1 glyphs 27 "they are, and your notes on each."
 segment gold         1063,1116   14x0    w2 clip1 v
 segment gold         1072,1111    5x5    w2 clip1 v
 segment gold         1072,1116    5x5    r1 w2 clip1 ^

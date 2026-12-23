@@ -191,126 +191,118 @@ text    ink.mute      572, 201   58x22   clip1 glyphs 5 "To you"
 text    ink.mute      659, 201  155x22   clip1 glyphs 15 "Among themselves"
 text    ink.mute      844, 201   68x22   clip1 glyphs 6 "At rest"
 line    rule          340, 235 1540x1    clip1
-fill    ground.2      340, 260 1540x1055 r5 clip1
-stroke  rule          340, 260 1540x1055 r5 w1 clip1
+fill    ground.2      340, 260 1540x575  r5 clip1
+stroke  rule          340, 260 1540x575  r5 w1 clip1
 text    gold          365, 280   96x20   clip1 glyphs 8 "In a fight"
 segment ink.mute     1843, 288    4x4    w2 clip1 ^
 segment ink.mute     1847, 288    4x4    r1 w2 clip1 v
 line    rule          365, 315 1490x1    clip1
 text    ink.hi        365, 331  131x28   clip1 glyphs 12 "Enters a fight"
 text    ink.mute      365, 365  717x25   clip1 glyphs 70 "Someone calls out as they join a fight. Takes effect from the next line. Default: On."
-fill    gold         1805, 331   50x28   r14 clip1
-circle  on.gold      1831, 335   20x20   clip1
+fill    gold         1347, 331   50x28   r14 clip1
+circle  on.gold      1373, 335   20x20   clip1
+text    ink.hi       1437, 331   38x28   clip1 glyphs 4 "Wait"
+text    ink.body     1805, 333   35x25   clip1 glyphs 3 "20 s"
+fill    ground.well  1520, 343  213x5    r2 clip1
+fill    gold         1520, 343   14x5    r2 clip1
+circle  gold.hi      1525, 336   18x18   clip1
 line    rule          365, 400 1490x1    clip1
-text    ink.hi        365, 416  188x28   clip1 glyphs 17 "Wait: enters a fight"
+text    ink.hi        365, 416  169x28   clip1 glyphs 15 "Takes a heavy blow"
+fill    gold         1347, 416   50x28   r14 clip1
+circle  on.gold      1373, 420   20x20   clip1
+text    ink.hi       1437, 416   38x28   clip1 glyphs 4 "Wait"
 text    ink.body     1805, 418   35x25   clip1 glyphs 3 "20 s"
 fill    ground.well  1520, 428  213x5    r2 clip1
-fill    gold         1520, 428    2x5    r2 clip1
-circle  gold.hi      1513, 421   18x18   clip1
+fill    gold         1520, 428   14x5    r2 clip1
+circle  gold.hi      1525, 421   18x18   clip1
 line    rule          365, 460 1490x1    clip1
-text    ink.hi        365, 476  169x28   clip1 glyphs 15 "Takes a heavy blow"
-fill    gold         1805, 476   50x28   r14 clip1
-circle  on.gold      1831, 480   20x20   clip1
+text    ink.hi        365, 476   94x28   clip1 glyphs 9 "Badly hurt"
+fill    gold         1347, 476   50x28   r14 clip1
+circle  on.gold      1373, 480   20x20   clip1
+text    ink.hi       1437, 476   38x28   clip1 glyphs 4 "Wait"
+text    ink.body     1805, 478   35x25   clip1 glyphs 3 "60 s"
+fill    ground.well  1520, 488  213x5    r2 clip1
+fill    gold         1520, 488   43x5    r2 clip1
+circle  gold.hi      1554, 481   18x18   clip1
 line    rule          365, 520 1490x1    clip1
-text    ink.hi        365, 536  225x28   clip1 glyphs 20 "Wait: takes a heavy blow"
+text    ink.hi        365, 536  244x28   clip1 glyphs 21 "Sees one of their own fall"
+fill    gold         1347, 536   50x28   r14 clip1
+circle  on.gold      1373, 540   20x20   clip1
+text    ink.hi       1437, 536   38x28   clip1 glyphs 4 "Wait"
 text    ink.body     1805, 538   35x25   clip1 glyphs 3 "20 s"
 fill    ground.well  1520, 548  213x5    r2 clip1
-fill    gold         1520, 548    2x5    r2 clip1
-circle  gold.hi      1513, 541   18x18   clip1
+fill    gold         1520, 548   14x5    r2 clip1
+circle  gold.hi      1525, 541   18x18   clip1
 line    rule          365, 580 1490x1    clip1
-text    ink.hi        365, 596   94x28   clip1 glyphs 9 "Badly hurt"
-fill    gold         1805, 596   50x28   r14 clip1
-circle  on.gold      1831, 600   20x20   clip1
+text    ink.hi        365, 596  103x28   clip1 glyphs 9 "Fells a foe"
+fill    gold         1347, 596   50x28   r14 clip1
+circle  on.gold      1373, 600   20x20   clip1
+text    ink.hi       1437, 596   38x28   clip1 glyphs 4 "Wait"
+text    ink.body     1805, 598   35x25   clip1 glyphs 3 "20 s"
+fill    ground.well  1520, 608  213x5    r2 clip1
+fill    gold         1520, 608   14x5    r2 clip1
+circle  gold.hi      1525, 601   18x18   clip1
 line    rule          365, 640 1490x1    clip1
-text    ink.hi        365, 656  150x28   clip1 glyphs 14 "Wait: badly hurt"
-text    ink.body     1805, 658   35x25   clip1 glyphs 3 "60 s"
+text    ink.hi        365, 656  122x28   clip1 glyphs 11 "Sees you fall"
+fill    gold         1347, 656   50x28   r14 clip1
+circle  on.gold      1373, 660   20x20   clip1
+text    ink.hi       1437, 656   38x28   clip1 glyphs 4 "Wait"
+text    ink.body     1814, 658   26x25   clip1 glyphs 2 "0 s"
 fill    ground.well  1520, 668  213x5    r2 clip1
-fill    gold         1520, 668    7x5    r2 clip1
-circle  gold.hi      1518, 661   18x18   clip1
+fill    gold         1520, 668    0x5    r2 clip1
+circle  gold.hi      1511, 661   18x18   clip1
 line    rule          365, 700 1490x1    clip1
-text    ink.hi        365, 716  244x28   clip1 glyphs 21 "Sees one of their own fall"
-fill    gold         1805, 716   50x28   r14 clip1
-circle  on.gold      1831, 720   20x20   clip1
+text    ink.hi        365, 716  159x28   clip1 glyphs 14 "A foe breaks away"
+fill    gold         1347, 716   50x28   r14 clip1
+circle  on.gold      1373, 720   20x20   clip1
+text    ink.hi       1437, 716   38x28   clip1 glyphs 4 "Wait"
+text    ink.body     1805, 718   35x25   clip1 glyphs 3 "30 s"
+fill    ground.well  1520, 728  213x5    r2 clip1
+fill    gold         1520, 728   21x5    r2 clip1
+circle  gold.hi      1532, 721   18x18   clip1
 line    rule          365, 760 1490x1    clip1
-text    ink.hi        365, 776  300x28   clip1 glyphs 26 "Wait: sees one of their own fall"
-text    ink.body     1805, 778   35x25   clip1 glyphs 3 "20 s"
+text    ink.hi        365, 776  103x28   clip1 glyphs 9 "A foe heals"
+fill    gold         1347, 776   50x28   r14 clip1
+circle  on.gold      1373, 780   20x20   clip1
+text    ink.hi       1437, 776   38x28   clip1 glyphs 4 "Wait"
+text    ink.body     1805, 778   35x25   clip1 glyphs 3 "30 s"
 fill    ground.well  1520, 788  213x5    r2 clip1
-fill    gold         1520, 788    2x5    r2 clip1
-circle  gold.hi      1513, 781   18x18   clip1
-line    rule          365, 820 1490x1    clip1
-text    ink.hi        365, 836  103x28   clip1 glyphs 9 "Fells a foe"
-fill    gold         1805, 836   50x28   r14 clip1
-circle  on.gold      1831, 840   20x20   clip1
-line    rule          365, 880 1490x1    clip1
-text    ink.hi        365, 896  159x28   clip1 glyphs 14 "Wait: fells a foe"
-text    ink.body     1805, 898   35x25   clip1 glyphs 3 "20 s"
-fill    ground.well  1520, 908  213x5    r2 clip1
-fill    gold         1520, 908    2x5    r2 clip1
-circle  gold.hi      1513, 901   18x18   clip1
-line    rule          365, 940 1490x1    clip1
-text    ink.hi        365, 956  122x28   clip1 glyphs 11 "Sees you fall"
-fill    gold         1805, 956   50x28   r14 clip1
-circle  on.gold      1831, 960   20x20   clip1
-line    rule          365,1000 1490x1    clip1
-text    ink.hi        365,1016  178x28   clip1 glyphs 16 "Wait: sees you fall"
-text    ink.body     1814,1018   26x25   clip1 glyphs 2 "0 s"
-fill    ground.well  1520,1028  213x5    r2 clip1
-fill    gold         1520,1028    0x5    r2 clip1
-circle  gold.hi      1511,1021   18x18   clip1
-line    rule          365,1060 1490x1    clip1
-text    ink.hi        365,1076  159x28   clip1 glyphs 14 "A foe breaks away"
-fill    gold         1805,1076   50x28   r14 clip1
-circle  on.gold      1831,1080   20x20   clip1
-line    rule          365,1120 1490x1    clip1
-text    ink.hi        365,1136  216x28   clip1 glyphs 19 "Wait: a foe breaks away"
-text    ink.body     1805,1138   35x25   clip1 glyphs 3 "30 s"
-fill    ground.well  1520,1148  213x5    r2 clip1
-fill    gold         1520,1148    4x5    r2 clip1
-circle  gold.hi      1515,1141   18x18   clip1
-line    rule          365,1180 1490x1    clip1
-text    ink.hi        365,1196  103x28   clip1 glyphs 9 "A foe heals"
-fill    gold         1805,1196   50x28   r14 clip1
-circle  on.gold      1831,1200   20x20   clip1
-line    rule          365,1240 1490x1    clip1
-text    ink.hi        365,1256  159x28   clip1 glyphs 14 "Wait: a foe heals"
-text    ink.body     1805,1258   35x25   clip1 glyphs 3 "30 s"
-fill    ground.well  1520,1268  213x5    r2 clip1
-fill    gold         1520,1268    4x5    r2 clip1
-circle  gold.hi      1515,1261   18x18   clip1
-fill    ground.2      340,1335 1540x188  r5 clip1
-stroke  rule          340,1335 1540x188  r5 w1 clip1
-text    gold          365,1355   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1385  350x1    clip1
-text    ink.hi        380,1395  103x28   clip1 glyphs 10 "Speaking up"
-text    ink.mute      380,1423  304x25   clip1 glyphs 30 "Who speaks without being spoken to, "
-text    ink.mute      380,1448  127x25   clip1 glyphs 13 "and about what."
-segment gold          683,1409   14x0    w2 clip1 v
-segment gold          692,1404    5x5    w2 clip1 v
-segment gold          692,1409    5x5    r1 w2 clip1 ^
-line    rule          745,1385  350x1    clip1
-text    ink.hi        760,1395   56x28   clip1 glyphs 6 "Pacing"
-text    ink.mute      760,1423  304x25   clip1 glyphs 29 "How often people speak of their own "
-text    ink.mute      760,1448  270x25   clip1 glyphs 26 "accord, and how far their lines "
-text    ink.mute      760,1473   51x25   clip1 glyphs 6 "carry."
-segment gold         1063,1409   14x0    w2 clip1 v
-segment gold         1072,1404    5x5    w2 clip1 v
-segment gold         1072,1409    5x5    r1 w2 clip1 ^
-line    rule         1125,1385  350x1    clip1
-text    ink.hi       1140,1395  122x28   clip1 glyphs 12 "Event monitor"
-text    ink.mute     1140,1423  321x25   clip1 glyphs 32 "What EldenNet decided about each line "
-text    ink.mute     1140,1448  295x25   clip1 glyphs 27 "somebody had a mind to say: why it "
-text    ink.mute     1140,1473  169x25   clip1 glyphs 16 "did or did not play."
-segment gold         1443,1409   14x0    w2 clip1 v
-segment gold         1452,1404    5x5    w2 clip1 v
-segment gold         1452,1409    5x5    r1 w2 clip1 ^
-line    rule         1505,1385  350x1    clip1
-text    ink.hi       1520,1395   84x28   clip1 glyphs 8 "NPC types"
-text    ink.mute     1520,1423  295x25   clip1 glyphs 29 "Every kind of person and creature, "
-text    ink.mute     1520,1448  295x25   clip1 glyphs 28 "and what each may do: speak, greet "
-text    ink.mute     1520,1473  211x25   clip1 glyphs 20 "you, call out in a fight."
-segment gold         1823,1409   14x0    w2 clip1 v
-segment gold         1832,1404    5x5    w2 clip1 v
-segment gold         1832,1409    5x5    r1 w2 clip1 ^
+fill    gold         1520, 788   21x5    r2 clip1
+circle  gold.hi      1532, 781   18x18   clip1
+fill    ground.2      340, 855 1540x188  r5 clip1
+stroke  rule          340, 855 1540x188  r5 w1 clip1
+text    gold          365, 875   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 905  350x1    clip1
+text    ink.hi        380, 915  103x28   clip1 glyphs 10 "Speaking up"
+text    ink.mute      380, 943  304x25   clip1 glyphs 30 "Who speaks without being spoken to, "
+text    ink.mute      380, 968  127x25   clip1 glyphs 13 "and about what."
+segment gold          683, 929   14x0    w2 clip1 v
+segment gold          692, 924    5x5    w2 clip1 v
+segment gold          692, 929    5x5    r1 w2 clip1 ^
+line    rule          745, 905  350x1    clip1
+text    ink.hi        760, 915   56x28   clip1 glyphs 6 "Pacing"
+text    ink.mute      760, 943  304x25   clip1 glyphs 29 "How often people speak of their own "
+text    ink.mute      760, 968  270x25   clip1 glyphs 26 "accord, and how far their lines "
+text    ink.mute      760, 993   51x25   clip1 glyphs 6 "carry."
+segment gold         1063, 929   14x0    w2 clip1 v
+segment gold         1072, 924    5x5    w2 clip1 v
+segment gold         1072, 929    5x5    r1 w2 clip1 ^
+line    rule         1125, 905  350x1    clip1
+text    ink.hi       1140, 915  122x28   clip1 glyphs 12 "Event monitor"
+text    ink.mute     1140, 943  321x25   clip1 glyphs 32 "What EldenNet decided about each line "
+text    ink.mute     1140, 968  295x25   clip1 glyphs 27 "somebody had a mind to say: why it "
+text    ink.mute     1140, 993  169x25   clip1 glyphs 16 "did or did not play."
+segment gold         1443, 929   14x0    w2 clip1 v
+segment gold         1452, 924    5x5    w2 clip1 v
+segment gold         1452, 929    5x5    r1 w2 clip1 ^
+line    rule         1505, 905  350x1    clip1
+text    ink.hi       1520, 915   84x28   clip1 glyphs 8 "NPC types"
+text    ink.mute     1520, 943  295x25   clip1 glyphs 29 "Every kind of person and creature, "
+text    ink.mute     1520, 968  295x25   clip1 glyphs 28 "and what each may do: speak, greet "
+text    ink.mute     1520, 993  211x25   clip1 glyphs 20 "you, call out in a fight."
+segment gold         1823, 929   14x0    w2 clip1 v
+segment gold         1832, 924    5x5    w2 clip1 v
+segment gold         1832, 929    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -324,5 +316,5 @@ fill    ground.well   581,1044   42x28   r3
 stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi      1802, 328   56x34   r5 w3 clip1
-# 271 items, 8268 vertices, 27654 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi      1344, 328   56x34   r5 w3 clip1
+# 317 items, 10144 vertices, 32802 indices, 4 commands; check_draw_list: passes
