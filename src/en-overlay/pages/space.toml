@@ -952,8 +952,9 @@ effect = "next_moment"
 availability = "check:statuses"
 
 # Whether named characters remember (D45; PAGES §4.6.5 and §4.6.6). Off closes the character's file at once and reads
-# nothing from it, and the pages read from it (Journey, How they are on Named NPCs, History, the event monitor, Home's two cards) are
-# empty; on opens it at the next load, since a file is opened where a playthrough starts (store_path.hpp).
+# nothing from it, and the pages read from it (Journey, How they are on Named NPCs, History, the event monitor, Home's
+# two cards) are empty; on opens it at the next load, since a file is opened where a playthrough starts
+# (store_path.hpp).
 [[setting]]
 key = "features.memory"
 type = "bool"
