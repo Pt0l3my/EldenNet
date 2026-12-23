@@ -108,7 +108,9 @@ text    = "Stormveil Castle stands on the storm-beaten cliffs north of the Storm
     when    = ["true"]
     text    = "A horned warden has long barred the bridge to Stormveil Castle against all comers."
     [[entry.part.version]]
-    when    = ["world('castle_fallen')"]
+    # Gone once he is beaten, and the game takes him away with the capital's king too, met or not: so the line says
+    # neither who beat him nor that anyone did.
+    when    = ["flag('boss.margit') || world('castle_fallen')"]
     spoiler = 1
     text    = "The horned warden who barred the bridge to Stormveil Castle is gone from it."
 
