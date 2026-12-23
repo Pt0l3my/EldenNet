@@ -30,6 +30,8 @@ using WorkshopScrub = std::function<std::string(std::string_view)>;
 // counts only where neither its neighbour before nor after is a letter, a digit or a byte of a multi-byte character.
 inline constexpr std::string_view kNameMask = "[the Tarnished's name]";
 [[nodiscard]] std::string mask_name(std::string_view text, std::string_view name);
+// The same for any word, with a mask of the caller's.
+[[nodiscard]] std::string mask_word(std::string_view text, std::string_view word, std::string_view mask);
 
 // An unknown character's row for identity/personas.toml (NPC §2.1, en-core's index schema), ids and numbers only, never
 // a name: its id and record file to rename and write, its NpcParam row, and its entity id when it has one.

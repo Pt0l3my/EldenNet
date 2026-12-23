@@ -210,6 +210,8 @@ struct AiFacts {
   std::vector<AiModels> models;        // each provider's ids, from its newest answered list (the list or a self-test)
 };
 
+class ReportGuard;  // Tools › Bug report's, below
+
 struct SpaceFacts {
   std::array<std::uint16_t, 3> version{};  // EldenNet's
   std::string_view label;                  // the build's label (EN_VERSION_LABEL): Docs' About and the bug report
@@ -277,6 +279,10 @@ struct SpaceFacts {
   // AI › Models' Prepared lines card (en-proto's pools.hpp, PAGES §4.6.2): the pools' state and counts, filled by the
   // DLL from the core each wake; null before it does (the topic publishes nothing).
   const proto::PoolsView* pools = nullptr;
+  // Tools › Bug report's: today as the PC has it, "2026-11-25", for its file's name; empty, nothing can be shared. And
+  // what the DLL keeps out of it; null, the shapes alone are looked for.
+  std::string_view today;
+  const ReportGuard* report = nullptr;
   // The dashboard with the game closed (saved.hpp): the account's saved characters. Null in the game; not null, the game
   // is closed, and the bodies say so and nothing of a start, a reading or a session.
   const SavedFacts* saved = nullptr;
@@ -352,7 +358,7 @@ inline constexpr std::string_view kChatReset = "chat.reset";
 inline constexpr std::array<std::string_view, 2> kChatResetKeys = {"chat.width", "chat.rows"};
 inline constexpr std::string_view kChatPlace = "chat.place";
 
-// ---- Tools › Bug report (PAGES §4.6.8; GraceUI D251): the bundle's preview, the topic `report`, a part a member of
+// ---- Tools › Bug report (PAGES §4.6.8; GraceUI D251, D263): the bundle's preview, the topic `report`, a part a member of
 // its `parts`, each {id, label, optional, included, fields: [{label, value, code}]}. What it holds is what EldenNet
 // already has in plain data, in our words and numbers: its versions and the build's label, GraceUI's, the game's build;
 // the state and the start; the settings with no secret, their values as settings.toml would hold them (a value shaped
@@ -360,12 +366,44 @@ inline constexpr std::string_view kChatPlace = "chat.place";
 // privacy); and the log's newest lines, scrubbed again (a SteamID64's shape, an IPv4 address). Never chat or model
 // text, a key, a SteamID, a path, the Windows user name, the character's name or a local address (PV5, PV7). The
 // player's words ("What happened", the form's prose field, `report.build` {what}) are kept here, in memory, for the
-// preview alone: never logged (a command's note names it alone), recorded, published to another topic or written to a
-// file. The optional parts (the settings, the content and the log) are switched by `report.part` {id, on}. Copying and
-// saving it come in 0.6, after EldenNet's scan.
+// report alone: never logged (a command's note names it alone), recorded, published to another topic or written to a
+// file but the one the player saves. The optional parts (the settings, the content and the log) are switched by
+// `report.part` {id, on}.
+//
+// Copy and Save (D263) take the report from the body's `share`: {text, file}, the parts that are in as plain text, in
+// the preview's order, and the file's name; or {blocked}, a sentence that says why not: nothing typed yet, or a part
+// that still holds what a report never does (report_never). Every foreign text (the player's words, a setting's text,
+// the log's lines) is masked on its way in, by the DLL's own knowledge of the keys and the names (ReportGuard) and by
+// its shape; the look at the whole text comes after that, and is there for a mistake of ours. GraceUI copies it in both
+// views and downloads it in the browser, and tells EldenNet nothing of either; in game its Save sends `report.save`,
+// which goes to the DLL (take_report_save) and is answered once the file is written (report_saved).
 inline constexpr std::string_view kReportTopic = "report";
+inline constexpr std::string_view kReportSave = "report.save";
 inline constexpr std::size_t kReportWhatMax = 2000;  // characters: the form's prose field's max (D251)
 inline constexpr std::size_t kReportLogLines = 30;   // the log's newest lines in the preview
+inline constexpr std::string_view kReportFolder = "%APPDATA%\\EldenNet\\reports";  // as the answer names it (PV5)
+
+// What the DLL alone knows of what a report must not hold: the keys, the names the PC knows its user and itself by, the
+// playthrough's name and the player's own servers. It gives texts back masked, and never says what it found.
+class ReportGuard {
+ public:
+  ReportGuard() = default;
+  ReportGuard(const ReportGuard&) = delete;
+  ReportGuard& operator=(const ReportGuard&) = delete;
+  // The text with each of those replaced; `typed` for the player's own words, where anything shaped like a key goes too.
+  [[nodiscard]] virtual std::string masked(std::string_view text, bool typed) const = 0;
+  // Whether a key's value stands in the text.
+  [[nodiscard]] virtual bool holds_key(std::string_view text) const = 0;
+
+ protected:
+  ~ReportGuard() = default;  // never deleted through this
+};
+
+// The report to save, as its preview's `share` had it, for the DLL to write.
+struct ReportSave {
+  std::string file;  // "eldennet-report-2026-11-25.txt"
+  std::string text;
+};
 
 // A long command the space took (selftest.run, models.list) or a change of providers.toml or secrets.toml it asked for
 // (providers.add, providers.remove, providers.key), Pause AI (ai.pause) or Prepare lines now (pools.prebake): answered
@@ -459,7 +497,11 @@ class Space {
   // Overlay to hand to GraceUI with their reply handles.
   [[nodiscard]] std::vector<ProfileRequest> take_profile_requests() { return characters_.take_requests(); }
   void answer_profile(const ProfileRequest& request, const ProfileAnswer& a) { characters_.answer(request, a); }
-  [[nodiscard]] std::vector<std::pair<std::uint64_t, std::string>> take_answers() { return characters_.take_answers(); }
+  [[nodiscard]] std::vector<std::pair<std::uint64_t, std::string>> take_answers();
+  // The report the player saves in game, for the DLL to write; and its answer once that is done: the name the file took
+  // (another of the day may stand there), or "" when it could not be written. One at a time.
+  [[nodiscard]] std::optional<ReportSave> take_report_save() { return std::exchange(report_save_, std::nullopt); }
+  void report_saved(std::string_view file);
   // The memory pages' forgets and transcripts the space took (memory.hpp), for the DLL to make.
   [[nodiscard]] std::vector<MemoryRequest> take_memory_requests() { return memory_.take_requests(); }
   // The saved character the player chose in a page's header (saved.hpp), by its place in the facts' rows, for the DLL to
@@ -528,8 +570,9 @@ class Space {
   // Docs' documents (docs.hpp): `docs.list` and each watched `docs/<id>`, published when watched and, for About, when
   // its slots' values change.
   void collect_docs(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames);
-  // Tools › Bug report: its two commands, and the preview's body.
-  std::string report_command(const nlohmann::json& id, std::string_view name, nlohmann::json& args);
+  // Tools › Bug report: its three commands, and the preview's body.
+  std::string report_command(const nlohmann::json& id, std::string_view name, nlohmann::json& args,
+                             const SpaceFacts& facts, std::uint64_t reply);
   // Tools › Workshop: recording.set, and its topics' frames (cleared the moment Developer views go off).
   std::string workshop_command(const nlohmann::json& id, const nlohmann::json& args);
   void collect_workshop(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames);
@@ -574,8 +617,11 @@ class Space {
   Characters characters_;  // the Characters pages and the profile editor (characters.hpp)
   MemoryPages memory_;     // the memory pages (memory.hpp)
   std::string about_slots_;  // About's slots' values when it was last published (collect_docs)
-  std::string report_what_;  // the player's words for the bug report: in memory, for its preview alone
+  std::string report_what_;  // the player's words for the bug report, masked: in memory, for it alone
   std::set<std::string, std::less<>> report_off_;  // the optional parts of the bug report left out
+  std::optional<ReportSave> report_save_;          // the report to save, until the DLL takes it
+  std::optional<std::pair<std::uint64_t, nlohmann::json>> report_saving_;  // the save on its way: its reply, its id
+  std::vector<std::pair<std::uint64_t, std::string>> answers_;             // the space's own late answers
   Workshop workshop_;           // Tools › Workshop's events stream (workshop.hpp)
   bool workshop_was_on_ = false;  // Developer views at the last collect: going off clears what was published
   // Each watched payload member's call revision when it was last published; a member's entry, and the body its Topic
@@ -599,6 +645,9 @@ class Space {
 // A text scrubbed as the bug report's are: a SteamID64's shape, and each word shaped like a path or a local address,
 // "redacted"; spaces and line breaks kept (PV5). Workshop's prompt and reply go through it.
 [[nodiscard]] std::string words_scrubbed(std::string_view text);
+// What stands in a text that a shared bug report never holds, by its shape: "Steam account number", "path", "address"
+// (a link's, or a home network's) or "key"; empty for none. EldenNet's own words pass it, its versions among them.
+[[nodiscard]] std::string_view report_never(std::string_view text);
 // Whether an id a server listed may be one of a picker's choices: 1 to 200 bytes, and nothing that looks like a path
 // (a local server's ids can be its model files' paths, which hold the Windows user name: PV5).
 [[nodiscard]] bool pickable(std::string_view id) noexcept;

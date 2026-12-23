@@ -48,6 +48,7 @@ SpaceFacts base() {
   f.logger = true;
   f.launcher = true;
   f.session_ms = 754'000;
+  f.today = "2026-11-25";
   return f;
 }
 
@@ -488,7 +489,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(pages["commands"] == json::array({"settings.set", "settings.reset", "selftest.run", "models.list",
                                           "providers.add", "providers.remove", "providers.key", "profile.check",
                                           "profile.save", "profile.reset", "profile.restore", "profile.draft",
-                                          "report.build", "report.part", "ai.pause", "recording.set",
+                                          "report.build", "report.part", "report.save", "ai.pause", "recording.set",
                                           "memory.forget_npc", "memory.forget_journey", "chat.reset",
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart",
@@ -2201,15 +2202,18 @@ TEST_CASE("space: Bug report: a form with one prose field, the preview with its 
         json{{"kind", "form"}, {"command", "report.build"}, {"submit", "Add to the report"},
              {"fields", {{{"id", "what"}, {"label", "What happened"}, {"max", 2000}, {"prose", true}}}}});
   CHECK((*page)["sections"][1]["blocks"][0] == json{{"kind", "component"}, {"component", "report_preview"},
-                                                    {"topic", "report"}, {"command", "report.part"}});
+                                                    {"topic", "report"}, {"command", "report.part"},
+                                                    {"share", {{"copy", true}, {"save", "report.save"}}}});
   // GraceUI's own log files (GraceUI D282), in the owner's words (O154 (a)), with no block of their own.
   CHECK((*page)["sections"][2]["id"] == "graceui_log");
   CHECK((*page)["sections"][2]["description"] ==
         "GraceUI keeps its own log in the game's GraceUI\\user folder: graceui.log for this session and "
         "graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.");
   CHECK((*page)["sections"][2]["blocks"].empty());
-  // No copy or save in 0.2 (PAGES §4.6.8): neither command is the space's yet.
-  for (const json& c : pages["commands"]) CHECK((c != "report.copy" && c != "report.save"));
+  // GraceUI copies by itself (D263): no command for it; its Save in game is one a paired device may never send.
+  for (const json& c : pages["commands"]) CHECK(c != "report.copy");
+  const json& sensitive = pages["sensitive_commands"];
+  CHECK(std::find(sensitive.begin(), sensitive.end(), json("report.save")) != sensitive.end());
 
   Space s;
   s.log_line("boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev", 3, LogLevel::Info);
@@ -2367,6 +2371,180 @@ TEST_CASE("space: Bug report: the log's tail scrubbed again, settings without se
   CHECK(lines.rfind("0:00:11  tick n=11", 0) == 0);
   CHECK(lines.substr(lines.rfind('\n') + 1) == "0:00:50  ai_change what=key name=redacted host=redacted");
   CHECK(parts.dump().find("invented key") == std::string::npos);
+}
+
+namespace {
+
+// What the DLL knows in the tests: an invented key, name, playthrough's name and server.
+class TestGuard final : public en::overlay::ReportGuard {
+ public:
+  [[nodiscard]] std::string masked(std::string_view text, bool typed) const override {
+    std::string out(text);
+    for (const auto& [word, mask] : {std::pair<std::string, std::string>{"kettle-4471-teal", "[key]"},
+                                     {"Wick Lanternson", "redacted"},
+                                     {"Emberly", "[the Tarnished's name]"},
+                                     {"llm.lantern.example", "redacted"}}) {
+      for (std::size_t at = out.find(word); at != std::string::npos; at = out.find(word)) {
+        out.replace(at, word.size(), mask);
+      }
+    }
+    typed_ = typed_ || typed;
+    return out;
+  }
+  [[nodiscard]] bool holds_key(std::string_view text) const override {
+    return text.find("kettle-4471-teal") != std::string_view::npos;
+  }
+  mutable bool typed_ = false;  // the player's own words were asked for as such
+};
+
+std::string share_text(const json& body) { return body.at("share").value("text", std::string()); }
+
+}  // namespace
+
+TEST_CASE("space: Bug report: what is shared is the parts that are in, as text; nothing before a word is typed") {
+  Space s;
+  s.log_line("boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev", 3, LogLevel::Info);
+  s.log_line("tripped group=camera", 1200400, LogLevel::Warning);
+  SpaceFacts f = facts_of("world");
+  CHECK(s.body("report", f)["share"] ==
+        json{{"blocked", "Say what happened first: write it above, then press Add to the report."}});
+  CHECK(frame(s.command(cmd({{"what", "The lantern keeper stopped.\nEsc closed it."}}, "report.build"), f))["ok"] == true);
+  const json body = s.body("report", f);
+  CHECK(body["share"]["file"] == "eldennet-report-2026-11-25.txt");
+  const std::string text = share_text(body);
+  CHECK(text.rfind("EldenNet bug report, 2026-11-25\n\nWhat happened\nIn your words:\nThe lantern keeper stopped.\n"
+                   "Esc closed it.\n\nVersions\nEldenNet: 0.1.0\n",
+                   0) == 0);
+  CHECK(text.find("\nGame build: 3.14.15.0, supported\n") != std::string::npos);
+  CHECK(text.find("\nSettings\nSettings file: Read\nValues:\n") != std::string::npos);
+  CHECK(text.find("\nRecent log\nNewest lines:\n0:00:00  boot pid=4242") != std::string::npos);
+  CHECK(text.substr(text.size() - 30) == "0:20:00  tripped group=camera\n");
+  // Every field of the preview stands in it, and nothing else does: its lines are the title's, the labels' and theirs.
+  std::size_t shown = std::string("EldenNet bug report, 2026-11-25\n").size();
+  for (const json& p : body["parts"]) {
+    shown += 1 + p["label"].get<std::string>().size() + 1;
+    for (const json& field : p["fields"]) {
+      const std::string value = field["value"].get<std::string>();
+      CHECK(text.find(value + "\n") != std::string::npos);
+      shown += field["label"].get<std::string>().size() + 2 + value.size() + 1;
+    }
+  }
+  CHECK(text.size() == shown);
+  CHECK(en::overlay::report_never(text).empty());
+  // A part switched off is not in it.
+  (void)s.command(cmd({{"id", "log"}, {"on", false}}, "report.part"), f);
+  (void)s.command(cmd({{"id", "settings"}, {"on", false}}, "report.part"), f);
+  const std::string less = share_text(s.body("report", f));
+  CHECK(less.find("Recent log") == std::string::npos);
+  CHECK(less.find("boot pid") == std::string::npos);
+  CHECK(less.find("Settings") == std::string::npos);
+  CHECK(less.find("\nContent\n") != std::string::npos);
+  // The words cleared: nothing to share again. And without a day, as before the DLL gives one, no share at all.
+  (void)s.command(cmd({{"what", ""}}, "report.build"), f);
+  CHECK(s.body("report", f)["share"].contains("blocked"));
+  f.today = {};
+  CHECK_FALSE(s.body("report", f).contains("share"));
+}
+
+TEST_CASE("space: Bug report: Save in game goes to the DLL, one at a time, and is answered with the file's name") {
+  Space s;
+  const SpaceFacts f = facts_of("title");
+  const json early = frame(s.command(cmd(json::object(), "report.save"), f, 7));
+  CHECK(early["error"] == "not_now");
+  CHECK(early["detail"] == "Say what happened first: write it above, then press Add to the report.");
+  CHECK_FALSE(s.take_report_save().has_value());
+  (void)s.command(cmd({{"what", "The lantern went out."}}, "report.build"), f);
+  (void)s.take_notes();
+  CHECK(s.command(cmd(json::object(), "report.save"), f, 8).empty());  // answered later
+  const auto notes = s.take_notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].topic == "report.save");
+  CHECK(notes[0].result == "ok");
+  CHECK(frame(s.command(cmd(json::object(), "report.save"), f, 9))["error"] == "busy");
+  const auto save = s.take_report_save();
+  REQUIRE(save.has_value());
+  CHECK(save->file == "eldennet-report-2026-11-25.txt");
+  CHECK(save->text == share_text(s.body("report", f)));
+  CHECK_FALSE(s.take_report_save().has_value());
+  CHECK(s.take_answers().empty());
+  s.report_saved("eldennet-report-2026-11-25-2.txt");
+  auto answers = s.take_answers();
+  REQUIRE(answers.size() == 1);
+  CHECK(answers[0].first == 8);
+  CHECK(frame(answers[0].second)["ok"] == true);
+  CHECK(frame(answers[0].second)["detail"] ==
+        "Saved as eldennet-report-2026-11-25-2.txt in %APPDATA%\\EldenNet\\reports.");
+  s.report_saved("again.txt");  // nothing waits: nothing said
+  CHECK(s.take_answers().empty());
+  // One that could not be written says so, and what to do instead.
+  CHECK(s.command(cmd(json::object(), "report.save"), f, 10).empty());
+  s.report_saved({});
+  answers = s.take_answers();
+  REQUIRE(answers.size() == 1);
+  CHECK(frame(answers[0].second)["error"] == "internal");
+  CHECK(frame(answers[0].second)["detail"] ==
+        "It could not be saved: EldenNet cannot write to its folder. Copy the report instead.");
+}
+
+TEST_CASE("space: Bug report: what the DLL knows is masked wherever a foreign text comes in; the last look refuses") {
+  Space s;
+  const TestGuard guard;
+  SpaceFacts f = facts_of("world");
+  f.report = &guard;
+  s.log_line("ai_change what=key name=kettle-4471-teal", 50000, LogLevel::Info);
+  s.log_line("ai_test host=llm.lantern.example who=Emberly", 51000, LogLevel::Info);
+  s.set_value("slots.dialogue.model", "kettle-4471-teal");
+  (void)s.command(cmd({{"what", "Emberly met the keeper. I am Wick Lanternson, my server llm.lantern.example, my key "
+                                "kettle-4471-teal, my save \\\\nas\\Wick Lanternson\\Saves."}},
+                      "report.build"),
+                  f);
+  CHECK(guard.typed_);
+  const json body = s.body("report", f);
+  const std::string all = body.dump();
+  for (const char* never : {"kettle-4471", "Lanternson", "Emberly", "lantern.example", "Users"}) {
+    CHECK_MESSAGE(all.find(never) == std::string::npos, never);
+  }
+  CHECK(share_text(body).find("[the Tarnished's name] met the keeper. I am redacted, my server redacted, my key [key],") !=
+        std::string::npos);
+  // The last look at the whole text, for a mistake of ours: a text of ours that holds what it never may. A part that
+  // may be left out can be; one that is always in stops the report.
+  f.label = "0.1.0 of C:\\build";
+  CHECK(s.body("report", f)["share"] ==
+        json{{"blocked", "This report cannot be shared: Versions holds a path."}});
+  CHECK(frame(s.command(cmd(json::object(), "report.save"), f, 3))["detail"] ==
+        "This report cannot be shared: Versions holds a path.");
+  f.label = "0.1.0 at http://llm.lantern.example/v1";
+  CHECK(s.body("report", f)["share"]["blocked"] == "This report cannot be shared: Versions holds an address.");
+  f.label = "0.1.0 kettle-4471-teal";
+  CHECK(s.body("report", f)["share"]["blocked"] == "This report cannot be shared: Versions holds a key.");
+}
+
+TEST_CASE("space: Bug report: the shapes a shared report never holds, and EldenNet's own words beside them") {
+  using en::overlay::report_never;
+  for (const char* path : {"C:\\Users\\Someone", "at D:/Games", "\\\\nas\\share", "/home/someone/x", "x=C:\\a",
+                           "/Users/someone"}) {
+    CHECK_MESSAGE(report_never(path) == "path", path);
+  }
+  for (const char* address : {"http://a.example", "127.0.0.1", "at 127.0.0.1:8080", "host=127.8.9.10"}) {
+    CHECK_MESSAGE(report_never(address) == "address", address);
+  }
+  // A home network's address, by the first two of its four numbers: each range at both its ends, and what lies beside it.
+  const auto host = [](int a, int b) { return std::to_string(a) + "." + std::to_string(b) + ".4.21"; };
+  using Two = std::pair<int, int>;
+  for (const auto& [a, b] : {Two{10, 0}, Two{10, 255}, Two{172, 16}, Two{172, 31}, Two{192, 168}, Two{169, 254}}) {
+    CHECK_MESSAGE(report_never("at " + host(a, b) + ":8080") == "address", host(a, b));
+    CHECK_MESSAGE(report_never(host(a, b) + "00").empty(), host(a, b));  // with a last number no address has
+    CHECK_MESSAGE(report_never("x" + host(a, b)).empty(), host(a, b));   // at the end of a word
+  }
+  for (const auto& [a, b] : {Two{9, 255}, Two{11, 0}, Two{172, 15}, Two{172, 32}, Two{192, 167}, Two{192, 169}, Two{169, 253}}) {
+    CHECK_MESSAGE(report_never(host(a, b)).empty(), host(a, b));
+  }
+  CHECK(report_never("id 76561197960287930") == "Steam account number");
+  CHECK(report_never("key sk-invented-0123456789") == "key");
+  for (const char* ours : {"3.14.15.0, supported", "1.10.0.0", "1.16.1.0", "0.2.154 or later", "10.0.0", "Saved: yes",
+                           "ai.models/prebake", "GraceUI\\user", "a/b", "task-force", "sk-1", "7656119796028793", ""}) {
+    CHECK_MESSAGE(report_never(ours).empty(), ours);
+  }
 }
 
 TEST_CASE("space: AI › Requests and Home's Model calls: PAGES' columns and words, the sort keys, PV4 and PV5") {
@@ -3165,6 +3343,46 @@ TEST_CASE("space: a prompt and an unshown answer reach payload/<row> and no othe
       }
       CHECK(shown);  // and the exception is used: the call's member shows it
     }
+  }
+}
+
+// DESIGN §18's row on the bug report: whatever the session holds of the player's, none of it is in what a report shares.
+// Every line of words that the pages about people, journeys, prompts and replies show in a fixture state is looked for.
+TEST_CASE("space: a bug report shares no chat, prompt, model text, profile text or memory of any fixture state") {
+  for (const char* state : {kStates[0], kStates[1], kStates[2], kStates[3], kStates[4], kClosed}) {
+    INFO(state);
+    Space s;
+    const SpaceFacts f = facts_of(state);
+    (void)s.command(cmd({{"what", "It stopped."}}, "report.build"), f);
+    const json share = s.body("report", f)["share"];
+    REQUIRE(share.contains("text"));  // and no word of EldenNet's own stops it
+    const std::string text = share["text"].get<std::string>();
+    const json topics = fixture_topics(state);
+    std::size_t looked = 0;
+    const std::function<void(const json&)> look = [&](const json& j) {
+      if (j.is_string()) {
+        const std::string words = j.get<std::string>();
+        for (std::size_t at = 0; at <= words.size();) {
+          const std::size_t end = std::min(words.find('\n', at), words.size());
+          const std::string line = words.substr(at, end - at);
+          at = end + 1;
+          if (line.size() < 12 || line.find(' ') == std::string::npos) continue;
+          if (line == "enabled = true") continue;  // Workshop's of a content file; a setting's line ends so as well
+          ++looked;
+          CHECK_MESSAGE(text.find(line) == std::string::npos, line);
+        }
+      } else if (j.is_structured()) {
+        for (const json& v : j) look(v);
+      }
+    };
+    for (auto it = topics.begin(); it != topics.end(); ++it) {
+      for (const std::string_view family :
+           {"payload/", "conversation", "workshop.", "memories/", "journal/", "named/", "profiles/", "met/", "journey",
+            "world", "nearby", "events", "calls", "monitor", "encyclopedia", "playthrough"}) {
+        if (it.key().rfind(family, 0) == 0) look(it.value());
+      }
+    }
+    if (std::string_view(state) == "world") CHECK(looked > 300);
   }
 }
 

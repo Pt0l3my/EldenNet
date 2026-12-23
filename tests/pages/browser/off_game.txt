@@ -654,7 +654,7 @@ page system.status:
 page system.logs: present
 page tools.report:
   Bug report
-  What a bug report would hold: your own words, EldenNet's versions, and the log of the last time you played.
+  Write a bug report, see everything it holds, then copy it or save it.
   WHAT HAPPENED
   In your own words. Leave out personal details: your name, your accounts and where you live.
   What happened
@@ -802,6 +802,9 @@ page tools.report:
   0:00:00 gate result=passed game=redacted ms=11
   0:01:01 change what=phase to=in_world
   0:20:00 tripped group=camera
+  Copy
+  Save
+  Say what happened first: write it above, then press Add to the report.
   GRACEUI'S OWN LOG
   GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
   RELATED
@@ -1487,7 +1490,7 @@ page system.status:
 page system.logs: present
 page tools.report:
   Bug report
-  What a bug report would hold: your own words, EldenNet's versions, and the log of the last time you played.
+  Write a bug report, see everything it holds, then copy it or save it.
   WHAT HAPPENED
   In your own words. Leave out personal details: your name, your accounts and where you live.
   What happened

@@ -344,6 +344,11 @@ later increments (`autonomy`, `pacing`, `ui`, `pools`, `budget`, `safety`, `hotk
 are accepted as tables and not read yet. `ELDENNET_APPDATA`, in the environment, stands for `%APPDATA%` (development and the tests,
 as the launcher's `--appdata` does).
 
+## A saved bug report
+
+A bug report saved in game (Tools › Bug report) is written by T11 to `%APPDATA%\EldenNet\reports\eldennet-report-<day>.txt`
+(`win/report.cpp`, `logger.cpp`), or under the next free name of the day, never over another.
+
 ## The recorder (ARCH §7.5, numbers only)
 
 With `debug.record_sessions = true`, T6 writes `%APPDATA%\EldenNet\recordings\<date>-<time>-<pid>-<n>.ensnap.jsonl`:

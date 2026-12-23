@@ -5,9 +5,9 @@
 # Two parts:
 # - en_shell, portable and tested on Linux and under Wine in every build: settings.toml, the log lines, the channels,
 #   the recorder's lines, the safety checks' file names, the S0 runs' report (spikerun.hpp), Tools › Workshop's
-#   keeping (workshop.hpp), AI › Payloads' (payloads.hpp), the read round's talk as events (talkevents.hpp) and its foes
-#   watch's tally (foeswatch.hpp). en-tools links it for the lint's recording and spike_run
-#   vocabularies; the read-only round's report is en-gal's offline part's (lodestar.hpp), so that the launcher lints it
+#   keeping (workshop.hpp), AI › Payloads' (payloads.hpp), what a bug report must not hold (report.hpp), the read
+#   round's talk as events (talkevents.hpp) and its foes watch's tally (foeswatch.hpp). en-tools links it for the
+#   lint's recording and spike_run vocabularies; the read-only round's report is en-gal's offline part's (lodestar.hpp), so that the launcher lints it
 #   without en-core.
 # - eldennet.dll (win/), the clang-cl build's alone (NativeSys needs structured exception handling): the Win32 shell
 #   around en-core and en-gal. With the tests or EN_PROBE on, the same DLL is also built with the probe option
@@ -24,6 +24,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spikerun.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/workshop.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/payloads.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/report.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/steamid.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spill.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/c4.cpp
@@ -47,6 +48,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spikerun.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_workshop.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_payloads.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_report.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_steamid.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spill.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_c4.cpp
@@ -79,6 +81,7 @@ set(EN_DLL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/win/ai.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/profiles.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/workshop.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/win/report.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/probe_read.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/win/spike.cpp)
 # One DLL per flavour: `release` links en_gal_game, `probe` en_gal_game_probe and brings EN_PROBE (ARCH §2.5).

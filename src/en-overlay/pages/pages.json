@@ -3070,15 +3070,15 @@
       "id": "tools.report",
       "category": "tools",
       "name": "Bug report",
-      "description": "What a bug report would hold: your own words, EldenNet's versions and state, and its recent log.",
+      "description": "Write a bug report, see everything it holds, then copy it or save it.",
       "help": {
-        "purpose": "See everything a bug report would hold before you share one.",
+        "purpose": "Make a report of what went wrong, and see everything in it before you share it.",
         "steps": [
           "Under What happened, write what you did, what you expected and what happened instead.",
           "Press Add to the report: your words join the preview below, kept only until the game closes.",
           "Read the preview: it shows every field the report would hold, as it would be shared.",
           "Switch off a part you would rather leave out.",
-          "This version shows the report only: copying or saving it comes later."
+          "Copy the report, or save it as a file, and send it yourself: EldenNet sends it nowhere."
         ]
       },
       "related": [
@@ -3116,7 +3116,11 @@
               "kind": "component",
               "component": "report_preview",
               "topic": "report",
-              "command": "report.part"
+              "command": "report.part",
+              "share": {
+                "copy": true,
+                "save": "report.save"
+              }
             }
           ]
         },
@@ -3778,6 +3782,7 @@
     "profile.draft",
     "report.build",
     "report.part",
+    "report.save",
     "ai.pause",
     "recording.set",
     "memory.forget_npc",
@@ -3805,7 +3810,8 @@
     "profile.restore",
     "recording.set",
     "memory.forget_npc",
-    "memory.forget_journey"
+    "memory.forget_journey",
+    "report.save"
   ],
   "quick": [
     {

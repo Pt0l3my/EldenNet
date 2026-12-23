@@ -73,6 +73,17 @@ std::uint64_t since_ms() noexcept {
 }
 void set_start() noexcept { g_start_ms.store(qpc_ms(), std::memory_order_relaxed); }
 
+std::string utf8_of(std::wstring_view w) {
+  if (w.empty()) return {};
+  const int n = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, w.data(), static_cast<int>(w.size()), nullptr, 0,
+                                    nullptr, nullptr);
+  if (n <= 0) return {};
+  std::string out(static_cast<std::size_t>(n), '\0');
+  WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, w.data(), static_cast<int>(w.size()), out.data(), n, nullptr,
+                      nullptr);
+  return out;
+}
+
 Paths find_paths(HMODULE module) {
   Paths p;
   std::wstring path(MAX_PATH, L'\0');

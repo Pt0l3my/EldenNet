@@ -17,6 +17,19 @@ value that changes, such as the game's build, it is written ‹build› here.
    `graceui-previous.log` for the one before. Send them too when the menu went wrong, in game or in your
    browser.
 
+## Reporting a bug
+
+**Tools › Bug report** makes the report for you:
+
+1. Write what you did, what you expected and what happened instead, and press **Add to the report**.
+2. Read the preview. Switch off a part you would rather leave out.
+3. Press **Copy** to paste the report where you need it, or **Save** to keep it as a file. In game the file goes to
+   `%APPDATA%\EldenNet\reports`; in your browser it is downloaded.
+
+EldenNet sends the report nowhere: that is yours to do. [Bug reports](doc:privacy#Bug reports) says what it holds.
+With the game closed, the page shows the log of the last time you played, so a report can still be made after the game
+ended badly.
+
 ## The banner in game
 
 When EldenNet cannot work in this session, it shows a banner that stays on screen, and Home's Problems give the same

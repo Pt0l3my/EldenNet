@@ -163,9 +163,5 @@ from = "If somebody stayed quiet, Tools › Event monitor names the rule that he
 to = ""
 
 [[say]]
-from = "What a bug report would hold: your own words, EldenNet's versions and state, and its recent log."
-to = "What a bug report would hold: your own words, EldenNet's versions, and the log of the last time you played."
-
-[[say]]
 from = "Press Add to the report: your words join the preview below, kept only until the game closes."
 to = "Press Add to the report: your words join the preview below, kept only until the dashboard closes."

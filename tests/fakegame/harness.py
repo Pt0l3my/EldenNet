@@ -18,6 +18,7 @@ import importlib.util
 import json
 import math
 import os
+import pwd
 import re
 import shutil
 import signal
@@ -1839,6 +1840,9 @@ PAGES_FRAMES = 2100
 PAGES_TYPED = ("The lamplighter's line stopped halfway, after I asked about the teal kettle.\n"
                "Pressing Esc closed the box.")
 PAGES_TYPED_BIT = "teal kettle"
+PAGES_USER = os.environ.get("USER") or pwd.getpwuid(os.getuid()).pw_name  # what Wine calls its user too
+PAGES_NAMED_BIT = "The brass bell rang, and nobody came."
+PAGES_TYPED_NAMED = PAGES_NAMED_BIT + " Written by %s at C:\\users\\%s\\bell.txt." % (PAGES_USER, PAGES_USER)
 PAGES_DISABLE = 'personas = ["lantern_keeper"]\n'
 PAGES_DEEP = "drafts/old/a/b/c"  # the fifth level of folders, which the DLL does not read
 # What the menu draws on Logs in game (GraceUI 0.2.6's MenuShows): a row the DLL writes at every start, and the search
@@ -1944,6 +1948,12 @@ def browse_eldennet(paths, out):
         out["report_left_out"] = view.wait("eldennet", "report", lambda b: any(
             p.get("id") == "log" and p.get("included") is False for p in b.get("parts", [])), timeout=10)
         out["report_always"] = view.command("eldennet", "report.part", {"id": "versions", "on": False})
+        # Its Save (GraceUI D263), sent as GraceUI's menu sends it in game: the words written again with the PC's own
+        # name of its user in them, then two saves of a day, the second beside the first.
+        out["report_named"] = view.command("eldennet", "report.build", {"what": PAGES_TYPED_NAMED})
+        out["report_share"] = (view.wait("eldennet", "report", lambda b: PAGES_NAMED_BIT in b.get("share", {}).get(
+            "text", ""), timeout=10) or {}).get("share", {})
+        out["report_saved"] = [view.command("eldennet", "report.save", {}) for _ in range(2)]
         out["set_ok"] = view.command("eldennet", "settings.set", {"key": "debug.record_sessions", "value": False})
         out["set_bad"] = view.command("eldennet", "settings.set", {"key": "debug.log_level", "value": "loud"})
         out["reset_unconfirmed"] = view.command("eldennet", "settings.reset",
@@ -2068,6 +2078,34 @@ def check_graceui_pages(r):
     need("\\" not in text and ":/" not in text and "Users" not in text and "AppData" not in text and
          "Wanderer" not in text and os.environ.get("USER", "\0") not in text,
          "Bug report's preview holds a path or a name: %s" % text[:2000], failures)
+    # Saved: two files of the day under EldenNet's own folder, each the text the page shared, with no path in the answer
+    # but EldenNet's own and no name of the PC's user in the file.
+    share = d.get("report_share") or {}
+    day = re.match(r"^eldennet-report-([0-9]{4}-[0-9]{2}-[0-9]{2})\.txt$", share.get("file", ""))
+    need(day is not None, "the report's file name: %s" % share.get("file"), failures)
+    if day:
+        names = ["eldennet-report-%s.txt" % day.group(1), "eldennet-report-%s-2.txt" % day.group(1)]
+        need([(a.get("ok"), a.get("detail")) for a in d.get("report_saved", [])] ==
+             [(True, "Saved as %s in %%APPDATA%%\\EldenNet\\reports." % n) for n in names],
+             "the saves' answers: %s" % d.get("report_saved"), failures)
+        folder = os.path.join(r.paths["appdata"], "EldenNet", "reports")
+        need(os.path.isdir(folder) and sorted(os.listdir(folder)) == sorted(names),
+             "the reports kept: %s" % (os.listdir(folder) if os.path.isdir(folder) else None), failures)
+        for name in names:
+            with open(os.path.join(folder, name), encoding="utf-8", newline="") as f:
+                saved = f.read()
+            need(saved.startswith("EldenNet bug report, %s\n\nWhat happened\n" % day.group(1)) and
+                 PAGES_NAMED_BIT + " Written by redacted at redacted" in saved and "\nVersions\nEldenNet: 0.1.0\n" in saved
+                 and "\r" not in saved and "\nSettings\n" in saved and "log\nNewest lines" not in saved,
+                 "a saved report: %r" % saved[:600], failures)
+            need("\\" not in saved and ":/" not in saved and "Wanderer" not in saved and
+                 re.search(r"\b%s\b" % re.escape(PAGES_USER), saved) is None, "a saved report holds a path or a name",
+                 failures)
+        need(share.get("text", "").split("\nVersions\n")[0] == saved.split("\nVersions\n")[0],
+             "the saved report's words are not the shared ones", failures)
+    failures += any_line_kv(r, "ELDENNET", "page", {"what": "command", "name": "report.save", "result": "ok"})
+    failures += any_line_kv(r, "ELDENNET", "report", {"saved": 1, "copy": 2})
+    need(not any(PAGES_NAMED_BIT in line for line in r.lines), "a log or report line holds the words", failures)
     # The words nowhere but Bug report's preview: no other topic's frame, no log or report line, no recording, no file.
     bit = PAGES_TYPED_BIT
     for frame_text in d.get("received", []):
@@ -2112,7 +2150,7 @@ def check_graceui_pages(r):
     failures += any_line_kv(r, "ELDENNET", "page", {"what": "command", "name": "report.part", "result": "invalid_value"})
     # Bug report's words: the command named alone, never its words (space.hpp).
     typed = [e for e in r.events("ELDENNET", "page") if e.get("name") == "report.build"]
-    need(len(typed) == 1 and typed[0].get("result") == "ok" and "key" not in typed[0],
+    need(len(typed) == 2 and all(e.get("result") == "ok" and "key" not in e for e in typed),
          "report.build's log line: %s" % typed, failures)
     failures += any_line_kv(r, "ELDENNET", "setting", {"key": "debug.log_level", "effect": "now"})
     failures += any_line(r, "ELDENNET", "page", what="watched", topic="settings")
@@ -2128,7 +2166,7 @@ def check_graceui_pages(r):
          re.search(r"panel = true", written) and re.search(r"schema = 2", written),
          "settings.toml after the pages: %r" % written, failures)
     answered = [e for e in r.events("ELDENNET", "page") if e.get("what") == "command"]
-    need(len(answered) == 7, "%d commands answered, wanted 7" % len(answered), failures)
+    need(len(answered) == 10, "%d commands answered, wanted 10" % len(answered), failures)
     return failures + en_log_is_clean(r)
 
 

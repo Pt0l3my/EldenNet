@@ -119,6 +119,20 @@ struct ProfileWritten {
 bool post_profile_write(ProfileWrite& write) noexcept;
 // T6: the next write T11 made; false when none waits.
 bool take_profile_written(ProfileWritten& out) noexcept;
+// The bug report the player saves in game (report.cpp; PAGES §4.6.8): T11 writes it into `folder` under `file`, or under
+// the next free name of the day, never over another.
+struct ReportWrite {
+  std::wstring folder;
+  std::string file;  // "eldennet-report-2026-11-25.txt"
+  std::string text;
+};
+struct ReportWritten {
+  std::string file;  // the name it took; empty: it could not be written
+};
+// T6: false while one waits.
+bool post_report_write(ReportWrite write) noexcept;
+// T6: the one T11 made; false when none waits.
+bool take_report_written(ReportWritten& out) noexcept;
 
 // ---- Paths and the process (platform.cpp) ----
 struct Paths {
@@ -130,6 +144,8 @@ struct Paths {
   std::wstring data_root;  // what `data` was made from (the launcher's --appdata for the watcher)
 };
 [[nodiscard]] Paths find_paths(HMODULE module);
+// A text of Windows' as UTF-8; empty for one that is no valid UTF-16.
+[[nodiscard]] std::string utf8_of(std::wstring_view w);
 [[nodiscard]] std::optional<std::string> read_text(const std::wstring& path, std::size_t max_bytes);
 bool write_text(const std::wstring& path, std::string_view text);  // to path.part, then renamed over path
 // The same with an access list that grants this user alone (no entry inherited from the folder): secrets.toml.
@@ -368,6 +384,12 @@ const en::proto::WorkshopView* workshop_tick(Shell& s, const en::core::Core& cor
                                              const en::proto::WorldSnapshot* latest, en::overlay::Space& space,
                                              std::uint64_t now) noexcept;
 
+// ---- Tools › Bug report (report.cpp; PAGES §4.6.8) ----
+// T6, each wake before the space's step: today's date and what the DLL keeps out of a report.
+void report_facts(Shell& s, const en::core::Core& core, en::overlay::SpaceFacts& facts) noexcept;
+// T6, each wake after it: a report the player saved handed to T11, and T11's answer to the space.
+void report_tick(const Shell& s, en::overlay::Space& space) noexcept;
+
 // ---- The config folder while the game runs (ARCH §11.6) ----
 // Its files as they were at `at_ms`; none for a file that is not there, or could not be read then.
 struct ConfigAgain {
@@ -413,6 +435,9 @@ void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& req
 // T6: a text for AI › Payloads with each configured key's value replaced by en-proto's kKeyMask, and nothing else
 // changed: a payload is shown as it was sent and as it came (O183), the Tarnished's name included.
 [[nodiscard]] std::string ai_mask_keys(Shell& s, std::string_view text) noexcept;
+// T6: the hosts of the providers' base addresses that no preset EldenNet ships names, this PC's own aside: the player's
+// own servers, which a bug report never holds (PV5).
+[[nodiscard]] std::vector<std::string> ai_own_hosts(Shell& s) noexcept;
 
 // ---- Pause AI and the model calls' record (ai.cpp; PAGES §4.6.1, §4.6.2; D15, D18): what the pages bind ----
 // T6: Pause AI for this session, as the space's `ai.pause` with {"on": bool} asks: the core takes it in the same wake

@@ -950,6 +950,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       facts.pools = &pools;
       // Tools › Workshop (workshop.cpp): null while Developer views are off.
       facts.workshop = workshop_tick(s, core, latest, space->space, now);
+      // Tools › Bug report (report.cpp): the day, and what a report must not hold.
+      report_facts(s, core, facts);
     }
     // The chat box's settings (proposal 0012 §3.6): settings.toml's at the start, the pages' changes since.
     if (en::overlay::Surfaces* sf = o.surfaces()) sf->style(box_style(space != nullptr ? space->chat : s.settings.chat));
@@ -999,6 +1001,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       for (en::overlay::ProfileRequest& r : space->space.take_profile_requests()) {
         profiles_request(s, core, space->space, std::move(r));
       }
+      report_tick(s, space->space);  // the bug report the player saves, for T11, and its answer (report.cpp)
       memory_requests(s, space->space);  // the memory pages' forgets, for the core, and their transcripts (memory.cpp)
       (void)o.answer_later(space->space);
       if (step.page_refused != GRACEUI_OK && step.page_refused != link->page_refused) {

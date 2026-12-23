@@ -2256,7 +2256,7 @@ page tools.workshop:
   Developer
   Options for testing EldenNet and reporting its problems.
   Bug report
-  What a bug report would hold: your own words, EldenNet's versions and state, and its recent log.
+  Write a bug report, see everything it holds, then copy it or save it.
   Logs
   EldenNet's own log of this session, with nothing personal in it.
 page settings.interface: present

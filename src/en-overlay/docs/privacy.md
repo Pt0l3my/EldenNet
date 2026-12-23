@@ -15,6 +15,7 @@ Everything is in `%APPDATA%\EldenNet`, in these folders:
 | crashes | A record of each time the game ended badly: the newest 20 |
 | save-backups | Copies of your saves: the newest 10 |
 | recordings | Recordings of each session's numbers, only if you turn Record sessions on |
+| reports | The bug reports you saved from the menu in game, until you delete them |
 | saves | Each character's memories: what the people you met saw, heard and remember, and your conversations |
 
 Beside the folders, `pools.sqlite` holds the lines prepared for each kind of character: nothing you typed, and nothing
@@ -34,6 +35,18 @@ name, a key, what you typed or what a character said. Anything else that would r
 `redacted`. A conversation is logged by its kinds of step and its counts alone. System › Logs shows the log of this
 session, scrubbed again of anything shaped like a Steam account's number, and **Log detail** on Settings › Developer
 chooses how much it writes. The launcher's log follows the same rules.
+
+## Bug reports
+
+A report on Tools › Bug report holds what its preview shows and nothing else: the words you type there, versions,
+EldenNet's state, and, unless you switch them off, your settings, counts of the content you use and the newest lines of
+the log. It never holds a key, what you or a character said, or your notes. In the words you type, your Windows user
+name, this PC's name, your character's name, a key, a file path, an address and a Steam account's number are replaced,
+which the preview shows. Before a report can be copied or saved, EldenNet looks over the whole text once more, and
+refuses if it finds one of these. EldenNet sends a report nowhere: you copy it, or save it, and choose who gets it.
+
+The words are kept in memory until the game closes. Read them once more before you share them: EldenNet cannot know
+the name of a friend, or a street.
 
 ## Crash records
 

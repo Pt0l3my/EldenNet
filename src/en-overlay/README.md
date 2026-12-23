@@ -429,15 +429,15 @@ bundled), About again when its slots' values change.
 ## Tools › Bug report (`tools.report`; PAGES §4.6.8; S11.4.a)
 
 Tools' first page in 0.2 (Workshop, below, is in the browser alone; Event monitor comes later), increment 0.2, both
-views: a preview, with no copy or save until 0.6, after EldenNet's scan. Two sections:
+views: a preview, with Copy and Save (GraceUI D263). Two sections:
 
 - **What happened**: a form (`report.build` {what}) with one prose field (D251), 2000 characters at most, its caution
-  in the section's description. The space keeps the words in memory for the preview alone (`Space::report_what_`):
-  spaces round them taken off, a CR LF as a line break, scrubbed as the log is (a SteamID64's shape, a word shaped like
-  a path or a local address "redacted"); a control character other than a line break or a tab, or more than 2000
+  in the section's description. The space keeps the words in memory for the report alone (`Space::report_what_`):
+  spaces round them taken off, a CR LF as a line break, masked by what the DLL knows (below), then scrubbed as the log
+  is (a SteamID64's shape, a word shaped like a path or a local address "redacted"); a control character other than a line break or a tab, or more than 2000
   characters, is refused in words and the words kept as they were; an empty field clears them. Every copy but the
   preview's is overwritten, the frame's too. The command's note names the command alone, so the log never holds them;
-  they reach no recording (the pages' commands never reach the core), no other topic and no file.
+  they reach no recording (the pages' commands never reach the core), no other topic and no file but the saved report.
 - **The report**: `report_preview` on the topic `report`, `{parts: [{id, label, optional, included, fields}]}`, in our
   words and numbers, from what EldenNet already has in plain data: What happened (once there are words); Versions
   (EldenNet's, the build's label, GraceUI's and the floor, the game's build, what started it); State (the lamp's word
@@ -451,6 +451,17 @@ views: a preview, with no copy or save until 0.6, after EldenNet's scan. Two sec
   it in the muted ink with its fields hidden. Never chat or model text, a key, a SteamID, a path, the Windows user
   name, the character's name or a local address (PV5, PV7). Published at most once a second (its readings' count and
   its log's lines change at every wake), and at once after either command.
+- **Copy and Save** (`share` on the block; roadmap S11.2.bp's EldenNet side): the body's `share`, `{text, file}`, is the
+  parts that are in as plain text, in the preview's order, and `eldennet-report-<day>.txt`; or `{blocked}`, one sentence
+  that says why there is nothing to share: no word typed yet, or a part that holds what a report never does. Two steps
+  keep the player's own out. Every foreign text (the words, a setting's text, the log's lines) is masked on its way in:
+  `ReportGuard`, the DLL's (`src/eldennet/win/report.cpp`), replaces each configured key, the names the PC knows its user
+  and itself by, the playthrough's name and the host of a server of the player's own; then `report_scrubbed`, by shape.
+  After that `report_never` looks at every field that is in for a Steam account's number, a path, an address or a key,
+  EldenNet's own words among them: it is there for a mistake of ours, and it refuses, never mends. GraceUI copies in both
+  views and downloads in the browser, without a word to EldenNet. In game its Save sends `report.save` (sensitive: never
+  from a paired device): the DLL's log thread writes `%APPDATA%\EldenNet\reports\<file>`, or `-2`, `-3` beside others of
+  the day, never over one, and the answer's `detail` names the file (`Space::report_saved`).
 
 ## AI › Requests, Home's Model calls card and Pause AI (`ai.requests`, `home`; PAGES §4.6.1, §4.6.2; S11.4.a)
 

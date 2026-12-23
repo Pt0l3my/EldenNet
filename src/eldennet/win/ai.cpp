@@ -24,6 +24,7 @@
 #include "en/llm/transport.hpp"
 #include "en/proto/base_url.hpp"
 #include "en/proto/ffi_guard.hpp"
+#include "en/shell/report.hpp"
 
 namespace eldennet {
 
@@ -808,6 +809,19 @@ std::string ai_mask_keys(Shell& s, std::string_view text) noexcept {
       for (const llm::ProviderConfig& p : st->config->providers) {
         if (p.key) replace(p.key->reveal());
         for (const auto& [name, value] : p.secret_headers) replace(value.reveal());
+      }
+    }
+    return out;
+  });
+}
+
+std::vector<std::string> ai_own_hosts(Shell& s) noexcept {
+  return en::proto::ffi_guard(en::proto::Component::DllMain, std::vector<std::string>{}, [&] {
+    std::vector<std::string> out;
+    if (const AiState* st = state(s); st != nullptr && st->config) {
+      for (const llm::ProviderConfig& p : st->config->providers) {
+        std::string host = en::shell::report_host(p.base_url);
+        if (!host.empty() && llm::shipped_models().find(host) == std::string_view::npos) out.push_back(std::move(host));
       }
     }
     return out;

@@ -40,7 +40,7 @@ name = "EldenNet"
 settings_schema = 2
 commands = ["settings.set", "settings.reset", "selftest.run", "models.list", "providers.add", "providers.remove",
             "providers.key", "profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft",
-            "report.build", "report.part", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
+            "report.build", "report.part", "report.save", "ai.pause", "recording.set", "memory.forget_npc", "memory.forget_journey",
             "chat.reset", "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively", "allow.save", "allow.reset",
             "wizard.step", "wizard.restart", "encyclopedia.whole"]
 # A model's draft of the player's notes: answered within 90 s (D216; NPC §4.7's 20 s to the first token, 60 s in all).
@@ -49,7 +49,9 @@ slow_commands = ["profile.draft"]
 # removal, and a key (a row secret, which GraceUI refuses from a device whether marked or not); and, by the owner's O112
 # (b), the profile editor's writing commands: the player's notes are saved, reset and restored on this PC alone.
 sensitive_commands = ["providers.add", "providers.remove", "providers.key", "profile.save", "profile.reset",
-                      "profile.restore", "recording.set", "memory.forget_npc", "memory.forget_journey"]
+                      "profile.restore", "recording.set", "memory.forget_npc", "memory.forget_journey",
+                      "report.save"]
+# And report.save (PAGES §4.6.8, GraceUI D263): the report's file is written on this PC, on its player's own press.
 # (allow.save and allow.reset are not here: an allowance is a behaviour setting like any other, open as those are.)
 # The memory pages' forgets (PAGES §4.6.5) likewise: they change this PC's files, from this PC alone.
 # The top bar's Journey (GraceUI D254; PAGES §4.6.4, §4.6.5): the journeys the playthrough's file holds, an earlier one
@@ -3161,24 +3163,26 @@ props = { empty = "Nothing yet since you loaded in." }
 filters = [{ column = "sort", label = "Sort" }, { column = "who", label = "Who" }, { column = "what", label = "What" }]
 
 # ---- Tools › Bug report (PAGES §4.6.8; S11.4.a), increment 0.2: what happened in the player's own words, a form whose
-# one prose field (GraceUI D251) the space keeps in memory for the preview alone (never logged, recorded, published to
-# another topic or written to a file), and the bundle's preview (D251's report_preview), each optional part switched by
-# report.part. Copying and saving it come in 0.6, after EldenNet's scan: absent until then (PAGES §4.6.8).
+# one prose field (GraceUI D251) the space keeps in memory for the report alone (never logged, recorded or published to
+# another topic), and the bundle's preview (D251's report_preview), each optional part switched by report.part. Its Copy
+# and Save (D263, floor 0.2.56; at first planned for 0.6, brought forward for the first testers) take the text from the
+# body's `share`, which stands there once something is typed and the last look at the whole text finds nothing a report
+# never holds (space.hpp); on a paired device neither button is drawn.
 
 [[page]]
 id = "tools.report"
 category = "tools"
 name = "Bug report"
-description = "What a bug report would hold: your own words, EldenNet's versions and state, and its recent log."
+description = "Write a bug report, see everything it holds, then copy it or save it."
 increment = "0.2"
 related = ["system.logs", "docs"]
-help.purpose = "See everything a bug report would hold before you share one."
+help.purpose = "Make a report of what went wrong, and see everything in it before you share it."
 help.steps = [
   "Under What happened, write what you did, what you expected and what happened instead.",
   "Press Add to the report: your words join the preview below, kept only until the game closes.",
   "Read the preview: it shows every field the report would hold, as it would be shared.",
   "Switch off a part you would rather leave out.",
-  "This version shows the report only: copying or saving it comes later.",
+  "Copy the report, or save it as a file, and send it yourself: EldenNet sends it nowhere.",
 ]
 
 [[page.sections]]
@@ -3202,6 +3206,7 @@ kind = "component"
 component = "report_preview"
 topic = "report"
 command = "report.part"
+share = { copy = true, save = "report.save" }
 
 # GraceUI's own log files (GraceUI D282), in the owner's words (O154 (a)): a section of their own, since the page's
 # help has its five steps and no other line here has room for both sentences.

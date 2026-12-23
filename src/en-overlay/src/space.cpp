@@ -1525,7 +1525,49 @@ std::string report_scrubbed(std::string_view text) {
   return out;
 }
 
-// A field of a part: our words and numbers (the log's lines and the player's words are scrubbed before they come here).
+// A foreign text on its way into the report: what the DLL knows of masked first (a name in a path, whole), then what is
+// told by its shape.
+std::string report_masked(std::string_view text, const SpaceFacts& f, bool typed = false) {
+  return report_scrubbed(f.report != nullptr ? f.report->masked(text, typed) : std::string(text));
+}
+
+// The report as plain text: its title and day, then each part that is in under its label, a field a line, one of
+// several lines (the player's words, the settings' values, the log) below its label.
+std::string report_text(const json& parts, std::string_view today) {
+  std::string out = "EldenNet bug report, " + std::string(today) + "\n";
+  for (const json& p : parts) {
+    if (p.at("included") != true) continue;
+    out += "\n" + p.at("label").get<std::string>() + "\n";
+    for (const json& f : p.at("fields")) {
+      const std::string& value = f.at("value").get_ref<const std::string&>();
+      const bool below = f.contains("code") || value.find('\n') != std::string::npos;
+      out += f.at("label").get<std::string>() + (below ? ":\n" : ": ") + value + "\n";
+    }
+  }
+  return out;
+}
+
+// Why the report cannot be shared: what a part that is in still holds, and what the player can do about it; empty when
+// nothing stands in the way.
+std::string report_blocked(const json& parts, const SpaceFacts& f) {
+  for (const json& p : parts) {
+    if (p.at("included") != true) continue;
+    for (const json& field : p.at("fields")) {
+      const std::string& value = field.at("value").get_ref<const std::string&>();
+      std::string_view what = report_never(value);
+      if (what.empty() && f.report != nullptr && f.report->holds_key(value)) what = "key";
+      if (what.empty()) continue;
+      const std::string label = p.at("label").get<std::string>();
+      const std::string one = (what == "address" ? "an " : "a ") + std::string(what);
+      if (p.at("id") == "happened") return "Remove the " + std::string(what) + " in " + label + " before sharing.";
+      if (p.at("optional") == true) return "Switch off " + label + " before sharing: it holds " + one + ".";
+      return "This report cannot be shared: " + label + " holds " + one + ".";
+    }
+  }
+  return {};
+}
+
+// A field of a part: our words and numbers (the log's lines and the player's words are masked before they come here).
 json report_field(std::string_view label, std::string value, bool code = false) {
   json f{{"label", label}, {"value", std::move(value)}};
   if (code) f["code"] = true;
@@ -1839,6 +1881,55 @@ std::string scrubbed(std::string_view line) {
 }
 
 std::string words_scrubbed(std::string_view text) { return report_scrubbed(text); }
+
+std::string_view report_never(std::string_view text) {
+  const auto digit = [](char c) { return c >= '0' && c <= '9'; };
+  const auto letter = [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); };
+  const auto of_word = [&](char c) { return letter(c) || digit(c) || static_cast<unsigned char>(c) >= 0x80; };
+  if (scrubbed(text) != text) return "Steam account number";
+  if (text.find("://") != std::string_view::npos) return "address";
+  for (const std::string_view mark : {"\\\\", "/home/", "/Users/", "\\Users\\"}) {
+    if (text.find(mark) != std::string_view::npos) return "path";
+  }
+  for (std::size_t i = 0; i < text.size(); ++i) {
+    const bool starts = i == 0 || !of_word(text[i - 1]);
+    // A drive's: a letter of its own, a colon and a stroke.
+    if (starts && letter(text[i]) && i + 2 < text.size() && text[i + 1] == ':' &&
+        (text[i + 2] == '\\' || text[i + 2] == '/')) {
+      return "path";
+    }
+    // A home network's address, or this PC's: four numbers, the first ones the private ranges'. A game's build has
+    // four numbers too.
+    if (digit(text[i]) && (i == 0 || (!of_word(text[i - 1]) && text[i - 1] != '.'))) {
+      std::array<int, 4> n{};
+      std::size_t at = i;
+      int groups = 0;
+      while (groups < 4) {
+        std::size_t end = at;
+        int v = 0;
+        while (end < text.size() && digit(text[end]) && end - at < 4) v = v * 10 + (text[end++] - '0');
+        if (end == at || end - at > 3 || v > 255) break;
+        n[static_cast<std::size_t>(groups++)] = v;
+        at = end;
+        if (groups < 4) {
+          if (at >= text.size() || text[at] != '.') break;
+          ++at;
+        }
+      }
+      if (groups == 4 && (at >= text.size() || !of_word(text[at])) &&
+          (n[0] == 10 || n[0] == 127 || (n[0] == 192 && n[1] == 168) || (n[0] == 172 && n[1] >= 16 && n[1] <= 31) ||
+           (n[0] == 169 && n[1] == 254))) {
+        return "address";
+      }
+    }
+    if (starts && (text.substr(i, 3) == "sk-" || text.substr(i, 3) == "sk_")) {
+      std::size_t end = i + 3;
+      while (end < text.size() && (letter(text[end]) || digit(text[end]) || text[end] == '-' || text[end] == '_')) ++end;
+      if (end - i >= 16) return "key";
+    }
+  }
+  return {};
+}
 
 bool pickable(std::string_view id) noexcept {
   if (id.empty() || id.size() > 200) return false;
@@ -2511,7 +2602,9 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
         name == "providers.key" || name == kPrebakeCommand) {
       return ai_command(id, name, args, facts);
     }
-    if (name == kReportBuild || name == kReportPart) return report_command(id, name, args);
+    if (name == kReportBuild || name == kReportPart || name == kReportSave) {
+      return report_command(id, name, args, facts, reply);
+    }
     if (name == kForgetNpc || name == kForgetJourney) {  // the memory pages' (memory.hpp): the DLL makes them
       const std::string error = memory_.command(name, args, facts.memory);
       return answer(id, error, error.empty()               ? std::string_view()
@@ -2997,15 +3090,53 @@ void Space::collect_workshop(const SpaceFacts& facts, std::uint64_t now_ms, std:
   if (on && watching(kWorkshopEvents)) workshop_.collect_events(frames);
 }
 
-// Tools › Bug report's commands (space.hpp): the player's words, kept in memory for the preview alone, and an optional
-// part's switch. The answer never echoes the words, and the command's note names the command alone (or the part).
-std::string Space::report_command(const json& id, std::string_view name, json& args) {
+std::vector<std::pair<std::uint64_t, std::string>> Space::take_answers() {
+  std::vector<std::pair<std::uint64_t, std::string>> out = characters_.take_answers();
+  out.insert(out.end(), std::make_move_iterator(answers_.begin()), std::make_move_iterator(answers_.end()));
+  answers_.clear();
+  return out;
+}
+
+void Space::report_saved(std::string_view file) {
+  if (!report_saving_) return;
+  json r{{"v", 1}, {"t", "result"}, {"space", kSpaceId}, {"id", report_saving_->second}};
+  if (file.empty()) {
+    r["error"] = "internal";
+    r["detail"] = "It could not be saved: EldenNet cannot write to its folder. Copy the report instead.";
+  } else {
+    r["ok"] = true;
+    r["detail"] = "Saved as " + std::string(file) + " in " + std::string(kReportFolder) + ".";
+  }
+  answers_.emplace_back(report_saving_->first, text_of(r));
+  report_saving_.reset();
+}
+
+// Tools › Bug report's commands (space.hpp): the player's words, kept in memory for the report alone, an optional
+// part's switch, and Save in game, which goes to the DLL. No answer echoes the words, and the command's note names the
+// command alone (or the part).
+std::string Space::report_command(const json& id, std::string_view name, json& args, const SpaceFacts& facts,
+                                  std::uint64_t reply) {
   SpaceNote& note = notes_.back();
   const auto refuse = [&](std::string_view detail) {
     note.result = "invalid_value";
     return answer(id, "invalid_value", detail);
   };
   if (!args.is_object()) return refuse("");
+  if (name == kReportSave) {
+    const auto wait = [&](std::string_view error, std::string_view detail) {
+      note.result = error;
+      return answer(id, error, detail);
+    };
+    if (report_saving_) return wait("busy", "The last one is still being saved.");
+    const json body = report_body(facts);
+    const auto share = body.find("share");
+    if (share == body.end()) return wait("not_now", "There is no report to save yet.");
+    if (const auto b = share->find("blocked"); b != share->end()) return wait("not_now", b->get<std::string>());
+    report_save_ = ReportSave{share->at("file").get<std::string>(), share->at("text").get<std::string>()};
+    report_saving_.emplace(reply, id.is_number_unsigned() ? id : json(0));
+    note.result = "ok";
+    return {};
+  }
   topics_[std::string(kReportTopic)].fresh = true;  // the preview at once, not at its rate
   if (name == kReportBuild) {
     const auto w = args.find("what");
@@ -3038,7 +3169,7 @@ std::string Space::report_command(const json& id, std::string_view name, json& a
       wipe(kept);
       return refuse("That is over 2000 characters: shorten it.");
     }
-    std::string shown = report_scrubbed(kept);
+    std::string shown = report_masked(kept, facts, true);
     wipe(kept);
     wipe(report_what_);
     report_what_ = std::move(shown);
@@ -3101,7 +3232,7 @@ json Space::report_body(const SpaceFacts& f) const {
   json parts = json::array();
   if (!report_what_.empty()) {
     parts.push_back(report_part("happened", "What happened", false, true,
-                                json::array({report_field("In your words", report_what_)})));
+                                json::array({report_field("In your words", report_masked(report_what_, f))})));
   }
   parts.push_back(report_part("versions", "Versions", false, true, report_versions(f)));
   parts.push_back(report_part("state", "State", false, true, report_state(f)));
@@ -3110,10 +3241,14 @@ json Space::report_body(const SpaceFacts& f) const {
     if (s.type == "secret") continue;  // never a secret, nor its status (PV2)
     const auto v = values_.find(s.key);
     const json& value = v != values_.end() ? *v : s.fallback;
-    // A text value shaped like an address is left out too, as the log's are (PV5); setting_words leaves out paths.
-    const bool address = value.is_string() && unshowable(value.get_ref<const std::string&>());
+    // A text value shaped like an address is left out too, as the log's are (PV5); setting_words leaves out paths. What
+    // is left of a text is masked as every foreign one is.
+    const std::string* text = value.is_string() ? &value.get_ref<const std::string&>() : nullptr;
+    const bool out = text != nullptr && (unshowable(*text) || (!text->empty() && !pickable(*text)));
     values += (values.empty() ? "" : "\n") + s.key + " = " +
-              (address ? std::string("(left out)") : setting_words(value));
+              (out               ? std::string("(left out)")
+               : text != nullptr ? setting_words(report_masked(*text, f))
+                                 : setting_words(value));
   }
   json settings = json::array();
   settings.push_back(
@@ -3126,7 +3261,7 @@ json Space::report_body(const SpaceFacts& f) const {
   if (f.saved != nullptr && !f.saved->last.lines.empty()) {  // the last game's: what a report is about
     std::string lines;
     for (const auto& [t, line] : f.saved->last.lines) {
-      lines += (lines.empty() ? "" : "\n") + clock_of(t) + "  " + report_scrubbed(scrubbed(line));
+      lines += (lines.empty() ? "" : "\n") + clock_of(t) + "  " + report_masked(line, f);
     }
     parts.push_back(report_part("log", "The last game's log", true, included("log"),
                                 json::array({report_field("Newest lines", lines, true)})));
@@ -3134,12 +3269,23 @@ json Space::report_body(const SpaceFacts& f) const {
     const std::size_t from = rows_.size() > kReportLogLines ? rows_.size() - kReportLogLines : 0;
     std::string lines;
     for (std::size_t i = from; i < rows_.size(); ++i) {
-      lines += (i == from ? "" : "\n") + rows_[i].time + "  " + report_scrubbed(rows_[i].line);
+      lines += (i == from ? "" : "\n") + rows_[i].time + "  " + report_masked(rows_[i].line, f);
     }
     parts.push_back(report_part("log", "Recent log", true, included("log"),
                                 json::array({report_field("Newest lines", lines, true)})));
   }
-  return json{{"parts", std::move(parts)}};
+  json body{{"parts", std::move(parts)}};
+  if (f.today.empty()) return body;
+  std::string blocked = report_what_.empty()
+                            ? std::string("Say what happened first: write it above, then press Add to the report.")
+                            : report_blocked(body["parts"], f);
+  if (blocked.empty()) {
+    body["share"] = json{{"text", report_text(body["parts"], f.today)},
+                         {"file", "eldennet-report-" + std::string(f.today) + ".txt"}};
+  } else {
+    body["share"] = json{{"blocked", std::move(blocked)}};
+  }
+  return body;
 }
 
 void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames) {
