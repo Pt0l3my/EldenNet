@@ -6,6 +6,7 @@ GraceUI, the menu and on-screen layer it draws through.
 ## What is in the download
 
 - `eldennet-launcher.exe`: the launcher, which starts the game offline and loads EldenNet into it.
+- `eldennet-dashboard.exe`: the menu in your browser while the game is closed.
 - `eldennet.dll`: EldenNet itself.
 - The `gal` folder: the game builds EldenNet knows, and how it reads each.
 - The `GraceUI` folder: the GraceUI release this version of EldenNet was built with.
@@ -42,6 +43,21 @@ removes it once the game's window shows. If you play with others online again, s
 Each problem the launcher reports has its own code, E01 to E12:
 [Troubleshooting](doc:troubleshooting#The launcher's messages) lists them. The launcher's options are under
 [Command-line tools](doc:troubleshooting#Command-line tools).
+
+## The menu with the game closed
+
+Run `eldennet-dashboard.exe` while the game is closed. It opens the menu in your browser, at the address it has while
+you play, and shows what EldenNet saved: your characters' memories, conversations and journeys, your notes, your
+settings and these guides. On Journey, Playthrough and the pages of History, choose in the header whose you look at.
+
+- What you change there applies the next time you play. What needs the running game is left out.
+- It has no window of its own. It ends ten minutes after you close its last tab, or at once when you start the game.
+- If the menu was open in your browser when you stopped playing, the launcher starts it for you, so that the tab goes on
+  working.
+- It answers on this PC only, and calls a model only when you ask for it: a self-test, a list of models or a profile
+  draft.
+
+It uses the GraceUI in the game's folder, so start the game with the launcher once before you use it.
 
 ## With a mod loader you already use
 

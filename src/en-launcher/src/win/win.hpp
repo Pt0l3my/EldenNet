@@ -22,6 +22,7 @@
 #include "en/launcher/s0.hpp"
 #include "en/launcher/shots.hpp"
 #include "en/launcher/spikes.hpp"
+#include "en/launcher/steam.hpp"
 #include "en/launcher/tasks.hpp"
 #include "en/launcher/texts.hpp"
 #include "en/proto/watch.hpp"
@@ -46,6 +47,9 @@ namespace fs = std::filesystem;
 // restores the console's mode.
 void open_output(bool console);
 void open_log(const fs::path& logs_dir);
+// Another program's lines and log (the dashboard's, O232), before the first line: `who` in place of LAUNCHER, and
+// `file`.log in place of launcher.log.
+void name_lines(const char* who, const char* file);
 void close_output();
 void say(const char* fmt, ...);
 // A plain sentence for the owner, on the console only (the read-only round's steps, --read), after who says it
@@ -100,6 +104,34 @@ struct Paths {
   fs::path gal;      // gal/ beside the launcher, or --gal
 };
 
+// ---- The folders, launcher.toml and the game (game.cpp), shared with the dashboard's program ----
+
+// The folders of a run; nothing without an AppData folder. `appdata`: --appdata's, in place of %APPDATA%.
+[[nodiscard]] std::optional<Paths> find_paths(const std::optional<std::string>& appdata);
+void write_text(const fs::path& file, const std::string& text);  // beside it first, then renamed over it
+[[nodiscard]] LauncherConfig load_config(const Paths& p);
+void save_config(const Paths& p, const LauncherConfig& c);
+
+struct GameAsk {
+  std::optional<std::string> game;   // --game: the executable, or a folder holding it
+  std::optional<std::string> steam;  // --steam: Steam's folder (else the registry's)
+};
+struct Found {
+  std::optional<fs::path> exe;
+  const char* how = "none";
+  std::size_t libraries = 0, manifests = 0;
+};
+// The option's game, else the remembered one, else Steam's; `remember` keeps the option's in launcher.toml.
+[[nodiscard]] Found find_game(const GameAsk& ask, const Paths& p, LauncherConfig& cfg, const GameSpec& game,
+                              bool remember);
+// E01, and the player's pick, which launcher.toml then remembers.
+[[nodiscard]] std::optional<fs::path> ask_for_game(const Paths& p, LauncherConfig& cfg, const GameSpec& game);
+// The GraceUI that EldenNet carries put into the game's folder where it may be (graceui_install.hpp), and told.
+void put_graceui(const fs::path& carried, const fs::path& into);
+// The game's executable name, for the list of processes.
+[[nodiscard]] std::string game_exe_name(const std::optional<std::string>& game_option, const LauncherConfig& cfg,
+                                        const GameSpec& game);
+
 // ---- The system (sys.cpp) ----
 
 [[nodiscard]] std::optional<fs::path> appdata_folder();
@@ -136,6 +168,20 @@ struct Injected {
 };
 // LoadLibraryW in the process on a thread of its own, the DLL by its absolute path (ARCH §4.6).
 [[nodiscard]] Injected inject(HANDLE process, DWORD pid, const fs::path& dll);
+
+// ---- The dashboard's program, from the launcher (dashboard.cpp; dash.hpp) ----
+
+// Asks it to end, if it runs, and waits for it, kDashAskMs at most.
+void end_dashboard();
+// Starts it after a session whose game had a browser tab on its dashboard (dash_after).
+void dashboard_after(const Paths& p, const Options& o, std::uint32_t tabs, bool development);
+// What a running game's watch block says of its dashboard, read and never written; nothing without a block.
+struct GameDashboard {
+  std::uint32_t port = 0;  // 0 while it is not served
+  std::uint32_t tabs = 0;
+  bool inactive = false;   // EldenNet has stopped itself in that game
+};
+[[nodiscard]] std::optional<GameDashboard> game_dashboard(DWORD pid);
 
 // ---- The watch block (watch.cpp) ----
 

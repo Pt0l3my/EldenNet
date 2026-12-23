@@ -195,15 +195,15 @@ def pack(files, folder, out, label):
 
 def launcher_checks(name, data, label):
     """What the kinds check in eldennet-launcher.exe and eldennet.dll: the label, no merged manifest, and the
-    launcher's own manifest embedded as written."""
+    launcher's own manifest, in it and in eldennet-dashboard.exe, embedded as written."""
     if label.encode("utf-16-le") not in data and label.encode() not in data:
         fail("%s does not carry the label %s" % (name, label))
     if b"ms_asmv1:" in data:  # a linker-merged manifest Windows refuses with a side-by-side error (spike.1)
         fail("%s carries a merged manifest with namespaced attributes" % name)
-    if name == "eldennet-launcher.exe":
+    if name in ("eldennet-launcher.exe", "eldennet-dashboard.exe"):
         with open(os.path.join(REPO, "src", "en-launcher", "src", "win", "launcher.manifest"), "rb") as f:
             if f.read().strip() not in data:
-                fail("eldennet-launcher.exe does not embed launcher.manifest as it stands")
+                fail("%s does not embed launcher.manifest as it stands" % name)
 
 
 def gal_files():

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds EldenNet's own package, the one a player unpacks (DESIGN §3.2; ARCH §2.5, §12.1; the in-game page Installing):
-eldennet-launcher.exe, eldennet.dll, gal/, the GraceUI folder this EldenNet is pinned to, the licences, README.txt and
-SHA256SUMS, zipped. Run it with `python3 -I`, from anywhere:
+eldennet-launcher.exe, eldennet-dashboard.exe, eldennet.dll, gal/, the GraceUI folder this EldenNet is pinned to, the
+licences, README.txt and SHA256SUMS, zipped. Run it with `python3 -I`, from anywhere:
 
     build.py player --build build-cl-rel --graceui <graceui>/build-cl-rel --engine build/src/en-tools/eldennet-engine
                     --out EldenNet-0.1.0.zip
@@ -146,13 +146,14 @@ def notices(build):
             ("GraceUI's graceui-sys and ABI headers (GraceUI, MIT)",
              os.path.join(REPO, "third_party", "graceui-sys", "LICENSE"))]
     out = ["Third-party notices for EldenNet's programs", "============================================", "",
-           "eldennet-launcher.exe holds nlohmann/json and toml++. eldennet.dll holds nlohmann/json, toml++, inja, Dear",
-           "ImGui's core (with no backend) and GraceUI's graceui-sys headers, each under the MIT licence, and SQLite",
-           "3.54.1, which its authors gave to the public domain (https://www.sqlite.org/copyright.html). The licence",
-           "texts follow, unchanged. Dear ImGui's core includes stb_rect_pack, stb_textedit and stb_truetype, by Sean",
-           "Barrett (taken under the MIT licence, of their choice of it or the public domain), and the ProggyClean and",
-           "ProggyForever fonts (MIT licence); GraceUI\\NOTICE.txt names each copyright. The static Microsoft C runtime",
-           "(/MT) is linked into each program as well; THIRD_PARTY.md lists every component.", "",
+           "eldennet-launcher.exe and eldennet-dashboard.exe hold nlohmann/json and toml++. eldennet.dll holds",
+           "nlohmann/json, toml++, inja, Dear ImGui's core (with no backend) and GraceUI's graceui-sys headers, each",
+           "under the MIT licence, and SQLite 3.54.1, which its authors gave to the public domain",
+           "(https://www.sqlite.org/copyright.html). The licence texts follow, unchanged. Dear ImGui's",
+           "core includes stb_rect_pack, stb_textedit and stb_truetype, by Sean Barrett (taken under the MIT licence, of",
+           "their choice of it or the public domain), and the ProggyClean and ProggyForever fonts (MIT licence);",
+           "GraceUI\\NOTICE.txt names each copyright. The static Microsoft C runtime (/MT) is linked into each program as",
+           "well; THIRD_PARTY.md lists every component.", "",
            "The files in the GraceUI folder are GraceUI's, under its own MIT licence, GraceUI\\LICENSE.txt, with the",
            "notices of everything they hold in GraceUI\\NOTICE.txt and GraceUI\\fonts.", ""]
     for title, path in libs:
@@ -206,7 +207,9 @@ def package(kind, build, graceui, engine, out):
         text_ready(engine)
     dll = ("probe", "eldennet.dll") if kind == "play" else ("eldennet.dll",)
     files = []
-    for name, path in (("eldennet-launcher.exe", os.path.join(build, "src", "en-launcher", "eldennet-launcher.exe")),
+    programs = os.path.join(build, "src", "en-launcher")
+    for name, path in (("eldennet-launcher.exe", os.path.join(programs, "eldennet-launcher.exe")),
+                       ("eldennet-dashboard.exe", os.path.join(programs, "eldennet-dashboard.exe")),
                        ("eldennet.dll", os.path.join(build, "src", "eldennet", *dll))):
         with open(path, "rb") as f:
             data = f.read()

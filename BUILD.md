@@ -333,7 +333,7 @@ cmake --build build-cl
 gate with its hysteresis, L1, L2 and Dormant; pure, so `en_core_tests` runs in every build. `src/en-launcher/` builds
 `en_launcher_core` everywhere (Steam's library files, the save backups with their BLAKE3 manifests, the appid file and
 its record, launcher.toml, the command line, the texts, the watcher's records and the spikes' tally;
-`en_launcher_tests`) and, in the two Windows builds, `eldennet-launcher.exe` (part 7). The launcher shares en-proto's watch block with
+`en_launcher_tests`) and, in the two Windows builds, `eldennet-launcher.exe` (part 7) and `eldennet-dashboard.exe` (O232). The launcher shares en-proto's watch block with
 EldenNet in the game. Its README has the command line and what each step does. Both link en-gal's offline part,
 en-proto and the header-only libraries alone (ARCH §2.3): `en_link_rule` (`cmake/link_rules.cmake`) stops the
 configuration if either reaches any other target of the build, en-core or en_shell among them, and names the chain;
@@ -514,8 +514,9 @@ holds them, started from the package's folder; GraceUI's own harness cases on th
 
 ### The player's package
 
-`tools/release/build.py` packs what a player unpacks (DESIGN §3.2, ARCH §2.5): the launcher, `eldennet.dll`, gal/, the
-pinned GraceUI's folder, the licences, `README.txt` (from `README.txt.in`) and `SHA256SUMS`, in one folder, `EldenNet`.
+`tools/release/build.py` packs what a player unpacks (DESIGN §3.2, ARCH §2.5): the launcher, the dashboard program,
+`eldennet.dll`, gal/, the pinned GraceUI's folder, the licences, `README.txt` (from `README.txt.in`) and `SHA256SUMS`,
+in one folder, `EldenNet`.
 
 ```sh
 cmake -S . -B build-cl-rel -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/clang-cl-xwin.cmake -DEN_WITH_CURL=OFF \
