@@ -44,6 +44,6 @@ note    = "the third moment, by turns: the Tarnished is down"
 who     = [
        "istvan", "polyanna",
 ]
-moments = ["engaged", "struck_hard", "ally_fell", "answer"]
+moments = ["engaged", "struck_hard", "ally_fell"]           # an answer is never prepared: it is asked for live
 against = ["other"]
 note    = "the two who fight beside the Tarnished"

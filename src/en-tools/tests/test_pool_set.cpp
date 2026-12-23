@@ -4,6 +4,7 @@
 #include <doctest.h>
 
 #include <algorithm>
+#include <filesystem>
 #include <functional>
 #include <set>
 #include <string>
@@ -163,6 +164,9 @@ TEST_CASE("a set of prepared lines is held to its form, and to who can say what"
   const std::string text = small_text();
   CHECK(refusal(replaced(text, "schema = 1", "schema = 2")) == "schema must be 1");
   CHECK(refusal(replaced(text, "seeds = 2", "seeds = 0")).find("seeds") != std::string::npos);
+  // The day a set was written is a seed like any other.
+  CHECK(parsed(replaced(text, "seed = 7\n", "seed = 20261223\n")).seed == 20261223);
+  CHECK(refusal(replaced(text, "seed = 7\n", "seed = 100000001\n")).find("seed") != std::string::npos);
   CHECK(refusal(replaced(text, "name = \"small\"", "name = \"a name\"")).find("slugs") != std::string::npos);
   CHECK(refusal(replaced(text, "note =", "notes =")).find("unknown key") != std::string::npos);
   CHECK(refusal(replaced(text, "\"okina\"", "\"istvan\"")).find("ask.who") != std::string::npos);
@@ -265,4 +269,17 @@ TEST_CASE("the sheet of prepared lines names no server and no model, and its num
   const std::string gone = done.substr(0, done.find("\r\n") + 2) + done.substr(done.find("\r\n2,") + 2);
   CHECK(score_pool_sheet(set, asks, import, gone).models.empty());
   CHECK(score_pool_sheet(set, asks, import, replaced(done, "duplicate,-", "duplicate,yes")).models.empty());
+}
+
+TEST_CASE("Pool set: every set beside the small one can still be asked on the shipped content") {
+  int sets = 0;
+  for (const auto& entry : std::filesystem::directory_iterator(EN_TOOLS_POOL)) {
+    if (entry.path().extension() != ".toml") continue;
+    CAPTURE(entry.path().filename().string());
+    const auto text = read_file(entry.path().string(), 64 * 1024);
+    REQUIRE(text.has_value());
+    CHECK_FALSE(made(parsed(*text)).items().empty());
+    ++sets;
+  }
+  CHECK(sets >= 2);
 }

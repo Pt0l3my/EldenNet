@@ -122,7 +122,7 @@ proto::Expected<PoolSet, std::string> parse_pool_set(std::string_view text) {
   }
   const auto seed = root["seed"].value_or(std::int64_t{1});
   const auto seeds = root["seeds"].value_or(std::int64_t{2});
-  if (seed < 0 || seed > 1000000) return proto::Unexpected{std::string("seed: 0 to 1,000,000")};
+  if (seed < 0 || seed > 100000000) return proto::Unexpected{std::string("seed: 0 to 100,000,000")};  // a date fits
   if (seeds < 1 || seeds > 10) return proto::Unexpected{std::string("seeds: 1 to 10")};
   set.seed = static_cast<int>(seed);
   set.seeds = static_cast<int>(seeds);
