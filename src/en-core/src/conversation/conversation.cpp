@@ -348,7 +348,10 @@ struct Conversation::Impl {
                s.ui.talk_speaker.has_value();  // the game's talk record, as Augur's world reads it
     w.hidden = s.ui.hud == proto::HudState::HideAll || s.ui.hud == proto::HudState::Unknown || s.ui.banner.has_value();
     w.caps_conversation = true;
-    if (const FlagState* fs = in->world.flags; fs != nullptr && fs->region) w.region = *fs->region;  // O219's guard
+    if (const FlagState* fs = in->world.flags; fs != nullptr && fs->region) {  // O219's guard
+      w.region = *fs->region;
+      w.beside = fs->beside;
+    }
     for (const proto::Group g : {proto::Group::Session, proto::Group::World, proto::Group::Player, proto::Group::Flags,
                                  proto::Group::Ui, proto::Group::Place, proto::Group::Params}) {
       w.caps_conversation = w.caps_conversation && group_ok(s, g);
@@ -1202,13 +1205,12 @@ struct Conversation::Impl {
       ctx.tied = k->personas[conv->persona].tied;
       ctx.land = k->personas[conv->persona].land;
       // O219's guard let the talk through on a stage that can't be read yet (O236): the old stage's place is not here.
-      ctx.left_its_place = p.may_have_left(stage, around.region, k->personas[conv->persona].unread);
+      ctx.left_its_place = p.may_have_left(stage, around.region, k->personas[conv->persona].unread, around.beside);
     }
     // Block 7's knowledge lines and block 3's later truths (MEM §5.4; proposal 0006 §5).
     const KnowledgeTurn known = knowledge(ctx, r);
     ctx.knowledge = known.texts;
     ctx.asked_unknown = known.asked.unknown;
-    ctx.asked_ahead = known.asked.ahead;
     ctx.self_lines = known.self;
     if (tarnished && bundle != nullptr && bundle->journal) {  // what it remembers of the others (MEM §4.3)
       std::vector<std::string> towards;

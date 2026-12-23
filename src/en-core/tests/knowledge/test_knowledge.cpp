@@ -359,6 +359,13 @@ TEST_CASE("the predicates' load errors: an unknown alias, a number, knows(), W1,
   CHECK(has_part(build_errors(kale, "at = \"limgrave\"", "at = \"the_moon\""), "stages[0].at: names no region"));
   CHECK(has_part(build_errors("identity/personas.toml", "base = 4700", "base = 4720"),
                  "persona.flag_block: must agree with the catalogue's block"));
+  // A step is proved by later steps alone: no alias the catalogue lacks, not itself, no outcome.
+  for (const char* by : {"no.such_step", "roderika.in_hold", "boss.godrick"}) {
+    CAPTURE(by);
+    const auto errors = build_errors("flags/catalog.toml", "proved_by = [\"roderika.tuner\"]", "proved_by = [\"" + std::string(by) + "\"]");
+    CHECK(errors.size() == 1);
+    CHECK(has_part(errors, ".proved_by: each is another flag, both of the kind state"));
+  }
   CHECK(has_part(build_errors("flags/catalog.toml", "verified = false\nspoiler = 1\nmatch = [\"godrick\", \"grafted\"]",
                               "verified = true\nspoiler = 1\nmatch = [\"godrick\", \"grafted\"]"),
                  "flag[0].verified: needs its evidence"));
@@ -450,6 +457,12 @@ TEST_CASE("the watch list and a frame: a ci: record verifies in the eval's realm
     CHECK((far.reached[r] != 0) == (regions[r].key == "caelid" || regions[r].key == "liurnia"));
   }
   CHECK(far != lake);
+  // From the nearest site of grace alone the region's neighbours come with it; from the map it stands alone.
+  CHECK(lake.beside.empty());
+  const FlagState shore = w.knowledge.from_frame(eval, frame, Realm::Eval, 1, "liurnia", {}, true);
+  CHECK(shore.region == lake.region);
+  CHECK(shore.beside == std::vector<std::string>{"altus"});
+  CHECK(shore != lake);
   // In the game's realm the same frame verifies nothing; a frame of an older list reads nothing.
   CHECK(w.knowledge.view(w.knowledge.from_frame(eval, frame, Realm::Game, 1)).personas[w.kale].known.empty());
   frame.watch_version = 2;
@@ -623,6 +636,7 @@ struct PilotSession {
   proto::Meter hp{100, 100};
   std::optional<std::string> region;  // the snapshot's place, by its region key (O198); none: no place block
   proto::BlockId block;               // the map the Tarnished is on; nothing until a test sets one
+  std::optional<std::uint32_t> area;  // the area's number at the nearest site of grace; none until a test sets one
 
   Outputs feed(CoreInput in) {
     last = core.step(std::move(in), t);
@@ -648,6 +662,10 @@ struct PilotSession {
       proto::Place p;
       p.region = proto::RegionKey::from(*region).value();
       s.place = p;
+    }
+    if (area) {
+      if (!s.place) s.place.emplace();
+      s.place->area_id = area;
     }
     if (watch && watch->ids) {
       proto::FlagFrame f;
@@ -803,6 +821,58 @@ TEST_CASE("regions.toml's maps: a block of one goes before its area; no other ma
   }
 }
 
+TEST_CASE("regions.toml: a region's areas and the regions beside it are checked, and the shipped ones cover the open world") {
+  const std::string path = "regions.toml", academy = "maps = [\"m14\"]";
+  const auto twice = build_errors(path, academy, academy + "\nareas = [61000]");  // the first land's already
+  CHECK(twice.size() == 1);
+  CHECK(has_part(twice, "region[5].areas: an area belongs to one region"));
+  CHECK(build_errors(path, academy, academy + "\nareas = [14000]").empty());
+  for (const char* bad : {"no_such_land", "raya_lucaria", "liurnia"}) {  // none, itself, and one that doesn't name it back
+    CAPTURE(bad);
+    const auto errors = build_errors(path, academy, academy + "\nbeside = [\"" + std::string(bad) + "\"]");
+    CHECK(errors.size() == 1);
+    CHECK(has_part(errors, "region[5].beside: each is another region, which names this one too"));
+  }
+  PilotSession s;
+  REQUIRE(s.core.load_content(with_pilot_overrides(), Realm::Eval).empty());
+  const Knowledge& k = s.core.knowledge();
+  for (const auto& [area, key] : {std::pair{61000u, "limgrave"}, {61001u, "stormhill"}, {61002u, "weeping_peninsula"},
+                                  {62000u, "liurnia"}, {62001u, "liurnia"}, {62002u, "liurnia"}, {63000u, "altus"},
+                                  {63001u, "gelmir"}, {63002u, "altus"}, {64000u, "caelid"}, {64001u, "dragonbarrow"},
+                                  {64002u, "caelid"}, {65000u, "mountaintops"}, {65001u, "mountaintops"},
+                                  {65002u, "snowfield"}}) {
+    CAPTURE(area);
+    CHECK(k.region_of_area(area) == std::string_view(key));
+  }
+  for (const std::uint32_t none : {0u, 6800u, 18000u, 39200u, 63003u}) {
+    CAPTURE(none);
+    CHECK(k.region_of_area(none).empty());
+  }
+}
+
+TEST_CASE("through the core: a step once seen set is kept with the journey, though the game takes its flag back") {
+  PilotSession s;
+  REQUIRE(s.core.load_content(with_pilot_overrides(), Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  REQUIRE(s.watch.has_value());
+  const Catalogue& cat = s.core.knowledge().catalogue();
+  const std::size_t met = *cat.find("blaidd.darriwil"), sworn = *cat.find("blaidd.sworn");
+  const auto now = [&](std::size_t i) { return std::pair{s.core.flags().flag(i), s.core.flags().past(i)}; };
+  (void)s.feed(in(playthrough_ready()));
+  s.world(4);
+  CHECK(now(met) == std::pair{Tri::F, Tri::F});
+  s.flags = {{"blaidd.darriwil", true}};
+  s.world(4);
+  CHECK(now(met) == std::pair{Tri::T, Tri::T});
+  s.flags = {{"blaidd.sworn", true}};
+  s.world(4);
+  CHECK(now(met) == std::pair{Tri::F, Tri::T});
+  CHECK(now(sworn) == std::pair{Tri::T, Tri::T});
+  std::vector<std::string> kept = {"f" + std::to_string(cat.flags[met].id), "f" + std::to_string(cat.flags[sworn].id)};
+  std::sort(kept.begin(), kept.end());
+  CHECK(s.core.store().reached() == kept);
+}
+
 TEST_CASE("through the core: the region comes from the map the Tarnished is on, and goes in the open world") {
   PilotSession s;
   REQUIRE(s.core.load_content(with_pilot_overrides(), Realm::Eval).empty());
@@ -827,6 +897,34 @@ TEST_CASE("through the core: the region comes from the map the Tarnished is on, 
   s.block = proto::BlockId::of(14, 0, 0, 0);
   s.world(1);
   CHECK(s.core.flags().region == std::optional<std::string>("liurnia"));
+}
+
+TEST_CASE("through the core: in the open world the region is the nearest site of grace's, with the regions beside it") {
+  PilotSession s;
+  REQUIRE(s.core.load_content(with_pilot_overrides(), Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  REQUIRE(s.watch.has_value());
+  (void)s.feed(in(playthrough_ready()));
+  s.block = proto::BlockId::of(60, 42, 36, 0);
+  s.area = 61000;
+  s.world(4);
+  REQUIRE(s.core.flags().have_frame);
+  using Beside = std::vector<std::string>;
+  CHECK(s.core.flags().region == std::optional<std::string>("limgrave"));
+  CHECK(s.core.flags().beside == Beside{"stormhill", "weeping_peninsula", "caelid"});
+  CHECK(s.core.store().reached() == Beside{"limgrave"});
+  s.block = {};  // a load: the last region stays, and how it was told
+  s.world(1);
+  CHECK(s.core.flags().beside.size() == 3);
+  s.block = proto::BlockId::of(14, 0, 0, 0);  // a map of its own goes before the grace, and stands alone
+  s.world(1);
+  CHECK(s.core.flags().region == std::optional<std::string>("raya_lucaria"));
+  CHECK(s.core.flags().beside.empty());
+  s.block = proto::BlockId::of(60, 47, 42, 0);  // an area that is nobody's region: unknown
+  s.area = 63003;
+  s.world(1);
+  CHECK_FALSE(s.core.flags().region.has_value());
+  CHECK(s.core.flags().beside.empty());
 }
 
 TEST_CASE("through the core: a bloodied pilot says so in block 9, unless self-awareness is off; chat off opens nothing") {

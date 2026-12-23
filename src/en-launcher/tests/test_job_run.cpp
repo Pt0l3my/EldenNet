@@ -119,6 +119,11 @@ TEST_CASE("job run: the summary says which run each file came from, and names no
   REQUIRE(again.has_value());
   put(again->folder / "lodestar-found.json", "two");
   put(again->folder / "lodestar-tape.bin", "tape");
+  put(again->folder / "launcher.log",
+      "LAUNCHER round left t=612256\r\nLAUNCHER status marks=9 t=614285\r\n"
+      "LAUNCHER end exit_code=0xC0000374 kind=crash crash_filter=0 marks=9 t=624113\r\nLAUNCHER read step=reports_clean t=624121\r\n");
+  put(again->folder / "eldennet.log",
+      "ELDENNET read stage=leave marks=9 t=609693\r\nELDENNET read stage=left why=\"done\" t=609729\r\n\r\n");
   REQUIRE(write_job_summary(probe.path, "p50-place"));
   const std::string text = get(first->folder / "job-runs.json");
   CHECK(text.find("holiday") == std::string::npos);
@@ -133,7 +138,15 @@ TEST_CASE("job run: the summary says which run each file came from, and names no
   CHECK(j["runs"][0]["others"] == 2);
   CHECK(j["runs"][0]["files"].size() == 2);
   CHECK(j["runs"][1]["folder"] == "job-p50-place/again-1");
-  REQUIRE(j["runs"][1]["files"].size() == 3);
+  REQUIRE(j["runs"][1]["files"].size() == 5);
+  // How each ended: the first left no log.
+  CHECK(j["runs"][0]["exit_code"] == "");
+  CHECK(j["runs"][0]["last_line"] == "");
+  CHECK_FALSE(j["runs"][0].contains("after_leaving_ms"));
+  CHECK(j["runs"][1]["exit_code"] == "0xC0000374");
+  CHECK(j["runs"][1]["end"] == "crash");
+  CHECK(j["runs"][1]["after_leaving_ms"] == 11857);
+  CHECK(j["runs"][1]["last_line"] == "ELDENNET read stage=left why=done t=609729");
   CHECK(j["runs"][1]["files"][1]["name"] == "lodestar-found.json");
   CHECK(j["runs"][1]["files"][1]["bytes"] == 3);
   CHECK(j["runs"][0]["files"][1]["sha256"] != j["runs"][1]["files"][1]["sha256"]);

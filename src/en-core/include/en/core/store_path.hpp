@@ -130,7 +130,8 @@ class StorePath {
   // RAM at once, and written once per journey and region to the file open on that journey (held while it opens; an
   // open forgets what was noted before it, as close does). A later journey starts empty.
   void note_reached(std::uint16_t journey, std::string_view region, proto::Pt pt);
-  // The regions stood in this journey, sorted: the file's and this session's.
+  // The steps of the characters' roads seen set are kept by it too, each by its flag's number (Knowledge::steps_set).
+  // The regions stood in this journey, and those steps, sorted: the file's and this session's.
   [[nodiscard]] const std::vector<std::string>& reached() const noexcept { return reached_; }
   // The encyclopedia's locked texts open on a journey now (O234), whole each time: written when they differ from the
   // ones kept, to the file open on that journey (held while it opens). A record's own text that was open on it stays

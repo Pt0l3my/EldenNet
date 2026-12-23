@@ -69,6 +69,14 @@ const char* to_string(Status v) noexcept {
   return "Frostbite";
 }
 
+const char* to_string(PlaceKind v) noexcept {
+  switch (v) {
+    case PlaceKind::Point: return "point";
+    case PlaceKind::Grace: return "grace";
+  }
+  return "?";
+}
+
 const char* to_string(ParamKind v) noexcept {
   switch (v) {
     case ParamKind::NpcParam: return "NpcParam";

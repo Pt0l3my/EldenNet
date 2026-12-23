@@ -57,7 +57,7 @@ text    = "Corhyn is a man of the Golden Order, warm and patient, and a teacher 
 
   [[entry.part]]
   id      = "left"
-  when    = ["reached('roundtable') && flag('corhyn.left_hold')"]
+  when    = ["reached('roundtable') && passed('corhyn.left_hold')"]
   spoiler = 2
   topics  = ["corhyn gone", "where corhyn went"]
   text    = "Corhyn has left the Roundtable Hold."
@@ -101,7 +101,7 @@ text    = "Fia is a companion to the dying, known for holding a weary Tarnished 
 
   [[entry.part]]
   id      = "left"
-  when    = ["reached('roundtable') && flag('fia.left_hold')"]
+  when    = ["reached('roundtable') && passed('fia.left_hold')"]
   spoiler = 2
   topics  = ["fia gone", "where fia went"]
   text    = "Fia has gone from the Roundtable Hold."
@@ -123,7 +123,7 @@ text    = "D is the name of the man in gold and silver armour: a strict and earn
 
   [[entry.part]]
   id      = "killed"
-  when    = ["reached('roundtable') && flag('fia.left_hold')"]
+  when    = ["reached('roundtable') && passed('fia.left_hold')"]
   spoiler = 2
   topics  = ["murder", "killed here", "died here", "found dead"]
   text    = "D has been found dead in the Roundtable Hold, where no blood may be shed."
@@ -173,14 +173,14 @@ text    = "Nepheli Loux is a Tarnished warrior with a pair of axes, steady and s
 
   [[entry.part]]
   id      = "heartsick"
-  when    = ["reached('roundtable') && flag('nepheli.heartsick') && !flag('nepheli.restored')"]
+  when    = ["reached('roundtable') && passed('nepheli.heartsick') && !passed('nepheli.restored')"]
   spoiler = 2
   topics  = ["what ails nepheli", "nepheli sad"]
   text    = "Nepheli Loux has lost all heart since she came back to the Roundtable Hold."
 
   [[entry.part]]
   id      = "left"
-  when    = ["runes >= 2 && reached('roundtable') && flag('boss.morgott') && flag('nepheli.lord')"]
+  when    = ["runes >= 2 && reached('roundtable') && flag('boss.morgott') && passed('nepheli.lord')"]
   spoiler = 3
   topics  = ["nepheli gone", "where nepheli went"]
   text    = "Nepheli Loux has left the Roundtable Hold."
@@ -202,7 +202,7 @@ text    = "Diallos is a young knight of House Hoslow, earnest and unsure of hims
 
   [[entry.part]]
   id      = "left"
-  when    = ["reached('roundtable') && flag('diallos.joined')"]
+  when    = ["reached('roundtable') && passed('diallos.joined')"]
   spoiler = 2
   topics  = ["diallos gone", "where diallos went"]
   text    = "Diallos has left the Roundtable Hold."
@@ -211,7 +211,7 @@ text    = "Diallos is a young knight of House Hoslow, earnest and unsure of hims
 id      = "lore.figures.the_hold.roderika"
 about   = "roderika"
 audience = ["faction:roundtable"]
-when    = ["flag('roderika.in_hold')"]
+when    = ["passed('roderika.in_hold')"]
 spoiler = 1
 topics  = ["roderika", "that girl"]
 see     = ["lore.places.roundtable.hold", "lore.powers.spirits.ashes"]
@@ -223,13 +223,13 @@ review  = "B29-the-people-beside-them"
 
   [[entry.part]]
   id      = "newcomer"
-  when    = ["flag('roderika.in_hold') && !flag('roderika.tuner')"]
+  when    = ["passed('roderika.in_hold') && !passed('roderika.tuner')"]
   topics  = ["roderika", "girl by the fire", "that girl", "girl here", "who else", "people here"]
   text    = "Roderika is a noblewoman from far away, who has come to the Roundtable Hold and sits apart there, grieving."
 
   [[entry.part]]
   id      = "tuner"
-  when    = ["flag('roderika.tuner')"]
+  when    = ["passed('roderika.tuner')"]
   topics  = ["roderika", "girl who works", "that girl", "girl by the forge", "spirit tuner", "who else", "people here"]
   text    = "Roderika is the Roundtable Hold's spirit tuner. She is a noblewoman from far away, gentle and shy, and works beside the forge."
 
@@ -265,7 +265,7 @@ text    = "Ensha is Gideon Ofnir's man, in armour of bone and gold, and has neve
 
   [[entry.part]]
   id      = "gone"
-  when    = ["reached('roundtable') && flag('gideon.ambush_done')"]
+  when    = ["reached('roundtable') && passed('gideon.ambush_done')"]
   spoiler = 2
   topics  = ["ensha gone", "where ensha went"]
   text    = "Ensha is gone from the Roundtable Hold."

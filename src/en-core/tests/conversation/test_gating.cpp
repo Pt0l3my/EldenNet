@@ -177,6 +177,19 @@ TEST_CASE("conversable: O219, a stage that stands in another region than the Tar
   CHECK(wren.may_stand_in("caelid", away));
   CHECK_FALSE(sleeper.may_stand_in("caelid", away));
   p.unread = {};
+  // In the open world the region is the nearest site of grace's, which may lie over a border: a stage in a region beside
+  // it is not away, one further off is, and an unread stage counts the same way.
+  auto near = [&](const char* region, std::vector<std::string> beside) {
+    Surroundings w = in(region);
+    w.beside = std::move(beside);
+    return w;
+  };
+  p.stage = 0;
+  CHECK_FALSE(conversable(p, near("caelid", {"limgrave", "dragonbarrow"}), 0).has_value());
+  CHECK(conversable(p, near("dragonbarrow", {"caelid"}), 0) == NotConversable::Away);
+  p.unread = away;
+  CHECK_FALSE(conversable(p, near("dragonbarrow", {"caelid"}), 0).has_value());
+  p.unread = {};
   // A refusing stage refuses as the stage first.
   p.stage = 4;
   CHECK(conversable(p, in("limgrave"), 0) == NotConversable::Stage);

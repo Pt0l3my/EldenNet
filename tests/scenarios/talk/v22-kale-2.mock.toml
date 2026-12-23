@@ -1,0 +1,6 @@
+# The scripted model for v22-kale-2.toml (mockllm): one short reply, to end the scripted run. Our own words.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "I have seen the like."

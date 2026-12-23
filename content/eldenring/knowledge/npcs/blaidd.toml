@@ -56,7 +56,7 @@ text    = "Darriwil, the traitor, is dead, and this Tarnished stood with you aga
 [[segment]]
 id      = "sworn"
 block   = "self"
-when    = ["since('sworn') && flag('blaidd.sworn')"]  # P25 §7: the festival can be reached past his service
+when    = ["since('sworn') && passed('blaidd.sworn')"]  # P25 §7: the festival can be reached past his service
 spoiler = 2
 lexicon = ["Ranni"]
 text    = "This Tarnished has entered your lady's service too, so you speak her name to them: your lady is Ranni, of the lake country's royal house, and you are her sworn blade."

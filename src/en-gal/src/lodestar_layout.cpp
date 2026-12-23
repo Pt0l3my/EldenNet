@@ -61,6 +61,34 @@ void StoresWatch::answer(std::size_t row, const StoreName& name) noexcept {
   if (name.state != StoreName::kLater) rows_[row].name = name;
 }
 
+bool StoresWatch::place_due(std::uint64_t now_us, std::uint32_t presses) const noexcept {
+  return now_us >= place_due_us_ || presses != place_presses_;
+}
+
+void StoresWatch::place(std::uint64_t now_us, std::uint32_t presses, const PlaceSeen& seen) noexcept {
+  const std::lock_guard lock(mutex_);
+  if (place_began_us_ == 0) place_began_us_ = now_us;
+  place_due_us_ = now_us + kPlaceEveryUs;
+  place_presses_ = presses;
+  const auto ms = static_cast<std::uint32_t>(std::min<std::uint64_t>((now_us - place_began_us_) / 1000, 0xFFFF'FFFFu));
+  if (places_n_ != 0) {
+    Stand& last = places_[places_n_ - 1];
+    const PlaceSeen& was = last.seen;
+    if (places_more_ == 0 && last.presses == presses && was.state == seen.state && was.grace == seen.grace &&
+        was.name.number == seen.name.number && was.area == seen.area) {
+      last.to_ms = ms;
+      ++last.looks;
+      if (was.name.state == StoreName::kLater) last.seen.name = seen.name;
+      return;
+    }
+  }
+  if (places_n_ == places_.size()) {
+    ++places_more_;
+    return;
+  }
+  places_[places_n_++] = Stand{ms, ms, presses, 1, seen};
+}
+
 StoresFound StoresWatch::found() const {
   const std::lock_guard lock(mutex_);
   StoresFound f;
@@ -72,6 +100,15 @@ StoresFound StoresWatch::found() const {
                                    r.name.table, r.name.units, r.ticks});
   }
   f.names_more = more_;
+  for (std::size_t i = 0; i < places_n_; ++i) {
+    const Stand& s = places_[i];
+    const bool is = s.seen.state == PlaceSeen::kFound;
+    f.places.insert(f.places.end(), {s.from_ms, s.to_ms, s.presses, s.looks, s.seen.state, !is ? 0u : s.seen.grace ? 2u : 1u,
+                                     static_cast<std::uint32_t>(s.seen.name.number), s.seen.name.state, s.seen.name.table,
+                                     s.seen.name.units, s.seen.decimetres, static_cast<std::uint32_t>(s.seen.area),
+                                     s.seen.area_decimetres});
+  }
+  f.places_more = places_more_;
   return f;
 }
 

@@ -180,6 +180,9 @@ void SheetColumns::rank(State& s) const {
 // the place went 256 metres back as the count went one up). So a row in a square beside the player's may be nearer than
 // any in it, and is told by orders 2 and 3, as 0 and 1. Elsewhere the third byte is nothing. False: cut.
 bool SheetColumns::near(const Copy& copy) {
+  // The flags are asked for afresh at each arrival: one may have changed since the last, and another character may have
+  // been loaded (round 41: its graces were told by the first one's flags).
+  if (next_sheet_ == 0 && row_ == 0) groups_.clear();
   const Arrival& a = arrivals_[next_arrival_];
   State& s = sheets_[next_sheet_];
   const auto rows = static_cast<std::uint32_t>(s.sheet.ids.size());

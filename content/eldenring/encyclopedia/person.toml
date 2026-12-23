@@ -462,7 +462,7 @@ opens = "part"
   [[record.note]]
   id = "true_name"
   spoiler = 2
-  when = ["flag('ranni.met_in_tower')"]
+  when = ["passed('ranni.met_in_tower')"]
   text = "Renna is not her true name. She is Ranni, daughter of the lake country's queen, and keeps to a tower behind Caria Manor."
 
   [[record.profile]]

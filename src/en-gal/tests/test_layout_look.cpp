@@ -33,7 +33,7 @@ struct Rig {
   std::optional<Discovery> found;
   std::optional<ErBackend> backend;
   en::proto::GameThread gt = en::proto::GameThread::issue();
-  explicit Rig(const std::vector<std::pair<std::string, std::string>>& changes = {}) {
+  explicit Rig(const std::vector<std::pair<std::string, std::string>>& changes = {}, const WorldOptions& world = {}) : w(world) {
     w.world();
     std::string layout = w.layout;
     for (const auto& [from, to] : changes) {
@@ -484,4 +484,76 @@ TEST_CASE("stores watch: names wait for the proofs, are answered once each, and 
                                               2, 4000, 4, 7002, 0, 0, 2});
   for (std::uint32_t i = 0; i < lodestar::StoresWatch::kMaxNames; ++i) w.want_kind(10'000 + i);
   CHECK(w.found().names_more == 3);
+}
+
+TEST_CASE("place look: a round's own look tells the place, or why there is none, and its name's length alone") {
+  WorldOptions o;
+  o.place_rows = true;
+  Rig r({}, o);
+  constexpr std::uint32_t kHere = 0x3C2A2400;
+  const std::array<FakeWorld::Spot, 3> points{{{1234010, kHere, {30, 0, 0}, 8001}, {1234011, kHere, {90, 0, 0}, 502}, {0, kHere, {}, 503}}};
+  const std::array<FakeWorld::Spot, 2> graces{{{1234020, kHere, {5, 0, 0}, 601, 701}, {5000020, kHere, {8, 0, 0}, 602, 702}}};
+  r.w.put_table(5, r.w.make_spots(points, "SPOT_ROWS_ST"));
+  r.w.put_table(6, r.w.make_spots(graces, "REST_ROWS_ST"));
+  CHECK(r.backend->place_look(r.gt).state == PlaceSeen::kNowhere);  // no map's number yet
+  r.w.stand(kHere, {0, 0, 0});
+  PlaceSeen seen;
+  for (int i = 0; i < 8 && seen.state <= PlaceSeen::kLater; ++i) seen = r.backend->place_look(r.gt);
+  CHECK(seen.state == PlaceSeen::kNone);
+  CHECK(seen.name.number == 0);
+  CHECK(seen.area == 701);
+  CHECK(seen.area_decimetres == 50);
+  r.w.set_flag(5000020, true);
+  seen = r.backend->place_look(r.gt);
+  CHECK(seen.state == PlaceSeen::kFound);
+  CHECK(seen.grace);
+  CHECK(seen.decimetres == 80);
+  CHECK(seen.name.number == 602);
+  for (int i = 0; i < 60 && seen.name.state == StoreName::kLater; ++i) seen = r.backend->place_look(r.gt);
+  CHECK(seen.name.state == StoreName::kNoText);  // the invented table of places' names has no such number
+  // A found point comes first, though it lies farther off; its name is in the table of places' names.
+  r.w.set_flag(1234010, true);
+  seen = r.backend->place_look(r.gt);
+  CHECK_FALSE(seen.grace);
+  CHECK(seen.decimetres == 300);
+  CHECK(seen.name.state == StoreName::kFound);
+  CHECK(seen.name.table == 6);
+  CHECK(seen.name.units > 0);
+  // A build whose table has no such rows says so.
+  Rig plain;
+  CHECK(plain.backend->place_look(plain.gt).state == PlaceSeen::kUnplaced);
+}
+
+TEST_CASE("place watch: a stand by each press and each change, a late name put to its own, and the room counted") {
+  using Watch = lodestar::StoresWatch;
+  Watch w;
+  CHECK(w.place_due(1'000'000, 0));
+  PlaceSeen none;
+  none.state = PlaceSeen::kNone;
+  none.area = 701;
+  none.area_decimetres = 990;
+  w.place(1'000'000, 0, none);
+  CHECK_FALSE(w.place_due(1'400'000, 0));
+  CHECK(w.place_due(1'400'000, 1));  // a press is looked at at once
+  CHECK(w.place_due(1'500'000, 0));
+  none.area_decimetres = 500;  // (a walk: the first look's distances stay)
+  w.place(1'500'000, 0, none);
+  PlaceSeen point = none;
+  point.state = PlaceSeen::kFound;
+  point.decimetres = 123;
+  point.name.number = 501;
+  w.place(1'600'000, 1, point);
+  point.name = {StoreName::kFound, 501, 6, 14};
+  point.decimetres = 60;
+  w.place(2'100'000, 1, point);
+  point.grace = true;
+  w.place(2'200'000, 2, point);
+  const auto f = w.found();
+  CHECK(f.places == std::vector<std::uint32_t>{0,    500,  0, 2, 3, 0, 0,   0, 0, 0,  0,   701, 990,  //
+                                               600,  1100, 1, 2, 4, 1, 501, 5, 6, 14, 123, 701, 500,  //
+                                               1200, 1200, 2, 1, 4, 2, 501, 5, 6, 14, 60,  701, 500});
+  CHECK(f.places_more == 0);
+  for (std::uint32_t k = 0; k < Watch::kMaxPlaces; ++k) w.place(3'000'000 + k, 3 + k, point);
+  CHECK(w.found().places.size() == 13 * Watch::kMaxPlaces);
+  CHECK(w.found().places_more == 3);
 }

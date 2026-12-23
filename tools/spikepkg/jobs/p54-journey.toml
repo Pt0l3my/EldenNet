@@ -1,0 +1,45 @@
+# Package 54's job 2 (JOB-FILES.md on docs/lodestar): the number of the journey, which a release needs. The save data's
+# object with two characters, one in the first journey and one further on, and the first of them again: the number is a
+# field that reads nothing for the first, the journeys done for the other, and nothing again. It needs the owner's word
+# (--allow-sheet), given on 2026-12-22 for every job from then on.
+schema = 1
+id = "p54-journey"
+what = "the journey's number"
+
+[[watch]]
+object = "save_data"
+span = 0x4000
+
+[[step]]
+do = "Load a character in its first journey"
+detail = "One that has not begun New Game Plus. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 20
+title = "Stand still"
+
+[[step]]
+do = "Load a character in New Game Plus"
+detail = "Use the game's own menu to quit to the title screen, not out of the game. Choose Load Game there. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks", "changed:1"]
+
+[[step]]
+wait = 20
+title = "Stand still"
+
+[[step]]
+do = "Load the first character again"
+detail = "The same way. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks", "changed:1"]
+
+[[step]]
+wait = 20
+title = "Stand still"
+
+[end]
+title = "Stand a few seconds, then quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. That was the last job: send the files as the package's note says."

@@ -60,6 +60,21 @@ struct FoesLook {
     bool hp_read = false;
     std::uint32_t hp = 0;
   };
+  // The dead bit beside the health, of every near character whose health was read (round 41: a foe far off had the bit
+  // in three looks with most of its health left, and fought on). Read a moment apart: the bit by the walk, the health
+  // by this look.
+  enum DeadHealth : std::uint8_t { kNoneNoBit = 0, kLeftNoBit = 1, kNoneBit = 2, kLeftBit = 3 };
+  static constexpr std::size_t kOdd = 16;
+  static constexpr std::uint16_t kNoDistance = 0xFFFF;
+  struct Odd {
+    std::uint64_t handle = 0;  // the caller's key, never written
+    std::uint32_t entity = 0;
+    std::uint32_t param = 0;
+    bool dead = false;         // the bit stood, with health left; else no health was left, without the bit
+    std::uint32_t hp = 0;
+    std::uint32_t hp_max = 0;
+    std::uint16_t dist_dm = kNoDistance;
+  };
 
   bool asked = false;            // the build's table places the HUD's static
   bool read = false;             // the head's first copy was read
@@ -79,6 +94,9 @@ struct FoesLook {
   std::uint32_t hit_n = 0;
   std::array<Watched, kWatched> watched{};
   std::uint32_t watched_n = 0;
+  std::array<std::uint32_t, 4> dead_health{};  // by DeadHealth: characters of this look
+  std::array<Odd, kOdd> odd{};                 // those of the two that don't agree
+  std::uint32_t odd_n = 0;
 };
 
 // A flag the round watches, for the report: the game's number and what Lore's sheet takes it for (a lead).
@@ -236,7 +254,24 @@ struct WorldFoes {
     std::uint64_t copy_us = 0, encode_us = 0;
   };
 
+  // A character whose dead bit and health did not agree, by each way of it (FoesLook::Odd).
+  static constexpr std::size_t kOddDead = 32;
+  struct OddDead {
+    std::uint64_t handle = 0;  // the tally's key, never written
+    std::uint32_t entity = 0;
+    std::uint32_t param = 0;
+    bool dead = false;
+    std::uint32_t looks = 0;
+    std::uint64_t first_ms = 0, last_ms = 0;
+    std::uint32_t hp_first = 0, hp_last = 0, hp_max = 0;
+    std::uint16_t dist_dm = FoesLook::kNoDistance;  // the least
+  };
+
   bool on = false;
+  std::array<std::uint64_t, 4> dead_health{};  // by FoesLook::DeadHealth: characters, all looks together
+  std::array<OddDead, kOddDead> odd_dead{};
+  std::uint32_t odd_dead_n = 0;
+  std::uint64_t odd_dead_more = 0;  // looks of further ones
   std::uint64_t looks = 0;       // looks asked for
   std::uint64_t looks_read = 0;  // looks that read the head
   std::uint32_t head_most = 0;

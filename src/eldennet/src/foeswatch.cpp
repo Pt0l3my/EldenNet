@@ -37,6 +37,32 @@ void note(std::array<std::uint16_t, FoesWatch::Happened::kMost>& list, std::uint
   list[n++] = static_cast<std::uint16_t>(what);
 }
 
+// One look's character whose dead bit and health don't agree, into the round's row for it.
+void odd_into(const FoesLook::Odd& odd, std::uint64_t ms, WorldFoes& out) {
+  const auto end = out.odd_dead.begin() + out.odd_dead_n;
+  auto row = std::find_if(out.odd_dead.begin(), end, [&](const WorldFoes::OddDead& r) {
+    return r.handle == odd.handle && r.dead == odd.dead && r.param == odd.param;
+  });
+  if (row == end) {
+    if (out.odd_dead_n >= out.odd_dead.size()) {
+      ++out.odd_dead_more;
+      return;
+    }
+    ++out.odd_dead_n;
+    row->handle = odd.handle;
+    row->entity = odd.entity;
+    row->param = odd.param;
+    row->dead = odd.dead;
+    row->first_ms = ms;
+    row->hp_first = odd.hp;
+  }
+  ++row->looks;
+  row->last_ms = ms;
+  row->hp_last = odd.hp;
+  row->hp_max = odd.hp_max;
+  row->dist_dm = std::min(row->dist_dm, odd.dist_dm);
+}
+
 void self_into(WorldFoes::Episode& e, const FoesWatch::Self& self) {
   if (self.hp_read && self.hp == 0) e.self_zero_seen = true;
 }
@@ -76,6 +102,8 @@ void FoesWatch::look(const FoesLook& l, const Self& self, std::uint64_t ms, Worl
   out.last_ms = ms;
   happened_.opened_n = happened_.closed_n = happened_.falling_n = 0;
   happened_.more = 0;
+  for (std::size_t i = 0; i < l.dead_health.size(); ++i) out.dead_health[i] += l.dead_health[i];
+  for (std::size_t i = 0; i < l.odd_n && i < l.odd.size(); ++i) odd_into(l.odd[i], ms, out);
   for (std::size_t i = 0; i < open_n_; ++i) open_[i].seen = false;
   if (l.read) {
     ++out.looks_read;
@@ -231,7 +259,10 @@ void FoesWatch::close(const Open& o, const FoesLook& l, const Self& self, WorldF
       e.hp_gone = w->hp_read ? w->hp : 0;
     }
   }
-  const bool felled = e.dead_seen || (e.hp_read && e.hp_last == 0) || (e.hp_gone_read && e.hp_gone == 0);
+  // Felled: no health was left at the last look of it that read any. The dead bit alone tells it only where none did: it
+  // stands at times on a foe that fights on (round 41).
+  const bool any = e.hp_read || e.hp_gone_read;
+  const bool felled = any ? (e.hp_gone_read ? e.hp_gone : e.hp_last) == 0 : e.dead_seen;
   e.outcome = felled ? WorldFoes::kFelled : e.self_zero_seen ? WorldFoes::kDied : WorldFoes::kLeft;
 }
 

@@ -224,6 +224,179 @@ TEST_CASE("backend: a build with no place for who last struck reads the fight, a
   told(false);
 }
 
+TEST_CASE("backend: solo play is judged by what the layout carries of the three, and always by the player set (O230)") {
+  // The three as the layout carries them, one bit each: the role, the own world, the lobby.
+  for (int carried = 0; carried < 8; ++carried) {
+    CAPTURE(carried);
+    WorldOptions o;
+    o.role = (carried & 1) != 0;
+    o.my_world = (carried & 2) != 0;
+    o.lobby = (carried & 4) != 0;
+    Running r(o);
+    r.start();
+    r.w.world();
+    r.run(0.5, 60);
+    const auto& s = r.io.last();
+    CHECK(state_of(r, Group::Session) == GroupState::Ok);
+    CHECK(s.session.carries_role == o.role);
+    CHECK(s.session.carries_my_world == o.my_world);
+    CHECK(s.session.carries_lobby == o.lobby);
+    // What it doesn't carry stays as nothing read.
+    CHECK(s.session.role == (o.role ? en::proto::MultiplayRole::Host : en::proto::MultiplayRole::Unknown));
+    CHECK(s.session.is_my_world == o.my_world);
+    CHECK(s.session.lobby == (o.lobby ? en::proto::LobbyState::None : en::proto::LobbyState::Unknown));
+    CHECK(s.session.player_set_len == 1);
+    CHECK(s.player.has_value());
+    CHECK(r.task.backend().last_mode() == ReadMode::Full);
+    // Another in the set: no solo play, whatever the layout carries; and solo again once they have gone.
+    const std::uint64_t roster = r.w.instance("characters");
+    const std::uint64_t set = r.w.mem.get<std::uint64_t>(roster + 0x38);
+    r.w.mem.put<std::uint64_t>(set + 0x8, r.w.npcs.front());
+    r.run(0.3, 60);
+    CHECK(r.io.last().session.player_set_len == 2);
+    CHECK_FALSE(r.io.last().player.has_value());
+    CHECK(r.task.backend().last_mode() == ReadMode::Dormant);
+    CHECK(state_of(r, Group::Session) == GroupState::Ok);
+    r.w.mem.put<std::uint64_t>(set + 0x8, 0);
+    r.run(0.3, 60);
+    CHECK(r.io.last().player.has_value());
+    // One it carries that reads otherwise: no solo play. One it doesn't carry isn't looked at.
+    const std::uint64_t save = r.w.instance("save_data");
+    const std::uint64_t sheet = r.w.mem.get<std::uint64_t>(save + 0x20);
+    const auto other = [&](bool asked, std::uint64_t at, std::uint8_t to) {
+      const auto was = r.w.mem.get<std::uint8_t>(at);
+      r.w.mem.put<std::uint8_t>(at, to);
+      r.run(0.3, 60);
+      CHECK(r.io.last().player.has_value() == !asked);
+      r.w.mem.put<std::uint8_t>(at, was);
+      r.run(0.3, 60);
+      CHECK(r.io.last().player.has_value());
+    };
+    other(o.role, sheet + 0x13, 2);
+    other(o.my_world, sheet + 0x14, 0);
+    other(o.my_world, sheet + 0x14, 7);  // no value the layout allows
+    other(o.lobby, r.w.instance("session") + 0x8, 1);
+    // A value it carries and names no meaning of, or cannot read: a fault of the group, and never solo.
+    r.w.mem.put<std::uint8_t>(sheet + 0x13, 99);
+    r.w.mem.put<std::uint8_t>(r.w.instance("session") + 0x8, 99);
+    r.run(0.1, 60);
+    CHECK(r.io.last().player.has_value() == (!o.role && !o.lobby));
+  }
+}
+
+TEST_CASE("backend: a sign of solo play the layout carries but the reader cannot use turns the session off (O230)") {
+  // Another kind than the reader's: no absence, so the group has a gap and nothing passes for solo.
+  FakeWorld w;
+  const std::string mine = "is_my_world = { off = 0x14, ty = \"u8\"";
+  const std::size_t at = w.layout.find(mine);
+  REQUIRE(at != std::string::npos);
+  w.layout.replace(at, w.layout.find('\n', at) - at, "is_my_world = { off = 0x14, ty = \"f32\", group = \"session\" }");
+  const Discovery d = discovered(w);
+  CHECK_FALSE(d.has(Group::Session));
+  CHECK_FALSE(d.ready());
+  CHECK(d.bound().carries(roles::Fld::MyWorld));
+  CHECK(d.bound().field(roles::Fld::MyWorld) == nullptr);
+}
+
+TEST_CASE("backend: who struck the player last comes from the talk record, where the layout places it (K401)") {
+  // As the game's table has it: no place for last_hit_by in a character, and one in the talk record for the player's.
+  WorldOptions o;
+  o.strikers = false;
+  FakeWorld w(o);
+  w.layout +=
+      "\n[class.talk_world]\ncopy_size = 0x48\nstatus = \"confirmed\"\n[class.talk_world.fields]\n"
+      "record = { off = 0x40, ty = \"ptr\", group = \"ui\" }\n"
+      "\n[class.talk_record]\ncopy_size = 0\nstatus = \"confirmed\"\n[class.talk_record.fields]\n"
+      "player_struck_by = { off = 0x508, ty = \"handle\", far = true, group = \"combat\" }\n";
+  DiscoveryOptions options;
+  options.static_slots.emplace_back("talk_world", static_cast<std::uint32_t>(w.at("st_talk_world") - w.base));
+  const auto gated = gate_image(*w.sys, w.builds);
+  REQUIRE(gated.has_value());
+  const auto d = discover(*w.sys, *gated, w.patterns, w.layout, options);
+  REQUIRE(d.has_value());
+  REQUIRE(d->ready());
+  FakeIo io;
+  GalTask task(*w.sys, *d, io);
+  REQUIRE(install_task(*w.sys, *d, task).has_value());
+  const auto run = [&](int ticks) {
+    for (int i = 0; i < ticks; ++i) {
+      w.advance_play(16);
+      w.sys->tick(16'667);
+    }
+  };
+  w.world();
+  run(60);
+  // No record yet: the player's striker is not known, which is not "no one".
+  REQUIRE(io.last().player.has_value());
+  CHECK_FALSE(io.last().health.strikers_known);
+  CHECK_FALSE(io.last().health.player_striker_known);
+  CHECK_FALSE(io.last().player->last_hit_by.has_value());
+  const std::uint64_t owner = w.mem.alloc(0x100), record = w.mem.alloc(0x600);
+  w.mem.put<std::uint64_t>(w.at("st_talk_world"), owner);
+  w.mem.put<std::uint64_t>(owner + 0x40, record);
+  w.mem.put<std::uint64_t>(record + 0x508, ~std::uint64_t{0});  // no one has
+  run(30);
+  CHECK(io.last().health.player_striker_known);
+  CHECK_FALSE(io.last().player->last_hit_by.has_value());
+  const std::uint64_t foe = w.mem.get<std::uint64_t>(w.npcs.front() + 0x8);
+  w.mem.put<std::uint64_t>(record + 0x508, foe);
+  run(30);
+  CHECK(io.last().health.player_striker_known);
+  CHECK_FALSE(io.last().health.strikers_known);  // the others' still have no place
+  REQUIRE(io.last().player->last_hit_by.has_value());
+  CHECK(io.last().player->last_hit_by->raw == foe);
+  // At a load nothing is read, and what was read before isn't kept.
+  w.loading();
+  run(30);
+  CHECK_FALSE(io.last().health.player_striker_known);
+}
+
+TEST_CASE("backend: without the area's own number the place group reads the time of day, and names no place") {
+  for (const bool numbered : {true, false}) {
+    CAPTURE(numbered);
+    WorldOptions o;
+    o.place_id = numbered;
+    Running r(o);
+    r.start();
+    r.w.world();
+    r.run(1.0, 60);
+    CHECK(state_of(r, Group::Place) == GroupState::Ok);
+    REQUIRE(r.io.last().clock.has_value());
+    CHECK(r.io.last().clock->h == 9);
+    REQUIRE(r.io.last().place.has_value());
+    CHECK(r.io.last().place->place_id.has_value() == numbered);
+  }
+}
+
+TEST_CASE("backend: a character that reels says so, the player and those near") {
+  Running r;
+  r.start();
+  r.w.world();
+  r.run(0.5, 60);
+  REQUIRE(r.io.last().player.has_value());
+  CHECK_FALSE(r.io.last().player->reels);
+  for (const auto& c : r.io.last().chars) CHECK_FALSE(c.reels);
+  const auto reaction = [&](std::uint64_t chr) {
+    const auto parts = r.w.mem.get<std::uint64_t>(chr + r.d.bound().field(roles::Fld::ChrParts)->off);
+    return r.w.mem.get<std::uint64_t>(parts + 0x10);
+  };
+  r.w.mem.put<std::int32_t>(reaction(r.w.player) + 0x4, 1);
+  r.w.mem.put<std::int32_t>(reaction(r.w.npcs.front()) + 0x4, 3);
+  r.run(0.3, 60);
+  REQUIRE(r.io.last().player.has_value());
+  CHECK(r.io.last().player->reels);
+  const std::uint64_t handle = r.w.mem.get<std::uint64_t>(r.w.npcs.front() + 0x8);
+  std::size_t reeling = 0;
+  for (const auto& c : r.io.last().chars) {
+    reeling += c.reels ? 1 : 0;
+    CHECK(c.reels == (c.handle.raw == handle));
+  }
+  CHECK(reeling == 1);
+  r.w.mem.put<std::int32_t>(reaction(r.w.player) + 0x4, 0);
+  r.run(0.3, 60);
+  CHECK_FALSE(r.io.last().player->reels);
+}
+
 TEST_CASE("backend: an all-ones handle is no one: not who last struck, and not a boss bar") {
   // As with the lock (the twenty-third round): all ones is no handle. Who last struck reads as nothing rather than
   // as an attacker unseen, and an empty bar slot reading all ones is no phantom bar holding the boss fight open.
@@ -311,7 +484,7 @@ TEST_CASE("backend: the main player's death is its health at nothing; the dead b
   r.w.mem.put<std::int32_t>(vitals + 0x0, before);
   r.run(0.5, 60);
   CHECK_FALSE(r.io.last().player->dead);
-  // A character of the world: dead by the bit, whatever its health reads; and not dead without it at no health.
+  // A character of the world: dead by the bit and its health at nothing, and by neither alone.
   const std::uint64_t npc = r.w.npcs[0];
   const std::uint64_t npc_parts = r.w.mem.get<std::uint64_t>(npc + 0x30);
   const std::uint64_t npc_vitals = r.w.mem.get<std::uint64_t>(npc_parts + 0x0);
@@ -325,9 +498,13 @@ TEST_CASE("backend: the main player's death is its health at nothing; the dead b
   r.w.mem.put<std::uint8_t>(npc + 0x21, static_cast<std::uint8_t>(r.w.mem.get<std::uint8_t>(npc + 0x21) | 0x20));
   r.run(0.5, 60);
   REQUIRE(of() != nullptr);
+  CHECK(of()->hp.cur != 0);
+  CHECK_FALSE(of()->dead);
+  r.w.mem.put<std::int32_t>(npc_vitals + 0x0, 0);
+  r.run(0.5, 60);
+  REQUIRE(of() != nullptr);
   CHECK(of()->dead);
   r.w.mem.put<std::uint8_t>(npc + 0x21, static_cast<std::uint8_t>(r.w.mem.get<std::uint8_t>(npc + 0x21) & ~0x20));
-  r.w.mem.put<std::int32_t>(npc_vitals + 0x0, 0);
   r.run(0.5, 60);
   REQUIRE(of() != nullptr);
   CHECK_FALSE(of()->dead);
@@ -453,8 +630,16 @@ TEST_CASE("backend: the text tables are proved to be the layout's before the fir
   off(TextMiss::Order, put32(kGroups + 299 * kStep + 4, 7001 + 2980));  // the last group's first id, among the ones before
   off(TextMiss::Order, put32(kGroups + 299 * kStep, 599));              // its first entry is not the next one
   off(TextMiss::Order, put32(kGroups + 8, 7000));                       // a last id below the first
-  off(TextMiss::Strings, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + entries, entries + 0x1000); });
-  off(TextMiss::Strings, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + entries, t + entries + 0x20); });
+  const auto entry = [&](std::uint64_t place) {
+    return [=](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + entries, place); };
+  };
+  off(TextMiss::Strings, entry(entries + 0x20));                // among the entries
+  off(TextMiss::Strings, entry(entries + 16 * kMany + 1));      // an odd place
+  off(TextMiss::Strings, entry(entries + 16 * kMany + 0x1000));  // past the table's end
+  // Its own string's address, which is no place in the table (package 53's reader took it for the game's form).
+  off(TextMiss::Strings, [&](FakeWorld& w, std::uint64_t t) {
+    w.mem.put<std::uint64_t>(t + entries, t + entries + 16 * kMany);
+  });
   off(TextMiss::Count, [](FakeWorld& w, std::uint64_t) { w.mem.put<std::int32_t>(w.mem.get<std::uint64_t>(w.at("st_messages")) + 0x10, 3); }, 0);
   // A table that is not there is passed over: the names' other tables hold. None there at all is not another form.
   {
@@ -480,7 +665,7 @@ TEST_CASE("backend: the text tables are proved to be the layout's before the fir
     CHECK(text_of(*r, 1, 7101) == "");
     CHECK(state_of(*r, Group::Text) != GroupState::Tripped);
   };
-  // Package 52's: one string alone, which lies in memory of its own.
+  // A string which lies in memory of its own, named by its address.
   without(TextMiss::Strings, [](FakeWorld& w, std::uint64_t t) {
     const std::uint64_t away = w.mem.alloc(0x40);
     w.mem.put_utf16(away, u"Elsewhere");
@@ -577,6 +762,93 @@ TEST_CASE("backend: a param table that moves is proved again; another in its pla
   CHECK(state_of(r, Group::Params) == GroupState::Tripped);
   CHECK(r.task.backend().book().why(Group::Params) == GroupWhy::Proof);
   CHECK(r.task.backend().param_miss() == ParamMiss::Count);
+}
+
+namespace {
+// The two tables of places (WorldOptions::place_rows): a square of the open country, and the flags of group 1234.
+constexpr std::uint32_t kSquareHere = 0x3C2A2400, kSquareEast = 0x3C2B2400;
+void put_places(FakeWorld& w) {
+  const std::array<FakeWorld::Spot, 3> points{{{1234010, kSquareHere, {30, 0, 0}, 501},
+                                               {1234011, kSquareEast, {-126, 0, 0}, 502},
+                                               {1234012, kSquareHere, {0, 0, 200}, 503}}};
+  const std::array<FakeWorld::Spot, 2> graces{{{1234020, kSquareHere, {5, 0, 0}, 601, 701},
+                                               {5000020, kSquareHere, {8, 0, 0}, 602, 702}}};
+  w.put_table(5, w.make_spots(points, "SPOT_ROWS_ST"));
+  w.put_table(6, w.make_spots(graces, "REST_ROWS_ST"));
+}
+}  // namespace
+
+TEST_CASE("backend: the place is the nearest found point's, else the nearest lit grace's, by the two tables (K439)") {
+  WorldOptions o;
+  o.place_rows = true;
+  Running r(o);
+  put_places(r.w);
+  r.start();
+  r.w.world();
+  r.w.stand(kSquareHere, {0, 0, 0});
+  const auto place = [&]() -> std::optional<std::uint32_t> {
+    r.run(1.5, 60);
+    REQUIRE(r.io.last().place.has_value());
+    CHECK(state_of(r, Group::Params) == GroupState::Ok);
+    CHECK(state_of(r, Group::Flags) == GroupState::Ok);
+    CHECK(state_of(r, Group::Place) == GroupState::Ok);
+    return r.io.last().place->place_id;
+  };
+  // Nothing found: nothing told, though five rows lie near, and though the area's own number is there to read.
+  // (The area's number is told all the same, by the nearest grace, lit or not: a key, and no place found.)
+  CHECK_FALSE(place().has_value());
+  CHECK(r.io.last().place->area_id == std::optional(701u));
+  CHECK(r.io.last().place->area_m == std::optional(5.0f));
+  CHECK_FALSE(r.io.last().place->place_kind);
+  CHECK_FALSE(r.io.last().place->place_m);
+  // A lit grace; then a found point, which comes first though it lies farther off.
+  r.w.set_flag(5000020, true);
+  CHECK(place() == std::optional(602u));
+  CHECK(r.task.backend().near_place()->kind == PlaceKind::Grace);
+  CHECK(r.task.backend().near_place()->metres == 8.0f);
+  CHECK(r.io.last().place->place_kind == std::optional(PlaceKind::Grace));
+  CHECK(r.io.last().place->place_m == std::optional(8.0f));
+  r.w.set_flag(1234010, true);
+  CHECK(place() == std::optional(501u));
+  CHECK(r.task.backend().near_place()->kind == PlaceKind::Point);
+  // Over the border's other side: the point of the next square is the nearest there, once found.
+  r.w.stand(kSquareHere, {120, 0, 0});
+  CHECK(place() == std::optional(501u));
+  r.w.set_flag(1234011, true);
+  CHECK(place() == std::optional(502u));
+  CHECK(r.task.backend().near_place()->metres == 10.0f);
+  // Out of reach of all, and on a map of its own.
+  r.w.stand(kSquareHere, {0, 0, -110});
+  CHECK_FALSE(place().has_value());
+  CHECK(r.io.last().place->area_id == std::optional(701u));  // however far
+  r.w.stand(0x1F050000, {0, 0, 0});
+  CHECK_FALSE(place().has_value());
+  CHECK_FALSE(r.io.last().place->area_id);
+}
+
+TEST_CASE("backend: a table of places that fails its proof is let be, and the other, the names and the clock go on") {
+  for (const bool points : {true, false}) {
+    CAPTURE(points);
+    WorldOptions o;
+    o.place_rows = true;
+    Running r(o);
+    put_places(r.w);
+    const std::array<FakeWorld::Spot, 3> odd{{{1, 0, {}, 1}, {2, 0, {}, 2}, {3, 0, {}, 3}}};
+    // Another table in its place, by its name's mark; or by its count of rows.
+    r.w.put_table(points ? 5 : 6, r.w.make_spots(odd, points ? "REST_ROWS_ST" : "SPOT_ROWS_ST"));
+    r.w.set_flag(1234010, true);
+    r.w.set_flag(1234020, true);
+    r.start();
+    r.w.world();
+    r.w.stand(kSquareHere, {0, 0, 0});
+    r.run(1.5, 60);
+    REQUIRE(r.io.last().place.has_value());
+    CHECK(r.io.last().place->place_id == std::optional(points ? 601u : 501u));
+    CHECK(r.io.last().clock.has_value());
+    CHECK(rows_of(r, {4100}).size() == 1);
+    CHECK(state_of(r, Group::Params) == GroupState::Ok);
+    CHECK(state_of(r, Group::Place) == GroupState::Ok);
+  }
 }
 
 TEST_CASE("backend: while loading only the lifecycle subset is read (R11)") {
@@ -2081,6 +2353,22 @@ TEST_CASE("backend: the foes watch's look finds where the HUD's object, or an ob
   CHECK(look->watched[0].hp_read);
   CHECK(look->watched[0].hp == 0);
   CHECK_FALSE(look->watched[1].nearby);
+  // Every one near, by its dead bit and its health: one is dead, and the two agree of all.
+  CHECK(look->dead_health == std::array<std::uint32_t, 4>{0, static_cast<std::uint32_t>(w.npcs.size()) - 1, 1, 0});
+  CHECK(look->odd_n == 0);
+  // The bit on one with health left is told apart, with where it stood.
+  const std::uint8_t bits = w.mem.get<std::uint8_t>(w.npcs[0] + 0x21);
+  w.mem.put<std::uint8_t>(w.npcs[0] + 0x21, static_cast<std::uint8_t>(bits | 0x20));
+  auto odd = std::make_unique<FoesLook>();
+  backend.foes_look(gt, backend.world_alone(gt, true), {}, *odd);
+  CHECK(odd->dead_health == std::array<std::uint32_t, 4>{0, static_cast<std::uint32_t>(w.npcs.size()) - 2, 1, 1});
+  REQUIRE(odd->odd_n == 1);
+  CHECK(odd->odd[0].handle == w.mem.get<std::uint64_t>(w.npcs[0] + 0x8));
+  CHECK(odd->odd[0].dead);
+  CHECK(odd->odd[0].hp > 0);
+  CHECK(odd->odd[0].hp <= odd->odd[0].hp_max);
+  CHECK(odd->odd[0].dist_dm != FoesLook::kNoDistance);
+  w.mem.put<std::uint8_t>(w.npcs[0] + 0x21, bits);
 
   // Nothing of it charged a group, and nothing is read where the walk read no fields (no character to name).
   CHECK_FALSE(backend.inert());

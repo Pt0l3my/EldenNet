@@ -30,7 +30,8 @@ CLANG = ["-DCMAKE_CXX_COMPILER={clangxx}", "-DCMAKE_C_COMPILER={clang}"]
 # the two writers besides the engine). en_tools_tests and the writers are in no Windows tree (src/en-tools).
 CLANG_TARGETS = ["en_gal_tests", "en_proto_tests", "en_launcher_tests", "en_tools_tests", "eldennet-engine",
                  "en_tools_write_sample", "en_tools_write_recording"]
-CLANG_TESTS = "^(en_gal_tests|en_proto_tests|en_launcher_tests|en_tools_tests|en_tools_cli|tools_foes_sheet_check)$"
+CLANG_TESTS = ("^(en_gal_tests|en_proto_tests|en_launcher_tests|en_tools_tests\\..*|en_tools_cli|"
+               "tools_foes_sheet_check)$")
 NOT_ON_LINUX = "^fakegame|_tests$|^en_devkit_"  # what CTest lists in a Windows tree and Linux cannot start: run under Wine below
 HAVE = "galtest,gallayout,engine,leads,launcher,eldennet,eldennet_probe,pictures"  # the trees whose suite runs have the probe on
 

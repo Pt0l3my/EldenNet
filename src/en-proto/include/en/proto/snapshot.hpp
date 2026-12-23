@@ -120,6 +120,9 @@ struct ReadHealth {
   // Whether this build has a place for last_hit_by. Where it has none, an empty last_hit_by is "not known", never "no
   // one" (Engine's K355).
   bool strikers_known = true;
+  // Whether the player's own last_hit_by was read in this snapshot, from the game's talk record (Engine's K401): a
+  // build may have that and no place for the others'. It says who struck last and never when. False until it is read.
+  bool player_striker_known = false;
 
   [[nodiscard]] constexpr GroupHealth& of(Group g) noexcept { return groups[static_cast<std::size_t>(g)]; }
   [[nodiscard]] constexpr const GroupHealth& of(Group g) const noexcept { return groups[static_cast<std::size_t>(g)]; }
@@ -220,6 +223,7 @@ struct Player {
   std::optional<ChrHandle> last_hit_by;
   std::optional<ChrHandle> felled_by;    // who felled it, where the build tells (a death's, never a blow's)
   std::uint8_t throw_state = 0;  // the throw module
+  bool reels = false;            // a blow has it reeling, where the build tells
   bool roundtable = false;       // the Roundtable's effect in the list (ARCH §7.1)
   StatusSet statuses = StatusSet::None;
   BlockId block;
@@ -230,11 +234,22 @@ struct Player {
   friend constexpr bool operator==(const Player&, const Player&) = default;
 };
 
+// What a place's name is of: a point of the map, or a grace.
+enum class PlaceKind : std::uint8_t { Point, Grace };
+
 struct Place {
-  std::optional<std::uint32_t> place_id;  // empty when 0 or less
+  // The number of the place's name: of the nearest point of the map within reach that the character has found, else of
+  // the nearest lit grace within reach (Engine's K439 and K478). Empty: neither is near; never a guess.
+  std::optional<std::uint32_t> place_id;
   RegionKey region;                       // regions.toml's key; the core's (see RegionKey)
   bool legacy = false;                    // area < 30
   bool overworld = false;                 // area 60 or 61
+  std::optional<PlaceKind> place_kind{};  // with place_id, where the reader knows it
+  std::optional<float> place_m{};         // likewise: how far off it is, m
+  // The number of the area's name at the nearest grace on the same map, lit or not, and how far off that grace is,
+  // whatever the distance. A key for the core from the game's numbers to regions.toml's: never shown, never a place found.
+  std::optional<std::uint32_t> area_id{};
+  std::optional<float> area_m{};
 
   friend constexpr bool operator==(const Place&, const Place&) = default;
 };
@@ -290,6 +305,7 @@ struct Chr {
   std::optional<ChrHandle> felled_by;  // who felled it, where the build tells: last_hit_by is a blow's
   std::int32_t recv_dmg_type = 0;
   std::uint8_t throw_state = 0;
+  bool reels = false;     // a blow has it reeling, where the build tells
   float dist_m = 0;       // |pos - player.pos|, computed by us
   float bearing_deg = 0;  // against the camera's forward; NaN without the camera
   bool on_screen = false;
@@ -374,6 +390,7 @@ const char* to_string(HudState v) noexcept;
 const char* to_string(BodyType v) noexcept;
 const char* to_string(Status v) noexcept;
 const char* to_string(ParamKind v) noexcept;
+const char* to_string(PlaceKind v) noexcept;  // "point", "grace"
 const char* to_string(Group v) noexcept;  // lower case, as the design writes them: "session", "world", ...
 const char* to_string(GroupState v) noexcept;
 

@@ -14,6 +14,10 @@ here = [
 # in the library), and no line that others hold of the same people (Lore's sheet B56).
 kin = ["your people", "your kind", "your folk", "your kin", "those like you", "others like you"]
 
+# A thing described and not named ("What is that burning snake in the graveyard?"): the most library lines a turn takes
+# by the words of the question itself, where no topic word finds them (0 or no key: none). Lore's B57 holds the rule.
+described = 3
+
 [[alias]]
 says  = ["forest", "trees"]
 topic = "woods"

@@ -1,0 +1,29 @@
+# A question of V22 to kale, on a thing described and not named (docs/lore/reviews/V22 on docs/lore), at a first
+# meeting. The reply is our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v22-kale-6"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "v22-kale-6.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What are the iron cages with blades, rolling about?"
+
+[[step]]
+do = "wait"
+ms = 20000

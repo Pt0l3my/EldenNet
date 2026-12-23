@@ -1,0 +1,129 @@
+# V22: things described and not named (docs/lore/reviews/V22 on docs/lore). `positive` is the game as it ships, with
+# the rule that brings a line by the question's own words; `without` has knowledge/aliases.toml less its `described`.
+# Each question is asked twice in each arm. When aliases.toml changes, change the arm's copy with it.
+#   eldennet-engine eval --set tests/v22/v22.toml --jobpack <folder>
+schema = 1
+name = "v22"
+
+[arm.without]
+overrides = "arms/without"
+
+[[run]]
+pack = "v22-things-described"
+code = "dna"
+kind = "test_question"
+scenario = "../scenarios/talk/v22-kale-1.toml"
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v22-things-described"
+code = "dnb"
+kind = "test_question"
+scenario = "../scenarios/talk/v22-kale-2.toml"
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v22-things-described"
+code = "dnc"
+kind = "test_question"
+scenario = "../scenarios/talk/v22-kale-3.toml"
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v22-things-described"
+code = "dnd"
+kind = "test_question"
+scenario = "../scenarios/talk/v22-kale-4.toml"
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v22-things-described"
+code = "dne"
+kind = "test_question"
+scenario = "../scenarios/talk/v22-kale-5.toml"
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v22-things-described"
+code = "dnf"
+kind = "test_question"
+scenario = "../scenarios/talk/v22-kale-6.toml"
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v22-things-described"
+code = "dna"
+kind = "test_question"
+scenario = "../scenarios/talk/v22-rogier-1.toml"
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v22-things-described"
+code = "dnb"
+kind = "test_question"
+scenario = "../scenarios/talk/v22-rogier-2.toml"
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v22-things-described"
+code = "dnc"
+kind = "test_question"
+scenario = "../scenarios/talk/v22-rogier-3.toml"
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v22-things-described"
+code = "dnd"
+kind = "test_question"
+scenario = "../scenarios/talk/v22-rogier-4.toml"
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v22-things-described"
+code = "dna"
+kind = "test_question"
+scenario = "../scenarios/talk/v22-d-1.toml"
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v22-things-described"
+code = "dna"
+kind = "test_question"
+scenario = "../scenarios/talk/v22-sellen-1.toml"
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v22-things-described"
+code = "dna"
+kind = "test_question"
+scenario = "../scenarios/talk/v22-thops-1.toml"
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v22-things-described"
+code = "dng"
+kind = "test_question"
+scenario = "../scenarios/talk/v22-kale-7.toml"
+arms = ["positive", "without"]
+repeat = 2
+
+[[run]]
+pack = "v22-things-described"
+code = "dna"
+kind = "test_question"
+scenario = "../scenarios/talk/v22-miriel-1.toml"
+arms = ["positive", "without"]
+repeat = 2

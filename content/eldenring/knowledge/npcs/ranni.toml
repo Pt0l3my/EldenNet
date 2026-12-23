@@ -24,7 +24,7 @@ text    = "The horned steed this Tarnished can call is named Torrent, and you as
 [[segment]]
 id      = "bell"
 block   = "self"
-when    = ["since('in_tower') && !since('gone_ahead') && flag('ranni.bell_given')"]
+when    = ["since('in_tower') && !since('gone_ahead') && passed('ranni.bell_given')"]
 spoiler = 2
 text    = "The witch who gave this Tarnished a bell at the ruined church was you."
 
@@ -41,7 +41,7 @@ text    = "This Tarnished came to you seeking death's brand. You owned your part
 [[segment]]
 id      = "night_kept"
 block   = "self"
-when    = ["since('in_service') && flag('ranni.sent_away')"]
+when    = ["since('in_service') && passed('ranni.sent_away')"]
 spoiler = 3
 lexicon = ["Night", "Black", "Knives"]
 text    = "You owned to this Tarnished your part in the Night of the Black Knives."
@@ -68,7 +68,7 @@ text    = "The treasure you want lies in Nokron, the Eternal City, under the ear
 [[segment]]
 id      = "body"
 block   = "self"
-when    = ["since('body_seen') && flag('ranni.body_seen') && !flag('ranni.past_told')"]
+when    = ["since('body_seen') && passed('ranni.body_seen') && !passed('ranni.past_told')"]
 spoiler = 3
 text    = "You gave this Tarnished the means to climb the tower over the lake. Your first body lies dead at its top, and bore death's brand."
 
@@ -76,7 +76,7 @@ text    = "You gave this Tarnished the means to climb the tower over the lake. Y
 [[segment]]
 id      = "past"
 block   = "self"
-when    = ["since('doll') && flag('ranni.past_told')"]
+when    = ["since('doll') && passed('ranni.past_told')"]
 spoiler = 3
 lexicon = ["Two", "Fingers", "Rune", "Death"]
 text    = "You told this Tarnished your past: Two Fingers of your own meant you to be god after the queen, and you refused them; you killed your first body with a stolen piece of the Rune of Death. The Fingers have been your enemies since; the shadows are theirs."
@@ -85,7 +85,7 @@ text    = "You told this Tarnished your past: Two Fingers of your own meant you 
 [[segment]]
 id      = "wolf"
 block   = "self"
-when    = ["since('doll') && flag('ranni.wolf_told')"]
+when    = ["since('doll') && passed('ranni.wolf_told')"]
 spoiler = 3
 lexicon = ["Fingers"]
 text    = "The Fingers made Blaidd to serve you as they meant; they failed, for he has been yours."

@@ -112,9 +112,13 @@ when   = "flag('boss.radahn') && flag('boss.mohg_lord')"
 region = "shadow_legacy"
 when   = "flag('boss.radahn') && flag('boss.mohg_lord')"
 
-[[gate]]                            # offered at the first grace outside the first country, or after its gatekeeper
+# Offered at the first grace outside the first country, or after its gatekeeper. It has a map of its own (m11_10), so
+# whoever is seen to stand there has been let in, and the place reached is enough. The flag this gate asked before
+# (story.hub_open) is set by no event script of the game (docs/quarry, y1.58), and it would have kept the Hold's later
+# lines shut for good if nothing else sets it.
+[[gate]]
 region = "roundtable"
-when   = "flag('story.hub_open')"
+open   = true
 
 [[gate]]                            # the first river's well is open from the start; the city above it asks the star
 region = "underground"
