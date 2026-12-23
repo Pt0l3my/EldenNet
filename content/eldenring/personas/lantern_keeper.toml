@@ -12,8 +12,8 @@ pronouns = "they"
 deflections = ["The lamp shows the road, not the whole of it.",
                "Ask again when the wick is longer.",
                "Some roads are better walked than described."]
-subjects = ["the oil a lamp drinks on a long night", "travellers and the roads they choose",
-            "the crossroads, and who has passed it"]
+subjects = ["the oil a lamp drinks on a long night", "travellers who pass the lamp and seldom stop",
+            "the crossroads, where four roads meet"]
 stirs = ["a lamp guttering nearby", "a traveller boasting of roads they have not walked"]
 
 [public]
