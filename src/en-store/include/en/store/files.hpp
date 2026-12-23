@@ -49,6 +49,16 @@ struct Located {
 };
 [[nodiscard]] Result<Located> locate(const SaveFolder& folder, const proto::PlaythroughKey& key, std::int64_t wall);
 
+// The folder's live files, by slot, for the list of saved characters (proposal 0014 §6): the slot and the fingerprint
+// of each name that is one of ours, with when the file (or its log) last changed, in seconds since the epoch. Nothing is
+// opened, and archived, set-aside and backup files are left out.
+struct LiveFile {
+  std::uint8_t slot = 0;
+  std::string fp8;
+  std::int64_t changed = 0;
+};
+[[nodiscard]] std::vector<LiveFile> live_files(const SaveFolder& folder);
+
 // The meta a soft match reads (MEM §8.3): never the name, only its hash.
 struct FileIdentity {
   std::string fp8, name_hash;

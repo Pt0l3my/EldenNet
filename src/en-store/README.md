@@ -50,6 +50,14 @@ a session (WHY§689).
   files are archived, never deleted. The store reads no name: the key carries its hash
   (`identity_of`, `soft_match`). File names' times are UTC, made without a clock or a locale (`utc_stamp`). Paths
   never leave en-store; `backups_of` answers the count and times alone, for the Memories page.
+- **Looking at a saved character** (`browse.cpp`; proposal 0014 §6), for the dashboard with the game closed; never sent
+  in the game. `Characters` lists an account's live files, the last played first, by slot, journey, play time and when
+  the file last changed, each `ready`, `older`, `newer` or `damaged`; no name, since no file holds one. `Browse` opens
+  one `ready` file by `Db::open_to_read`: a read-only connection that refuses a write, makes no checkpoint at its close
+  and leaves a crash's log where it is, with no backup, no check for an older save, no migration and no recovery. The
+  pages' queries, the bundle and the fold's events answer; everything that writes is refused (`Fault::Reading`), and a
+  fault met while looking trips nothing and sets nothing aside. Tested by the bytes and times of every file before and
+  after.
 - **The requests on one file** (`playthrough.hpp`; MEM §8.6, §8.7). A `Playthrough` is an open file with meta's
   counters (`next_event_id`, `next_conv_id`: assigned by the core, persisted with each insert, never going back, even
   after a trim) and its current journey and epoch. Each request runs inside the caller's transaction:

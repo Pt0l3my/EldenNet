@@ -12,7 +12,9 @@ space at the slice's increment, every topic watched comes back as the fixture ho
 answered by the settings description's rules (one accepted, one refused). Then each page's in-game structure
 (`grace-dev --dump eldennet <page> --size 1920x1080`) is compared with tests/pages/golden/<page>-1920x1080.txt
 (EN_UPDATE_GOLDENS=1 writes them anew). Last, every page's words over every state are shown whole in game, at the menu's
-own size and at the largest (`--cut-words`, GraceUI D380). Exit 0 when everything matches.
+own size and at the largest (`--cut-words`, GraceUI D380). The state off_game is the dashboard with the game closed: its
+pages are pages/off_game/pages.json, which the browser alone shows, so it is served as the others are and has no golden
+in game. Exit 0 when everything matches.
 """
 import argparse
 import json
@@ -82,6 +84,7 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
          ("behaviour.awareness", "world"), ("behaviour.reactions", "world"), ("behaviour.pacing", "world"),
          ("settings.interface", "title"), ("setup", "starting"), ("setup", "banner"), ("setup", "title"),
          ("setup", "multiplayer"), ("setup", "world"))
+OFF_GAME = "off_game"  # the state over pages of its own (space.hpp's off_game_pages), in the browser alone
 SIZE = "1920x1080"
 SCALES = ("1.25", "1.5")  # the menu's own size (GraceUI's ui.scale) and its largest, where words have the least room
 INCREMENT = "0.4"  # en-overlay's kIncrement: the event monitor's
@@ -175,8 +178,9 @@ def main(argv):
     for state in states:
         folder = args.work / state
         folder.mkdir(parents=True)
-        for name in ("pages.json", "settings.json"):
-            shutil.copyfile(args.pages / name, folder / name)
+        shutil.copyfile((args.pages / OFF_GAME if state == OFF_GAME else args.pages) / "pages.json",
+                        folder / "pages.json")
+        shutil.copyfile(args.pages / "settings.json", folder / "settings.json")
         shutil.copyfile(args.fixtures / state / "topics.json", folder / "topics.json")
         topics = json.loads((folder / "topics.json").read_text(encoding="utf-8"))
         serve(args.grace_dev, folder, state, topics, failures)
@@ -213,7 +217,7 @@ def main(argv):
                             (state, done.returncode, done.stderr.strip()[:200]))
     # Every text of every page shown whole, in GraceUI's own faces (their folder is beside grace-dev).
     fonts = pathlib.Path(args.grace_dev).resolve().parent / "fonts"
-    for state in states:
+    for state in (s for s in states if s != OFF_GAME):
         for scale in SCALES:
             done = subprocess.run([args.grace_dev, "--cut-words", "eldennet", "--space-dir", str(args.work / state),
                                    "--increment", INCREMENT, "--fonts", str(fonts), "--size", SIZE, "--scale", scale],

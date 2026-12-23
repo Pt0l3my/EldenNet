@@ -117,6 +117,9 @@ struct ReadHealth {
   std::array<GroupHealth, kGroupCount> groups{};  // by Group's value
   std::uint32_t task_us_last = 0;                 // the last task invocation's time, µs
   std::uint32_t task_us_p99 = 0;                  // the 99th percentile of the C13 histogram, µs
+  // Whether this build has a place for last_hit_by. Where it has none, an empty last_hit_by is "not known", never "no
+  // one" (Engine's K355).
+  bool strikers_known = true;
 
   [[nodiscard]] constexpr GroupHealth& of(Group g) noexcept { return groups[static_cast<std::size_t>(g)]; }
   [[nodiscard]] constexpr const GroupHealth& of(Group g) const noexcept { return groups[static_cast<std::size_t>(g)]; }
@@ -148,6 +151,11 @@ struct Session {
   std::uint8_t player_set_len = 0;  // the player set's entries that are not of an NPC type (DESIGN §3.4)
   bool anticheat = false;           // C14
   bool ersc_loaded = false;         // C14
+  // Which of the three the game's table carries (DESIGN §3.4, O230): one it does not carry is never read, and says
+  // nothing; one it does carry must read as solo. True until the reader says otherwise, so nothing passes by default.
+  bool carries_role = true;
+  bool carries_my_world = true;
+  bool carries_lobby = true;
 
   friend constexpr bool operator==(const Session&, const Session&) = default;
 };
@@ -210,6 +218,7 @@ struct Player {
   bool riding = false;  // ride state 5
   std::optional<ChrHandle> locked_on;
   std::optional<ChrHandle> last_hit_by;
+  std::optional<ChrHandle> felled_by;    // who felled it, where the build tells (a death's, never a blow's)
   std::uint8_t throw_state = 0;  // the throw module
   bool roundtable = false;       // the Roundtable's effect in the list (ARCH §7.1)
   StatusSet statuses = StatusSet::None;
@@ -278,6 +287,7 @@ struct Chr {
   Meter hp;
   bool dead = false;
   std::optional<ChrHandle> last_hit_by;
+  std::optional<ChrHandle> felled_by;  // who felled it, where the build tells: last_hit_by is a blow's
   std::int32_t recv_dmg_type = 0;
   std::uint8_t throw_state = 0;
   float dist_m = 0;       // |pos - player.pos|, computed by us

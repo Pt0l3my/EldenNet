@@ -1,0 +1,142 @@
+// A job file's run (job_run.hpp): the hash, one file an id, a run that adds and never writes over, the summary.
+#include <doctest.h>
+
+#include <filesystem>
+#include <fstream>
+#include <random>
+#include <sstream>
+#include <string>
+
+#include <nlohmann/json.hpp>
+
+#include "en/launcher/job_run.hpp"
+#include "en/launcher/sha256.hpp"
+#include "job_files_text.hpp"
+
+using namespace en::launcher;
+namespace fs = std::filesystem;
+
+namespace {
+
+struct Folder {
+  fs::path path;
+  Folder() {
+    std::random_device rd;
+    path = fs::temp_directory_path() / ("en-job-" + std::to_string(rd()) + std::to_string(rd()));
+    fs::create_directories(path);
+  }
+  ~Folder() {
+    std::error_code ec;
+    fs::remove_all(path, ec);
+  }
+};
+
+void put(const fs::path& p, const std::string& text) {
+  fs::create_directories(p.parent_path());
+  std::ofstream(p, std::ios::binary) << text;
+}
+std::string get(const fs::path& p) {
+  std::ifstream in(p, std::ios::binary);
+  std::ostringstream s;
+  s << in.rdbuf();
+  return s.str();
+}
+
+CheckedJob checked(std::string_view text) {
+  auto c = check_job(text, "", true);
+  REQUIRE(c.has_value());
+  return std::move(*c);
+}
+
+}  // namespace
+
+TEST_CASE("job run: the file is the one the package names, or it is refused") {
+  const CheckedJob c = checked(kP50Place);
+  CHECK(c.sha256.size() == 64);
+  CHECK(check_job(kP50Place, c.sha256, false).has_value());
+  const std::string other = std::string(kP50Place) + "#\n";
+  REQUIRE_FALSE(check_job(other, c.sha256, false).has_value());
+  CHECK(check_job(other, c.sha256, false).error() == "the job file is not the one this package was made with");
+  // The hash first, then the reader's own words, a line each.
+  const auto bad = check_job("schema = 2\nid = \"A\"\n", "", false);
+  REQUIRE_FALSE(bad.has_value());
+  CHECK(bad.error().find("job file: schema: must be between 1 and 1\njob file: id: ") == 0);
+  CHECK_FALSE(check_job(kP50Settings, "", false).has_value());
+  CHECK(check_job(kP50Settings, "", true).has_value());
+  CHECK(job_line(c).find("job ok=1 id=p50-place steps=16 marks=11 waits=7 wait_s=175 watches=5 small=3 tables=0 "
+                         "names=0 ranges=0 fields=0 expects=10 sheet=0 sha256=") == 0);
+}
+
+TEST_CASE("job run: a second run adds and never touches the first; another file under the id is refused") {
+  Folder probe;
+  const CheckedJob c = checked(kP50Place);
+  const auto first = make_job_run(probe.path, c);
+  REQUIRE(first.has_value());
+  CHECK(first->again == 0);
+  CHECK(first->folder == probe.path / "job-p50-place");
+  CHECK(get(first->folder / "job.toml") == kP50Place);
+  put(first->folder / "lodestar-found.json", "first");
+  for (std::uint32_t n = 1; n <= 3; ++n) {
+    const auto again = make_job_run(probe.path, c);
+    REQUIRE(again.has_value());
+    CHECK(again->again == n);
+    CHECK(again->folder == probe.path / "job-p50-place" / ("again-" + std::to_string(n)));
+    CHECK(get(again->folder / "job.toml") == kP50Place);
+    put(again->folder / "lodestar-found.json", "run " + std::to_string(n));
+  }
+  CHECK(get(first->folder / "lodestar-found.json") == "first");
+  const CheckedJob other = checked(std::string(kP50Place) + "# changed\n");
+  const auto refused = make_job_run(probe.path, other);
+  REQUIRE_FALSE(refused.has_value());
+  CHECK(refused.error().find("already holds a run of another job file") != std::string::npos);
+  CHECK(get(first->folder / "job.toml") == kP50Place);
+  CHECK_FALSE(fs::exists(first->folder / "again-4"));
+  // Another job beside it is a first run of its own.
+  const auto beside = make_job_run(probe.path, checked(kP50Great));
+  REQUIRE(beside.has_value());
+  CHECK(beside->again == 0);
+}
+
+TEST_CASE("job run: a folder that holds something else is refused, an empty one is taken") {
+  Folder probe;
+  const CheckedJob c = checked(kP50Place);
+  put(probe.path / "job-p50-place" / "lodestar-found.json", "x");
+  CHECK_FALSE(make_job_run(probe.path, c).has_value());
+  fs::remove(probe.path / "job-p50-place" / "lodestar-found.json");
+  CHECK(make_job_run(probe.path, c).has_value());
+}
+
+TEST_CASE("job run: the summary says which run each file came from, and names nothing that is not ours") {
+  Folder probe;
+  const CheckedJob c = checked(kP50Place);
+  const auto first = make_job_run(probe.path, c);
+  REQUIRE(first.has_value());
+  put(first->folder / "lodestar-found.json", "one");
+  put(first->folder / "shots" / "shot-000012345-press.jpg", "p");
+  put(first->folder / "shots" / "holiday.jpg", "p");
+  put(first->folder / "my own notes.txt", "x");
+  const auto again = make_job_run(probe.path, c);
+  REQUIRE(again.has_value());
+  put(again->folder / "lodestar-found.json", "two");
+  put(again->folder / "lodestar-tape.bin", "tape");
+  REQUIRE(write_job_summary(probe.path, "p50-place"));
+  const std::string text = get(first->folder / "job-runs.json");
+  CHECK(text.find("holiday") == std::string::npos);
+  CHECK(text.find("notes") == std::string::npos);
+  const auto j = nlohmann::json::parse(text, nullptr, false);
+  REQUIRE_FALSE(j.is_discarded());
+  CHECK(j["job"] == "p50-place");
+  CHECK(j["job_file_sha256"] == c.sha256);
+  REQUIRE(j["runs"].size() == 2);
+  CHECK(j["runs"][0]["folder"] == "job-p50-place");
+  CHECK(j["runs"][0]["pictures"] == 1);
+  CHECK(j["runs"][0]["others"] == 2);
+  CHECK(j["runs"][0]["files"].size() == 2);
+  CHECK(j["runs"][1]["folder"] == "job-p50-place/again-1");
+  REQUIRE(j["runs"][1]["files"].size() == 3);
+  CHECK(j["runs"][1]["files"][1]["name"] == "lodestar-found.json");
+  CHECK(j["runs"][1]["files"][1]["bytes"] == 3);
+  CHECK(j["runs"][0]["files"][1]["sha256"] != j["runs"][1]["files"][1]["sha256"]);
+  CHECK_FALSE(write_job_summary(probe.path, "none"));
+  CHECK_FALSE(write_job_summary(probe.path, "../x"));
+}

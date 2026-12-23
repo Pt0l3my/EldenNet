@@ -1119,7 +1119,7 @@ constexpr auto kKeys = std::to_array<Key>({
     U("tape_cut"), U("lean_look"), B("first_again"), U("tape_passes"), U("passes_rest"), U("accounts_late"),
     U("tape_readings"), U("read_us"),
     U("tape_restless"), U("wide_runs"), U("narrow_runs"),
-    U("name_hits"), U("account_hits"), U("account_low_hits"), U("accounts"), U("account_look"), U("tape_bytes"),
+    U("name_hits"), U("name_cuts"), AU("watch_moved"), U("account_hits"), U("account_low_hits"), U("accounts"), U("account_look"), U("tape_bytes"),
     B("tape_full"), B("tape_done"), U("look_us_most"), U("look_ms_total"),
     // The thirtieth round (in game): what the tape's rule spared, its guard words, and what its copies and its
     // rule cost; and, under cost, the two halves of the searches' copies (the asking, the copy), timed apart.
@@ -1182,14 +1182,29 @@ constexpr auto kKeys = std::to_array<Key>({
     AU("paths"), AU("stored"), AU("rows"), U("rows_more"), AO("samples"), U("what"), U("list"),
     AU("sample_words"), AU("runs"), U("tables_found"), U("nulls"), U("failed"), U("strings"), U("present"),
     U("shape_searches"),
+    // The names' search of a tables job (Engine's K336; lodestar.hpp's TablesNames names each row's columns): counts of
+    // the fields of the rows of kinds, and by a kind near or a foe's bar the number of its name, the table that has it
+    // and its string's length. No string, and no other value of a row.
+    O("names_search"), AU("name_tables"), AU("name_sheets"), AU("name_fields"), AU("name_fields_by"),
+    AU("name_answers"), U("name_verdict"), U("name_sheet"), U("name_at"), U("name_bars_wanted"), U("names_left"),
     // The watch of small numbers (plan 21): rows of words and of their changes (lodestar.hpp's SmallFound); a
     // value only where it reads below 32 or all ones.
     O("small_watch"), U("small_looks"), U("small_absent"), AU("small_looks_by"), AU("small_words"), AU("small_events"),
     U("small_events_more"),
+    // Since package 51 (schema 41): the ids of the text tables a job names, by group (never a text); and a job's readings
+    // through the build's table, rows of numbers (layout_look.hpp's LayoutFound names each row's columns): a value, or
+    // whether a pointer is there, or whom a handle names by the number of a kind; no address and no handle.
+    AU("text_ranges"), U("text_ranges_more"),
+    O("layout_reads"), U("layout_looks"), AU("layout_looks_by"), AU("layout_rows"), AU("layout_stands"),
+    U("layout_us"), U("layout_us_most"), U("felled_looks"), AU("felled_rows"), U("felled_more"),
+    // Since package 52 (schema 42): EldenNet's own reader on the two stores of tables (layout_look.hpp's StoresFound names
+    // the columns): how far each proof came and why it stopped, and by a kind near or a foe's bar the number of its
+    // name, the table that has it and its string's length. And a param table's row ends with the mark of its own name.
+    O("store_reads"), U("store_ticks"), AU("store_proofs"), AU("store_names"), U("store_names_more"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 40, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 42, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2866,6 +2881,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("wide_runs", f.wide_runs);
     w.number("narrow_runs", f.narrow_runs);
     w.number("name_hits", f.name_hits);
+    w.number("name_cuts", f.name_cuts);
+    numbers(w, "watch_moved", f.moved);
     w.number("account_hits", f.account_hits);
     w.number("account_low_hits", f.account_low_hits);
     w.number("accounts", f.accounts);
@@ -2902,6 +2919,31 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     numbers(w, "small_words", f.words);
     numbers(w, "small_events", f.events);
     w.number("small_events_more", f.events_more);
+    w.end_object();
+  }
+  if (found.layout) {
+    const LayoutFound& f = *found.layout;
+    w.begin_object("layout_reads");
+    w.number("layout_looks", f.looks);
+    numbers(w, "layout_looks_by", f.looks_by);
+    numbers(w, "layout_rows", f.rows);
+    numbers(w, "layout_stands", f.stands);
+    w.number("layout_us", f.took_us);
+    w.number("layout_us_most", f.most_us);
+    if (f.felled_looks != 0) {
+      w.number("felled_looks", f.felled_looks);
+      numbers(w, "felled_rows", f.felled);
+      w.number("felled_more", f.felled_more);
+    }
+    w.end_object();
+  }
+  if (found.stores) {
+    const StoresFound& f = *found.stores;
+    w.begin_object("store_reads");
+    w.number("store_ticks", f.ticks);
+    numbers(w, "store_proofs", f.proofs);
+    numbers(w, "store_names", f.names);
+    w.number("store_names_more", f.names_more);
     w.end_object();
   }
   if (found.tables) {
@@ -2958,6 +3000,24 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     numbers(w, "param_lookups", f.param_lookups);
     w.number("text_wanted", f.text_wanted);
     w.number("param_wanted", f.param_wanted);
+    if (!f.text_ranges.empty()) {
+      numbers(w, "text_ranges", f.text_ranges);
+      w.number("text_ranges_more", f.text_ranges_more);
+    }
+    if (f.names) {
+      w.begin_object("names_search");
+      numbers(w, "name_tables", f.names->tables);
+      numbers(w, "name_sheets", f.names->sheets);
+      numbers(w, "name_fields", f.names->fields);
+      numbers(w, "name_fields_by", f.names->by);
+      numbers(w, "name_answers", f.names->answers);
+      w.number("name_verdict", f.names->verdict);
+      w.number("name_sheet", f.names->sheet);
+      w.number("name_at", f.names->at);
+      w.number("name_bars_wanted", f.names->bars_wanted);
+      w.number("names_left", f.names->left);
+      w.end_object();
+    }
     w.end_object();
   }
 

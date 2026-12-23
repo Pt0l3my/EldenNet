@@ -314,7 +314,7 @@ TEST_CASE("KN10: a release refuses a review that is still to come, in the librar
 
 TEST_CASE("KN11: one word under two alias tables is an error for two topics, and a warning for one") {
   const std::string path(kAliasesPath);
-  const auto lint = [&](const std::string& tables) { return lint_with({{path, "schema = 1", "schema = 1\n" + tables}}); };
+  const auto lint = [&](const std::string& tables) { return lint_with({{path, "[[alias]]", tables + "[[alias]]"}}); };
   // Compared as the matcher compares it: `spans` is `span`. Two topics: the word would find both.
   const auto two = lint("[[alias]]\nsays = [\"span\"]\ntopic = \"bridge\"\n[[alias]]\nsays = [\"old ford\", \"spans\"]\n"
                         "topic = \"ford\"\n");

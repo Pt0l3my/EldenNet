@@ -147,8 +147,9 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   // EldenNet's space, once, after connect (§23 item 1): its page data and settings description as the protocol's JSON,
   // at its release's increment (D173). A refusal leaves the rest of the connection as it is.
   if (options.space_views != 0 && api.has_cap(GRACEUI_CAP_PAGES)) {
-    report.pages = api.register_pages(o->me_, options.space_views, packed(options.version), space_pages(),
-                                      settings_description(), kIncrement);
+    report.pages = api.register_pages(o->me_, options.space_views, packed(options.version),
+                                      options.closed ? off_game_pages() : space_pages(), settings_description(),
+                                      kIncrement);
     o->pages_ = report.pages == GRACEUI_OK;
   }
   o->caps_log_ = api.has_cap(GRACEUI_CAP_LOG) && GRACEUI_API1_COVERS(api.table(), log);  // D323, ABI 1.14

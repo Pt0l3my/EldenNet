@@ -114,6 +114,26 @@ std::string utc_stamp(std::int64_t wall) {
          digits(secs % 60, 2) + "Z";
 }
 
+std::vector<LiveFile> live_files(const SaveFolder& folder) {
+  std::vector<LiveFile> out;
+  constexpr std::string_view kStart = "pt-s", kEnd = ".sqlite";
+  for (const fs::path& p : files_like(folder.dir, kStart, kEnd)) {
+    const std::string name = p.filename().string();
+    const std::string stem = name.substr(0, name.size() - kEnd.size());
+    const std::size_t dash = stem.find('-', kStart.size());
+    if (dash == std::string::npos) continue;
+    const auto slot = number_of(std::string_view(stem).substr(kStart.size(), dash - kStart.size()));
+    const std::string fp8 = stem.substr(dash + 1);
+    const bool hex = !fp8.empty() && fp8.size() <= 16 && fp8.find_first_not_of("0123456789abcdef") == std::string::npos;
+    if (!slot || *slot < 0 || *slot > 255 || !hex) continue;
+    LiveFile f{static_cast<std::uint8_t>(*slot), fp8, wall_of(p)};
+    if (f.changed < wall_of(with_suffix(p, "-wal"))) f.changed = wall_of(with_suffix(p, "-wal"));
+    // Only a name we would give ourselves: "pt-s03-..." is not slot 3's file.
+    if (file_stem(f.slot, f.fp8) == stem) out.push_back(std::move(f));
+  }
+  return out;
+}
+
 Result<FileIdentity> identity_of(const Db& db) {
   FileIdentity id;
   const auto text = [&](std::string_view key) -> Result<std::string> {

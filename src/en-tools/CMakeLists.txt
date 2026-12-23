@@ -53,7 +53,7 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_dialogue_prompt.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_tap.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_x1.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_oracle.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_probes.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_callout_set.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_callout_set.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_speed.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_foes_sheet.cpp ${CMAKE_CURRENT_SOURCE_DIR}/probe/foes_sheet.cpp)
   target_include_directories(en_tools_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/probe)
   target_link_libraries(en_tools_tests PRIVATE en_tools_scn en_doctest)
@@ -136,6 +136,17 @@ if(EN_BUILD_TESTS AND NOT WIN32)
         --engine $<TARGET_FILE:eldennet-engine> --c11 ${PROJECT_SOURCE_DIR}/tests/c11/c11.toml
         --c14 ${PROJECT_SOURCE_DIR}/tests/c14/c14.toml --mirror ${CMAKE_CURRENT_SOURCE_DIR}/tests/x1_cli_test.py
         --work ${CMAKE_CURRENT_BINARY_DIR}/probes_cli)
+    # The speed test of a cloud preset's models (O88, O229), against a stand-in provider of the test's own.
+    add_test(NAME en_tools_speed
+      COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/speed_cli_test.py
+        --engine $<TARGET_FILE:eldennet-engine> --work ${CMAKE_CURRENT_BINARY_DIR}/speed_cli)
+    # What must not grow with the hours played: 30 hours of talk with the store and 4 of fights, on the runners' clock.
+    add_test(NAME en_tools_long_play
+      COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/long_play_test.py
+        --engine $<TARGET_FILE:eldennet-engine> --root ${PROJECT_SOURCE_DIR} --work ${CMAKE_CURRENT_BINARY_DIR}/long_play)
+    # Its package for the owner's PC (tools/speedpkg): an invented build tree and a stand-in engine.
+    add_test(NAME en_tools_speed_package
+      COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/speedpkg/test_build.py)
     # The knowledge files (proposal 0006): the fixtures' lints and unlock golden, the shipped content's lints, a slip
     # and a changed criterion on copies of the fixtures.
     add_test(NAME en_tools_knowledge

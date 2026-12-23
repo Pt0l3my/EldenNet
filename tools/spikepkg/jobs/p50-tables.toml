@@ -1,0 +1,37 @@
+# Package 50's job 1 as a job file: the proof that the reader says what the compiled job said (JOB-FILES.md, section 7).
+schema = 1
+id = "p50-tables"
+what = "the tables"
+
+[seek]
+tables = true
+
+[[step]]
+wait = 60
+title = "Stay at the title screen"
+detail = "EldenNet walks the game's tables for the first time. Do not load a save until the time is up."
+
+[[step]]
+do = "Go to the smith in the Roundtable Hold"
+detail = "Load your usual character and walk up to the smith, close enough to talk, but do not talk yet. Then press Pause."
+button = "I stand by the smith"
+
+[[step]]
+wait = 60
+title = "Stand still"
+detail = "EldenNet walks the tables a second time. Hands off until the time is up."
+
+[[step]]
+do = "Talk to the smith"
+detail = "Start talking to him. The moment he starts speaking, press Pause."
+button = "He is speaking"
+
+[[step]]
+do = "Let him finish, and leave his menu open"
+detail = "Let every line play to its end: skip nothing. When his own menu opens, choose nothing: press Pause."
+button = "His menu is open"
+
+[[step]]
+do = "Close his menu"
+detail = "Close it without changing anything. When you can move again, press Pause."
+button = "Closed, I can move"

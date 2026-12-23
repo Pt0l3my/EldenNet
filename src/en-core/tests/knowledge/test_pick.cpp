@@ -341,3 +341,46 @@ TEST_CASE("O216: a fight's great foe, by its bars' ids or its boss's, and by reg
   CHECK(key({7}, "limgrave") == "-");
   CHECK(key({}, "limgrave") == "-");
 }
+
+TEST_CASE("e357: asked of the place itself, the pick reads the words the stage's own `where` has for it") {
+  // The one who waits stands with the bridge's watch: their line of it, linked from the library, is about the region.
+  // Their line of the road holds two words of the sentence too, and is about no region.
+  const auto world = [](const std::string& here, const std::string& at) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\n" + here;
+        if (f.path == "personas/test_stake.toml") {
+          const std::string base = "at = \"limgrave\"\n";
+          const std::size_t from = f.text.find(base);
+          REQUIRE(from != std::string::npos);
+          f.text.replace(from, base.size(),
+                         "at = \"" + at + "\"\nwhere = \"on the watch among the guards, by the gate of the castle road\"\n");
+        }
+      }
+      after(files, kBridgeFile, "  id     = \"watch\"\n", "  subjects = [\"region:limgrave\"]\n");
+    });
+  };
+  const std::string phrases = "here = [\"this place\", \"where are we\"]\n";
+  const auto asked = [](const UnitsWorld& w, std::vector<std::string> player, std::string region = "") {
+    Moment m;
+    m.region = std::move(region);
+    m.player = std::move(player);
+    return with_talk(w, m, "fresh", [&](const FlagState& fs, const TurnTalk& talk) {
+      return shape(w.knowledge.knowledge_lines(units_subject(w, "test_stake"), fs, w.knowledge.derive(fs), talk));
+    });
+  };
+  const UnitsWorld w = world(phrases, "limgrave");
+  REQUIRE(w.knowledge.here().size() == 2);
+  CHECK(asked(w, {"What is this place?"}) == kWatch + "=3");  // two words of it, no more than 3, and nothing beside it
+  CHECK(asked(w, {"Where are we?"}, "limgrave") == kWatch + "=4");  // and the region the two stand in
+  CHECK(asked(w, {"What a fine day."}).empty());
+  CHECK(asked(w, {"What is this place?", "What a fine day."}).empty());  // the newest line alone asks
+  // What the line names counts as ever and comes first; a word it names is not counted again for the place.
+  CHECK(asked(w, {"What is this place, with its gate?"}) == "road=4 " + kWatch + "=3");
+  CHECK(asked(w, {"What is this place, with its watch?"}) == kWatch + "=6");
+  // Without the phrases in the file, or standing in another region, nothing comes of it.
+  CHECK(asked(world("", "limgrave"), {"What is this place?"}).empty());
+  CHECK(asked(world(phrases, "caelid"), {"What is this place?"}).empty());
+  // "here" is the ground of the meeting: the Tarnished's region, unknown in this state, and no stage gave another.
+  CHECK(asked(world(phrases, "here"), {"What is this place?"}).empty());
+}

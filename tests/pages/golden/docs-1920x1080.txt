@@ -184,8 +184,8 @@ text    ink.hi        365, 865  188x28   clip1 glyphs 18 "Licences and credits"
 text    ink.mute      365, 892  472x25   clip1 glyphs 47 "EldenNet · What EldenNet contains · GraceUI · Design credit · The game · AI assistance · See also"
 text    ink.hi        365, 935   47x28   clip1 glyphs 5 "About"
 text    ink.mute      365, 962  186x25   clip1 glyphs 18 "The project · See also"
-fill    ground.2      894, 201  986x2168 r5 clip1
-stroke  rule          894, 201  986x2168 r5 w1 clip1
+fill    ground.2      894, 201  986x2196 r5 clip1
+stroke  rule          894, 201  986x2196 r5 w1 clip1
 text    gold          919, 221   77x20   clip1 glyphs 8 "Document"
 text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
 text    ink.hi        919, 266  215x35   clip1 glyphs 14 "Getting started"
@@ -319,33 +319,34 @@ text    ink.body      919,2003  872x28   clip1 glyphs 73 "it. Each step's choice
 text    ink.body      919,2030   94x28   clip1 glyphs 10 "Self-test."
 text    ink.hi        939,2079   47x28   clip1 glyphs 5 "Note."
 text    ink.body      986,2079  844x28   clip1 glyphs 73 " Model calls wait until EldenNet has confirmed that you are offline and alone in your own "
-text    ink.body      939,2106  544x28   clip1 glyphs 50 "world. While you play with others online, EldenNet pauses."
-fill    gold          919,2071    3x70   clip1
-text    gold          919,2165  216x28   clip1 glyphs 20 "If something goes wrong"
-text    ink.body      919,2200  853x28   clip1 glyphs 71 "Home says what is wrong and what to do about it, and System › Status says it part by part. "
-text    gold.hi       919,2228  141x28   clip1 glyphs 15 "Troubleshooting"
-text    ink.body     1060,2228  225x28   clip1 glyphs 21 " explains every message."
-text    gold          919,2278   75x28   clip1 glyphs 7 "See also"
-text    gold.hi       919,2314  112x28   clip1 glyphs 10 "Keys and pad"
-text    ink.body     1032,2314   28x28   clip1 glyphs 1 " · "
-text    gold.hi      1060,2314  272x28   clip1 glyphs 24 "What is sent to your provider"
-text    ink.body     1332,2314   28x28   clip1 glyphs 1 " · "
-text    gold.hi      1360,2314   66x28   clip1 glyphs 7 "Privacy"
-text    ink.body     1425,2314   28x28   clip1 glyphs 1 " · "
-text    gold.hi      1453,2314  141x28   clip1 glyphs 14 "Writing content"
-fill    ground.2      894,2390  986x205  r5 clip1
-stroke  rule          894,2390  986x205  r5 w1 clip1
-text    gold          919,2410   67x20   clip1 glyphs 7 "Related"
-line    rule          919,2440  936x1    clip1
-text    ink.hi        934,2460   38x28   clip1 glyphs 4 "Home"
-text    ink.mute     1231,2450  565x25   clip1 glyphs 53 "Whether EldenNet is working on this game, what to do if it is not, "
-text    ink.mute     1231,2474  245x25   clip1 glyphs 23 "and what it asked of a model."
-text    gold         1820,2460    9x28   clip1 glyphs 1 "→"
-line    rule          919,2510  936x1    clip1
-text    ink.hi        934,2530   94x28   clip1 glyphs 9 "Bug report"
-text    ink.mute     1231,2520  557x25   clip1 glyphs 55 "What a bug report would hold: your own words, EldenNet's versions "
-text    ink.mute     1231,2544  253x25   clip1 glyphs 25 "and state, and its recent log."
-text    gold         1820,2530    9x28   clip1 glyphs 1 "→"
+text    ink.body      939,2106  900x28   clip1 glyphs 79 "world. While you play with others online, EldenNet pauses, and with a co-op mod loaded it stays "
+text    ink.body      939,2134  291x28   clip1 glyphs 26 "off, even while you play alone."
+fill    gold          919,2071    3x98   clip1
+text    gold          919,2192  216x28   clip1 glyphs 20 "If something goes wrong"
+text    ink.body      919,2228  853x28   clip1 glyphs 71 "Home says what is wrong and what to do about it, and System › Status says it part by part. "
+text    gold.hi       919,2256  141x28   clip1 glyphs 15 "Troubleshooting"
+text    ink.body     1060,2256  225x28   clip1 glyphs 21 " explains every message."
+text    gold          919,2306   75x28   clip1 glyphs 7 "See also"
+text    gold.hi       919,2342  112x28   clip1 glyphs 10 "Keys and pad"
+text    ink.body     1032,2342   28x28   clip1 glyphs 1 " · "
+text    gold.hi      1060,2342  272x28   clip1 glyphs 24 "What is sent to your provider"
+text    ink.body     1332,2342   28x28   clip1 glyphs 1 " · "
+text    gold.hi      1360,2342   66x28   clip1 glyphs 7 "Privacy"
+text    ink.body     1425,2342   28x28   clip1 glyphs 1 " · "
+text    gold.hi      1453,2342  141x28   clip1 glyphs 14 "Writing content"
+fill    ground.2      894,2417  986x205  r5 clip1
+stroke  rule          894,2417  986x205  r5 w1 clip1
+text    gold          919,2437   67x20   clip1 glyphs 7 "Related"
+line    rule          919,2467  936x1    clip1
+text    ink.hi        934,2488   38x28   clip1 glyphs 4 "Home"
+text    ink.mute     1231,2477  565x25   clip1 glyphs 53 "Whether EldenNet is working on this game, what to do if it is not, "
+text    ink.mute     1231,2502  245x25   clip1 glyphs 23 "and what it asked of a model."
+text    gold         1820,2488    9x28   clip1 glyphs 1 "→"
+line    rule          919,2537  936x1    clip1
+text    ink.hi        934,2558   94x28   clip1 glyphs 9 "Bug report"
+text    ink.mute     1231,2547  557x25   clip1 glyphs 55 "What a bug report would hold: your own words, EldenNet's versions "
+text    ink.mute     1231,2572  253x25   clip1 glyphs 25 "and state, and its recent log."
+text    gold         1820,2558    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1

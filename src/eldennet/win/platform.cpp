@@ -6,6 +6,7 @@
 
 #include <algorithm>
 
+#include "en/gal/sys_boot.hpp"
 #include "en/proto/ffi_guard.hpp"
 #include "en/shell/logline.hpp"
 #include "en/shell/names.hpp"
@@ -93,6 +94,12 @@ Paths find_paths(HMODULE module) {
   p.data_root = root;
   p.data = root.empty() ? std::wstring() : root + L"\\EldenNet";
   return p;
+}
+
+std::string build_word(const Shell& s) {
+  if (!s.game_version_known) return "unknown";
+  const auto& v = s.game_version;
+  return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]) + "." + std::to_string(v[3]);
 }
 
 std::optional<std::string> read_text(const std::wstring& path, std::size_t max_bytes) {
@@ -187,15 +194,20 @@ DWORD main_window_thread() noexcept {
   return t_window_found ? t_window_thread : 0;
 }
 
-std::vector<std::wstring> module_names() {
-  std::vector<std::wstring> out;
-  HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, GetCurrentProcessId());
-  if (snap == INVALID_HANDLE_VALUE) return out;
-  MODULEENTRY32W m{};
-  m.dwSize = sizeof m;
-  for (BOOL ok = Module32FirstW(snap, &m); ok != FALSE; ok = Module32NextW(snap, &m)) out.emplace_back(m.szModule);
-  CloseHandle(snap);
-  return out;
+std::optional<std::vector<std::wstring>> module_names() {
+  constexpr int kTries = 40;  // 200 ms at most: Windows refuses while a module is being loaded, and says to ask again
+  for (int i = 0; i < kTries; ++i) {
+    if (i > 0) Sleep(5);
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, GetCurrentProcessId());
+    if (snap == INVALID_HANDLE_VALUE) continue;
+    std::vector<std::wstring> out;
+    MODULEENTRY32W m{};
+    m.dwSize = sizeof m;
+    for (BOOL ok = Module32FirstW(snap, &m); ok != FALSE; ok = Module32NextW(snap, &m)) out.emplace_back(m.szModule);
+    CloseHandle(snap);
+    if (!out.empty()) return out;  // the program itself is always in it
+  }
+  return std::nullopt;
 }
 
 std::size_t other_copies(HMODULE ours) {
@@ -209,6 +221,10 @@ std::size_t other_copies(HMODULE ours) {
   }
   CloseHandle(snap);
   return n;
+}
+
+en::proto::offgame::Host* off_game_host() noexcept {
+  return static_cast<en::proto::offgame::Host*>(en::gal::sys::boot::program_export(en::proto::offgame::kExport));
 }
 
 std::wstring parent_name() {

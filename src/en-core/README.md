@@ -12,14 +12,16 @@ ladder with Dormant) and, since the first conversation (WHY§364), content, iden
 memory and the store come later.
 
 - **The gate** (`gate.hpp`, ARCH §5.1, DESIGN §3.4). `judge(snapshot, session_failed)` is the predicate: `session` Ok,
-  no anti-cheat, and a solo world of one's own (Host, one's own world, no lobby, one entry in the player set) when the
-  main player is there, else a quiet title (the title screen, no lobby). The first clause that fails is the verdict's
-  reason (`Unclean`: `gap`, `session_failed`, `anticheat`, `not_solo`, `lobby`, `loading`). A value not read is never
-  clean: `Unknown` is never Host, None or Title, and a `gap` snapshot is not clean. `Gate` adds the hysteresis: closed
-  at first; closed on the first snapshot that is not clean (C4: within one snapshot period); open once every processed
-  snapshot has been clean for 5,000 ms of mono time with no gap between two of them longer than 1,000 ms (a clock that
-  goes back starts the hold again too). A `session` group that failed or tripped, seen in a snapshot's health or by its
-  GroupTripped message, keeps the gate closed for the rest of the session.
+  no anti-cheat, no co-op mod, and a solo world of one's own (Host, one's own world, no lobby, one entry in the player
+  set) when the main player is there, else a quiet title (the title screen, no lobby). The first clause that fails is
+  the verdict's reason (`Unclean`: `gap`, `session_failed`, `anticheat`, `coop_mod`, `not_solo`, `lobby`, `loading`).
+  The role, one's own world and the lobby are asked for only where the game's table carries them
+  (`Session::carries_…`); a co-op mod's module is never clean (DECISIONS O230). A value the table carries and that was
+  not read is never clean: `Unknown` is never Host, None or Title, and a `gap` snapshot is not clean. `Gate` adds the
+  hysteresis: closed at first; closed on the first snapshot that is not clean (C4: within one snapshot period); open
+  once every processed snapshot has been clean for 5,000 ms of mono time with no gap between two of them longer than
+  1,000 ms (a clock that goes back starts the hold again too). A `session` group that failed or tripped, seen in a
+  snapshot's health or by its GroupTripped message, keeps the gate closed for the rest of the session.
 - **The lifecycle** (`core.hpp`, ARCH §9). Phases `gate`, `banner`, `ready`, `title`, `playthrough`, `in_world` and
   `loading`, Dormant being the gate's orthogonal region:
   - DataReady → Ready and L2; T1's banner (`BootBanner`: unknown build, anti-cheat, not started, discovery failed,

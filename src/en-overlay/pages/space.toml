@@ -1890,7 +1890,7 @@ sections = [{ id = "versions", title = "Versions and start", blocks = [{ kind = 
 # ---- System › Performance and System › Traces (PAGES §4.6.7). Performance: EldenNet's own steps this session (the
 # reader's on T2, each reading it builds, the core's on T6) and C3's limits for the reader's; no frame cost (EldenNet
 # has no callback on GraceUI's frame in this version) and no memory (it counts none), so those tiles wait for a source;
-# and Storage in words, as this version has no database. Traces: each line's call, from its request to its first page
+# and Storage in words: the played character's file, its backups and what is held in memory. Traces: each line's call, from its request to its first page
 # shown, against C5's targets, with no text. Both live (GraceUI D252).
 
 [[page]]

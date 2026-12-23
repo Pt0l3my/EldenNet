@@ -56,7 +56,9 @@
 //   distance_m = 12.0
 //   [[step]]
 //   do = "native_talk"                       # the game's own talk with the partner for `ms` (default 3000)
-//   do = "strike"                            # the Tarnished strikes the partner once
+//   do = "strike"                            # the Tarnished strikes `who` once: 0 the partner (default), n the n-th
+//                                            # extra
+//   do = "slay"                              # the n-th extra (`who` = n) dies by the Tarnished's hand, and lies there
 //   do = "ng_plus"                           # the journey's next cycle (ng_lvl + 1)
 //   do = "reload"                            # back to the title, then the same save again: a new session's core
 //   do = "kill"                              # the process dies: the core and the store's thread are dropped unflushed
@@ -116,6 +118,7 @@ struct EvalStep {
     Load,
     Choose,
     WaitJobs,
+    Slay,
   };
   Kind kind = Kind::Wait;
   std::size_t line = 0;
@@ -129,7 +132,7 @@ struct EvalStep {
   std::optional<std::size_t> name_prefixes;           // the run's so far: attempts whose "Name:" step 5 took
   std::vector<std::string> prompt_has, prompt_lacks;  // Expect: in the last dialogue request's messages, or not
   std::string flags;                                  // Flags: a fixture flag state's name
-  std::size_t who = 0;                                // Move: 0 the partner, n the n-th extra
+  std::size_t who = 0;                                // Move, Strike, Slay: 0 the partner, n the n-th extra
   std::int64_t pt = 0;                                // Load: the older save's play time, ms
   std::string choice;                                 // Choose: forget | keep | new
   std::optional<std::string> mode;                    // Expect: the store's mode

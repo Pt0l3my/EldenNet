@@ -64,6 +64,7 @@ team = { off = 0x24, ty = "u8", group = "world" }
 on_screen = { off = 0x25, ty = "bit", bit = 2, group = "world" }
 dead = { off = 0x25, ty = "bit", bit = 6, group = "world" }
 last_hit_by = { off = 0x28, ty = "handle", group = "combat" }
+felled_by = { off = 0x38, ty = "handle", group = "world" }
 parts = { off = 0x30, ty = "ptr", group = "world" }
 
 [class.player_character]
@@ -125,7 +126,7 @@ status = "confirmed"
 fields = { show_subtitles = { off = 0x5, ty = "u8", group = "ui" } }
 
 [class.player_data]
-copy_size = 0x58
+copy_size = 0x60
 status = "confirmed"
 [class.player_data.fields]
 level = { off = 0x8, ty = "u32", group = "player", range = [1, 713] }
@@ -137,6 +138,8 @@ multiplay_role = { off = 0x13, ty = "u8", group = "session", enum = "multiplay_r
 is_my_world = { off = 0x14, ty = "u8", group = "session", range = [0, 1] }
 name = { off = 0x18, ty = "utf16[17]", group = "player" }
 gear = { off = 0x40, ty = "array", elem = "item_id", len = 6, stride = 4, group = "player" }
+left_slot = { off = 0x58, ty = "u32", group = "player" }
+right_slot = { off = 0x5C, ty = "u32", group = "player" }
 
 [class.item_id]
 stride = 0x4
@@ -238,15 +241,15 @@ rtti = "FG::PhraseBookImp"
 singleton = "PhraseBook"
 copy_size = 0x20
 status = "confirmed"
-fields = { tables = { off = 0x10, ty = "ptr", group = "text" }, count = { off = 0x18, ty = "i32", group = "text" } }
+fields = { tables = { off = 0x8, ty = "ptr", group = "text" }, count = { off = 0x14, ty = "i32", group = "text" } }
 
 [class.fmg]
-copy_size = 0x20
+copy_size = 0x28
 status = "confirmed"
-fields = { group_count = { off = 0x4, ty = "u32", group = "text" }, groups_off = { off = 0x8, ty = "u64", group = "text" }, offsets_off = { off = 0x10, ty = "u64", group = "text" } }
+fields = { size = { off = 0x4, ty = "u32", group = "text" }, group_count = { off = 0xC, ty = "u32", group = "text" }, offsets_off = { off = 0x18, ty = "u64", group = "text" } }
 
 [class.fmg_group]
-stride = 0xC
+stride = 0x10
 status = "confirmed"
 fields = { offset_index = { off = 0x0, ty = "i32", group = "text" }, first_id = { off = 0x4, ty = "i32", group = "text" }, last_id = { off = 0x8, ty = "i32", group = "text" } }
 
@@ -255,17 +258,25 @@ rtti = "FG::TableVaultImp"
 singleton = "TableVault"
 copy_size = 0x18
 status = "confirmed"
-fields = { count = { off = 0x8, ty = "u32", group = "params" }, tables = { off = 0x10, ty = "ptr", group = "params" } }
+fields = {}
 
 [class.param_table]
-copy_size = 0x18
+copy_size = 0x30
 status = "confirmed"
-fields = { rows = { off = 0x0, ty = "ptr", group = "params" }, row_count = { off = 0x8, ty = "u16", group = "params" }, row_size = { off = 0xA, ty = "u16", group = "params" } }
+fields = { row_count = { off = 0x6, ty = "u16", group = "params" }, data_off = { off = 0x18, ty = "u32", group = "params" }, data_end = { off = 0x0, ty = "u32", group = "params" }, type = { off = 0x10, ty = "u64", group = "params" } }
 
 [class.param_row]
-stride = 0x10
+stride = 0x18
 status = "confirmed"
-fields = { id = { off = 0x0, ty = "u32", group = "params" }, data = { off = 0x8, ty = "ptr", group = "params" } }
+fields = { id = { off = 0x0, ty = "u32", group = "params" }, data = { off = 0x8, ty = "u64", group = "params" } }
+
+[param_list]
+off = 0x20
+step = 0x30
+len = 8
+hops = [0x28, 0x28]
+refs_off = 0x30
+status = "confirmed"
 
 [enum.lobby]
 values = { 10 = "None", 11 = "Hosting", 12 = "Joined" }
@@ -282,13 +293,17 @@ values = { 0 = "OnFoot", 3 = "Riding" }
 
 [param.NpcParam]
 slot = 6
+rows = 24
 row_size = 0x10
+type_mark = 0x0006A373
 status = "confirmed"
 fields = { name_id = { off = 0x0, ty = "i32" }, team = { off = 0x4, ty = "u8" } }
 
 [fmg]
-indexing = "flat"
-group_stride = 12
+indexing = "loaded"
+hops = [0x0]
+groups_at = 0x28
+group_stride = 16
 npc_names = [7]
 place_names = [9]
 status = "confirmed"

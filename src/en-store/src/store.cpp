@@ -78,6 +78,7 @@ std::int64_t StoreCore::wall() const {
 void StoreCore::close() noexcept {
   choice_.reset();
   pt_.reset();  // the file closes with its Db
+  reading_ = false;
 }
 
 Result<void> StoreCore::init_file(const proto::PlaythroughKey& key, proto::Pt pt_now, std::uint16_t journey,
@@ -294,6 +295,10 @@ Result<db::Opened> StoreCore::finish_open(db::Opened opened) {
   auto jobs = open_jobs(pt_->db);
   if (!jobs) return Unexpected{jobs.error()};
   opened.open_jobs = std::move(*jobs);
+  return gather(std::move(opened));
+}
+
+Result<db::Opened> StoreCore::gather(db::Opened opened) {
   auto stale = meta_get(pt_->db, "facts_stale");
   if (!stale) return Unexpected{stale.error()};
   opened.facts_stale = stale->value_or("0") == "1";
@@ -419,6 +424,7 @@ Result<std::uint64_t> StoreCore::forget(const db::Forget& f) {
 
 Result<void> StoreCore::append_all(const std::vector<db::Append>& appends) {
   if (!pt_ || choice_) return Unexpected{Fault::NotOpen};
+  if (reading_) return Unexpected{Fault::Reading};
   pt_->wall = wall();
   Rewind rewind(*pt_);
   auto tx = Transaction::immediate(pt_->db);
@@ -432,7 +438,7 @@ Result<void> StoreCore::append_all(const std::vector<db::Append>& appends) {
 }
 
 bool Breaker::counts(Fault f) noexcept {
-  return f != Fault::Busy && f != Fault::Invalid && f != Fault::NotOpen && f != Fault::TooNew;
+  return f != Fault::Busy && f != Fault::Invalid && f != Fault::NotOpen && f != Fault::TooNew && f != Fault::Reading;
 }
 
 bool Breaker::note(Fault f, std::uint64_t mono_ms) {
@@ -453,6 +459,15 @@ namespace {
 bool is_pool(const proto::DbRequest& r) {
   return std::holds_alternative<db::PoolPut>(r.op) || std::holds_alternative<db::PoolKeyState>(r.op) ||
          std::holds_alternative<db::PoolRetire>(r.op) || std::holds_alternative<db::PoolQuery>(r.op);
+}
+
+// What may be asked of a file open for reading: its rows, its closing, and another file. The housekeeping's checkpoint
+// is answered (it does nothing there).
+bool allowed_while_reading(const proto::DbRequest& r) {
+  return std::holds_alternative<db::Open>(r.op) || std::holds_alternative<db::Close>(r.op) ||
+         std::holds_alternative<db::Characters>(r.op) || std::holds_alternative<db::Browse>(r.op) ||
+         std::holds_alternative<db::Checkpoint>(r.op) || std::holds_alternative<db::Bundle>(r.op) ||
+         std::holds_alternative<db::EventsForFold>(r.op) || std::holds_alternative<db::PageQuery>(r.op);
 }
 
 std::string key_id(const proto::PlaythroughKey& k) {
@@ -495,8 +510,15 @@ proto::DbResult StoreCore::handle(const proto::DbRequest& req) {
       return proto::DbResult{req.seq, db::Tripped{*f}};
     }
   }
+  // A saved character looked at off game: read, closed or left for another, and nothing else. A fault in it is the
+  // request's own answer: tripping would set a corrupt file aside, which is for the game's next open to do.
+  if (reading()) {
+    if (!allowed_while_reading(req)) return failed(req.seq, Fault::Reading);
+    return run(req);
+  }
   proto::DbResult out = run(req);
-  if (const auto* f = std::get_if<db::Failed>(&out.result); f != nullptr && pt_ && breaker_.note(f->fault, mono())) {
+  if (const auto* f = std::get_if<db::Failed>(&out.result);
+      f != nullptr && pt_ && !reading_ && breaker_.note(f->fault, mono())) {
     const Fault cause = breaker_.cause().value_or(f->fault);
     trip(cause);
     out.result = db::Tripped{cause};
@@ -544,6 +566,16 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                           close();
                           return proto::DbResult{seq, db::Done{}};
                         },
+                        [&](const db::Characters& c) { return proto::DbResult{seq, characters(c)}; },
+                        [&](const db::Browse& b) -> proto::DbResult {
+                          close();
+                          auto opened = browse(b);
+                          if (!opened) {
+                            close();
+                            return failed(seq, opened.error());
+                          }
+                          return proto::DbResult{seq, std::move(*opened)};
+                        },
                         [&](const db::Append& a) { return write([&] { return append(*pt_, a); }); },
                         [&](const db::AppendPage& p) { return write([&] { return append_page(*pt_, p); }); },
                         [&](const db::ConvOpen& c) { return write([&] { return conv_open(*pt_, c.row); }); },
@@ -579,7 +611,7 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                           if (pools_) {
                             if (auto r = checkpoint(pools_->db, false); !r) note_pool_fault(r.error());
                           }
-                          if (pt_ && !choice_) {
+                          if (pt_ && !choice_ && !reading_) {
                             if (auto r = checkpoint(pt_->db, false); !r) return failed(seq, r.error());
                           }
                           return proto::DbResult{seq, db::Done{}};
@@ -596,6 +628,12 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                             rows.what = q.what;
                             rows.backups = static_cast<std::uint32_t>(b.count);
                             rows.backup_walls = b.walls;
+                            std::filesystem::path file = pt_->folder.live(pt_->key.slot, pt_->key.fp8);
+                            for (const char* more : {"", "-wal"}) {
+                              std::error_code ec;
+                              const std::uintmax_t n = std::filesystem::file_size(file += more, ec);
+                              if (!ec) rows.bytes += n;
+                            }
                             return proto::DbResult{seq, std::move(rows)};
                           }
                           return query([&] { return page(*pt_, q); });

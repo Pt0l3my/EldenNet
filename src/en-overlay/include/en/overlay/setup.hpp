@@ -49,6 +49,7 @@ struct SetupFacts {
   bool known = false;       // the providers' file was read, or found missing
   bool stopped = false;     // the banner is up: EldenNet does nothing this session
   bool runs = false;        // the start is done and nothing stopped it
+  bool closed = false;      // the game is closed (O76): no step about this game, none for its lines (off_game.toml)
   bool unkept = false;      // settings.toml is refused: Done could not be written
   bool ready = false;       // conversations' provider may answer: its key is kept, or it needs none
   bool paused = false;      // Pause AI

@@ -629,8 +629,35 @@ void Core::run_augur(const proto::WorldSnapshot* s, const proto::Lifecycle* l, M
   }
 }
 
+// The whole of a step off game: nothing of the schedule, the conversation, the barks, the memory job or the pools runs.
+void Core::step_off_game(CoreInput& input, Mono now, Outputs& out) {
+  if (auto* r = std::get_if<proto::DbResult>(&input.payload)) {
+    (void)store_.on_result(*r);  // its notices are the game's toasts; the pages say how the file stands
+  } else if (const auto* a = std::get_if<CoreInput::Account>(&input.payload)) {
+    store_.attach(a->steamid64, a->why);
+    no_account_ = a->steamid64 == 0;
+  } else if (const auto* b = std::get_if<CoreInput::Browse>(&input.payload)) {
+    store_.browse(b->slot, b->fp8, now);
+  } else if (const auto* h = std::get_if<proto::NetHealth>(&input.payload)) {
+    net_ = *h;
+  } else if (const auto* p = std::get_if<CoreInput::Pause>(&input.payload)) {
+    state_.ai_paused = p->on;
+  }
+  store_.tick(now);
+  store_.pump(now, out.db);
+  out.state = state_;
+}
+
 Outputs Core::step(CoreInput input, Mono now) {
   Outputs out;
+  if (std::holds_alternative<CoreInput::OffGame>(input.payload) && state_.phase == Phase::Gate &&
+      state_.snapshots == 0) {
+    state_.off_game = true;
+  }
+  if (state_.off_game) {
+    step_off_game(input, now, out);
+    return out;
+  }
   tracked_none_sent_ = false;
   Mono at = now;
   const proto::WorldSnapshot* snapshot = nullptr;
@@ -714,6 +741,8 @@ Outputs Core::step(CoreInput input, Mono now) {
                    }
                  },
                  [&](CoreInput::Picture& p) { (void)store_.picture(p.journey, p.event, p.width, p.height); },
+                 [&](CoreInput::OffGame&) {},  // a game was heard of: too late
+                 [&](CoreInput::Browse&) {},   // off game alone
                  [&](CoreInput::Prebake&) {
                    // The space refused it unless the pools may run; the core holds it to the same: pools on, no
                    // Pause AI. The cards are this content load's.
@@ -922,7 +951,7 @@ BarkWorld Core::bark_world(Mono at) const {
   const augur::WorldModel& wm = augur_.world();
   w.native_talk = wm.world().native_talk_since.has_value();
   w.journey = s->player->ng_lvl;
-  w.player_engaged = !engaged_.empty();
+  w.player_engaged = fighting();
   if (s->place) w.region = s->place->region;
   w.clock = s->clock;
   const TypeTable& types = identity_.types();
@@ -1146,26 +1175,17 @@ void Core::climb(Mono at, Outputs& out) {
   set_level(to, at, out);
 }
 
+// Augur's engagements as they stand, and never a count of Engaged against Disengaged: a foe who falls, turns friend or
+// is gone from the world ends its engagement with no Disengaged (world.cpp). A lock-on alone counts, a fight to come
+// (NPC §5.2 rule 6).
+bool Core::fighting() const noexcept {
+  return state_.phase == Phase::InWorld &&
+         std::ranges::any_of(augur_.world().trackers(), [](const augur::Tracker& t) { return t.eng.on; });
+}
+
 void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out) {
-  // The Tarnished's engagements and death, from Augur's events of this step.
-  bool died = false;
-  for (const augur::Event& e : out.events) {
-    if (std::holds_alternative<augur::PlayerDied>(e.kind)) died = true;
-    const auto other = [](const augur::ActorRef& a, const augur::ActorRef& b) -> std::optional<std::uint64_t> {
-      if (a.kind == augur::ActorRef::Kind::Player) return b.handle.raw;
-      if (b.kind == augur::ActorRef::Kind::Player) return a.handle.raw;
-      return std::nullopt;
-    };
-    if (const auto* en = std::get_if<augur::Engaged>(&e.kind)) {
-      if (const auto h = other(en->subject, en->opponent);
-          h && std::find(engaged_.begin(), engaged_.end(), *h) == engaged_.end()) {
-        engaged_.push_back(*h);
-      }
-    } else if (const auto* dis = std::get_if<augur::Disengaged>(&e.kind)) {
-      if (const auto h = other(dis->subject, dis->opponent)) std::erase(engaged_, *h);
-    }
-  }
-  if (state_.phase != Phase::InWorld) engaged_.clear();
+  const bool died = std::ranges::any_of(
+      out.events, [](const augur::Event& e) { return std::holds_alternative<augur::PlayerDied>(e.kind); });
   ConversationInput in;
   in.now = at;
   in.ui = ui;
@@ -1178,7 +1198,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.dormant = state_.dormant;
   w.gap_hold = state_.dormant && w.in_world && gate_.gap_alone();
   w.speech = state_.level >= Level::L3 && out.ai_allowed;
-  w.combat = !engaged_.empty();
+  w.combat = fighting();
   w.player_died = died;
   w.cast = content_loaded_ ? &directory_ : nullptr;
   w.predicates = &predicates_;
@@ -1342,7 +1362,7 @@ std::optional<Core::Framing> Core::framing(std::string_view persona) const {
 }
 
 bool Core::can_forget(std::uint16_t journey) const noexcept {
-  return store_.mode() == StorePath::Mode::Open && store_.journey() == journey &&
+  return store_.mode() == StorePath::Mode::Open && !store_.reading() && store_.journey() == journey &&
          conversation_.state() == proto::ConvState::Closed;
 }
 
@@ -1552,12 +1572,16 @@ bool Core::claim_holds(std::size_t persona, std::string_view key) const {
 // ends is let finish.
 void Core::run_memory(Mono at, Outputs& out) {
   const bool calm = state_.phase == Phase::InWorld && out.ai_allowed && !state_.ai_paused &&
-                    store_.mode() == StorePath::Mode::Open && engaged_.empty() &&
+                    store_.mode() == StorePath::Mode::Open && !fighting() &&
                     !(last_ && !last_->boss.bars.empty());
   if (!calm) {
     calm_since_.reset();
   } else if (!calm_since_) {
     calm_since_ = at;
+  }
+  // A blow is no fight while nobody is hostile, and no calm either: what follows it belongs to the same memory.
+  if (const std::optional<augur::Mono>& blow = augur_.world().last_combat_signal(); calm_since_ && blow) {
+    calm_since_ = std::max(*calm_since_, *blow);
   }
   if (memory_run_) {
     if (memory_run_->retry_at && at >= *memory_run_->retry_at && calm) send_memory(at, out);
@@ -1569,11 +1593,9 @@ void Core::run_memory(Mono at, Outputs& out) {
     // MEM §13.2: the lived layer at quiet moments only: no journal job waits, 30 s of calm, no conversation with the
     // NPC open, and at most one update per NPC per 2 h of play.
     if (at < *calm_since_ + 30000) return;
-    const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
     const std::optional<std::string> partner = conversation_.partner();
     for (const auto& [persona, due] : lived_due_) {
-      if (!due.due() || (partner && *partner == persona)) continue;
-      if (const auto next = lived_next_.find(persona); next != lived_next_.end() && pt < next->second) continue;
+      if (!due.due() || (partner && *partner == persona) || !lived_may(persona)) continue;
       MemoryRun run;
       run.lived = true;
       run.job.persona = persona;
@@ -1592,6 +1614,16 @@ void Core::run_memory(Mono at, Outputs& out) {
   store_.want_job_input(run.job.id);
   memory_run_ = std::move(run);
   store_.pump(at, out.db);
+}
+
+bool Core::lived_may(const std::string& persona) const noexcept {
+  const auto next = lived_next_.find(persona);
+  const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms) : 0;
+  return next == lived_next_.end() || pt >= next->second;
+}
+
+bool Core::lived_waiting() const noexcept {
+  return std::ranges::any_of(lived_due_, [this](const auto& d) { return d.second.due() && lived_may(d.first); });
 }
 
 void Core::on_job_input(const proto::db::JobInputResult& r, Mono at, Outputs& out) {
@@ -1631,7 +1663,7 @@ void Core::run_pools(Mono at, Outputs& out) {
   const bool local_talk = net_.dialogue_local && conversation_.state() != proto::ConvState::Closed;
   if (local_talk) pools_.yield(out.cancels);
   const bool allowed = out.ai_allowed && !state_.ai_paused;
-  const bool fight = !engaged_.empty() || (last_ && !last_->boss.bars.empty());
+  const bool fight = fighting() || (last_ && !last_->boss.bars.empty());
   const bool calm = state_.phase == Phase::InWorld && allowed && !fight && !local_talk;
   if (!calm) {
     pool_calm_since_.reset();

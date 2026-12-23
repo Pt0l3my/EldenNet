@@ -45,7 +45,7 @@ constexpr std::array<std::string_view, 6> kChanges = {"phase", "gate_opened", "g
 constexpr std::array<std::string_view, 5> kCommands = {"noop", "set_watch_flags", "set_tracked", "resolve_text",
                                                        "resolve_params"};
 
-constexpr std::array<Key, 92> kKeys = {{
+constexpr std::array<Key, 97> kKeys = {{
     {"t", Type::Unsigned},
     {"k", Type::Word, Type::Object, kKinds},
     // header
@@ -69,6 +69,7 @@ constexpr std::array<Key, 92> kKeys = {{
     {"faults", Type::Unsigned},
     {"task_us_last", Type::Unsigned},
     {"task_us_p99", Type::Unsigned},
+    {"strikers_known", Type::Boolean},
     {"session", Type::Object},
     {"role", Type::Word, Type::Object, kRoles},
     {"is_my_world", Type::Boolean},
@@ -76,6 +77,9 @@ constexpr std::array<Key, 92> kKeys = {{
     {"player_set_len", Type::Unsigned},
     {"anticheat", Type::Boolean},
     {"ersc_loaded", Type::Boolean},
+    {"carries_role", Type::Boolean},
+    {"carries_my_world", Type::Boolean},
+    {"carries_lobby", Type::Boolean},
     {"life", Type::Object},
     {"main_player", Type::Boolean},
     {"screen", Type::Word, Type::Object, kScreens},
@@ -110,6 +114,7 @@ constexpr std::array<Key, 92> kKeys = {{
     {"riding", Type::Boolean},
     {"locked_on", Type::Unsigned},
     {"last_hit_by", Type::Unsigned},
+    {"felled_by", Type::Unsigned},
     {"throw_state", Type::Unsigned},
     {"roundtable", Type::Boolean},
     {"statuses", Type::Array, Type::Word, kStatuses},
@@ -253,6 +258,7 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
   w.end_array();
   w.number("task_us_last", s.health.task_us_last);
   w.number("task_us_p99", s.health.task_us_p99);
+  w.boolean("strikers_known", s.health.strikers_known);
   w.end_object();
   w.begin_object("session");
   w.word("role", name_of(s.session.role, kRoles));
@@ -261,6 +267,10 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
   w.number("player_set_len", s.session.player_set_len);
   w.boolean("anticheat", s.session.anticheat);
   w.boolean("ersc_loaded", s.session.ersc_loaded);
+  // Said only where the table does not carry one: left out, it is carried (O230).
+  if (!s.session.carries_role) w.boolean("carries_role", false);
+  if (!s.session.carries_my_world) w.boolean("carries_my_world", false);
+  if (!s.session.carries_lobby) w.boolean("carries_lobby", false);
   w.end_object();
   w.begin_object("life");
   w.boolean("main_player", s.life.main_player);
@@ -298,6 +308,7 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
     w.boolean("riding", p.riding);
     if (p.locked_on) w.number("locked_on", p.locked_on->raw);
     if (p.last_hit_by) w.number("last_hit_by", p.last_hit_by->raw);
+    if (p.felled_by) w.number("felled_by", p.felled_by->raw);
     w.number("throw_state", p.throw_state);
     w.boolean("roundtable", p.roundtable);
     statuses(w, p.statuses);
@@ -344,6 +355,7 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
     meter(w, "hp", c.hp);
     w.boolean("dead", c.dead);
     if (c.last_hit_by) w.number("last_hit_by", c.last_hit_by->raw);
+    if (c.felled_by) w.number("felled_by", c.felled_by->raw);
     w.signed_number("recv_dmg_type", c.recv_dmg_type);
     w.number("throw_state", c.throw_state);
     if (std::isfinite(c.dist_m)) w.real("dist_m", c.dist_m);
@@ -550,6 +562,7 @@ bool read_snap(const Json& j, RecordedLine& out) {
   }
   s->health.task_us_last = narrow<std::uint32_t>(unsigned_of(*health, "task_us_last"));
   s->health.task_us_p99 = narrow<std::uint32_t>(unsigned_of(*health, "task_us_p99"));
+  if (health->contains("strikers_known")) s->health.strikers_known = bool_of(*health, "strikers_known");
   if (const auto session = j.find("session"); session != j.end() && session->is_object()) {
     s->session.role = static_cast<proto::MultiplayRole>(index_of(*session, "role", kRoles).value_or(0));
     s->session.is_my_world = bool_of(*session, "is_my_world");
@@ -557,6 +570,9 @@ bool read_snap(const Json& j, RecordedLine& out) {
     s->session.player_set_len = narrow<std::uint8_t>(unsigned_of(*session, "player_set_len"));
     s->session.anticheat = bool_of(*session, "anticheat");
     s->session.ersc_loaded = bool_of(*session, "ersc_loaded");
+    s->session.carries_role = !session->contains("carries_role") || bool_of(*session, "carries_role");
+    s->session.carries_my_world = !session->contains("carries_my_world") || bool_of(*session, "carries_my_world");
+    s->session.carries_lobby = !session->contains("carries_lobby") || bool_of(*session, "carries_lobby");
   }
   if (const auto life = j.find("life"); life != j.end() && life->is_object()) {
     s->life.main_player = bool_of(*life, "main_player");
@@ -593,6 +609,7 @@ bool read_snap(const Json& j, RecordedLine& out) {
     pl.riding = bool_of(*p, "riding");
     if (p->contains("locked_on")) pl.locked_on = proto::ChrHandle{unsigned_of(*p, "locked_on")};
     if (p->contains("last_hit_by")) pl.last_hit_by = proto::ChrHandle{unsigned_of(*p, "last_hit_by")};
+    if (p->contains("felled_by")) pl.felled_by = proto::ChrHandle{unsigned_of(*p, "felled_by")};
     pl.throw_state = narrow<std::uint8_t>(unsigned_of(*p, "throw_state"));
     pl.roundtable = bool_of(*p, "roundtable");
     pl.statuses = statuses_of(*p);
@@ -637,6 +654,7 @@ bool read_snap(const Json& j, RecordedLine& out) {
       ch.hp = meter_of(c, "hp");
       ch.dead = bool_of(c, "dead");
       if (c.contains("last_hit_by")) ch.last_hit_by = proto::ChrHandle{unsigned_of(c, "last_hit_by")};
+      if (c.contains("felled_by")) ch.felled_by = proto::ChrHandle{unsigned_of(c, "felled_by")};
       ch.recv_dmg_type = static_cast<std::int32_t>(signed_of(c, "recv_dmg_type"));
       ch.throw_state = narrow<std::uint8_t>(unsigned_of(c, "throw_state"));
       ch.dist_m = real_of(c, "dist_m");

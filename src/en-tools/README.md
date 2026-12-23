@@ -1,7 +1,7 @@
 # en-tools: eldennet-engine
 
 The command-line host that runs EldenNet's engine outside the game (ARCH §12.3), C++20, MIT. One program,
-`eldennet-engine`, with a subcommand each: `render-prompt`, `chat`, `decide`, `probe`, `models`, the devkit's
+`eldennet-engine`, with a subcommand each: `render-prompt`, `chat`, `decide`, `speed`, `probe`, `models`, the devkit's
 `probe-exe` and `lint`, the spikes' `rec-stats`, `replay` and `spike-report`, Augur's `golden` (this file's subject),
 which also checks the prompt goldens, the lint's `lexicon`, and the first conversation's `eval` and `mockllm`.
 `eldennet-engine <command> --help` lists a command's options.
@@ -225,17 +225,17 @@ pattern holds a byte string quoted in `docs/research/` needs the design branch's
 ## foes-sheet (probe builds only)
 
 ```
-eldennet-engine foes-sheet [--folder <the folder of lodestar-found.json>]
+eldennet-engine foes-sheet [--job <the job's id>] [--folder <the folder of lodestar-found.json>]
 ```
 
-The contact sheet of a run of the foes watch (plan 19): one static page, `foes-sheet.html`, written beside the
+The contact sheet of a run of the foes watch (plan 19, and every focused job): one static page, `foes-sheet.html`, written beside the
 round's report, that lays each picture of the game's window beside the report's row of the moment it was taken
 for. It reads the report, which must pass `lint --report` first, and the names of the files in the `shots` folder
 beside it; it opens no picture. The page holds numbers and our own labels only (every number written anew, every
 label one of our own list), has no script and no outside resource, and links only to a file whose name passes the
 pictures' own rule (`en::proto::watch::shot_parts`); other names are counted and left out. The page of an earlier
 run is removed first, so a run that gives none leaves none behind. Without `--folder` (Windows) it finds the
-read-only round's folder as the launcher does. Exit 0 with the page written, 1 with none, 2 for a wrong call.
+read-only round's folder as the launcher does. `--job` names the folder of a focused job's last run in it. Exit 0 with the page written, 1 with none, 2 for a wrong call.
 
 The command and its page writer (`probe/`) are compiled into the tool only where `EN_PROBE` is on, as the
 launcher's capture is; `tools_foes_sheet_check` holds every built tool to that by its bytes. The page stays on the
@@ -801,6 +801,32 @@ written line would replace. Three replies to each on every server: one jobpack, 
 server and no model and is read by hand first; the score joins the two and holds each model to seven bars set before
 any reply was seen. `lib/eval_callout.hpp` has the set's schema.
 
+## speed: how soon a cloud preset's models answer (O88, O229; ARCH §11.4; DESIGN §1.4)
+
+```
+eldennet-engine speed --replies <x1.jobpack.json> --shouts <q9-callout.jobpack.json>
+                      [--count N] [--gap MS] [--preset <id>] [--models <models.toml>] [--out <report.json>]
+```
+
+What stands before a release with a cloud preset: its first words, from a player's own connection. The command sends N
+prompts of each pack (20 when not given, at most 40, spread evenly over it) one after another, `--gap` apart (a
+second), through the game's own client: the preset's models, each slot's time limits, its retry and its second request,
+so that a time here is the time a player would wait. The packs are the ones `eval --set tests/x1/x1.toml --jobpack` and
+`eval --set tests/q9/q9.toml --jobpack` write: real prompts at their real length. One of the two is enough.
+
+It prints each call's times, then for each job the middle value and the one that 9 calls in 10 stayed within. A call
+with no answer counts as the slowest of all. The aims are the design's (DESIGN §1.4, C5; O128): a reply's first
+sentence, which stands for its first page, within 1.6 s in the middle and 3.0 s for 9 in 10; the whole answer to a
+shout within 1.5 s and 2.5 s, and its first word within 1.5 s for 9 in 10 (ARCH §11.4).
+
+The provider's key is asked for once the packs and the preset have been read. It is not shown as it is typed, it is
+written to no file, and it goes nowhere but in the requests' own header. `--out` writes a report of times, counts and
+the models' names: no prompt, no answer, no key. The run stops at the first call the provider refuses (a wrong key, a
+model it does not have), since the rest would fail the same way.
+
+Exit codes: 0 every call was made, whatever it took; 1 stopped early, or this build has no HTTP transport; 2 a usage or
+file error, or no key.
+
 ## gal/ for the owner's 2.7.2.0 WW (R0c's leads)
 
 The repository's `gal/` holds what R0c, the second offline run (2026-11-16), gave (its idiom until 2026-11-21 only,
@@ -835,6 +861,13 @@ line and key, the recorded model with the live ids, and every conversation scena
 `--llm recorded` to a report, every expectation holding, with a summary that holds no line of the conversation; the
 regeneration, the deflection and the pager's cap in their scenarios' turns; and the pilot at two states, the same
 scenario failing by index with the world left fresh, and an unknown state named as the scenario's error.
+
+CTest's `en_tools_long_play` (`tests/long_play_test.py`) is a long play on the runners' clock, for what must not grow
+with the hours played: 3 and 30 hours of talk with the store (a visit every half hour, its journal and longer record
+written by a scripted model), and 1 and 4 hours of fights (a camp of five every two minutes, new handles each time).
+Every run must hold its expectations and leave no memory job waiting, and the longer of each two may hold only a few
+megabytes more than the shorter and take no longer for an hour of play. `--talk` and `--fights` take other lengths, in
+hours.
 
 Its `test_probes.cpp` holds C11's and C14's sets: the shipped sets' lint and what each prompt rendered (C14's counts,
 36 cued and 60 uncued replies, 18 with a since-line; each cue slot's cue; the arm's six cue slots, each right after

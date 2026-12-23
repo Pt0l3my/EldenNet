@@ -1,9 +1,9 @@
 /* The devkit's reader behind a plain C interface: eldennet-devkit.dll, for DataPiler's own helper process on the
  * player's PC and for nothing else (EldenNet O75 and O79; DataPiler DP39 and its design 0003).
  *
- *   It hands over what a reader made of a file: a text by its table and its number, or the numbers of what stands in a
- *   map. It never hands over a file, takes no path within the archives and lists none. What it hands over is the
- *   game's: it is for the player's own PC, and the caller's own rules keep it there.
+ *   It hands over what a reader made of a file: a text by its table and its number, the numbers of what stands in a
+ *   map, or a map tile's pixels. It never hands over a file, takes no path within the archives and lists none. What
+ *   it hands over is the game's: it is for the player's own PC, and the caller's own rules keep it there.
  *   It reads the player's install alone and changes nothing. The archives' keys are found in the player's own
  *   executable at each en_dk_open, stay in memory and are never handed over. The Oodle library is the one in the
  *   game's folder.
@@ -19,7 +19,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 2u
+#define EN_DK_ABI 4u
 
 #ifdef __cplusplus
 extern "C" {
@@ -85,10 +85,46 @@ typedef struct en_dk_place_count {
   uint32_t parts;   /* in it, of every type */
   uint32_t given;   /* handed over */
   uint32_t odd;     /* of them, characters whose block begins as no other's does: their row and talk may be wrong */
+  uint32_t through; /* 1 when the file was read to its end: the counts above and below are of the whole file then */
+  uint32_t models;  /* that the file names */
+  uint32_t characters;   /* of them, characters' by their names: with 0 no character can stand in the map */
+  uint32_t models_amiss; /* models whose number within their type isn't the next one of that type */
+  uint32_t parts_amiss;  /* parts, likewise */
+  uint32_t strange;      /* characters whose model is none, or no character's */
 } en_dk_place_count;
 
 /* `place` is valid for this call alone. Answer 0 to go on, anything else to stop. */
 typedef int32_t (*en_dk_take_place)(void* context, const en_dk_place* place);
+
+/* A place on one of the game's map sheets, and the pieces of the map that touch it. The game draws there the tile whose
+ * `pieces` are these, less those that the player hasn't found. */
+typedef struct en_dk_mask {
+  uint32_t sheet, level;
+  uint32_t column, row; /* the row counted from below */
+  uint32_t exists;      /* 0 when the game draws nothing there */
+  uint32_t pieces;      /* one bit each */
+} en_dk_mask;
+
+typedef struct en_dk_mask_count {
+  uint32_t sheets;  /* read */
+  uint32_t refused; /* sheets whose list is none this reader knows */
+  uint32_t why;     /* the first refusal's EN_DK_ number, EN_DK_OK for none */
+  uint32_t given;   /* handed over */
+} en_dk_mask_count;
+
+/* `mask` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_mask)(void* context, const en_dk_mask* mask);
+
+/* The map alone, for drawing it: all that lies outside the map is wholly see-through, and all that is map is opaque.
+ * The game's tiles hold more: the dark ground a sheet lies on, a strip of it in a corner of its own, and the shade
+ * round the maps underground. EN_DK_TILE_WHOLE gives the tile as the game has it, for checks. */
+enum { EN_DK_TILE_MAP = 0, EN_DK_TILE_WHOLE = 1 };
+
+typedef struct en_dk_picture {
+  uint32_t width, height; /* in pixels, after it was made smaller */
+  uint32_t bytes;         /* 4 for each pixel */
+  uint32_t seen;          /* pixels written that aren't wholly see-through; 0 for a tile with nothing to draw */
+} en_dk_picture;
 
 #ifndef EN_DK_API
 #define EN_DK_API
@@ -115,11 +151,25 @@ EN_DK_API int32_t en_dk_text(en_dk_game* game, const char* language, uint32_t bi
  * m60_43_39_00. `types` asks for the kinds wanted: bit n for type n, so 1 << 2 for characters; a type above 31 is never
  * handed over. A map there is none of answers EN_DK_NOT_FOUND, and that takes about a millisecond. `count` as above.
  *
- * A file of a version this reader was never checked against answers EN_DK_UNSUPPORTED, with the version in the count.
- * When it reads as the known ones do, its parts are handed over all the same: for finding out whether they are right,
- * and for nothing else. */
+ * This reader was checked against files of the versions 73 and 74. One of another version is read like them when the
+ * file itself bears the form out: read to its end, with models_amiss, parts_amiss and strange at 0. If not, the answer
+ * is EN_DK_UNSUPPORTED, with the version in the count, and what could be read is handed over all the same: for finding
+ * out whether it is right, and for nothing else. */
 EN_DK_API int32_t en_dk_places(en_dk_game* game, uint32_t map, uint32_t types, en_dk_take_place take, void* context,
                                en_dk_place_count* count);
+
+/* Hands over every place of every map sheet, sheet by sheet and in the file's order. `count` as above. */
+EN_DK_API int32_t en_dk_masks(en_dk_game* game, en_dk_take_mask take, void* context, en_dk_mask_count* count);
+
+/* One tile's picture, `shrink` times smaller each way (1, 2, 4 or 8): written to `pixels`, which has room for `room`
+ * bytes, as red, green, blue and alpha, a byte each, row by row from the top. `picture` is filled in as soon as the
+ * size is known. With too little room nothing is written, and the answer is EN_DK_TOO_LARGE; `pixels` may be NULL when
+ * `room` is 0. A tile there is none of answers EN_DK_NOT_FOUND. The game reads the list of its tiles at the first call,
+ * and keeps it. `what` is one of EN_DK_TILE_; where the map ends is known for the sheets and levels the game draws, and
+ * EN_DK_TILE_MAP answers EN_DK_UNSUPPORTED for any other. */
+EN_DK_API int32_t en_dk_tile(en_dk_game* game, uint32_t sheet, uint32_t level, uint32_t column, uint32_t row,
+                             uint32_t pieces, uint32_t what, uint32_t shrink, uint8_t* pixels, uint32_t room,
+                             en_dk_picture* picture);
 
 #ifdef __cplusplus
 }

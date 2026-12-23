@@ -23,6 +23,9 @@ struct WorldOptions {
   bool texts = true;   // the text store holds tables
   bool far_roster = false;  // the roster is a large object with its fields 0x10000 bytes in (the layout's far fields)
   bool clock_bits = false;  // the clock is one 64-bit word: the hour 5 bits from bit 34, the minute 6 from bit 39
+  bool strikers = true;     // the layout has a place for last_hit_by
+  std::uint32_t param_rows = 3;  // the rows of the one it holds, and the layout's word of them
+  std::uint32_t text_groups = 1;  // the groups of text table 5 (two ids each, from 7001 on, ten apart)
 };
 
 enum class Move : std::uint8_t { Poison, Free, Keep };
@@ -66,6 +69,11 @@ class FakeWorld {
   std::vector<std::uint64_t> npc_handles;
   std::uint64_t player_handle = 0;
   std::uint64_t near = 0;      // the near list's array
+  // Another copy of the param table's block, its header, references and rows all as they should be.
+  std::uint64_t make_params(std::uint32_t rows);
+
+  std::uint64_t vault = 0, param_holder = 0, param_block = 0;  // the param store, the second word on, the one block
+  std::uint64_t text_list = 0, text_block = 0;  // what the text store's word leads to; and text table 5
   std::uint64_t holder = 0;    // the flag blocks' holder (mode 1)
   std::uint64_t free_block = 0;  // a block reached by address (mode 2)
 

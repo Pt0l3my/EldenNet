@@ -67,6 +67,7 @@ ReadHealth sample_health() {
   h.of(Group::Status) = {GroupState::Untested, false, 0};
   h.task_us_last = 187;
   h.task_us_p99 = 412;
+  h.strikers_known = false;
   return h;
 }
 
@@ -88,6 +89,7 @@ Player sample_player() {
   p.riding = true;
   p.locked_on = handle(2);
   p.last_hit_by = handle(3);
+  p.felled_by = handle(4);
   p.throw_state = 4;
   p.roundtable = true;
   p.statuses = bit_of(Status::Frostbite) | bit_of(Status::DeathBlight);
@@ -109,6 +111,7 @@ Chr sample_chr(std::uint32_t n) {
   c.hp = {n * 10, n * 10 + 5};
   c.dead = n % 2 == 1;
   if (n % 3 == 0) c.last_hit_by = handle(n);
+  if (n % 4 == 1) c.felled_by = handle(n + 1);
   c.recv_dmg_type = -static_cast<std::int32_t>(n);
   c.throw_state = static_cast<std::uint8_t>(n % 6);
   c.dist_m = 0.5f * static_cast<float>(n);
@@ -187,6 +190,7 @@ TEST_CASE("every snapshot type survives a round trip, every field away from its 
   round_trip(Capabilities{bit_of(Group::Session) | bit_of(Group::Text) | bit_of(Group::Status)});
   round_trip(Meter{1, 2});
   round_trip(Session{MultiplayRole::Invader, true, LobbyState::Joined, 4, true, false});
+  round_trip(Session{MultiplayRole::Unknown, false, LobbyState::Unknown, 1, false, true, false, false, false});
   round_trip(Life{true, Screen::Title, std::nullopt});
   round_trip(sample_player());
   round_trip(Place{std::nullopt, RegionKey{}, false, true});

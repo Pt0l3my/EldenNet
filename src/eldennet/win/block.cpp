@@ -206,6 +206,11 @@ std::uint32_t probe_plan() noexcept {
   return b == nullptr ? 0 : b->probe_plan.load(std::memory_order_acquire);
 }
 
+w::Job probe_job() noexcept {
+  const w::Block* b = opened();
+  return b == nullptr ? w::Job{} : w::job_of(*b);
+}
+
 void probe_gathered(std::uint32_t word) noexcept {
   if (w::Block* b = opened()) b->probe_gathered.store(word, std::memory_order_release);
 }

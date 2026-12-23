@@ -219,8 +219,8 @@ stroke  rule          340, 989 1540x190  r5 w1 clip1
 text    gold          365,1009   67x20   clip1 glyphs 7 "Storage"
 text    ink.faint    1842,1009    8x25   clip1 glyphs 1 "-"
 line    rule          365,1044 1490x1    clip1
-text    ink.hi        365,1060   75x28   clip1 glyphs 8 "Database"
-text    ink.body      862,1062  608x25   clip1 glyphs 59 "None in this version: what is said stays in memory until the game closes"
+text    ink.hi        365,1060   75x28   clip1 glyphs 8 "Memories"
+text    ink.body      862,1062  683x25   clip1 glyphs 64 "No file is open: each character's are in a file of its own, opened as you play it"
 line    rule          365,1104 1490x1    clip1
 text    ink.hi        365,1120  131x28   clip1 glyphs 12 "Kept in memory"
 text    ink.body      862,1122  489x25   clip1 glyphs 50 "0 entries from this session's conversations, 4,096 at most"

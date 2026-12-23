@@ -1,6 +1,7 @@
 // The watch block's helpers (watch.hpp; O71, O90).
 #include "en/proto/watch.hpp"
 
+#include <algorithm>
 #include <cstdio>
 
 namespace en::proto::watch {
@@ -132,6 +133,27 @@ void initialise(Block& b, std::uint32_t game_pid) noexcept {
 bool valid(const Block& b) noexcept {
   return b.header.magic.load(std::memory_order_acquire) == kMagic && b.header.version == kVersion &&
          b.header.size == sizeof(Block);
+}
+
+void set_job(Block& b, const Job& job) noexcept {
+  b.probe_job_id.fill('\0');
+  const std::size_t n = std::min(job.id.size(), b.probe_job_id.size() - 1);
+  std::copy_n(job.id.data(), n, b.probe_job_id.data());
+  b.probe_job_sha256 = job.sha256;
+  b.probe_job_again.store(job.again, std::memory_order_relaxed);
+  b.probe_job_sheet.store(job.sheet ? 1 : 0, std::memory_order_relaxed);
+  b.probe_job_sum.store(job.sum, std::memory_order_release);
+}
+
+Job job_of(const Block& b) noexcept {
+  Job job;
+  job.sum = b.probe_job_sum.load(std::memory_order_acquire);
+  job.again = b.probe_job_again.load(std::memory_order_relaxed);
+  job.sheet = b.probe_job_sheet.load(std::memory_order_relaxed) != 0;
+  const auto end = std::find(b.probe_job_id.begin(), b.probe_job_id.end(), '\0');
+  job.id = std::string_view(b.probe_job_id.data(), static_cast<std::size_t>(end - b.probe_job_id.begin()));
+  job.sha256 = b.probe_job_sha256;
+  return job;
 }
 
 void set_module_name(Crash& c, const wchar_t* name, std::size_t length) noexcept {

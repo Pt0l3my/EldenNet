@@ -306,6 +306,7 @@ struct MemoryFacts {
   std::uint16_t current = 1;
   std::vector<JourneyFacts> journeys;  // in order
   std::map<std::uint64_t, std::vector<LineFacts>> transcripts;  // the conversations read, by id
+  std::uint64_t bytes = 0;  // the open file's size, for System › Performance
   std::uint32_t backups = 0;
   std::vector<LocalTime> backup_times;  // newest first, in the PC's own time zone (the DLL converts them, O148)
   proto::SeenEvents seen;  // what the Tarnished perceived lately, from the core at each wake

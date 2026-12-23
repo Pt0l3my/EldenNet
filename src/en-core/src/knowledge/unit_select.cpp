@@ -277,6 +277,33 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     }
     return s;
   };
+  // "What is this place?" holds no word of any topic (Lore's e357). Once the newest line asks of the place itself, the
+  // words of the active stage's `where` count for what is about its region: a little less than what the line names, and,
+  // as all that merely stands around, bringing no neighbours.
+  std::optional<Spoken> where;
+  std::string here;
+  if (subject < personas_.size() && subject < view.personas.size() && view.personas[subject] < personas_[subject].stages.size() &&
+      std::any_of(here_.begin(), here_.end(), [&](const auto& phrase) { return phrase_in(phrase, newest.words); })) {
+    const KnowledgePersona::StageInfo& stage = personas_[subject].stages[view.personas[subject]];
+    // "here" is the ground of the meeting (NPC §3.1): the Tarnished's region, else the last one its stages gave.
+    const std::string region = stage.at != "here" ? stage.at : fs.region.value_or(stage.named);
+    if (!stage.where.empty() && !region.empty()) {
+      where.emplace(stage.where, aliases_);
+      here = "region:" + region;
+    }
+  }
+  const auto of_here = [&](const OpenUnit& u) {
+    if (!where || std::find(u.subjects.begin(), u.subjects.end(), here) == u.subjects.end()) return 0;
+    std::vector<const Term*> counted;
+    for (const std::string& t : u.topics) {
+      const Term& term = term_of(t);
+      if (term.score != 0 || term.words.empty() || !where->holds(term.words)) continue;  // named: counted by the talk
+      const bool again = std::any_of(counted.begin(), counted.end(),
+                                     [&](const Term* c) { return same_phrase(c->words, term.words); });
+      if (!again) counted.push_back(&term);
+    }
+    return std::min(static_cast<int>(counted.size()) * kPickHere, kPickHereMost);
+  };
   const auto shown = [&](std::string_view id) {
     return std::find(talk.shown_last.begin(), talk.shown_last.end(), id) != talk.shown_last.end();
   };
@@ -374,7 +401,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   std::vector<std::string_view> beside;   // the entries their `see` names
   for (const OpenUnit& u : open) {
     if (u.block != UnitBlock::Known || u.mode != UnitMode::Topic || !u.certainty) continue;
-    const Scored s{&u, said(u.topics), meets(u)};
+    Scored s{&u, said(u.topics), meets(u)};
+    s.met.around += of_here(u);
     scored.push_back(s);
     if (s.talk > 0) {
       for (const std::string& k : u.subjects) keep(k);

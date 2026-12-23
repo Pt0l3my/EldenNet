@@ -181,12 +181,6 @@ std::string version_word(std::uint32_t v) {
          std::to_string(GRACEUI_VERSION_PATCH(v));
 }
 
-std::string build_word(const Shell& s) {
-  if (!s.game_version_known) return "unknown";
-  const auto& v = s.game_version;
-  return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]) + "." + std::to_string(v[3]);
-}
-
 en::overlay::WorldInputs::Where where_of(en::core::Phase p) noexcept {
   using Where = en::overlay::WorldInputs::Where;
   switch (p) {
@@ -347,6 +341,7 @@ en::overlay::Unclean unclean_of(en::core::Unclean u) noexcept {
     case en::core::Unclean::Gap: return U::Gap;
     case en::core::Unclean::SessionFailed: return U::SessionFailed;
     case en::core::Unclean::AntiCheat: return U::AntiCheat;
+    case en::core::Unclean::CoopMod: return U::CoopMod;
     case en::core::Unclean::NotSolo: return U::NotSolo;
     case en::core::Unclean::Lobby: return U::Lobby;
     case en::core::Unclean::Loading: return U::Loading;
@@ -391,7 +386,7 @@ void fill_space(const Shell& s, const en::core::Core& core, const en::proto::Wor
   banner = cs.banner ? en::core::banner_text(*cs.banner, build_word(s), core.banner_detail()) : std::string();
   f.stop_text = banner;
   f.where = place_of(cs.phase);
-  f.gate_open = cs.gate_open;
+  f.gate_open = may_call(s, core);
   f.gate_why = unclean_of(cs.gate_why);
   f.dormant = cs.dormant;
   f.badge = cs.badge;
@@ -748,22 +743,26 @@ void log_ui(const en::proto::UiEvent& e) {
 
 void connect_overlay(Shell& s, bool banner_path) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
-    if (!s.settings.overlay_connect) {
+    const bool off_game = s.host != nullptr;  // the dashboard alone (proposal 0014 §4): the browser's view, no Mark, no F11
+    if (!s.settings.overlay_connect && !off_game) {
       log(Line("connect").flag("skipped", true).word("why", "off"));
       return;
     }
     const en::overlay::Found found = en::overlay::find();
     en::overlay::Options options;
     options.version = kVersion;
-    options.view = s.settings.debug_panel;
+    options.view = s.settings.debug_panel && !off_game;
     // The Mark's hotkey: in a development session (debug.panel), or when the launcher's console holds Pause, which
     // then hands the Marks over to it (later launchers' consoles are taken up on T6).
-    options.mark = s.settings.debug_panel || block::mark_source() == w::MarkSource::Launcher;
+    options.mark = (s.settings.debug_panel || block::mark_source() == w::MarkSource::Launcher) && !off_game;
     // EldenNet's space for both views; on the banner path (ConnectB, a refused gate or anti-cheat) for the game's view
     // alone, so that the browser never gets it there (PAGES §4.4, GraceUI §7.2 item 1).
-    options.space_views = banner_path ? GRACEUI_VIEW_GAME : GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
+    options.space_views = off_game      ? GRACEUI_VIEW_BROWSER
+                          : banner_path ? GRACEUI_VIEW_GAME
+                                        : GRACEUI_VIEW_GAME | GRACEUI_VIEW_BROWSER;
+    options.closed = off_game;
     // The conversation's surfaces (WHY§364, part C), on the main path alone: at L1 nothing speaks.
-    if (!banner_path && found.api) {
+    if (!banner_path && !off_game && found.api) {
       options.surfaces = true;
       options.fonts = grace_fonts(found.api.table());
     }
@@ -771,7 +770,8 @@ void connect_overlay(Shell& s, bool banner_path) noexcept {
     en::overlay::Overlay* o = en::overlay::Overlay::connect(found.api, options, r);
     Line l("connect");
     l.flag("ok", o != nullptr).word("outcome", en::overlay::to_string(r.outcome));
-    l.word("path", banner_path ? "banner" : "main").word("how", how_word(found.how)).num("looks", found.attempts);
+    l.word("path", off_game ? "off_game" : banner_path ? "banner" : "main");
+    l.word("how", how_word(found.how)).num("looks", found.attempts);
     l.num("look_ms", found.ms).flag("installed", found.installed).word("graceui", version_word(r.graceui_version));
     l.num("status", r.status).num("reason", r.reason).word("view", r.view).flag("mark", r.mark);
     l.flag("mark_bound", r.mark_bound).flag("world", r.world).num("pages", r.pages);
@@ -922,10 +922,11 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       fill_space(s, core, latest, tripped, o.graceui_version(), banner_words, facts);
       facts.settings_kept = space->file_read;
       if (const en::overlay::Surfaces* sf = o.surfaces()) facts.talk_key = sf->key_words();
-      facts.ai = ai_tick(s, cs.gate_open, space->space);
-      facts.characters = profiles_facts(s, core, cs.gate_open);  // Characters › Named NPCs (profiles.cpp)
+      facts.ai = ai_tick(s, facts.gate_open, space->space);
+      facts.characters = profiles_facts(s, core, facts.gate_open);  // Characters › Named NPCs (profiles.cpp)
       facts.types = types_facts(core);  // Characters › NPC types, from the same content and the player's [allow]
       facts.memory = memory_facts();  // the memory pages (memory.cpp), from the store and the core
+      facts.saved = saved_facts(s);   // and, with the game closed, whose they may be
       // Content packs (PAGES §4.6.9): the loads recorded so far (conversation.cpp, profiles.cpp); none before one.
       facts.content = s.content_view.revision != 0 ? &s.content_view : nullptr;
       // AI › Requests and Home's Model calls (the record, ai.cpp), and Pause AI's state as the core holds it (D15).

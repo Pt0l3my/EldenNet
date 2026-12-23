@@ -249,6 +249,8 @@ class WorldModel {
   // alone until S7 shows which live teams fight beside it.
   [[nodiscard]] static SideId side_of(const Tracker& t) noexcept;
   [[nodiscard]] bool in_combat() const noexcept;
+  // When a blow last fell either way, or an engagement last stood: a calm is counted from here.
+  [[nodiscard]] const std::optional<Mono>& last_combat_signal() const noexcept { return last_combat_signal_; }
   // A character's combat: engaged with the Tarnished at the gate's confidence or more.
   [[nodiscard]] static bool combatant(const Tracker& t) noexcept { return t.eng.on && t.eng.conf >= kConfGate; }
   // The highest HP fraction over the last `window` ms minus the current one: how hard the subject was hit.

@@ -1,6 +1,7 @@
-// T10, the watcher (dll.hpp; ARCH §1.2, §5.3, §11.6). Every 60 s: the module clause of the anti-cheat check again, and
-// whether Seamless Co-op's ersc.dll is loaded (C14's atomics, which the core's gate reads through each snapshot's
-// session). And the overrides folder while the game runs, from what T1 read of it:
+// T10, the watcher (dll.hpp; ARCH §1.2, §5.3, §11.6). Every 60 s, and every 5 s in its first two minutes, while other
+// mods are still being loaded: the module clause of the anti-cheat check again, and whether Seamless Co-op's ersc.dll is
+// loaded (C14's atomics, which the core's gate reads through each snapshot's session). And the overrides folder while
+// the game runs, from what T1 read of it:
 //
 // - Windows signals a change in the folder or below it, and a folder made, removed or renamed beside it, so that one
 //   made after the start is watched too. Once the changes rest (settle.hpp), the whole folder is read again as T1 read
@@ -34,6 +35,8 @@ namespace {
 namespace ec = en::core;
 
 constexpr std::uint64_t kPeriodMs = 60'000;
+constexpr std::uint64_t kFirstPeriodMs = 5'000;  // as long as the gate's own hold, so that no world opens unlooked at
+constexpr std::uint64_t kFirstMs = 120'000;
 constexpr int kUnreadTries = 3;  // reads more of a folder where one more file could not be read than before
 constexpr DWORD kFileChanges =
     FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_SIZE | FILE_NOTIFY_CHANGE_LAST_WRITE;
@@ -117,9 +120,14 @@ void config_again(Shell& s) {
 }
 
 void look_at_modules(Shell& s) {
+  const auto modules = module_names();
+  if (!modules) {  // no answer is not "none": what was seen stands, and the next look asks again
+    log(en::shell::Line("modules").flag("read", false), en::shell::LogLevel::Warn);
+    return;
+  }
   bool anticheat = false;
   bool ersc = false;
-  for (const std::wstring& m : module_names()) {
+  for (const std::wstring& m : *modules) {
     anticheat = anticheat || en::shell::anticheat_module(m);
     ersc = ersc || en::shell::ersc_module(m);
   }
@@ -127,7 +135,11 @@ void look_at_modules(Shell& s) {
     log(en::shell::Line("anticheat").word("when", "later").flag("hit", true), en::shell::LogLevel::Warn);
     SetEvent(s.wake);
   }
-  if (ersc != s.ersc.exchange(ersc)) log(en::shell::Line("ersc").flag("loaded", ersc));
+  // Neither is forgotten once seen, so that nothing reopens the gate in a session that had one (O230).
+  if (ersc && !s.ersc.exchange(true)) {
+    log(en::shell::Line("ersc").flag("loaded", true), en::shell::LogLevel::Warn);
+    SetEvent(s.wake);
+  }
 }
 
 DWORD WINAPI watcher_main(void* param) noexcept {
@@ -135,7 +147,8 @@ DWORD WINAPI watcher_main(void* param) noexcept {
     Shell& s = *static_cast<Shell*>(param);
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL);  // making the content is work, and can wait
     std::unique_ptr<Watched> w;
-    std::uint64_t next_look = since_ms() + kPeriodMs;
+    const std::uint64_t first = since_ms();
+    std::uint64_t next_look = first + kFirstPeriodMs;
     for (;;) {
 #if EN_PROBE
       if (s.round_left.load(std::memory_order_acquire)) {  // the round has left: nothing more is looked at
@@ -146,7 +159,7 @@ DWORD WINAPI watcher_main(void* param) noexcept {
       std::uint64_t now = since_ms();
       if (now >= next_look) {
         look_at_modules(s);
-        next_look = now + kPeriodMs;
+        next_look = now + (now - first < kFirstMs ? kFirstPeriodMs : kPeriodMs);
         if (w && !w->folder.up()) {  // a signal Windows ended: taken again where the folder is there
           w->folder.open(w->root, true, kFileChanges);
           if (w->folder.up()) w->settle.changed(now);

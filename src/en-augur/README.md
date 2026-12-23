@@ -158,6 +158,8 @@ through the catalogue's aliases; WHY§474) until Augur reads the catalogue and r
   only when it is the Tarnished (unseen beyond 20 m); another character's is unknown until S7. For the Tarnished struck,
   its `last_hit_by` names the attacker if that is a present character within 20 m, else the hit is unseen. An unseen
   hit names no attacker (`att` empty; its key says `unseen`, an unknown one `none`).
+- **Whose hand a death was at** (PlayerDied's killer, PersonaDied's `by_player`, KilledNear): the death's own mark,
+  `felled_by`, where the build tells it, else `last_hit_by`, which is a blow's and may name whoever struck last.
 - **The boss outcome.** `fight_id` is the session's ordinal of the fight (the start's EventId is not given when its key
   is made). Victory's evidence is a victory banner at any snapshot since the fight began (it may show before the bars
   go), Death's a PlayerDied emitted since; the earlier wins; Left when 10 s pass from the falling edge without either.

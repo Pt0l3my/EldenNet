@@ -694,7 +694,7 @@ TEST_CASE("oracle (MEM 8.3, 8.6): the eval's database files hold no text that mu
   // name, one no line types, and its files are read byte by byte, the WAL, backups and archives included.
   const std::string canary = "Quillfeather";
   for (const char* name : {"wren_and_kale.toml", "star_falls.toml", "older_save.toml", "kale_news.toml",
-                           "lantern-long-reply.toml"}) {
+                           "lantern-long-reply.toml", "felled_in_sight.toml"}) {
     CAPTURE(name);
     EvalScenario s = scenario(name);
     s.store = true;

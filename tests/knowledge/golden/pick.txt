@@ -16,6 +16,40 @@ always  fact    trade
 =2      fact    lore.figures.golden_lineage.godrick#lord
 =2      rumour  lore.places.liurnia.lake_country
 
+== kale_asked_of_this_place: kale at fresh
+always  fact    trade
+=3      fact    lore.places.limgrave.church
+=3      fact    lore.places.limgrave.church#anvil
+=3      fact    lore.places.limgrave.church#fire
+=3      fact    lore.places.limgrave.roads
+=3      rumour  lore.places.limgrave.roads#dragon
+=3      fact    lore.places.limgrave.roads#lie
+=3      fact    lore.places.limgrave.roads#soldiers
+
+== boggart_asked_where_they_are: boggart at lake_no_rune
+=4      fact    lore.places.liurnia.shallows
+=4      fact    lore.places.liurnia.shallows#boilprawn
+=4      fact    lore.places.liurnia.shallows#descent
+=4      fact    lore.places.liurnia.shallows#gate_town
+=4      fact    lore.places.liurnia.shallows#irith
+=4      fact    lore.places.liurnia.shallows#lobsters
+=4      fact    lore.places.liurnia.shallows#rose
+=3      fact    lore.places.liurnia.lake_country
+=3      fact    lore.places.liurnia.lake_country#academy
+=3      fact    lore.places.liurnia.lake_country#cliff_path
+
+== boggart_asked_of_the_academy_and_these_parts: boggart at lake_no_rune
+=7      fact    lore.places.liurnia.lake_country#academy
+=6      fact    lore.places.liurnia.shallows
+=6      fact    lore.places.liurnia.shallows#boilprawn
+=6      fact    lore.places.liurnia.shallows#descent
+=6      fact    lore.places.liurnia.shallows#gate_town
+=6      fact    lore.places.liurnia.shallows#irith
+=6      fact    lore.places.liurnia.shallows#lobsters
+=6      fact    lore.places.liurnia.shallows#rose
+=5      fact    lore.places.liurnia.lake_country
+=5      fact    lore.places.liurnia.lake_country#cliff_path
+
 == kale_asked_of_his_people: kale at fresh
 always  fact    trade
 =5      fact    lore.places.limgrave.church#fire

@@ -143,6 +143,12 @@ struct Simulated {
                                                             std::uint64_t drop_seed = 0,
                                                             const CardRow* cards = nullptr);
 
+// The same, each step handed on as it is made: an hour of play is 14,400 snapshots, some 190 MB held at once. `names`
+// holds everyone spawned so far whenever `play` is called. An action that can't be applied ends it with its error.
+[[nodiscard]] std::optional<ScnError> simulate_each(const Scenario& s, unsigned drop_percent, std::uint64_t drop_seed,
+                                                    const CardRow* cards, Names& names,
+                                                    const std::function<void(Step)>& play);
+
 // The expectations against the events, each failure as a line ("scn: line 12: expected ... ").
 [[nodiscard]] std::vector<std::string> check_expects(const Scenario& s, const std::vector<augur::Event>& events,
                                                      const Names& names);

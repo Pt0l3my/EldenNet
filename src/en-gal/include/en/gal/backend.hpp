@@ -10,6 +10,7 @@
 // back, never freed here (C5).
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -19,6 +20,7 @@
 
 #include "en/gal/discovery.hpp"
 #include "en/gal/foes.hpp"
+#include "en/gal/layout_look.hpp"
 #include "en/gal/guarded.hpp"
 #include "en/gal/health.hpp"
 #include "en/gal/roles.hpp"
@@ -83,6 +85,28 @@ struct GroupCheck {
 
 // The outcome of a tick of phase A.
 enum class PhaseA : std::uint8_t { Running, Passed, Failed };
+
+// What turned the params off (Engine's K351): in what the table at the place the layout gives is not the one it means.
+enum class ParamMiss : std::uint8_t {
+  None,
+  Count,   // its count of rows is not the layout's
+  Bounds,  // its rows' data begin among the row references, or end past the place where the block says they do
+  Size,    // two neighbours' data lie another step apart than the layout's row size
+  Order,   // the ids don't rise from row to row
+  Known,   // a known id has no row (the layout's [selftest])
+  Type     // the table's own name has not the layout's mark
+};
+[[nodiscard]] const char* to_string(ParamMiss m) noexcept;  // "none", "count", "bounds", "size", "order", "known", "type"
+
+// What turned the text off: in what the text tables are not in the form the layout means (layout.hpp's FmgLayout).
+enum class TextMiss : std::uint8_t {
+  None,
+  Count,   // the store's count of tables is out of all bounds
+  Head,    // a table's count of groups is, or its strings' entries don't lie behind its groups and within its length
+  Order,   // the groups' ids don't rise, or a group's first entry is not the one after the last group's
+  Strings  // the first entry that is there is not the address of a string behind the entries and within the length
+};
+[[nodiscard]] const char* to_string(TextMiss m) noexcept;  // "none", "count", "head", "order", "strings"
 
 class ErBackend final : public proto::GameBackend {
  public:
@@ -293,6 +317,11 @@ class ErBackend final : public proto::GameBackend {
       float distance = -1.0f;
       bool on_screen = false;
       bool dead = false;
+      // Whom its felled_by names, where the layout binds it (package 51; a lead): the handle is compared here and
+      // told to no caller. kByNear: a character of this same list, by its kind's number.
+      enum Felled : std::uint8_t { kNotRead = 0, kByNoOne = 1, kBySelf = 2, kByNear = 3, kByAnother = 4 };
+      std::uint8_t felled = kNotRead;
+      std::uint32_t felled_kind = 0;
     };
     static constexpr std::size_t kNearOnes = kWalkMost;
     std::array<NearOne, kNearOnes> near_ones{};
@@ -310,6 +339,17 @@ class ErBackend final : public proto::GameBackend {
   // of its own; a refused copy charges no group. Read only where a round asks.
   void foes_look(const proto::GameThread& gt, const WorldAlone& world, std::span<const std::uint64_t> watched,
                  FoesLook& out);
+  // A focused job's readings (layout_look.hpp): each field asked, read as snapshot() would read it and told as a number
+  // or by whom it names; `near`: the characters the world's last looks met, for a handle's answer. Guarded copies only,
+  // within a tick's budget of its own; a refused copy charges no group. Read only where a job asks.
+  void layout_look(const proto::GameThread& gt, std::span<const LayoutAsk> asks, std::span<const LayoutNear> near,
+                   std::span<LayoutValue> out);
+  // The two stores of tables alone, in ticks of their own (package 52; layout_look.hpp): the proofs that phase A makes,
+  // a stretch a call, of what `before` does not hold as answered already; and one name, by a kind's row or by its
+  // number, as a snapshot looks it up. For a build whose other groups are not whole yet. Read only where a job asks.
+  StoreProofs stores_proof(const proto::GameThread& gt, const StoreProofs& before);
+  StoreName kind_name(const proto::GameThread& gt, std::uint32_t kind);
+  StoreName number_name(const proto::GameThread& gt, std::int32_t number);
   // The game's talk record through the layout, as world_alone and snapshot() read it: three guarded copies at the
   // most, and nothing asked where the build places no static for it or the layout binds no row.
   WorldAlone::TalkRead talk_record(const proto::GameThread& gt);
@@ -374,6 +414,17 @@ class ErBackend final : public proto::GameBackend {
   // The near list's elements at the last snapshot, by its bounds; at most kWalkEntries of them are walked.
   [[nodiscard]] std::uint32_t near_all() const noexcept { return near_all_; }
   [[nodiscard]] std::uint64_t vtable_skips() const noexcept { return vtable_skips_; }
+  // Where the params are off with GroupWhy::Proof: in what, and at which table (its place among the layout's params).
+  // (Set once, on the game thread; any thread may read them.)
+  [[nodiscard]] ParamMiss param_miss() const noexcept {
+    return static_cast<ParamMiss>(param_miss_.load(std::memory_order_relaxed) & 0xFF);
+  }
+  [[nodiscard]] std::uint32_t param_missed() const noexcept { return param_miss_.load(std::memory_order_relaxed) >> 8; }
+  // Likewise the text's, and at which table (its number in the game's list; 0 for the count).
+  [[nodiscard]] TextMiss text_miss() const noexcept {
+    return static_cast<TextMiss>(text_miss_.load(std::memory_order_relaxed) & 0xFF);
+  }
+  [[nodiscard]] std::uint32_t text_missed() const noexcept { return text_miss_.load(std::memory_order_relaxed) >> 8; }
   // The characters the core tracks (SetTracked), for the render feed.
   [[nodiscard]] std::span<const proto::ChrHandle> tracked() const noexcept { return {tracked_.data(), tracked_count_}; }
 
@@ -414,6 +465,15 @@ class ErBackend final : public proto::GameBackend {
                   std::int32_t* recv_dmg, std::uint8_t* throw_state, proto::Meter* fp, proto::Meter* stamina);
   // Text and params (readers.cpp).
   bool text_lookup(const proto::GameThread& gt, std::uint32_t table, std::uint32_t id, proto::TextEntry& out);
+  StoreName name_of(const proto::GameThread& gt, std::int32_t number);  // in the layout's tables of names, in their order
+  // Where a text table stands: nothing on a fault of the read, 0 where there is none (yet), or none of that number.
+  std::optional<std::uint64_t> text_table(const proto::GameThread& gt, std::uint32_t table);
+  // A text table's header, its places as addresses. Nothing where it is not one, or on a fault of the read: `read` says which.
+  struct TextHead {
+    std::int64_t groups = 0;
+    std::uint64_t groups_at = 0, entries_at = 0, end = 0;  // `end`: nothing of the table lies there or behind
+  };
+  std::optional<TextHead> text_head(const proto::GameThread& gt, std::uint64_t at, bool& read);
   // A row's fields. False on a fault of the read. `seen` says whether the game's table has the row, or that nothing
   // could be asked of it (the layout reads no such param, or the table is not there).
   enum class RowSeen : std::uint8_t { Unread, Missing, Found };
@@ -421,7 +481,14 @@ class ErBackend final : public proto::GameBackend {
                     RowSeen& seen);
   std::optional<std::uint64_t> flag_block(const proto::GameThread& gt, const ObjView& flags, std::uint32_t group);
   PhaseA text_phase_a(const proto::GameThread& gt);
+  // The proof of every table of names the layout gives, some of it a tick: Failed sets text_miss_.
+  PhaseA prove_text(const proto::GameThread& gt);
   PhaseA params_phase_a(const proto::GameThread& gt);
+  // The proof of every table the layout names, some of it a tick, and again where a table's block has moved: Failed
+  // sets param_miss_. Nothing is looked up before it has passed.
+  PhaseA prove_params(const proto::GameThread& gt);
+  // A table's block, down the layout's path: nothing on a fault of the read, 0 where it is not there (yet).
+  std::optional<std::uint64_t> param_block(const proto::GameThread& gt, const ParamLayout& pl);
   bool text_phase_b(const proto::GameThread& gt);
   void push_lifecycle(const proto::Lifecycle& l) noexcept;
   void trip(proto::Group g, GroupWhy why) noexcept;
@@ -429,6 +496,7 @@ class ErBackend final : public proto::GameBackend {
   void remember(std::uint64_t address, std::uint64_t value) noexcept;
   [[nodiscard]] bool structure_held(const proto::GameThread& gt);
   void count_fault(proto::Group g) noexcept;
+  void fill_health(proto::ReadHealth& out) const noexcept;
 
   SysLayer& sys_;
   const Discovery& d_;
@@ -511,6 +579,29 @@ class ErBackend final : public proto::GameBackend {
   };
   std::array<TextAsk, 64> text_asks_{};
   std::size_t text_count_ = 0;
+  // A param table's proof, and the ids of its rows as it read them: a look-up searches them here, and reads the one
+  // row's reference and its data in the game.
+  struct ParamProof {
+    const ParamLayout* layout = nullptr;
+    std::uint64_t block = 0;
+    std::uint32_t first = 0;         // where the first row's data begin
+    std::vector<std::uint32_t> ids;  // room for the layout's rows, made with the backend
+    std::uint32_t done = 0;          // the rows proved so far
+  };
+  std::vector<ParamProof> params_;  // one a table, in the layout's order
+  PhaseA miss_param(std::size_t table, ParamMiss miss) noexcept;  // Failed, with the reason kept
+  std::atomic<std::uint32_t> param_miss_{0};                      // the ParamMiss, and the table's place above it
+  // A text table's proof.
+  struct TextProof {
+    std::uint32_t table = 0;
+    std::int64_t done = 0;    // its groups proved so far
+    std::int64_t entries = 0;  // the entries that they hold
+    std::int32_t last = 0;    // the last one's last id
+    bool passed = false;
+  };
+  std::vector<TextProof> texts_;  // one a table of names, made with the backend
+  PhaseA miss_text(std::uint32_t table, TextMiss miss) noexcept;
+  std::atomic<std::uint32_t> text_miss_{0};  // the TextMiss, and the table's number above it
   std::array<ParamAsk, 128> param_asks_{};
   std::size_t param_count_ = 0;
   std::array<proto::ChrHandle, 8> tracked_{};

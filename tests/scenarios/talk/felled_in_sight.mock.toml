@@ -1,0 +1,25 @@
+# The scripted model for felled_in_sight.toml (mockllm): invented replies in our own words.
+schema = 1
+
+[[reply]]
+text = "One who asks little and buys less. Leave them to it."
+first_token_ms = 600
+chunk_ms = 40
+
+[[reply]]
+text = "I saw what you did by the lamp. Say your business and be gone."
+first_token_ms = 600
+chunk_ms = 40
+
+# Kalé's job, known by what it holds: the blow and the death, both seen.
+[[reply]]
+slot = "memory"
+holds = "die, at the Tarnished's hand."
+text = [
+  "{\"summary\": \"The Tarnished asked me who keeps the lamp. Then I saw them strike the Lantern-Keeper, and kill",
+  "them.\", \"keep\": [], \"keepsakes\": [{\"id\": null, \"text\": \"I saw the Tarnished kill the Lantern-Keeper",
+  "beside their own lamp.\", \"basis\": \"seen\", \"weight\": 0.9, \"about\": \"tarnished\", \"refs\": [\"N2\"],",
+  "\"check_key\": null}], \"told_name\": null, \"disposition_delta\": -1}",
+]
+first_token_ms = 900
+chunk_ms = 20

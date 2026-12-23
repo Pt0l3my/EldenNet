@@ -1,8 +1,8 @@
 EldenNet's devkit, the reader for DataPiler (package @LABEL@)
 @UNDERLINE@
 
-With this, DataPiler reads your game's own files by itself. You no longer have to export text from Smithbox, or load maps
-in it to find out who stands where.
+With this, DataPiler reads your game's own files by itself. You no longer have to export text or map pictures from
+Smithbox, or load maps in it to find out who stands where.
 
 Built from EldenNet's devkit branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
 alone, labelled @LABEL@.
@@ -15,15 +15,16 @@ The steps
      folder.
   2. In DataPiler, open Settings and choose that folder as the EldenNet devkit folder.
 
-That is all. Nothing in here is started by hand. When a newer package comes, choose its folder instead.
+That is all. Nothing in here is started by hand. When a newer package comes, drop its zip on the devkit's part of
+DataPiler's Update window, or choose its folder instead.
 
 
 What it does, and what it does not
 ----------------------------------
 
 DataPiler loads eldennet-devkit.dll into a small process of its own, and asks it for one thing at a time: the texts of
-one of the game's text files, each with its number, or the characters one map places, each with its numbers and its
-place. The game may be closed or open.
+one of the game's text files, each with its number, the characters one map places, each with its numbers and its place,
+or one picture of the map. The game may be closed or open.
 
   - It reads eldenring.exe and the archives beside it, and changes nothing.
   - The keys to the archives are found in your own eldenring.exe each time. They stay in memory and are never saved,
@@ -32,8 +33,12 @@ place. The game may be closed or open.
   - It never opens the game's process or reads its memory, it does not go online, and it writes no file.
   - It cannot hand over a file of the game, and it has no list of them.
 
-The texts and the full list of characters go into DataPiler's own files on your PC and stay there. What DataPiler shares
-is numbers only, as before.
+A picture of the map holds the map alone: the dark border round it, the stray squares and the black shade round the maps
+underground are left out.
+
+The texts, the full list of characters and the pictures go into DataPiler's own files on your PC and stay there. A map
+that DataPiler draws from the pictures stays in its workspace on your PC and is never shared. What DataPiler shares is
+numbers only, as before.
 
 
 What is in the package

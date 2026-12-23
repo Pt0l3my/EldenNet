@@ -1,0 +1,77 @@
+# Package 50's job 4 as a job file (see p50-tables.toml). Its watches need the owner's word (--allow-sheet).
+schema = 1
+id = "p50-settings"
+what = "the settings"
+
+[[watch]]
+object = "save_data"
+span = 0x4000
+
+[[watch]]
+object = "sheet"
+span = 0x4000
+
+[[step]]
+do = "Load your usual character"
+detail = "When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stand still"
+
+[[step]]
+do = "Turn the subtitles off"
+detail = "In the game's settings, under sound and display, set the subtitles to off. Close every menu. When you can move again, press Pause."
+button = "Subtitles off, menus closed"
+expect = ["changed:1"]
+
+[[step]]
+wait = 15
+title = "Stand still"
+
+[[step]]
+do = "Turn the subtitles on again"
+detail = "Set the subtitles back to on. Close every menu. When you can move again, press Pause."
+button = "Subtitles on, menus closed"
+expect = ["changed:1"]
+
+[[step]]
+wait = 15
+title = "Stand still"
+
+[[step]]
+do = "Take off your first right-hand weapon"
+detail = "On the equipment page, empty the first right-hand slot. Close every menu. When you can move again, press Pause."
+button = "Weapon off, menus closed"
+expect = ["changed:2"]
+
+[[step]]
+wait = 15
+title = "Stand still"
+
+[[step]]
+do = "Put the same weapon back"
+detail = "Put it back into the first right-hand slot. Close every menu. When you can move again, press Pause."
+button = "Weapon on, menus closed"
+expect = ["changed:2"]
+
+[[step]]
+wait = 15
+title = "Stand still"
+
+[[step]]
+do = "Load another character"
+detail = "Use the game's own menu to quit to the title screen, not out of the game. There choose Load Game, not Continue, and take another character than your usual one: if you can, one that began as another class. (With one character only, this part is not needed: quit the game now instead.) When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks", "changed:2"]
+
+[[step]]
+wait = 20
+title = "Stand still"
+mark = true
+
+[end]
+title = "Stand a few seconds, then quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. That was the last job: send the files as the package's note says."

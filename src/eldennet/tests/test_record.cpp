@@ -41,6 +41,7 @@ std::unique_ptr<proto::WorldSnapshot> full_snapshot() {
   s->build.index = 1;
   for (auto& g : s->health.groups) g = proto::GroupHealth{proto::GroupState::Ok, true, 2};
   s->health.task_us_p99 = 310;
+  s->health.strikers_known = false;
   s->session = proto::Session{proto::MultiplayRole::Host, true, proto::LobbyState::None, 1, false, false};
   s->life = proto::Life{true, proto::Screen::InGame, 7};
   s->ui.hud = proto::HudState::Default;
@@ -59,6 +60,7 @@ std::unique_ptr<proto::WorldSnapshot> full_snapshot() {
   p.statuses = proto::bit_of(proto::Status::Poison);
   p.pos = {1.5f, -2.25f, 1234.567f};
   p.locked_on = proto::ChrHandle{5};
+  p.felled_by = proto::ChrHandle{6};
   s->player = p;
   s->place = proto::Place{6100100, {}, false, true};
   s->clock = proto::Clock{13, 37};
@@ -190,6 +192,24 @@ TEST_CASE("a recording's line with keys this reader does not know reads as befor
   CHECK_FALSE(old_read->snap->ui.offer_shown.has_value());
   CHECK_FALSE(old_read->snap->ui.offer_at_hand.has_value());
   CHECK(old_read->snap->ui.popup_talk_id == plain->snap->ui.popup_talk_id);
+}
+
+TEST_CASE("a table that does not carry a sign of the session says so in the recording, and a silence means carried") {
+  auto s = full_snapshot();
+  const auto plain = read_recorded_line(snapshot_line(*s, s->mono_ms));
+  REQUIRE(plain.has_value());
+  REQUIRE(plain->snap);
+  CHECK(plain->snap->session.carries_role);
+  CHECK(plain->snap->session.carries_my_world);
+  CHECK(plain->snap->session.carries_lobby);
+  CHECK(snapshot_line(*s, s->mono_ms).find("carries_") == std::string::npos);
+  s->session.carries_role = s->session.carries_lobby = false;
+  const std::string line = snapshot_line(*s, s->mono_ms);
+  lints(line);
+  const auto back = read_recorded_line(line);
+  REQUIRE(back.has_value());
+  REQUIRE(back->snap);
+  CHECK(back->snap->session == s->session);
 }
 
 TEST_CASE("a recording's lines read back with the writer's words: what the core and Augur read, counts of the rest") {

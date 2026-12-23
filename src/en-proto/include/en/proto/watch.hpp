@@ -30,7 +30,7 @@ inline constexpr std::uint32_t kMagic = 0x42574E45u;  // "ENWB"
 // 2: probe_plan appended; 3: probe_gathered (both 2026-11-24); 4: the round's moments for a picture and the
 // launcher's counts of them (2026-12-19); 5: the round's looks and their bits, and the launcher's pictures kept
 // back and their cost (2026-12-20).
-inline constexpr std::uint32_t kVersion = 5;
+inline constexpr std::uint32_t kVersion = 6;
 // The read round's plans (Block::probe_plan): which tasks the launcher's panel lists, and so what the tester's marks
 // mean to the round. 0: the rounds up to the seventeenth (two characters; a stand, a walk, a hit, a heal). 1: the
 // character survey (one character; a stand, a look around, a kill). 2: the sheet (one character; a stand, a ride
@@ -59,13 +59,9 @@ inline constexpr std::uint32_t kVersion = 5;
 // the leads for the menus read through the layout, and the talk's second end told at the offer's return).
 // 19: the foes watch (no task and no mark: the tester plays as they like; the round watches who is named where and
 // asks the launcher for pictures of the game's window at its moments).
-// 20 to 23: the focused jobs (the owner's words of 2026-12-20; Engine's K301 and K303), each a short run of its own
-// with its own start file, tasks and folder, the foes watch's pictures in each and one more at every press.
-// 20: the tables (the two stores of text and param tables walked at rest, one talk for live line numbers).
-// 21: the place (three travels and one talk; a tape of the menus', the game state's and every static's object).
-// 22: the settings (the subtitles off and on, a weapon off and on, another character loaded; a tape of the save
-// data's object, the sheet and the settings). 23: the great foe (a backstab, a hit taken, a great foe fought; a tape
-// of the HUD's object, the main player's and the nearest characters' with their parts).
+// 20 to 23: retired. They were package 50's focused jobs (the owner's words of 2026-12-20; Engine's K301 and K303),
+// each compiled with its tasks and roots; a focused job is a file since (plan 24; Engine's K315), and those four are
+// among the files (tools/spikepkg/jobs). Their numbers are never used again: a plan of theirs is one not known.
 // The DLL takes a number it does not know for a refusal of the round, never for plan 0.
 inline constexpr std::uint32_t kPlanRounds = 0;
 inline constexpr std::uint32_t kPlanSurvey = 1;
@@ -87,37 +83,15 @@ inline constexpr std::uint32_t kPlanReader = 16;
 inline constexpr std::uint32_t kPlanEvents = 17;
 inline constexpr std::uint32_t kPlanFamilies = 18;
 inline constexpr std::uint32_t kPlanFoes = 19;
-inline constexpr std::uint32_t kPlanTables = 20;
-inline constexpr std::uint32_t kPlanPlace = 21;
-inline constexpr std::uint32_t kPlanSettings = 22;
-inline constexpr std::uint32_t kPlanGreat = 23;
-inline constexpr std::uint32_t kPlanCount = 24;
-// A focused job's plan, and the plans in which the launcher takes pictures (the foes watch runs in each).
-[[nodiscard]] constexpr bool is_job(std::uint32_t plan) noexcept { return plan >= kPlanTables && plan <= kPlanGreat; }
-[[nodiscard]] constexpr bool is_pictured(std::uint32_t plan) noexcept { return plan == kPlanFoes || is_job(plan); }
-// A job's folder inside the probe's folder, our own label and nothing else; nothing for the other plans, whose files
-// lie in the probe's folder itself. One rule for whoever writes or reads a round's files: the DLL (the report, the
-// draft and the tape), the launcher (the pictures, its check of the report, the logs' copies) and the tool's sheet.
-[[nodiscard]] constexpr std::string_view job_folder(std::uint32_t plan) noexcept {
-  switch (plan) {
-    case kPlanTables: return "job1-tables";
-    case kPlanPlace: return "job2-place";
-    case kPlanSettings: return "job4-settings";
-    case kPlanGreat: return "job3-great";
-    default: return {};
-  }
-}
-
-// A focused job's marks (its tester's presses and its timed waits that end with one), as its task list has them and
-// as the round counts them: the job is whole when the round has seen so many.
-constexpr std::uint32_t job_marks(std::uint32_t plan) noexcept {
-  switch (plan) {
-    case kPlanTables: return 4;
-    case kPlanPlace: return 11;
-    case kPlanSettings: return 7;
-    case kPlanGreat: return 5;
-    default: return 0;
-  }
+// A focused job from its file (en-gal's job_file.hpp): the launcher names the job in the block (probe_job*), and
+// EldenNet reads the copy the launcher put into the run's folder, by the same reader.
+inline constexpr std::uint32_t kPlanJobFile = 24;
+inline constexpr std::uint32_t kPlanCount = 25;
+// Whether this build runs the plan: a number it does not know, or one retired, is refused and never taken for plan 0.
+[[nodiscard]] constexpr bool is_plan(std::uint32_t plan) noexcept { return plan <= kPlanFoes || plan == kPlanJobFile; }
+// The plans in which the launcher takes pictures: the foes watch runs in each.
+[[nodiscard]] constexpr bool is_pictured(std::uint32_t plan) noexcept {
+  return plan == kPlanFoes || plan == kPlanJobFile;
 }
 // What the round says of a task that ended with a mark (Block::probe_gathered, the owner's wish of 2026-11-24: "a
 // per task feedback that what was needed did gather"): two bits a mark, the first mark's the lowest.
@@ -388,6 +362,15 @@ struct Block {
   std::atomic<std::uint64_t> shots_encode_us;
   std::atomic<std::uint32_t> shots_encode_most_us;
   std::uint32_t reserved5;
+  // Appended (version 6): the job of a job file's round (plan 24). The launcher's, written once before its request
+  // and never after: which run of the job this is (0 the first, N the folder again-N), whether the start file carries
+  // the owner's word for the sheet, a sum of the file's bytes (job_sum) that EldenNet compares with the copy it reads,
+  // so that both have read the same file, the job's id (NUL-padded) and the file's SHA-256 for the report.
+  std::atomic<std::uint32_t> probe_job_again;
+  std::atomic<std::uint32_t> probe_job_sheet;
+  std::atomic<std::uint64_t> probe_job_sum;
+  std::array<char, 32> probe_job_id;
+  std::array<std::uint8_t, 32> probe_job_sha256;
 };
 
 static_assert(std::atomic<std::uint32_t>::is_always_lock_free && std::atomic<std::uint64_t>::is_always_lock_free,
@@ -409,13 +392,35 @@ static_assert(offsetof(Block, shots_private) == 528);
 static_assert(offsetof(Block, shots_cost_ms) == 536);
 static_assert(offsetof(Block, shots_copy_us) == 560);
 static_assert(offsetof(Block, shots_encode_most_us) == 576);
-static_assert(sizeof(Block) == 584);
+static_assert(offsetof(Block, probe_job_again) == 584);
+static_assert(offsetof(Block, probe_job_sum) == 592);
+static_assert(offsetof(Block, probe_job_id) == 600);
+static_assert(offsetof(Block, probe_job_sha256) == 632);
+static_assert(sizeof(Block) == 664);
 static_assert(sizeof(Block) <= kBlockSize);
 
 // The creator's part, on memory it has just mapped (zero-filled): every field zero, then the header, magic last.
 void initialise(Block& b, std::uint32_t game_pid) noexcept;
 // The magic, version and size agree: what an opener checks before it reads or writes anything else.
 [[nodiscard]] bool valid(const Block& b) noexcept;
+
+// A job file's bytes as one number (FNV-1a, 64 bits): whether two programs of ours read the same file, nothing more.
+[[nodiscard]] constexpr std::uint64_t job_sum(std::string_view text) noexcept {
+  std::uint64_t h = 0xCBF2'9CE4'8422'2325ull;
+  for (const char c : text) h = (h ^ static_cast<std::uint8_t>(c)) * 0x100'0000'01B3ull;
+  return h;
+}
+// The job in the block: the launcher's to write, before its request. The id is cut to what the field holds; the
+// reader of the file has already held it to less.
+struct Job {
+  std::string_view id;
+  std::uint32_t again = 0;
+  bool sheet = false;
+  std::uint64_t sum = 0;
+  std::array<std::uint8_t, 32> sha256{};
+};
+void set_job(Block& b, const Job& job) noexcept;
+[[nodiscard]] Job job_of(const Block& b) noexcept;  // `id` lies in the block
 
 // A module's file name (no folder) into the record's fixed field: ASCII letters, digits and `._-+ ` kept, anything
 // else '?', cut at kModuleNameBytes - 1. Allocation-free, for a crash filter.

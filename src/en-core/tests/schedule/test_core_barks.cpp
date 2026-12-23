@@ -149,6 +149,37 @@ struct Field {
 
 }  // namespace
 
+TEST_CASE("core: a fight is over once the last foe has fallen, or is gone from the world, as when it was let go") {
+  Field f;
+  f.start(camp_content());
+  const auto fight = [&f] {
+    f.chars.assign(1, soldier(kSoldier, {6, 0, 0}, 500));
+    f.snaps(2);
+    f.strike(kSoldier, 40);
+    f.snaps(2);
+    REQUIRE(f.core.conversation().danger());
+  };
+  SUBCASE("felled, and lying there") {
+    fight();
+    f.strike(kSoldier, 460);
+    f.chars[0].dead = true;
+    f.snaps(8);
+    CHECK_FALSE(f.core.conversation().danger());
+  }
+  SUBCASE("gone without a word") {
+    fight();
+    f.chars.clear();
+    f.snaps(80);
+    CHECK_FALSE(f.core.conversation().danger());
+  }
+  SUBCASE("a friend by then") {
+    fight();
+    f.chars[0].team = kFriendly;
+    f.snaps(8);
+    CHECK_FALSE(f.core.conversation().danger());
+  }
+}
+
 TEST_CASE("core barks: a struck soldier's engaged line, in the model, shown, and heard as a K NpcSaid") {
   Field f;
   f.start(camp_content());

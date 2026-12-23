@@ -14,7 +14,7 @@
 //
 // Exit codes: 0 written, all well; 1 written, something to read first; 2 usage, or nothing chosen in a window; 3 the
 // executable refused; 4 no archive beside it, or one that cannot be read; 5 the report refused (a defect); 6 the output
-// not written; 7 no file in the unpacked folder.
+// not written; 7 no file in the unpacked folder; 8 no installed game found.
 #include "devkit_cmd.hpp"
 
 #include <algorithm>
@@ -35,12 +35,13 @@ namespace {
 namespace fs = std::filesystem;
 
 constexpr const char* kUsage =
-    "usage: eldennet-engine devkit keys (<exe> | --ask) --out <report.json> [--trial-seconds N] [--threads N]\n"
-    "       eldennet-engine devkit check (<exe> --unpacked <folder> | --ask) --out <report.json>\n"
+    "usage: eldennet-engine devkit keys (<exe> | --installed | --ask) --out <report.json> [--trial-seconds N]\n"
+    "                                   [--threads N]\n"
+    "       eldennet-engine devkit check ((<exe> | --installed) --unpacked <folder> | --ask) --out <report.json>\n"
     "                                    [--seconds N] [--wait-seconds N] [--settle-seconds N] [--threads N]\n"
-    "       eldennet-engine devkit map (<exe> | --ask) --out <report.json> [--text <report.json>] [--seconds N]\n"
-    "                                  [--number N]... [--talk <place>]\n"
-    "       eldennet-engine devkit text (<exe> | --ask) --out <report.json> [--talk <place>]\n"
+    "       eldennet-engine devkit map (<exe> | --installed | --ask) --out <report.json> [--text <report.json>]\n"
+    "                                  [--seconds N] [--number N]... [--talk <place>]\n"
+    "       eldennet-engine devkit text (<exe> | --installed | --ask) --out <report.json> [--talk <place>]\n"
     "\n"
     "All read a game's executable file and the archives beside it, never a running game's memory, and write a\n"
     "report of whole numbers, booleans and fixed words: no key, no name, no path and nothing of the game's data.\n"
@@ -58,6 +59,8 @@ constexpr const char* kUsage =
     "text reads the English text tables and says how many numbers and texts each holds: never a text. With --talk it\n"
     "also says how many of the lines that Lodestar's reports tell of have a text there: never which.\n"
     "\n"
+    "  --installed         the game that EldenNet's launcher would start: the one it remembers, else the one in Steam's\n"
+    "                      libraries; no window opens, and nothing is written there (Windows)\n"
     "  --ask               choose the executable, and for check the folder, in a window (Windows)\n"
     "  --unpacked FOLDER   the folder the game's files were unpacked into\n"
     "  --out FILE          where the report goes (replaced if it exists); a log goes beside it, x-log.txt for x.json\n"
@@ -76,7 +79,7 @@ constexpr const char* kUsage =
     "\n"
     "Exit codes: 0 written, all well; 1 written, something to read first; 2 usage, or nothing chosen in a window;\n"
     "3 the executable refused; 4 no archive beside it, or one that cannot be read; 5 the report refused (a defect);\n"
-    "6 the output not written; 7 no file in the unpacked folder.\n"
+    "6 the output not written; 7 no file in the unpacked folder; 8 no installed game found.\n"
     "\n";
 
 // Proposal 0002 §2.4, in the words the devkit's other commands use.

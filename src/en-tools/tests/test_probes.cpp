@@ -365,6 +365,22 @@ TEST_CASE("probes: C14's set: 40 probes at 4 states, its cue slots cued as the c
   CHECK(jobpack_text(*pack) == jobpack_text(*again));
 }
 
+TEST_CASE("arms: land is the shipped block 11 but for its Recall ask, which takes in what they know of the land") {
+  // tests/v11b/arms/land (Lore's e360; O233): the two bodies, past each file's own comment, differ in that ask alone.
+  const auto body = [](const std::filesystem::path& p) {
+    const auto text = read_file(p.string(), 64 * 1024);
+    REQUIRE(text.has_value());
+    const std::size_t at = text->find("#}\n");
+    REQUIRE(at != std::string::npos);
+    return text->substr(at + 3);
+  };
+  const std::string shipped = body(kC14 / "../../content/eldenring/prompts/dialogue/11_task.j2");
+  const std::string arm = body(kC14 / "../v11b/arms/land/prompts/dialogue/11_task.j2");
+  CHECK(arm == replaced(shipped, "your memory of the Tarnished above holds it. Then,",
+                        "your memory of the Tarnished above, or what you know of the land, holds it. What neither holds "
+                        "is the Tarnished's word alone: ask, or wonder at it, before you build on it. Then,"));
+}
+
 TEST_CASE("probes: C14's arm last puts the cue's line at the prompt's end; an arm of more, or of none, is refused") {
   // The arm's block 11 holds the cue's four strings, in CueWhy's order, in the shipped words (so W5 and W7 hold as they
   // do for the shipped ones), after the ask; its block 7 holds none of them.

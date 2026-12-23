@@ -1,7 +1,8 @@
 // ErBackend's readers of the flags, the text tables and the params (backend.hpp; ARCH §6.9, DESIGN §4.5): the flag
-// tree's descent and its 125-byte blocks, the text tables' binary search and their strings, the param tables' binary
-// search and their rows; and their self-tests (ARCH §6.7). Pure reads, no game function called, nothing allocated.
+// tree's descent and its 125-byte blocks, the text tables' binary search and their strings, the param tables' proof and
+// their rows; and their self-tests (ARCH §6.7). Pure reads, no game function called, nothing allocated.
 #include <algorithm>
+#include <cstring>
 #include <string_view>
 
 #include "backend_slots.hpp"
@@ -19,6 +20,17 @@ using namespace slots;
 namespace {
 
 constexpr std::uint64_t kPage = 4096;
+constexpr std::int64_t kMaxParamBlock = 0x1000'0000;  // a param table's block is shorter than this (256 MiB)
+constexpr std::uint32_t kProofBytes = 64u << 10;      // of a group's proof, a tick, within what the tick's budget
+constexpr std::uint32_t kProofSpare = 32u << 10;      //   leaves: these bytes and copies stay for the look-ups
+constexpr std::uint32_t kProofCopies = 96;
+constexpr std::uint64_t kMaxTextBlock = 0x7FFF'FFFF;  // a text table is shorter, where the layout has no place for its length
+constexpr std::int64_t kMaxGroups = 1 << 20;
+
+// Whether a text table's entry may be a string's address: at an even place, from `from` on, with room for its end.
+bool a_string(std::uint64_t from, std::uint64_t end, std::uint64_t entry) noexcept {
+  return entry % 2 == 0 && entry >= from && entry < end && end - entry >= 2;
+}
 
 // UTF-16 to sanitised UTF-8 (R13's spirit): printable characters only, surrogate pairs joined, a lone surrogate dropped.
 void to_utf8(std::span<const char16_t> units, proto::FixedString<256>& out) {
@@ -141,41 +153,90 @@ void ErBackend::read_flags(const GameThread& gt, proto::WorldSnapshot& out) {
 
 // ---- Text ----
 
-bool ErBackend::text_lookup(const GameThread& gt, std::uint32_t table, std::uint32_t id, proto::TextEntry& out) {
-  out.text.reset();
+const char* to_string(TextMiss m) noexcept {
+  switch (m) {
+    case TextMiss::None: return "none";
+    case TextMiss::Count: return "count";
+    case TextMiss::Head: return "head";
+    case TextMiss::Order: return "order";
+    case TextMiss::Strings: return "strings";
+  }
+  return "?";
+}
+
+PhaseA ErBackend::miss_text(std::uint32_t table, TextMiss miss) noexcept {
+  text_miss_.store(table << 8 | static_cast<std::uint32_t>(miss), std::memory_order_relaxed);
+  return PhaseA::Failed;
+}
+
+std::optional<std::uint64_t> ErBackend::text_table(const GameThread& gt, std::uint32_t table) {
   const auto msgs = item_object(gt, Group::Text, Item::Messages);
-  if (!msgs) return false;
+  if (!msgs) return std::nullopt;
   const auto tables = msgs->ptr(b_.field(Fld::MsgTables));
   const auto count = msgs->integer(b_.field(Fld::MsgCount));
   if (!tables || !count || *count < 0 || *count > 4096) {
     fault(Group::Text);
-    return false;
+    return std::nullopt;
   }
-  if (table >= *count || *tables == 0) return true;  // answered: no such table
-  const auto fmg_addr = reader_.copy<std::uint64_t>(gt, Group::Text, *tables + 8ull * table);
-  if (!fmg_addr) {
+  if (table >= *count || *tables == 0) return 0;  // no such table
+  // The way to the list, then the table's entry in it.
+  std::uint64_t at = *tables;
+  const auto step = [&](std::uint64_t from) -> std::optional<std::uint64_t> {
+    const auto next = reader_.copy<std::uint64_t>(gt, Group::Text, from);
+    if (next) return *next;
     fault(Group::Text);
-    return false;
+    return std::nullopt;
+  };
+  if (const auto& fmg = d_.layout().fmg()) {
+    for (const std::uint32_t hop : fmg->hops) {
+      const auto next = step(at + hop);
+      if (!next || *next == 0) return next;
+      at = *next;
+    }
   }
-  if (*fmg_addr == 0) return true;
-  const auto fmg = object(gt, Group::Text, Cls::Fmg, *fmg_addr, kFmg);
-  if (!fmg) return false;
-  const auto groups = fmg->integer(b_.field(Fld::FmgGroupCount));
-  const auto groups_off = fmg->integer(b_.field(Fld::FmgGroupsOff));
-  const auto offsets_off = fmg->integer(b_.field(Fld::FmgOffsetsOff));
+  return step(at + 8ull * table);
+}
+
+std::optional<ErBackend::TextHead> ErBackend::text_head(const GameThread& gt, std::uint64_t at, bool& read) {
+  const auto fmg = object(gt, Group::Text, Cls::Fmg, at, kFmg);
+  read = fmg.has_value();
+  if (!fmg) return std::nullopt;
+  const auto& form = d_.layout().fmg();
   const std::uint32_t stride = b_.stride_of(Cls::FmgGroup);
-  if (!groups || !groups_off || !offsets_off || *groups < 0 || *groups > (1 << 20) || *groups_off < 0 ||
-      *offsets_off < 0 || *groups_off > 0x7FFF'FFFF || *offsets_off > 0x7FFF'FFFF || stride == 0) {
-    fault(Group::Text);
+  const auto groups = fmg->integer(b_.field(Fld::FmgGroupCount));
+  if (!form || !groups || *groups < 0 || *groups > kMaxGroups || stride == 0) return std::nullopt;
+  // The length the table gives itself, where the layout has a place for it.
+  std::uint64_t size = kMaxTextBlock;
+  if (const FieldLayout* f = b_.field(Fld::FmgSize)) {
+    const auto said = fmg->integer(f);
+    if (!said || *said <= 0 || static_cast<std::uint64_t>(*said) > kMaxTextBlock) return std::nullopt;
+    size = static_cast<std::uint64_t>(*said);
+  }
+  // The entries' address: behind the groups, and in the table.
+  const auto entries = static_cast<std::uint64_t>(fmg->integer(b_.field(Fld::FmgOffsetsOff)).value_or(0));
+  const std::uint64_t behind = form->groups_at + static_cast<std::uint64_t>(*groups) * stride;
+  if (entries % 8 != 0 || entries < at + behind || entries - at > size) return std::nullopt;
+  return TextHead{*groups, at + form->groups_at, entries, at + size};
+}
+
+bool ErBackend::text_lookup(const GameThread& gt, std::uint32_t table, std::uint32_t id, proto::TextEntry& out) {
+  out.text.reset();
+  const auto block = text_table(gt, table);
+  if (!block) return false;
+  if (*block == 0) return true;  // answered: no such table
+  bool read = false;
+  const auto head = text_head(gt, *block, read);
+  if (!head) {
+    if (read) fault(Group::Text);
     return false;
   }
+  const std::uint32_t stride = b_.stride_of(Cls::FmgGroup);
   // Binary search of the groups for first_id <= id <= last_id (ARCH §6.9).
-  std::int64_t lo = 0, hi = *groups;
+  std::int64_t lo = 0, hi = head->groups;
   std::optional<std::int64_t> index;
   while (lo < hi) {
     const std::int64_t mid = lo + (hi - lo) / 2;
-    const auto g = object(gt, Group::Text, Cls::FmgGroup,
-                          *fmg_addr + static_cast<std::uint64_t>(*groups_off) + static_cast<std::uint64_t>(mid) * stride,
+    const auto g = object(gt, Group::Text, Cls::FmgGroup, head->groups_at + static_cast<std::uint64_t>(mid) * stride,
                           kFmgGroup);
     if (!g) return false;
     const auto first = g->integer(b_.field(Fld::FgFirst));
@@ -195,22 +256,27 @@ bool ErBackend::text_lookup(const GameThread& gt, std::uint32_t table, std::uint
     }
   }
   if (!index || *index > 0x0FFF'FFFF) return true;  // answered: no entry
-  const auto off = reader_.copy<std::int64_t>(
-      gt, Group::Text, *fmg_addr + static_cast<std::uint64_t>(*offsets_off) + 8ull * static_cast<std::uint64_t>(*index));
-  if (!off) {
+  const auto entry =
+      reader_.copy<std::uint64_t>(gt, Group::Text, head->entries_at + 8ull * static_cast<std::uint64_t>(*index));
+  if (!entry) {
     fault(Group::Text);
     return false;
   }
-  if (*off <= 0 || *off > 0x7FFF'FFFF) return true;  // 0: no entry
+  if (*entry == 0) return true;  // no text
+  if (!a_string(head->entries_at + 8, head->end, *entry)) {
+    fault(Group::Text);
+    return false;
+  }
+  const std::uint64_t at = *entry;
   // The string, copied a page at a time at most (a string near a page's end must not make a copy run past it), up to
   // its NUL, at most 512 bytes.
   const std::span<std::byte> buf = scratch_->text();
-  std::uint64_t at = *fmg_addr + static_cast<std::uint64_t>(*off);
+  const std::size_t most = static_cast<std::size_t>(std::min<std::uint64_t>(buf.size(), head->end - at));
   std::size_t have = 0;
   std::optional<std::size_t> units;
-  while (have < buf.size() && !units) {
+  while (have < most && !units) {
     const std::uint64_t page_left = kPage - (at + have) % kPage;
-    const std::size_t take = static_cast<std::size_t>(std::min<std::uint64_t>({64, page_left, buf.size() - have}));
+    const std::size_t take = static_cast<std::size_t>(std::min<std::uint64_t>({64, page_left, most - have}));
     if (!reader_.copy_into(gt, Group::Text, at + have, buf.subspan(have, take))) {
       fault(Group::Text);
       return false;
@@ -241,7 +307,75 @@ PhaseA ErBackend::text_phase_a(const GameThread& gt) {
   const auto msgs = item_object(gt, Group::Text, Item::Messages);
   if (!msgs) return tick_[roles::index(Item::Messages)] == kNull ? PhaseA::Running : PhaseA::Failed;
   const auto count = msgs->integer(b_.field(Fld::MsgCount));
-  return count && *count >= kMinTextTables && *count <= 4096 ? PhaseA::Passed : PhaseA::Failed;
+  if (!count || *count < kMinTextTables || *count > 4096) return miss_text(0, TextMiss::Count);
+  return prove_text(gt);
+}
+
+PhaseA ErBackend::prove_text(const GameThread& gt) {
+  const std::uint32_t stride = b_.stride_of(Cls::FmgGroup);
+  std::uint32_t read = 0;
+  bool any = texts_.empty();
+  for (TextProof& p : texts_) {
+    if (p.passed) {
+      any = true;
+      continue;
+    }
+    const auto block = text_table(gt, p.table);
+    if (!block) return PhaseA::Running;
+    if (*block == 0) continue;  // the player's game has no such table (one of an expansion, say)
+    bool head_read = false;
+    const auto head = text_head(gt, *block, head_read);
+    if (!head) return head_read ? miss_text(p.table, TextMiss::Head) : PhaseA::Running;
+    // The groups, a stretch a copy: each one's ids above the last one's, its first entry the one after the last one's.
+    while (p.done < head->groups) {
+      const std::span<std::byte> room = scratch_->refs();
+      const auto take = static_cast<std::uint32_t>(
+          std::min<std::int64_t>(static_cast<std::int64_t>(room.size() / stride), head->groups - p.done));
+      if (take == 0) return PhaseA::Failed;
+      if (read + take * stride > kProofBytes || reader_.bytes() + take * stride + kProofSpare > opts_.budget.bytes ||
+          reader_.copies() + kProofCopies > opts_.budget.copies) {
+        return PhaseA::Running;
+      }
+      read += take * stride;
+      const std::span<std::byte> groups = room.first(std::size_t{take} * stride);
+      if (!reader_.copy_into(gt, Group::Text, head->groups_at + static_cast<std::uint64_t>(p.done) * stride, groups, 4)) {
+        fault(Group::Text);
+        return PhaseA::Running;
+      }
+      for (std::uint32_t k = 0; k < take; ++k, ++p.done) {
+        const ObjView g(groups.subspan(std::size_t{k} * stride, stride));
+        const auto index = g.integer(b_.field(Fld::FgOffsetIndex));
+        const auto first = g.integer(b_.field(Fld::FgFirst)), last = g.integer(b_.field(Fld::FgLast));
+        if (!index || !first || !last || *last < *first || (p.done != 0 && *first <= p.last) || *index != p.entries) {
+          return miss_text(p.table, TextMiss::Order);
+        }
+        p.entries += *last - *first + 1;
+        p.last = static_cast<std::int32_t>(*last);
+      }
+    }
+    if (static_cast<std::uint64_t>(p.entries) > (head->end - head->entries_at) / 8) return miss_text(p.table, TextMiss::Head);
+    // The first of its entries that is there, among the first 64: the address of a string behind them all.
+    if (reader_.bytes() + kProofSpare > opts_.budget.bytes || reader_.copies() + kProofCopies > opts_.budget.copies) {
+      return PhaseA::Running;
+    }
+    std::array<std::byte, 64 * 8> firsts{};
+    const std::size_t n = static_cast<std::size_t>(std::min<std::int64_t>(64, p.entries));
+    if (n != 0 && !reader_.copy_into(gt, Group::Text, head->entries_at, std::span<std::byte>(firsts.data(), n * 8), 8)) {
+      fault(Group::Text);
+      return PhaseA::Running;
+    }
+    const std::uint64_t behind = head->entries_at + 8 * static_cast<std::uint64_t>(p.entries);
+    for (std::size_t i = 0; i < n; ++i) {
+      std::uint64_t entry = 0;
+      std::memcpy(&entry, firsts.data() + i * 8, 8);
+      if (entry == 0) continue;
+      if (!a_string(behind, head->end, entry)) return miss_text(p.table, TextMiss::Strings);
+      break;
+    }
+    p.passed = true;
+    any = true;
+  }
+  return any ? PhaseA::Passed : PhaseA::Running;  // none of them there: the game has not loaded its text yet
 }
 
 bool ErBackend::text_phase_b(const GameThread& gt) {
@@ -268,6 +402,122 @@ bool ErBackend::text_phase_b(const GameThread& gt) {
 
 // ---- Params ----
 
+const char* to_string(ParamMiss m) noexcept {
+  switch (m) {
+    case ParamMiss::None: return "none";
+    case ParamMiss::Count: return "count";
+    case ParamMiss::Bounds: return "bounds";
+    case ParamMiss::Size: return "size";
+    case ParamMiss::Order: return "order";
+    case ParamMiss::Known: return "known";
+    case ParamMiss::Type: return "type";
+  }
+  return "?";
+}
+
+std::optional<std::uint64_t> ErBackend::param_block(const GameThread& gt, const ParamLayout& pl) {
+  const auto& list = d_.layout().param_list();
+  if (!list || !item_object(gt, Group::Params, Item::ParamStore)) {
+    if (tick_[roles::index(Item::ParamStore)] == kNull) return 0;
+    return std::nullopt;
+  }
+  // The list stands in the store itself: an entry's word, then the pointer at each hop.
+  std::uint64_t at = inst_[roles::index(Item::ParamStore)] + list->off + std::uint64_t{list->step} * pl.slot;
+  for (std::size_t i = 0; i <= list->hops.size(); ++i) {
+    const auto next = reader_.copy<std::uint64_t>(gt, Group::Params, at);
+    if (!next) {
+      fault(Group::Params);
+      return std::nullopt;
+    }
+    if (*next == 0) return 0;
+    at = i < list->hops.size() ? *next + list->hops[i] : *next;
+  }
+  return at;
+}
+
+PhaseA ErBackend::miss_param(std::size_t table, ParamMiss miss) noexcept {
+  param_miss_.store(static_cast<std::uint32_t>(table) << 8 | static_cast<std::uint32_t>(miss), std::memory_order_relaxed);
+  return PhaseA::Failed;
+}
+
+PhaseA ErBackend::prove_params(const GameThread& gt) {
+  const std::uint32_t stride = b_.stride_of(Cls::ParamRow);
+  if (stride == 0 || !d_.layout().param_list()) return PhaseA::Failed;
+  const std::uint32_t refs_off = d_.layout().param_list()->refs_off;
+  std::uint32_t read = 0;
+  for (std::size_t t = 0; t < params_.size(); ++t) {
+    ParamProof& p = params_[t];
+    const ParamLayout& pl = *p.layout;
+    const auto block = param_block(gt, pl);
+    if (!block || *block == 0) return PhaseA::Running;
+    if (*block != p.block) {
+      p.block = 0;
+      p.done = 0;
+      const auto head = object(gt, Group::Params, Cls::ParamTable, *block, kParamTable);
+      if (!head) return PhaseA::Running;
+      const auto n = head->integer(b_.field(Fld::PtRowCount));
+      const auto first = head->integer(b_.field(Fld::PtDataOff)), end = head->integer(b_.field(Fld::PtDataEnd));
+      if (!n || *n != pl.rows) return miss_param(t, ParamMiss::Count);
+      if (!first || !end || *first < std::int64_t{refs_off} + std::int64_t{stride} * pl.rows ||
+          *end > kMaxParamBlock || *first + std::int64_t{pl.row_size} * pl.rows > *end) {
+        return miss_param(t, ParamMiss::Bounds);
+      }
+      if (const FieldLayout* type = b_.field(Fld::PtType); type != nullptr && pl.type_mark) {
+        // Its own name, by its mark: read as far as its end, 64 bytes at the most, and kept nowhere.
+        const auto at = head->integer(type);
+        if (!at || *at < *first + std::int64_t{pl.row_size} * pl.rows || *at > kMaxParamBlock) {
+          return miss_param(t, ParamMiss::Type);
+        }
+        std::uint32_t mark = 0x811C'9DC5u;
+        bool ended = false;
+        for (std::uint64_t from = *block + static_cast<std::uint64_t>(*at), n = 0; n < 64 && !ended;) {
+          std::array<std::byte, 16> piece{};
+          const std::size_t take = static_cast<std::size_t>(std::min<std::uint64_t>(16 - (from + n) % 16, 64 - n));
+          if (!reader_.copy_into(gt, Group::Params, from + n, std::span(piece).first(take))) {
+            fault(Group::Params);
+            return PhaseA::Running;
+          }
+          for (std::size_t i = 0; i < take && !ended; ++i) {
+            ended = piece[i] == std::byte{0};
+            if (!ended) mark = (mark ^ std::to_integer<std::uint32_t>(piece[i])) * 0x0100'0193u;
+          }
+          n += take;
+        }
+        if (!ended || mark != *pl.type_mark) return miss_param(t, ParamMiss::Type);
+      }
+      p.block = *block;
+      p.first = static_cast<std::uint32_t>(*first);
+    }
+    // The row references, a stretch a copy: each id above the one before, and each row's data one row's size on from
+    // the last one's, the first at the place that the header gives. (So each lies in the block, by the header's end.)
+    while (p.done < pl.rows) {
+      const std::span<std::byte> room = scratch_->refs();
+      const std::uint32_t take = std::min<std::uint32_t>(static_cast<std::uint32_t>(room.size()) / stride, pl.rows - p.done);
+      if (take == 0) return PhaseA::Failed;
+      if (read + take * stride > kProofBytes || reader_.bytes() + take * stride + kProofSpare > opts_.budget.bytes ||
+          reader_.copies() + kProofCopies > opts_.budget.copies) {
+        return PhaseA::Running;
+      }
+      read += take * stride;
+      const std::span<std::byte> refs = room.first(std::size_t{take} * stride);
+      if (!reader_.copy_into(gt, Group::Params, p.block + refs_off + std::uint64_t{p.done} * stride, refs, 4)) {
+        fault(Group::Params);
+        return PhaseA::Running;
+      }
+      for (std::uint32_t k = 0; k < take; ++k, ++p.done) {
+        const ObjView ref(refs.subspan(std::size_t{k} * stride, stride));
+        const auto id = ref.integer(b_.field(Fld::PrId)), at = ref.integer(b_.field(Fld::PrData));
+        if (!id || *id < 0 || *id > 0xFFFF'FFFFLL || (p.done != 0 && *id <= p.ids[p.done - 1])) {
+          return miss_param(t, ParamMiss::Order);
+        }
+        if (!at || *at != std::int64_t{p.first} + std::int64_t{pl.row_size} * p.done) return miss_param(t, ParamMiss::Size);
+        p.ids[p.done] = static_cast<std::uint32_t>(*id);
+      }
+    }
+  }
+  return PhaseA::Passed;
+}
+
 bool ErBackend::param_lookup(const GameThread& gt, proto::ParamKind kind, std::uint32_t id, proto::ParamRowInfo& out,
                              RowSeen& seen) {
   seen = RowSeen::Unread;
@@ -275,76 +525,55 @@ bool ErBackend::param_lookup(const GameThread& gt, proto::ParamKind kind, std::u
   out.id = id;
   out.fields.clear();
   const ParamLayout* pl = d_.layout().find_param(proto::to_string(kind));
-  if (pl == nullptr) return true;  // the layout reads no such param: answered with nothing
-  const auto store = item_object(gt, Group::Params, Item::ParamStore);
-  if (!store) return false;
-  const auto tables = store->ptr(b_.field(Fld::PsTables));
-  const auto count = store->integer(b_.field(Fld::PsCount));
-  if (!tables || !count || *count < 0 || *count > 4096) {
+  const auto p = std::find_if(params_.begin(), params_.end(), [&](const ParamProof& q) { return q.layout == pl; });
+  if (pl == nullptr || p == params_.end()) return true;  // the layout reads no such param: answered with nothing
+  if (p->block == 0 || p->done != pl->rows) return false;  // not proved: prove_params comes first
+  const auto at = std::lower_bound(p->ids.begin(), p->ids.end(), id);
+  if (at == p->ids.end() || *at != id) {
+    seen = RowSeen::Missing;
+    return true;
+  }
+  // Its reference is read again, and still says what the proof read; then the row.
+  const auto row = static_cast<std::uint32_t>(at - p->ids.begin());
+  const auto ref = object(gt, Group::Params, Cls::ParamRow,
+                          p->block + d_.layout().param_list()->refs_off + std::uint64_t{row} * b_.stride_of(Cls::ParamRow),
+                          kParamRow);
+  if (!ref) return false;
+  const std::int64_t data = std::int64_t{p->first} + std::int64_t{pl->row_size} * row;
+  if (ref->integer(b_.field(Fld::PrId)) != std::optional<std::int64_t>(id) ||
+      ref->integer(b_.field(Fld::PrData)) != std::optional<std::int64_t>(data)) {
+    p->block = 0;  // the table is another by now: proved again before the next look-up
+    return false;
+  }
+  const std::span<std::byte> bytes = scratch_->slot(kRowData, pl->row_size);
+  if (bytes.size() != pl->row_size ||
+      !reader_.copy_into(gt, Group::Params, p->block + static_cast<std::uint64_t>(data), bytes)) {
     fault(Group::Params);
     return false;
   }
-  if (pl->slot >= *count || *tables == 0) return true;
-  const auto table_addr = reader_.copy<std::uint64_t>(gt, Group::Params, *tables + 8ull * pl->slot);
-  if (!table_addr) {
-    fault(Group::Params);
-    return false;
+  const ObjView view(bytes);
+  for (std::size_t k = 0; k < pl->fields.size() && k < 8; ++k) {
+    (void)out.fields.try_push_back(
+        proto::ParamField{static_cast<std::uint8_t>(k), view.integer(&pl->fields[k]).value_or(0)});
   }
-  if (*table_addr == 0) return true;
-  const auto table = object(gt, Group::Params, Cls::ParamTable, *table_addr, kParamTable);
-  if (!table) return false;
-  const auto rows = table->ptr(b_.field(Fld::PtRows));
-  const auto n = table->integer(b_.field(Fld::PtRowCount));
-  const std::uint32_t stride = b_.stride_of(Cls::ParamRow);
-  if (!rows || !n || *n < 0 || *n > 0x10000 || stride == 0) {
-    fault(Group::Params);
-    return false;
-  }
-  // A row size that disagrees with the layout's (the paramdef's) fails the group (ARCH §6.9).
-  if (const auto size = table->integer(b_.field(Fld::PtRowSize)); size && *size != pl->row_size) {
-    fault(Group::Params);
-    return false;
-  }
-  std::int64_t lo = 0, hi = *n;
-  while (lo < hi) {
-    const std::int64_t mid = lo + (hi - lo) / 2;
-    const auto row = object(gt, Group::Params, Cls::ParamRow, *rows + static_cast<std::uint64_t>(mid) * stride, kParamRow);
-    if (!row) return false;
-    const auto rid = row->integer(b_.field(Fld::PrId));
-    if (!rid) return false;
-    if (static_cast<std::int64_t>(id) < *rid) {
-      hi = mid;
-    } else if (static_cast<std::int64_t>(id) > *rid) {
-      lo = mid + 1;
-    } else {
-      const auto data = row->ptr(b_.field(Fld::PrData));
-      if (!data || *data == 0) return true;
-      const std::span<std::byte> bytes = scratch_->slot(kRowData, pl->row_size);
-      if (bytes.size() != pl->row_size || !reader_.copy_into(gt, Group::Params, *data, bytes)) {
-        fault(Group::Params);
-        return false;
-      }
-      const ObjView view(bytes);
-      for (std::size_t k = 0; k < pl->fields.size() && k < 8; ++k) {
-        (void)out.fields.try_push_back(
-            proto::ParamField{static_cast<std::uint8_t>(k), view.integer(&pl->fields[k]).value_or(0)});
-      }
-      seen = RowSeen::Found;
-      return true;
-    }
-  }
-  seen = RowSeen::Missing;
+  seen = RowSeen::Found;
   return true;
 }
 
 PhaseA ErBackend::params_phase_a(const GameThread& gt) {
-  const auto store = item_object(gt, Group::Params, Item::ParamStore);
-  if (!store) return tick_[roles::index(Item::ParamStore)] == kNull ? PhaseA::Running : PhaseA::Failed;
-  // The known rows are found (ids only, never text: the layout's [selftest]), and each read reads its row's size.
+  if (const PhaseA proved = prove_params(gt); proved != PhaseA::Passed) return proved;
+  // The known rows are found (ids only, never text: the layout's [selftest]).
   for (const std::uint32_t id : d_.layout().selftest().npc_param_ids) {
     proto::ParamRowInfo row;
     RowSeen seen = RowSeen::Unread;
-    if (!param_lookup(gt, proto::ParamKind::NpcParam, id, row, seen) || seen != RowSeen::Found) return PhaseA::Failed;
+    if (!param_lookup(gt, proto::ParamKind::NpcParam, id, row, seen)) return PhaseA::Running;
+    if (seen != RowSeen::Found) {
+      const auto& tables = d_.layout().params();
+      const auto npc = std::find_if(tables.begin(), tables.end(), [](const ParamLayout& p) {
+        return p.name == proto::to_string(proto::ParamKind::NpcParam);
+      });
+      return miss_param(static_cast<std::size_t>(npc - tables.begin()), ParamMiss::Known);
+    }
   }
   return PhaseA::Passed;
 }
@@ -370,7 +599,10 @@ void ErBackend::read_requests(const GameThread& gt, proto::WorldSnapshot& out) {
   text_count_ -= done;
 
   done = 0;
+  const PhaseA proved = param_count_ != 0 && book_.live(Group::Params) ? prove_params(gt) : PhaseA::Running;
+  if (proved == PhaseA::Failed) trip(Group::Params, GroupWhy::Proof);
   if (book_.live(Group::Params)) {
+    if (proved != PhaseA::Passed) return;  // the asks wait for the proof
     const std::size_t take = std::min<std::size_t>({param_count_, opts_.params_per_tick, proto::kMaxNewParams});
     for (; done < take; ++done) {
       proto::ParamRowInfo row;

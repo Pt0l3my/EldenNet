@@ -12,6 +12,7 @@ bool writes(const proto::DbRequest& r) {
   return !std::holds_alternative<db::Bundle>(r.op) && !std::holds_alternative<db::JobInput>(r.op) &&
          !std::holds_alternative<db::LivedInput>(r.op) && !std::holds_alternative<db::EventsForFold>(r.op) &&
          !std::holds_alternative<db::Checkpoint>(r.op) && !std::holds_alternative<db::Close>(r.op) &&
+         !std::holds_alternative<db::Characters>(r.op) && !std::holds_alternative<db::Browse>(r.op) &&
          !std::holds_alternative<db::PageQuery>(r.op) && !std::holds_alternative<db::PoolQuery>(r.op);
 }
 

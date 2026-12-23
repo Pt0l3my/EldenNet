@@ -488,7 +488,8 @@ struct ActorFields {          // from +0x08
   std::uint16_t spare0;       // 0x26
   std::uint64_t last_hit_by;  // 0x28
   ActorParts* parts;          // 0x30
-  std::uint8_t spare1[0x28];  // 0x38
+  std::uint64_t felled_by;    // 0x38: who felled it (a death's; last_hit_by is a blow's)
+  std::uint8_t spare1[0x20];  // 0x40
 };
 
 class Actor {
@@ -581,6 +582,8 @@ struct HeroFields {           // from +0x08
   char16_t name[17];          // 0x18: UTF-16, NUL-terminated
   std::uint16_t spare1[3];    // 0x3A
   std::uint32_t gear[6];      // 0x40
+  std::uint32_t left_slot;    // 0x58: which of its slots each hand uses
+  std::uint32_t right_slot;   // 0x5C
 };
 class HeroSheet {
  public:
@@ -766,46 +769,67 @@ class MarkLedgerImp {  // CSEventFlagMan's role
   std::uint8_t* holder = nullptr;   // 0x20: the blocks of mode 1
 };
 
-// The param tables (our own layout): a table per slot, each a sorted list of row references, each row's bytes.
-struct ParamRowRef {   // stride 0x10
+// The param tables (our own layout, of the shape the game's has: package 50): the store holds its list of entries in
+// itself; from an entry's word two pointers on lies a table's one block: its header, its rows' references by rising
+// ids, and the rows' data, one after another. Every place in a block is from its start.
+struct ParamRowRef {   // stride 0x18
   std::uint32_t id;    // 0x00
   std::uint32_t spare;
-  const void* data;    // 0x08
+  std::uint64_t data;  // 0x08
+  std::uint64_t end;   // 0x10: where the rows' data end, in each reference alike
 };
-struct ParamSheet {
-  const ParamRowRef* rows;   // 0x00
-  std::uint16_t row_count;   // 0x08
-  std::uint16_t row_size;    // 0x0A
-  std::uint32_t spare;
-  std::uint64_t spare1;      // to 0x18
+struct ParamSheet {         // a block's header; its references follow it
+  std::uint32_t data_end;   // 0x00
+  std::uint16_t spare;
+  std::uint16_t row_count;  // 0x06
+  std::uint64_t spare1;
+  std::uint64_t type_off;   // 0x10: the end of the rows' data, where the table's own name stands
+  std::uint32_t data_off;   // 0x18
+  std::uint32_t spare2[5];  // to 0x30
+};
+struct SheetCase {          // what an entry's shelf points to, and what that points to: two objects of one shape
+  std::uint64_t spare[5];
+  const void* next;         // 0x28
+  std::uint64_t spare1[2];  // to 0x40
 };
 struct NpcRow {              // 0x10 bytes
   std::int32_t name_id;      // 0x00
   std::uint8_t team;         // 0x04
   std::uint8_t spare[11];
 };
-inline constexpr std::uint32_t kNpcSheetSlot = 6;
+inline constexpr std::uint32_t kNpcSheetSlot = 6, kSheets = 8;
 class TableVaultImp {  // SoloParamRepository's role
  public:
   virtual std::uint32_t vault_kind() const;
   std::uint32_t table_count = 0;  // 0x08
   std::uint32_t spare = 0;
-  ParamSheet** tables = nullptr;  // 0x10
+  std::uint64_t spare1[2]{};
+  struct Entry {                  // stride 0x30
+    SheetCase* shelf = nullptr;   // 0x00
+    std::uint64_t spare[5]{};
+  };
+  Entry list[kSheets];            // 0x20
 };
 
-// The text tables (our own layout): a header, its groups of consecutive ids, an offset per id (0: none), and the
-// UTF-16 strings, all in one block.
+// The text tables, of the shape the game's have (package 51): a header, its groups of consecutive ids right behind it,
+// an entry per id, and the UTF-16 strings, all in one block. As the game does when it loads one, the header's word for
+// the entries and each entry are addresses (nothing: the id has no string).
 struct PhraseTable {
-  std::uint32_t spare;        // 0x00
-  std::uint32_t group_count;  // 0x04
-  std::uint64_t groups_off;   // 0x08
-  std::uint64_t offsets_off;  // 0x10
-  std::uint64_t spare1;       // to 0x20
+  std::uint32_t spare;           // 0x00
+  std::uint32_t size;            // 0x04: of the whole block
+  std::uint32_t spare0;          // 0x08
+  std::uint32_t group_count;     // 0x0C
+  std::uint32_t id_count;        // 0x10
+  std::uint32_t spare1;          // 0x14
+  const char16_t** entries;      // 0x18
+  std::uint64_t spare2;          // 0x20
 };
-struct PhraseGroup {          // stride 12
+static_assert(sizeof(PhraseTable) == 0x28);
+struct PhraseGroup {          // stride 16, from +0x28
   std::int32_t offset_index;
   std::int32_t first_id;
   std::int32_t last_id;
+  std::int32_t spare;
 };
 inline constexpr std::uint32_t kPhraseTables = 24;
 inline constexpr std::uint32_t kNpcNameTable = 7;
@@ -813,10 +837,10 @@ inline constexpr std::uint32_t kPlaceNameTable = 9;
 class PhraseBookImp {  // MsgRepository's role
  public:
   virtual std::uint32_t phrase_kind() const;
-  std::uint64_t spare = 0;    // 0x08
-  void* tables = nullptr;     // 0x10: kPhraseTables pointers to PhraseTables
-  std::int32_t count = 0;     // 0x18
-  std::int32_t spare1 = 0;
+  void** shelves = nullptr;       // 0x08: one word, which leads to kPhraseTables pointers to PhraseTables
+  std::int32_t shelf_count = 0;   // 0x10: one
+  std::int32_t count = 0;         // 0x14: the tables
+  std::uint64_t spare1 = 0;       // 0x18
   std::uint8_t more[0x20]{};  // 0x20
   void* talk_record = nullptr;  // 0x40, --talk-record: the record of the talk under way (world.cpp), from the first talk
 };

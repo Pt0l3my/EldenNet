@@ -1,0 +1,37 @@
+# verify: the whole verification of one commit
+
+One command builds and tests a commit in every way a package or a merge asks for (BUILD.md has each build by hand):
+
+```
+python3 -I tools/verify/verify.py run --work <a folder outside the checkout> --label 0.1.0-lodestar.51
+```
+
+`list` shows the stages, `status --work <folder>` what a run has recorded so far.
+
+| stage | what |
+|---|---|
+| `gcc` | GCC at `-O1`, asserts on: every CTest check, and `lint --gal` on the shipped `gal/` |
+| `rel` | clang-cl Release with the probe, the package's own build: the unit suites under Wine, the checks, every fake-game case but GraceUI's |
+| `clang`, `asan` | Clang Release, and Clang with ASan and UBSan: the units that hold the game's readers, and the tools' |
+| `dbg` | clang-cl Debug with the probe: the units, the checks, the fake game's reading cases |
+| `off`, `mingw` | clang-cl without the probe, and MinGW-w64: the units and the checks; neither is ever sent |
+
+- **When a package may go.** The stages up to `dbg` bear on the program the owner runs. When all of them have passed
+  the run says `PACKAGE-MAY-GO`, and goes on with the two that are never sent. `ALL-PASSED` is the whole of it, which a
+  merge waits for. A build with a warning has failed.
+- **It goes on where it was.** Each step's result is recorded as it ends, by commit and label, and the fake game's
+  cases one by one: after a stop, or a machine that went away, the same command runs only what has not passed. Another
+  commit or label begins anew, and a tree is never carried over from one to the other.
+- **It counts for a commit only.** A checkout with changes is refused (`--dirty` runs it all the same, and never says
+  that a package may go), and a change made while a step runs voids that stage.
+- **A case that fails** among others is run once more alone, and both results are told: that tells load from a fault.
+  The step has still failed. The same command then runs the failed cases again, and the note keeps that they failed.
+- **`--ccache`** gives every tree but `rel` a compiler cache, which spares the next verification what has not changed.
+  `rel` is compiled whole from its sources each time, because the package is built from it; its tree
+  (`build-v-rel`) stays, the others are removed once they have passed. The cache lies in the work folder
+  unless `CCACHE_DIR` names another. A cached clang-cl object was byte for byte the compiled one, in 15 ms against 9 s.
+- At most two trees stand at once. `--jobs` and `--lanes` are 2 by default: some of the fake game's cases measure time,
+  so run nothing heavy beside them.
+- GraceUI's own cases need a test build of GraceUI (BUILD.md) and are not among these.
+
+Its own tests: `python3 -I -m unittest discover -s tools/verify`.

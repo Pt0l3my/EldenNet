@@ -1,0 +1,57 @@
+# Package 50's job 3 as a job file (see p50-tables.toml).
+schema = 1
+id = "p50-great"
+what = "the great foe"
+
+[[watch]]
+object = "hud"
+span = 0x10000
+
+[[watch]]
+object = "player"
+span = 0x2000
+
+[[watch]]
+object = "parts"
+span = 0x1000
+
+[[step]]
+do = "Load your usual character"
+detail = "Load it somewhere with no enemy near. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stand still"
+
+[[step]]
+do = "Strike an enemy from behind"
+detail = "Find an ordinary enemy that has not seen you and land a critical hit from behind (a backstab). There is nothing to press in the fight: when it is over and you are safe, press Pause."
+button = "Done, I am safe"
+expect = ["looks", "changed:3"]
+
+[[step]]
+do = "Take one hit"
+detail = "Let an ordinary enemy hit you once. When you have lost some health and are safe again, press Pause. Heal as you like afterwards."
+button = "I have been hit"
+expect = ["looks", "changed:3"]
+
+[[step]]
+wait = 10
+title = "Stand still"
+
+[[step]]
+do = "Go to a great foe"
+detail = "Go to a great foe, one whose health bar shows across the bottom of the screen: any you can reach will do. Stop before its bar shows, and press Pause."
+button = "I stand before it"
+
+[[step]]
+do = "Fight the great foe"
+detail = "Fight it, and win or lose as it comes: there is nothing to press in the fight. When it is over (the foe has fallen, or you stand in the world again after falling), press Pause."
+button = "The fight is over"
+expect = ["looks", "bar"]
+
+[[step]]
+wait = 15
+title = "Stand still"

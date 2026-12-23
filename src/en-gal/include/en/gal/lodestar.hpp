@@ -40,6 +40,7 @@
 #include "en/gal/foes.hpp"
 #include "en/gal/ids.hpp"
 #include "en/gal/layout.hpp"
+#include "en/gal/layout_look.hpp"
 #include "en/gal/pe.hpp"
 #include "en/gal/recipes.hpp"
 #include "en/gal/report.hpp"
@@ -1478,14 +1479,17 @@ struct FollowFound {
 //   paths (4): the entries that took it; the pointers followed from an entry to its block (0 to 2), and where each
 //     stands in its object.
 //   stored (4): what a block's header stores (1 the groups' count, 2 the strings' count, 3 the groups' place, 4 the
-//     offsets' place, 5 the rows' count, 6 the rows' place), where (0xFFFFFFFF: not stored, it follows what is
+//     offsets' place, 5 the rows' count, 6 the rows' place, 7 the address of the list of strings, 9 a number less
+//     than 64 bytes past the end of the block's last string: its length; 10 the place of a param table's own name, at the
+//     end of its rows' data or just behind; and 8, of that list's own entries: 1 they
+//     are the strings' addresses, 0 their places in the block), where (0xFFFFFFFF: not stored, it follows what is
 //     before it), how wide, and the blocks that agreed.
 //   rows (10): the list's row, the entry (its place in the list; params: its word's place), the group (text, in a
 //     list of lists: the entry within, from 1), the state (0 nothing, 1 a table, 2 no table by any shape, 3 not
 //     readable, 4 a list); then of a text table its groups, its ids, the ids that have a string, its first and its
 //     last id, and the lengths of its first and last strings in units (the first in the high half; 0xFFFF: none);
 //     of a param table the pointers followed, its rows, a row's size, whether the block says its rows itself, its
-//     first and its last id, 0.
+//     first and its last id, and the mark of its own name (FNV-1a, 32 bits; 0: none met): never the name.
 //   a sample: bytes as numbers of four bytes, after the tape's rule against text (its runs: a place, a length and a
 //     kind each): 1 the store's first bytes, 2 a block's header (never as far as a string or a row), 3 its first
 //     four groups or row references, 4 and 5 the objects on the way to it (to the pointer followed), 6 the classes
@@ -1494,6 +1498,32 @@ struct FollowFound {
 //   text (6): the id, the list's row (0xFFFFFFFF: in no table), the entry, the group, which of the table's groups
 //     holds it, and its string's length in units (0xFFFE: in a group, with no string; 0xFFFF: not read).
 //   params (3): the id, the list's row (0xFFFFFFFF: in no table) and the entry.
+// The names' search (a job's `names`, Engine's K336), once a pass has told its tables: where in a kind's row the
+// number of its name stands, and in which tables of text the names lie. The job names the text's entries to search,
+// in the order EldenNet would. The sheets of rows that hold the kinds near are read whole, and of every 32-bit field
+// it is counted how many rows hold nothing, a number one of those tables has a string for, or another number: a
+// name's field is the one whose numbers are nearly all names. It is taken only where it stands out: with many different
+// numbers, and twice as many as the next field of any sheet; where two are close, or none will do, the counts say so
+// and no value of a row is kept (Engine's K345: rather a second run than a guess). Of the field taken, only the numbers
+// of the kinds that stood near are kept, and of a string only its length and two yes-or-no answers. A foe's bar brings
+// its own number of a name and the kind it stands for: the same name by two ways that share nothing.
+//   tables (6): the text's entry, whether a table is there, its ids, those with a string, its first and its last id.
+//   sheets (6): the params' list and the entry, its rows, a row's size, the rows read, and the kinds near it holds.
+//   fields (9): the sheet, the field's place; the rows that hold nothing (nought or less), a number with a string,
+//     one in a group with none, and one no table has; its different numbers (at most 1024, a little under the true
+//     count); and the first and the last of the job's tables that gave a string (their places in the job's order).
+//   by (4): the sheet, the field's place, the table (its place in the job's order) and the rows it gave a string for.
+//   answers (8): 1 a kind near, by its row, or 2 a foe's bar, by its own number; the kind; the sheet and the field's
+//     place (0xFFFFFFFF for a bar); the name's number; the table that gave it (its place in the job's
+//     order; 0xFFFFFFFF: none did); its string's length in units (0xFFFF: none); and what stands in the string (1 a
+//     "<", 2 a line's end, 4 another unit below a blank).
+struct TablesNames {
+  std::vector<std::uint32_t> tables, sheets, fields, by, answers;
+  std::uint32_t verdict = 0;         // 0 no field will do (so far), 1 one stands out, 2 two are too close
+  std::uint32_t sheet = 0, at = 0;   // the field taken, where one stands out
+  std::uint32_t bars_wanted = 0;
+  std::uint32_t left = 0;            // sheets not read to their end, and kinds and bars not answered yet
+};
 struct TablesSample {
   std::uint32_t what = 0, list = 0, slot = 0;
   std::vector<std::uint32_t> words, runs;
@@ -1520,6 +1550,12 @@ struct TablesFound {
   TablesStore text, params;
   std::vector<std::uint32_t> text_lookups, param_lookups;
   std::uint32_t text_wanted = 0, param_wanted = 0;
+  std::optional<TablesNames> names;  // where the job asks for the names' search
+  // Where the job asks for ids (its `ranges`): of each group of those tables of text, 3 numbers: the text's entry, the
+  // group's first id and its last. Ids of texts, never a text: the place where a field of an object holds one of
+  // them is then looked for in the tape, with the game closed.
+  std::vector<std::uint32_t> text_ranges;
+  std::uint32_t text_ranges_more = 0;  // groups beyond the cap
 };
 
 // The watch of small numbers (plan 21, the place's job; lodestar_trial.hpp's SmallWatch). Of a few statics' objects,
@@ -1567,7 +1603,10 @@ struct TapeFound {
   std::uint32_t restless = 0;       // targets whose address changed more often than the restless count
   std::uint64_t wide_runs = 0;      // runs of UTF-16 text zeroed (sightings)
   std::uint64_t narrow_runs = 0;    // runs of ASCII text zeroed
-  std::uint64_t name_hits = 0;      // stretches equal to the name zeroed
+  std::uint64_t name_hits = 0;      // stretches equal to the name zeroed, and the cuts below that met one
+  std::uint64_t name_cuts = 0;      // copies in which the name's own field was cut by its place
+  std::vector<std::uint32_t> moved;  // by compared root: bit n, it read differently at the end of span n than at its
+                                     //   beginning (a job file's `changed`)
   std::uint64_t account_hits = 0;   // account ids zeroed (eight bytes by their prefix), and their lower halves
   std::uint64_t account_low_hits = 0;  //   met alone and zeroed
   std::uint32_t accounts = 0;       // different account ids met
@@ -1689,8 +1728,10 @@ struct Found {
   std::optional<TalkFound> talk;               // the talk's number and the line's text
   std::optional<FollowFound> follow;           // the follow (the twenty-eighth round)
   std::optional<TapeFound> tape;               // the tape (the twenty-ninth round)
-  std::optional<TablesFound> tables;
-  std::optional<SmallFound> small;   // the watch of small numbers (plan 21)           // the survey of the two stores of tables (plan 20)
+  std::optional<TablesFound> tables;  // the survey of the two stores of tables (plan 20)
+  std::optional<SmallFound> small;    // the watch of small numbers (plan 21)
+  std::optional<LayoutFound> layout;  // a job's readings through the build's table (layout_look.hpp)
+  std::optional<StoresFound> stores;  // and what EldenNet's own reader made of the two stores of tables (package 52)
   std::optional<SummonsFound> summons;         // the summoned spirits through the layout
   std::vector<KindTold> subtitle_talk, subtitle_event;  // the subtitles' two states, as kinds are told
   std::optional<CostFound> cost;

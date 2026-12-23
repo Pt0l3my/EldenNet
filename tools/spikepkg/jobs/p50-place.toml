@@ -1,0 +1,115 @@
+# Package 50's job 2 as a job file (see p50-tables.toml).
+schema = 1
+id = "p50-place"
+what = "the place"
+
+[seek]
+small = ["menus", "hud", "loading"]
+
+[[watch]]
+object = "menus"
+span = 0x1000
+
+[[watch]]
+object = "hud"
+span = 0x1000
+
+[[watch]]
+object = "game_state"
+span = 0x1000
+
+[[watch]]
+object = "world_clock"
+span = 0x1000
+
+[[watch]]
+object = "talk_record"
+span = 0x800
+
+[[step]]
+wait = 20
+title = "Stay at the title screen"
+detail = "Do not load a save until the time is up."
+
+[[step]]
+do = "Load your usual character"
+detail = "When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stand still"
+
+[[step]]
+do = "Travel to a site of grace out in the open"
+detail = "Open the map and travel to a site of grace under the open sky, in another region than the one you are in. When you can move again, press Pause."
+button = "I have arrived"
+expect = ["looks", "changed:3"]
+
+[[step]]
+wait = 40
+title = "Stand still"
+
+[[step]]
+do = "Travel to a site of grace indoors or underground"
+detail = "Travel to a site of grace inside a cave, a catacomb, a castle or below ground. When you can move again, press Pause."
+button = "I have arrived"
+expect = ["looks", "changed:3"]
+
+[[step]]
+wait = 40
+title = "Stand still"
+
+[[step]]
+do = "Travel to the Roundtable Hold"
+detail = "When you can move again, press Pause."
+button = "I have arrived"
+expect = ["looks", "changed:3"]
+
+[[step]]
+wait = 40
+title = "Stand still"
+
+[[step]]
+do = "Talk to the smith"
+detail = "Walk up to the smith and start talking to him. The moment he starts speaking, press Pause."
+button = "He is speaking"
+expect = ["line"]
+
+[[step]]
+do = "Let him finish, and leave his menu open"
+detail = "Let every line play to its end: skip nothing. When his own menu opens, choose nothing: press Pause."
+button = "His menu is open"
+expect = ["looks", "changed:1"]
+
+[[step]]
+wait = 10
+title = "Leave his menu open"
+detail = "Leave it as it is: choose nothing, close nothing, hands off, until the time is up."
+mark = true
+
+[[step]]
+do = "Close his menu"
+detail = "Close it without changing anything. When you can move again, press Pause."
+button = "Closed, I can move"
+
+[[step]]
+do = "Open the main menu"
+detail = "Open the game's main menu with the keyboard (Esc), and open nothing inside it. When it shows, press Pause."
+button = "The main menu is open"
+
+[[step]]
+wait = 10
+title = "Leave the main menu open"
+detail = "Leave it as it is: choose nothing, close nothing, hands off, until the time is up."
+mark = true
+
+[[step]]
+do = "Close the main menu"
+detail = "When you can move again, press Pause."
+button = "Closed, I can move"
+
+[end]
+title = "Quit to the title screen, then quit the game"
+detail = "Use the game's own menu to quit to the title screen. Stay at the title for about ten seconds, then quit the game. This job's files are kept in its own folder: go on with the next job."

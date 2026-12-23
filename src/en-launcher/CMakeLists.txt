@@ -22,13 +22,15 @@ set(EN_LAUNCHER_CORE_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/options.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/texts.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/tasks.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/job_run.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/shots.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/record.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spikes.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/s0.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/observer_tasks.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/exe.cpp
-  ${CMAKE_CURRENT_SOURCE_DIR}/src/lines.cpp)
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/lines.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/share_log.cpp)
 add_library(en_launcher_core STATIC ${EN_LAUNCHER_CORE_SOURCES})
 target_include_directories(en_launcher_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(en_launcher_core PUBLIC en_gal en_proto en_third_party)
@@ -96,6 +98,8 @@ if(EN_BUILD_TESTS)
   string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," _en_bytes "${_en_bytes}")
   file(CONFIGURE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/fixtures/graceui_manifest.inc CONTENT "${_en_bytes}\n" @ONLY)
   target_include_directories(en_launcher_tests PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/fixtures)
+  # Package 50's four jobs as job files (tools/spikepkg/jobs/), which en-gal's tests compile in too (job_files_text.hpp).
+  target_include_directories(en_launcher_tests PRIVATE ${PROJECT_BINARY_DIR}/src/en-gal/gen)
 endif()
 
 # Only the probe option's launcher can take a picture of the game's window (O221, K264): the sources name the capture

@@ -1,0 +1,2861 @@
+{
+  "space": "eldennet",
+  "name": "EldenNet",
+  "minor": 32,
+  "categories": [
+    {
+      "id": "home",
+      "name": "Home",
+      "icon": "home",
+      "pages": [
+        "home"
+      ]
+    },
+    {
+      "id": "ai",
+      "name": "AI",
+      "icon": "spark",
+      "pages": [
+        "ai.providers",
+        "ai.models",
+        "ai.selftest",
+        "ai.requests",
+        "ai.payloads"
+      ]
+    },
+    {
+      "id": "characters",
+      "name": "Characters",
+      "icon": "people",
+      "pages": [
+        "characters.journey",
+        "characters.playthrough",
+        "characters.named",
+        "characters.types"
+      ]
+    },
+    {
+      "id": "history",
+      "name": "History",
+      "icon": "history",
+      "pages": [
+        "history.events",
+        "history.conversations",
+        "history.memories"
+      ]
+    },
+    {
+      "id": "behaviour",
+      "name": "Behaviour",
+      "icon": "sliders",
+      "pages": [
+        "behaviour.conversation",
+        "behaviour.speaking",
+        "behaviour.combat",
+        "behaviour.awareness",
+        "behaviour.reactions",
+        "behaviour.pacing"
+      ]
+    },
+    {
+      "id": "system",
+      "name": "System",
+      "icon": "pulse",
+      "pages": [
+        "system.status",
+        "system.logs"
+      ]
+    },
+    {
+      "id": "tools",
+      "name": "Tools",
+      "icon": "tools",
+      "pages": [
+        "tools.report"
+      ]
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "icon": "gear",
+      "pages": [
+        "settings.interface",
+        "settings.developer"
+      ],
+      "foot": true
+    },
+    {
+      "id": "docs",
+      "name": "Docs",
+      "icon": "book",
+      "pages": [
+        "docs"
+      ],
+      "foot": true
+    },
+    {
+      "id": "content",
+      "name": "Content packs",
+      "icon": "cube",
+      "pages": [
+        "content"
+      ],
+      "foot": true
+    }
+  ],
+  "pages": [
+    {
+      "id": "home",
+      "category": "home",
+      "name": "Home",
+      "description": "How EldenNet is set up, what needs putting right, and the characters it has kept memories of.",
+      "help": {
+        "purpose": "See at a glance how EldenNet is set up, what to do when something is wrong, and whose memories it has kept.",
+        "steps": [
+          "Read the Status card: Elden Ring is closed, so every page shows what EldenNet saved.",
+          "Look at Problems: each says what went wrong and what to do about it.",
+          "Look down Saved characters: Journey, Playthrough and the pages of History show one of them, chosen in their header.",
+          "Open System for the details: the versions and the log."
+        ]
+      },
+      "related": [
+        "system.status",
+        "ai.requests",
+        "system.logs"
+      ],
+      "increment": "0.1",
+      "sections": [
+        {
+          "id": "status",
+          "title": "Status",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "status"
+            }
+          ]
+        },
+        {
+          "id": "problems",
+          "title": "Problems",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "check_list",
+              "topic": "errors",
+              "props": {
+                "empty": "No problems."
+              }
+            }
+          ]
+        },
+        {
+          "id": "saved",
+          "title": "Saved characters",
+          "description": "The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Playthrough and the pages of History.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "saved",
+              "props": {
+                "empty": "None yet: EldenNet keeps a character's memories from the first time you play it."
+              }
+            }
+          ]
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "system.status",
+      "category": "system",
+      "name": "Status",
+      "description": "How EldenNet stands on this PC, and which versions are here.",
+      "help": {
+        "purpose": "See how EldenNet stands, part by part, and which versions are here.",
+        "steps": [
+          "On Health, read the state, and the build of the game EldenNet last ran on.",
+          "Look down EldenNet's parts: each says whether it runs and what it is doing.",
+          "On Compatibility, check the versions of EldenNet and GraceUI."
+        ]
+      },
+      "related": [
+        "system.logs",
+        "home"
+      ],
+      "increment": "0.1",
+      "tabs": [
+        {
+          "id": "health",
+          "name": "Health",
+          "sections": [
+            {
+              "id": "health",
+              "title": "Health",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "key_value_list",
+                  "topic": "system.status"
+                }
+              ]
+            },
+            {
+              "id": "parts",
+              "title": "EldenNet's parts",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "check_list",
+                  "topic": "system.status"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "compatibility",
+          "name": "Compatibility",
+          "sections": [
+            {
+              "id": "versions",
+              "title": "Versions",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "check_list",
+                  "topic": "system.status",
+                  "props": {
+                    "field": "compatibility"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "system.logs",
+      "category": "system",
+      "name": "Logs",
+      "description": "The dashboard's own log, with nothing personal in it.",
+      "help": {
+        "purpose": "Read what EldenNet has written to its log since the dashboard opened. It holds EldenNet's own words and numbers only; the last game's log is in Tools › Bug report.",
+        "steps": [
+          "Read the newest lines at the top of the log.",
+          "Narrow it to one level, or find a word in it.",
+          "Change how much it writes with Log detail; the change applies at once."
+        ]
+      },
+      "related": [
+        "system.status",
+        "settings.developer"
+      ],
+      "increment": "0.1",
+      "sections": [
+        {
+          "id": "log",
+          "title": "Log",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "log_tail",
+              "topic": "logs",
+              "props": {
+                "newest_first": true
+              },
+              "filter_bar": {
+                "filters": [
+                  {
+                    "column": "level",
+                    "label": "Level",
+                    "choices": [
+                      {
+                        "value": "error",
+                        "label": "Errors"
+                      },
+                      {
+                        "value": "warning",
+                        "label": "Warnings"
+                      },
+                      {
+                        "value": "info",
+                        "label": "Information"
+                      },
+                      {
+                        "value": "debug",
+                        "label": "Details"
+                      }
+                    ]
+                  }
+                ],
+                "search": {
+                  "columns": [
+                    "line"
+                  ],
+                  "label": "Find in the log"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "detail",
+          "title": "Log detail",
+          "blocks": [
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "debug.log_level"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "settings.interface",
+      "category": "settings",
+      "name": "Interface",
+      "description": "How EldenNet looks in game: its chat box, and where people's lines show. Changes apply the next time you play.",
+      "help": {
+        "purpose": "Set how the chat box looks in game: how wide it is, how many rows of the conversation it shows, the size of its text, how dark its ground is, and whether each line shows its time. Choose too where the lines people say unasked show.",
+        "steps": [
+          "Choose how wide the chat box is, as a share of the screen, and how many rows of the conversation it shows.",
+          "Choose the size of its text and how dark its ground is; turn Times off to leave the time out of each line.",
+          "Press Reset place and size to put the box back at the bottom centre, 46% of the screen wide with six rows."
+        ]
+      },
+      "related": [
+        "characters.named"
+      ],
+      "increment": "0.2",
+      "actions": [
+        {
+          "id": "reset",
+          "label": "Reset place and size",
+          "command": "chat.reset",
+          "tone": "secondary"
+        }
+      ],
+      "sections": [
+        {
+          "id": "chat",
+          "title": "Chat box",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "chat.width",
+                "chat.rows",
+                "chat.text_size",
+                "chat.opacity",
+                "chat.times"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "lines",
+          "title": "What people say unasked",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.labels"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "setup",
+          "title": "Setup",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "statement",
+              "props": {
+                "text": "The steps EldenNet showed at the first start: your provider, a short test and how to talk. Nothing you have chosen is lost."
+              }
+            }
+          ],
+          "actions": [
+            {
+              "id": "again",
+              "label": "Run setup again",
+              "command": "wizard.restart",
+              "tone": "secondary",
+              "opens": "setup"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "setup",
+      "category": "home",
+      "name": "Set up EldenNet",
+      "description": "A few short steps: what EldenNet does, your AI provider, a short test, and how to talk.",
+      "help": {
+        "purpose": "Get EldenNet ready to talk, a step at a time. Everything here can be changed later on its own page.",
+        "steps": [
+          "Read each step and do what it asks. Next goes on, Back goes back.",
+          "Skip passes over a step that can wait: your provider and the self-test.",
+          "Come back at any time with Run setup again, on Settings › Interface."
+        ]
+      },
+      "related": [
+        "settings.interface",
+        "graceui/graceui.menu",
+        "graceui/graceui.browser",
+        "docs"
+      ],
+      "increment": "0.4",
+      "tabs": [
+        {
+          "id": "notices",
+          "name": "Before you begin",
+          "sections": [
+            {
+              "id": "offline",
+              "title": "EldenNet runs offline only",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "The game starts without Easy Anti-Cheat and cannot reach FromSoftware's servers. Never take a save you played with mods into online play."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "saves",
+              "title": "Your saves are backed up, not separated",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "EldenNet's launcher keeps the last 10 copies of your saves. EldenNet never edits a save."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "sent",
+              "title": "What you type is sent to the AI provider you choose",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "That may be a cloud service or a program on your own PC."
+                  }
+                }
+              ]
+            },
+            {
+              "id": "ai",
+              "title": "NPC lines are generated by AI",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "They are not written by FromSoftware, and they can be wrong."
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "provider",
+          "name": "Your provider",
+          "sections": [
+            {
+              "id": "preset",
+              "title": "Choose where the model runs",
+              "description": "Characters speak through an AI model, which runs at a provider: a service on the internet, or a program on your own PC. Choose a preset, press Add the preset's provider, then paste its key.",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "Cloud budget suits most players: it runs on OpenRouter, with a key of your own."
+                  }
+                },
+                {
+                  "kind": "shortcuts",
+                  "keys": [
+                    "ai.preset"
+                  ]
+                }
+              ],
+              "actions": [
+                {
+                  "id": "add",
+                  "label": "Add the preset's provider",
+                  "command": "providers.add",
+                  "tone": "primary"
+                }
+              ]
+            },
+            {
+              "id": "key",
+              "title": "Paste its key",
+              "description": "A cloud provider's key is made on its own site, and you pay it for what you use: AI › Requests shows what each call cost, where the provider says. Each key is kept on this PC, sent to its provider alone, and never shown again.",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "table",
+                  "topic": "providers",
+                  "props": {
+                    "empty": "No provider yet: add the preset's provider first."
+                  },
+                  "row_secret": {
+                    "column": "key",
+                    "command": "providers.key",
+                    "key": "id"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "own",
+              "title": "Or use a server of your own",
+              "description": "Any server that speaks the OpenAI API, on this PC or on another PC of your home network by its private address: it takes no key. Add it, press List models, then choose Conversation's provider and model.",
+              "blocks": [
+                {
+                  "kind": "form",
+                  "command": "providers.add",
+                  "fields": [
+                    {
+                      "id": "name",
+                      "label": "Name",
+                      "max": 32
+                    },
+                    {
+                      "id": "base_url",
+                      "label": "Base URL",
+                      "max": 200
+                    }
+                  ],
+                  "submit": "Add"
+                },
+                {
+                  "kind": "shortcuts",
+                  "keys": [
+                    "slots.dialogue.provider",
+                    "slots.dialogue.model"
+                  ]
+                }
+              ],
+              "actions": [
+                {
+                  "id": "list",
+                  "label": "List models",
+                  "command": "models.list",
+                  "tone": "secondary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "selftest",
+          "name": "A short test",
+          "sections": [
+            {
+              "id": "test",
+              "title": "Test your provider",
+              "description": "This checks in a few seconds whether the model answers, how quickly, and in the form EldenNet needs.",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "computed_sentence",
+                  "topic": "selftest",
+                  "props": {
+                    "empty": "Press Run self-test to check your provider."
+                  }
+                },
+                {
+                  "kind": "component",
+                  "component": "check_list",
+                  "topic": "selftest",
+                  "props": {
+                    "empty": "Each step appears here once the self-test has run."
+                  }
+                }
+              ],
+              "actions": [
+                {
+                  "id": "run",
+                  "label": "Run self-test",
+                  "command": "selftest.run",
+                  "tone": "primary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ready",
+          "name": "Ready",
+          "sections": [
+            {
+              "id": "talk",
+              "title": "Talk to somebody",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "computed_sentence",
+                  "topic": "wizard"
+                }
+              ]
+            },
+            {
+              "id": "ready",
+              "title": "What is ready",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "check_list",
+                  "topic": "wizard"
+                }
+              ]
+            },
+            {
+              "id": "reading",
+              "title": "Reading it",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "statement",
+                  "props": {
+                    "text": "Text too small, or its ground too dark? Settings › Interface sets the chat box, and GraceUI's pages set this menu and open it in your browser: see Related."
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "flow": {
+        "topic": "wizard",
+        "command": "wizard.step",
+        "optional": [
+          "provider",
+          "selftest"
+        ],
+        "done": "Finish",
+        "then": "home"
+      }
+    },
+    {
+      "id": "settings.developer",
+      "category": "settings",
+      "name": "Developer",
+      "description": "Options for testing EldenNet and reporting its problems. Changes apply the next time you play.",
+      "help": {
+        "purpose": "Turn on what helps EldenNet's testers: the debug view, recordings of each session and a more detailed log.",
+        "steps": [
+          "Turn on Developer views for the F11 debug view and Workshop, both in the game.",
+          "Turn on Record sessions to keep each session's numbers for the developers' tools.",
+          "Choose how much the log writes; System › Logs shows it."
+        ]
+      },
+      "related": [
+        "system.logs",
+        "system.status"
+      ],
+      "increment": "0.1",
+      "sections": [
+        {
+          "id": "developer",
+          "title": "Developer",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "debug.panel",
+                "debug.record_sessions",
+                "debug.log_level"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai.providers",
+      "category": "ai",
+      "name": "Providers",
+      "description": "Where EldenNet's model calls go, with whose key, and whether each answers.",
+      "help": {
+        "purpose": "Set up where EldenNet's model calls go: your preset's provider or one of your own, and each one's key.",
+        "steps": [
+          "Press Add the preset's provider, or fill in a name and a base URL under Your own provider.",
+          "Paste each provider's key on its row. It is kept on this PC and never shown again.",
+          "Press List models to check that every provider answers and serves the models your jobs use.",
+          "Remove a provider no job uses with Remove on its row; its key goes with it."
+        ]
+      },
+      "related": [
+        "ai.models",
+        "ai.selftest"
+      ],
+      "increment": "0.2",
+      "actions": [
+        {
+          "id": "add",
+          "label": "Add the preset's provider",
+          "command": "providers.add",
+          "tone": "primary"
+        },
+        {
+          "id": "list",
+          "label": "List models",
+          "command": "models.list",
+          "tone": "secondary"
+        }
+      ],
+      "sections": [
+        {
+          "id": "now",
+          "title": "Now",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "ai.status"
+            }
+          ]
+        },
+        {
+          "id": "providers",
+          "title": "Providers",
+          "description": "Each key is kept on this PC, sent to its provider alone, and never shown again.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "providers",
+              "props": {
+                "empty": "No provider yet: add the preset's provider, or one of your own below."
+              },
+              "row_actions": [
+                {
+                  "id": "remove",
+                  "label": "Remove",
+                  "command": "providers.remove",
+                  "key": "id",
+                  "tone": "destructive",
+                  "confirm": "Remove this provider and its key? If you add it back, you must paste its key again."
+                }
+              ],
+              "row_secret": {
+                "column": "key",
+                "command": "providers.key",
+                "key": "id"
+              }
+            },
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "ai.preset"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "own",
+          "title": "Your own provider",
+          "description": "A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes no key.",
+          "blocks": [
+            {
+              "kind": "form",
+              "command": "providers.add",
+              "fields": [
+                {
+                  "id": "name",
+                  "label": "Name",
+                  "max": 32
+                },
+                {
+                  "id": "base_url",
+                  "label": "Base URL",
+                  "max": 200
+                }
+              ],
+              "submit": "Add"
+            }
+          ]
+        },
+        {
+          "id": "listed",
+          "title": "Models listed",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "check_list",
+              "topic": "providers",
+              "props": {
+                "empty": "Press List models to ask each provider for its models."
+              }
+            }
+          ]
+        },
+        {
+          "id": "health",
+          "title": "Health",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "health",
+              "props": {
+                "empty": "No provider yet."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai.models",
+      "category": "ai",
+      "name": "Models",
+      "description": "Which model does each job, and the preset that sets them all.",
+      "help": {
+        "purpose": "See which model does each job, choose the preset that sets them all, and choose a job's provider, model and fallback yourself.",
+        "steps": [
+          "Choose a preset. Cloud budget, on OpenRouter, suits most players.",
+          "Read each job's card: its state, its provider, model and fallback, and its limits. A job with no model of its own uses Conversation's.",
+          "Choose a job's provider, then its model from what that provider lists: press List models on Providers first. Its fallback likewise. Reset a row, or choose Default, to use the preset's again.",
+          "Open Self-test to check that the models answer quickly enough."
+        ]
+      },
+      "related": [
+        "ai.providers",
+        "ai.selftest"
+      ],
+      "increment": "0.2",
+      "sections": [
+        {
+          "id": "now",
+          "title": "Now",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "ai.status"
+            }
+          ]
+        },
+        {
+          "id": "preset",
+          "title": "Preset",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "ai.preset"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "dialogue",
+          "title": "Conversation",
+          "description": "Replies when you talk to a character. Its limits are the same in every preset.",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "slots.dialogue.provider",
+                "slots.dialogue.model",
+                "slots.dialogue.fallback_provider",
+                "slots.dialogue.fallback"
+              ]
+            },
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "ai.budgets",
+              "props": {
+                "field": "dialogue"
+              }
+            }
+          ],
+          "chip": "dialogue",
+          "status": {
+            "topic": "ai.jobs",
+            "field": "dialogue"
+          }
+        },
+        {
+          "id": "bark_live",
+          "title": "Quick lines",
+          "description": "Short lines said in the moment, such as the answer when you call out to someone. Its limits are the same in every preset.",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "slots.bark_live.provider",
+                "slots.bark_live.model",
+                "slots.bark_live.fallback_provider",
+                "slots.bark_live.fallback"
+              ]
+            },
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "ai.budgets",
+              "props": {
+                "field": "bark_live"
+              }
+            }
+          ],
+          "chip": "bark_live",
+          "status": {
+            "topic": "ai.jobs",
+            "field": "bark_live"
+          }
+        },
+        {
+          "id": "bark_pool",
+          "title": "Prepared lines",
+          "description": "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset.",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "slots.bark_pool.provider",
+                "slots.bark_pool.model",
+                "slots.bark_pool.fallback_provider",
+                "slots.bark_pool.fallback",
+                "pools.max_jobs_per_session"
+              ]
+            },
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "ai.budgets",
+              "props": {
+                "field": "bark_pool"
+              }
+            }
+          ],
+          "chip": "bark_pool",
+          "status": {
+            "topic": "ai.jobs",
+            "field": "bark_pool"
+          }
+        },
+        {
+          "id": "memory",
+          "title": "Memory",
+          "description": "Writes what characters remember of what happened. Its limits are the same in every preset.",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "slots.memory.provider",
+                "slots.memory.model",
+                "slots.memory.fallback_provider",
+                "slots.memory.fallback"
+              ]
+            },
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "ai.budgets",
+              "props": {
+                "field": "memory"
+              }
+            }
+          ],
+          "chip": "memory",
+          "status": {
+            "topic": "ai.jobs",
+            "field": "memory"
+          }
+        },
+        {
+          "id": "selftest",
+          "title": "Self-test",
+          "description": "What the self-test measures. Its limits are the same in every preset.",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "slots.selftest.provider",
+                "slots.selftest.model",
+                "slots.selftest.fallback_provider",
+                "slots.selftest.fallback"
+              ]
+            },
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "ai.budgets",
+              "props": {
+                "field": "selftest"
+              }
+            }
+          ],
+          "chip": "selftest",
+          "status": {
+            "topic": "ai.jobs",
+            "field": "selftest"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ai.selftest",
+      "category": "ai",
+      "name": "Self-test",
+      "description": "Is the model fast and well-formed enough for conversation?",
+      "help": {
+        "purpose": "Check that your provider answers, how quickly, and that its answers come in the form EldenNet needs.",
+        "steps": [
+          "Press Run self-test. It takes a few seconds.",
+          "Read the verdict: quick, acceptable or slow, for the first words of a reply.",
+          "Look down the steps: each says what it checked, and what went wrong if it failed."
+        ]
+      },
+      "related": [
+        "ai.models",
+        "ai.providers"
+      ],
+      "increment": "0.2",
+      "actions": [
+        {
+          "id": "run",
+          "label": "Run self-test",
+          "command": "selftest.run",
+          "tone": "primary"
+        }
+      ],
+      "sections": [
+        {
+          "id": "now",
+          "title": "Now",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "ai.status"
+            }
+          ]
+        },
+        {
+          "id": "verdict",
+          "title": "Verdict",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "selftest",
+              "props": {
+                "empty": "Press Run self-test to check your provider."
+              }
+            }
+          ]
+        },
+        {
+          "id": "steps",
+          "title": "Steps",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "check_list",
+              "topic": "selftest",
+              "props": {
+                "empty": "Each step appears here once the self-test has run."
+              }
+            }
+          ]
+        },
+        {
+          "id": "figures",
+          "title": "Figures",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "selftest",
+              "props": {
+                "empty": "The figures appear here once the self-test has run."
+              }
+            }
+          ]
+        },
+        {
+          "id": "earlier",
+          "title": "Earlier runs this session",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "selftest",
+              "props": {
+                "empty": "No earlier run this session."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai.requests",
+      "category": "ai",
+      "name": "Requests",
+      "description": "The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.",
+      "help": {
+        "purpose": "See every call made to a model from here, the self-test's and a profile draft's: how long it took, how it ended. The calls made while you play are not kept once the game closes.",
+        "steps": [
+          "Read the tiles: this session's calls, the tokens they used, the failures, and the last hour's own-initiative calls.",
+          "Narrow the table to one job, purpose or outcome, and sort it by time, first token, total or tokens.",
+          "Open a row for Why, what went wrong, and Text shown: a reply's text once it reached the screen, and nothing else.",
+          "With Developer views on (Settings › Developer), the next start keeps the last 200 calls rather than 20."
+        ]
+      },
+      "related": [
+        "ai.payloads",
+        "ai.models",
+        "system.logs"
+      ],
+      "increment": "0.2",
+      "sections": [
+        {
+          "id": "now",
+          "title": "Now",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "ai.status"
+            }
+          ]
+        },
+        {
+          "id": "usage",
+          "title": "This session",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "stat_tiles",
+              "topic": "usage"
+            },
+            {
+              "kind": "component",
+              "component": "computed_sentence",
+              "topic": "usage"
+            }
+          ]
+        },
+        {
+          "id": "calls",
+          "title": "Calls",
+          "description": "Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "calls",
+              "props": {
+                "field": "requests",
+                "empty": "No model call yet this session."
+              },
+              "filter_bar": {
+                "filters": [
+                  {
+                    "column": "slot",
+                    "label": "Job"
+                  },
+                  {
+                    "column": "purpose",
+                    "label": "Purpose"
+                  },
+                  {
+                    "column": "outcome",
+                    "label": "Outcome"
+                  }
+                ],
+                "sort": [
+                  {
+                    "key": "at_ms",
+                    "label": "Time",
+                    "direction": "descending"
+                  },
+                  {
+                    "key": "first_token_ms",
+                    "label": "First token"
+                  },
+                  {
+                    "key": "total_ms",
+                    "label": "Total"
+                  },
+                  {
+                    "key": "tokens",
+                    "label": "Tokens",
+                    "direction": "descending"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "ai.payloads",
+      "category": "ai",
+      "name": "Payloads",
+      "description": "What each model call sent and what came back, word for word.",
+      "help": {
+        "purpose": "Read exactly what EldenNet sent to a model, and exactly what the model answered, for each call kept.",
+        "steps": [
+          "Choose a call in the list: the newest is first, with who spoke, the model and how it ended.",
+          "Read Sent: the request's settings, then each message in order, as the model read it.",
+          "Read Received: the whole answer as it came, with any reasoning, before EldenNet cut or checked anything.",
+          "A reply EldenNet asked for again shows two requests: the first one, then the regeneration.",
+          "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the dashboard closes."
+        ]
+      },
+      "related": [
+        "ai.requests"
+      ],
+      "increment": "0.2",
+      "master": {
+        "topic": "payloads",
+        "key": "id",
+        "detail": "payload",
+        "label": "Calls",
+        "empty": "No model call yet this session.",
+        "none": "Choose a call to see what it sent and received."
+      },
+      "sections": [
+        {
+          "id": "payload",
+          "title": "Sent and received",
+          "description": "The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything.",
+          "blocks": [
+            {
+              "kind": "document",
+              "topic": "payload"
+            }
+          ]
+        }
+      ],
+      "live": true
+    },
+    {
+      "id": "characters.journey",
+      "category": "characters",
+      "name": "Journey",
+      "description": "The people you have met on this journey and what happened with them, each a chain along your play time.",
+      "help": {
+        "purpose": "See your journey as one picture: the people you met and what happened with them, in the order of play.",
+        "steps": [
+          "Choose a saved character, or another of its journeys, at the top: the one played last shows first.",
+          "Drag to turn the picture, scroll to zoom, and use the range beneath it to narrow the play time.",
+          "Each person you met has a row beneath the picture, and so do the great foes you faced and the other foes you felled: choose a title to bring its chain to the screen, and choose it again to let it go.",
+          "Choose a step to see its details below: who and when, the talks and what was said in them, and what the NPC kept of it.",
+          "Open Playthrough for the same people as a list."
+        ]
+      },
+      "related": [
+        "characters.playthrough",
+        "characters.named",
+        "history.conversations"
+      ],
+      "increment": "0.3",
+      "sections": [
+        {
+          "id": "graph",
+          "title": "Your journey",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "graph",
+              "topic": "journey.graph",
+              "props": {
+                "graph": "journey"
+              }
+            }
+          ]
+        },
+        {
+          "id": "step",
+          "title": "The step chosen",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "journey.step",
+              "props": {
+                "field": "card"
+              }
+            }
+          ]
+        },
+        {
+          "id": "talks",
+          "title": "Talks",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "journey.step",
+              "props": {
+                "field": "talks",
+                "empty": "No talk at this step."
+              }
+            }
+          ]
+        },
+        {
+          "id": "words",
+          "title": "What was said",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "journey.step",
+              "props": {
+                "field": "transcript",
+                "empty": "No words at this step."
+              }
+            }
+          ]
+        },
+        {
+          "id": "memories",
+          "title": "What they kept",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "journey.step",
+              "props": {
+                "field": "memories",
+                "empty": "No memory kept from this step."
+              }
+            }
+          ]
+        },
+        {
+          "id": "pictures",
+          "title": "Pictures",
+          "description": "A picture of the game is taken at each step of a chain and kept on this PC. To take none, turn EldenNet's pictures off on GraceUI › Installed mods.",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "journey.pictures"
+              ]
+            }
+          ]
+        }
+      ],
+      "live": true,
+      "scoped": true
+    },
+    {
+      "id": "characters.playthrough",
+      "category": "characters",
+      "name": "Playthrough",
+      "description": "The people you have met on this journey, and how they are as far as you have seen.",
+      "help": {
+        "purpose": "See who you had met on this journey when you last played, and how they were.",
+        "steps": [
+          "Choose a saved character, or another of its journeys, at the top: the one played last shows first.",
+          "Choose someone in the list.",
+          "Read their Status: when you last met them and how often.",
+          "Open History › Memories to see what they remember of you."
+        ]
+      },
+      "related": [
+        "characters.named",
+        "history.memories",
+        "history.conversations"
+      ],
+      "increment": "0.3",
+      "master": {
+        "topic": "playthrough",
+        "key": "id",
+        "detail": "met",
+        "label": "People met",
+        "empty": "You have met nobody on this journey yet.",
+        "none": "Choose someone to see how they are."
+      },
+      "sections": [
+        {
+          "id": "status",
+          "title": "Status",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "met"
+            }
+          ]
+        }
+      ],
+      "live": true,
+      "scoped": true
+    },
+    {
+      "id": "characters.named",
+      "category": "characters",
+      "name": "Named NPCs",
+      "description": "Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.",
+      "help": {
+        "purpose": "See who each character appears to be at a first meeting, add notes of your own on how they speak, or write someone EldenNet has no profile for.",
+        "steps": [
+          "Choose a character in the list, and read their general profile: what anyone would see on meeting them.",
+          "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.",
+          "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save.",
+          "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them.",
+          "You, the Tarnished, stand first in the list. Under Your notes, write how you look to a stranger, and everyone you talk with sees you so."
+        ]
+      },
+      "related": [
+        "ai.models",
+        "home"
+      ],
+      "increment": "0.2",
+      "master": {
+        "topic": "named.list",
+        "key": "id",
+        "detail": "named",
+        "label": "Named NPCs",
+        "empty": "No character EldenNet voices is loaded yet.",
+        "none": "Choose a character to see their profile."
+      },
+      "tabs": [
+        {
+          "id": "profile",
+          "name": "Profile",
+          "sections": [
+            {
+              "id": "general",
+              "title": "General profile",
+              "description": "What anyone would see on meeting them.",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "key_value_list",
+                  "topic": "named"
+                }
+              ]
+            },
+            {
+              "id": "yours",
+              "title": "Your notes",
+              "description": "What you write, kept in a file of your own. Over a profile of EldenNet's, a field left unset keeps EldenNet's.",
+              "blocks": [
+                {
+                  "kind": "editor",
+                  "topic": "profiles",
+                  "editor": {
+                    "save": "profile.save",
+                    "check": "profile.check",
+                    "reset": "profile.reset",
+                    "restore": "profile.restore",
+                    "draft": "profile.draft",
+                    "notes_label": "Your rough notes for a draft",
+                    "notes_max": 400
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "characters.types",
+      "category": "characters",
+      "name": "NPC types",
+      "description": "Every kind of person and creature, and what each may do: speak, greet you, call out in a fight. Changes apply the next time you play.",
+      "help": {
+        "purpose": "Choose what each type of NPC may do. A choice here only holds them back: it never gives a voice to somebody who has none.",
+        "steps": [
+          "Choose a kind, a type or a named character in the list.",
+          "Under What they may do, set each row on or off, or leave it: a row left alone follows its type, then its kind, then EldenNet's own choice, and says which.",
+          "Under What moves them, choose which moments they may react to.",
+          "Under Your notes, write how a type of fighter speaks, in your own words: a model reads it when it prepares their lines.",
+          "Save keeps your choices; Reset clears yours for the row chosen."
+        ]
+      },
+      "related": [
+        "characters.named",
+        "behaviour.speaking",
+        "behaviour.reactions"
+      ],
+      "increment": "0.4",
+      "master": {
+        "topic": "types.list",
+        "key": "id",
+        "detail": "types",
+        "label": "NPC types",
+        "empty": "No NPC types are loaded yet.",
+        "none": "Choose a type to see what it may do."
+      },
+      "tabs": [
+        {
+          "id": "may",
+          "name": "What they may do",
+          "sections": [
+            {
+              "id": "about",
+              "title": "About this type",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "key_value_list",
+                  "topic": "types"
+                }
+              ]
+            },
+            {
+              "id": "allow",
+              "title": "What they may do",
+              "description": "Left unset, a row follows what it inherits.",
+              "blocks": [
+                {
+                  "kind": "editor",
+                  "topic": "types",
+                  "editor": {
+                    "save": "allow.save",
+                    "reset": "allow.reset"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "moves",
+          "name": "What moves them",
+          "sections": [
+            {
+              "id": "moments",
+              "title": "What moves them",
+              "description": "The moments they may react to. How long each waits is on Behaviour › Reactions.",
+              "blocks": [
+                {
+                  "kind": "editor",
+                  "topic": "types.moments",
+                  "editor": {
+                    "save": "allow.save",
+                    "reset": "allow.reset"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "notes",
+          "name": "Your notes",
+          "sections": [
+            {
+              "id": "yours",
+              "title": "Your notes",
+              "description": "Your own layer over EldenNet's words for this type, kept in a file of your own. Left unset, a field keeps EldenNet's.",
+              "blocks": [
+                {
+                  "kind": "editor",
+                  "topic": "types.notes",
+                  "editor": {
+                    "save": "profile.save",
+                    "check": "profile.check",
+                    "reset": "profile.reset",
+                    "restore": "profile.restore",
+                    "draft": "profile.draft",
+                    "notes_label": "Your rough notes for a draft",
+                    "notes_max": 400
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "history.events",
+      "category": "history",
+      "name": "Events",
+      "description": "What you saw happen on this journey, as EldenNet recorded it.",
+      "help": {
+        "purpose": "Look back at what happened around you on this journey: the people, the fights and the graces.",
+        "steps": [
+          "Choose a saved character, or another of its journeys, at the top: the one played last shows first.",
+          "Read the table from the top: the newest first, each with its play time.",
+          "Narrow it to one sort of event, to one person, or to what one of them did.",
+          "Who else knows names the people you have met who were there: they may speak of it."
+        ]
+      },
+      "related": [
+        "history.conversations",
+        "behaviour.reactions"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "events",
+          "title": "What happened",
+          "description": "Newest first, the last 500 you saw or felt yourself. What people said is under Conversations.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "events",
+              "props": {
+                "empty": "Nothing has happened on this journey yet."
+              },
+              "filter_bar": {
+                "filters": [
+                  {
+                    "column": "sort",
+                    "label": "Sort"
+                  },
+                  {
+                    "column": "who",
+                    "label": "Who"
+                  },
+                  {
+                    "column": "what",
+                    "label": "What"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "live": true,
+      "scoped": true
+    },
+    {
+      "id": "history.conversations",
+      "category": "history",
+      "name": "Conversations",
+      "description": "Every conversation you had with a named NPC on this journey, as it was shown.",
+      "help": {
+        "purpose": "Read again what you and a named NPC said to each other on this journey.",
+        "steps": [
+          "Choose a saved character, or another of its journeys, at the top: the one played last shows first.",
+          "Choose a conversation in the list: who it was with, when, and how it ended.",
+          "Read its lines: yours as you typed them, and theirs as they were shown."
+        ]
+      },
+      "related": [
+        "history.memories",
+        "characters.named"
+      ],
+      "increment": "0.3",
+      "master": {
+        "topic": "conversations",
+        "key": "id",
+        "detail": "conversation",
+        "label": "Conversations",
+        "empty": "No conversation on this journey yet.",
+        "none": "Choose a conversation to read it."
+      },
+      "sections": [
+        {
+          "id": "lines",
+          "title": "What was said",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "conversation",
+              "props": {
+                "empty": "Reading this conversation…"
+              }
+            }
+          ]
+        }
+      ],
+      "live": true,
+      "scoped": true
+    },
+    {
+      "id": "history.memories",
+      "category": "history",
+      "name": "Memories",
+      "description": "What each NPC with a profile remembers of this journey.",
+      "help": {
+        "purpose": "See what each NPC remembers of this journey. To make somebody forget, open this page while you play.",
+        "steps": [
+          "Choose a saved character, or another of its journeys, at the top: the one played last shows first.",
+          "Choose an NPC: their journal, keepsakes and memory work show beside the list.",
+          "Backups says how many copies of these memories are kept."
+        ]
+      },
+      "related": [
+        "history.conversations",
+        "characters.named",
+        "characters.playthrough",
+        "behaviour.awareness"
+      ],
+      "increment": "0.3",
+      "master": {
+        "topic": "memories",
+        "key": "id",
+        "detail": "journal",
+        "label": "NPCs",
+        "empty": "Nobody remembers anything of this journey yet.",
+        "none": "Choose an NPC to see what they remember."
+      },
+      "sections": [
+        {
+          "id": "card",
+          "title": "Their journal",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "journal",
+              "props": {
+                "field": "card"
+              }
+            }
+          ]
+        },
+        {
+          "id": "keepsakes",
+          "title": "Keepsakes",
+          "description": "What they keep of this journey, at most eight; the protected one is never pushed out.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "journal",
+              "props": {
+                "field": "keepsakes",
+                "empty": "No keepsake yet."
+              }
+            }
+          ]
+        },
+        {
+          "id": "work",
+          "title": "Memory work",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "journal",
+              "props": {
+                "field": "work"
+              }
+            }
+          ]
+        },
+        {
+          "id": "backups",
+          "title": "Backups",
+          "description": "Diaries: later version.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "memory.state"
+            }
+          ]
+        }
+      ],
+      "live": true,
+      "scoped": true
+    },
+    {
+      "id": "content",
+      "category": "content",
+      "name": "Content packs",
+      "description": "What content EldenNet runs: its own, and the files of your overrides folder.",
+      "help": {
+        "purpose": "See what content EldenNet runs: its own, your files in its overrides folder, and what you turned off.",
+        "steps": [
+          "Read Shipped content: EldenNet's own personas and cards, and the knowledge and rules it ships with.",
+          "Look down Your overrides: each of your files, and whether it loaded; a refused one names its line and problem.",
+          "Read Turned off for what your disable.toml turns off.",
+          "Read Reloads for each time EldenNet loaded its content this session, and how it went."
+        ]
+      },
+      "related": [
+        "characters.named",
+        "system.logs"
+      ],
+      "increment": "0.2",
+      "sections": [
+        {
+          "id": "shipped",
+          "title": "Shipped content",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "content",
+              "props": {
+                "field": "shipped",
+                "empty": "Shown once EldenNet has loaded its content."
+              }
+            }
+          ]
+        },
+        {
+          "id": "overrides",
+          "title": "Your overrides",
+          "description": "Each file of your overrides folder, by its path there: it replaces EldenNet's file of that path.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "content",
+              "props": {
+                "field": "overrides",
+                "empty": "No file of yours in the overrides folder."
+              }
+            }
+          ]
+        },
+        {
+          "id": "off",
+          "title": "Turned off",
+          "description": "What disable.toml in your overrides folder turns off.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "content",
+              "props": {
+                "field": "off",
+                "empty": "Nothing is turned off."
+              }
+            }
+          ]
+        },
+        {
+          "id": "reloads",
+          "title": "Reloads",
+          "description": "Each time EldenNet loaded its content this session, newest first.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "table",
+              "topic": "content",
+              "props": {
+                "field": "reloads",
+                "empty": "EldenNet has not loaded its content yet."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behaviour.conversation",
+      "category": "behaviour",
+      "name": "Conversation",
+      "description": "Talking with named characters, and how their replies are kept in bounds. Changes apply the next time you play.",
+      "help": {
+        "purpose": "Set how conversations with named characters work.",
+        "steps": [
+          "Turn conversations on or off, and set how close you must be.",
+          "Set how much of what a character knows goes into each reply.",
+          "Content safety has no effect yet; your choice is kept for the version that fills its list."
+        ]
+      },
+      "related": [
+        "behaviour.speaking",
+        "characters.named",
+        "ai.models"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "talking",
+          "title": "Talking",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.chat"
+              ]
+            },
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "range.talk_m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "callout",
+          "title": "Call-out",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.callout"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "replies",
+          "title": "Their replies",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "knowledge.lines",
+                "safety.level"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behaviour.speaking",
+      "category": "behaviour",
+      "name": "Speaking up",
+      "description": "Who speaks without being spoken to, and about what. Changes apply the next time you play.",
+      "help": {
+        "purpose": "Choose who may start talking on their own. Replies to you are never affected.",
+        "steps": [
+          "Turn named characters, everyone else, or talk among themselves on or off at the top of each part.",
+          "Under each kind of line, set whether they may start it and how long they wait before the next.",
+          "Pacing sets how much may be said in all, whoever says it."
+        ]
+      },
+      "related": [
+        "behaviour.conversation",
+        "behaviour.reactions",
+        "behaviour.pacing",
+        "characters.types"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "who",
+          "title": "Who speaks unasked",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.speak_up",
+                "features.barks"
+              ]
+            },
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "pacing.talk_max"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "you",
+          "title": "To you",
+          "blocks": [
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "reactions.greet_player.on",
+                "reactions.greet_player.cooldown_s",
+                "reactions.stage_talk.on",
+                "reactions.stage_talk.cooldown_s",
+                "reactions.news.on",
+                "reactions.news.cooldown_s"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "among",
+          "title": "Among themselves",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.npc_to_npc"
+              ]
+            },
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "reactions.greet_npc.on",
+                "reactions.greet_npc.cooldown_s",
+                "reactions.answer.on",
+                "reactions.answer.cooldown_s",
+                "range.hear_m"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "thoughts",
+          "title": "Their own thoughts",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "autonomy.enabled",
+                "autonomy.period_s"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "title": "At rest",
+          "blocks": [
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "reactions.idle.on",
+                "reactions.idle.cooldown_s",
+                "pacing.idle_max"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behaviour.combat",
+      "category": "behaviour",
+      "name": "Combat",
+      "description": "Lines in a fight, on either side, great foes included. Changes apply the next time you play.",
+      "help": {
+        "purpose": "Everything about lines in a fight, in one place. Each row is kept on another page, and changes there too.",
+        "steps": [
+          "Turn call-outs in a fight on or off for everyone but named characters.",
+          "Choose which moments of a fight make people speak.",
+          "Set how often they may, and how close you must be to see it."
+        ]
+      },
+      "related": [
+        "behaviour.reactions",
+        "behaviour.pacing",
+        "ai.models",
+        "characters.types"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "who",
+          "title": "Who speaks",
+          "blocks": [
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "features.barks",
+                "pools.max_jobs_per_session"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "moments",
+          "title": "In a fight",
+          "blocks": [
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "reactions.engaged.on",
+                "reactions.struck_hard.on",
+                "reactions.low_hp.on",
+                "reactions.ally_fell.on",
+                "reactions.foe_fell.on",
+                "reactions.player_fell.on",
+                "reactions.foe_fled.on",
+                "reactions.foe_healed.on"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "often",
+          "title": "How often, and how near",
+          "blocks": [
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "pacing.group_gap_s",
+                "pacing.fight_max",
+                "range.fight_m"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behaviour.awareness",
+      "category": "behaviour",
+      "name": "Awareness",
+      "description": "What people know of their own state, of you, and of the statuses they and others suffer. Changes apply the next time you play.",
+      "help": {
+        "purpose": "Choose whether people take notice of wounds and statuses, and whether named characters remember you.",
+        "steps": [
+          "They know how they are lets a character you talk with speak of their wounds.",
+          "They remember you keeps what named characters learn of you; History › Memories shows it.",
+          "They know of statuses, with the rows beneath it, lets people speak of poison, frost and the rest.",
+          "Those rows wait on a game check: they do nothing until EldenNet can read statuses on your version of the game."
+        ]
+      },
+      "related": [
+        "behaviour.reactions",
+        "behaviour.conversation",
+        "characters.types"
+      ],
+      "increment": "0.4",
+      "sections": [
+        {
+          "id": "self",
+          "title": "Their own state",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.self_awareness"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "memory",
+          "title": "Their memory",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.memory"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "statuses",
+          "title": "Statuses",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "features.status_awareness"
+              ]
+            },
+            {
+              "kind": "shortcuts",
+              "keys": [
+                "reactions.status_self.on",
+                "reactions.status_plea.on",
+                "reactions.status_warn.on",
+                "reactions.status_foe.on"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behaviour.reactions",
+      "category": "behaviour",
+      "name": "Reactions",
+      "description": "The moments people react to, and how long each waits before the next. Changes apply the next time you play.",
+      "help": {
+        "purpose": "Choose which moments make people speak, one by one.",
+        "steps": [
+          "Choose a family at the top: a fight, statuses, to you, among themselves, or at rest.",
+          "Turn a moment off, and nobody speaks up for it.",
+          "Set its wait: how long before the same people may speak up for it again.",
+          "A row that waits on a game check does nothing until EldenNet can read that moment on your version of the game."
+        ]
+      },
+      "related": [
+        "behaviour.speaking",
+        "behaviour.pacing",
+        "characters.types"
+      ],
+      "increment": "0.4",
+      "tabs": [
+        {
+          "id": "battle",
+          "name": "In a fight",
+          "sections": [
+            {
+              "id": "battle",
+              "title": "In a fight",
+              "blocks": [
+                {
+                  "kind": "settings",
+                  "keys": [
+                    "reactions.engaged.on",
+                    "reactions.engaged.cooldown_s",
+                    "reactions.struck_hard.on",
+                    "reactions.struck_hard.cooldown_s",
+                    "reactions.low_hp.on",
+                    "reactions.low_hp.cooldown_s",
+                    "reactions.ally_fell.on",
+                    "reactions.ally_fell.cooldown_s",
+                    "reactions.foe_fell.on",
+                    "reactions.foe_fell.cooldown_s",
+                    "reactions.player_fell.on",
+                    "reactions.player_fell.cooldown_s",
+                    "reactions.foe_fled.on",
+                    "reactions.foe_fled.cooldown_s",
+                    "reactions.foe_healed.on",
+                    "reactions.foe_healed.cooldown_s"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "statuses",
+          "name": "Statuses",
+          "sections": [
+            {
+              "id": "statuses",
+              "title": "Statuses",
+              "blocks": [
+                {
+                  "kind": "settings",
+                  "keys": [
+                    "reactions.status_self.on",
+                    "reactions.status_self.cooldown_s",
+                    "reactions.status_plea.on",
+                    "reactions.status_plea.cooldown_s",
+                    "reactions.status_warn.on",
+                    "reactions.status_warn.cooldown_s",
+                    "reactions.status_foe.on",
+                    "reactions.status_foe.cooldown_s"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "you",
+          "name": "To you",
+          "sections": [
+            {
+              "id": "you",
+              "title": "To you",
+              "blocks": [
+                {
+                  "kind": "settings",
+                  "keys": [
+                    "reactions.greet_player.on",
+                    "reactions.greet_player.cooldown_s",
+                    "reactions.stage_talk.on",
+                    "reactions.stage_talk.cooldown_s",
+                    "reactions.news.on",
+                    "reactions.news.cooldown_s"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "among",
+          "name": "Among themselves",
+          "sections": [
+            {
+              "id": "among",
+              "title": "Among themselves",
+              "blocks": [
+                {
+                  "kind": "settings",
+                  "keys": [
+                    "reactions.greet_npc.on",
+                    "reactions.greet_npc.cooldown_s",
+                    "reactions.answer.on",
+                    "reactions.answer.cooldown_s"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "name": "At rest",
+          "sections": [
+            {
+              "id": "rest",
+              "title": "At rest",
+              "blocks": [
+                {
+                  "kind": "settings",
+                  "keys": [
+                    "reactions.idle.on",
+                    "reactions.idle.cooldown_s",
+                    "reactions.saw_kill.on",
+                    "reactions.saw_kill.cooldown_s",
+                    "reactions.saw_victory.on",
+                    "reactions.saw_victory.cooldown_s"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behaviour.pacing",
+      "category": "behaviour",
+      "name": "Pacing",
+      "description": "How often people speak of their own accord, and how far their lines carry. Changes apply the next time you play.",
+      "help": {
+        "purpose": "Make the people around you speak up less, or more. It never limits their replies to you.",
+        "steps": [
+          "Choose Quiet, Default or Lively at the top: each sets the two gaps, the window and the three limits together.",
+          "Or set each one yourself; What this means puts them in words.",
+          "Under Reach, set how close you must be to talk, and how far a line carries."
+        ]
+      },
+      "related": [
+        "behaviour.speaking",
+        "behaviour.reactions"
+      ],
+      "increment": "0.4",
+      "actions": [
+        {
+          "id": "quiet",
+          "label": "Quiet",
+          "command": "pacing.quiet",
+          "tone": "secondary"
+        },
+        {
+          "id": "default",
+          "label": "Default",
+          "command": "pacing.default",
+          "tone": "secondary"
+        },
+        {
+          "id": "lively",
+          "label": "Lively",
+          "command": "pacing.lively",
+          "tone": "secondary"
+        }
+      ],
+      "sections": [
+        {
+          "id": "gaps",
+          "title": "Gaps",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "pacing.gap_s",
+                "pacing.group_gap_s"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "limits",
+          "title": "Limits",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "pacing.window_s",
+                "pacing.fight_max",
+                "pacing.idle_max",
+                "pacing.talk_max"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "words",
+          "title": "What this means",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "key_value_list",
+              "topic": "pacing.words"
+            }
+          ]
+        },
+        {
+          "id": "reach",
+          "title": "Reach",
+          "blocks": [
+            {
+              "kind": "settings",
+              "keys": [
+                "range.talk_m",
+                "range.hear_m",
+                "range.fight_m"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tools.report",
+      "category": "tools",
+      "name": "Bug report",
+      "description": "What a bug report would hold: your own words, EldenNet's versions, and the log of the last time you played.",
+      "help": {
+        "purpose": "See everything a bug report would hold before you share one.",
+        "steps": [
+          "Under What happened, write what you did, what you expected and what happened instead.",
+          "Press Add to the report: your words join the preview below, kept only until the dashboard closes.",
+          "Read the preview: it shows every field the report would hold, as it would be shared.",
+          "Switch off a part you would rather leave out.",
+          "This version shows the report only: copying or saving it comes later."
+        ]
+      },
+      "related": [
+        "system.logs",
+        "docs"
+      ],
+      "increment": "0.2",
+      "sections": [
+        {
+          "id": "happened",
+          "title": "What happened",
+          "description": "In your own words. Leave out personal details: your name, your accounts and where you live.",
+          "blocks": [
+            {
+              "kind": "form",
+              "command": "report.build",
+              "fields": [
+                {
+                  "id": "what",
+                  "label": "What happened",
+                  "max": 2000,
+                  "prose": true
+                }
+              ],
+              "submit": "Add to the report"
+            }
+          ]
+        },
+        {
+          "id": "preview",
+          "title": "The report",
+          "description": "Every field the report would hold, as it would be shared. Switch off a part to leave it out.",
+          "blocks": [
+            {
+              "kind": "component",
+              "component": "report_preview",
+              "topic": "report",
+              "command": "report.part"
+            }
+          ]
+        },
+        {
+          "id": "graceui_log",
+          "title": "GraceUI's own log",
+          "description": "GraceUI keeps its own log in the game's GraceUI\\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong.",
+          "blocks": []
+        }
+      ]
+    },
+    {
+      "id": "docs",
+      "category": "docs",
+      "name": "Docs",
+      "description": "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.",
+      "help": {
+        "purpose": "Read EldenNet's own guides here, with nothing fetched from anywhere.",
+        "steps": [
+          "Choose a document in the list, or find one by its title or a heading.",
+          "Follow a link to another document, or to one of its headings.",
+          "Return to the list with Esc or the left arrow."
+        ]
+      },
+      "related": [
+        "home",
+        "tools.report"
+      ],
+      "increment": "0.2",
+      "master": {
+        "topic": "docs.list",
+        "key": "id",
+        "detail": "docs",
+        "label": "Documents",
+        "none": "Choose a document to read it.",
+        "filter_bar": {
+          "search": {
+            "columns": [
+              "title",
+              "headings"
+            ],
+            "label": "Find a document"
+          }
+        }
+      },
+      "sections": [
+        {
+          "id": "document",
+          "title": "Document",
+          "blocks": [
+            {
+              "kind": "document",
+              "topic": "docs"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "id": "settings",
+      "shape": "state"
+    },
+    {
+      "id": "status",
+      "shape": "state"
+    },
+    {
+      "id": "errors",
+      "shape": "state"
+    },
+    {
+      "id": "system.status",
+      "shape": "state"
+    },
+    {
+      "id": "logs",
+      "shape": "stream",
+      "ring": 500
+    },
+    {
+      "id": "ai.status",
+      "shape": "state"
+    },
+    {
+      "id": "providers",
+      "shape": "state"
+    },
+    {
+      "id": "health",
+      "shape": "state"
+    },
+    {
+      "id": "ai.jobs",
+      "shape": "state"
+    },
+    {
+      "id": "ai.budgets",
+      "shape": "state"
+    },
+    {
+      "id": "selftest",
+      "shape": "state"
+    },
+    {
+      "id": "wizard",
+      "shape": "state"
+    },
+    {
+      "id": "calls",
+      "shape": "state"
+    },
+    {
+      "id": "usage",
+      "shape": "state"
+    },
+    {
+      "id": "payloads",
+      "shape": "state"
+    },
+    {
+      "id": "payload",
+      "shape": "state",
+      "family": true,
+      "private": true
+    },
+    {
+      "id": "ai.choices.dialogue",
+      "shape": "state"
+    },
+    {
+      "id": "ai.choices.bark_live",
+      "shape": "state"
+    },
+    {
+      "id": "ai.choices.bark_pool",
+      "shape": "state"
+    },
+    {
+      "id": "ai.choices.memory",
+      "shape": "state"
+    },
+    {
+      "id": "ai.choices.selftest",
+      "shape": "state"
+    },
+    {
+      "id": "ai.choices.providers",
+      "shape": "state"
+    },
+    {
+      "id": "ai.choices.dialogue.fallback",
+      "shape": "state"
+    },
+    {
+      "id": "ai.choices.bark_live.fallback",
+      "shape": "state"
+    },
+    {
+      "id": "ai.choices.bark_pool.fallback",
+      "shape": "state"
+    },
+    {
+      "id": "ai.choices.memory.fallback",
+      "shape": "state"
+    },
+    {
+      "id": "ai.choices.selftest.fallback",
+      "shape": "state"
+    },
+    {
+      "id": "space.state",
+      "shape": "state"
+    },
+    {
+      "id": "named.list",
+      "shape": "state"
+    },
+    {
+      "id": "named",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "profiles",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "types.list",
+      "shape": "state"
+    },
+    {
+      "id": "types",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "types.moments",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "types.notes",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "journeys",
+      "shape": "state"
+    },
+    {
+      "id": "playthrough",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "met",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "journey.graph",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "journey.graph_part",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "journey.step",
+      "shape": "state",
+      "family": true,
+      "private": true
+    },
+    {
+      "id": "events",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "conversations",
+      "shape": "state",
+      "family": true,
+      "private": true
+    },
+    {
+      "id": "conversation",
+      "shape": "state",
+      "family": true,
+      "private": true
+    },
+    {
+      "id": "memories",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "journal",
+      "shape": "state",
+      "family": true,
+      "private": true
+    },
+    {
+      "id": "memory.state",
+      "shape": "state"
+    },
+    {
+      "id": "pacing.words",
+      "shape": "state"
+    },
+    {
+      "id": "content",
+      "shape": "state"
+    },
+    {
+      "id": "docs.list",
+      "shape": "state"
+    },
+    {
+      "id": "docs",
+      "shape": "state",
+      "family": true
+    },
+    {
+      "id": "report",
+      "shape": "state"
+    },
+    {
+      "id": "saved",
+      "shape": "state"
+    }
+  ],
+  "commands": [
+    "settings.set",
+    "settings.reset",
+    "selftest.run",
+    "models.list",
+    "providers.add",
+    "providers.remove",
+    "providers.key",
+    "profile.check",
+    "profile.save",
+    "profile.reset",
+    "profile.restore",
+    "profile.draft",
+    "report.build",
+    "report.part",
+    "chat.reset",
+    "pacing.quiet",
+    "pacing.default",
+    "pacing.lively",
+    "allow.save",
+    "allow.reset",
+    "wizard.step",
+    "wizard.restart"
+  ],
+  "slow_commands": [
+    "profile.draft"
+  ],
+  "sensitive_commands": [
+    "providers.add",
+    "providers.remove",
+    "providers.key",
+    "profile.save",
+    "profile.reset",
+    "profile.restore"
+  ],
+  "scope": {
+    "label": "Saved character",
+    "topic": "journeys"
+  },
+  "graphs": [
+    {
+      "id": "journey",
+      "name": "Your journey",
+      "kinds": [
+        {
+          "id": "foe",
+          "name": "Great foes still standing",
+          "icon": "flame"
+        },
+        {
+          "id": "boss",
+          "name": "Foes felled",
+          "icon": "swords"
+        },
+        {
+          "id": "beside",
+          "name": "Fought beside",
+          "icon": "shield"
+        },
+        {
+          "id": "death",
+          "name": "Deaths seen",
+          "icon": "candle"
+        },
+        {
+          "id": "quest",
+          "name": "Quest steps",
+          "icon": "book"
+        },
+        {
+          "id": "talk",
+          "name": "Talks",
+          "icon": "chat"
+        },
+        {
+          "id": "person",
+          "name": "People met",
+          "icon": "person"
+        }
+      ],
+      "links": [
+        {
+          "id": "with",
+          "name": "With"
+        }
+      ],
+      "time": "Play time",
+      "detail_family": "journey.step",
+      "family": "journey.graph_part"
+    }
+  ]
+}

@@ -51,6 +51,7 @@ std::optional<proto::SeenEvent> seen_event(const augur::Event& e, const Director
           out.who = act(k.vic);
           if (k.att) out.other = act(*k.att);
           out.hard = k.hard;
+          out.unseen = k.unseen;
         } else if constexpr (std::is_same_v<K, augur::LowHp>) {
           out.kind = SeenKind::LowHp;
           out.who = act(k.subject);

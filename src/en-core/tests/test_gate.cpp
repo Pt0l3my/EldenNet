@@ -23,6 +23,13 @@ TEST_CASE("judge: a solo world of one's own and a quiet title are clean; each cl
   s.session.anticheat = true;
   CHECK(judge(s, false).why == Unclean::AntiCheat);
 
+  s = world(0);
+  s.session.ersc_loaded = true;  // a co-op mod, though the player is alone (O230)
+  CHECK(judge(s, false).why == Unclean::CoopMod);
+  s = title(0);
+  s.session.ersc_loaded = true;
+  CHECK(judge(s, false).why == Unclean::CoopMod);
+
   // Each part of solo_world, alone.
   s = world(0);
   s.session.role = proto::MultiplayRole::Cooperator;
@@ -68,6 +75,47 @@ TEST_CASE("judge: a solo world of one's own and a quiet title are clean; each cl
   s.life.screen = proto::Screen::Title;
   s.session.player_set_len = 2;
   CHECK(judge(s, false).why == Unclean::NotSolo);
+}
+
+TEST_CASE("judge: what the game's table does not carry is not asked for, and what it carries must read as solo (O230)") {
+  // None of the three carried, as the first table has it: the module checks and the player set decide.
+  auto s = world(0);
+  s.session.role = proto::MultiplayRole::Unknown;
+  s.session.is_my_world = false;
+  s.session.lobby = proto::LobbyState::Unknown;
+  CHECK(judge(s, false).why == Unclean::NotSolo);  // carried and not read: never clean
+  s.session.carries_role = s.session.carries_my_world = s.session.carries_lobby = false;
+  CHECK(judge(s, false).clean);
+  for (const std::uint8_t n : {std::uint8_t{0}, std::uint8_t{2}, std::uint8_t{4}}) {
+    auto t = s;
+    t.session.player_set_len = n;
+    CHECK(judge(t, false).why == Unclean::NotSolo);
+  }
+  auto t = s;
+  t.session.anticheat = true;
+  CHECK(judge(t, false).why == Unclean::AntiCheat);
+  t = s;
+  t.session.ersc_loaded = true;
+  CHECK(judge(t, false).why == Unclean::CoopMod);
+  CHECK(judge(s, true).why == Unclean::SessionFailed);
+
+  // Each one carried again, alone: asked for again.
+  t = s;
+  t.session.carries_role = true;
+  CHECK(judge(t, false).why == Unclean::NotSolo);
+  t = s;
+  t.session.carries_my_world = true;
+  CHECK(judge(t, false).why == Unclean::NotSolo);
+  t = s;
+  t.session.carries_lobby = true;
+  CHECK(judge(t, false).why == Unclean::NotSolo);
+
+  // At the title only the lobby could be asked for.
+  s = title(0);
+  s.session.lobby = proto::LobbyState::Unknown;
+  CHECK(judge(s, false).why == Unclean::Lobby);
+  s.session.carries_lobby = false;
+  CHECK(judge(s, false).clean);
 }
 
 TEST_CASE("the gate opens after 5,000 ms of clean snapshots, not before, and closes on the first unclean one") {
@@ -227,5 +275,6 @@ TEST_CASE("the title clause: clean at a quiet title, closed through a loading sc
 TEST_CASE("the reasons' names") {
   CHECK(std::string(to_string(Unclean::None)) == "none");
   CHECK(std::string(to_string(Unclean::NotSolo)) == "not_solo");
+  CHECK(std::string(to_string(Unclean::CoopMod)) == "coop_mod");
   CHECK(std::string(to_string(Unclean::SessionFailed)) == "session_failed");
 }

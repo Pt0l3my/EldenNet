@@ -20,6 +20,7 @@ add_library(en_shell STATIC
   ${CMAKE_CURRENT_SOURCE_DIR}/src/record.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/talkevents.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/foeswatch.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/jobcheck.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/spikerun.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/workshop.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/payloads.cpp
@@ -42,6 +43,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_record.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_talkevents.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_foeswatch.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_jobcheck.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_spikerun.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_workshop.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_payloads.cpp
@@ -104,6 +106,12 @@ if(EN_BUILD_TESTS OR EN_PROBE)
   en_dll(eldennet_probe en_gal_game_probe ON)
   set_target_properties(eldennet_probe PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/probe
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/probe ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/probe)
+endif()
+
+# The tests' program in the place of the dashboard's (proposal 0014 §4): loads the DLL with no game, by its path.
+if(EN_BUILD_TESTS)
+  add_executable(eldennet_off_game_host ${CMAKE_CURRENT_SOURCE_DIR}/tests/off_game_host.cpp)
+  target_link_libraries(eldennet_off_game_host PRIVATE en_proto)
 endif()
 
 # ARCH §12.1's checks on the DLL: the greps (DllMain's body, the empty detach branch, no hook library) over win/ and,

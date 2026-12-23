@@ -221,6 +221,18 @@ struct Resolve {
   Choice choice = Choice::Forget;
 };
 struct Close {};
+// The dashboard with the game closed (O76, proposal 0014 §6): the account's saved characters, and one of their files
+// opened for reading alone. Nothing in it changes: no backup, no check for an older save, no migration, no recovery;
+// every request that writes is refused (Fault::Reading) until the file is closed or another is opened. Never sent in
+// the game.
+struct Characters {
+  std::uint64_t steamid64 = 0;
+};
+struct Browse {
+  std::uint64_t steamid64 = 0;
+  std::uint8_t slot = 0;
+  std::string fp8;
+};
 // A P event with its frozen audience, and the facts its fold changed, in one transaction.
 struct Append {
   StoredEvent event;
@@ -379,7 +391,7 @@ struct PoolQuery {
 }  // namespace db
 
 struct DbRequest {
-  using Op = std::variant<db::Open, db::Resolve, db::Close, db::Append, db::AppendPage, db::ConvOpen, db::ConvClose,
+  using Op = std::variant<db::Open, db::Resolve, db::Close, db::Characters, db::Browse, db::Append, db::AppendPage, db::ConvOpen, db::ConvClose,
                           db::UpsertJob, db::CommitJournal, db::CommitLived, db::PutFacts, db::Forget,
                           db::PutFirstFrame, db::Checkpoint, db::Bundle, db::JobInput, db::LivedInput,
                           db::EventsForFold, db::PageQuery, db::PutReached, db::PutSighting, db::PutPicture,
@@ -405,6 +417,7 @@ enum class Fault : std::uint8_t {
   TooNew,      // a newer schema than this build reads (MEM §10)
   NotOpen,     // no playthrough file is open, or the store tripped
   Invalid,     // a request the store refuses before SQL: a cap, an unknown persona key
+  Reading,     // the open file is a saved character looked at off game (Browse): nothing is written to it
   Other,
 };
 [[nodiscard]] const char* to_string(Fault f) noexcept;
@@ -464,7 +477,30 @@ struct Rollback {
                                // that matters)
 };
 
+// One saved character, as Characters lists it (proposal 0014 §6): its numbers alone. Its name is in no file.
+struct SavedCharacter {
+  enum class State : std::uint8_t {
+    Ready,    // Browse opens it
+    Older,    // written by an older EldenNet: the game's next open brings it up to date, looking never does
+    Newer,    // written by a newer EldenNet than this build reads
+    Damaged,  // not readable; the game's next open restores a backup
+  };
+  std::uint8_t slot = 0;
+  std::string fp8;
+  State state = State::Ready;
+  std::uint16_t journey = 1;     // the journey it is on
+  Pt play_ms = 0;                // the play time at its newest record
+  std::int64_t last_played = 0;  // the file's last change, seconds since the epoch
+};
+[[nodiscard]] const char* to_string(SavedCharacter::State s) noexcept;
+struct CharacterList {
+  std::vector<SavedCharacter> rows;  // the last played first; archived files are not listed
+};
+
+// After Open; and after Browse, with `reading`: what the file holds, and nothing the open would do or start.
 struct Opened {
+  bool reading = false;
+  Pt read_at = 0;  // with `reading`: the play time at the file's newest record, which its pages show as now
   Rollback rollback;
   EventId next_event_id = 1;  // the core assigns event ids from here (MEM §8.6)
   RowId next_conv_id = 1;     // and conversations' ids
@@ -558,6 +594,7 @@ struct PageRows {
   std::vector<ConversationRow> conversations;  // newest first
   std::vector<StoredEvent> lines;              // Transcript: its PlayerSaid and NpcSaid rows, oldest first
   std::vector<MemoryCard> cards;               // by persona
+  std::uint64_t bytes = 0;                 // Backups: the open file's size, its write-ahead log with it
   std::uint32_t backups = 0;
   std::vector<std::int64_t> backup_walls;  // newest first
   std::vector<StoredEvent> moments;        // Graph: oldest first, without text or audience (events' moments_of)
@@ -598,7 +635,8 @@ inline constexpr std::uint64_t kPoolSeq = std::uint64_t{1} << 61;
 struct DbResult {
   std::uint64_t seq = 0;  // the request's
   std::variant<db::Done, db::Opened, db::Resolved, db::JobSaved, db::Failed, db::Tripped, db::BundleResult,
-               db::JobInputResult, db::LivedInputResult, db::FoldEvents, db::PageRows, db::PoolRows, db::PoolsOff>
+               db::JobInputResult, db::LivedInputResult, db::FoldEvents, db::PageRows, db::PoolRows, db::PoolsOff,
+               db::CharacterList>
       result;
 };
 

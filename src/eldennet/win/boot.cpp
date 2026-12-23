@@ -36,6 +36,7 @@
 namespace eldennet {
 
 namespace w = en::proto::watch;
+namespace og = en::proto::offgame;
 using en::core::BannerReason;
 using en::shell::Line;
 using en::shell::LogLevel;
@@ -220,6 +221,90 @@ void stop_at(Shell& s, BannerReason reason, const char* detail) {
   finish(w::InitState::Banner, reason, detail);
 }
 
+// The anti-cheat check (ARCH §5.3) over the process's modules and its parent, for T1's Safety, with whether a co-op mod
+// is there before EldenNet; one that comes later is the watcher's to find. Both go to C14's atomics.
+struct Guards {
+  bool anticheat = false;  // a module or the parent, or no list of the modules at all
+  bool parent = false;     // the parent
+  bool ersc = false;
+  std::size_t modules = 0;  // 0: Windows gave no list
+};
+
+Guards look_for_guards(Shell& s) {
+  Guards g;
+  const auto modules = module_names();
+  if (!modules) g.anticheat = true;  // nothing says it is not there: EldenNet stays off, and `modules=0` says why
+  for (const std::wstring& m : modules.value_or(std::vector<std::wstring>{})) {
+    g.anticheat = g.anticheat || en::shell::anticheat_module(m);
+    g.ersc = g.ersc || en::shell::ersc_module(m);
+  }
+  g.modules = modules ? modules->size() : 0;
+  g.parent = en::shell::protected_launcher(parent_name());
+  g.anticheat = g.anticheat || g.parent;
+  s.anticheat.store(g.anticheat, std::memory_order_relaxed);
+  s.ersc.store(g.ersc, std::memory_order_relaxed);
+  return g;
+}
+
+// settings.toml (ARCH §11.5) into the shell, with its problems logged; the file's text, for the AI files after it.
+std::optional<std::string> read_settings(Shell& s) {
+  const std::optional<std::string> text = read_text(s.paths.data + L"\\config\\settings.toml",
+                                                    en::shell::kMaxSettingsBytes);
+  const en::shell::LoadedSettings loaded = en::shell::parse_settings(text.value_or(""), kProbeBuild);
+  s.settings = loaded.settings;
+  s.settings_refused = loaded.refused;
+  set_log_level(s.settings.log_level);
+  set_settings_file(s.paths.data.empty() ? std::wstring() : s.paths.data + L"\\config\\settings.toml", kProbeBuild);
+  log(Line("settings").flag("file", text.has_value()).flag("refused", loaded.refused).flag("enabled", s.settings.enabled)
+          .flag("record", s.settings.record_sessions).word("copy", en::shell::to_string(s.settings.copy))
+          .word("log_level", en::shell::to_string(s.settings.log_level))
+          .word("probe", en::shell::to_string(s.settings.probe.round)));
+  for (const en::shell::SettingsProblem& p : loaded.problems) {
+    log(Line("settings_problem").word("where", p.where.empty() ? "file" : p.where), LogLevel::Warn);
+  }
+  return text;
+}
+
+// The start with no game (O76; proposal 0014 §4): a program of EldenNet's own loaded the DLL to serve the dashboard, and
+// asked for it by its export (offgame.hpp). Nothing of a game is looked for, so there is no gate, no discovery, no
+// reader, no crash filter and no watcher program; the anti-cheat check stands. EldenNet turned off (`enabled = false`)
+// starts here all the same: turning it on again is what the player may have come for.
+void run_off_game(Shell& s, og::Host& host) {
+  s.host = &host;
+  const auto fail = [&](og::Why why) {
+    log(Line("off_game").word("state", "failed").word("why", og::to_string(why)), LogLevel::Warn);
+    host.why.store(static_cast<std::uint32_t>(why), std::memory_order_relaxed);
+    host.state.store(static_cast<std::uint32_t>(og::State::Failed), std::memory_order_release);
+  };
+  const Guards guards = look_for_guards(s);
+  const bool logging = !s.paths.data.empty() && start_logger(s.paths.data + L"\\logs", L"dashboard");
+  enter(w::InitState::Pin);
+  enter(w::InitState::Safety);
+  log(Line("safety").flag("off_game", true).flag("anticheat", guards.anticheat).flag("protected_parent", guards.parent)
+          .num("modules", guards.modules).flag("logging", logging));
+  if (host.size != sizeof(og::Host) || host.version != og::kVersion) return fail(og::Why::Version);
+  if (guards.anticheat) return fail(og::Why::Anticheat);
+  if (!logging) return fail(og::Why::Folder);
+
+  enter(w::InitState::Settings);
+  const std::optional<std::string> text = read_settings(s);
+  s.io = make_io(s);
+  s.logger_started = logging;
+  const bool core = start_core(s);
+  const bool watcher = start_watcher_thread(s);
+  s.watcher_started.store(watcher, std::memory_order_relaxed);
+  log(Line("threads").flag("core", core).flag("watcher", watcher).flag("logger", logging));
+  read_ai_files(s, text);
+  read_content(s);
+
+  enter(w::InitState::Connect);
+  connect_overlay(s, false);
+  if (s.overlay.load(std::memory_order_acquire) == nullptr) return fail(og::Why::GraceUi);
+  enter(w::InitState::Ready);
+  log(Line("off_game").word("state", "open").num("ms", since_ms()));
+  host.state.store(static_cast<std::uint32_t>(og::State::Open), std::memory_order_release);
+}
+
 void run(HMODULE module) {
   set_start();
   // ---- Pin, and R16's mutex (ARCH §1.6), taken here rather than in Safety so that a second copy loaded a moment
@@ -239,6 +324,8 @@ void run(HMODULE module) {
   s.paths = find_paths(module);
   log(Line("boot").num("pid", GetCurrentProcessId()).word("dll", word_of(en::shell::file_name_of(s.paths.dll)))
           .flag("probe_build", kProbeBuild).num("version_minor", kVersion[1]).word("version", kVersionLabel));
+
+  if (og::Host* host = off_game_host()) return run_off_game(s, *host);
 
   // ---- Gate (ARCH §3.2): the mapped headers against gal/builds.toml; the result waits for Safety ----
   s.sys = new en::gal::NativeSys(en::gal::CopyKind::Seh);  // lives for the process (R14)
@@ -272,16 +359,16 @@ void run(HMODULE module) {
       }
     }
   }
-  log(Line("gate").word("result", gate_word).num("ms", since_ms()));
+  Line gate("gate");
+  gate.word("result", gate_word);
+  if (s.game_version_known) gate.word("game", build_word(s));  // the dashboard off game reads it (memory.cpp)
+  log(gate.num("ms", since_ms()));
 
   // ---- Safety: the anti-cheat check (ARCH §5.3); R16's mutex was taken at Pin ----
-  bool anticheat = false;
-  for (const std::wstring& m : module_names()) anticheat = anticheat || en::shell::anticheat_module(m);
-  const std::wstring parent = parent_name();
-  const bool protected_parent = en::shell::protected_launcher(parent);
-  anticheat = anticheat || protected_parent;
-  s.anticheat.store(anticheat, std::memory_order_relaxed);
-  const bool logging = !s.paths.data.empty() && start_logger(s.paths.data + L"\\logs");
+  const Guards guards = look_for_guards(s);
+  const bool anticheat = guards.anticheat;
+  const bool protected_parent = guards.parent;
+  const bool logging = !s.paths.data.empty() && start_logger(s.paths.data + L"\\logs", L"eldennet");
   bool watched = block::attach();
   bool watcher_started = false;
   if (!watched) {
@@ -292,26 +379,14 @@ void run(HMODULE module) {
   enter(w::InitState::Gate);
   enter(w::InitState::Safety);
   log(Line("safety").flag("first_copy", true).flag("anticheat", anticheat).flag("protected_parent", protected_parent)
-          .flag("logging", logging).flag("watched", watched).flag("watcher_started", watcher_started)
+          .num("modules", guards.modules).flag("ersc", guards.ersc).flag("logging", logging)
+          .flag("watched", watched).flag("watcher_started", watcher_started)
           .word("spike", w::to_string(block::spike())));
   spike_begin(s);  // an S0 run: its folder and report (spike.cpp)
 
   // ---- Settings (ARCH §11.5) ----
   enter(w::InitState::Settings);
-  const std::optional<std::string> text = read_text(s.paths.data + L"\\config\\settings.toml",
-                                                    en::shell::kMaxSettingsBytes);
-  const en::shell::LoadedSettings loaded = en::shell::parse_settings(text.value_or(""), kProbeBuild);
-  s.settings = loaded.settings;
-  s.settings_refused = loaded.refused;
-  set_log_level(s.settings.log_level);
-  set_settings_file(s.paths.data.empty() ? std::wstring() : s.paths.data + L"\\config\\settings.toml", kProbeBuild);
-  log(Line("settings").flag("file", text.has_value()).flag("refused", loaded.refused).flag("enabled", s.settings.enabled)
-          .flag("record", s.settings.record_sessions).word("copy", en::shell::to_string(s.settings.copy))
-          .word("log_level", en::shell::to_string(s.settings.log_level))
-          .word("probe", en::shell::to_string(s.settings.probe.round)));
-  for (const en::shell::SettingsProblem& p : loaded.problems) {
-    log(Line("settings_problem").word("where", p.where.empty() ? "file" : p.where), LogLevel::Warn);
-  }
+  const std::optional<std::string> text = read_settings(s);
   // The launcher's --read (Lodestar's step L5): the read-only round, in a probe build only. It calls nothing. A
   // release build, or EldenNet turned off, refuses.
   if (block::probe_request() == w::ProbeRequest::Read) {
