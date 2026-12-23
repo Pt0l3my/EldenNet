@@ -995,7 +995,7 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 == lionel @ festival
 = as @ fresh
 + known always fact s2 text bio_knows_when_0
-    The castle in the east calls fighters to a festival of arms: its general, Radahn, is mad with the rot.
+    Redmane Castle calls fighters to a festival of arms: its general, Radahn, is mad with the rot.
 + known always fact s2 text bio_knows_when_1
     You have come to the festival to stand in front of the others, as far as your armour goes.
 + known topic fact s1 text lore.figures.golden_lineage.malenia

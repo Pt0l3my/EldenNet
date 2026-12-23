@@ -8,7 +8,7 @@
 
 == morgott @ fresh
 known always fact s0 text bio_knows
-    You have ruled the capital from behind a veil, and few of its people ever saw your face.
+    You have ruled Leyndell, the capital, from behind a veil, and few of its people ever saw your face.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs

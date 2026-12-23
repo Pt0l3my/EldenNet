@@ -1385,7 +1385,7 @@ known topic rumour s0 text lore.places.stormveil.within#gate
 == tragoth @ festival
 = as @ fresh
 + known always fact s2 text bio_knows_when_0
-    The castle in the east holds a festival of arms: its general, Radahn, has lost his mind to the rot.
+    Redmane Castle holds a festival of arms: its general, Radahn, has lost his mind to the rot.
 + known always fact s2 text bio_knows_when_1
     You have answered the call of the festival, to give the general a warrior's end.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen

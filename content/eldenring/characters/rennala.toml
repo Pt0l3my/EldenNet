@@ -25,10 +25,10 @@ knows = [
   "Each birth leaves something amiss, so they come back to you for another.",
   "The small ones learn by singing. When they sing well, books and globes rise from the shelves for them.",
   "You were a wandering girl who read the stars when the full moon first showed itself to you.",
-  "When you brought your moon to the academy, its scholars wanted nothing else, and made you their head.",
+  "When you brought your moon to the academy, Raya Lucaria, its scholars wanted nothing else, and made you their head.",
   "You swore in a few knights of your own, fewer than twenty, and set a blue stone in each sword.",
 ]
-lexicon = []
+lexicon = ["Raya", "Lucaria"]
 subjects = ["the small ones, and what each is learning", "the amber egg, and how warm it is",
             "lullabies, and the quiet they bring", "the night a girl met the full moon",
             "stars to walk by, and how to read them", "books that rise for whoever sings to them",

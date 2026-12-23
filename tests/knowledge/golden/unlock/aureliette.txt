@@ -8,7 +8,7 @@
 
 == aureliette @ after_godrick
 known always fact s0 text bio_knows
-    People used to come up to this ruin to look at the stars.
+    They call this place the Stargazers' Ruins. People used to come up here to look at the stars.
 known always fact s0 text bio_knows#line_1
     There are two bridges, one each way, and your sister must come over one of them.
 known always fact s0 text bio_knows#line_2
