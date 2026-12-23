@@ -1,6 +1,6 @@
 #pragma once
 // System › Traces (PAGES §4.6.7; DESIGN §1.3's C5, §1.4; roadmap S11.4.a): how long each line took, from its request
-// to the screen, as en-core's calls' record builds it (calls.hpp there) from the same events as AI › Requests' rows,
+// to the screen, as en-core's calls' record builds it (calls.hpp there) from the same events as AI › Payloads' rows,
 // in plain data that en-overlay's space publishes (the topic `traces`); the verdict's rule and C5's targets; and the
 // words the page shows for a line's kind and its verdict. Every word a player reads here is a draft for the owner's
 // review.

@@ -1,11 +1,11 @@
 # eldennet: the browser view at increment 0.4, by GraceUI's space check (D265)
 == this PC's browser
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
-rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.logs
 rail: Tools (icon tools): tools.report
 rail: Settings (icon gear): settings.interface, settings.developer
@@ -29,7 +29,7 @@ page home:
   Status
   How EldenNet stands on this PC, and which versions are here.
   Payloads
-  What each model call sent and what came back, word for word.
+  What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
   The dashboard's own log, with nothing personal in it.
 page ai.providers:
@@ -136,9 +136,9 @@ page ai.selftest:
   Which model does each job, and the preset that sets them all.
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
-page ai.requests:
-  Requests
-  The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
+page ai.payloads:
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
   THIS SESSION
   CALLS
   5
@@ -152,40 +152,6 @@ page ai.requests:
   0
   In the last hour: no calls for unasked lines, and 6 of the 600 requests EldenNet may send in an hour.
   CALLS
-  Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
-  Job
-  All
-  Self-test
-  Purpose
-  All
-  model list
-  self-test
-  Outcome
-  All
-  answered
-  Sort
-  Time
-  First token
-  Total
-  Tokens
-  ↓
-  TIME JOB PURPOSE PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
-  0:11:45 model list lantern-box 0.14 s answered
-  0:11:45 model list openrouter 0.61 s answered
-  0:11:30 Self-test self-test talker-small on openrouter 0.38 s 1.02 s 120 answered
-  0:11:30 Self-test self-test talker-small on openrouter 0.42 s 0.59 s 106 answered
-  0:11:30 self-test openrouter 0.30 s answered
-  RELATED
-  Payloads
-  What each model call sent and what came back, word for word.
-  Models
-  Which model does each job, and the preset that sets them all.
-  Logs
-  The dashboard's own log, with nothing personal in it.
-page ai.payloads:
-  Payloads
-  What each model call sent and what came back, word for word.
-  CALLS
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
@@ -197,14 +163,18 @@ page ai.payloads:
   Time
   In all
   First words
+  Tokens
   ↓
   DETAILS
   CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  model list lantern-box 0.14 s answered 0:11:45
+  model list openrouter 0.61 s answered 0:11:45
   self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
   self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  self-test openrouter 0.30 s answered 0:11:30
   RELATED
-  Requests
-  The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
+  Models
+  Which model does each job, and the preset that sets them all.
 page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
@@ -386,7 +356,6 @@ page encyclopedia:
   What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
-page behaviour.combat: present
 page behaviour.awareness: present
 page behaviour.reactions: present
 page behaviour.pacing: present
@@ -508,11 +477,11 @@ page docs: present
 page content: present
 == a paired device
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
-rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.logs
 rail: Tools (icon tools): tools.report
 rail: Settings (icon gear): settings.interface, settings.developer
@@ -536,7 +505,7 @@ page home:
   Status
   How EldenNet stands on this PC, and which versions are here.
   Payloads
-  What each model call sent and what came back, word for word.
+  What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
   The dashboard's own log, with nothing personal in it.
 page ai.providers:
@@ -643,9 +612,9 @@ page ai.selftest:
   Which model does each job, and the preset that sets them all.
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
-page ai.requests:
-  Requests
-  The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
+page ai.payloads:
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
   THIS SESSION
   CALLS
   5
@@ -659,40 +628,6 @@ page ai.requests:
   0
   In the last hour: no calls for unasked lines, and 6 of the 600 requests EldenNet may send in an hour.
   CALLS
-  Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
-  Job
-  All
-  Self-test
-  Purpose
-  All
-  model list
-  self-test
-  Outcome
-  All
-  answered
-  Sort
-  Time
-  First token
-  Total
-  Tokens
-  ↓
-  TIME JOB PURPOSE PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
-  0:11:45 model list lantern-box 0.14 s answered
-  0:11:45 model list openrouter 0.61 s answered
-  0:11:30 Self-test self-test talker-small on openrouter 0.38 s 1.02 s 120 answered
-  0:11:30 Self-test self-test talker-small on openrouter 0.42 s 0.59 s 106 answered
-  0:11:30 self-test openrouter 0.30 s answered
-  RELATED
-  Payloads
-  What each model call sent and what came back, word for word.
-  Models
-  Which model does each job, and the preset that sets them all.
-  Logs
-  The dashboard's own log, with nothing personal in it.
-page ai.payloads:
-  Payloads
-  What each model call sent and what came back, word for word.
-  CALLS
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
@@ -704,14 +639,18 @@ page ai.payloads:
   Time
   In all
   First words
+  Tokens
   ↓
   DETAILS
   CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  model list lantern-box 0.14 s answered 0:11:45
+  model list openrouter 0.61 s answered 0:11:45
   self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
   self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  self-test openrouter 0.30 s answered 0:11:30
   RELATED
-  Requests
-  The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
+  Models
+  Which model does each job, and the preset that sets them all.
 page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
@@ -893,7 +832,6 @@ page encyclopedia:
   What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
-page behaviour.combat: present
 page behaviour.awareness: present
 page behaviour.reactions: present
 page behaviour.pacing: present
@@ -1017,11 +955,11 @@ page setup#selftest: present
 page setup#ready: present
 == this PC's browser, debug.panel on
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.payloads
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
 rail: Encyclopedia (icon lamp): encyclopedia
-rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.logs
 rail: Tools (icon tools): tools.report, tools.devkit, tools.texts, tools.map
 rail: Settings (icon gear): settings.interface, settings.developer
@@ -1045,7 +983,7 @@ page home:
   Status
   How EldenNet stands on this PC, and which versions are here.
   Payloads
-  What each model call sent and what came back, word for word.
+  What the model calls made from here came to, and what each one sent and got back, word for word.
   Logs
   The dashboard's own log, with nothing personal in it.
 page ai.providers:
@@ -1152,9 +1090,9 @@ page ai.selftest:
   Which model does each job, and the preset that sets them all.
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
-page ai.requests:
-  Requests
-  The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
+page ai.payloads:
+  Payloads
+  What the model calls made from here came to, and what each one sent and got back, word for word.
   THIS SESSION
   CALLS
   5
@@ -1168,40 +1106,6 @@ page ai.requests:
   0
   In the last hour: no calls for unasked lines, and 6 of the 600 requests EldenNet may send in an hour.
   CALLS
-  Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
-  Job
-  All
-  Self-test
-  Purpose
-  All
-  model list
-  self-test
-  Outcome
-  All
-  answered
-  Sort
-  Time
-  First token
-  Total
-  Tokens
-  ↓
-  TIME JOB PURPOSE PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
-  0:11:45 model list lantern-box 0.14 s answered
-  0:11:45 model list openrouter 0.61 s answered
-  0:11:30 Self-test self-test talker-small on openrouter 0.38 s 1.02 s 120 answered
-  0:11:30 Self-test self-test talker-small on openrouter 0.42 s 0.59 s 106 answered
-  0:11:30 self-test openrouter 0.30 s answered
-  RELATED
-  Payloads
-  What each model call sent and what came back, word for word.
-  Models
-  Which model does each job, and the preset that sets them all.
-  Logs
-  The dashboard's own log, with nothing personal in it.
-page ai.payloads:
-  Payloads
-  What each model call sent and what came back, word for word.
-  CALLS
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
   All
@@ -1213,14 +1117,18 @@ page ai.payloads:
   Time
   In all
   First words
+  Tokens
   ↓
   DETAILS
   CALL MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  model list lantern-box 0.14 s answered 0:11:45
+  model list openrouter 0.61 s answered 0:11:45
   self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
   self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  self-test openrouter 0.30 s answered 0:11:30
   RELATED
-  Requests
-  The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
+  Models
+  Which model does each job, and the preset that sets them all.
 page characters.journey:
   Journey
   The people you have met on this journey and what happened with them, each a chain along your play time.
@@ -1402,7 +1310,6 @@ page encyclopedia:
   What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
-page behaviour.combat: present
 page behaviour.awareness: present
 page behaviour.reactions: present
 page behaviour.pacing: present

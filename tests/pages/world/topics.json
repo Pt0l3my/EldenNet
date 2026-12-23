@@ -389,189 +389,6 @@
   "ai.status": {
     "sentence": "AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again."
   },
-  "calls": {
-    "requests": {
-      "columns": [
-        {
-          "id": "time",
-          "label": "Time"
-        },
-        {
-          "id": "slot",
-          "label": "Job"
-        },
-        {
-          "id": "purpose",
-          "label": "Purpose"
-        },
-        {
-          "id": "speaker",
-          "label": "Speaker"
-        },
-        {
-          "id": "provider_model",
-          "label": "Provider and model"
-        },
-        {
-          "id": "first_token",
-          "label": "First token",
-          "numeric": true
-        },
-        {
-          "id": "total",
-          "label": "Total",
-          "numeric": true
-        },
-        {
-          "id": "tokens",
-          "label": "Tokens",
-          "numeric": true
-        },
-        {
-          "id": "outcome",
-          "label": "Outcome",
-          "tone": "outcome_tone"
-        },
-        {
-          "drawer": true,
-          "id": "why",
-          "label": "Why"
-        },
-        {
-          "drawer": true,
-          "id": "light",
-          "label": "Light check"
-        },
-        {
-          "drawer": true,
-          "id": "text",
-          "label": "Text shown"
-        }
-      ],
-      "rows": [
-        {
-          "at_ms": 3905000,
-          "id": "19",
-          "outcome": "waiting",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "reply",
-          "slot": "Conversation",
-          "speaker": "Ysolde",
-          "time": "1:05:05"
-        },
-        {
-          "at_ms": 3655000,
-          "first_token": "0.64 s",
-          "first_token_ms": 640,
-          "id": "18",
-          "outcome": "shown",
-          "outcome_tone": "moss",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "reply",
-          "slot": "Conversation",
-          "speaker": "Old Bram",
-          "text": "Two coins for the crossing, friend, and the river decides how dry you land.",
-          "time": "1:00:55",
-          "tokens": 858,
-          "total": "1.72 s",
-          "total_ms": 1720
-        },
-        {
-          "at_ms": 3642000,
-          "first_token": "2.95 s",
-          "first_token_ms": 2950,
-          "id": "17",
-          "outcome": "fallback model",
-          "outcome_tone": "ember",
-          "provider_model": "talker-large on openrouter",
-          "purpose": "reply",
-          "slot": "Conversation",
-          "speaker": "Old Bram",
-          "text": "Ask me again when the lamps are lit. I count better by their light.",
-          "time": "1:00:42",
-          "tokens": 842,
-          "total": "4.10 s",
-          "total_ms": 4100,
-          "why": "Took too long to start its answer."
-        },
-        {
-          "at_ms": 3610000,
-          "first_token": "0.70 s",
-          "first_token_ms": 700,
-          "id": "16",
-          "outcome": "not shown",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "reply",
-          "slot": "Conversation",
-          "speaker": "Ysolde",
-          "time": "1:00:10",
-          "tokens": 800,
-          "total": "1.30 s",
-          "total_ms": 1300
-        },
-        {
-          "at_ms": 3590000,
-          "id": "15",
-          "outcome": "timed out",
-          "outcome_tone": "rot",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "reply",
-          "slot": "Conversation",
-          "speaker": "Ysolde",
-          "time": "0:59:50",
-          "total": "6.00 s",
-          "total_ms": 6000,
-          "why": "Took too long to start its answer."
-        },
-        {
-          "at_ms": 3560000,
-          "first_token": "0.90 s",
-          "first_token_ms": 900,
-          "id": "14",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "profile draft",
-          "slot": "Profile drafts",
-          "time": "0:59:20",
-          "tokens": 600,
-          "total": "3.40 s",
-          "total_ms": 3400
-        },
-        {
-          "at_ms": 3500000,
-          "id": "13",
-          "outcome": "failed",
-          "outcome_tone": "rot",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "reply",
-          "slot": "Conversation",
-          "speaker": "Old Bram",
-          "time": "0:58:20",
-          "total": "2.20 s",
-          "total_ms": 2200,
-          "why": "Failed on the provider's side."
-        },
-        {
-          "at_ms": 3480000,
-          "first_token": "0.61 s",
-          "first_token_ms": 610,
-          "id": "12",
-          "outcome": "shown",
-          "outcome_tone": "moss",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "reply",
-          "slot": "Conversation",
-          "speaker": "Old Bram",
-          "text": "The river is low today. Mind the third plank; it remembers every boot.",
-          "time": "0:58:00",
-          "tokens": 740,
-          "total": "1.54 s",
-          "total_ms": 1540
-        }
-      ]
-    }
-  },
   "content": {
     "off": {
       "items": [
@@ -2874,6 +2691,17 @@
           "Attempt 1: openrouter · talker-small: Took too long to start its answer.",
           "Attempt 2: openrouter · talker-large: Answered."
         ]
+      },
+      {
+        "heading": "What EldenNet made of it",
+        "level": 2
+      },
+      {
+        "heading": "Shown on the screen",
+        "level": 3
+      },
+      {
+        "code": "Ask me again when the lamps are lit. I count better by their light."
       }
     ],
     "title": "1:00:42 · reply"
@@ -2968,6 +2796,17 @@
           "Time: the answer began after 0.64 s; 1.72 s in all",
           "Ended: Answered."
         ]
+      },
+      {
+        "heading": "What EldenNet made of it",
+        "level": 2
+      },
+      {
+        "heading": "Shown on the screen",
+        "level": 3
+      },
+      {
+        "code": "Two coins for the crossing, friend, and the river decides how dry you land."
       }
     ],
     "title": "1:00:55 · reply"
@@ -3091,6 +2930,7 @@
         "model": "talker-small",
         "time": "1:00:55",
         "tokens": "858",
+        "tokens_sum": 858,
         "total": "1.72 s",
         "total_ms": 1720,
         "who": "Old Bram"
@@ -3109,9 +2949,42 @@
         "model": "talker-large",
         "time": "1:00:42",
         "tokens": "842",
+        "tokens_sum": 842,
         "total": "4.10 s",
         "total_ms": 4100,
         "who": "Old Bram"
+      },
+      {
+        "at_ms": 3610000,
+        "call": "reply",
+        "ended": "not shown",
+        "first": "1.45 s",
+        "first_ms": 1450,
+        "first_tone": "moss",
+        "id": "16",
+        "job": "Conversation",
+        "job_tone": "kind1",
+        "model": "talker-small",
+        "time": "1:00:10",
+        "tokens": "800",
+        "tokens_sum": 800,
+        "total": "1.30 s",
+        "total_ms": 1300,
+        "who": "Ysolde"
+      },
+      {
+        "at_ms": 3590000,
+        "call": "reply",
+        "ended": "timed out",
+        "ended_tone": "rot",
+        "id": "15",
+        "job": "Conversation",
+        "job_tone": "kind1",
+        "model": "talker-small",
+        "time": "0:59:50",
+        "total": "6.00 s",
+        "total_ms": 6000,
+        "who": "Ysolde"
       },
       {
         "at_ms": 3560000,
@@ -3126,8 +2999,42 @@
         "model": "talker-small",
         "time": "0:59:20",
         "tokens": "600",
+        "tokens_sum": 600,
         "total": "3.40 s",
         "total_ms": 3400
+      },
+      {
+        "at_ms": 3500000,
+        "call": "reply",
+        "ended": "failed",
+        "ended_tone": "rot",
+        "id": "13",
+        "job": "Conversation",
+        "job_tone": "kind1",
+        "model": "talker-small",
+        "time": "0:58:20",
+        "total": "2.20 s",
+        "total_ms": 2200,
+        "who": "Old Bram"
+      },
+      {
+        "at_ms": 3480000,
+        "call": "reply",
+        "ended": "shown",
+        "ended_tone": "moss",
+        "first": "1.09 s",
+        "first_ms": 1090,
+        "first_tone": "moss",
+        "id": "12",
+        "job": "Conversation",
+        "job_tone": "kind1",
+        "model": "talker-small",
+        "time": "0:58:00",
+        "tokens": "740",
+        "tokens_sum": 740,
+        "total": "1.54 s",
+        "total_ms": 1540,
+        "who": "Old Bram"
       }
     ]
   },

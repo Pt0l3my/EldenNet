@@ -260,7 +260,7 @@ struct SpaceFacts {
   // The Content packs page's projection (en-proto's content_view.hpp, built by en-core on each load); null before the
   // first load (the topic publishes nothing).
   const proto::ContentView* content = nullptr;
-  // The model calls' record and the session's usage (en-proto's calls.hpp, kept by the DLL on T6): AI › Requests and
+  // The model calls' record and the session's usage (en-proto's calls.hpp, kept by the DLL on T6): AI › Payloads and
   // Home's Model calls card, the topics `calls` and `usage`; null before the DLL keeps one (they publish nothing).
   const proto::CallsView* calls = nullptr;
   // AI › Payloads' (en-proto's payloads.hpp; payloads.hpp): the kept rows' requests as sent and answers as they came,
@@ -317,22 +317,12 @@ inline constexpr std::array<PacingPreset, 3> kPacingPresets = {{
     {"pacing.lively", "Lively", 2.0, 6.0, 8, 4, 6},
 }};
 
-// ---- AI › Requests and Home's Model calls card (PAGES §4.6.1, §4.6.2): the topic `calls`, a member per table (GraceUI
-// D185's props.field), {columns, rows}: `requests`, every row kept (20, or 200 with Developer views), each with its
-// hidden sort keys (at_ms, first_token_ms, total_ms, tokens; a key it has no value for left out, so that it sorts last,
-// GraceUI D250). Every row has its call's id as words, which its drawer follows (GraceUI D256:
-// Why and Text shown are drawer columns, shown under an opened row). A row's text is the displayed text of a reply
-// whose pages reached the screen, and nothing else of the model's or the player's (PV4): never a prompt, an unshown
-// answer, a key, a base URL or a server's message; a failure is its error class in words. A call's prompt and whole
-// answer, a reply's Recall line (O181) among it, are AI › Payloads' alone (payloads.hpp; O183). The topic `usage`:
-// Requests' tiles and the hour's line, own-initiative calls and every request sent against the bound, and `home`, Home's
-// one line: how many calls, and whether any failed; cost only where a provider reported one (D18). The body of `calls`
-// stays within GraceUI's frame to a page (256 KiB):
-// past kCallsBodyMax, the oldest rows of `requests` give up their text, then go (a session's rows as they come are far
-// below it).
-inline constexpr std::string_view kCallsTopic = "calls";
+// ---- The session's model calls in figures (PAGES §4.6.1, §4.6.2; O239): the topic `usage`, the tiles and the hour's
+// line over AI › Payloads' list, own-initiative calls and every request sent against the bound, and `home`, Home's one
+// line: how many calls, and whether any failed; cost only where a provider reported one (D18). Each call's own figures,
+// its prompt and its whole answer are AI › Payloads' (payloads.hpp).
 inline constexpr std::string_view kUsageTopic = "usage";
-inline constexpr std::size_t kCallsBodyMax = 240 * 1024;  // bytes of the body, below GRACEUI_FRAME_TO_PAGE_MAX's
+
 // ---- System › Performance and System › Traces (PAGES §4.6.7; DESIGN §1.3's C3 and C5): the topics
 // `system.performance` and `traces`, one body each, a member per block that needs its own (GraceUI D185's props.field).
 //
@@ -655,7 +645,7 @@ class Space {
   bool workshop_was_on_ = false;  // Developer views at the last collect: going off clears what was published
   // Each watched payload member's call revision when it was last published; a member's entry, and the body its Topic
   // last published, go when it is no longer watched (PV4: nothing of a payload is kept past its use).
-  std::map<std::string, std::uint64_t> payload_revs_;
+  std::map<std::string, std::pair<std::uint64_t, std::uint64_t>> payload_revs_;
   std::vector<RecordingRequest> recording_requests_;
   Setup setup_;                // First light: where the player is among its steps (setup.hpp)
   bool setup_invite_ = false;  // it has just asked to be shown

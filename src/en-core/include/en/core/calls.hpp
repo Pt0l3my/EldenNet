@@ -1,5 +1,5 @@
 #pragma once
-// The model calls' record (PAGES §4.6.2's AI › Requests and §4.6.1's Model calls card; roadmap S11.4.a): en-proto's
+// The model calls' record (PAGES §4.6.2's AI › Payloads and §4.6.1's Model calls card; roadmap S11.4.a): en-proto's
 // CallsView, which en-overlay's space publishes, built from what EldenNet sent and what the model client answered.
 // Pure (ARCH §2.3): the DLL keeps one on T6 and tells it, with the time since T1's start, of each request it hands the
 // model client, each of the client's events, the core's notes and the pages it committed on display (record_step),

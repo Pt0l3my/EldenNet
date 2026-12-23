@@ -304,7 +304,7 @@ the conversation part B's (above); the core holds both.
   one with the pick, the line its first. While it runs the box shows the line as a picking row
   (`HistoryLine::picking`); a line sent meanwhile waits, to go through its own pick after the partner's reply, or to
   come back as the new box's draft after a retarget; Esc cancels the call and keeps the line as the draft. Each call
-  is noted for AI › Requests (`CallNote::Decision`: a `decision` row of its own), and its end, in time or after the
+  is noted for AI › Payloads (`CallNote::Decision`: a `decision` row of its own), and its end, in time or after the
   conversation cancelled it, goes out in `ConversationOutput::decided`; the core writes it as the call's one row in
   the playthrough's `decisions` table (`StorePath::decision`, `db::PutDecision`; ARCH §11.8): the labels, the pick,
   its probability where logprobs gave one, `chat` or `rules`, the latency and the prompt's hash, never a name.

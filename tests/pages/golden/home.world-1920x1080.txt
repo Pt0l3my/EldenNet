@@ -274,8 +274,8 @@ segment gold          818,1574    5x5    w2 clip1 v
 segment gold          818,1579    5x5    r1 w2 clip1 ^
 line    rule          871,1555  476x1    clip1
 text    ink.hi        886,1565   75x28   clip1 glyphs 8 "Payloads"
-text    ink.mute      886,1593  430x25   clip1 glyphs 41 "What each model call sent and what came back, word "
-text    ink.mute      886,1618   76x25   clip1 glyphs 8 "for word."
+text    ink.mute      886,1593  422x25   clip1 glyphs 41 "What this session's model calls came to, and what "
+text    ink.mute      886,1618  354x25   clip1 glyphs 34 "each one sent and got back, word for word."
 segment gold         1315,1579   14x0    w2 clip1 v
 segment gold         1324,1574    5x5    w2 clip1 v
 segment gold         1324,1579    5x5    r1 w2 clip1 ^

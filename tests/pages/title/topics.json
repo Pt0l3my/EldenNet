@@ -369,132 +369,6 @@
   "ai.status": {
     "sentence": "Characters speak once a model answers Conversation. The self-test checks your provider meanwhile."
   },
-  "calls": {
-    "requests": {
-      "columns": [
-        {
-          "id": "time",
-          "label": "Time"
-        },
-        {
-          "id": "slot",
-          "label": "Job"
-        },
-        {
-          "id": "purpose",
-          "label": "Purpose"
-        },
-        {
-          "id": "speaker",
-          "label": "Speaker"
-        },
-        {
-          "id": "provider_model",
-          "label": "Provider and model"
-        },
-        {
-          "id": "first_token",
-          "label": "First token",
-          "numeric": true
-        },
-        {
-          "id": "total",
-          "label": "Total",
-          "numeric": true
-        },
-        {
-          "id": "tokens",
-          "label": "Tokens",
-          "numeric": true
-        },
-        {
-          "id": "outcome",
-          "label": "Outcome",
-          "tone": "outcome_tone"
-        },
-        {
-          "drawer": true,
-          "id": "why",
-          "label": "Why"
-        },
-        {
-          "drawer": true,
-          "id": "light",
-          "label": "Light check"
-        },
-        {
-          "drawer": true,
-          "id": "text",
-          "label": "Text shown"
-        }
-      ],
-      "rows": [
-        {
-          "at_ms": 705000,
-          "id": "5",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "provider_model": "lantern-box",
-          "purpose": "model list",
-          "time": "0:11:45",
-          "total": "0.14 s",
-          "total_ms": 140
-        },
-        {
-          "at_ms": 705000,
-          "id": "4",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "provider_model": "openrouter",
-          "purpose": "model list",
-          "time": "0:11:45",
-          "total": "0.61 s",
-          "total_ms": 610
-        },
-        {
-          "at_ms": 690900,
-          "first_token": "0.38 s",
-          "first_token_ms": 380,
-          "id": "3",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "self-test",
-          "slot": "Self-test",
-          "time": "0:11:30",
-          "tokens": 120,
-          "total": "1.02 s",
-          "total_ms": 1020
-        },
-        {
-          "at_ms": 690300,
-          "first_token": "0.42 s",
-          "first_token_ms": 420,
-          "id": "2",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "provider_model": "talker-small on openrouter",
-          "purpose": "self-test",
-          "slot": "Self-test",
-          "time": "0:11:30",
-          "tokens": 106,
-          "total": "0.59 s",
-          "total_ms": 590
-        },
-        {
-          "at_ms": 690000,
-          "id": "1",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "provider_model": "openrouter",
-          "purpose": "self-test",
-          "time": "0:11:30",
-          "total": "0.30 s",
-          "total_ms": 300
-        }
-      ]
-    }
-  },
   "content": {
     "off": {
       "items": [
@@ -1493,6 +1367,28 @@
     ],
     "rows": [
       {
+        "at_ms": 705000,
+        "call": "model list",
+        "ended": "answered",
+        "ended_tone": "moss",
+        "id": "5",
+        "model": "lantern-box",
+        "time": "0:11:45",
+        "total": "0.14 s",
+        "total_ms": 140
+      },
+      {
+        "at_ms": 705000,
+        "call": "model list",
+        "ended": "answered",
+        "ended_tone": "moss",
+        "id": "4",
+        "model": "openrouter",
+        "time": "0:11:45",
+        "total": "0.61 s",
+        "total_ms": 610
+      },
+      {
         "at_ms": 690900,
         "call": "self-test",
         "ended": "answered",
@@ -1504,6 +1400,7 @@
         "model": "talker-small",
         "time": "0:11:30",
         "tokens": "120",
+        "tokens_sum": 120,
         "total": "1.02 s",
         "total_ms": 1020
       },
@@ -1519,8 +1416,20 @@
         "model": "talker-small",
         "time": "0:11:30",
         "tokens": "106",
+        "tokens_sum": 106,
         "total": "0.59 s",
         "total_ms": 590
+      },
+      {
+        "at_ms": 690000,
+        "call": "self-test",
+        "ended": "answered",
+        "ended_tone": "moss",
+        "id": "1",
+        "model": "openrouter",
+        "time": "0:11:30",
+        "total": "0.30 s",
+        "total_ms": 300
       }
     ]
   },
