@@ -1,9 +1,10 @@
 # Proposal 0016: Companions without a body: Melina at the graces, Ranni in the doll
 
-**Status: the idea is the owner's (2026-12-23, §1), and so is the answer in §10. The rules in §3 to §8 are proposed
-by the knowledge session and wait for the Engine session's check. §11 is asked and not decided.** A bare §n is a
-section of this proposal; DESIGN and NPC are docs/design/DESIGN.md and npcs-and-dialogue.md. Where this text and the
-designs differ, the designs hold until this is accepted.
+**Status: decided by the owner on 2026-12-23 (O242, which amends O63): the idea (§1) and the answer in §10. The
+rules in §3 to §8 are the knowledge session's, checked against the engine by the Engine session the same day. Engine
+Support builds the talk. §11 is decided too: a picture first.** A bare §n is a section of this proposal; DESIGN and
+NPC are docs/design/DESIGN.md and npcs-and-dialogue.md. Where this text and the designs differ, the designs hold
+until they are changed.
 
 ## 1. What the owner asked for
 
@@ -34,7 +35,8 @@ designs differ, the designs hold until this is accepted.
 
 ## 3. When Melina is there
 
-Her place is every lit grace. She is in range at the distance at which a person standing there would be.
+Her place is every lit grace. She is in range as a person standing there would be: 8 m where the player looks, 5 m
+otherwise.
 
 | Her stage | At a grace | Why |
 |---|---|---|
@@ -47,7 +49,8 @@ Her place is every lit grace. She is in range at the distance at which a person 
 | `burnt` | gone | she gave herself to the fire |
 
 She is not at the Roundtable Hold. No source we have shows her there, and the Hold's own table of grace has not been
-checked in the game. If she turns out to answer there, the exception goes.
+checked in the game. The Hold is known by its map, so the exception is easy to make, and to take back. The region
+guard (O219) does not apply to either companion: their rule is their place.
 
 ## 4. When Ranni is in the doll
 
@@ -70,8 +73,8 @@ the rest of the journey.
 
 - **Ranni** sees and hears what happens round the Tarnished while she is in the doll: places reached, great foes
   brought down, and what is said in talks with others. It becomes her own memory, as with anyone who stands by.
-- **Melina** travels with the Tarnished too, but shows herself at graces. She knows of the places reached and the
-  great foes brought down on the way, and of what is said near a grace. Talks held elsewhere she does not know.
+- **Melina** travels with the Tarnished too, but shows herself at graces. So she takes in two kinds of event
+  differently: deeds and places reached always, talk only when it is held near a grace.
 - **Neither knows more than her stage gives her.** Grounding stays as it is (O86, O235): the prompt holds what is
   safe at the player's state.
 - **While a companion is gone or muted she witnesses nothing**, and nothing is made up for the gap.
@@ -80,8 +83,10 @@ the rest of the journey.
 
 - **Melina** may greet the Tarnished who comes near a grace, raise the matter of her stage, or give a passing
   thought.
-- **Ranni** may remark on what has just happened: a new land, a great foe's fall, a talk that has just ended, a long
-  quiet stretch of road. This is the part that is like the owner's example.
+- **Ranni** may remark on what has just happened: a new land, a great foe's fall, a talk that has just ended. She
+  can't greet, since nobody comes near her; a new land or the first quiet stretch takes the greeting's place. This
+  is the part that is like the owner's example. A new land and a talk that has just ended are new moments for the
+  engine; the others are there.
 - **Both keep to the pacing settings**, with the gates that hold for everyone: never in a fight, never over the
   game's own talk, never while another talk is open.
 - **A person who stands there goes first.** When a greeting is due from one of them and from a companion, the person
@@ -89,8 +94,9 @@ the rest of the journey.
 
 ## 7. Whom one talks to, and who hears
 
-- **The talk key** takes a person first, by the target order as it stands (DESIGN §8.1). With no person to take,
-  Melina comes next near a grace, and then Ranni. The box can be turned to the other one by hand.
+- **The talk key** takes a person in reach first, by the target order as it stands (DESIGN §8.1). Then comes Melina
+  near a grace, then the call to someone 10 to 20 m off, and Ranni last: with the doll always in the bag, the key
+  would otherwise never call out again. The box can be turned to another one by hand.
 - **A line sent when several may answer** goes to the decision call, as today (O97). Companions near are among the
   names it can choose.
 - **Only the Tarnished hears a companion.** Others near do not hear her, do not answer her, and are not told that
@@ -113,13 +119,13 @@ the rest of the journey.
 
 | What | Whose | State |
 |---|---|---|
-| A speaker with no body: range, talk key, own lines, memory, header | Engine | new |
-| Every lit grace and its position, from the player's own game | Engine | planned (game-data D-6) |
+| A speaker with no body: range, talk key, own lines, memory, header | Engine Support | new, one job for both |
+| The distance to the nearest lit grace | Engine Support | small: the reader has it already, for the place's name |
 | The flags of `melina.accord` and her later steps | Quarry, then the Lodestar watch | no numbers yet |
-| A step for the doll's first answer, apart from `ranni.doll_found` | Lore adds the row, Quarry looks for its number | new |
+| A step for the doll's first answer: `ranni.doll_answered` | Quarry looks for its number | the row is in the catalogue |
 | `ranni.shadow_dead`, `ranni.pledged` | Quarry, then the Lodestar watch | no numbers yet |
-| Ranni's stage `doll` to open on the first answer | Lore writes it, the Engine agrees | small |
-| Lines for companions: greetings, matters, remarks | Lore | after the engine's part is settled |
+| Ranni's stage `doll` to open on the first answer | Lore | done |
+| Lines for companions: greetings, matters, remarks | Lore | once Engine Support starts |
 | The switches and the header's look | Engine Support and Grace | small |
 | Test questions: what each says when present, and that she is silent when gone | Lore | with the first build |
 
@@ -134,7 +140,7 @@ the long companionship that the owner describes.
 
 **Decision.** (a), by the owner on 2026-12-23: "Doll talks anywhere".
 
-## 11. Asked, and not decided: her full form
+## 11. Her full form: a picture first
 
 2026-12-23, in the owner's words:
 
@@ -159,6 +165,21 @@ disturb her quest or the save. Drawn by EldenNet: the camera's place, direction 
 to try, but whether they belong to the same picture is not; what stands before her, the ground's slope and the light
 of the place are not known. A pale, see-through figure close to the Tarnished hides most of that. Its order: a
 picture beside the chat box first, the drawn figure after v1.0 once the camera's timing is tested, the game's own
-figure last or not at all. The Engine's answer is awaited.
+figure last or not at all.
+
+**The Engine's answer (2026-12-23, K533).** The game's own figure: no. Drawn by EldenNet: possible after v1.0 as a
+flat, pale picture that stands at a place in the world, as soldiers' lines do today; a moving figure would need a
+renderer that neither EldenNet nor GraceUI has, and walls would not cover her. A picture beside the chat box: the
+cheapest, and possible in v1. It can be of our own making, or taken by EldenNet from the player's own screen when
+they meet her, as the journey's pictures are; the second ships nothing of the game's. "If she chooses" would be a
+rule at first: she shows herself while she talks.
+
+**Decision.** The picture beside the chat box while she talks, by the owner on 2026-12-23: "Picture beside chat". It
+was put to the owner as version 1's way, taken by EldenNet from the player's own screen when they meet her at her
+tower, and shown whenever she talks; all three sessions recommended it. The other choice was to wait for a figure
+drawn into the scene. That figure can still follow after v1.0, if the camera's test is good, and is not decided.
+
+**What follows for the picture.** Nothing of the game's is shipped or sent: it stays on the player's PC, as the
+journey's pictures do. Until there is one, the box shows her name alone. The switch for the doll covers it.
 
 The talk itself does not wait for this. §3 to §9 stand without it.
