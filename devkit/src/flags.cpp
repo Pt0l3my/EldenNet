@@ -56,7 +56,7 @@ class FlagReader {
       const std::uint32_t flag = set->of == FlagStep::Of::Number  ? set->number
                                  : set->of == FlagStep::Of::Event ? event_
                                                                   : event_ + slot_;
-      if (to_.flags_.contains(flag)) to_.add({flag, event_, set->on, FlagPlace::How::Alone, s.kind});
+      if (to_.flags_.contains(flag)) to_.add({flag, event_, set->on, FlagPlace::How::Alone, s.kind, flag, flag});
     }
     void range(const Script::Step& s) {
       const bool whole = s.numbers.size() == 12;
@@ -69,7 +69,7 @@ class FlagReader {
       const auto how = s.kind == kPickOne ? FlagPlace::How::OneOfRange : FlagPlace::How::Range;
       for (auto f = to_.flags_.lower_bound(first); f != to_.flags_.end() && *f <= last; ++f) {
         if (!to_.work_.spend(1)) return;
-        to_.add({*f, event_, little::u8(s.numbers, 8) == 1, how, s.kind});
+        to_.add({*f, event_, little::u8(s.numbers, 8) == 1, how, s.kind, first, last});
       }
     }
 

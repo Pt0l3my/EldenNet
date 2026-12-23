@@ -20,7 +20,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 10u
+#define EN_DK_ABI 11u
 
 #ifdef __cplusplus
 extern "C" {
@@ -248,6 +248,7 @@ typedef struct en_dk_flag {
   uint32_t sets;  /* 1 when it sets the flag, 0 when it takes it back */
   uint32_t how;   /* EN_DK_FLAG_ */
   uint32_t kind;  /* the game's own number for the step */
+  uint32_t first, last; /* the range (DataPiler DP48); the flag itself, twice, when the step sets it alone */
 } en_dk_flag;
 
 typedef struct en_dk_flag_count {
@@ -349,10 +350,10 @@ EN_DK_API int32_t en_dk_fights(en_dk_game* game, uint32_t map, en_dk_take_fight 
                                en_dk_fight_count* count);
 
 /* Hands over every place in one map's event script that sets one of the flags `wanted` or takes it back, each once, and
- * nothing of any other flag. `wanted_count` is 1 to EN_DK_FLAGS_MOST. `map`, the answers and `count` as in en_dk_fights.
- * A place's kind is a lead: those of a single flag are borne out as en_dk_fights says, and those of a range when
- * odd_ranges is 0 over all the scripts. Not seen: a flag that the game's program itself sets, one that a character's
- * talk script sets, and one that is changed as a bit of a counter. */
+ * nothing of any other flag but the two ends of a range that holds one of them. `wanted_count` is 1 to EN_DK_FLAGS_MOST.
+ * `map`, the answers and `count` as in en_dk_fights. A place's kind is a lead: those of a single flag are borne out as
+ * en_dk_fights says, and those of a range when odd_ranges is 0 over all the scripts. Not seen: a flag that the game's
+ * program itself sets, one that a character's talk script sets, and one that is changed as a bit of a counter. */
 EN_DK_API int32_t en_dk_flags(en_dk_game* game, uint32_t map, const uint32_t* wanted, uint32_t wanted_count,
                               en_dk_take_flag take, void* context, en_dk_flag_count* count);
 

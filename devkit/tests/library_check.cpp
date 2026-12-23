@@ -70,7 +70,7 @@ std::int32_t take_flag(void* context, const en_dk_flag* flag) {
   s.add(flag, sizeof *flag);
   return ++s.calls == s.stop_after ? 1 : 0;
 }
-static_assert(sizeof(en_dk_flag) == 20);
+static_assert(sizeof(en_dk_flag) == 28);
 
 }  // namespace
 

@@ -269,11 +269,11 @@ TEST_CASE("flags: each place that sets a flag asked about or takes it back, and 
       {11, {flag(310), {2003, 2, numbers({{700, 4}, {1, 1}})}, flag(77, 1, 0, 50), flag(310, 1, 3)}, {}},
       {12, {fall(9'101), bar(310, 700), {1003, 66, numbers({{0, 1}, {9'101, 4}, {1, 1}})}}, {}},  // they set none
   });
-  CHECK(f.places == std::vector<FlagPlace>{{9'101, 10, true, kAlone, 66},
-                                           {310, 10, false, kAlone, 66},
-                                           {310, 11, true, kAlone, 66},
-                                           {700, 11, true, kAlone, 2},
-                                           {77, 11, true, kAlone, 50}});  // whether that kind does, a caller judges
+  CHECK(f.places == std::vector<FlagPlace>{{9'101, 10, true, kAlone, 66, 9'101, 9'101},
+                                           {310, 10, false, kAlone, 66, 310, 310},
+                                           {310, 11, true, kAlone, 66, 310, 310},
+                                           {700, 11, true, kAlone, 2, 700, 700},
+                                           {77, 11, true, kAlone, 50, 77, 77}});  // whether that kind does, a caller judges
   CHECK(f.alone == 7);
   CHECK(f.odd == 1);
   CHECK(f.runs == 4);
@@ -284,12 +284,12 @@ TEST_CASE("flags: each place that sets a flag asked about or takes it back, and 
 TEST_CASE("flags: a range sets or takes back every flag from its first to its last") {
   const FlagPlaces f = find({99, 100, 150, 200, 201}, {{5, {range(100, 200, 0), range(200, 300, 1, 63), range(99, 99, 1, 17),
                                                           range(200, 100, 1), range(1, 500, 2), {2003, 22, numbers({{1, 4}, {500, 4}})}}, {}}});
-  CHECK(f.places == std::vector<FlagPlace>{{100, 5, false, kRange, 22},
-                                           {150, 5, false, kRange, 22},
-                                           {200, 5, false, kRange, 22},
-                                           {200, 5, true, kRange, 63},
-                                           {201, 5, true, kRange, 63},
-                                           {99, 5, true, kOneOf, 17}});
+  CHECK(f.places == std::vector<FlagPlace>{{100, 5, false, kRange, 22, 100, 200},
+                                           {150, 5, false, kRange, 22, 100, 200},
+                                           {200, 5, false, kRange, 22, 100, 200},
+                                           {200, 5, true, kRange, 63, 200, 300},
+                                           {201, 5, true, kRange, 63, 200, 300},
+                                           {99, 5, true, kOneOf, 17, 99, 99}});
   CHECK(f.ranges == 3);
   CHECK(f.odd_ranges == 3);
   CHECK((f.alone == 0 && f.odd == 0));
@@ -306,12 +306,12 @@ TEST_CASE("flags: numbers handed over, and the flags that are the event's own") 
       {600, {flag(5, 1, 1), flag(5, 0, 2)}, {}},
       {700, {flag(1)}, {{0, 4, 0, 4}}},  // the game starts it, and hands over nothing
   }, shared);
-  CHECK(f.places == std::vector<FlagPlace>{{9'104, 90'000'100, true, kAlone, 66},
-                                           {9'410, 90'000'100, false, kRange, 22},
-                                           {9'411, 90'000'100, false, kRange, 22},
-                                           {600, 600, true, kAlone, 66},
-                                           {612, 600, false, kAlone, 66},
-                                           {600, 600, false, kAlone, 66}});
+  CHECK(f.places == std::vector<FlagPlace>{{9'104, 90'000'100, true, kAlone, 66, 9'104, 9'104},
+                                           {9'410, 90'000'100, false, kRange, 22, 9'400, 9'410},
+                                           {9'411, 90'000'100, false, kRange, 22, 9'411, 9'500},
+                                           {600, 600, true, kAlone, 66, 600, 600},
+                                           {612, 600, false, kAlone, 66, 612, 612},
+                                           {600, 600, false, kAlone, 66, 600, 600}});
   CHECK(f.own == 2);
   CHECK(f.short_of == 1);
 }
