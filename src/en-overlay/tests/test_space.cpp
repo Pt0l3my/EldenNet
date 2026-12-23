@@ -506,7 +506,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   // 1.15's header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and
   // preview (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the
   // journey graph (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 35);
+  CHECK(pages["minor"] == 36);
   // Pause AI for this session, the one quick switch (GraceUI §78's form), and not sensitive: a paired device may pause.
   CHECK(pages["quick"] == json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
                                         {"command", "ai.pause"},
@@ -2006,10 +2006,27 @@ TEST_CASE("space: Content packs: one topic, a member per section; relative paths
   const json& wrows = w["overrides"]["rows"];
   REQUIRE(wrows.size() == 5);
   CHECK(wrows[0] == json{{"file", "personas/ferryman.toml"}, {"state", "Refused"}, {"line", "Line 12"},
-                         {"problem", "voice.cadence: is longer than 60 words"}});
+                         {"problem", "voice.cadence is longer than 60 words."}});
   CHECK(wrows[1]["state"] == "Not loaded: another file was refused");
   CHECK(wrows[4]["file"] == "drafts/old/a/b/c");
   CHECK(wrows[4]["state"] == "Not read");
+  CHECK(wrows[4]["problem"] == "This folder is nested too deep: four levels are read.");
+  // Every problem reads as a whole sentence, a key by its name, the file itself where no key is named.
+  const auto said = [&](const char* words) {
+    pr::ContentView v;
+    v.revision = 1;
+    v.overrides = {pr::OverrideFile{"a.toml", pr::OverrideState::Refused, {pr::ContentProblem{1, true, words}}}};
+    SpaceFacts f = title;
+    f.content = &v;
+    return s.body("content", f)["overrides"]["rows"][0]["problem"].get<std::string>();
+  };
+  CHECK(said("could not be read") == "This file could not be read.");
+  CHECK(said("(top): has an unknown key `x`") == "This file has an unknown key `x`.");
+  CHECK(said("persona.id: must be a slug of at most 32 characters") ==
+        "persona.id must be a slug of at most 32 characters.");
+  CHECK(said("persona.npc_params: a param row is bound to two personas") ==
+        "persona.npc_params: a param row is bound to two personas.");
+  CHECK(said("is refused before it is parsed: it is too large") == "This file is refused before it is parsed: it is too large.");
 
   // Absence is silent: no count of nothing, no empty list; a refused start says no content is in use.
   pr::ContentView v;
@@ -2676,13 +2693,13 @@ TEST_CASE("space: the session's model calls in figures, over Payloads' list and 
 
   // The tiles, and the hour's line against the bound; cost only where a provider reported one (D18).
   const json usage = s.body("usage", f);
-  REQUIRE(usage["tiles"].size() == 6);
+  REQUIRE(usage["tiles"].size() == 5);  // the hour's unasked lines are in the sentence, beside the bound
   CHECK(usage["tiles"][0] == json{{"label", "Calls"}, {"value", "31"}});
   CHECK(usage["tiles"][1] == json{{"label", "Tokens in"}, {"value", "21,480"}});
   CHECK(usage["tiles"][2] == json{{"label", "Tokens out"}, {"value", "1,322"}});
   CHECK(usage["tiles"][3] == json{{"label", "Failures"}, {"value", "3"}});
-  CHECK(usage["tiles"][4] == json{{"label", "Unasked lines, this hour"}, {"value", "0"}});
-  CHECK(usage["tiles"][5] == json{{"label", "Cost, by the provider"}, {"value", "0.0187"}, {"unit", "for 19 calls"}});
+  CHECK(usage["tiles"][4] ==
+        json{{"label", "Cost, in the provider's unit"}, {"value", "0.0187"}, {"unit", "for 19 calls"}});
   CHECK(usage["sentence"] ==
         "In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.");
   // Home's one line: how many calls, and whether any failed.
@@ -2701,7 +2718,7 @@ TEST_CASE("space: the session's model calls in figures, over Payloads' list and 
   CHECK(home_of(2400, 0) == "2,400 calls to a model this session, none failed.");
   CHECK(home_of(4, 4) == "4 calls to a model this session, and all failed.");
   const json title_usage = s.body("usage", facts_of("title"));
-  CHECK(title_usage["tiles"].size() == 5);  // no cost reported: no cost tile
+  CHECK(title_usage["tiles"].size() == 4);  // no cost reported: no cost tile
   en::proto::CallsView one;
   one.usage.own_initiative_hour = 1;
   one.usage.requests_hour = 1;

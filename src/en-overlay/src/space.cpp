@@ -1089,10 +1089,9 @@ json usage_body(const SpaceFacts& f) {
     return json{{"label", label}, {"value", std::move(value)}};
   };
   json tiles = json::array({tile("Calls", grouped(u.calls)), tile("Tokens in", grouped(u.tokens_in)),
-                            tile("Tokens out", grouped(u.tokens_out)), tile("Failures", grouped(u.failures)),
-                            tile("Unasked lines, this hour", grouped(u.own_initiative_hour))});
-  if (u.cost_calls != 0) {  // D18: only what a provider's reply reported, in its own unit
-    json cost = tile("Cost, by the provider", cost_of(u.cost));
+                            tile("Tokens out", grouped(u.tokens_out)), tile("Failures", grouped(u.failures))});
+  if (u.cost_calls != 0) {  // D18: only what a provider's reply reported, whose unit it does not say
+    json cost = tile("Cost, in the provider's unit", cost_of(u.cost));
     cost["unit"] = u.cost_calls == 1 ? std::string("for 1 call") : "for " + grouped(u.cost_calls) + " calls";
     tiles.push_back(std::move(cost));
   }
@@ -1332,6 +1331,33 @@ std::string joined(const std::vector<std::string>& ids) {
   return out;
 }
 
+// A content problem as a whole sentence: the loader writes what is wrong after the key's name ("voice.cadence: is
+// longer than 60 words"), or alone where the whole file is meant, as its log line wants it. A key keeps its name; a
+// problem that is said with words of its own after the colon keeps the colon.
+std::string problem_sentence(std::string_view words) {
+  static constexpr std::array<std::string_view, 14> kSays = {"is ",    "are ",   "has ",   "holds ",   "must ",
+                                                             "needs ", "names ", "gives ", "links ",   "stands ",
+                                                             "goes ",  "could ", "cannot ", "repeats "};
+  const auto says = [](std::string_view s) {
+    return std::any_of(kSays.begin(), kSays.end(), [&](std::string_view w) { return s.substr(0, w.size()) == w; });
+  };
+  static constexpr std::string_view kTop = "(top): ";  // the file itself, where a key has no table over it
+  static constexpr std::string_view kFolder = "is a folder ";
+  if (words.substr(0, kTop.size()) == kTop) words.remove_prefix(kTop.size());
+  std::string out;
+  if (words.substr(0, kFolder.size()) == kFolder) {
+    out = "This folder is " + std::string(words.substr(kFolder.size()));
+  } else if (says(words)) {
+    out = "This file " + std::string(words);
+  } else {
+    out = words;
+    const std::size_t colon = words.find(": ");
+    if (colon != std::string_view::npos && words.find(' ') > colon && says(words.substr(colon + 2))) out.erase(colon, 1);
+  }
+  if (!out.empty() && std::string_view(".!?").find(out.back()) == std::string_view::npos) out += '.';
+  return out;
+}
+
 // The override files as rows, those refused first: with `refused`, them alone; else all the others.
 void override_rows(const std::vector<proto::OverrideFile>& files, bool refused, json& rows) {
   for (const proto::OverrideFile& f : files) {
@@ -1345,7 +1371,7 @@ void override_rows(const std::vector<proto::OverrideFile>& files, bool refused, 
     for (const proto::ContentProblem& p : f.problems) {
       rows.push_back(json{{"file", file}, {"state", override_words(f.state)},
                           {"line", p.line == 0 ? std::string() : "Line " + std::to_string(p.line)},
-                          {"problem", p.words}});
+                          {"problem", problem_sentence(p.words)}});
     }
   }
 }
@@ -3410,17 +3436,17 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
     frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + std::string(topic) + R"(","rev":)" +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
-  // The Characters pages' topics (characters.hpp): the list and each family member watched, on change; a member whose
-  // row is gone has no body and is not published (absence is silent).
+  // The Characters pages' topics (characters.hpp): the lists and each family member watched, on change. A kind whose row
+  // is gone has no body and is not published (absence is silent). On Named NPCs a tab is there while its body holds
+  // something (GraceUI's D432), so a member with nothing in it is said to have nothing: its tab goes at once, not after
+  // a wait for a body that never comes; and what was said of how somebody is on a journey is taken back, since the row
+  // stays when another save is loaded and GraceUI's server holds a topic's newest body (SP5). It tells nothing: a
+  // person not met, a journey that is not there and a name nobody has are answered alike.
   for (const std::string& topic : watched_) {
     if (!Characters::owns_topic(topic) && !types_owns_topic(topic)) continue;
     json b = body(topic, facts);
-    // GraceUI's server holds a topic's newest body, and a row of the list stays when another save is loaded: what was
-    // said of how somebody is on a journey is taken back where they were not met on it (SP5).
-    const auto sent = topics_.find(topic);
-    const bool met = topic.rfind(std::string(kMetFamily) + "/", 0) == 0;
-    const bool emptied = met && sent != topics_.end() && sent->second.rev != 0;
-    if (topic != kNamedList && topic != kTypesList && b.empty() && !emptied) continue;
+    const bool named = Characters::owns_topic(topic) && facts.characters != nullptr;
+    if (b.empty() && !named && topic != kNamedList && topic != kTypesList) continue;
     Topic& t = topics_[topic];
     std::string text = text_of(b);
     if (!t.fresh && text == t.last) continue;

@@ -295,10 +295,26 @@ TEST_CASE("characters: how somebody is goes when a save is loaded in which they 
   f.memory = &lived;
   std::vector<std::string> frames;
   s.watched(sub("met/1.persona.lantern_keeper"));
-  s.watched(sub("met/1.persona.weaver"));  // never met: never published
+  // Never met, no such journey and nobody by that name are answered alike, once: nothing, so their tab goes at once.
+  const std::vector<std::string> nothing = {"met/1.persona.weaver", "met/9.persona.weaver", "met/1.persona.nobody",
+                                            "named/persona.nobody", "profiles/persona.nobody"};
+  for (const std::string& topic : nothing) s.watched(sub(topic));
   s.collect(f, 0, frames);
-  REQUIRE(frames.size() == 1);
-  CHECK(json::parse(frames[0])["body"].contains("sentence"));
+  REQUIRE(frames.size() == 1 + nothing.size());
+  std::vector<std::string> empty;
+  for (const std::string& frame : frames) {
+    const json j = json::parse(frame);
+    if (j["topic"] == "met/1.persona.lantern_keeper") {
+      CHECK(j["body"].contains("sentence"));
+    } else {
+      CHECK(j["body"] == json::object());
+      empty.push_back(j["topic"]);
+    }
+  }
+  std::sort(empty.begin(), empty.end());
+  std::vector<std::string> wanted = nothing;
+  std::sort(wanted.begin(), wanted.end());
+  CHECK(empty == wanted);
   // Another save: the row is there still, and what the server holds of them is taken back, once.
   for (JourneyFacts& j : lived.journeys) j.members.clear();
   frames.clear();
