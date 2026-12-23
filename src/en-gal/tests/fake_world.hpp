@@ -25,6 +25,7 @@ struct WorldOptions {
   bool clock_bits = false;  // the clock is one 64-bit word: the hour 5 bits from bit 34, the minute 6 from bit 39
   bool strikers = true;     // the layout has a place for last_hit_by
   bool role = true, my_world = true, lobby = true;  // and for the three that say whether play is solo (O230)
+  bool place_id = true;     // and for the area's own number of the place's name
   std::uint32_t param_rows = 3;  // the rows of the one it holds, and the layout's word of them
   std::uint32_t text_groups = 1;  // the groups of text table 5 (two ids each, from 7001 on, ten apart)
 };

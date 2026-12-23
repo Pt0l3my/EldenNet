@@ -594,7 +594,7 @@ locked_on = { off = 0x6B0, ty = "handle", group = "combat", status = "confirmed"
 # origin, in every look at rest), and beside it the map's number, the block's in every look.
 map_pos = { off = 0x6C0, ty = "vec3f", group = "player" }
 map_id = { off = 0x6D0, ty = "u32", group = "player" }
-ride_state = { off = 0x7C8, ty = "u32", group = "player", status = "confirmed" }
+ride_state = { off = 0x7C8, ty = "u32", group = "player", status = "confirmed", enum = "ride" }
 
 [class.character_parts]
 copy_size = 0x90
@@ -719,7 +719,7 @@ menu_up = { off = 0xA8, ty = "u32", group = "ui" }
 npc_menu = { off = 0x394, ty = "u32", far = true, group = "ui" }
 # Nothing in the world, one while a save loads, 256 at the title (package 50). CONFIRMED by round 39, with two
 # characters and at every load.
-screen_state = { off = 0x730, ty = "i32", far = true, group = "ui", status = "confirmed" }
+screen_state = { off = 0x730, ty = "i32", far = true, group = "ui", status = "confirmed", enum = "screen" }
 
 # The HUD's state, as the menus' plans read it (the catalogue's hud.hud_state is the same number, below; CONFIRMED by
 # round 39 on each screen it met): a number of the HUD's object whose low two bits read three with the HUD up, nothing with it
@@ -733,13 +733,13 @@ status = "lead"
 hud_state = { off = 0x78, ty = "u8", group = "ui", status = "confirmed" }
 
 # From package 50's third and fourth jobs, CONFIRMED by round 39: the HUD's own class. Its state is the number above. The three great
-# foes' bars: the foe's handle, the number of its name, and the damage shown beside the bar (one fight so far). The ui group stays off:
-# what it needs besides (the banner's number, a popup's talk) is not in this table.
+# foes' bars: the foe's handle, the number of its name, and the damage shown beside the bar (one fight so far). The banner's
+# number and a popup's talk are not in this table: the ui group reads without them.
 [class.hud]
 copy_size = 0x80
 status = "lead"
 [class.hud.fields]
-hud_state = { off = 0x78, ty = "u8", group = "ui", status = "confirmed" }
+hud_state = { off = 0x78, ty = "u8", group = "ui", status = "confirmed", enum = "hud" }
 boss_bars = { off = 0x5BF0, ty = "array", far = true, elem = "boss_bar", len = 3, stride = 0x20, group = "ui", status = "confirmed" }
 
 [class.boss_bar]
@@ -826,7 +826,7 @@ name = { off = 0x9C, ty = "utf16[16]", group = "player" }
 # the left hand's three slots, 1, 3 and 5 the right hand's, 6 to 9 arrows and bolts, 12 to 15 the head, the chest, the
 # arms and the legs, 17 on the talismans. AT THE TITLE and while loading the sheet holds a whole default character, not
 # nothing: it says who the player is only with a main player in the world.
-body = { off = 0xBE, ty = "u8", group = "player", status = "confirmed" }
+body = { off = 0xBE, ty = "u8", group = "player", status = "confirmed", enum = "body" }
 archetype = { off = 0xBF, ty = "u8", group = "player", status = "confirmed" }
 keepsake = { off = 0xC3, ty = "u8", group = "player", status = "confirmed" }
 # Which of its three slots each hand uses (0 to 2): each changed at the owner's two presses alone (round 39), and
@@ -949,6 +949,21 @@ status = "lead"
 [class.param_row.fields]
 id = { off = 0x0, ty = "u32", group = "params", status = "confirmed" }
 data = { off = 0x8, ty = "u64", group = "params", status = "confirmed" }
+
+# What the values of four of the fields above mean, by the snapshot's own words. The screen: 0, 1 and 256 by round 39 at
+# every load of two characters; 257 stood for a frame or three as a load ended (round 38), still a load. The HUD: 3 with it
+# up in the world, 1 in the main menu, 0 with it hidden (round 39); 2 is the design's word and has not been seen, and an
+# NPC's list and a shop read 0, not 2. The mount: nothing on foot and one mounted, by the twenty-sixth round; the reader
+# takes any other number (all ones in the Roundtable Hold) as not mounted. The body: two characters of different bodies,
+# each read through this file (rounds 38 and 39).
+[enum.screen]
+values = { 0 = "InGame", 1 = "Loading", 256 = "Title", 257 = "Loading" }
+[enum.hud]
+values = { 0 = "HideAll", 1 = "ShowAll", 2 = "PopupMenu", 3 = "Default" }
+[enum.ride]
+values = { 0 = "OnFoot", 1 = "Riding" }
+[enum.body]
+values = { 0 = "B", 1 = "A" }
 
 [param_list]
 off = 0x88

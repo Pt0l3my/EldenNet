@@ -861,9 +861,10 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
 }
 
 void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {
-  const auto area = item_object(gt, Group::Place, Item::FieldArea);
+  const bool numbered = b_.carries(Fld::PlaceId);  // the area's object is read for that number alone
+  const auto area = numbered ? item_object(gt, Group::Place, Item::FieldArea) : std::nullopt;
   const auto clock = item_object(gt, Group::Place, Item::WorldClock);
-  if (!area || !clock) return;
+  if ((numbered && !area) || !clock) return;
   const auto hour = clock->integer(b_.field(Fld::Hour));
   const auto minute = clock->integer(b_.field(Fld::Minute));
   if (!hour || !minute || *hour < 0 || *hour >= 24 || *minute < 0 || *minute >= 60) {
@@ -872,7 +873,7 @@ void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {
   }
   out.clock = proto::Clock{static_cast<std::uint8_t>(*hour), static_cast<std::uint8_t>(*minute)};
   proto::Place place;
-  if (const auto id = area->integer(b_.field(Fld::PlaceId)); id && *id > 0 && *id <= 0xFFFF'FFFF) {
+  if (const auto id = area ? area->integer(b_.field(Fld::PlaceId)) : std::nullopt; id && *id > 0 && *id <= 0xFFFF'FFFF) {
     place.place_id = static_cast<std::uint32_t>(*id);
   }
   out.place = place;  // the region, legacy and overworld are the core's, from the block (regions.toml)
@@ -1002,7 +1003,7 @@ PhaseA ErBackend::phase_a(const GameThread& gt) {
   }
   // place and camera: nothing before the world (phase B); their instances must exist.
   if (book_.state(Group::Place) == proto::GroupState::Untested) {
-    const auto a = inst_ok(Group::Place, Item::FieldArea);
+    const auto a = b_.carries(Fld::PlaceId) ? inst_ok(Group::Place, Item::FieldArea) : std::optional<bool>(true);
     const auto b = inst_ok(Group::Place, Item::WorldClock);
     settle(Group::Place, !a || !b ? std::nullopt : std::optional<bool>(*a && *b));
   }

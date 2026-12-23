@@ -602,6 +602,10 @@ void FakeWorld::build_image(const WorldOptions& options) {
     const std::size_t from = layout.find("[class.session]\n");
     layout.erase(from, layout.find("[class.hud]\n") - from);
   }
+  if (!options.place_id) {
+    const std::size_t from = layout.find("[class.field_area]\n");
+    layout.erase(from, layout.find("[class.session]\n") - from);
+  }
   if (options.param_rows != 3) {
     constexpr std::string_view rows = "rows = 3\n";
     layout.replace(layout.find(rows), rows.size(), "rows = " + std::to_string(options.param_rows) + "\n");

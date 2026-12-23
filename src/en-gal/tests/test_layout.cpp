@@ -565,7 +565,7 @@ minute = { off = 0x1, ty = "u8", group = "place", status = "lead" }
     return std::string();
   };
   CHECK(of("place") ==
-        "place: 1 of 3 fields confirmed; leads: world_clock.minute; missing: field_area.place_id");
+        "place: 1 of 2 fields confirmed; leads: world_clock.minute; runs without: field_area.place_id");
   CHECK(of("camera").find("0 of 3 fields confirmed; missing: ") != std::string::npos);
   CHECK(of("camera").find("; runs without: view.aspect") != std::string::npos);
   CHECK(of("status") == "status: status is off until S8 verifies it (O40)");
@@ -573,10 +573,11 @@ minute = { off = 0x1, ty = "u8", group = "place", status = "lead" }
   CHECK(of("player").find("; a release needs: save_data.ng_level") != std::string::npos);
   // A group runs with every field it needs; in a release none of them may be a lead.
   GroupNeeds place = all[static_cast<std::size_t>(en::proto::Group::Place)];
-  CHECK(!place.runs(LayoutMode::Dev));
-  place.missing.clear();
   CHECK(place.runs(LayoutMode::Dev));
   CHECK(!place.runs(LayoutMode::Release));
+  place.missing.push_back("world_clock.hour");
+  CHECK(!place.runs(LayoutMode::Dev));
+  place.missing.clear();
   place.leads.clear();
   CHECK(place.runs(LayoutMode::Release));
   place.release.push_back("save_data.ng_level");

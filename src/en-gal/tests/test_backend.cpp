@@ -351,6 +351,23 @@ TEST_CASE("backend: who struck the player last comes from the talk record, where
   CHECK_FALSE(io.last().health.player_striker_known);
 }
 
+TEST_CASE("backend: without the area's own number the place group reads the time of day, and names no place") {
+  for (const bool numbered : {true, false}) {
+    CAPTURE(numbered);
+    WorldOptions o;
+    o.place_id = numbered;
+    Running r(o);
+    r.start();
+    r.w.world();
+    r.run(1.0, 60);
+    CHECK(state_of(r, Group::Place) == GroupState::Ok);
+    REQUIRE(r.io.last().clock.has_value());
+    CHECK(r.io.last().clock->h == 9);
+    REQUIRE(r.io.last().place.has_value());
+    CHECK(r.io.last().place->place_id.has_value() == numbered);
+  }
+}
+
 TEST_CASE("backend: a character that reels says so, the player and those near") {
   Running r;
   r.start();

@@ -114,7 +114,9 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::ItemId, "id", Kind::Int, kPlayer, true},
     {Cls::GameState, "save_slot", Kind::Int, kPlayer, false},
     {Cls::GameState, "talk_cam_id", Kind::Int, kUi, true},
-    {Cls::FieldArea, "place_id", Kind::Int, kPlace, false},
+    // The place's name by the area's own number. No build's table has it: the nearest row of the place names' sheet, or
+    // the nearest lit grace, is to say it instead (Engine's K439). Without it the group reads the time of day alone.
+    {Cls::FieldArea, "place_id", Kind::Int, kPlace, true},
     {Cls::Session, "lobby_state", Kind::Int, kSession, true},
     {Cls::Hud, "hud_state", Kind::Int, kUi, false},
     {Cls::Hud, "banner_id", Kind::Int, kUi, true},  // without it no banner is known: nothing waits for one to pass

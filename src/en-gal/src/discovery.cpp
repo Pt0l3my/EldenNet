@@ -135,10 +135,12 @@ Expected<Discovery, SchemaErrors> discover(SysLayer& sys, const Gated& gated, st
   const RecipeSpec* accessor = recipes ? recipes->find(roles::kAccessorRecipeId) : nullptr;
   const bool own_thread = options.frame == FrameProvider::OwnThread;
   // What the reading does not need on a thread of our own: the registration and the hub it would register with.
-  // Nor the online session's object, where the layout doesn't carry the lobby's state: nothing else is read of it.
-  bool lobby = true;
+  // Nor the online session's object and the field area's, where the layout doesn't carry the one field that is read of
+  // each: the lobby's state, and the place's number.
+  bool lobby = true, area = true;
   const auto needed = [&](Item i) {
-    return !(own_thread && (i == Item::RegisterTask || i == Item::TaskHub)) && (lobby || i != Item::Session);
+    return !(own_thread && (i == Item::RegisterTask || i == Item::TaskHub)) && (lobby || i != Item::Session) &&
+           (area || i != Item::FieldArea);
   };
   std::optional<Catalogue> catalogue;
   if (!options.ids.empty()) {
@@ -149,7 +151,11 @@ Expected<Discovery, SchemaErrors> discover(SysLayer& sys, const Gated& gated, st
   const LayoutNeeds needs{{}, {}, {}, !own_thread, catalogue ? &*catalogue : nullptr};
   auto layout = load_layout(gated.profile, layout_text, needs, options.mode);
   if (!layout) return Unexpected{std::move(layout.error())};
-  lobby = roles::Bound(*layout).carries(roles::Fld::Lobby);
+  {
+    const roles::Bound bound(*layout);
+    lobby = bound.carries(roles::Fld::Lobby);
+    area = bound.carries(roles::Fld::PlaceId);
+  }
   // What the build's table holds is taken from it and never searched for, so it needs no pattern.
   const auto tabled = [&](Item i) { return layout->find_item(roles::info(i).id) != nullptr; };
   bool singletons_tabled = true;
