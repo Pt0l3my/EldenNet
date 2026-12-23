@@ -178,3 +178,11 @@ The wiki's pages for the pair in the falling city, the gargoyles, the two within
 man, the beast and his other name, the first lord under both names and as the shade, the swordswoman, and the
 chiefs, read 2026-12-19 for sentences on bars and phases only; with `primer/wiki/J-more-foes.md`, its Later part
 on names that stand on more than one fight, and sheet P20. Nothing of the pages' text is kept.
+
+**Later (2026-12-23, K498; the answers are in docs/research/eldenring/leads/bar-name-check.json on docs/quarry):**
+the check of the names on the owner's PC answered 173 questions, 83 of them with yes. 38 of the 43 great foes have
+their numbers, and the second names this sheet expects in one fight are all there. A name that stands on several
+fights has another number for each kind of place, so most need no region any more. The mariner, the assassin and the
+cellar's keeper still do. Five have no number: `gold_warrior`, `gideon`, `silver_double`, `root_champions` and
+`earth_shadow`. Words for 26 of the 27 numbers left empty went to the Quarry session the same day, and two of them
+may be the root champions'. That a bar can be read at all while a fight runs is still to be settled in game.

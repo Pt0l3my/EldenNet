@@ -34,15 +34,18 @@ same day.
 
 | Who | Now | Proposed | Filled by |
 |---|---|---|---|
-| `gostoc` | the castle, and who comes and goes in it | the main gate of the castle, and the side way in | what he tells strangers |
+| `gostoc` | the castle, and who comes and goes in it | the castle's main gate, and the side way in | what he tells strangers |
 | `lantern_keeper` | travellers and the roads they choose | travellers who pass the lamp and seldom stop | his one line |
 | `lantern_keeper` | the crossroads, and who has passed it | the crossroads, where four roads meet | the same line |
 | `gideon_ofnir` | news from the lands beyond the hold | the demigods, and what each of them rules | the library's lines on them; what has truly happened reaches him by the state of the world |
 | `shabriri` | the way down under the capital | an end to every difference, as the flame promises | the library's lines on the yellow flame; the old one asked for directions nobody gave him |
-| `rogier` | the castle and its curiosities | the castle on the cliffs, and what is said of its lord | the library's lines on the castle |
+| `rogier` | the castle and its curiosities | the castle, and what is said of its lord | the library's lines on the castle |
 
 ## Limits
 
 The script compares words by their first five letters, so it says where to look and not what is wrong. Attitudes
 were left alone by judgement. Whether the six bring fewer made-up facts has not been measured: V17's passing
 thoughts did not reach five of them, and Gideon's were not counted by subject.
+
+**Taken in the same day (K498):** the owner's decision is O237, and all six are in the Engine session's next batch.
+A subject holds ten words at most, so two were shortened; the table shows them as they stand.
