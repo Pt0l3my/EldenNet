@@ -4726,6 +4726,9 @@ def dash_gives_way(r, d, out):
                 view = browser.Browser(port, timeout=5)
                 view.sub("eldennet", "status")
                 out["in_game"] = view.state("eldennet", "status", timeout=10)
+                if out["in_game"].get("body", {}).get("word") == "Game closed":  # the program, on its way out
+                    view.close()
+                    raise browser.BrowserError("the program that gives way still answers")
             except (browser.BrowserError, OSError):
                 view = None
                 time.sleep(0.5)
@@ -4805,7 +4808,9 @@ def check_dashboard(r):
     need("error" not in out, "beside the game: %s" % out.get("error"), failures)
     need(two.code == 0 and out.get("asked") is not None, "it did not give way: exit %s" % two.code, failures)
     failures += any_line_kv(two, "LAUNCHER", "dashboard", {"asked": "1", "gone": "1"})
-    need(bool(out.get("in_game", {}).get("body")), "the game's dashboard was not at the same address", failures)
+    shown = out.get("in_game", {}).get("body") or {}
+    need(shown and shown.get("word") != "Game closed", "the game's dashboard was not at the same address: %s" % shown,
+         failures)
     failures += any_line_kv(two, "LAUNCHER", "dashboard", {"started": "1", "tabs": "1"})
     need(out.get("again") is not None and out.get("back"), "after the session the tab found nothing: %s" % out, failures)
     need(len(two.events("DASHBOARD", "browser")) == 1, "a browser was opened after the session", failures)
