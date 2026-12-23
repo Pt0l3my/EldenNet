@@ -187,7 +187,8 @@ text    ink.mute      365, 962  186x25   clip1 glyphs 18 "The project · See als
 fill    ground.2      894, 201  986x2196 r5 clip1
 stroke  rule          894, 201  986x2196 r5 w1 clip1
 text    gold          919, 221   77x20   clip1 glyphs 8 "Document"
-text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 229    4x4    w2 clip1 ^
+segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 text    ink.hi        919, 266  215x35   clip1 glyphs 14 "Getting started"
 text    ink.body      919, 316  919x28   clip1 glyphs 81 "EldenNet lets characters of the game hold a conversation with you. You type a line; the character "
 text    ink.body      919, 344  909x28   clip1 glyphs 78 "answers in their own voice, in text on screen, written by an AI model that you choose. This page "
@@ -341,12 +342,16 @@ line    rule          919,2467  936x1    clip1
 text    ink.hi        934,2488   38x28   clip1 glyphs 4 "Home"
 text    ink.mute     1231,2477  565x25   clip1 glyphs 53 "Whether EldenNet is working on this game, what to do if it is not, "
 text    ink.mute     1231,2502  245x25   clip1 glyphs 23 "and what it asked of a model."
-text    gold         1820,2488    9x28   clip1 glyphs 1 "→"
+segment gold         1823,2502   14x0    w2 clip1 v
+segment gold         1832,2497    5x5    w2 clip1 v
+segment gold         1832,2502    5x5    r1 w2 clip1 ^
 line    rule          919,2537  936x1    clip1
 text    ink.hi        934,2558   94x28   clip1 glyphs 9 "Bug report"
 text    ink.mute     1231,2547  557x25   clip1 glyphs 55 "What a bug report would hold: your own words, EldenNet's versions "
 text    ink.mute     1231,2572  253x25   clip1 glyphs 25 "and state, and its recent log."
-text    gold         1820,2558    9x28   clip1 glyphs 1 "→"
+segment gold         1823,2572   14x0    w2 clip1 v
+segment gold         1832,2567    5x5    w2 clip1 v
+segment gold         1832,2572    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1
@@ -365,4 +370,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 293  510x76   r5 w3 clip1
-# 257 items, 13074 vertices, 30741 indices, 4 commands; check_draw_list: passes
+# 258 items, 13134 vertices, 30993 indices, 4 commands; check_draw_list: passes

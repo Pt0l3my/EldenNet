@@ -469,7 +469,8 @@
         },
         {
           "id": "outcome",
-          "label": "Outcome"
+          "label": "Outcome",
+          "tone": "outcome_tone"
         },
         {
           "drawer": true,
@@ -492,6 +493,7 @@
           "id": "18",
           "model": "talker-small",
           "outcome": "shown",
+          "outcome_tone": "moss",
           "purpose": "reply",
           "slot": "Conversation",
           "speaker": "Old Bram",
@@ -504,6 +506,7 @@
           "id": "17",
           "model": "talker-large",
           "outcome": "fallback model",
+          "outcome_tone": "ember",
           "purpose": "reply",
           "slot": "Conversation",
           "speaker": "Old Bram",
@@ -526,6 +529,7 @@
           "id": "15",
           "model": "talker-small",
           "outcome": "timed out",
+          "outcome_tone": "rot",
           "purpose": "reply",
           "slot": "Conversation",
           "speaker": "Ysolde",
@@ -537,6 +541,7 @@
           "id": "14",
           "model": "talker-small",
           "outcome": "answered",
+          "outcome_tone": "moss",
           "purpose": "profile draft",
           "slot": "Profile drafts",
           "time": "0:59:20",
@@ -546,6 +551,7 @@
           "id": "13",
           "model": "talker-small",
           "outcome": "failed",
+          "outcome_tone": "rot",
           "purpose": "reply",
           "slot": "Conversation",
           "speaker": "Old Bram",
@@ -557,6 +563,7 @@
           "id": "12",
           "model": "talker-small",
           "outcome": "shown",
+          "outcome_tone": "moss",
           "purpose": "reply",
           "slot": "Conversation",
           "speaker": "Old Bram",
@@ -605,7 +612,8 @@
         },
         {
           "id": "outcome",
-          "label": "Outcome"
+          "label": "Outcome",
+          "tone": "outcome_tone"
         },
         {
           "drawer": true,
@@ -640,6 +648,7 @@
           "first_token_ms": 640,
           "id": "18",
           "outcome": "shown",
+          "outcome_tone": "moss",
           "provider_model": "talker-small on openrouter",
           "purpose": "reply",
           "slot": "Conversation",
@@ -656,6 +665,7 @@
           "first_token_ms": 2950,
           "id": "17",
           "outcome": "fallback model",
+          "outcome_tone": "ember",
           "provider_model": "talker-large on openrouter",
           "purpose": "reply",
           "slot": "Conversation",
@@ -686,6 +696,7 @@
           "at_ms": 3590000,
           "id": "15",
           "outcome": "timed out",
+          "outcome_tone": "rot",
           "provider_model": "talker-small on openrouter",
           "purpose": "reply",
           "slot": "Conversation",
@@ -701,6 +712,7 @@
           "first_token_ms": 900,
           "id": "14",
           "outcome": "answered",
+          "outcome_tone": "moss",
           "provider_model": "talker-small on openrouter",
           "purpose": "profile draft",
           "slot": "Profile drafts",
@@ -713,6 +725,7 @@
           "at_ms": 3500000,
           "id": "13",
           "outcome": "failed",
+          "outcome_tone": "rot",
           "provider_model": "talker-small on openrouter",
           "purpose": "reply",
           "slot": "Conversation",
@@ -728,6 +741,7 @@
           "first_token_ms": 610,
           "id": "12",
           "outcome": "shown",
+          "outcome_tone": "moss",
           "provider_model": "talker-small on openrouter",
           "purpose": "reply",
           "slot": "Conversation",
@@ -2766,10 +2780,6 @@
         "level": 2
       },
       {
-        "heading": "Settings",
-        "level": 3
-      },
-      {
         "paragraph": "Provider: openrouter."
       },
       {
@@ -2788,6 +2798,9 @@
       },
       {
         "code": "Notes: gruff, counts everything twice, softer with children of the camp, hates the rain."
+      },
+      {
+        "column": true
       },
       {
         "heading": "Received",
@@ -2811,7 +2824,7 @@
         "list": [
           "Finish reason: stop",
           "Tokens: 420 in, 180 out",
-          "Time: first words after 0.90 s; 3.40 s in all",
+          "Time: the answer began after 0.90 s; 3.40 s in all",
           "Ended: Answered."
         ]
       }
@@ -2823,10 +2836,6 @@
       {
         "heading": "Sent",
         "level": 2
-      },
-      {
-        "heading": "Settings",
-        "level": 3
       },
       {
         "paragraph": "Provider: openrouter."
@@ -2859,6 +2868,9 @@
         "code": "The Tarnished: \"Can you count the boats for me?\""
       },
       {
+        "column": true
+      },
+      {
         "heading": "Received",
         "level": 2
       },
@@ -2873,7 +2885,7 @@
         "list": [
           "Finish reason: stop",
           "Tokens: 790 in, 52 out",
-          "Time: first words after 2.95 s; 4.10 s in all",
+          "Time: the answer began after 2.95 s; 4.10 s in all",
           "Ended: Answered.",
           "Attempt 1: openrouter · talker-small: Took too long to start its answer.",
           "Attempt 2: openrouter · talker-large: Answered."
@@ -2887,10 +2899,6 @@
       {
         "heading": "Sent · First request",
         "level": 2
-      },
-      {
-        "heading": "Settings",
-        "level": 3
       },
       {
         "paragraph": "Provider: openrouter."
@@ -2917,10 +2925,6 @@
         "level": 2
       },
       {
-        "heading": "Settings",
-        "level": 3
-      },
-      {
         "paragraph": "Provider: openrouter."
       },
       {
@@ -2941,6 +2945,9 @@
         "code": "The Tarnished: \"How much for the crossing?\""
       },
       {
+        "column": true
+      },
+      {
         "heading": "Received · First request",
         "level": 2
       },
@@ -2955,7 +2962,7 @@
         "list": [
           "Finish reason: stop",
           "Tokens: 790 in, 41 out",
-          "Time: first words after 0.60 s; 1.38 s in all",
+          "Time: the answer began after 0.60 s; 1.38 s in all",
           "Ended: Answered."
         ]
       },
@@ -2974,7 +2981,7 @@
         "list": [
           "Finish reason: stop",
           "Tokens: 812 in, 46 out, 640 cached",
-          "Time: first words after 0.64 s; 1.72 s in all",
+          "Time: the answer began after 0.64 s; 1.72 s in all",
           "Ended: Answered."
         ]
       }
@@ -2986,10 +2993,6 @@
       {
         "heading": "Sent",
         "level": 2
-      },
-      {
-        "heading": "Settings",
-        "level": 3
       },
       {
         "paragraph": "Provider: openrouter."
@@ -3012,6 +3015,9 @@
         "code": "The Tarnished: \"Is the old road safe at night?\""
       },
       {
+        "column": true
+      },
+      {
         "heading": "Received",
         "level": 2
       },
@@ -3024,7 +3030,7 @@
       },
       {
         "list": [
-          "Time: first words after 0.70 s",
+          "Time: the answer began after 0.70 s",
           "Ended: Not yet: waiting."
         ]
       }
@@ -3034,34 +3040,110 @@
   "payloads": {
     "columns": [
       {
+        "dot": "ended_tone",
         "id": "call",
-        "label": "Call"
+        "label": "Call",
+        "tag": "job",
+        "tag_tone": "job_tone"
       },
       {
-        "id": "detail",
-        "label": "Speaker, model and outcome"
+        "id": "who",
+        "label": "Speaker"
+      },
+      {
+        "id": "model",
+        "label": "Model"
+      },
+      {
+        "id": "first",
+        "label": "First words",
+        "numeric": true,
+        "tone": "first_tone"
+      },
+      {
+        "id": "total",
+        "label": "In all",
+        "numeric": true
+      },
+      {
+        "id": "tokens",
+        "label": "Tokens",
+        "numeric": true
+      },
+      {
+        "id": "ended",
+        "label": "Ended",
+        "tone": "ended_tone"
+      },
+      {
+        "id": "time",
+        "label": "Time",
+        "numeric": true
       }
     ],
     "rows": [
       {
-        "call": "1:05:05 · reply",
-        "detail": "Ysolde · talker-small · waiting",
-        "id": "19"
+        "at_ms": 3905000,
+        "call": "reply",
+        "ended": "waiting",
+        "id": "19",
+        "job": "Conversation",
+        "job_tone": "kind1",
+        "model": "talker-small",
+        "time": "1:05:05",
+        "who": "Ysolde"
       },
       {
-        "call": "1:00:55 · reply",
-        "detail": "Old Bram · talker-small · shown",
-        "id": "18"
+        "at_ms": 3655000,
+        "call": "reply",
+        "ended": "shown",
+        "ended_tone": "moss",
+        "first": "1.18 s",
+        "first_ms": 1180,
+        "first_tone": "moss",
+        "id": "18",
+        "job": "Conversation",
+        "job_tone": "kind1",
+        "model": "talker-small",
+        "time": "1:00:55",
+        "tokens": "858",
+        "total": "1.72 s",
+        "total_ms": 1720,
+        "who": "Old Bram"
       },
       {
-        "call": "1:00:42 · reply",
-        "detail": "Old Bram · talker-large · fallback model",
-        "id": "17"
+        "at_ms": 3642000,
+        "call": "reply",
+        "ended": "fallback model",
+        "ended_tone": "ember",
+        "first": "3.42 s",
+        "first_ms": 3420,
+        "first_tone": "rot",
+        "id": "17",
+        "job": "Conversation",
+        "job_tone": "kind1",
+        "model": "talker-large",
+        "time": "1:00:42",
+        "tokens": "842",
+        "total": "4.10 s",
+        "total_ms": 4100,
+        "who": "Old Bram"
       },
       {
-        "call": "0:59:20 · profile draft",
-        "detail": "talker-small · answered",
-        "id": "14"
+        "at_ms": 3560000,
+        "call": "profile draft",
+        "ended": "answered",
+        "ended_tone": "moss",
+        "first": "0.90 s",
+        "first_ms": 900,
+        "id": "14",
+        "job": "Profile drafts",
+        "job_tone": "kind6",
+        "model": "talker-small",
+        "time": "0:59:20",
+        "tokens": "600",
+        "total": "3.40 s",
+        "total_ms": 3400
       }
     ]
   },
@@ -4314,7 +4396,8 @@
       },
       {
         "id": "verdict",
-        "label": "Verdict"
+        "label": "Verdict",
+        "tone": "verdict_tone"
       }
     ],
     "rows": [
@@ -4331,7 +4414,8 @@
         "slot": "Conversation",
         "time": "1:00:55",
         "total": "1.72 s",
-        "verdict": "quick"
+        "verdict": "quick",
+        "verdict_tone": "moss"
       },
       {
         "first_page": "3.42 s",
@@ -4341,7 +4425,8 @@
         "slot": "Conversation",
         "time": "1:00:42",
         "total": "4.10 s",
-        "verdict": "slow"
+        "verdict": "slow",
+        "verdict_tone": "rot"
       },
       {
         "first_page": "1.45 s",
@@ -4351,7 +4436,8 @@
         "slot": "Conversation",
         "time": "1:00:10",
         "total": "1.30 s",
-        "verdict": "quick"
+        "verdict": "quick",
+        "verdict_tone": "moss"
       },
       {
         "kind": "reply",
@@ -4375,7 +4461,8 @@
         "slot": "Conversation",
         "time": "0:58:00",
         "total": "1.54 s",
-        "verdict": "quick"
+        "verdict": "quick",
+        "verdict_tone": "moss"
       }
     ],
     "sentence": "Against the targets for a cloud model, the median first page is within 1.6 s and the 90th percentile is over 3.0 s.",

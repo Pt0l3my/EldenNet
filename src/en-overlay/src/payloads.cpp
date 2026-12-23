@@ -5,8 +5,10 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <utility>
 #include <vector>
 
+#include "call_tones.hpp"
 #include "en/overlay/space.hpp"
 #include "en/overlay/surfaces.hpp"
 #include "en/proto/calls.hpp"
@@ -250,8 +252,8 @@ void text_blocks(json& blocks, const Shown& s, std::string_view empty, std::stri
 // An attempt's settings: its provider and how it went out, then each field of its body as the body carried it, one a
 // line ("name: value").
 void attempt_blocks(json& blocks, const pr::PayloadAttempt& a, const Shown& settings, std::size_t index) {
-  blocks.push_back(heading(index == 0 ? std::string("Settings")
-                                      : "Settings of attempt " + std::to_string(index + 1), 3));
+  // The first attempt's stand at once under Sent: a heading of their own would say nothing more.
+  if (index > 0) blocks.push_back(heading("Settings of attempt " + std::to_string(index + 1), 3));
   if (a.provider.empty() && a.params.empty()) {
     blocks.push_back(paragraph("Not kept: EldenNet had more bodies to keep at once than it holds."));
     return;
@@ -318,7 +320,7 @@ void received_blocks(json& blocks, const pr::PayloadRequest& r, const Shown& ans
   if (!r.served_model.empty()) fact("Answered by: " + r.served_model);
   if (const std::string t = tokens_words(r); !t.empty()) fact("Tokens: " + t);
   std::string time;
-  if (r.first_token_ms >= 0) time = "first words after " + seconds(r.first_token_ms);
+  if (r.first_token_ms >= 0) time = "the answer began after " + seconds(r.first_token_ms);
   if (r.ended && r.total_ms >= 0) time += (time.empty() ? "" : "; ") + seconds(r.total_ms) + " in all";
   if (!time.empty()) fact("Time: " + time);
   if (r.sent || r.ended) {
@@ -350,10 +352,11 @@ json document_of(const pr::PayloadCall& c, const CallTexts& t) {
   constexpr std::size_t kHeadRoom = 24;  // a request's heading, its four attempts' settings and its notes
   json blocks = json::array();
   for (std::size_t i = 0; i < c.requests.size(); ++i) {
-    const std::size_t reserved = received.size() + kHeadRoom * (c.requests.size() - i - 1);
+    const std::size_t reserved = received.size() + 1 + kHeadRoom * (c.requests.size() - i - 1);
     const std::size_t room = kPayloadBlocksMax > reserved ? kPayloadBlocksMax - reserved : 0;
     sent_blocks(blocks, c.requests[i], t.settings[i], t.messages[i], i, several, room);
   }
+  blocks.push_back(json{{"column", true}});  // beside what was sent, where there is the width (GraceUI 0.2.149)
   for (json& b : received) blocks.push_back(std::move(b));
   return json{{"title", within(clock_of(c.at_ms) + " · " + std::string(pr::words(c.purpose)), kDocHeadingMax)},
               {"blocks", std::move(blocks)}};
@@ -455,21 +458,66 @@ std::uint64_t payload_row(std::string_view key) noexcept {
   return n;
 }
 
-json payloads_body(const proto::PayloadsView* view) {
+namespace {
+
+// ---- The list's row ----
+
+json payload_row(const pr::PayloadCall& c, const pr::CallRow* timed) {
+  json row{{"id", std::to_string(c.row)},
+           {"call", pr::words(c.purpose)},
+           {"ended", pr::words(c.outcome)},
+           {"time", clock_of(c.at_ms)},
+           {"at_ms", c.at_ms}};
+  if (const char* job = job_words(c.slot); *job != '\0') {
+    row["job"] = job;
+    tone(row, "job_tone", job_tone(c.slot));
+  }
+  if (!c.speaker.empty()) row["who"] = c.speaker;
+  if (!c.model.empty()) row["model"] = c.model;
+  tone(row, "ended_tone", outcome_tone(c.outcome));
+  if (timed == nullptr) return row;
+  // First words: how soon they were on the screen, or, for a call that shows none, how soon its answer began.
+  if (const std::int64_t first = timed->first_page_ms >= 0 ? timed->first_page_ms : timed->first_token_ms; first >= 0) {
+    row["first"] = seconds(first);
+    row["first_ms"] = first;
+    tone(row, "first_tone", speed_tone(*timed));
+  }
+  if (timed->total_ms >= 0) {
+    row["total"] = seconds(timed->total_ms);
+    row["total_ms"] = timed->total_ms;
+  }
+  if (timed->tokens() >= 0) row["tokens"] = grouped(static_cast<std::uint64_t>(timed->tokens()));
+  return row;
+}
+
+}  // namespace
+
+json payloads_body(const proto::PayloadsView* view, const proto::CallsView* calls) {
   json rows = json::array();
   if (view != nullptr) {
     for (const pr::PayloadCall& c : view->calls) {
-      std::string detail = c.speaker;
-      if (!c.model.empty()) detail += (detail.empty() ? "" : " · ") + c.model;
-      detail += (detail.empty() ? "" : " · ") + std::string(pr::words(c.outcome));
-      rows.push_back(json{{"id", std::to_string(c.row)},
-                          {"call", clock_of(c.at_ms) + " · " + std::string(pr::words(c.purpose))},
-                          {"detail", std::move(detail)}});
+      const pr::CallRow* timed = nullptr;
+      if (calls != nullptr) {
+        const auto it = std::ranges::find(calls->rows, c.row, &pr::CallRow::id);
+        if (it != calls->rows.end()) timed = &*it;
+      }
+      rows.push_back(payload_row(c, timed));
     }
   }
-  return json{{"columns", json::array({json{{"id", "call"}, {"label", "Call"}},
-                                       json{{"id", "detail"}, {"label", "Speaker, model and outcome"}}})},
-              {"rows", std::move(rows)}};
+  const auto column = [](const char* id, const char* label, json more = json::object()) {
+    json out{{"id", id}, {"label", label}};
+    out.update(more);
+    return out;
+  };
+  const json number{{"numeric", true}};
+  return json{
+      {"columns",
+       json::array({column("call", "Call", {{"tag", "job"}, {"tag_tone", "job_tone"}, {"dot", "ended_tone"}}),
+                    column("who", "Speaker"), column("model", "Model"),
+                    column("first", "First words", {{"numeric", true}, {"tone", "first_tone"}}),
+                    column("total", "In all", number), column("tokens", "Tokens", number),
+                    column("ended", "Ended", {{"tone", "ended_tone"}}), column("time", "Time", number)})},
+      {"rows", std::move(rows)}};
 }
 
 json payload_body(const proto::PayloadsView* view, std::string_view key) {

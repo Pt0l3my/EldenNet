@@ -175,7 +175,8 @@ line    rule          894, 235  986x1    clip1
 fill    ground.2      894, 260  986x420  r5 clip1
 stroke  rule          894, 260  986x420  r5 w1 clip1
 text    gold          919, 280  144x20   clip1 glyphs 14 "General profile"
-text    ink.faint    1842, 280    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 288    4x4    w2 clip1 ^
+segment ink.mute     1847, 288    4x4    r1 w2 clip1 v
 text    ink.mute      919, 305  321x25   clip1 glyphs 32 "What anyone would see on meeting them."
 line    rule          919, 340  936x1    clip1
 text    ink.hi        919, 356  225x28   clip1 glyphs 20 "What anyone sees of them"
@@ -196,7 +197,8 @@ text    ink.body     1231, 623  329x25   clip1 glyphs 32 "Speaks of news that to
 fill    ground.2      894, 700  986x1046 r5 clip1
 stroke  rule          894, 700  986x1046 r5 w1 clip1
 text    gold          919, 720   96x20   clip1 glyphs 9 "Your notes"
-text    ink.faint    1842, 720    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 728    4x4    w2 clip1 ^
+segment ink.mute     1847, 728    4x4    r1 w2 clip1 v
 text    ink.mute      919, 745  928x25   clip1 glyphs 90 "What you write, kept in a file of your own. Over a profile of EldenNet's, a field left unset keeps EldenNet's."
 circle  glint         919, 788   10x10   clip1
 text    ink.body      939, 780  127x25   clip1 glyphs 13 "Not written yet"
@@ -237,7 +239,10 @@ text    ink.mute      919,1464  506x25   clip1 glyphs 50 "The manner of their sp
 fill    ground.well   919,1494  450x40   r3 clip1
 stroke  edge          919,1494  450x40   r3 w1 clip1
 text    ink.faint     932,1502  101x25   clip1 glyphs 10 "Not set here"
-text    ink.faint    1331,1502   25x25   clip1 glyphs 2 "‹ ›"
+segment ink.mute     1334,1510    4x4    w2 clip1 ^
+segment ink.mute     1334,1514    4x4    r1 w2 clip1 v
+segment ink.mute     1351,1510    4x4    w2 clip1 v
+segment ink.mute     1351,1514    4x4    r1 w2 clip1 ^
 text    ink.mute      919,1542  304x25   clip1 glyphs 31 "As shipped: Everyday, with old idiom"
 line    rule          919,1572  936x1    clip1
 text    ink.hi        919,1585  216x28   clip1 glyphs 20 "Longest reply, in words"
@@ -245,7 +250,10 @@ text    ink.mute      919,1618  354x25   clip1 glyphs 34 "The most words a reply
 fill    ground.well   919,1648  450x40   r3 clip1
 stroke  edge          919,1648  450x40   r3 w1 clip1
 text    ink.faint     932,1656  101x25   clip1 glyphs 10 "Not set here"
-text    ink.faint    1331,1656   25x25   clip1 glyphs 2 "‹ ›"
+segment ink.mute     1334,1664    4x4    w2 clip1 ^
+segment ink.mute     1334,1668    4x4    r1 w2 clip1 v
+segment ink.mute     1351,1664    4x4    w2 clip1 v
+segment ink.mute     1351,1668    4x4    r1 w2 clip1 ^
 text    ink.mute      919,1696  118x25   clip1 glyphs 12 "As shipped: 30"
 fill    ground.2      894,1766  986x190  r5 clip1
 stroke  rule          894,1766  986x190  r5 w1 clip1
@@ -253,12 +261,16 @@ text    gold          919,1786   67x20   clip1 glyphs 7 "Related"
 line    rule          919,1816  936x1    clip1
 text    ink.hi        934,1830   56x28   clip1 glyphs 6 "Models"
 text    ink.mute     1231,1830  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
-text    gold         1820,1830    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1843   14x0    w2 clip1 v
+segment gold         1832,1838    5x5    w2 clip1 v
+segment gold         1832,1843    5x5    r1 w2 clip1 ^
 line    rule          919,1870  936x1    clip1
 text    ink.hi        934,1892   38x28   clip1 glyphs 4 "Home"
 text    ink.mute     1231,1880  565x25   clip1 glyphs 53 "Whether EldenNet is working on this game, what to do if it is not, "
 text    ink.mute     1231,1906  245x25   clip1 glyphs 23 "and what it asked of a model."
-text    gold         1820,1892    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1906   14x0    w2 clip1 v
+segment gold         1832,1900    5x5    w2 clip1 v
+segment gold         1832,1906    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1
@@ -277,4 +289,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 248  510x76   r5 w3 clip1
-# 236 items, 8706 vertices, 25101 indices, 4 commands; check_draw_list: passes
+# 238 items, 8826 vertices, 25605 indices, 4 commands; check_draw_list: passes

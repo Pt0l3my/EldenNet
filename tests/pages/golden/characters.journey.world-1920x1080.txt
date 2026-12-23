@@ -167,7 +167,8 @@ diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201 1540x1063 r5 clip1
 stroke  rule          340, 201 1540x1063 r5 w1 clip1
 text    gold          365, 221  115x20   clip1 glyphs 11 "Your journey"
-text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 229    4x4    w2 clip1 ^
+segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 fill    graph.ground  365, 266 1490x648  clip1
 polyline graph.floor   988, 759  240x116  w1 a200 clip2 points 41
 polyline graph.floor   861, 717  489x240  w1 a200 clip2 points 41
@@ -250,19 +251,20 @@ circle  graph.tone.1 1540,1106   18x18   clip1
 text    ink.body     1568,1102   84x25   clip1 glyphs 9 "People met"
 text    ink.mute     1662,1102    8x25   clip1 glyphs 1 "1"
 text    ink.mute      365,1156   34x25   clip1 glyphs 4 "From"
-fill    ground.well   409,1166 1266x5    r2 clip1
-fill    gold          409,1166 1266x5    r2 clip1
-circle  gold.hi       400,1159   18x18   clip1
+fill    ground.well   418,1166 1248x5    r2 clip1
+fill    gold          418,1166 1248x5    r2 clip1
+circle  gold.hi       409,1159   18x18   clip1
 text    ink.mute     1685,1156  118x25   clip1 glyphs 11 "11 min of play"
 text    ink.mute      365,1204   17x25   clip1 glyphs 2 "To"
-fill    ground.well   409,1214 1266x5    r2 clip1
-fill    gold          409,1214 1266x5    r2 clip1
-circle  gold.hi      1666,1207   18x18   clip1
+fill    ground.well   418,1214 1248x5    r2 clip1
+fill    gold          418,1214 1248x5    r2 clip1
+circle  gold.hi      1657,1207   18x18   clip1
 text    ink.mute     1685,1204  118x25   clip1 glyphs 11 "12 min of play"
 fill    ground.2      340,1284 1540x155  r5 clip1
 stroke  rule          340,1284 1540x155  r5 w1 clip1
 text    gold          365,1304   77x20   clip1 glyphs 8 "Pictures"
-text    ink.faint    1842,1304    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843,1312    4x4    w2 clip1 ^
+segment ink.mute     1847,1312    4x4    r1 w2 clip1 v
 text    ink.mute      365,1329 1240x25   clip1 glyphs 118 "A picture of the game is taken at each step of a chain and kept on this PC. To take none, turn EldenNet's pictures off on GraceUI › Installed mods."
 line    rule          365,1364 1490x1    clip1
 text    ink.hi        365,1380  188x28   clip1 glyphs 18 "Pictures per journey"
@@ -276,16 +278,22 @@ text    gold          365,1479   67x20   clip1 glyphs 7 "Related"
 line    rule          365,1509 1490x1    clip1
 text    ink.hi        380,1523  103x28   clip1 glyphs 11 "Playthrough"
 text    ink.mute      862,1524  692x25   clip1 glyphs 65 "The people you have met on this journey, and how they are as far as you have seen."
-text    gold         1820,1523    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1536   14x0    w2 clip1 v
+segment gold         1832,1532    5x5    w2 clip1 v
+segment gold         1832,1536    5x5    r1 w2 clip1 ^
 line    rule          365,1564 1490x1    clip1
 text    ink.hi        380,1585   94x28   clip1 glyphs 9 "Named NPCs"
 text    ink.mute      862,1574  937x25   clip1 glyphs 92 "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what "
 text    ink.mute      862,1599  152x25   clip1 glyphs 15 "you write of them."
-text    gold         1820,1585    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1599   14x0    w2 clip1 v
+segment gold         1832,1594    5x5    w2 clip1 v
+segment gold         1832,1599    5x5    r1 w2 clip1 ^
 line    rule          365,1634 1490x1    clip1
 text    ink.hi        380,1648  122x28   clip1 glyphs 13 "Conversations"
 text    ink.mute      862,1649  650x25   clip1 glyphs 63 "Every conversation you had with a named NPC on this journey, as it was shown."
-text    gold         1820,1648    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1662   14x0    w2 clip1 v
+segment gold         1832,1656    5x5    w2 clip1 v
+segment gold         1832,1662    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -296,4 +304,4 @@ stroke  edge          575,1044   42x28   r3 w1
 text    ink.body      583,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     624,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       362, 263 1496x654  r5 w3 clip1
-# 219 items, 8260 vertices, 29730 indices, 6 commands; check_draw_list: passes
+# 220 items, 8320 vertices, 29982 indices, 6 commands; check_draw_list: passes

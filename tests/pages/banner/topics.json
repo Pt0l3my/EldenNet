@@ -213,7 +213,8 @@
         },
         {
           "id": "outcome",
-          "label": "Outcome"
+          "label": "Outcome",
+          "tone": "outcome_tone"
         },
         {
           "drawer": true,
@@ -262,7 +263,8 @@
         },
         {
           "id": "outcome",
-          "label": "Outcome"
+          "label": "Outcome",
+          "tone": "outcome_tone"
         },
         {
           "drawer": true,
@@ -1219,12 +1221,45 @@
   "payloads": {
     "columns": [
       {
+        "dot": "ended_tone",
         "id": "call",
-        "label": "Call"
+        "label": "Call",
+        "tag": "job",
+        "tag_tone": "job_tone"
       },
       {
-        "id": "detail",
-        "label": "Speaker, model and outcome"
+        "id": "who",
+        "label": "Speaker"
+      },
+      {
+        "id": "model",
+        "label": "Model"
+      },
+      {
+        "id": "first",
+        "label": "First words",
+        "numeric": true,
+        "tone": "first_tone"
+      },
+      {
+        "id": "total",
+        "label": "In all",
+        "numeric": true
+      },
+      {
+        "id": "tokens",
+        "label": "Tokens",
+        "numeric": true
+      },
+      {
+        "id": "ended",
+        "label": "Ended",
+        "tone": "ended_tone"
+      },
+      {
+        "id": "time",
+        "label": "Time",
+        "numeric": true
       }
     ],
     "rows": []
@@ -1826,7 +1861,8 @@
       },
       {
         "id": "verdict",
-        "label": "Verdict"
+        "label": "Verdict",
+        "tone": "verdict_tone"
       }
     ],
     "rows": [],

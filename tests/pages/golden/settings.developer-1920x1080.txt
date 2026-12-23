@@ -161,7 +161,8 @@ diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201 1540x300  r5 clip1
 stroke  rule          340, 201 1540x300  r5 w1 clip1
 text    gold          365, 221   86x20   clip1 glyphs 9 "Developer"
-text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 229    4x4    w2 clip1 ^
+segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 line    rule          365, 256 1490x1    clip1
 text    ink.hi        365, 272  141x28   clip1 glyphs 14 "Developer views"
 text    ink.faint     521, 275  152x25   clip1 glyphs 15 "At the next launch"
@@ -190,11 +191,15 @@ text    gold          365, 541   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 571 1490x1    clip1
 text    ink.hi        380, 585   38x28   clip1 glyphs 4 "Logs"
 text    ink.mute      862, 586  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-text    gold         1820, 585    9x28   clip1 glyphs 1 "→"
+segment gold         1823, 598   14x0    w2 clip1 v
+segment gold         1832, 594    5x5    w2 clip1 v
+segment gold         1832, 598    5x5    r1 w2 clip1 ^
 line    rule          365, 626 1490x1    clip1
 text    ink.hi        380, 640   56x28   clip1 glyphs 6 "Status"
 text    ink.mute      862, 641  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
-text    gold         1820, 640    9x28   clip1 glyphs 1 "→"
+segment gold         1823, 654   14x0    w2 clip1 v
+segment gold         1832, 648    5x5    w2 clip1 v
+segment gold         1832, 654    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -209,4 +214,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 210 items, 7232 vertices, 23238 indices, 4 commands; check_draw_list: passes
+# 215 items, 7492 vertices, 24318 indices, 4 commands; check_draw_list: passes

@@ -17,7 +17,7 @@ under the MIT License. The full text is in the `LICENSE.txt` file.
 | toml++ | 3.4.0 | MIT | Reads EldenNet's files and yours |
 | SQLite | 3.54.1 | Public domain | Keeps memories, conversations and prepared lines in files on this PC |
 | Dear ImGui (its core alone) | 1.93.0 | MIT | Draws the developer view |
-| GraceUI's connection files | GraceUI 0.2.148 | MIT | Connect EldenNet to GraceUI |
+| GraceUI's connection files | GraceUI 0.2.149 | MIT | Connect EldenNet to GraceUI |
 
 Each Windows program of EldenNet also contains Microsoft's C runtime, under Microsoft's terms for its redistribution.
 EldenNet uses Windows's own HTTP library for its requests, and ships no copy of it. Its checks of saves and of

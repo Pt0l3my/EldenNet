@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 32,
+  "minor": 33,
   "categories": [
     {
       "id": "home",
@@ -1544,9 +1544,9 @@
       "help": {
         "purpose": "Read exactly what EldenNet sent to a model, and exactly what the model answered, for each call kept.",
         "steps": [
-          "Choose a call in the list: the newest is first, with who spoke, the model and how it ended.",
-          "Read Sent: the request's settings, then each message in order, as the model read it.",
-          "Read Received: the whole answer as it came, with any reasoning, before EldenNet cut or checked anything.",
+          "Read the list, a line for each call, the newest first: what it was for, its speed, its tokens and how it ended.",
+          "Narrow it to one job or one ending, or sort it by time, by first words or by the time in all.",
+          "Open a call: Sent holds its settings and each message as the model read it, Received the whole answer as it came.",
           "A reply EldenNet asked for again shows two requests: the first one, then the regeneration.",
           "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the game closes."
         ]
@@ -1556,23 +1556,52 @@
         "tools.workshop"
       ],
       "increment": "0.2",
-      "master": {
-        "topic": "payloads",
-        "key": "id",
-        "detail": "payload",
-        "label": "Calls",
-        "empty": "No model call yet this session.",
-        "none": "Choose a call to see what it sent and received."
-      },
       "sections": [
         {
-          "id": "payload",
-          "title": "Sent and received",
-          "description": "The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything.",
+          "id": "calls",
+          "title": "Calls",
+          "description": "Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.",
           "blocks": [
             {
-              "kind": "document",
-              "topic": "payload"
+              "kind": "component",
+              "component": "table",
+              "topic": "payloads",
+              "props": {
+                "empty": "No model call yet this session."
+              },
+              "row_detail": {
+                "family": "payload",
+                "key": "id"
+              },
+              "filter_bar": {
+                "filters": [
+                  {
+                    "column": "job",
+                    "label": "Job"
+                  },
+                  {
+                    "column": "ended",
+                    "label": "How it ended"
+                  }
+                ],
+                "sort": [
+                  {
+                    "key": "at_ms",
+                    "label": "Time",
+                    "direction": "descending"
+                  },
+                  {
+                    "key": "total_ms",
+                    "label": "In all",
+                    "direction": "descending"
+                  },
+                  {
+                    "key": "first_ms",
+                    "label": "First words",
+                    "direction": "descending"
+                  }
+                ]
+              }
             }
           ]
         }

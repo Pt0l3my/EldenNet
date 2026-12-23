@@ -171,7 +171,8 @@ diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201 1540x215  r5 clip1
 stroke  rule          340, 201 1540x215  r5 w1 clip1
 text    gold          365, 221   38x20   clip1 glyphs 4 "Gaps"
-text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 229    4x4    w2 clip1 ^
+segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 line    rule          365, 256 1490x1    clip1
 text    ink.hi        365, 272  159x28   clip1 glyphs 15 "Gap between lines"
 text    ink.faint     539, 275  169x25   clip1 glyphs 17 "From the next moment"
@@ -190,7 +191,8 @@ circle  gold.hi      1575, 362   18x18   clip1
 fill    ground.2      340, 436 1540x310  r5 clip1
 stroke  rule          340, 436 1540x310  r5 w1 clip1
 text    gold          365, 456   58x20   clip1 glyphs 6 "Limits"
-text    ink.faint    1842, 456    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 464    4x4    w2 clip1 ^
+segment ink.mute     1847, 464    4x4    r1 w2 clip1 v
 line    rule          365, 491 1490x1    clip1
 text    ink.hi        365, 507   56x28   clip1 glyphs 6 "Window"
 text    ink.faint     436, 510  169x25   clip1 glyphs 17 "From the next moment"
@@ -222,7 +224,8 @@ circle  gold.hi      1591, 692   18x18   clip1
 fill    ground.2      340, 766 1540x370  r5 clip1
 stroke  rule          340, 766 1540x370  r5 w1 clip1
 text    gold          365, 786  144x20   clip1 glyphs 13 "What this means"
-text    ink.faint    1842, 786    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 794    4x4    w2 clip1 ^
+segment ink.mute     1847, 794    4x4    r1 w2 clip1 v
 line    rule          365, 821 1490x1    clip1
 text    ink.hi        365, 837   94x28   clip1 glyphs 8 "In a fight"
 text    ink.body      862, 839  211x25   clip1 glyphs 20 "At most 6 lines a minute."
@@ -241,7 +244,8 @@ text    ink.body      862,1079  118x25   clip1 glyphs 13 "Never limited."
 fill    ground.2      340,1156 1540x250  r5 clip1
 stroke  rule          340,1156 1540x250  r5 w1 clip1
 text    gold          365,1176   48x20   clip1 glyphs 5 "Reach"
-text    ink.faint    1842,1176    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843,1184    4x4    w2 clip1 ^
+segment ink.mute     1847,1184    4x4    r1 w2 clip1 v
 line    rule          365,1211 1490x1    clip1
 text    ink.hi        365,1227  150x28   clip1 glyphs 15 "Talking distance"
 text    ink.faint     530,1230  169x25   clip1 glyphs 17 "From the next moment"
@@ -269,15 +273,21 @@ text    gold          365,1446   67x20   clip1 glyphs 7 "Related"
 line    rule          365,1476 1490x1    clip1
 text    ink.hi        380,1490  103x28   clip1 glyphs 10 "Speaking up"
 text    ink.mute      862,1491  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
-text    gold         1820,1490    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1504   14x0    w2 clip1 v
+segment gold         1832,1498    5x5    w2 clip1 v
+segment gold         1832,1504    5x5    r1 w2 clip1 ^
 line    rule          365,1531 1490x1    clip1
 text    ink.hi        380,1545   84x28   clip1 glyphs 9 "Reactions"
 text    ink.mute      862,1546  582x25   clip1 glyphs 57 "The moments people react to, and how long each waits before the next."
-text    gold         1820,1545    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1558   14x0    w2 clip1 v
+segment gold         1832,1554    5x5    w2 clip1 v
+segment gold         1832,1558    5x5    r1 w2 clip1 ^
 line    rule          365,1586 1490x1    clip1
 text    ink.hi        380,1600  122x28   clip1 glyphs 12 "Event monitor"
 text    ink.mute      862,1601  717x25   clip1 glyphs 69 "What EldenNet noticed around you and what it decided: why a line did or did not play."
-text    gold         1820,1600    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1614   14x0    w2 clip1 v
+segment gold         1832,1608    5x5    w2 clip1 v
+segment gold         1832,1614    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -307,4 +317,4 @@ stroke  edge          895,1044   42x28   r3 w1
 text    ink.body      903,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     944,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1502, 266  356x41   r5 w3 clip1
-# 265 items, 8340 vertices, 25836 indices, 4 commands; check_draw_list: passes
+# 268 items, 8520 vertices, 26592 indices, 4 commands; check_draw_list: passes

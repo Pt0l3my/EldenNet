@@ -491,15 +491,15 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "memory.forget_npc", "memory.forget_journey", "chat.reset",
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
                                           "allow.save", "allow.reset", "wizard.step", "wizard.restart"}));
-  // The floor's minor, GraceUI 0.2.141's (D264: register_pages refuses a newer one): 1.32's 128 topics a space (D379),
-  // on 1.31's node image (D370),
+  // The floor's minor, GraceUI 0.2.149's (D264: register_pages refuses a newer one): 1.33's row that opens a document
+  // (D400), on 1.32's 128 topics a space (D379), 1.31's node image (D370),
   // 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's category icons (D277), on
   // 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share
   // (D263), 1.18's filter's own choices (D262), 1.17's browser-only page (D258), 1.16's stream's filter bar (D257),
   // 1.15's header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and
   // preview (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the
   // journey graph (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 32);
+  CHECK(pages["minor"] == 33);
   // Pause AI for this session, the one quick switch (GraceUI §78's form), and not sensitive: a paired device may pause.
   CHECK(pages["quick"] == json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
                                         {"command", "ai.pause"},
@@ -2463,6 +2463,10 @@ TEST_CASE("space: AI › Requests and Home's Model calls: PAGES' columns and wor
   CHECK_FALSE(requests["rows"][5].contains("speaker"));
   CHECK(requests["rows"][6]["outcome"] == "failed");
   CHECK(requests["rows"][6]["why"] == "Failed on the provider's side.");
+  // How a call ended has its colour beside its word (call_tones.hpp), and none where there is nothing to say.
+  CHECK(requests["columns"][8] == json{{"id", "outcome"}, {"label", "Outcome"}, {"tone", "outcome_tone"}});
+  const std::vector<std::string> tones = {"", "moss", "ember", "", "rot", "moss", "rot", "moss"};
+  for (std::size_t i = 0; i < tones.size(); ++i) CHECK(requests["rows"][i].value("outcome_tone", "") == tones[i]);
   // Every purpose and outcome a filter offers is in PAGES' words (en-proto's), every job its player's label.
   std::vector<std::string> purposes, outcomes;
   for (std::size_t i = 0; i < en::proto::kCallPurposes; ++i) {
@@ -2922,11 +2926,13 @@ TEST_CASE("space: System › Traces: tiles against C5's targets, the table in PA
   CHECK(rows[0] == json{{"time", "1:05:05"}, {"kind", "reply"}, {"slot", "Conversation"}});  // still waiting
   CHECK(rows[1] == json{{"time", "1:00:55"}, {"kind", "reply"}, {"slot", "Conversation"}, {"queue", "0.04 s"},
                         {"first_token", "0.64 s"}, {"first_page", "1.18 s"}, {"total", "1.72 s"},
-                        {"verdict", "quick"}});
+                        {"verdict", "quick"}, {"verdict_tone", "moss"}});
   CHECK(rows[2]["verdict"] == "slow");
+  CHECK(rows[2]["verdict_tone"] == "rot");
   CHECK(rows[3]["verdict"] == "quick");  // withheld: the persona's own line was its first page
   CHECK_FALSE(rows[4].contains("first_page"));  // timed out: no page, so no verdict
   CHECK_FALSE(rows[4].contains("verdict"));
+  CHECK_FALSE(rows[4].contains("verdict_tone"));
   CHECK_FALSE(rows[4].contains("first_token"));
   CHECK(rows[4]["total"] == "6.00 s");
 

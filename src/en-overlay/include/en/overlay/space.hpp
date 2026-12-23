@@ -587,6 +587,8 @@ class Space {
 
 // The time since T1's start as the log page shows it: "0:12:03".
 [[nodiscard]] std::string clock_of(std::uint64_t ms);
+// A request's slot as the player reads it, the job it does: "Conversation", "Quick lines"; empty for none of them.
+[[nodiscard]] const char* job_words(std::string_view slot) noexcept;
 // A log line as the logs stream holds it: any run of 17 digits starting 7656119 (a SteamID64's shape) "redacted" (PV5).
 [[nodiscard]] std::string scrubbed(std::string_view line);
 // A text scrubbed as the bug report's are: a SteamID64's shape, and each word shaped like a path or a local address,

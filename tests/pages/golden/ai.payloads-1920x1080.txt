@@ -163,76 +163,90 @@ text    ink.hi        340,  86  159x45   clip1 glyphs 8 "Payloads"
 text    ink.mute      340, 136  506x25   clip1 glyphs 49 "What each model call sent and what came back, word for word."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201  524x205  r5 clip1
-stroke  rule          340, 201  524x205  r5 w1 clip1
+fill    ground.2      340, 201 1540x273  r5 clip1
+stroke  rule          340, 201 1540x273  r5 w1 clip1
 text    gold          365, 221   48x20   clip1 glyphs 5 "Calls"
-fill    tint.select   350, 251  504x70   clip1
-fill    gold          350, 251    3x70   clip1
-text    gold.hi       365, 260  178x28   clip1 glyphs 17 "0:11:30 · self-test"
-text    ink.mute      365, 288  194x25   clip1 glyphs 21 "talker-small · answered"
-text    ink.hi        365, 330  178x28   clip1 glyphs 17 "0:11:30 · self-test"
-text    ink.mute      365, 358  194x25   clip1 glyphs 21 "talker-small · answered"
-fill    ground.2      894, 201  986x1082 r5 clip1
-stroke  rule          894, 201  986x1082 r5 w1 clip1
-text    gold          919, 221  163x20   clip1 glyphs 15 "Sent and received"
-text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
-text    ink.mute      919, 246  903x25   clip1 glyphs 87 "The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or "
-text    ink.mute      919, 271  143x25   clip1 glyphs 16 "checked anything."
-text    ink.hi        919, 316  272x35   clip1 glyphs 17 "0:11:30 · self-test"
-text    gold          919, 376   38x28   clip1 glyphs 4 "Sent"
-text    gold          919, 422   68x25   clip1 glyphs 8 "Settings"
-text    ink.body      919, 454  197x28   clip1 glyphs 20 "Provider: openrouter."
-fill    ground.well   919, 495  936x251  r3 clip1
-text    ink.body      932, 508  131x25   clip1 glyphs 14 "max_tokens: 120"
-text    ink.body      932, 533  166x25   clip1 glyphs 18 "model: talker-small"
-text    ink.body      932, 558  245x25   clip1 glyphs 27 "reasoning: {"enabled":false}"
-text    ink.body      932, 583  149x25   clip1 glyphs 16 "response_format: "
-text    ink.body      950, 608  884x25   clip1 glyphs 101 "{"json_schema":{"name":"lamp","schema":{"properties":{"bright":{"type":"integer"},"colour":{"type":"s"
-text    ink.body      950, 633  420x25   clip1 glyphs 48 "tring"}},"type":"object"}},"type":"json_schema"}"
-text    ink.body      932, 658  105x25   clip1 glyphs 11 "stream: true"
-text    ink.body      932, 683  332x25   clip1 glyphs 37 "stream_options: {"include_usage":true}"
-text    ink.body      932, 708  140x25   clip1 glyphs 15 "temperature: 0.2"
-text    gold          919, 769   76x25   clip1 glyphs 8 "1. System"
-fill    ground.well   919, 802  936x51   r3 clip1
-text    ink.body      932, 815  376x25   clip1 glyphs 36 "Answer with JSON alone, as the schema asks."
-text    gold          919, 876   59x25   clip1 glyphs 6 "2. User"
-fill    ground.well   919, 909  936x51   r3 clip1
-text    ink.body      932, 922  621x25   clip1 glyphs 56 "Give the colour of a lamp's flame and how bright it burns, from 1 to 5."
-text    gold          919, 983   75x28   clip1 glyphs 8 "Received"
-text    gold          919,1028   51x25   clip1 glyphs 6 "Answer"
-fill    ground.well   919,1062  936x51   r3 clip1
-text    ink.mute      919,1126    9x28   clip1 glyphs 1 "•"
-text    ink.body      954,1126  178x28   clip1 glyphs 17 "Finish reason: stop"
-text    ink.mute      919,1158    9x28   clip1 glyphs 1 "•"
-text    ink.body      954,1158  197x28   clip1 glyphs 17 "Tokens: 96 in, 24 out"
-text    ink.mute      919,1190    9x28   clip1 glyphs 1 "•"
-text    ink.body      954,1190  422x28   clip1 glyphs 36 "Time: first words after 0.38 s; 1.02 s in all"
-text    ink.mute      919,1223    9x28   clip1 glyphs 1 "•"
-text    ink.body      954,1223  150x28   clip1 glyphs 15 "Ended: Answered."
-fill    ground.2      894,1304  986x135  r5 clip1
-stroke  rule          894,1304  986x135  r5 w1 clip1
-text    gold          919,1324   67x20   clip1 glyphs 7 "Related"
-line    rule          919,1354  936x1    clip1
-text    ink.hi        934,1374   75x28   clip1 glyphs 8 "Requests"
-text    ink.mute     1231,1364  572x25   clip1 glyphs 55 "Every model call this session and what it cost. AI › Payloads shows "
-text    ink.mute     1231,1388  270x25   clip1 glyphs 27 "what each one sent and received."
-text    gold         1820,1374    9x28   clip1 glyphs 1 "→"
+segment ink.mute     1843, 229    4x4    w2 clip1 ^
+segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
+text    ink.mute      365, 246 1131x25   clip1 glyphs 110 "Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything."
+text    ink.mute      365, 291   25x25   clip1 glyphs 3 "Job"
+fill    ground.well   400, 286  120x35   r3 clip1
+stroke  edge          400, 286  120x35   r3 w1 clip1
+segment ink.mute      412, 300    4x4    w2 clip1 ^
+segment ink.mute      412, 304    4x4    r1 w2 clip1 v
+text    ink.hi        428, 291   25x25   clip1 glyphs 3 "All"
+segment ink.mute      504, 300    4x4    w2 clip1 v
+segment ink.mute      504, 304    4x4    r1 w2 clip1 ^
+text    ink.mute      540, 291  101x25   clip1 glyphs 10 "How it ended"
+fill    ground.well   652, 286  120x35   r3 clip1
+stroke  edge          652, 286  120x35   r3 w1 clip1
+segment ink.mute      664, 300    4x4    w2 clip1 ^
+segment ink.mute      664, 304    4x4    r1 w2 clip1 v
+text    ink.hi        680, 291   25x25   clip1 glyphs 3 "All"
+segment ink.mute      756, 300    4x4    w2 clip1 v
+segment ink.mute      756, 304    4x4    r1 w2 clip1 ^
+text    ink.mute      792, 291   34x25   clip1 glyphs 4 "Sort"
+fill    ground.well   835, 286  120x35   r3 clip1
+stroke  edge          835, 286  120x35   r3 w1 clip1
+segment ink.mute      847, 300    4x4    w2 clip1 ^
+segment ink.mute      847, 304    4x4    r1 w2 clip1 v
+text    ink.hi        863, 291   34x25   clip1 glyphs 4 "Time"
+segment ink.mute      939, 300    4x4    w2 clip1 v
+segment ink.mute      939, 304    4x4    r1 w2 clip1 ^
+stroke  edge          975, 286   35x35   r3 w1 clip1
+fill    ink.hi        992, 296    2x9    clip1
+tri     ink.hi        986, 304   14x7    clip1 v
+text    ink.mute      390, 339   34x25   clip1 glyphs 4 "Call"
+text    ink.mute      862, 339   59x25   clip1 glyphs 7 "Speaker"
+text    ink.mute      992, 339   42x25   clip1 glyphs 5 "Model"
+text    ink.mute     1219, 339   93x25   clip1 glyphs 10 "First words"
+text    ink.mute     1382, 339   51x25   clip1 glyphs 5 "In all"
+text    ink.mute     1503, 339   51x25   clip1 glyphs 6 "Tokens"
+text    ink.mute     1584, 339   42x25   clip1 glyphs 5 "Ended"
+text    ink.mute     1803, 339   34x25   clip1 glyphs 4 "Time"
+line    rule          365, 369 1490x1    clip1
+segment ink.mute      370, 390    4x4    w2 clip1 v
+segment ink.mute      374, 390    4x4    r1 w2 clip1 ^
+circle  moss          390, 387   10x10   clip1
+text    ink.hi        410, 379   76x25   clip1 glyphs 9 "self-test"
+stroke  edge          496, 380   96x23   r3 w1 clip1
+text    ink.mute      502, 381   86x20   clip1 glyphs 9 "Self-test"
+text    ink.body      992, 379  101x25   clip1 glyphs 12 "talker-small"
+text    ink.body     1261, 379   51x25   clip1 glyphs 5 "0.38 s"
+text    ink.body     1382, 379   51x25   clip1 glyphs 5 "1.02 s"
+text    ink.body     1528, 379   25x25   clip1 glyphs 3 "120"
+text    moss         1584, 379   68x25   clip1 glyphs 8 "answered"
+text    ink.body     1778, 379   59x25   clip1 glyphs 7 "0:11:30"
+line    rule          365, 414 1490x1    clip1
+segment ink.mute      370, 435    4x4    w2 clip1 v
+segment ink.mute      374, 435    4x4    r1 w2 clip1 ^
+circle  moss          390, 432   10x10   clip1
+text    ink.hi        410, 424   76x25   clip1 glyphs 9 "self-test"
+stroke  edge          496, 425   96x23   r3 w1 clip1
+text    ink.mute      502, 426   86x20   clip1 glyphs 9 "Self-test"
+text    ink.body      992, 424  101x25   clip1 glyphs 12 "talker-small"
+text    ink.body     1261, 424   51x25   clip1 glyphs 5 "0.42 s"
+text    ink.body     1382, 424   51x25   clip1 glyphs 5 "0.59 s"
+text    ink.body     1528, 424   25x25   clip1 glyphs 3 "106"
+text    moss         1584, 424   68x25   clip1 glyphs 8 "answered"
+text    ink.body     1778, 424   59x25   clip1 glyphs 7 "0:11:30"
+fill    ground.2      340, 494 1540x120  r5 clip1
+stroke  rule          340, 494 1540x120  r5 w1 clip1
+text    gold          365, 514   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 544 1490x1    clip1
+text    ink.hi        380, 558   75x28   clip1 glyphs 8 "Requests"
+text    ink.mute      862, 559  844x25   clip1 glyphs 82 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
+segment gold         1823, 572   14x0    w2 clip1 v
+segment gold         1832, 566    5x5    w2 clip1 v
+segment gold         1832, 572    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
-fill    ground.well   340,1044   53x28   r3
-stroke  edge          340,1044   53x28   r3 w1
-fill    ink.body      354,1057    2x9   
-tri     ink.body      348,1051   14x7    ^
-fill    ink.body      377,1051    2x9   
-tri     ink.body      371,1059   14x7    v
-text    ink.faint     400,1045   51x25   glyphs 6 "Choose"
-fill    ground.well   475,1044   31x28   r3
-stroke  edge          475,1044   31x28   r3 w1
-fill    ink.body      483,1057    9x2   
-tri     ink.body      491,1051    7x14   >
-text    ink.faint     513,1045   34x25   glyphs 4 "Open"
-fill    ground.well   572,1044   42x28   r3
-stroke  edge          572,1044   42x28   r3 w1
-text    ink.body      580,1046   26x25   glyphs 3 "Esc"
-text    ink.faint     621,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi       347, 248  510x76   r5 w3 clip1
-# 219 items, 7974 vertices, 23145 indices, 4 commands; check_draw_list: passes
+fill    ground.well   340,1044   60x28   r3
+stroke  edge          340,1044   60x28   r3 w1
+text    ink.body      348,1046   44x25   glyphs 5 "Enter"
+text    ink.faint     407,1045   34x25   glyphs 4 "Open"
+fill    ground.well   466,1044   42x28   r3
+stroke  edge          466,1044   42x28   r3 w1
+text    ink.body      474,1046   26x25   glyphs 3 "Esc"
+text    ink.faint     515,1045   34x25   glyphs 4 "Back"
+stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
+# 250 items, 7878 vertices, 25485 indices, 4 commands; check_draw_list: passes

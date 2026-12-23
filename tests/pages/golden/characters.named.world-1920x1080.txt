@@ -181,7 +181,8 @@ line    rule          894, 235  986x1    clip1
 fill    ground.2      894, 260  986x215  r5 clip1
 stroke  rule          894, 260  986x215  r5 w1 clip1
 text    gold          919, 280  144x20   clip1 glyphs 14 "General profile"
-text    ink.faint    1842, 280    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 288    4x4    w2 clip1 ^
+segment ink.mute     1847, 288    4x4    r1 w2 clip1 v
 text    ink.mute      919, 305  321x25   clip1 glyphs 32 "What anyone would see on meeting them."
 line    rule          919, 340  936x1    clip1
 text    ink.hi        919, 356   66x28   clip1 glyphs 7 "Profile"
@@ -192,7 +193,8 @@ text    ink.body     1231, 418  380x25   clip1 glyphs 37 "A wanderer who talks l
 fill    ground.2      894, 495  986x732  r5 clip1
 stroke  rule          894, 495  986x732  r5 w1 clip1
 text    gold          919, 515   96x20   clip1 glyphs 9 "Your notes"
-text    ink.faint    1842, 515    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 523    4x4    w2 clip1 ^
+segment ink.mute     1847, 523    4x4    r1 w2 clip1 v
 text    ink.mute      919, 540  928x25   clip1 glyphs 90 "What you write, kept in a file of your own. Over a profile of EldenNet's, a field left unset keeps EldenNet's."
 circle  moss          919, 583   10x10   clip1
 text    ink.body      939, 575   42x25   clip1 glyphs 5 "Saved"
@@ -233,12 +235,16 @@ text    gold          919,1266   67x20   clip1 glyphs 7 "Related"
 line    rule          919,1296  936x1    clip1
 text    ink.hi        934,1310   56x28   clip1 glyphs 6 "Models"
 text    ink.mute     1231,1312  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
-text    gold         1820,1310    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1324   14x0    w2 clip1 v
+segment gold         1832,1319    5x5    w2 clip1 v
+segment gold         1832,1324    5x5    r1 w2 clip1 ^
 line    rule          919,1352  936x1    clip1
 text    ink.hi        934,1372   38x28   clip1 glyphs 4 "Home"
 text    ink.mute     1231,1362  565x25   clip1 glyphs 53 "Whether EldenNet is working on this game, what to do if it is not, "
 text    ink.mute     1231,1386  245x25   clip1 glyphs 23 "and what it asked of a model."
-text    gold         1820,1372    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1386   14x0    w2 clip1 v
+segment gold         1832,1382    5x5    w2 clip1 v
+segment gold         1832,1386    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1
@@ -257,4 +263,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 248  510x76   r5 w3 clip1
-# 240 items, 8782 vertices, 25425 indices, 4 commands; check_draw_list: passes
+# 242 items, 8902 vertices, 25929 indices, 4 commands; check_draw_list: passes

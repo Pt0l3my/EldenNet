@@ -165,7 +165,8 @@ diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201 1540x215  r5 clip1
 stroke  rule          340, 201 1540x215  r5 w1 clip1
 text    gold          365, 221   96x20   clip1 glyphs 9 "Who speaks"
-text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 229    4x4    w2 clip1 ^
+segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 line    rule          365, 256 1490x1    clip1
 text    ink.hi        365, 272  262x28   clip1 glyphs 25 "Everyone else speaks unasked"
 text    ink.mute      365, 306  953x25   clip1 glyphs 93 "Soldiers and passers-by may call out in a fight and remark at rest. Takes effect from the next line. Default: On."
@@ -182,7 +183,8 @@ circle  gold.hi      1535, 362   18x18   clip1
 fill    ground.2      340, 436 1540x550  r5 clip1
 stroke  rule          340, 436 1540x550  r5 w1 clip1
 text    gold          365, 456   96x20   clip1 glyphs 8 "In a fight"
-text    ink.faint    1842, 456    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 464    4x4    w2 clip1 ^
+segment ink.mute     1847, 464    4x4    r1 w2 clip1 v
 line    rule          365, 491 1490x1    clip1
 text    ink.hi        365, 507  131x28   clip1 glyphs 12 "Enters a fight"
 text    gold         1323, 509  152x25   clip1 glyphs 16 "Lives in Reactions"
@@ -226,7 +228,8 @@ circle  on.gold      1831, 931   20x20   clip1
 fill    ground.2      340,1006 1540x250  r5 clip1
 stroke  rule          340,1006 1540x250  r5 w1 clip1
 text    gold          365,1026  221x20   clip1 glyphs 19 "How often, and how near"
-text    ink.faint    1842,1026    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843,1034    4x4    w2 clip1 ^
+segment ink.mute     1847,1034    4x4    r1 w2 clip1 v
 line    rule          365,1061 1490x1    clip1
 text    ink.hi        365,1077  169x28   clip1 glyphs 15 "Gap within a group"
 text    gold         1348,1079  127x25   clip1 glyphs 13 "Lives in Pacing"
@@ -254,19 +257,27 @@ text    gold          365,1296   67x20   clip1 glyphs 7 "Related"
 line    rule          365,1326 1490x1    clip1
 text    ink.hi        380,1340   84x28   clip1 glyphs 9 "Reactions"
 text    ink.mute      862,1341  582x25   clip1 glyphs 57 "The moments people react to, and how long each waits before the next."
-text    gold         1820,1340    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1354   14x0    w2 clip1 v
+segment gold         1832,1348    5x5    w2 clip1 v
+segment gold         1832,1354    5x5    r1 w2 clip1 ^
 line    rule          365,1381 1490x1    clip1
 text    ink.hi        380,1395   56x28   clip1 glyphs 6 "Pacing"
 text    ink.mute      862,1396  624x25   clip1 glyphs 61 "How often people speak of their own accord, and how far their lines carry."
-text    gold         1820,1395    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1408   14x0    w2 clip1 v
+segment gold         1832,1404    5x5    w2 clip1 v
+segment gold         1832,1408    5x5    r1 w2 clip1 ^
 line    rule          365,1436 1490x1    clip1
 text    ink.hi        380,1450   56x28   clip1 glyphs 6 "Models"
 text    ink.mute      862,1451  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
-text    gold         1820,1450    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1464   14x0    w2 clip1 v
+segment gold         1832,1458    5x5    w2 clip1 v
+segment gold         1832,1464    5x5    r1 w2 clip1 ^
 line    rule          365,1491 1490x1    clip1
 text    ink.hi        380,1505   84x28   clip1 glyphs 8 "NPC types"
 text    ink.mute      862,1506  802x25   clip1 glyphs 77 "Every kind of person and creature, and what each may do: speak, greet you, call out in a fight."
-text    gold         1820,1505    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1518   14x0    w2 clip1 v
+segment gold         1832,1514    5x5    w2 clip1 v
+segment gold         1832,1518    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -284,4 +295,4 @@ stroke  edge          687,1044   42x28   r3 w1
 text    ink.body      695,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     736,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 245 items, 8160 vertices, 26232 indices, 4 commands; check_draw_list: passes
+# 248 items, 8340 vertices, 26988 indices, 4 commands; check_draw_list: passes

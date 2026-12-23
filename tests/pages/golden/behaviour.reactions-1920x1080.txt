@@ -172,7 +172,8 @@ line    rule          340, 235 1540x1    clip1
 fill    ground.2      340, 260 1540x1055 r5 clip1
 stroke  rule          340, 260 1540x1055 r5 w1 clip1
 text    gold          365, 280   96x20   clip1 glyphs 8 "In a fight"
-text    ink.faint    1842, 280    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 288    4x4    w2 clip1 ^
+segment ink.mute     1847, 288    4x4    r1 w2 clip1 v
 line    rule          365, 315 1490x1    clip1
 text    ink.hi        365, 331  131x28   clip1 glyphs 12 "Enters a fight"
 text    ink.faint     511, 334  169x25   clip1 glyphs 17 "From the next moment"
@@ -276,19 +277,27 @@ text    gold          365,1355   67x20   clip1 glyphs 7 "Related"
 line    rule          365,1385 1490x1    clip1
 text    ink.hi        380,1399  103x28   clip1 glyphs 10 "Speaking up"
 text    ink.mute      862,1400  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
-text    gold         1820,1399    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1412   14x0    w2 clip1 v
+segment gold         1832,1408    5x5    w2 clip1 v
+segment gold         1832,1412    5x5    r1 w2 clip1 ^
 line    rule          365,1440 1490x1    clip1
 text    ink.hi        380,1454   56x28   clip1 glyphs 6 "Pacing"
 text    ink.mute      862,1455  624x25   clip1 glyphs 61 "How often people speak of their own accord, and how far their lines carry."
-text    gold         1820,1454    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1468   14x0    w2 clip1 v
+segment gold         1832,1462    5x5    w2 clip1 v
+segment gold         1832,1468    5x5    r1 w2 clip1 ^
 line    rule          365,1495 1490x1    clip1
 text    ink.hi        380,1509  122x28   clip1 glyphs 12 "Event monitor"
 text    ink.mute      862,1510  717x25   clip1 glyphs 69 "What EldenNet noticed around you and what it decided: why a line did or did not play."
-text    gold         1820,1509    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1522   14x0    w2 clip1 v
+segment gold         1832,1518    5x5    w2 clip1 v
+segment gold         1832,1522    5x5    r1 w2 clip1 ^
 line    rule          365,1550 1490x1    clip1
 text    ink.hi        380,1564   84x28   clip1 glyphs 8 "NPC types"
 text    ink.mute      862,1565  802x25   clip1 glyphs 77 "Every kind of person and creature, and what each may do: speak, greet you, call out in a fight."
-text    gold         1820,1564    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1578   14x0    w2 clip1 v
+segment gold         1832,1572    5x5    w2 clip1 v
+segment gold         1832,1578    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -303,4 +312,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 328   56x34   r5 w3 clip1
-# 256 items, 8300 vertices, 25770 indices, 4 commands; check_draw_list: passes
+# 257 items, 8360 vertices, 26022 indices, 4 commands; check_draw_list: passes

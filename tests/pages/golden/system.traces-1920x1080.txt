@@ -165,7 +165,8 @@ diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201 1540x235  r5 clip1
 stroke  rule          340, 201 1540x235  r5 w1 clip1
 text    gold          365, 221  115x20   clip1 glyphs 11 "This session"
-text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 229    4x4    w2 clip1 ^
+segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 fill    ground.3      365, 264 1490x90   r3 clip1
 text    ink.mute      380, 274  152x25   clip1 glyphs 16 "Lines this session"
 text    ink.hi        380, 299   14x35   clip1 glyphs 1 "0"
@@ -173,7 +174,8 @@ text    ink.body      365, 376  405x25   clip1 glyphs 40 "No line has reached th
 fill    ground.2      340, 456 1540x155  r5 clip1
 stroke  rule          340, 456 1540x155  r5 w1 clip1
 text    gold          365, 476   48x20   clip1 glyphs 5 "Lines"
-text    ink.faint    1842, 476    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 484    4x4    w2 clip1 ^
+segment ink.mute     1847, 484    4x4    r1 w2 clip1 v
 text    ink.mute      365, 501  835x25   clip1 glyphs 81 "Newest first, each time from the line's request; Queue is its wait to leave. No text is ever shown."
 line    rule          365, 536 1490x1    clip1
 text    ink.mute      365, 551  211x25   clip1 glyphs 21 "No line yet this session."
@@ -183,15 +185,21 @@ text    gold          365, 651   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 681 1490x1    clip1
 text    ink.hi        380, 695   75x28   clip1 glyphs 8 "Requests"
 text    ink.mute      862, 696  844x25   clip1 glyphs 82 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
-text    gold         1820, 695    9x28   clip1 glyphs 1 "→"
+segment gold         1823, 708   14x0    w2 clip1 v
+segment gold         1832, 704    5x5    w2 clip1 v
+segment gold         1832, 708    5x5    r1 w2 clip1 ^
 line    rule          365, 736 1490x1    clip1
 text    ink.hi        380, 750   84x28   clip1 glyphs 9 "Self-test"
 text    ink.mute      862, 751  489x25   clip1 glyphs 50 "Is the model fast and well-formed enough for conversation?"
-text    gold         1820, 750    9x28   clip1 glyphs 1 "→"
+segment gold         1823, 764   14x0    w2 clip1 v
+segment gold         1832, 758    5x5    w2 clip1 v
+segment gold         1832, 764    5x5    r1 w2 clip1 ^
 line    rule          365, 791 1490x1    clip1
 text    ink.hi        380, 805   84x28   clip1 glyphs 9 "Developer"
 text    ink.mute      862, 806  472x25   clip1 glyphs 49 "Options for testing EldenNet and reporting its problems."
-text    gold         1820, 805    9x28   clip1 glyphs 1 "→"
+segment gold         1823, 818   14x0    w2 clip1 v
+segment gold         1832, 814    5x5    w2 clip1 v
+segment gold         1832, 818    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -202,4 +210,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 203 items, 6804 vertices, 21294 indices, 4 commands; check_draw_list: passes
+# 211 items, 7224 vertices, 23040 indices, 4 commands; check_draw_list: passes

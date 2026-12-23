@@ -445,37 +445,28 @@ page ai.payloads:
   Payloads
   What each model call sent and what came back, word for word.
   CALLS
-  1:05:05 · reply
-  Ysolde · talker-small · waiting
-  1:00:55 · reply
-  Old Bram · talker-small · shown
-  1:00:42 · reply
-  Old Bram · talker-large · fallback model
-  0:59:20 · profile draft
-  talker-small · answered
-  SENT AND RECEIVED
-  The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything.
-  1:05:05 · reply
-  Sent
-  Settings
-  Provider: openrouter.
-  max_tokens: 180
-  model: talker-small
-  reasoning: {"enabled":false}
-  stop: ["\n\n","Tarnished:"]
-  stream: true
-  stream_options: {"include_usage":true}
-  temperature: 0.8
-  1. System
-  You are Ysolde, a lamp-mender who travels from camp to camp and listens more than she talks.
-  Speak in one or two short sentences, in your own voice. Never describe what you do.
-  2. User
-  The Tarnished: "Is the old road safe at night?"
-  Received
-  Answer
-  Recall: the Tarnished asks about the
-  Time: first words after 0.70 s
-  Ended: Not yet: waiting.
+  Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
+  Job
+  All
+  Conversation
+  Profile drafts
+  How it ended
+  All
+  waiting
+  shown
+  fallback model
+  answered
+  Sort
+  Time
+  In all
+  First words
+  ↓
+  DETAILS
+  CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  reply CONVERSATION Ysolde talker-small waiting 1:05:05
+  reply CONVERSATION Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
+  reply CONVERSATION Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
+  profile draft PROFILE DRAFTS talker-small 0.90 s 3.40 s 600 answered 0:59:20
   RELATED
   Requests
   Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
@@ -1276,37 +1267,28 @@ page ai.payloads:
   Payloads
   What each model call sent and what came back, word for word.
   CALLS
-  1:05:05 · reply
-  Ysolde · talker-small · waiting
-  1:00:55 · reply
-  Old Bram · talker-small · shown
-  1:00:42 · reply
-  Old Bram · talker-large · fallback model
-  0:59:20 · profile draft
-  talker-small · answered
-  SENT AND RECEIVED
-  The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything.
-  1:05:05 · reply
-  Sent
-  Settings
-  Provider: openrouter.
-  max_tokens: 180
-  model: talker-small
-  reasoning: {"enabled":false}
-  stop: ["\n\n","Tarnished:"]
-  stream: true
-  stream_options: {"include_usage":true}
-  temperature: 0.8
-  1. System
-  You are Ysolde, a lamp-mender who travels from camp to camp and listens more than she talks.
-  Speak in one or two short sentences, in your own voice. Never describe what you do.
-  2. User
-  The Tarnished: "Is the old road safe at night?"
-  Received
-  Answer
-  Recall: the Tarnished asks about the
-  Time: first words after 0.70 s
-  Ended: Not yet: waiting.
+  Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
+  Job
+  All
+  Conversation
+  Profile drafts
+  How it ended
+  All
+  waiting
+  shown
+  fallback model
+  answered
+  Sort
+  Time
+  In all
+  First words
+  ↓
+  DETAILS
+  CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  reply CONVERSATION Ysolde talker-small waiting 1:05:05
+  reply CONVERSATION Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
+  reply CONVERSATION Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
+  profile draft PROFILE DRAFTS talker-small 0.90 s 3.40 s 600 answered 0:59:20
   RELATED
   Requests
   Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
@@ -1951,37 +1933,28 @@ page ai.payloads:
   Payloads
   What each model call sent and what came back, word for word.
   CALLS
-  1:05:05 · reply
-  Ysolde · talker-small · waiting
-  1:00:55 · reply
-  Old Bram · talker-small · shown
-  1:00:42 · reply
-  Old Bram · talker-large · fallback model
-  0:59:20 · profile draft
-  talker-small · answered
-  SENT AND RECEIVED
-  The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything.
-  1:05:05 · reply
-  Sent
-  Settings
-  Provider: openrouter.
-  max_tokens: 180
-  model: talker-small
-  reasoning: {"enabled":false}
-  stop: ["\n\n","Tarnished:"]
-  stream: true
-  stream_options: {"include_usage":true}
-  temperature: 0.8
-  1. System
-  You are Ysolde, a lamp-mender who travels from camp to camp and listens more than she talks.
-  Speak in one or two short sentences, in your own voice. Never describe what you do.
-  2. User
-  The Tarnished: "Is the old road safe at night?"
-  Received
-  Answer
-  Recall: the Tarnished asks about the
-  Time: first words after 0.70 s
-  Ended: Not yet: waiting.
+  Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
+  Job
+  All
+  Conversation
+  Profile drafts
+  How it ended
+  All
+  waiting
+  shown
+  fallback model
+  answered
+  Sort
+  Time
+  In all
+  First words
+  ↓
+  DETAILS
+  CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  reply CONVERSATION Ysolde talker-small waiting 1:05:05
+  reply CONVERSATION Old Bram talker-small 1.18 s 1.72 s 858 shown 1:00:55
+  reply CONVERSATION Old Bram talker-large 3.42 s 4.10 s 842 fallback model 1:00:42
+  profile draft PROFILE DRAFTS talker-small 0.90 s 3.40 s 600 answered 0:59:20
   RELATED
   Requests
   Every model call this session and what it cost. AI › Payloads shows what each one sent and received.

@@ -167,26 +167,33 @@ diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201 1540x423  r5 clip1
 stroke  rule          340, 201 1540x423  r5 w1 clip1
 text    gold          365, 221  125x20   clip1 glyphs 12 "What happened"
-text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 229    4x4    w2 clip1 ^
+segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 text    ink.mute      365, 246  785x25   clip1 glyphs 78 "Newest first, the last 500 you saw or felt yourself. What people said is under Conversations."
 text    ink.mute      365, 291   34x25   clip1 glyphs 4 "Sort"
 fill    ground.well   409, 286  120x35   r3 clip1
 stroke  edge          409, 286  120x35   r3 w1 clip1
-text    ink.faint     419, 291    8x25   clip1 glyphs 1 "‹"
+segment ink.mute      421, 300    4x4    w2 clip1 ^
+segment ink.mute      421, 304    4x4    r1 w2 clip1 v
 text    ink.hi        437, 291   25x25   clip1 glyphs 3 "All"
-text    ink.faint     509, 291    8x25   clip1 glyphs 1 "›"
+segment ink.mute      513, 300    4x4    w2 clip1 v
+segment ink.mute      513, 304    4x4    r1 w2 clip1 ^
 text    ink.mute      549, 291   25x25   clip1 glyphs 3 "Who"
 fill    ground.well   584, 286  120x35   r3 clip1
 stroke  edge          584, 286  120x35   r3 w1 clip1
-text    ink.faint     594, 291    8x25   clip1 glyphs 1 "‹"
+segment ink.mute      596, 300    4x4    w2 clip1 ^
+segment ink.mute      596, 304    4x4    r1 w2 clip1 v
 text    ink.hi        612, 291   25x25   clip1 glyphs 3 "All"
-text    ink.faint     684, 291    8x25   clip1 glyphs 1 "›"
+segment ink.mute      688, 300    4x4    w2 clip1 v
+segment ink.mute      688, 304    4x4    r1 w2 clip1 ^
 text    ink.mute      724, 291   34x25   clip1 glyphs 4 "What"
 fill    ground.well   768, 286  120x35   r3 clip1
 stroke  edge          768, 286  120x35   r3 w1 clip1
-text    ink.faint     778, 291    8x25   clip1 glyphs 1 "‹"
+segment ink.mute      780, 300    4x4    w2 clip1 ^
+segment ink.mute      780, 304    4x4    r1 w2 clip1 v
 text    ink.hi        796, 291   25x25   clip1 glyphs 3 "All"
-text    ink.faint     868, 291    8x25   clip1 glyphs 1 "›"
+segment ink.mute      872, 300    4x4    w2 clip1 v
+segment ink.mute      872, 304    4x4    r1 w2 clip1 ^
 text    ink.mute      365, 339   25x25   clip1 glyphs 3 "Who"
 text    ink.mute      862, 339   34x25   clip1 glyphs 4 "What"
 text    ink.mute     1096, 339   76x25   clip1 glyphs 8 "Play time"
@@ -225,15 +232,21 @@ text    gold          365, 664   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 694 1490x1    clip1
 text    ink.hi        380, 708  122x28   clip1 glyphs 13 "Conversations"
 text    ink.mute      862, 709  650x25   clip1 glyphs 63 "Every conversation you had with a named NPC on this journey, as it was shown."
-text    gold         1820, 708    9x28   clip1 glyphs 1 "→"
+segment gold         1823, 722   14x0    w2 clip1 v
+segment gold         1832, 716    5x5    w2 clip1 v
+segment gold         1832, 722    5x5    r1 w2 clip1 ^
 line    rule          365, 749 1490x1    clip1
 text    ink.hi        380, 763  122x28   clip1 glyphs 12 "Event monitor"
 text    ink.mute      862, 764  717x25   clip1 glyphs 69 "What EldenNet noticed around you and what it decided: why a line did or did not play."
-text    gold         1820, 763    9x28   clip1 glyphs 1 "→"
+segment gold         1823, 776   14x0    w2 clip1 v
+segment gold         1832, 772    5x5    w2 clip1 v
+segment gold         1832, 776    5x5    r1 w2 clip1 ^
 line    rule          365, 804 1490x1    clip1
 text    ink.hi        380, 818   84x28   clip1 glyphs 9 "Reactions"
 text    ink.mute      862, 819  582x25   clip1 glyphs 57 "The moments people react to, and how long each waits before the next."
-text    gold         1820, 818    9x28   clip1 glyphs 1 "→"
+segment gold         1823, 832   14x0    w2 clip1 v
+segment gold         1832, 826    5x5    w2 clip1 v
+segment gold         1832, 832    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -244,4 +257,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 245 items, 7900 vertices, 23286 indices, 4 commands; check_draw_list: passes
+# 258 items, 8620 vertices, 26292 indices, 4 commands; check_draw_list: passes

@@ -163,13 +163,16 @@ diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201 1540x316  r5 clip1
 stroke  rule          340, 201 1540x316  r5 w1 clip1
 text    gold          365, 221   29x20   clip1 glyphs 3 "Log"
-text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 229    4x4    w2 clip1 ^
+segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 text    ink.mute      365, 266   42x25   clip1 glyphs 5 "Level"
 fill    ground.well   417, 261  120x35   r3 clip1
 stroke  edge          417, 261  120x35   r3 w1 clip1
-text    ink.faint     427, 266    8x25   clip1 glyphs 1 "‹"
+segment ink.mute      429, 275    4x4    w2 clip1 ^
+segment ink.mute      429, 278    4x4    r1 w2 clip1 v
 text    ink.hi        445, 266   25x25   clip1 glyphs 3 "All"
-text    ink.faint     517, 266    8x25   clip1 glyphs 1 "›"
+segment ink.mute      521, 275    4x4    w2 clip1 v
+segment ink.mute      521, 278    4x4    r1 w2 clip1 ^
 fill    ground.well   557, 261  275x35   r3 clip1
 stroke  edge          557, 261  275x35   r3 w1 clip1
 text    ink.faint     570, 266  127x25   clip1 glyphs 12 "Find in the log"
@@ -188,7 +191,8 @@ text    ink.body      485, 464  608x25   clip1 glyphs 67 "boot pid=4242 dll=elde
 fill    ground.2      340, 537 1540x130  r5 clip1
 stroke  rule          340, 537 1540x130  r5 w1 clip1
 text    gold          365, 557   96x20   clip1 glyphs 9 "Log detail"
-text    ink.faint    1842, 557    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 565    4x4    w2 clip1 ^
+segment ink.mute     1847, 565    4x4    r1 w2 clip1 v
 line    rule          365, 592 1490x1    clip1
 text    ink.hi        365, 608   94x28   clip1 glyphs 9 "Log detail"
 text    gold         1323, 610  152x25   clip1 glyphs 16 "Lives in Developer"
@@ -204,11 +208,15 @@ text    gold          365, 707   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 737 1490x1    clip1
 text    ink.hi        380, 751   56x28   clip1 glyphs 6 "Status"
 text    ink.mute      862, 752  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
-text    gold         1820, 751    9x28   clip1 glyphs 1 "→"
+segment gold         1823, 764   14x0    w2 clip1 v
+segment gold         1832, 760    5x5    w2 clip1 v
+segment gold         1832, 764    5x5    r1 w2 clip1 ^
 line    rule          365, 792 1490x1    clip1
 text    ink.hi        380, 806   84x28   clip1 glyphs 9 "Developer"
 text    ink.mute      862, 807  472x25   clip1 glyphs 49 "Options for testing EldenNet and reporting its problems."
-text    gold         1820, 806    9x28   clip1 glyphs 1 "→"
+segment gold         1823, 820   14x0    w2 clip1 v
+segment gold         1832, 814    5x5    w2 clip1 v
+segment gold         1832, 820    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -222,4 +230,4 @@ stroke  edge          477,1044   42x28   r3 w1
 text    ink.body      485,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     527,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       414, 258  126x41   r5 w3 clip1
-# 223 items, 7332 vertices, 22608 indices, 4 commands; check_draw_list: passes
+# 231 items, 7772 vertices, 24444 indices, 4 commands; check_draw_list: passes

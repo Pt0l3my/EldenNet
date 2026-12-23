@@ -165,11 +165,13 @@ diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201 1540x70   r5 clip1
 stroke  rule          340, 201 1540x70   r5 w1 clip1
 text    gold          365, 221  115x20   clip1 glyphs 11 "Your journey"
-text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 229    4x4    w2 clip1 ^
+segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 fill    ground.2      340, 291 1540x155  r5 clip1
 stroke  rule          340, 291 1540x155  r5 w1 clip1
 text    gold          365, 311   77x20   clip1 glyphs 8 "Pictures"
-text    ink.faint    1842, 311    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 319    4x4    w2 clip1 ^
+segment ink.mute     1847, 319    4x4    r1 w2 clip1 v
 text    ink.mute      365, 336 1240x25   clip1 glyphs 118 "A picture of the game is taken at each step of a chain and kept on this PC. To take none, turn EldenNet's pictures off on GraceUI › Installed mods."
 line    rule          365, 371 1490x1    clip1
 text    ink.hi        365, 387  188x28   clip1 glyphs 18 "Pictures per journey"
@@ -183,16 +185,22 @@ text    gold          365, 486   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 516 1490x1    clip1
 text    ink.hi        380, 530  103x28   clip1 glyphs 11 "Playthrough"
 text    ink.mute      862, 531  692x25   clip1 glyphs 65 "The people you have met on this journey, and how they are as far as you have seen."
-text    gold         1820, 530    9x28   clip1 glyphs 1 "→"
+segment gold         1823, 544   14x0    w2 clip1 v
+segment gold         1832, 538    5x5    w2 clip1 v
+segment gold         1832, 544    5x5    r1 w2 clip1 ^
 line    rule          365, 571 1490x1    clip1
 text    ink.hi        380, 592   94x28   clip1 glyphs 9 "Named NPCs"
 text    ink.mute      862, 581  937x25   clip1 glyphs 92 "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what "
 text    ink.mute      862, 606  152x25   clip1 glyphs 15 "you write of them."
-text    gold         1820, 592    9x28   clip1 glyphs 1 "→"
+segment gold         1823, 606   14x0    w2 clip1 v
+segment gold         1832, 601    5x5    w2 clip1 v
+segment gold         1832, 606    5x5    r1 w2 clip1 ^
 line    rule          365, 641 1490x1    clip1
 text    ink.hi        380, 655  122x28   clip1 glyphs 13 "Conversations"
 text    ink.mute      862, 656  650x25   clip1 glyphs 63 "Every conversation you had with a named NPC on this journey, as it was shown."
-text    gold         1820, 655    9x28   clip1 glyphs 1 "→"
+segment gold         1823, 668   14x0    w2 clip1 v
+segment gold         1832, 664    5x5    w2 clip1 v
+segment gold         1832, 668    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -203,4 +211,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 204 items, 7220 vertices, 22062 indices, 4 commands; check_draw_list: passes
+# 212 items, 7640 vertices, 23808 indices, 4 commands; check_draw_list: passes

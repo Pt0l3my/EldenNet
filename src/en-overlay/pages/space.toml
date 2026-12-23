@@ -154,7 +154,7 @@ shape = "state"
 id = "usage"
 shape = "state"
 
-# AI › Payloads' (PAGES §4.6.2; O183 to O187): `payloads`, the calls kept as the page's master list (GraceUI D215), and
+# AI › Payloads' (PAGES §4.6.2; O183 to O187): `payloads`, the calls kept as the page's list, and
 # the family `payload`, each call's prompt as sent and whole answer as received, keyed by the record's row id: private
 # (GraceUI D274), since it holds the player's and the model's words (invariant 1's one exception, PAGES §3).
 
@@ -2347,8 +2347,9 @@ sort = [{ key = "at_ms", label = "Time", direction = "descending" }, { key = "fi
         { key = "total_ms", label = "Total" }, { key = "tokens", label = "Tokens", direction = "descending" }]
 
 # AI › Payloads (PAGES §4.6.2; O183 to O187; proposal 0007 §9; roadmap S13.2.k): each call the record keeps (20, or 200
-# with Developer views) as the master list (GraceUI D215, as History › Conversations), and the chosen call's payload as
-# the detail: its requests exactly as they were sent and its answers exactly as they came, the reasoning and all the
+# with Developer views) as a line of one compact list, its speeds and how it ended in sight (the owner's word of
+# 2026-12-22; GraceUI 0.2.149's row_detail and tones), and below the line a player opens the call's payload:
+# its requests exactly as they were sent and its answers exactly as they came, the reasoning and all the
 # speech pipeline removed included, a regeneration as a request of its own. Both views, no gate and no ribbon (O185 b,
 # the owner's word: payloads are seen whole, and the player may choose not to look). Never a key, a base URL, a
 # server's message or a path-shaped model id (PV5); the topic `payload` is private (GraceUI D274). Its name, its
@@ -2364,22 +2365,33 @@ increment = "0.2"
 related = ["ai.requests", "tools.workshop"]
 help.purpose = "Read exactly what EldenNet sent to a model, and exactly what the model answered, for each call kept."
 help.steps = [
-  "Choose a call in the list: the newest is first, with who spoke, the model and how it ended.",
-  "Read Sent: the request's settings, then each message in order, as the model read it.",
-  "Read Received: the whole answer as it came, with any reasoning, before EldenNet cut or checked anything.",
+  "Read the list, a line for each call, the newest first: what it was for, its speed, its tokens and how it ended.",
+  "Narrow it to one job or one ending, or sort it by time, by first words or by the time in all.",
+  "Open a call: Sent holds its settings and each message as the model read it, Received the whole answer as it came.",
   "A reply EldenNet asked for again shows two requests: the first one, then the regeneration.",
   "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the game closes.",
 ]
-master = { topic = "payloads", key = "id", detail = "payload", label = "Calls", empty = "No model call yet this session.", none = "Choose a call to see what it sent and received." }
 
-# The chosen call as one document (GraceUI D251; a document block takes no props, so one section): Sent, its settings
-# and its messages, then Received, the answer, the reasoning and how it ended; each text in code blocks, line breaks
-# kept, within the document's caps (payloads.hpp).
+# An opened call is one document (GraceUI D251): Sent, its settings and its messages, and beside it Received, the
+# answer, the reasoning and how it ended; each text in code blocks, line breaks kept, within the document's caps
+# (payloads.hpp).
 [[page.sections]]
-id = "payload"
-title = "Sent and received"
-description = "The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything."
-blocks = [{ kind = "document", topic = "payload" }]
+id = "calls"
+title = "Calls"
+description = "Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything."
+
+[[page.sections.blocks]]
+kind = "component"
+component = "table"
+topic = "payloads"
+props = { empty = "No model call yet this session." }
+row_detail = { family = "payload", key = "id" }
+
+[page.sections.blocks.filter_bar]
+filters = [{ column = "job", label = "Job" }, { column = "ended", label = "How it ended" }]
+sort = [{ key = "at_ms", label = "Time", direction = "descending" },
+        { key = "total_ms", label = "In all", direction = "descending" },
+        { key = "first_ms", label = "First words", direction = "descending" }]
 
 # ---- Characters › Named NPCs (PAGES §4.6.4; NPC §4.7; S7.2.b): the roster as the master list (D215), the chosen row's
 # general profile and the player's own notes on it in an editor (D217). PAGES ships the page in 0.3 for the pilot; it

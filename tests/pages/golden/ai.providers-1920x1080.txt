@@ -168,12 +168,14 @@ diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201 1540x130  r5 clip1
 stroke  rule          340, 201 1540x130  r5 w1 clip1
 text    gold          365, 221   29x20   clip1 glyphs 3 "Now"
-text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 229    4x4    w2 clip1 ^
+segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 text    ink.body      365, 271  768x25   clip1 glyphs 79 "NPCs speak once a model answers Conversation. The self-test checks your provider meanwhile."
 fill    ground.2      340, 351 1540x426  r5 clip1
 stroke  rule          340, 351 1540x426  r5 w1 clip1
 text    gold          365, 371   86x20   clip1 glyphs 9 "Providers"
-text    ink.faint    1842, 371    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 379    4x4    w2 clip1 ^
+segment ink.mute     1847, 379    4x4    r1 w2 clip1 v
 text    ink.mute      365, 396  667x25   clip1 glyphs 64 "Each key is kept on this PC, sent to its provider alone, and never shown again."
 text    ink.mute      390, 439   68x25   clip1 glyphs 8 "Provider"
 text    ink.mute      862, 439   34x25   clip1 glyphs 4 "Kind"
@@ -181,19 +183,21 @@ text    ink.mute      920, 439   93x25   clip1 glyphs 10 "Server type"
 text    ink.mute     1079, 439   59x25   clip1 glyphs 7 "Address"
 text    ink.mute     1344, 439   25x25   clip1 glyphs 3 "Key"
 line    rule          365, 469 1490x1    clip1
-tri     ink.mute      365, 493   13x13   clip1 >
+segment ink.mute      370, 497    4x4    w2 clip1 v
+segment ink.mute      374, 497    4x4    r1 w2 clip1 ^
 text    ink.hi        390, 485   94x28   clip1 glyphs 10 "openrouter"
 fill    rot.fill     1774, 482   81x35   r3 clip1
 text    ink.hi       1789, 487   51x25   clip1 glyphs 6 "Remove"
-stroke  edge         1704, 482   55x35   r3 w1 clip1
-text    ink.hi       1719, 487   25x25   clip1 glyphs 3 "Set"
+stroke  edge         1679, 482   81x35   r3 w1 clip1
+text    ink.hi       1694, 487   51x25   clip1 glyphs 6 "Change"
 text    ink.body      862, 487   42x25   clip1 glyphs 5 "Cloud"
 text    ink.body      920, 487  143x25   clip1 glyphs 17 "OpenAI-compatible"
 text    ink.body     1079, 487  245x25   clip1 glyphs 29 "https://router.example.invali"
 text    ink.body     1079, 512   68x25   clip1 glyphs 8 "d/api/v1"
 text    ink.body     1344, 487   25x25   clip1 glyphs 3 "Set"
 line    rule          365, 554 1490x1    clip1
-tri     ink.mute      365, 578   13x13   clip1 >
+segment ink.mute      370, 582    4x4    w2 clip1 v
+segment ink.mute      374, 582    4x4    r1 w2 clip1 ^
 text    ink.hi        390, 570  103x28   clip1 glyphs 11 "lantern-box"
 fill    rot.fill     1774, 567   81x35   r3 clip1
 text    ink.hi       1789, 572   51x25   clip1 glyphs 6 "Remove"
@@ -214,7 +218,8 @@ text    ink.mute     1742, 670   51x25   clip1 glyphs 6 "Custom"
 fill    ground.2      340, 797 1540x305  r5 clip1
 stroke  rule          340, 797 1540x305  r5 w1 clip1
 text    gold          365, 817  163x20   clip1 glyphs 15 "Your own provider"
-text    ink.faint    1842, 817    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 825    4x4    w2 clip1 ^
+segment ink.mute     1847, 825    4x4    r1 w2 clip1 v
 text    ink.mute      365, 842 1485x25   clip1 glyphs 142 "A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes "
 text    ink.mute      365, 867   59x25   clip1 glyphs 6 "no key."
 line    rule          365, 902 1490x1    clip1
@@ -230,7 +235,8 @@ text    on.gold      1807,1041   28x28   clip1 glyphs 3 "Add"
 fill    ground.2      340,1122 1540x190  r5 clip1
 stroke  rule          340,1122 1540x190  r5 w1 clip1
 text    gold          365,1142  125x20   clip1 glyphs 12 "Models listed"
-text    ink.faint    1842,1142    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843,1150    4x4    w2 clip1 ^
+segment ink.mute     1847,1150    4x4    r1 w2 clip1 v
 line    rule          365,1177 1490x1    clip1
 text    moss          365,1195   51x25   clip1 glyphs 6 "Passed"
 text    ink.body      503,1193   94x28   clip1 glyphs 10 "openrouter"
@@ -242,7 +248,8 @@ text    ink.mute      626,1255  380x25   clip1 glyphs 38 "Lists 2 models, every 
 fill    ground.2      340,1332 1540x228  r5 clip1
 stroke  rule          340,1332 1540x228  r5 w1 clip1
 text    gold          365,1352   58x20   clip1 glyphs 6 "Health"
-text    ink.faint    1842,1352    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843,1360    4x4    w2 clip1 ^
+segment ink.mute     1847,1360    4x4    r1 w2 clip1 v
 text    ink.mute      365,1395   68x25   clip1 glyphs 8 "Provider"
 text    ink.mute      862,1395   42x25   clip1 glyphs 5 "State"
 text    ink.mute     1050,1395  110x25   clip1 glyphs 12 "Last answered"
@@ -263,11 +270,15 @@ text    gold          365,1600   67x20   clip1 glyphs 7 "Related"
 line    rule          365,1630 1490x1    clip1
 text    ink.hi        380,1644   56x28   clip1 glyphs 6 "Models"
 text    ink.mute      862,1645  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
-text    gold         1820,1644    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1658   14x0    w2 clip1 v
+segment gold         1832,1652    5x5    w2 clip1 v
+segment gold         1832,1658    5x5    r1 w2 clip1 ^
 line    rule          365,1685 1490x1    clip1
 text    ink.hi        380,1699   84x28   clip1 glyphs 9 "Self-test"
 text    ink.mute      862,1700  489x25   clip1 glyphs 50 "Is the model fast and well-formed enough for conversation?"
-text    gold         1820,1699    9x28   clip1 glyphs 1 "→"
+segment gold         1823,1712   14x0    w2 clip1 v
+segment gold         1832,1708    5x5    w2 clip1 v
+segment gold         1832,1712    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -285,4 +296,4 @@ stroke  edge          687,1044   42x28   r3 w1
 text    ink.body      695,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     736,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1502, 622  356x82   r5 w3 clip1
-# 244 items, 9028 vertices, 25938 indices, 4 commands; check_draw_list: passes
+# 249 items, 9336 vertices, 27186 indices, 4 commands; check_draw_list: passes

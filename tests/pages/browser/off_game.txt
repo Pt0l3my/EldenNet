@@ -393,34 +393,22 @@ page ai.payloads:
   Payloads
   What each model call sent and what came back, word for word.
   CALLS
-  0:11:30 · self-test
-  talker-small · answered
-  0:11:30 · self-test
-  talker-small · answered
-  SENT AND RECEIVED
-  The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything.
-  0:11:30 · self-test
-  Sent
-  Settings
-  Provider: openrouter.
-  max_tokens: 120
-  model: talker-small
-  reasoning: {"enabled":false}
-  response_format: {"json_schema":{"name":"lamp","schema":{"properties":{"bright":{"type":"integer"},"colour":{"type":"string"}},"type":"object"}},"type":"json_schema"}
-  stream: true
-  stream_options: {"include_usage":true}
-  temperature: 0.2
-  1. System
-  Answer with JSON alone, as the schema asks.
-  2. User
-  Give the colour of a lamp's flame and how bright it burns, from 1 to 5.
-  Received
-  Answer
-  {"colour": "amber", "bright": 3}
-  Finish reason: stop
-  Tokens: 96 in, 24 out
-  Time: first words after 0.38 s; 1.02 s in all
-  Ended: Answered.
+  Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
+  Job
+  All
+  Self-test
+  How it ended
+  All
+  answered
+  Sort
+  Time
+  In all
+  First words
+  ↓
+  DETAILS
+  CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
+  self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
   RELATED
   Requests
   The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
@@ -1187,34 +1175,22 @@ page ai.payloads:
   Payloads
   What each model call sent and what came back, word for word.
   CALLS
-  0:11:30 · self-test
-  talker-small · answered
-  0:11:30 · self-test
-  talker-small · answered
-  SENT AND RECEIVED
-  The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything.
-  0:11:30 · self-test
-  Sent
-  Settings
-  Provider: openrouter.
-  max_tokens: 120
-  model: talker-small
-  reasoning: {"enabled":false}
-  response_format: {"json_schema":{"name":"lamp","schema":{"properties":{"bright":{"type":"integer"},"colour":{"type":"string"}},"type":"object"}},"type":"json_schema"}
-  stream: true
-  stream_options: {"include_usage":true}
-  temperature: 0.2
-  1. System
-  Answer with JSON alone, as the schema asks.
-  2. User
-  Give the colour of a lamp's flame and how bright it burns, from 1 to 5.
-  Received
-  Answer
-  {"colour": "amber", "bright": 3}
-  Finish reason: stop
-  Tokens: 96 in, 24 out
-  Time: first words after 0.38 s; 1.02 s in all
-  Ended: Answered.
+  Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
+  Job
+  All
+  Self-test
+  How it ended
+  All
+  answered
+  Sort
+  Time
+  In all
+  First words
+  ↓
+  DETAILS
+  CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
+  self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
   RELATED
   Requests
   The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
