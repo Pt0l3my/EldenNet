@@ -11898,7 +11898,8 @@ def tape_roots(path):
 # What the round says of each step of the files in the fake game: 1 gathered, 2 not gathered. A 2 is right too: the
 # step asks for a change of an object that the fake game never changes (its game state, its settings, what its hero
 # wears, the HUD's number while the world stands), and the round must say so and go on.
-JOB_GATHERED = {"p53-places": [1, 1, 1, 1, 1, 2, 2, 2, 1], "p53-holds": [1] * 8,
+JOB_GATHERED = {"p54-names": [1] * 8, "p54-journey": [1, 2, 2],
+                "p53-places": [1, 1, 1, 1, 1, 2, 2, 2, 1], "p53-holds": [1] * 8,
                 "p52-names": [1, 1, 2, 2, 1, 1, 1], "p52-fight": [1] * 8,
                 "p51-names": [1, 1, 1, 1, 2, 2, 1, 1], "p51-character": [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 2, 1],
                 "p51-great": [1, 2, 2, 2, 1, 1, 1],
@@ -12155,6 +12156,27 @@ def job_names_again(result, d, foes, pictured, folder):
     return failures + check_store_reads(folder)
 
 
+def job_names_true(result, d, foes, pictured, folder):
+    """The names by EldenNet's own reader, the list of players with one in it, and the dead bit beside the health: one
+    character falls, with both, and nobody has one of the two alone for longer than a look."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p54-names")[0].decode())
+    there = {k: sorted({s[7] for s in stands.get("player_slot.chr[%d]" % k, []) if s[5] == 3}) for k in range(6)}
+    need(1 in there[0] and not any(1 in v for k, v in there.items() if k), "the list of players: %s" % there, failures)
+    both, odd = foes.get("dead_health") or [], foes.get("odd_dead") or []
+    need(len(both) == 4 and both[0] <= 1 and both[1] > 0 and both[2] > 0 and both[3] == 0 and
+         all(o["odd_looks"] == 1 for o in odd), "the dead bit beside the health: %s, %s" % (both, odd), failures)
+    need(pictured == list(range(1, 9)), "the presses' pictures: %s" % pictured, failures)
+    return failures + check_store_reads(folder)
+
+
+def job_journey(result, d, foes, pictured, folder):
+    """The journey: the save data's object is read whole at every look; the fake game loads no other character, and the
+    round says so of the two presses that wait for one."""
+    failures = []
+    need(pictured == [1, 2, 3], "the presses' pictures: %s" % pictured, failures)
+    return failures
+
+
 def job_places(result, d, foes, pictured, folder):
     """The places: the fake game has none of the sheets that the file names, and the round says so of each; the player's
     map is read at every press, and the talk's line is asked for."""
@@ -12251,6 +12273,8 @@ JOB_GAME = ["--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors
 # new job file has a row here (what the fake game plays for it) and one in JOB_GATHERED (what each step is answered).
 # The world begins twelve seconds in; a job's marks come one pace apart, waits and tasks alike, from the title's row on.
 JOB_CASES = {
+    "p54-names": ("5", ["--kill-at-s", "31", "--struck-at", "36,0", "--throw-spans", "26,29"], 4200, job_names_true),
+    "p54-journey": ("5", [], 3300, job_journey),
     "p53-places": ("5", ["--talk-spans", "50,54", "--talk-lines", "--talk-who", "0", "--voice", "--block-at-s", "32"], 4500,
                    job_places),
     "p53-holds": ("5", ["--throw-spans", "13,16,21,23,47,49", "--struck-at", "26,0,31,2,36,0"], 4200, job_holds),
