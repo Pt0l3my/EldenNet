@@ -65,7 +65,7 @@ says  = ["cart", "coach"]
 topic = "carriage"
 
 [[alias]]
-says  = ["demihuman", "demi human"]
+says  = ["demihuman", "demi human", "goblin", "little creatures", "small creatures"]
 topic = "demi-human"
 
 [[alias]]
@@ -83,7 +83,7 @@ says  = ["peasants", "townsfolk", "ordinary folk"]
 topic = "commoners"
 
 [[alias]]
-says  = ["nobility", "aristocrat", "lords and ladies"]
+says  = ["nobility", "aristocrat", "lords and ladies", "fine clothes", "rich clothes"]
 topic = "noble"
 
 [[alias]]
@@ -269,11 +269,11 @@ says  = ["charm", "pendant", "necklace"]
 topic = "talisman"
 
 [[alias]]
-says  = ["plants", "leaves", "gather", "forage", "worth picking"]
+says  = ["plants", "green leaves", "these leaves", "forage", "can I gather", "worth picking"]
 topic = "herb"
 
 [[alias]]
-says  = ["hurt", "injured", "wounded"]
+says  = ["am hurt", "badly hurt", "got hurt", "injured", "wounded"]
 topic = "heal"
 
 [[alias]]
@@ -291,3 +291,131 @@ topic = "waygate"
 [[alias]]
 says  = ["sword stronger", "weapon stronger", "blade stronger", "improve my weapon", "improve my sword", "upgrade my weapon"]
 topic = "strengthen weapon"
+
+[[alias]]
+says  = ["red ghost", "red man", "red spirit", "broke into my world"]
+topic = "invader"
+
+[[alias]]
+says  = ["outsider"]
+topic = "outlander"
+
+[[alias]]
+says  = ["golden writing", "writing on the ground", "glowing writing"]
+topic = "gold sign"
+
+[[alias]]
+says  = ["help me in a fight", "call for help", "call someone to help"]
+topic = "summon sign"
+
+[[alias]]
+says  = ["half dead", "like zombies", "zombie"]
+topic = "common folk"
+
+[[alias]]
+says  = ["painted"]
+topic = "painter"
+
+[[alias]]
+says  = ["round building"]
+topic = "arena"
+
+[[alias]]
+says  = ["saint of sleep"]
+topic = "saint trina"
+
+[[alias]]
+says  = ["animal faces", "animal men", "beast men", "look like beasts"]
+topic = "misbegotten"
+
+[[alias]]
+says  = ["throw powder", "throwing powder", "coloured smoke"]
+topic = "perfume"
+
+[[alias]]
+says  = ["white skin", "robe of skin"]
+topic = "pale skins"
+
+[[alias]]
+says  = ["made of glass", "glass people"]
+topic = "crystal people"
+
+[[alias]]
+says  = ["cannot walk", "can't walk", "use of their legs"]
+topic = "made folk"
+
+[[alias]]
+says  = ["eyes burning", "burning eyes", "fire from their eyes", "flaming eyes"]
+topic = "yellow eyes"
+
+[[alias]]
+says  = ["night sky"]
+topic = "stars"
+
+[[alias]]
+says  = ["ring that was broken", "ring was broken"]
+topic = "broken ring"
+
+[[alias]]
+says  = ["pulling the wagon", "pull the wagon", "pulling the carriage", "huge men"]
+topic = "troll"
+
+[[alias]]
+says  = ["what country", "which country", "name of this country"]
+topic = "land called"
+
+[[alias]]
+says  = ["glowing tree", "big tree", "giant tree", "shining tree", "huge tree", "enormous tree"]
+topic = "great tree"
+
+[[alias]]
+says  = ["black plant", "plant with eyes"]
+topic = "deathroot"
+
+[[alias]]
+says  = ["riders in black", "black armour", "riders at night"]
+topic = "black rider"
+
+[[alias]]
+says  = ["glowing floor", "ring of stones", "circle of stones"]
+topic = "stone ring"
+
+[[alias]]
+says  = ["samurai", "swords from the east", "men from the east"]
+topic = "land of reeds"
+
+[[alias]]
+says  = ["lords still fight", "lords still fighting", "still at war"]
+topic = "great war"
+
+[[alias]]
+says  = ["steal death", "death be stolen", "stole death"]
+topic = "death sealed"
+
+[[alias]]
+says  = ["skeletal bird", "skeleton bird", "bird of bones", "bird made of bones"]
+topic = "death bird"
+
+[[alias]]
+says  = ["building with legs", "tomb with legs", "house that walks"]
+topic = "walking building"
+
+[[alias]]
+says  = ["moving statue", "statue that moves", "statue got up"]
+topic = "golem"
+
+[[alias]]
+says  = ["wind blowing up", "wind from below"]
+topic = "rising wind"
+
+[[alias]]
+says  = ["crater"]
+topic = "fall from the sky"
+
+[[alias]]
+says  = ["stone key"]
+topic = "stonesword key"
+
+[[alias]]
+says  = ["black fumes", "breathe smoke", "breathed smoke"]
+topic = "black smoke"
