@@ -42,8 +42,8 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
-known topic fact s0 text lore.powers.erdtree.tree
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
@@ -98,6 +98,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == borealis @ ashen
 = as @ fresh
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic fact s2 text lore.peoples.giants.trolls#snow_knights
     The giants had older enemies than the Erdtree: knights of the snows, who were honoured as heroes of the giants' war.
 + known topic fact s1 text lore.places.mountaintops.snows
@@ -112,6 +113,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.places.mountaintops.snows#zamor
     From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
     hold it yet.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 
 == borealis @ capital_reached
 = as @ fresh
@@ -120,6 +123,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == borealis @ erdtree_burned
 = as @ fresh
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic fact s2 text lore.peoples.giants.trolls#snow_knights
     The giants had older enemies than the Erdtree: knights of the snows, who were honoured as heroes of the giants' war.
 + known topic fact s1 text lore.places.mountaintops.snows
@@ -134,6 +138,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.places.mountaintops.snows#zamor
     From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
     hold it yet.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 
 == borealis @ festival
 = as @ fresh

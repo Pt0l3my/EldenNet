@@ -62,8 +62,8 @@ known topic fact s0 text lore.places.liurnia.lake_country#academy
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
     academy's key.
-known topic fact s0 text lore.powers.erdtree.tree
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
@@ -681,6 +681,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == gilika @ ashen
 = as @ fresh
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -706,6 +707,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -928,6 +931,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == gilika @ erdtree_burned
 = as @ fresh
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -953,6 +957,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.lift
     At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who
     brings both halves of its medallion.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen

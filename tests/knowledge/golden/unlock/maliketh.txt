@@ -47,8 +47,8 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
-known topic fact s0 text lore.powers.erdtree.tree
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
@@ -242,6 +242,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == maliketh @ ashen
 = as @ fresh
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -264,6 +265,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
 + known topic fact s2 text lore.powers.death.sealed
     Long ago Marika took Death out of the Elden Ring and had it kept under guard.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
@@ -322,6 +325,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == maliketh @ erdtree_burned
 = as @ fresh
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic fact s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic fact s1 text lore.beasts.the_dead.risen#boatmen
@@ -344,6 +348,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
 + known topic fact s2 text lore.powers.death.sealed
     Long ago Marika took Death out of the Elden Ring and had it kept under guard.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s1 text lore.powers.golden_order.order#hunters

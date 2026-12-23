@@ -159,8 +159,8 @@ known topic fact s0 text lore.places.stormveil.within
 known topic fact s0 text lore.places.stormveil.within#gate
     The main gate of Stormveil Castle is covered by great bolt-throwers, and a broken side way goes round it along the
     cliff.
-known topic fact s0 text lore.powers.erdtree.tree
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
@@ -324,8 +324,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -492,7 +492,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -686,7 +686,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -875,7 +875,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -1048,8 +1048,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -1183,6 +1183,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + self - - s1 text after_castle
     The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
     country next.
@@ -1206,6 +1207,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -1226,7 +1229,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -1415,8 +1418,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -1560,6 +1563,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#lord
 - known topic fact s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + self - - s1 text after_castle
     The lord of the storm castle is dead. You have come back to the Roundtable Hold, and you are bound for the lake
     country next.
@@ -1583,6 +1587,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -1603,7 +1609,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -1790,8 +1796,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -2010,8 +2016,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.

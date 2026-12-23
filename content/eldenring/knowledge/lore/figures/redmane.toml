@@ -8,6 +8,7 @@ schema = 1
 # The general, before and after the news of his fall: a reader gets the later version only when it has that news.
 [[entry]]
 id      = "lore.figures.redmane.radahn"
+about   = "radahn"
 audience = ["home:caelid", "kind:warrior~rumour", "kind:far~rumour", "kind:learned~rumour"]
 subjects = ["boss:radahn", "w:general_fallen", "w:star_fallen", "region:caelid"]
 when    = ["runes >= 1"]
@@ -26,6 +27,11 @@ review  = "B10-the-queens-house"
     [[entry.part.version]]
     when    = ["true"]
     text    = "Radahn is the general who is said to hold the stars still."
+    # V11: while he lives, said plainly, so that a false word of his death meets what is known. By the flag and not by
+    # the news: after his fall, whoever has not heard of it falls back on the words above.
+    [[entry.part.version]]
+    when    = ["runes >= 1 && !boss('radahn')"]
+    text    = "Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet."
     [[entry.part.version]]
     when    = ["world('general_fallen')"]
     text    = "Radahn, the general who was said to hold the stars still, is dead."
