@@ -19,6 +19,12 @@ opens = "part"
   [[record.profile]]
   id = "rennala"
 
+  [[record.note]]
+  id = "fall"
+  spoiler = 2
+  when = ["world('queen_fallen')"]
+  text = "When Radagon left, he gave Rennala an egg of amber, and she turned from everything else to nurse it. In the academy's library she brought young scholars to birth over and over, and never quite rightly. Her daughter Ranni had set a likeness of her mother in her best years to stand guard over her, moon and all. The Tarnished fought through it and won the Great Rune she kept. She did not die. She sits among her books still, and will bring anyone who asks to birth anew."
+
 [[record]]
 id = "person.iji"
 kind = "person"
@@ -56,6 +62,7 @@ see = [
   "person.rennala", "person.godrick", "person.godfrey", "person.godwyn", "person.shardbearers", "person.radagon",
   "event.shattering", "people.godskins", "people.trolls", "people.numen", "place.altus_plateau",
   "place.third_church_of_marika", "place.mountaintops_of_the_giants", "power.death_sealed_away", "power.elden_ring",
+  "event.night_of_the_black_knives",
 ]
 opens = "start"
 
@@ -75,6 +82,12 @@ opens = "part"
   [[record.profile]]
   id = "godrick"
 
+  [[record.note]]
+  id = "fall"
+  spoiler = 2
+  when = ["world('castle_fallen')"]
+  text = "Godrick had the golden blood, but very thinly, and he knew it. He slipped out of the capital when the war went against him, was beaten in the field by Malenia, and pleaded for his life. After that he shut himself up in Stormveil. To make himself the equal of his great forebears he had the limbs of stronger people cut off and joined to his own body, and in the end the head of a dragon. The Tarnished fought him in his castle and killed him."
+
 [[record]]
 id = "person.godfrey"
 kind = "person"
@@ -83,7 +96,7 @@ themes = ["rule", "war"]
 entries = ["lore.figures.golden_lineage.godfrey"]
 see = [
   "person.queen_marika", "person.godwyn", "person.radagon", "people.trolls", "power.crucible_and_its_knights",
-  "power.tarnished", "person.godfrey_shade",
+  "power.tarnished", "person.godfrey_shade", "event.war_with_the_giants",
 ]
 opens = "start"
 
@@ -95,7 +108,8 @@ themes = ["rule", "death", "dragons"]
 entries = ["lore.figures.golden_lineage.godwyn"]
 see = [
   "person.queen_marika", "person.godfrey", "person.shardbearers", "event.shattering", "place.deeproot_depths",
-  "power.death_sealed_away", "power.ancient_dragons", "power.elden_ring",
+  "power.death_sealed_away", "power.ancient_dragons", "power.elden_ring", "event.war_with_the_ancient_dragons",
+  "event.night_of_the_black_knives",
 ]
 opens = "part"
 
@@ -109,7 +123,13 @@ see = [
   "person.shardbearers", "person.radahn", "event.battle_of_caelid", "place.caelid", "place.redmane_castle",
   "power.scarlet_rot",
 ]
-opens = "start"
+opens = "part"
+
+  [[record.note]]
+  id = "fall"
+  spoiler = 3
+  when = ["boss('malenia')"]
+  text = "Malenia and Miquella were twins, the queen's children by Radagon, and each was born with a curse: hers the rot, his that he would never grow up. He sought a cure, and made a golden needle that held her rot down for a time. She was his sword. After Caelid she was brought back to the foot of the Haligtree, but he was no longer in it, and she sat down to wait. The Tarnished came instead. She fell, rose again in a flowering of rot, and fell for good."
 
 [[record]]
 id = "person.shardbearers"
@@ -197,6 +217,12 @@ opens = "part"
   id = "radahn"
   spoiler = 2
   when = ["reached('caelid')"]
+
+  [[record.note]]
+  id = "fall"
+  spoiler = 2
+  when = ["world('general_fallen')"]
+  text = "As a young man Radahn studied the sorcery of gravity, since he grew too heavy for the horse he loved. Later he used it to hold the stars themselves. The rot of the battle in Caelid cost him his mind. For years he roamed the dunes by his castle, feeding on the dead. His people wanted a better end for him, so they called a festival for any fighter who would come. The Tarnished went, and he fell in battle. With that the stars were free to move."
 
 [[record]]
 id = "person.jerren"
@@ -1063,6 +1089,12 @@ opens = "part"
   spoiler = 2
   when = ["reached('leyndell')"]
 
+  [[record.note]]
+  id = "fall"
+  spoiler = 3
+  when = ["world('capital_king_fallen')"]
+  text = "The king whom nobody saw was an omen. Morgott was born to the golden house with horns, and for that he was shut up under the city with his twin brother. When his kin turned on the capital, he took its throne and held it for the Erdtree, which had never had a blessing for him. His people never knew what ruled them. As Margit he went out himself to stop Tarnished on the road. The one he could not stop beat him at the tree's foot."
+
 [[record]]
 id = "person.miriam"
 kind = "person"
@@ -1088,6 +1120,12 @@ opens = "shut"
   id = "mohg"
   spoiler = 2
   when = ["reached('leyndell')"]
+
+  [[record.note]]
+  id = "fall"
+  spoiler = 3
+  when = ["world('blood_lord_fallen')"]
+  text = "Mohg, twin to the capital's king, was an omen too, and grew up in chains under the city. In the dark a god of blood found him, the Formless Mother, and he came to glory in his curse. He built a palace deep under the earth and promised his followers a dynasty. It wanted a god, so he stole his half-brother Miquella out of the Haligtree, asleep, and steeped him in blood, and waited. No answer ever came. The Tarnished killed Mohg at the sleeper's side."
 
 [[record]]
 id = "person.moongrum"
@@ -1226,6 +1264,12 @@ opens = "shut"
   id = "rykard"
   spoiler = 2
   when = ["reached('volcano_manor')"]
+
+  [[record.note]]
+  id = "fall"
+  spoiler = 3
+  when = ["world('manor_lord_fallen')"]
+  text = "Rykard, a son of Rennala and Radagon, set himself against the Golden Order and everything it called holy. On Mount Gelmir he found old, forbidden arts, and an old serpent that people had once fed with offerings. He let it swallow him, with his Great Rune, to live and grow for ever. Many of his knights left him for it, and looked for a way to kill him. Those who stayed sent him champions to devour. The Tarnished found him under the manor and killed him."
 
 [[record]]
 id = "person.tanith_knight"
