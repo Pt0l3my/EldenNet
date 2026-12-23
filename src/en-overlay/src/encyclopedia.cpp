@@ -46,14 +46,6 @@ std::vector<std::string> name_words(std::string_view name) {
   return out;
 }
 
-// Whether `name` holds every word of `title`.
-bool says_name(std::string_view name, std::string_view title) {
-  const std::vector<std::string> said = name_words(name), asked = name_words(title);
-  return !asked.empty() && std::all_of(asked.begin(), asked.end(), [&](const std::string& w) {
-    return std::find(said.begin(), said.end(), w) != said.end();
-  });
-}
-
 std::string upper_first(std::string_view word) {
   std::string out(word);
   if (!out.empty() && out[0] >= 'a' && out[0] <= 'z') out[0] = static_cast<char>(out[0] - 'a' + 'A');
@@ -65,6 +57,17 @@ std::string key_of(std::uint16_t journey, std::string_view id) { return std::to_
 
 // Whether a record is in the book as the switch stands.
 bool shown(const proto::BookRecord& r, bool whole) { return !r.lines.empty() || (whole && !r.later.empty()); }
+
+}  // namespace
+
+bool says_name(std::string_view name, std::string_view title) {
+  const std::vector<std::string> said = name_words(name), asked = name_words(title);
+  return !asked.empty() && std::all_of(asked.begin(), asked.end(), [&](const std::string& w) {
+    return std::find(said.begin(), said.end(), w) != said.end();
+  });
+}
+
+namespace {
 
 json paragraph(std::string text) { return json{{"paragraph", json::array({json{{"text", std::move(text)}}})}}; }
 json heading(std::string_view words) { return json{{"heading", words}, {"level", 2}}; }

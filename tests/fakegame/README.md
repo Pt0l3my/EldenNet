@@ -296,7 +296,7 @@ a ready model: the ladder held at L2, the talk key reaching EldenNet and opening
 committed, and the local model server asked nothing at all. `launcher-eldennet-graceui-pause` (S11.4.a; GraceUI D252):
 Pause AI from the pages, at the title screen, with a local model server of the tests' own that takes no key: the
 browser reads the page data's one quick switch and the live pages, sends the switch's command `ai.pause {"on": true}`
-as GraceUI's quick switches do, sees `status.ai_paused` and Home's Status card flip, is refused the self-test and the
+as GraceUI's quick switches do, sees `status.ai_paused` and Home's How it stands flip, is refused the self-test and the
 model list in en-proto's words while the server is asked nothing and the calls' record gains no row; then `{"on":
 false}`, the state back, and a model list, once the gate allows network, reaching the server and the record as a model
 list's row; no frame of `calls` or `usage` holding the server's address. Then Home's header switch (GraceUI 0.2.49's

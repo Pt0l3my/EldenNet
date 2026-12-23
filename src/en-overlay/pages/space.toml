@@ -11,8 +11,9 @@
 # provider's row, a small form for a provider of one's own, and a model picker for each job, its choices what the job's
 # provider lists. The fourth, on GraceUI 0.2.9 (D197, D198): a provider picker for each job, a key's Refused and Not
 # needed, and the changed mark of a job's rows only where the player's providers file holds a pick for it. The fifth, on
-# GraceUI 0.2.12 (D202, protocol 1.3): AI › Models as one card per job, each a section with the job's slot as its chip,
-# its state as its live status, its provider, model and fallback, and its fixed budgets.
+# GraceUI 0.2.12 (D202, protocol 1.3): AI › Models as one card per job, each a section with its state as its live
+# status, a line on which model does it, its provider, model and fallback behind Advanced, and every job's fixed budgets
+# in one table at the end.
 # The profile editor (S7.2.b), on GraceUI 0.2.22 (D215 to D218, protocol 1.7): Characters › Named NPCs, the roster as the
 # page's master list (`named.list`), each profile's general profile (the family `named`) and the player's own layer in an
 # editor block (the family `profiles`), with its five commands, `profile.draft` a slow one (D216). And, for GraceUI
@@ -114,10 +115,6 @@ shape = "state"
 
 [[topic]]
 id = "providers"
-shape = "state"
-
-[[topic]]
-id = "health"
 shape = "state"
 
 [[topic]]
@@ -1806,16 +1803,16 @@ id = "home"
 live = true  # its topics move by themselves: Live updates holds them (GraceUI D252)
 category = "home"
 name = "Home"
-description = "Whether EldenNet is working on this game, what to do if it is not, and what it asked of a model."
+description = "Whether characters can talk with you now, what to do if they can't, and what is happening around you."
 increment = "0.1"
-related = ["system.status", "ai.requests", "system.logs"]
-help.purpose = "See at a glance whether EldenNet is working, what to do when something is wrong, and its model calls."
+related = ["system.status", "ai.payloads", "system.logs"]
+help.purpose = "See at a glance whether EldenNet is working, what to do when something is wrong, and what is happening around you."
 help.steps = [
-  "Read the Status card: its first line says how EldenNet stands, the next one why.",
+  "Read How it stands: it says whether characters can talk with you now, and if not, what EldenNet waits for.",
   "Look at Problems: each says what went wrong and what to do about it.",
-  "Read Model calls for the last calls to a model; open a row for the text that reached the screen.",
+  "Look down Nearby, Happening now and Recent events for the people you have met and what you have just seen.",
   "Pause AI for this session with its switch at the top or in the quick switches: no model is called until it is off.",
-  "Open System for the details: the start, EldenNet's parts and its log.",
+  "Open System for the details: the start, EldenNet's parts and its log. AI › Payloads has each call to a model.",
 ]
 
 # Pause AI for this session (PAGES §4.6.1's chip; GraceUI D256's header switch): the quick switch's command, with the
@@ -1828,36 +1825,19 @@ command = "ai.pause"
 tone = "secondary"
 state = { topic = "status", field = "ai_paused" }
 
+# One sentence: how EldenNet stands and why. Its versions, the game's build and the session are on System › Status.
 [[page.sections]]
 id = "status"
-title = "Status"
-blocks = [{ kind = "component", component = "key_value_list", topic = "status" }]
+title = "How it stands"
+blocks = [{ kind = "component", component = "computed_sentence", topic = "status" }]
 
 [[page.sections]]
 id = "problems"
 title = "Problems"
 blocks = [{ kind = "component", component = "check_list", topic = "errors", props = { empty = "No problems." } }]
 
-# Home's Model calls card (PAGES §4.6.1): the last 20, in AI › Requests' words, and the hour's own-initiative calls
-# against the bound; the text shown is each row's drawer (GraceUI D256), AI › Requests has every call.
-[[page.sections]]
-id = "calls"
-title = "Model calls"
-description = "The last 20 calls to a model, newest first. A reply's text shows only once it reached the screen."
-
-[[page.sections.blocks]]
-kind = "component"
-component = "table"
-topic = "calls"
-props = { field = "home", empty = "No model call yet this session." }
-
-[[page.sections.blocks]]
-kind = "component"
-component = "computed_sentence"
-topic = "usage"
-
 # Home's Nearby (PAGES §4.6.1; SP7): the met NPCs perceived now, "speaking" in a conversation, and the disposition word
-# once a journal holds one; no distance, no number. Characters › Playthrough lists everyone met.
+# once a journal of somebody here holds one; no distance, no number. Characters › Playthrough lists everyone met.
 [[page.sections]]
 id = "nearby"
 title = "Nearby"
@@ -1892,6 +1872,12 @@ kind = "component"
 component = "table"
 topic = "events.recent"
 props = { empty = "Nothing yet since you loaded in." }
+
+# Last, and one line: what matters of the calls here is whether they work. AI › Payloads has each of them.
+[[page.sections]]
+id = "calls"
+title = "Model calls"
+blocks = [{ kind = "component", component = "computed_sentence", topic = "usage", props = { field = "home" } }]
 
 [[page]]
 id = "system.status"
@@ -2169,7 +2155,7 @@ description = "Where EldenNet's model calls go, with whose key, and whether each
 increment = "0.2"
 related = ["ai.models", "ai.selftest"]
 help.purpose = "Set up where EldenNet's model calls go: your preset's provider or one of your own, and each one's key."
-help.steps = ["Press Add the preset's provider, or fill in a name and a base URL under Your own provider.", "Paste each provider's key on its row. It is kept on this PC and never shown again.", "Press List models to check that every provider answers and serves the models your jobs use.", "Remove a provider no job uses with Remove on its row; its key goes with it."]
+help.steps = ["Press Add the preset's provider, or fill in a name and a base URL under Your own provider.", "Paste each provider's key on its row. It is kept on this PC and never shown again.", "Press List models to check that every provider answers and serves the models your jobs use.", "How it stands says whether a provider answers; open its row for its address and when it last answered.", "Remove a provider no job uses with Remove on its row; its key goes with it."]
 
 [[page.actions]]
 id = "add"
@@ -2205,11 +2191,6 @@ id = "listed"
 title = "Models listed"
 blocks = [{ kind = "component", component = "check_list", topic = "providers", props = { empty = "Press List models to ask each provider for its models." } }]
 
-[[page.sections]]
-id = "health"
-title = "Health"
-blocks = [{ kind = "component", component = "table", topic = "health", props = { empty = "No provider yet." } }]
-
 [[page]]
 id = "ai.models"
 category = "ai"
@@ -2218,7 +2199,7 @@ description = "Which model does each job, and the preset that sets them all."
 increment = "0.2"
 related = ["ai.providers", "ai.selftest"]
 help.purpose = "See which model does each job, choose the preset that sets them all, and choose a job's provider, model and fallback yourself."
-help.steps = ["Choose a preset. Cloud budget, on OpenRouter, suits most players.", "Read each job's card: its state, its provider, model and fallback, and its limits. A job with no model of its own uses Conversation's, and so do the drafts of your notes; who speaks next is Quick lines' choice.", "Choose a job's provider, then its model from what that provider lists: press List models on Providers first. Its fallback likewise. Reset a row, or choose Default, to use the preset's again.", "Open Self-test to check that the models answer quickly enough."]
+help.steps = ["Choose a preset. Cloud budget, on OpenRouter, suits most players.", "Read each job's card: its state, and which model does it. A job with no model of its own uses Conversation's, and so do the drafts of your notes; who speaks next is Quick lines' choice.", "To choose for yourself, open Advanced on a job's card: its provider first, then its model from what that provider lists (press List models on Providers first), and its fallback likewise. Reset a row, or choose Default, to use the preset's again.", "Open Self-test to check that the models answer quickly enough."]
 
 [[page.sections]]
 id = "now"
@@ -2230,50 +2211,56 @@ id = "preset"
 title = "Preset"
 blocks = [{ kind = "settings", keys = ["ai.preset"] }]
 
-# One card per job (PAGES §4.6.2; GraceUI D202): the player's label as its title, the slot as its chip, the job's state
-# as its live status, its four rows, and its fixed budgets read-only. The blocks come before the new fields, in the
-# schema's order (WHY§298).
+# One card per job (PAGES §4.6.2; GraceUI D202): the player's label as its title, the job's state as its live status, a
+# line on which model does it, and its four rows behind Advanced. The fixed budgets are one table at the page's end.
 
 [[page.sections]]
 id = "dialogue"
 title = "Conversation"
-description = "Replies when you talk to a character. Its limits are the same in every preset."
-blocks = [{ kind = "settings", keys = ["slots.dialogue.provider", "slots.dialogue.model", "slots.dialogue.fallback_provider", "slots.dialogue.fallback"] }, { kind = "component", component = "key_value_list", topic = "ai.budgets", props = { field = "dialogue" } }]
-chip = "dialogue"
+description = "Replies when you talk to a character."
+blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.jobs", props = { field = "dialogue" } }]
+advanced = [{ kind = "settings", keys = ["slots.dialogue.provider", "slots.dialogue.model", "slots.dialogue.fallback_provider", "slots.dialogue.fallback"] }]
 status = { topic = "ai.jobs", field = "dialogue" }
 
 [[page.sections]]
 id = "bark_live"
 title = "Quick lines"
-description = "Short lines said in the moment, such as the answer when you call out to someone. Its limits are the same in every preset."
-blocks = [{ kind = "settings", keys = ["slots.bark_live.provider", "slots.bark_live.model", "slots.bark_live.fallback_provider", "slots.bark_live.fallback"] }, { kind = "component", component = "key_value_list", topic = "ai.budgets", props = { field = "bark_live" } }]
-chip = "bark_live"
+description = "Short lines said in the moment, such as the answer when you call out to someone."
+blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.jobs", props = { field = "bark_live" } }]
+advanced = [{ kind = "settings", keys = ["slots.bark_live.provider", "slots.bark_live.model", "slots.bark_live.fallback_provider", "slots.bark_live.fallback"] }]
 status = { topic = "ai.jobs", field = "bark_live" }
 
 [[page.sections]]
 id = "bark_pool"
 title = "Prepared lines"
-description = "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset."
-blocks = [{ kind = "settings", keys = ["slots.bark_pool.provider", "slots.bark_pool.model", "slots.bark_pool.fallback_provider", "slots.bark_pool.fallback", "pools.max_jobs_per_session"] }, { kind = "component", component = "computed_sentence", topic = "ai.pools" }, { kind = "component", component = "table", topic = "ai.pools", props = { empty = "Each kind of character appears here once the content has loaded." } }, { kind = "component", component = "key_value_list", topic = "ai.budgets", props = { field = "bark_pool" } }]
-chip = "bark_pool"
+description = "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow."
+blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.jobs", props = { field = "bark_pool" } }, { kind = "settings", keys = ["pools.max_jobs_per_session"] }, { kind = "component", component = "computed_sentence", topic = "ai.pools" }, { kind = "component", component = "table", topic = "ai.pools", props = { empty = "Each kind of character appears here once the content has loaded." } }]
+advanced = [{ kind = "settings", keys = ["slots.bark_pool.provider", "slots.bark_pool.model", "slots.bark_pool.fallback_provider", "slots.bark_pool.fallback"] }]
 status = { topic = "ai.jobs", field = "bark_pool" }
 actions = [{ id = "prebake", label = "Prepare lines now", command = "pools.prebake", tone = "secondary", confirm = "This prepares lines for every kind of character, about 200 model calls on the model set for Prepared lines, one at a time, at the title or while you rest. They count towards your provider's usage. Go on?" }]
 
 [[page.sections]]
 id = "memory"
 title = "Memory"
-description = "Writes what characters remember of what happened. Its limits are the same in every preset."
-blocks = [{ kind = "settings", keys = ["slots.memory.provider", "slots.memory.model", "slots.memory.fallback_provider", "slots.memory.fallback"] }, { kind = "component", component = "key_value_list", topic = "ai.budgets", props = { field = "memory" } }]
-chip = "memory"
+description = "Writes what characters remember of what happened."
+blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.jobs", props = { field = "memory" } }]
+advanced = [{ kind = "settings", keys = ["slots.memory.provider", "slots.memory.model", "slots.memory.fallback_provider", "slots.memory.fallback"] }]
 status = { topic = "ai.jobs", field = "memory" }
 
 [[page.sections]]
 id = "selftest"
 title = "Self-test"
-description = "What the self-test measures. Its limits are the same in every preset."
-blocks = [{ kind = "settings", keys = ["slots.selftest.provider", "slots.selftest.model", "slots.selftest.fallback_provider", "slots.selftest.fallback"] }, { kind = "component", component = "key_value_list", topic = "ai.budgets", props = { field = "selftest" } }]
-chip = "selftest"
+description = "What the self-test measures."
+blocks = [{ kind = "component", component = "computed_sentence", topic = "ai.jobs", props = { field = "selftest" } }]
+advanced = [{ kind = "settings", keys = ["slots.selftest.provider", "slots.selftest.model", "slots.selftest.fallback_provider", "slots.selftest.fallback"] }]
 status = { topic = "ai.jobs", field = "selftest" }
+
+[[page.sections]]
+id = "limits"
+title = "Limits"
+description = "How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset."
+collapsed = true
+blocks = [{ kind = "component", component = "table", topic = "ai.budgets", props = { empty = "Each job appears here once EldenNet has read your providers." } }]
 
 [[page]]
 id = "ai.selftest"
@@ -2529,8 +2516,8 @@ description = "Yourself, the named characters who can talk with you, and the peo
 increment = "0.2"
 related = ["ai.models", "home"]
 help.purpose = "See who each character appears to be at a first meeting, add notes of your own on how they speak, or write someone EldenNet has no profile for."
-help.steps = ["Choose a character in the list, and read their general profile: what anyone would see on meeting them.", "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.", "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save.", "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them. Docs › Writing your own character goes through the fields.", "You, the Tarnished, stand first in the list. Under Your notes, write how you look to a stranger, and everyone you talk with sees you so."]
-master = { topic = "named.list", key = "id", detail = "named", label = "Named NPCs", empty = "No character who can talk with you is loaded yet.", none = "Choose a character to see their profile." }
+help.steps = ["Choose a character in the list, or find one by name or by what they do, and read their general profile: what anyone would see on meeting them.", "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.", "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save.", "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them. Docs › Writing your own character goes through the fields.", "You, the Tarnished, stand first in the list. Under Your notes, write how you look to a stranger, and everyone you talk with sees you so."]
+master = { topic = "named.list", key = "id", detail = "named", label = "Named NPCs", group = "group", filter_bar = { search = { columns = ["name", "role"], label = "Find a character" } }, empty = "No character who can talk with you is loaded yet.", none = "Choose a character to see their profile." }
 
 [[page.tabs]]
 id = "profile"
@@ -2586,7 +2573,7 @@ help.purpose = "Look back at what happened around you on this journey: the peopl
 help.steps = [
   "Choose a journey at the top: the current one shows first; an earlier one is read only.",
   "Read the table from the top: the newest first, each with its play time.",
-  "Narrow it to one sort of event, to one person, or to what one of them did.",
+  "Narrow it to one kind of event, to one person, or to what one of them did. Likely marks an event EldenNet is not certain of.",
   "Who else knows names the people you have met who were there: they may speak of it.",
 ]
 
@@ -2602,7 +2589,7 @@ topic = "events"
 props = { empty = "Nothing has happened on this journey yet." }
 
 [page.sections.blocks.filter_bar]
-filters = [{ column = "sort", label = "Sort" }, { column = "who", label = "Who" }, { column = "what", label = "What" }]
+filters = [{ column = "sort", label = "Kind" }, { column = "who", label = "Who" }, { column = "what", label = "What" }]
 
 # ---- History › Conversations (PAGES §4.6.5; S12.2.b), scoped by the Journey: every conversation with a named NPC,
 # newest first, and the chosen one's lines as they were shown (SP2); chat text on screen alone (PV4: private topics).
@@ -3160,7 +3147,7 @@ topic = "monitor.events"
 props = { empty = "Nothing yet since you loaded in." }
 
 [page.sections.blocks.filter_bar]
-filters = [{ column = "sort", label = "Sort" }, { column = "who", label = "Who" }, { column = "what", label = "What" }]
+filters = [{ column = "sort", label = "Kind" }, { column = "who", label = "Who" }, { column = "what", label = "What" }]
 
 # ---- Tools › Bug report (PAGES §4.6.8; S11.4.a), increment 0.2: what happened in the player's own words, a form whose
 # one prose field (GraceUI D251) the space keeps in memory for the report alone (never logged, recorded or published to

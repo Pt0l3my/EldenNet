@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "characters_fixture.hpp"
+#include "en/overlay/memory.hpp"
 #include "types_fixture.hpp"
 #include "en/overlay/space.hpp"
 
@@ -112,7 +113,8 @@ TEST_CASE("characters: the list and a general profile hold what a first meeting 
   const CharacterFacts* f = test::characters_fixture("title");
   const json list = Characters::list_body(f);
   REQUIRE(list["rows"].size() == 2);
-  CHECK(list["rows"][0] == json{{"id", "persona.ferryman"}, {"name", "Old Bram"}, {"role", "a ferryman on the grey river"}});
+  CHECK(list["rows"][0] == json{{"id", "persona.ferryman"}, {"name", "Old Bram"},
+                                {"role", "a ferryman on the grey river"}, {"group", "Others who can talk"}});
   CHECK(list["columns"][0]["id"] == "name");
   const json general = Characters::general_body(f, "persona.ferryman");
   REQUIRE(general["items"].size() == 5);
@@ -166,6 +168,57 @@ TEST_CASE("characters: a boss row is tagged \"Boss\" by its name as the rows giv
   CHECK(Characters::general_body(&f, "persona.millreeve") == Characters::general_body(&f, "persona.ferryman"));
 }
 
+TEST_CASE("characters: the list in groups: you, the people met on this journey, your own, everyone else (GR89's 10)") {
+  const CharacterFacts* f = test::characters_fixture("world");
+  const auto group_of = [&](const MemoryFacts& m, std::string_view key) {
+    const json list = Characters::list_body(f, &m);
+    for (const json& r : list["rows"]) {
+      if (r["id"] == std::string(key)) return r["group"].get<std::string>();
+    }
+    return std::string("(none)");
+  };
+  const auto met = [](std::string persona, std::string name, std::uint32_t times) {
+    MemberFacts m;
+    m.persona = std::move(persona);
+    m.name = std::move(name);
+    m.met = times;
+    return m;
+  };
+  MemoryFacts memory;
+  memory.loaded = true;
+  memory.current = 2;
+  JourneyFacts before;
+  before.journey = 1;
+  before.members = {met("weaver", f->rows[4].name, 3)};
+  JourneyFacts now;
+  now.journey = 2;
+  now.current = true;
+  now.members = {met("ferryman", "Old Bram", 1), met("p70100", "Reed Cutter", 1)};
+  memory.journeys = {before, now};
+  // Of this journey alone: whoever was met on another one only is with everyone else.
+  CHECK(group_of(memory, "persona.ferryman") == "People you have met");
+  CHECK(group_of(memory, "persona.weaver") == "Others who can talk");
+  CHECK(group_of(memory, "mine.p70100") == "People you have met");  // one of the player's own, once met on it
+  CHECK(group_of(memory, "mine.p70200") == "People you have met");
+  CHECK(group_of(memory, "tarnished") == "You");
+  // The rows stand in the groups' order, by name in each, as the facts give them.
+  std::vector<std::string> ids;
+  const json list = Characters::list_body(f, &memory);
+  for (const json& r : list["rows"]) ids.push_back(r["id"].get<std::string>());
+  CHECK(ids == std::vector<std::string>{"tarnished", "persona.ferryman", "mine.p70100", "mine.p70200", "persona.weaver"});
+  // Seen and never met, or met by a name the list does not have for them: the group tells nothing of it (SP5).
+  memory.journeys[1].members[0].met = 0;
+  CHECK(group_of(memory, "persona.ferryman") == "Others who can talk");
+  memory.journeys[1].members[0].met = 2;
+  memory.journeys[1].members[0].name = "The Drowned King";
+  CHECK(group_of(memory, "persona.ferryman") == "Others who can talk");
+  memory.journeys[1].members[0].name = "Old Bram of the Grey River";
+  CHECK(group_of(memory, "persona.ferryman") == "People you have met");
+  // Before a playthrough nobody of EldenNet's was met.
+  memory.loaded = false;
+  CHECK(group_of(memory, "persona.ferryman") == "Others who can talk");
+}
+
 TEST_CASE("characters: the editor's document: the four fields, null where left to the shipped profile, its state") {
   const CharacterFacts* f = test::characters_fixture("title");
   const json none = Characters::document_body(f, "persona.ferryman");
@@ -211,10 +264,10 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   const SpaceFacts f = facts_with(test::characters_fixture("world"));
   const json list = Characters::list_body(f.characters);
   REQUIRE(list["rows"].size() == 5);
-  CHECK(list["rows"][2] ==
-        json{{"id", "mine.p70100"}, {"name", "Reed Cutter"}, {"role", "A character of your own"}, {"tag", "Yours"}});
-  CHECK(list["rows"][3] ==
-        json{{"id", "mine.p70200"}, {"name", "Tollhouse Maud"}, {"role", "Someone you have met"}, {"tag", "Met"}});
+  CHECK(list["rows"][2] == json{{"id", "mine.p70100"}, {"name", "Reed Cutter"}, {"role", "A character of your own"},
+                                {"tag", "Yours"}, {"group", "Your own characters"}});
+  CHECK(list["rows"][1] == json{{"id", "mine.p70200"}, {"name", "Tollhouse Maud"}, {"role", "Someone you have met"},
+                                {"tag", "Met"}, {"group", "People you have met"}});
   // Only met: that alone, never a word of theirs or ours on who they are.
   CHECK(Characters::general_body(f.characters, "mine.p70200")["items"] ==
         json::array({json{{"label", "Profile"}, {"value", "Someone you have met"}}}));
@@ -246,6 +299,7 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   CHECK(Characters::document_body(&odd, "mine.p70100")["state"]["line"] ==
         "Your file holds a problem, so they have no profile for now. Check shows what to fix.");
   CHECK(Characters::list_body(&odd)["rows"][2]["tag"] == "Yours");
+  CHECK(Characters::list_body(&odd)["rows"][2]["id"] == "mine.p70100");  // refused, and still theirs
   // The commands take all of its fields, each of its kind, and nothing else; there is nothing to reset before a save.
   const auto error_of = [&](std::string_view name, json args) {
     const std::string r = s.command(cmd(name, args), f, 77);
@@ -275,7 +329,8 @@ TEST_CASE("characters: the Tarnished's own bio: the list's first row, its two fi
   Space s;
   const SpaceFacts f = facts_with(test::characters_fixture("world"));
   CHECK(Characters::list_body(f.characters)["rows"][0] ==
-        json{{"id", "tarnished"}, {"name", "You, the Tarnished"}, {"role", "What any stranger sees of you"}});
+        json{{"id", "tarnished"}, {"name", "You, the Tarnished"}, {"role", "What any stranger sees of you"},
+             {"group", "You"}});
   CHECK(Characters::general_body(f.characters, "tarnished")["items"] ==
         json::array({json{{"label", "Profile"}, {"value", "Yourself, as anyone sees you"}},
                      json{{"label", "Who you appear to be"},

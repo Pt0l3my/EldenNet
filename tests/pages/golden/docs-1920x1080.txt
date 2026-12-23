@@ -200,7 +200,7 @@ text    ink.mute      365, 612  472x25   clip2 glyphs 46 "Each character knows w
 text    ink.hi        365, 655  112x28   clip2 glyphs 10 "Keys and pad"
 text    ink.mute      365, 682  472x25   clip2 glyphs 45 "The defaults · Talking to a character · Calling out · In GraceUI's menu · Changing a key · See also"
 text    ink.hi        365, 725  141x28   clip2 glyphs 15 "Troubleshooting"
-text    ink.mute      365, 752  472x25   clip2 glyphs 44 "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · Home's state · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also"
+text    ink.mute      365, 752  472x25   clip2 glyphs 44 "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also"
 text    ink.hi        365, 795  244x28   clip2 glyphs 23 "Writing your own character"
 text    ink.mute      365, 822  472x25   clip2 glyphs 44 "Before you write · The fields · Who they are · What anyone sees of them · What others call them · How others speak of them · What they are like · The rhythm of their speech · The words they choose · How they speak · Your notes on how they speak · What they know · What they like to talk about · Longest reply, in words · Then talk with them · What often goes wrong · Good manners · See also"
 text    ink.hi        365, 865  141x28   clip2 glyphs 14 "Writing content"
@@ -328,9 +328,9 @@ text    ink.body      954,1842  553x28   clip1 glyphs 49 "skip the step: EldenNe
 text    ink.hi       1507,1842   56x28   clip1 glyphs 6 "Finish"
 text    ink.body     1563,1842  150x28   clip1 glyphs 13 " ends the setup."
 text    ink.mute      919,1875   19x28   clip1 glyphs 2 "7."
-text    ink.body      954,1875  422x28   clip1 glyphs 38 "Load your character. When Home's state reads "
-text    ink.hi       1376,1875   75x28   clip1 glyphs 8 "Speaking"
-text    ink.body     1451,1875  356x28   clip1 glyphs 29 ", walk up to one of the characters on "
+text    ink.body      954,1875  450x28   clip1 glyphs 40 "Load your character. When the menu's lamp reads "
+text    ink.hi       1404,1875  122x28   clip1 glyphs 11 "Ready to talk"
+text    ink.body     1526,1875  272x28   clip1 glyphs 21 ", walk up to one of those on "
 text    ink.body      954,1902  731x28   clip1 glyphs 63 "Characters › Named NPCs. When you are close, a hint shows the talk key: press "
 text    ink.hi       1685,1902    9x28   clip1 glyphs 1 "B"
 text    ink.body     1695,1902  159x28   clip1 glyphs 13 ", type your line "
@@ -366,8 +366,8 @@ stroke  rule          894,2417  986x205  r5 w1 clip1
 text    gold          919,2437   67x20   clip1 glyphs 7 "Related"
 line    rule          919,2467  936x1    clip1
 text    ink.hi        934,2488   38x28   clip1 glyphs 4 "Home"
-text    ink.mute     1231,2477  565x25   clip1 glyphs 53 "Whether EldenNet is working on this game, what to do if it is not, "
-text    ink.mute     1231,2502  245x25   clip1 glyphs 23 "and what it asked of a model."
+text    ink.mute     1231,2477  572x25   clip1 glyphs 55 "Whether characters can talk with you now, what to do if they can't, "
+text    ink.mute     1231,2502  278x25   clip1 glyphs 28 "and what is happening around you."
 segment gold         1823,2502   14x0    w2 clip1 v
 segment gold         1832,2497    5x5    w2 clip1 v
 segment gold         1832,2502    5x5    r1 w2 clip1 ^

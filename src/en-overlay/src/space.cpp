@@ -85,33 +85,56 @@ const char* dormant_words(const SpaceFacts& f) noexcept {
   return "EldenNet checks that this session is offline and solo.";
 }
 
+// The lamp's word for the same: what EldenNet waits for, never that it is "dormant" (GR89's point 7).
+Lamp dormant_lamp(const SpaceFacts& f) noexcept {
+  if (f.badge || f.gate_why == Unclean::NotSolo || f.gate_why == Unclean::Lobby) return {"Paused online", "glint"};
+  if (f.gate_why == Unclean::AntiCheat || f.gate_why == Unclean::CoopMod || f.gate_why == Unclean::SessionFailed) {
+    return {"Off for now", "glint"};
+  }
+  if (f.where == Where::Title) return {"Waiting for a character", "glint"};
+  if (f.where == Where::Loading || f.gate_why == Unclean::Loading) return {"Loading", "glint"};
+  return {"Checking", "glint"};
+}
+
 // With the game closed (O76), EldenNet has no state of its own to show: it is neither starting nor dormant.
 Lamp lamp_of(const SpaceFacts& f) noexcept {
   if (f.saved != nullptr) return {"Game closed", "glint"};
   switch (f.level) {
     case Level::Starting: return {nullptr, "glint"};
     case Level::Inactive: return {"Inactive", "rot"};
-    case Level::Observing: return f.dormant ? Lamp{"Dormant", "glint"} : Lamp{"Observing", "ember"};
-    case Level::SpeakingInPart: return f.dormant ? Lamp{"Dormant", "glint"} : Lamp{"Speaking, in part", "ember"};
-    case Level::Speaking: return f.dormant ? Lamp{"Dormant", "glint"} : Lamp{"Speaking", "moss"};
+    case Level::Observing:
+      if (f.dormant) return dormant_lamp(f);
+      return f.ai_paused ? Lamp{"AI paused", "glint"} : Lamp{"Waiting for a model", "ember"};
+    case Level::SpeakingInPart: return f.dormant ? dormant_lamp(f) : Lamp{"Ready to talk, in part", "ember"};
+    case Level::Speaking: return f.dormant ? dormant_lamp(f) : Lamp{"Ready to talk", "moss"};
   }
   return {nullptr, "glint"};
+}
+
+// While it starts, the step it is at: "EldenNet is starting: checking the game build."
+std::string starting_words(pw::InitState s) {
+  std::string step = start_words(s);
+  if (s == pw::InitState::None || s == pw::InitState::Pin || s == pw::InitState::Ready) return "EldenNet is starting.";
+  if (!step.empty() && step[0] >= 'A' && step[0] <= 'Z') step[0] = static_cast<char>(step[0] - 'A' + 'a');
+  return "EldenNet is starting: " + step + ".";
 }
 
 std::string reason_of(const SpaceFacts& f) {
   if (f.saved != nullptr) return "Elden Ring is closed: these pages show what EldenNet has saved.";
   switch (f.level) {
-    case Level::Starting: return start_words(f.init);
+    case Level::Starting: return starting_words(f.init);
     case Level::Inactive: return std::string(f.stop_text);
     case Level::Observing:
       if (f.dormant) return dormant_words(f);
-      if (f.ai_paused) return std::string(proto::kAiPausedStatus);  // the ladder's reason (D15): "AI paused"
+      if (f.ai_paused) return std::string(proto::kAiPausedStatus);  // the ladder's reason (D15)
       return "EldenNet reads the game. Characters speak once a model answers Conversation: AI › Providers says what is "
              "missing.";
     case Level::SpeakingInPart:
       return f.dormant ? dormant_words(f)
-                       : "Characters speak, but part of the game EldenNet reads has stopped: System › Status says which.";
-    case Level::Speaking: return f.dormant ? dormant_words(f) : "EldenNet reads the game, and characters speak.";
+                       : "Characters answer when you speak to them, but part of the game EldenNet reads has stopped: "
+                         "System › Status says which.";
+    case Level::Speaking:
+      return f.dormant ? dormant_words(f) : "EldenNet is ready: characters answer when you speak to them.";
   }
   return {};
 }
@@ -204,6 +227,22 @@ std::string text_of(const json& j) { return j.dump(-1, ' ', false, json::error_h
 
 // ---- Bodies.
 
+// Home's How it stands: the lamp's reason in full, and what the player may do or know beside it. The versions, the build
+// and the parts are on System › Status.
+std::string standing_words(const SpaceFacts& f) {
+  std::string out = reason_of(f);
+  if (f.saved != nullptr) {  // whose memories the pages show, how old they are, and what there is to do here
+    if (const std::string shown = saved_shown(*f.saved); !shown.empty()) out += " Shown now: " + shown + ".";
+    return out + " Until you play again, you can read through History, set up your provider, and write your notes on "
+                 "characters.";
+  }
+  if (f.ai_paused && f.level == Level::Observing && !f.dormant) {
+    return out + " No model is called until you turn Pause AI off.";
+  }
+  if (f.ai_paused && f.level >= Level::Observing) out += " " + std::string(proto::kAiPausedStatus);
+  return out;
+}
+
 json status_body(const SpaceFacts& f) {
   const Lamp lamp = lamp_of(f);
   const std::string reason = reason_of(f);
@@ -214,27 +253,10 @@ json status_body(const SpaceFacts& f) {
     if (!reason.empty()) b["reason"] = reason;
     b["page"] = "system.status";
   }
-  json items = json::array();
-  items.push_back(item("State", lamp.word != nullptr ? lamp.word : "Starting"));
-  if (!reason.empty()) items.push_back(item("Why", reason));
-  items.push_back(item("EldenNet", version_of(f.version)));
-  if (f.graceui != 0) items.push_back(item("GraceUI", packed_version(f.graceui)));
-  if (f.build_known) {
-    items.push_back(item("Game build", build_of(f.build) + build_words(f)));
-  }
-  if (f.saved != nullptr) {
-    // On every page, from the lamp: whose memories the pages show, and how old they are.
-    if (std::string shown = saved_shown(*f.saved); !shown.empty()) {
-      items.push_back(item("Saved character", std::move(shown)));
-    }
-    b["items"] = std::move(items);
-    return b;
-  }
-  items.push_back(item("This session", duration_of(f.session_ms)));
-  items.push_back(item("Pause AI", f.ai_paused ? "On, for this session" : "Off"));
-  b["items"] = std::move(items);
-  // The quick switch's state (GraceUI D252): published from the first body, starting or not.
-  b["ai_paused"] = f.ai_paused;
+  b["sentence"] = standing_words(f);
+  // The quick switch's state (GraceUI D252): published from the first body, starting or not; with the game closed there
+  // is nothing to pause.
+  if (f.saved == nullptr) b["ai_paused"] = f.ai_paused;
   return b;
 }
 
@@ -298,6 +320,7 @@ json system_status_body(const SpaceFacts& f) {
   if (f.build_known) {
     items.push_back(item("Game build", build_of(f.build) + build_words(f)));
   }
+  items.push_back(item("This session", duration_of(f.session_ms)));
   if (f.level >= Level::Observing) {
     items.push_back(item("Offline and solo", f.gate_open ? "Confirmed" : dormant_words(f)));
   }
@@ -538,8 +561,8 @@ constexpr std::array<Job, 5> kJobs = {{
      "slots.selftest.fallback", "ai.choices.selftest.fallback", "slots.selftest.fallback_provider"},
 }};
 constexpr std::string_view kProviderChoices = "ai.choices.providers";
-constexpr std::string_view kJobStates = "ai.jobs";  // each card's live status (GraceUI D202), a member per slot
-constexpr std::string_view kBudgets = "ai.budgets";  // each card's fixed budgets, a member per slot
+constexpr std::string_view kJobStates = "ai.jobs";  // each card's live status (GraceUI D202) and line, a member per slot
+constexpr std::string_view kBudgets = "ai.budgets";  // every job's fixed budgets, a table
 constexpr std::string_view kContentTopic = "content";  // Content packs, a member per section
 
 // Which of a job's four rows a setting's key is.
@@ -646,14 +669,41 @@ json ai_status_body(const SpaceFacts& f) {
   return json{{"sentence", ai_cause(f)}};
 }
 
+// How a provider stands, in words and the lamp's tones: its key first, then what its calls came to.
+struct Standing {
+  std::string words;
+  const char* tone;
+};
+
+Standing standing_of(const AiProvider& p) {
+  if (key_refused(p)) {
+    return {p.key_place == AiKeyPlace::None ? "Failing: it asks for a key" : "Failing: it refused its key", "rot"};
+  }
+  if (p.key == AiKey::Missing) return {"No key yet", "glint"};
+  if (p.cooling_s != 0) return {"Cooling down, " + std::to_string(p.cooling_s) + " s left", "ember"};
+  if (p.pairs_cooling != 0) {
+    return {p.pairs_cooling == 1 ? "A model of it is resting after failures"
+                                 : std::to_string(p.pairs_cooling) + " of its models are resting after failures",
+            "ember"};
+  }
+  if (p.answered_ms < 0) return {"Not asked yet this session", "glint"};
+  return {"Answers", "moss"};
+}
+
+// AI › Providers' one table: who, the key, how it stands and which jobs it does; what else there is to say of it is in
+// the row's drawer (GraceUI D256).
 json providers_body(const SpaceFacts& f) {
   if (f.ai == nullptr) return json::object();
   const AiFacts& ai = *f.ai;
-  json columns = json::array({json{{"id", "id"}, {"label", "Provider"}}, json{{"id", "kind"}, {"label", "Kind"}},
-                              json{{"id", "type"}, {"label", "Server type"}},
-                              json{{"id", "address"}, {"label", "Address"}}, json{{"id", "key"}, {"label", "Key"}},
-                              json{{"id", "requests"}, {"label", "Requests at once"}, {"numeric", true}},
-                              json{{"id", "json"}, {"label", "JSON answers"}}});
+  const auto drawer = [](std::string_view id, std::string_view label) {
+    return json{{"id", id}, {"label", label}, {"drawer", true}};
+  };
+  json columns = json::array({json{{"id", "id"}, {"label", "Provider"}}, json{{"id", "key"}, {"label", "Key"}},
+                              json{{"id", "state"}, {"label", "How it stands"}, {"tone", "state_tone"}},
+                              json{{"id", "jobs"}, {"label", "Jobs"}}, drawer("kind", "Kind"),
+                              drawer("type", "Server type"), drawer("address", "Address"),
+                              drawer("answered", "Last answered"), drawer("requests", "Requests at once"),
+                              drawer("json", "JSON answers")});
   json rows = json::array();
   // The key column is the row's secret (GraceUI D194, D197): its status alone, never the key: "set" (one kept), "refused"
   // (its last call was refused for its key, or for want of one: the field stays for a new one), "none" (no key's place
@@ -663,9 +713,15 @@ json providers_body(const SpaceFacts& f) {
                       : p.key == AiKey::Rejected ? "refused"
                       : p.key == AiKey::NotNeeded ? "none"
                                                   : "";
-    rows.push_back(json{{"id", p.id}, {"kind", p.cloud ? "Cloud" : "Local"}, {"type", flavor_words(p.flavor)},
-                        {"address", p.base_url}, {"key", key}, {"requests", std::to_string(p.concurrency)},
-                        {"json", json_words(p.json)}});
+    std::string jobs;
+    for (const std::string_view s : p.slots) jobs += std::string(jobs.empty() ? "" : ", ") + job_words(s);
+    const Standing now = standing_of(p);
+    rows.push_back(json{{"id", p.id}, {"key", key}, {"state", now.words}, {"state_tone", now.tone},
+                        {"jobs", jobs.empty() ? std::string("None") : jobs}, {"kind", p.cloud ? "Cloud" : "Local"},
+                        {"type", flavor_words(p.flavor)}, {"address", p.base_url},
+                        {"answered", p.answered_ms < 0 ? std::string("Not this session")
+                                                       : clock_of(static_cast<std::uint64_t>(p.answered_ms))},
+                        {"requests", std::to_string(p.concurrency)}, {"json", json_words(p.json)}});
   }
   // The model list's last result, a check per provider.
   json checks = json::array();
@@ -675,35 +731,8 @@ json providers_body(const SpaceFacts& f) {
   return json{{"columns", std::move(columns)}, {"rows", std::move(rows)}, {"checks", std::move(checks)}};
 }
 
-json health_body(const SpaceFacts& f) {
-  if (f.ai == nullptr) return json::object();
-  const AiFacts& ai = *f.ai;
-  json columns = json::array({json{{"id", "id"}, {"label", "Provider"}}, json{{"id", "state"}, {"label", "State"}},
-                              json{{"id", "answered"}, {"label", "Last answered"}},
-                              json{{"id", "jobs"}, {"label", "Jobs"}}});
-  json rows = json::array();
-  for (const AiProvider& p : ai.providers) {
-    std::string state = "Healthy";
-    if (key_refused(p)) {
-      state = p.key_place == AiKeyPlace::None ? "Failing: it asks for a key" : "Failing: it refused its key";
-    } else if (p.cooling_s != 0) {
-      state = "Cooling down, " + std::to_string(p.cooling_s) + " s left";
-    } else if (p.pairs_cooling != 0) {
-      state = p.pairs_cooling == 1 ? "A model of it is resting after failures"
-                                   : std::to_string(p.pairs_cooling) + " of its models are resting after failures";
-    }
-    std::string jobs;
-    for (const std::string_view s : p.slots) jobs += std::string(jobs.empty() ? "" : ", ") + job_words(s);
-    rows.push_back(json{{"id", p.id}, {"state", state},
-                        {"answered", p.answered_ms < 0 ? std::string("Not this session")
-                                                       : clock_of(static_cast<std::uint64_t>(p.answered_ms))},
-                        {"jobs", jobs.empty() ? std::string("None") : jobs}});
-  }
-  return json{{"columns", std::move(columns)}, {"rows", std::move(rows)}};
-}
-
 // A job's state, its card's live status (GraceUI D202) in the lamp's tones (WHY§279): from the health EldenNet keeps of
-// its provider (Health's words, shortened to the head's), and whether the job has a model.
+// its provider (its row's words on Providers, shortened to the head's), and whether the job has a model.
 struct JobState {
   const char* word;
   const char* tone;
@@ -720,15 +749,35 @@ JobState job_state(const AiFacts& ai, const AiSlot& s) noexcept {
   return {"Ready", "moss"};
 }
 
-// Each card's status: a member per job the facts hold, {word, tone}. Nothing before EldenNet has its facts (collect
-// publishes none), and no member for a job they do not hold (invariant 2).
+// A model and its provider as a card names them: "talker-small on openrouter". An id with a path in it is not shown
+// (PV5), as on AI › Requests.
+std::string model_words(const std::string& model, const std::string& provider) {
+  return (proto::shown_model(model) ? model : std::string("A model")) + (provider.empty() ? "" : " on " + provider);
+}
+
+// Which model does a job, and which stands in: "talker-small on openrouter; if it fails, talker-mini." A job that
+// borrows another's models says whose.
+std::string job_line(const AiSlot& s) {
+  if (s.model.empty()) return "No model yet: choose a preset above, or a model of its own under Advanced.";
+  std::string out = s.same_as.empty() ? std::string() : std::string("As ") + job_words(s.same_as) + ": ";
+  out += model_words(s.model, s.provider);
+  if (!s.fallback.empty()) {
+    out += "; if it fails, " +
+           (proto::shown_model(s.fallback) ? s.fallback : std::string("another model")) +
+           (s.fallback_provider.empty() || s.fallback_provider == s.provider ? "" : " on " + s.fallback_provider);
+  }
+  return out + ".";
+}
+
+// Each card's status and its line: a member per job the facts hold, {word, tone, sentence}. Nothing before EldenNet has
+// its facts (collect publishes none), and no member for a job they do not hold (invariant 2).
 json jobs_body(const SpaceFacts& f) {
   json b = json::object();
   if (f.ai == nullptr) return b;
   for (const AiSlot& s : f.ai->slots) {
     if (job_of_slot(s.slot) == nullptr) continue;
     const JobState st = job_state(*f.ai, s);
-    b[std::string(s.slot)] = json{{"word", st.word}, {"tone", st.tone}};
+    b[std::string(s.slot)] = json{{"word", st.word}, {"tone", st.tone}, {"sentence", job_line(s)}};
   }
   return b;
 }
@@ -744,31 +793,29 @@ std::string budget_seconds(std::uint32_t ms) {
   return text;
 }
 
-// Each card's key-value list: "Same as Conversation" for a job that borrows another's models (PAGES §4.5), then its
-// fixed budgets, read-only (ARCH §11.4: the same in every preset). A member per job.
+// AI › Models' Limits: a row per job, its fixed budgets, read-only (ARCH §11.4: the same in every preset).
 json budgets_body(const SpaceFacts& f) {
-  json b = json::object();
-  if (f.ai == nullptr) return b;
+  if (f.ai == nullptr) return json::object();
+  json rows = json::array();
   for (const AiBudget& budget : f.ai->budgets) {
     if (job_of_slot(budget.slot) == nullptr) continue;
-    json items = json::array();
-    if (const AiSlot* s = slot_of(*f.ai, budget.slot); s != nullptr && !s->same_as.empty()) {
-      items.push_back(item("Models", std::string("Same as ") + job_words(s->same_as)));
-    }
-    items.push_back(item("Longest answer", std::to_string(budget.max_tokens) + " tokens"));
     char temperature[16];
     std::snprintf(temperature, sizeof temperature, "%g", budget.temperature);
-    items.push_back(item("Temperature", temperature));
     std::string first = budget_seconds(budget.first_token_ms);
     if (budget.first_token_local_ms != budget.first_token_ms) {
       first += ", " + budget_seconds(budget.first_token_local_ms) + " on a local server";
     }
-    items.push_back(item("First token within", std::move(first)));
-    items.push_back(item("Whole answer within", budget_seconds(budget.total_ms)));
-    items.push_back(item("Retries", budget.retries == 0 ? std::string("None") : std::to_string(budget.retries)));
-    b[std::string(budget.slot)] = json{{"items", std::move(items)}};
+    rows.push_back(json{{"id", budget.slot}, {"job", job_words(budget.slot)},
+                        {"longest", std::to_string(budget.max_tokens) + " tokens"}, {"temperature", temperature},
+                        {"first", std::move(first)}, {"whole", budget_seconds(budget.total_ms)},
+                        {"retries", budget.retries == 0 ? std::string("None") : std::to_string(budget.retries)}});
   }
-  return b;
+  json columns = json::array({json{{"id", "job"}, {"label", "Job"}}, json{{"id", "longest"}, {"label", "Longest answer"}},
+                              json{{"id", "temperature"}, {"label", "Temperature"}, {"numeric", true}},
+                              json{{"id", "first"}, {"label", "First token within"}},
+                              json{{"id", "whole"}, {"label", "Whole answer within"}},
+                              json{{"id", "retries"}, {"label", "Retries"}}});
+  return json{{"columns", std::move(columns)}, {"rows", std::move(rows)}};
 }
 
 // A count with its noun, "1 file" or "3 files".
@@ -971,26 +1018,21 @@ std::string calls_counted(std::uint64_t n, std::string_view what) {
                    : grouped(n) + " " + std::string(what) + "s");
 }
 
-// One call's cells in a table, Requests' or Home's card's (PAGES' columns): the time, the job, the purpose, the speaker
-// as shown, the provider and the model (Home: the model), the first token, the total, the tokens, the outcome, why in
-// words, the light check's catches (O224) and the text shown (Home: no tokens, no why and no catches), the last three
-// the row's drawer (GraceUI D256); the row's id, the record's, as words (a drawer follows its row by it); and Requests'
-// hidden sort keys, each key left out when the call has no value for it (GraceUI D250: such a row sorts last).
-enum class CallTable : std::uint8_t { Requests, Home };
-
-json call_row(const proto::CallRow& r, CallTable table) {
-  const bool requests = table == CallTable::Requests;
+// One call's cells in Requests' table (PAGES' columns): the time, the job, the purpose, the speaker as shown, the
+// provider and the model, the first token, the total, the tokens, the outcome, why in words, the light check's catches
+// (O224) and the text shown, the last three the row's drawer (GraceUI D256); the row's id, the record's, as words (a
+// drawer follows its row by it); and the table's hidden sort keys, each left out when the call has no value for it
+// (GraceUI D250: such a row sorts last).
+json call_row(const proto::CallRow& r) {
   json row{{"id", std::to_string(r.id)},
            {"time", clock_of(r.at_ms)},
            {"purpose", proto::words(r.purpose)},
            {"outcome", proto::words(r.outcome)}};
-  if (requests) row["at_ms"] = r.at_ms;
+  row["at_ms"] = r.at_ms;
   if (const char* job = job_words(r.slot); *job != '\0') row["slot"] = job;
   if (!r.speaker.empty()) row["speaker"] = r.speaker;
   const std::string model = proto::shown_model(r.model) ? r.model : std::string();  // PV5, as the record has it
-  if (!requests) {
-    if (!model.empty()) row["model"] = model;
-  } else if (!model.empty() && !r.provider.empty()) {
+  if (!model.empty() && !r.provider.empty()) {
     row["provider_model"] = model + " on " + r.provider;
   } else if (!model.empty() || !r.provider.empty()) {
     row["provider_model"] = model.empty() ? r.provider : model;
@@ -998,29 +1040,28 @@ json call_row(const proto::CallRow& r, CallTable table) {
   tone(row, "outcome_tone", outcome_tone(r.outcome));
   if (r.first_token_ms >= 0) {
     row["first_token"] = seconds_of(r.first_token_ms);
-    if (requests) row["first_token_ms"] = r.first_token_ms;
+    row["first_token_ms"] = r.first_token_ms;
   }
   if (r.total_ms >= 0) {
     row["total"] = seconds_of(r.total_ms);
-    if (requests) row["total_ms"] = r.total_ms;
+    row["total_ms"] = r.total_ms;
   }
-  if (requests && r.tokens() >= 0) row["tokens"] = r.tokens();  // a column and its sort key at once
-  if (const char* why = proto::error_words(r.error, r.http_status); requests && *why != '\0') row["why"] = why;
+  if (r.tokens() >= 0) row["tokens"] = r.tokens();  // a column and its sort key at once
+  if (const char* why = proto::error_words(r.error, r.http_status); *why != '\0') row["why"] = why;
   if (!r.text.empty()) row["text"] = r.text;  // the displayed text: a page of it reached the screen (PV4)
-  if (requests) {  // O224: the light check's catches by what came of them, and the keys' short ids, never a word
-    std::string caught;
-    for (std::size_t i = 0; i < proto::kLightEnds; ++i) {
-      if (r.light[i] == 0) continue;
-      if (!caught.empty()) caught += ", ";
-      caught += std::to_string(r.light[i]) + " " + proto::words(static_cast<proto::LightEnd>(i));
-    }
-    if (!caught.empty() && !r.light_ids.empty()) {
-      caught += " (keys";
-      for (const std::string& id : r.light_ids) caught += " " + id;
-      caught += ")";
-    }
-    if (!caught.empty()) row["light"] = std::move(caught);
+  // O224: the light check's catches by what came of them, and the keys' short ids, never a word.
+  std::string caught;
+  for (std::size_t i = 0; i < proto::kLightEnds; ++i) {
+    if (r.light[i] == 0) continue;
+    if (!caught.empty()) caught += ", ";
+    caught += std::to_string(r.light[i]) + " " + proto::words(static_cast<proto::LightEnd>(i));
   }
+  if (!caught.empty() && !r.light_ids.empty()) {
+    caught += " (keys";
+    for (const std::string& id : r.light_ids) caught += " " + id;
+    caught += ")";
+  }
+  if (!caught.empty()) row["light"] = std::move(caught);
   return row;
 }
 
@@ -1049,14 +1090,9 @@ json calls_body(const SpaceFacts& f) {
   if (f.calls == nullptr) return json::object();
   const std::vector<proto::CallRow>& rows = f.calls->rows;
   std::size_t bytes = 2048;  // the columns, the members' names and the brackets, well within
-  json home = json::array();  // Home's card: the newest 20
-  for (std::size_t i = 0; i < rows.size() && i < kCallsHomeRows; ++i) {
-    home.push_back(call_row(rows[i], CallTable::Home));
-    bytes += text_of(home.back()).size() + 1;
-  }
   json requests = json::array();  // AI › Requests: every row kept, newest first
   for (const proto::CallRow& r : rows) {
-    requests.push_back(call_row(r, CallTable::Requests));
+    requests.push_back(call_row(r));
     bytes += text_of(requests.back()).size() + 1;
   }
   // Within GraceUI's frame to a page: past kCallsBodyMax, the oldest rows of Requests give up their texts, then go.
@@ -1077,19 +1113,22 @@ json calls_body(const SpaceFacts& f) {
                                        column("tokens", "Tokens", true), toned_column("outcome", "Outcome", "outcome_tone"),
                                        drawer_column("why", "Why"), drawer_column("light", "Light check"),
                                        drawer_column("text", "Text shown")});
-  json home_columns = json::array({column("time", "Time"), column("slot", "Job"), column("purpose", "Purpose"),
-                                   column("speaker", "Speaker"), column("model", "Model"),
-                                   column("first_token", "First token", true), column("total", "Total", true),
-                                   toned_column("outcome", "Outcome", "outcome_tone"),
-                                   drawer_column("text", "Text shown")});
   json body = json::object();
   body["requests"] = json{{"columns", std::move(requests_columns)}, {"rows", std::move(requests)}};
-  body["home"] = json{{"columns", std::move(home_columns)}, {"rows", std::move(home)}};
   return body;
 }
 
-// The hour's line, Home's and Requests' alike: own-initiative calls in the last hour, and every request the model
-// client sent in it against the bound (budget.requests_per_hour), which counts them all, retries included.
+// Home's one line on the model: how many calls, and whether any failed. The calls themselves are on AI › Payloads.
+std::string calls_words(const proto::CallUsage& u) {
+  if (u.calls == 0) return "No call to a model yet this session.";
+  if (u.calls == 1) return u.failures == 0 ? "1 call to a model this session, and it worked."
+                                           : "1 call to a model this session, and it failed.";
+  return calls_counted(u.calls, "call") + " to a model this session, " +
+         (u.failures == 0 ? "none" : u.failures >= u.calls ? "and all" : grouped(u.failures)) + " failed.";
+}
+
+// Requests' hour: own-initiative calls in the last hour, and every request the model client sent in it against the
+// bound (budget.requests_per_hour), which counts them all, retries included.
 std::string hour_words(const proto::CallUsage& u) {
   std::string words = "In the last hour: " + calls_counted(u.own_initiative_hour, "own-initiative call") + ", and ";
   if (u.bound == 0) return words + calls_counted(u.requests_hour, "request") + " sent.";
@@ -1110,7 +1149,7 @@ json usage_body(const SpaceFacts& f) {
     cost["unit"] = u.cost_calls == 1 ? std::string("by 1 call") : "by " + grouped(u.cost_calls) + " calls";
     tiles.push_back(std::move(cost));
   }
-  return json{{"tiles", std::move(tiles)}, {"sentence", hour_words(u)}};
+  return json{{"tiles", std::move(tiles)}, {"sentence", hour_words(u)}, {"home", {{"sentence", calls_words(u)}}}};
 }
 
 // ---- System › Performance and System › Traces (space.hpp): EldenNet's own figures alone, in our words and numbers.
@@ -1765,7 +1804,6 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   if (topic == "status") return 250;
   if (topic == "system.status") return 1000;
   if (topic == "logs") return 1000;
-  if (topic == "health") return 1000;  // a cooldown counts down each second
   if (topic == "selftest" || topic == "providers") return 250;
   if (topic == kReportTopic) return 1000;  // its readings' count and its log's lines change at every wake
   if (topic == kCallsTopic) return 500;     // a reply's first token, its pages and its end come close together
@@ -1789,7 +1827,6 @@ constexpr std::array<std::string_view, 37> kStates = {
     "system.status",
     "ai.status",
     "providers",
-    "health",
     kJobStates,
     kBudgets,
     kPoolsTopic,
@@ -2894,7 +2931,6 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == "system.status") return system_status_body(facts);
   if (topic == "ai.status") return ai_status_body(facts);
   if (topic == "providers") return providers_body(facts);
-  if (topic == "health") return health_body(facts);
   if (topic == kJobStates) return jobs_body(facts);
   if (topic == kBudgets) return budgets_body(facts);
   if (topic == kPoolsTopic) return pools_body(facts);
@@ -2954,7 +2990,7 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
     }
     return types_member_body(facts.types, key, family == kMomentsFamily, off);
   }
-  if (topic == kNamedList) return Characters::list_body(facts.characters);
+  if (topic == kNamedList) return Characters::list_body(facts.characters, facts.memory);
   if (topic.rfind(std::string(kNamedFamily) + "/", 0) == 0) {
     return Characters::general_body(facts.characters, topic.substr(kNamedFamily.size() + 1));
   }

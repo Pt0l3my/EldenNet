@@ -34,6 +34,8 @@
 
 namespace en::overlay {
 
+struct MemoryFacts;  // memory.hpp's: who has been met
+
 inline constexpr std::string_view kNamedList = "named.list";  // the master list
 inline constexpr std::string_view kNamedFamily = "named";     // its general profiles: named/<key>
 inline constexpr std::string_view kProfilesFamily = "profiles";  // the editor's documents: profiles/<key>
@@ -133,7 +135,9 @@ inline constexpr std::array<std::string_view, 2> kTarnishedDocFields = {"summary
 class Characters {
  public:
   // The topics' bodies (null facts: the list is empty, and a member has no body).
-  [[nodiscard]] static nlohmann::json list_body(const CharacterFacts* facts);
+  // The list's rows stand in their groups' order (GraceUI's [page.master] group): the Tarnished, the people met on the
+  // journey `memory` is on, the player's own characters, and everyone else who can talk.
+  [[nodiscard]] static nlohmann::json list_body(const CharacterFacts* facts, const MemoryFacts* memory = nullptr);
   [[nodiscard]] static nlohmann::json general_body(const CharacterFacts* facts, std::string_view key);
   [[nodiscard]] static nlohmann::json document_body(const CharacterFacts* facts, std::string_view key);
   // The same over an archetype card (types.notes/<key>); empty for a key that is no card's.

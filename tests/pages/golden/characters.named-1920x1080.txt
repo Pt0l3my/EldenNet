@@ -183,15 +183,19 @@ text    ink.hi        340,  86  199x45   clip1 glyphs 9 "Named NPCs"
 text    ink.mute      340, 136  937x25   clip1 glyphs 91 "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201  524x205  r5 clip1
-stroke  rule          340, 201  524x205  r5 w1 clip1
+fill    ground.2      340, 201  524x293  r5 clip1
+stroke  rule          340, 201  524x293  r5 w1 clip1
 text    gold          365, 221   96x20   clip1 glyphs 9 "Named NPCs"
-fill    tint.select   350, 251  504x70   clip1
-fill    gold          350, 251    3x70   clip1
-text    gold.hi       365, 260   75x28   clip1 glyphs 7 "Old Bram"
-text    ink.mute      365, 288  236x25   clip1 glyphs 23 "a ferryman on the grey river"
-text    ink.hi        365, 330   56x28   clip1 glyphs 6 "Ysolde"
-text    ink.mute      365, 358  202x25   clip1 glyphs 20 "a weaver of fishing nets"
+fill    ground.well   365, 251  275x35   r3 clip1
+stroke  edge          365, 251  275x35   r3 w1 clip1
+text    ink.faint     378, 256  135x25   clip1 glyphs 14 "Find a character"
+text    ink.faint     365, 311  182x20   clip1 glyphs 16 "Others who can talk"
+fill    tint.select   350, 339  504x70   clip1
+fill    gold          350, 339    3x70   clip1
+text    gold.hi       365, 348   75x28   clip1 glyphs 7 "Old Bram"
+text    ink.mute      365, 376  236x25   clip1 glyphs 23 "a ferryman on the grey river"
+text    ink.hi        365, 418   56x28   clip1 glyphs 6 "Ysolde"
+text    ink.mute      365, 446  202x25   clip1 glyphs 20 "a weaver of fishing nets"
 text    gold.hi       894, 201   68x22   clip1 glyphs 7 "Profile"
 fill    gold          894, 232   67x3    clip1
 line    rule          894, 235  986x1    clip1
@@ -290,8 +294,8 @@ segment gold         1832,1863    5x5    w2 clip1 v
 segment gold         1832,1868    5x5    r1 w2 clip1 ^
 line    rule          919,1896  936x1    clip1
 text    ink.hi        934,1916   38x28   clip1 glyphs 4 "Home"
-text    ink.mute     1231,1906  565x25   clip1 glyphs 53 "Whether EldenNet is working on this game, what to do if it is not, "
-text    ink.mute     1231,1930  245x25   clip1 glyphs 23 "and what it asked of a model."
+text    ink.mute     1231,1906  572x25   clip1 glyphs 55 "Whether characters can talk with you now, what to do if they can't, "
+text    ink.mute     1231,1930  278x25   clip1 glyphs 28 "and what is happening around you."
 segment gold         1823,1930   14x0    w2 clip1 v
 segment gold         1832,1926    5x5    w2 clip1 v
 segment gold         1832,1930    5x5    r1 w2 clip1 ^
@@ -312,5 +316,5 @@ fill    ground.well   572,1044   42x28   r3
 stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi       347, 248  510x76   r5 w3 clip1
-# 259 items, 9094 vertices, 27417 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi       347, 336  510x76   r5 w3 clip1
+# 263 items, 9286 vertices, 27915 indices, 4 commands; check_draw_list: passes

@@ -201,10 +201,9 @@ segment ink.mute     1843, 379    4x4    w2 clip1 ^
 segment ink.mute     1847, 379    4x4    r1 w2 clip1 v
 text    ink.mute      365, 396  667x25   clip1 glyphs 64 "Each key is kept on this PC, sent to its provider alone, and never shown again."
 text    ink.mute      390, 439   68x25   clip1 glyphs 8 "Provider"
-text    ink.mute      862, 439   34x25   clip1 glyphs 4 "Kind"
-text    ink.mute      920, 439   93x25   clip1 glyphs 10 "Server type"
-text    ink.mute     1079, 439   59x25   clip1 glyphs 7 "Address"
-text    ink.mute     1344, 439   25x25   clip1 glyphs 3 "Key"
+text    ink.mute      862, 439   25x25   clip1 glyphs 3 "Key"
+text    ink.mute      962, 439  110x25   clip1 glyphs 11 "How it stands"
+text    ink.mute     1087, 439   34x25   clip1 glyphs 4 "Jobs"
 line    rule          365, 469 1490x1    clip1
 segment ink.mute      370, 497    4x4    w2 clip1 v
 segment ink.mute      374, 497    4x4    r1 w2 clip1 ^
@@ -213,21 +212,19 @@ fill    rot.fill     1774, 482   81x35   r3 clip1
 text    ink.hi       1789, 487   51x25   clip1 glyphs 6 "Remove"
 stroke  edge         1679, 482   81x35   r3 w1 clip1
 text    ink.hi       1694, 487   51x25   clip1 glyphs 6 "Change"
-text    ink.body      862, 487   42x25   clip1 glyphs 5 "Cloud"
-text    ink.body      920, 487  143x25   clip1 glyphs 17 "OpenAI-compatible"
-text    ink.body     1079, 487  245x25   clip1 glyphs 29 "https://router.example.invali"
-text    ink.body     1079, 512   68x25   clip1 glyphs 8 "d/api/v1"
-text    ink.body     1344, 487   25x25   clip1 glyphs 3 "Set"
+text    ink.body      862, 487   25x25   clip1 glyphs 3 "Set"
+text    moss          962, 487   59x25   clip1 glyphs 7 "Answers"
+text    ink.body     1087, 487  295x25   clip1 glyphs 32 "Conversation, Quick lines, Prepared"
+text    ink.body     1087, 512  135x25   clip1 glyphs 15 "lines, Self-test"
 line    rule          365, 554 1490x1    clip1
 segment ink.mute      370, 582    4x4    w2 clip1 v
 segment ink.mute      374, 582    4x4    r1 w2 clip1 ^
 text    ink.hi        390, 570  103x28   clip1 glyphs 11 "lantern-box"
 fill    rot.fill     1774, 567   81x35   r3 clip1
 text    ink.hi       1789, 572   51x25   clip1 glyphs 6 "Remove"
-text    ink.body      862, 572   42x25   clip1 glyphs 5 "Local"
-text    ink.body      920, 572  143x25   clip1 glyphs 17 "OpenAI-compatible"
-text    ink.body     1079, 572  202x25   clip1 glyphs 24 "http://127.0.0.1:1234/v1"
-text    ink.body     1344, 572   84x25   clip1 glyphs 9 "Not needed"
+text    ink.body      862, 572   84x25   clip1 glyphs 9 "Not needed"
+text    moss          962, 572   59x25   clip1 glyphs 7 "Answers"
+text    ink.body     1087, 572   51x25   clip1 glyphs 6 "Memory"
 line    rule          365, 614 1490x1    clip1
 text    ink.hi        365, 630   56x28   clip1 glyphs 6 "Preset"
 text    ink.mute      365, 702 1468x25   clip1 glyphs 145 "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its "
@@ -268,40 +265,21 @@ line    rule          365,1237 1490x1    clip1
 text    moss          365,1255   51x25   clip1 glyphs 6 "Passed"
 text    ink.body      503,1253  103x28   clip1 glyphs 11 "lantern-box"
 text    ink.mute      626,1255  380x25   clip1 glyphs 38 "Lists 2 models, every job's model among them."
-fill    ground.2      340,1332 1540x228  r5 clip1
-stroke  rule          340,1332 1540x228  r5 w1 clip1
-text    gold          365,1352   58x20   clip1 glyphs 6 "Health"
-segment ink.mute     1843,1360    4x4    w2 clip1 ^
-segment ink.mute     1847,1360    4x4    r1 w2 clip1 v
-text    ink.mute      365,1395   68x25   clip1 glyphs 8 "Provider"
-text    ink.mute      862,1395   42x25   clip1 glyphs 5 "State"
-text    ink.mute     1050,1395  110x25   clip1 glyphs 12 "Last answered"
-text    ink.mute     1288,1395   34x25   clip1 glyphs 4 "Jobs"
-line    rule          365,1425 1490x1    clip1
-text    ink.hi        365,1441   94x28   clip1 glyphs 10 "openrouter"
-text    ink.body      862,1443   59x25   clip1 glyphs 7 "Healthy"
-text    ink.body     1050,1443   59x25   clip1 glyphs 7 "0:11:40"
-text    ink.body     1288,1443  439x25   clip1 glyphs 47 "Conversation, Quick lines, Prepared lines, Self-test"
-line    rule          365,1485 1490x1    clip1
-text    ink.hi        365,1501  103x28   clip1 glyphs 11 "lantern-box"
-text    ink.body      862,1503   59x25   clip1 glyphs 7 "Healthy"
-text    ink.body     1050,1503   59x25   clip1 glyphs 7 "0:11:45"
-text    ink.body     1288,1503   51x25   clip1 glyphs 6 "Memory"
-fill    ground.2      340,1580 1540x175  r5 clip1
-stroke  rule          340,1580 1540x175  r5 w1 clip1
-text    gold          365,1600   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1630 1490x1    clip1
-text    ink.hi        380,1644   56x28   clip1 glyphs 6 "Models"
-text    ink.mute      862,1645  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
-segment gold         1823,1658   14x0    w2 clip1 v
-segment gold         1832,1652    5x5    w2 clip1 v
-segment gold         1832,1658    5x5    r1 w2 clip1 ^
-line    rule          365,1685 1490x1    clip1
-text    ink.hi        380,1699   84x28   clip1 glyphs 9 "Self-test"
-text    ink.mute      862,1700  557x25   clip1 glyphs 55 "Does the model answer fast enough, and in the form EldenNet needs?"
-segment gold         1823,1712   14x0    w2 clip1 v
-segment gold         1832,1708    5x5    w2 clip1 v
-segment gold         1832,1712    5x5    r1 w2 clip1 ^
+fill    ground.2      340,1332 1540x175  r5 clip1
+stroke  rule          340,1332 1540x175  r5 w1 clip1
+text    gold          365,1352   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1382 1490x1    clip1
+text    ink.hi        380,1396   56x28   clip1 glyphs 6 "Models"
+text    ink.mute      862,1397  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
+segment gold         1823,1410   14x0    w2 clip1 v
+segment gold         1832,1404    5x5    w2 clip1 v
+segment gold         1832,1410    5x5    r1 w2 clip1 ^
+line    rule          365,1437 1490x1    clip1
+text    ink.hi        380,1451   84x28   clip1 glyphs 9 "Self-test"
+text    ink.mute      862,1452  557x25   clip1 glyphs 55 "Does the model answer fast enough, and in the form EldenNet needs?"
+segment gold         1823,1464   14x0    w2 clip1 v
+segment gold         1832,1460    5x5    w2 clip1 v
+segment gold         1832,1464    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -319,4 +297,4 @@ stroke  edge          687,1044   42x28   r3 w1
 text    ink.body      695,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     736,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1502, 622  356x82   r5 w3 clip1
-# 272 items, 10028 vertices, 29778 indices, 4 commands; check_draw_list: passes
+# 269 items, 9852 vertices, 29514 indices, 4 commands; check_draw_list: passes

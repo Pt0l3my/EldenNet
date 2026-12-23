@@ -1,125 +1,79 @@
 {
   "ai.budgets": {
-    "bark_live": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "32 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0.9"
-        },
-        {
-          "label": "First token within",
-          "value": "1.5 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "3 s"
-        },
-        {
-          "label": "Retries",
-          "value": "None"
-        }
-      ]
-    },
-    "bark_pool": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "600 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "1"
-        },
-        {
-          "label": "First token within",
-          "value": "15 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "60 s"
-        },
-        {
-          "label": "Retries",
-          "value": "1"
-        }
-      ]
-    },
-    "dialogue": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "140 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0.8"
-        },
-        {
-          "label": "First token within",
-          "value": "6 s, 10 s on a local server"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "20 s"
-        },
-        {
-          "label": "Retries",
-          "value": "None"
-        }
-      ]
-    },
-    "memory": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "500 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0.3"
-        },
-        {
-          "label": "First token within",
-          "value": "20 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "60 s"
-        },
-        {
-          "label": "Retries",
-          "value": "2"
-        }
-      ]
-    },
-    "selftest": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "32 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0"
-        },
-        {
-          "label": "First token within",
-          "value": "10 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "20 s"
-        },
-        {
-          "label": "Retries",
-          "value": "None"
-        }
-      ]
-    }
+    "columns": [
+      {
+        "id": "job",
+        "label": "Job"
+      },
+      {
+        "id": "longest",
+        "label": "Longest answer"
+      },
+      {
+        "id": "temperature",
+        "label": "Temperature",
+        "numeric": true
+      },
+      {
+        "id": "first",
+        "label": "First token within"
+      },
+      {
+        "id": "whole",
+        "label": "Whole answer within"
+      },
+      {
+        "id": "retries",
+        "label": "Retries"
+      }
+    ],
+    "rows": [
+      {
+        "first": "6 s, 10 s on a local server",
+        "id": "dialogue",
+        "job": "Conversation",
+        "longest": "140 tokens",
+        "retries": "None",
+        "temperature": "0.8",
+        "whole": "20 s"
+      },
+      {
+        "first": "1.5 s",
+        "id": "bark_live",
+        "job": "Quick lines",
+        "longest": "32 tokens",
+        "retries": "None",
+        "temperature": "0.9",
+        "whole": "3 s"
+      },
+      {
+        "first": "15 s",
+        "id": "bark_pool",
+        "job": "Prepared lines",
+        "longest": "600 tokens",
+        "retries": "1",
+        "temperature": "1",
+        "whole": "60 s"
+      },
+      {
+        "first": "20 s",
+        "id": "memory",
+        "job": "Memory",
+        "longest": "500 tokens",
+        "retries": "2",
+        "temperature": "0.3",
+        "whole": "60 s"
+      },
+      {
+        "first": "10 s",
+        "id": "selftest",
+        "job": "Self-test",
+        "longest": "32 tokens",
+        "retries": "None",
+        "temperature": "0",
+        "whole": "20 s"
+      }
+    ]
   },
   "ai.choices.bark_live": {
     "choices": []
@@ -179,51 +133,6 @@
     "sentence": "No provider yet: on Providers, add the preset's provider or one of your own."
   },
   "calls": {
-    "home": {
-      "columns": [
-        {
-          "id": "time",
-          "label": "Time"
-        },
-        {
-          "id": "slot",
-          "label": "Job"
-        },
-        {
-          "id": "purpose",
-          "label": "Purpose"
-        },
-        {
-          "id": "speaker",
-          "label": "Speaker"
-        },
-        {
-          "id": "model",
-          "label": "Model"
-        },
-        {
-          "id": "first_token",
-          "label": "First token",
-          "numeric": true
-        },
-        {
-          "id": "total",
-          "label": "Total",
-          "numeric": true
-        },
-        {
-          "id": "outcome",
-          "label": "Outcome",
-          "tone": "outcome_tone"
-        },
-        {
-          "drawer": true,
-          "id": "text",
-          "label": "Text shown"
-        }
-      ],
-      "rows": []
-    },
     "requests": {
       "columns": [
         {
@@ -329,7 +238,7 @@
         "title": "Keys and pad"
       },
       {
-        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · Home's state · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
@@ -752,14 +661,14 @@
           ],
           [
             {
-              "text": "Load your character. When Home's state reads "
+              "text": "Load your character. When the menu's lamp reads "
             },
             {
               "strong": true,
-              "text": "Speaking"
+              "text": "Ready to talk"
             },
             {
-              "text": ", walk up to one of the characters on Characters › Named NPCs. When you are close, a hint shows the talk key: press "
+              "text": ", walk up to one of those on Characters › Named NPCs. When you are close, a hint shows the talk key: press "
             },
             {
               "strong": true,
@@ -874,37 +783,16 @@
   "events.recent": {
     "columns": [
       {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
         "id": "who",
         "label": "Who"
       },
       {
         "id": "what",
         "label": "What"
-      },
-      {
-        "id": "when",
-        "label": "Play time"
-      }
-    ],
-    "rows": []
-  },
-  "health": {
-    "columns": [
-      {
-        "id": "id",
-        "label": "Provider"
-      },
-      {
-        "id": "state",
-        "label": "State"
-      },
-      {
-        "id": "answered",
-        "label": "Last answered"
-      },
-      {
-        "id": "jobs",
-        "label": "Jobs"
       }
     ],
     "rows": []
@@ -974,6 +862,10 @@
   "monitor.events": {
     "columns": [
       {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
         "id": "who",
         "label": "Who"
       },
@@ -982,12 +874,8 @@
         "label": "What"
       },
       {
-        "id": "when",
-        "label": "Play time"
-      },
-      {
         "id": "sort",
-        "label": "Sort"
+        "label": "Kind"
       }
     ],
     "rows": []
@@ -1014,10 +902,6 @@
       {
         "id": "state",
         "label": "Now"
-      },
-      {
-        "id": "disposition",
-        "label": "Disposition"
       }
     ],
     "rows": []
@@ -1100,27 +984,45 @@
         "label": "Provider"
       },
       {
-        "id": "kind",
-        "label": "Kind"
-      },
-      {
-        "id": "type",
-        "label": "Server type"
-      },
-      {
-        "id": "address",
-        "label": "Address"
-      },
-      {
         "id": "key",
         "label": "Key"
       },
       {
-        "id": "requests",
-        "label": "Requests at once",
-        "numeric": true
+        "id": "state",
+        "label": "How it stands",
+        "tone": "state_tone"
       },
       {
+        "id": "jobs",
+        "label": "Jobs"
+      },
+      {
+        "drawer": true,
+        "id": "kind",
+        "label": "Kind"
+      },
+      {
+        "drawer": true,
+        "id": "type",
+        "label": "Server type"
+      },
+      {
+        "drawer": true,
+        "id": "address",
+        "label": "Address"
+      },
+      {
+        "drawer": true,
+        "id": "answered",
+        "label": "Last answered"
+      },
+      {
+        "drawer": true,
+        "id": "requests",
+        "label": "Requests at once"
+      },
+      {
+        "drawer": true,
         "id": "json",
         "label": "JSON answers"
       }
@@ -1270,36 +1172,7 @@
   },
   "status": {
     "ai_paused": false,
-    "items": [
-      {
-        "label": "State",
-        "value": "Starting"
-      },
-      {
-        "label": "Why",
-        "value": "Finding what it reads in the game"
-      },
-      {
-        "label": "EldenNet",
-        "value": "0.1.0"
-      },
-      {
-        "label": "GraceUI",
-        "value": "0.2.12"
-      },
-      {
-        "label": "Game build",
-        "value": "3.14.15.0, recognised, not readable yet"
-      },
-      {
-        "label": "This session",
-        "value": "Under a minute"
-      },
-      {
-        "label": "Pause AI",
-        "value": "Off"
-      }
-    ]
+    "sentence": "EldenNet is starting: finding what it reads in the game."
   },
   "system.performance": {
     "budgets": {
@@ -1430,7 +1303,7 @@
       },
       {
         "label": "Why",
-        "value": "Finding what it reads in the game"
+        "value": "EldenNet is starting: finding what it reads in the game."
       },
       {
         "label": "Start",
@@ -1439,6 +1312,10 @@
       {
         "label": "Game build",
         "value": "3.14.15.0, recognised, not readable yet"
+      },
+      {
+        "label": "This session",
+        "value": "Under a minute"
       }
     ],
     "rows": []
@@ -1515,6 +1392,9 @@
     "rows": []
   },
   "usage": {
+    "home": {
+      "sentence": "No call to a model yet this session."
+    },
     "sentence": "In the last hour: no own-initiative calls, and no requests sent.",
     "tiles": [
       {
@@ -1542,7 +1422,7 @@
   "wizard": {
     "checks": [
       {
-        "detail": "Finding what it reads in the game",
+        "detail": "EldenNet is starting: finding what it reads in the game.",
         "label": "EldenNet on this game",
         "state": "warn"
       },

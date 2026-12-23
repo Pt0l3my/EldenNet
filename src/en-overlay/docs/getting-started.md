@@ -51,7 +51,7 @@ first conversation.
    quickly enough.
 6. Under **Prepared lines**, press **Prepare lines now** to have soldiers' short lines written ahead, or skip the step:
    EldenNet also prepares them while you rest. **Finish** ends the setup.
-7. Load your character. When Home's state reads **Speaking**, walk up to one of the characters on Characters › Named
+7. Load your character. When the menu's lamp reads **Ready to talk**, walk up to one of those on Characters › Named
    NPCs. When you are close, a hint shows the talk key: press **B**, type your line and press **Enter**. **Esc**
    closes the box.
 

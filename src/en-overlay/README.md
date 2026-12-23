@@ -241,8 +241,8 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   Status and Logs, Settings › Developer from the first slice; AI › Providers, Models and Self-test from the second,
   writable from the third on GraceUI 0.2.8's protocol 1.2: D192 to D196; the fourth on GraceUI 0.2.9's D197 and D198;
   the fifth, AI › Models as one card per job, on GraceUI 0.2.12's protocol 1.3: D202), its topics (`settings`,
-  `status`, `errors`, `system.status`, `logs`; `ai.status`, `providers`, `health`, `selftest`, `ai.jobs` for each
-  card's live status and `ai.budgets` for its fixed budgets, a member per job, `ai.pools` for the Prepared lines card's
+  `status`, `errors`, `system.status`, `logs`; `ai.status`, `providers`, `selftest`, `ai.jobs` for each card's live
+  status and line, a member per job, `ai.budgets` for every job's fixed budgets, `ai.pools` for the Prepared lines card's
   state and kinds, `ai.choices.<slot>` for each job's model
   picker, `ai.choices.<slot>.fallback` for its fallback's and `ai.choices.providers` for every provider picker), its
   commands (`settings.set`, `settings.reset`, `selftest.run`, `models.list`, `providers.add`, `providers.remove`,
@@ -265,8 +265,11 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
 - **Projections only** (PAGES §3): each body is built from `SpaceFacts`, EldenNet's own enums (the DLL maps en-core's
   and en-gal's, a switch each), numbers and words, never game text, flags, stages, prompts, model text, paths or names.
   Absence is silent: a fact EldenNet lacks is left out. `status` is the top bar's lamp (`word`, `tone`, `reason`,
-  `page`; no lamp while EldenNet is starting; at L3 "Speaking, in part" in ember and at L4 "Speaking" in moss, each with
-  its reason, words for the owner's review, WHY§422, §442; Dormant over L2 to L4) and Home's Status card (`items`); `errors` Home's Problems (`checks`: the
+  `page`; no lamp while EldenNet is starting; "Ready to talk" in moss at L4 and "Ready to talk, in part" in ember at L3;
+  "Waiting for a model" in ember or "AI paused" in glint at L2; and, dormant over L2 to L4, what it waits for, in glint:
+  "Paused online", "Off for now", "Waiting for a character", "Loading" or "Checking") and Home's How it stands
+  (`sentence`: the reason in full, with how to end a pause, and with the game closed whose memories the pages show and
+  what can be done there); `errors` Home's Problems (`checks`: the
   failed start in the banner's own words with its fix, a read group stopped, a refused settings file);
   `system.status` System › Status's Health (`items`), EldenNet's parts as lamps (`checks`: the start, reading the game,
   the core, a refused providers file with why in words and its line, the anti-cheat watch, the log, the recording
@@ -279,15 +282,17 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   page leads with (PAGES §4.4: inactive, a refused providers file, no provider, no key or a refused one, no healthy
   model for Conversation, the gate, or v0.1's observing; at L3 and L4 "Conversation is ready: NPCs answer when you speak
   to them."; at L1 the banner's own words, O95); `providers` the providers' table (the base URL here
-  alone, PV2; the key column is the row's secret, D194 and D197, its cells "set", "refused" (its last call refused
+  alone, in the row's drawer, PV2; the key column is the row's secret, D194 and D197, its cells "set", "refused" (its last call refused
   for its key, or for want of one), "none" (no key's place and none asked for, or http:// on another computer) or "",
-  never a key; a Remove on each row, D192) and the model list's checks, in words; `health` each provider's state (a
-  key refused, or asked for, among them), when it last answered and its jobs; `ai.jobs` each card's live status
-  (D202), a member per job, `{word, tone}` in the lamp's tones: No model (glint), Failing (rot: its provider's key
+  never a key; How it stands in the lamp's tones, a key refused or asked for among them, and its jobs; when it last
+  answered and its other fields in the drawer; a Remove on each row, D192) and the model list's checks, in words;
+  `ai.jobs` each card's live status (D202) and its line, a member per job, `{word, tone, sentence}`, the line naming its
+  model and its fallback ("As Conversation: ..." for a job that borrows), the word in the lamp's tones: No model
+  (glint), Failing (rot: its provider's key
   refused or asked for), No key yet (glint), Cooling down (ember: its provider rate-limited), Resting after failures
   (ember: every model of the job cooling) or Ready (moss), and no frame at all before the DLL has its facts;
-  `ai.budgets` each card's key-value list, a member per job: "Same as Conversation" for one that borrows, then its fixed
-  budgets from en-llm's slot table (the reserved slots get no card until their features exist, PAGES §4.5);
+  `ai.budgets` Limits, the page's last table: a row per job, its fixed budgets from en-llm's slot table (the reserved
+  slots get no card and no row until their features exist, PAGES §4.5);
   `ai.pools` the Prepared lines card's (PAGES §4.6.2; en-proto's `pools.hpp`, from `Core::pools_view`): its state in
   words (the first that holds of the core's order, then the session's batches and the moments that failed twice) and a
   table of every kind of character that may speak, met or not (G5), with its moments ready and their lines, "Not met
@@ -342,7 +347,7 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   the frame's copy of the value overwritten, and the poll buffer's after each command). An argument of the wrong type is refused as `invalid_value`.
 - **What it publishes and when**: nothing for a topic nobody watches; a state topic when it is watched (again for each
   new watch) and when its body changes, no oftener than its rate (`status`, `providers` and `selftest` 4 a second,
-  `calls` and `traces` twice a second, `system.status`, `system.performance`, `health` and `usage` once a second, the
+  `calls` and `traces` twice a second, `system.status`, `system.performance` and `usage` once a second, the
   rest on change); the logs stream
   from its oldest row held, in batches of 100, then each new row once a second.
 
@@ -482,15 +487,14 @@ en-proto's `CallsView`, `ai_calls()`) and Pause AI as the core holds it (`SpaceF
   Purpose and Outcome; sorted by Time (newest first), First token, Total or Tokens (most first) on each row's hidden
   keys `at_ms`, `first_token_ms`, `total_ms` and `tokens`, a key the call has no value for left out so that it sorts
   last; no search (PV4). Each row carries its `id`, the record's, as words, which the drawer follows.
-- **Home** (live): the Status card's last line, Pause AI "Off" or "On, for this session", and the lead's reason "AI is
-  paused for this session." at L2 when not dormant (en-proto's kAiPausedStatus); and Model calls, a table on `calls`'
-  `home` member, the newest 20 in Requests' words (Time, Job, Purpose, Speaker, Model, First token, Total, Outcome),
-  Text shown in each row's drawer and each row with its call's `id`, with the hour's line under it. Its header has
+- **Home** (live): How it stands, one sentence, in which a pause leads at L2 when not dormant ("AI is paused for this
+  session.", en-proto's kAiPausedStatus, and how to end it) and comes last otherwise; and, at the page's end, Model
+  calls, one line from `usage`'s `home` member: how many calls this session, and whether any failed. Its header has
   Pause AI's switch (GraceUI 0.2.49's D256, PAGES §4.6.1's chip): the quick switch's command and state, `{ id = "pause",
   label = "Pause AI", command = "ai.pause", tone = "secondary", state = { topic = "status", field = "ai_paused" } }`,
   sent by GraceUI as `{"on": ...}` flipped from `status.ai_paused`, "Not known yet" until it comes.
 - **The body's size**: `calls` stays within GraceUI's frame to a page (kCallsBodyMax, 240 KiB, below its 256 KiB):
-  past it, Requests' oldest rows give up their text, then go; Home's card is the newest 20 whatever happens. `calls` is
+  past it, Requests' oldest rows give up their text, then go. `calls` is
   published at most twice a second, `usage` once a second.
 - **Pause AI for this session** (D15): the space's quick switch (`[[space.quick]]`, GraceUI §78's form) and Home's
   header switch (§82's), `ai.pause`
@@ -720,11 +724,11 @@ address, About's slots filled or their rows left out, the list and the documents
 slot changes), Bug report (its form and preview, the parts in plain data, the player's words leading the preview and in
 no other topic, answer, note or log row, scrubbed, refused in words over 2000 characters or with a control character,
 cleared by an empty field, the optional parts' switches and an always part's refusal, the log's newest 30 lines
-scrubbed again, settings without a secret or a path), Requests and Home's card (`tests/calls_fixture.hpp`: PAGES'
-columns and words, the sort keys left out where a call has none, Home's 20 without them, the tiles and the hour's line,
+scrubbed again, settings without a secret or a path), Requests and Home's line (`tests/calls_fixture.hpp`: PAGES'
+columns and words, the sort keys left out where a call has none, the tiles, the hour's line and Home's,
 cost only where reported, nothing without a record, no address, key or path in a frame, a model id shaped like a path
 left out, the body within the frame to a page with the newest text kept), Pause AI (its command handed over, refused
-without a boolean, `status.ai_paused` and the Status card's line, the leads, the self-test and the model list refused
+without a boolean, `status.ai_paused` and Home's sentence, the leads, the self-test and the model list refused
 in en-proto's words), Performance and Traces (`tests/system_fixture.hpp`: the tiles, C3's limits beside the figures with
 a warning over one, the tasks and the storage in words, a kind of step not yet run left out, no frame or memory figure;
 the traces' tiles and sentence against the cloud and the local targets, the 90th percentile only from 10 lines, the

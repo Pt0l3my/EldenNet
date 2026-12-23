@@ -218,111 +218,104 @@ fill    ground.3     1506, 483  348x36   r3 clip1
 text    gold.hi      1566, 489  228x25   clip1 glyphs 24 "Cloud budget, on OpenRouter"
 text    ink.mute     1521, 527  143x25   clip1 glyphs 15 "Cloud, on NanoGPT"
 text    ink.mute     1742, 527   51x25   clip1 glyphs 6 "Custom"
-fill    ground.2      340, 604 1540x328  r5 clip1
-stroke  rule          340, 604 1540x328  r5 w1 clip1
+fill    ground.2      340, 604 1540x303  r5 clip1
+stroke  rule          340, 604 1540x303  r5 w1 clip1
 text    gold          365, 624  134x20   clip1 glyphs 12 "Paste your key"
 segment ink.mute     1843, 632    4x4    w2 clip1 ^
 segment ink.mute     1847, 632    4x4    r1 w2 clip1 v
 text    ink.mute      365, 649 1485x25   clip1 glyphs 139 "A cloud provider's key is made on its own site, and you pay it for what you use: AI › Requests shows what each call cost, where the provider says. Each key is kept on this PC, "
 text    ink.mute      365, 674  422x25   clip1 glyphs 42 "sent to its provider alone, and never shown again."
 text    ink.mute      390, 717   68x25   clip1 glyphs 8 "Provider"
-text    ink.mute      862, 717   34x25   clip1 glyphs 4 "Kind"
-text    ink.mute      920, 717   93x25   clip1 glyphs 10 "Server type"
-text    ink.mute     1079, 717   59x25   clip1 glyphs 7 "Address"
-text    ink.mute     1290, 717   25x25   clip1 glyphs 3 "Key"
-text    ink.mute     1390, 717  135x25   clip1 glyphs 14 "Requests at once"
+text    ink.mute      862, 717   25x25   clip1 glyphs 3 "Key"
+text    ink.mute      962, 717  110x25   clip1 glyphs 11 "How it stands"
+text    ink.mute     1087, 717   34x25   clip1 glyphs 4 "Jobs"
 line    rule          365, 747 1490x1    clip1
 segment ink.mute      370, 775    4x4    w2 clip1 v
 segment ink.mute      374, 775    4x4    r1 w2 clip1 ^
 text    ink.hi        390, 763   94x28   clip1 glyphs 10 "openrouter"
 stroke  edge         1774, 760   81x35   r3 w1 clip1
 text    ink.hi       1789, 765   51x25   clip1 glyphs 6 "Change"
-text    ink.body      862, 765   42x25   clip1 glyphs 5 "Cloud"
-text    ink.body      920, 765  143x25   clip1 glyphs 17 "OpenAI-compatible"
-text    ink.body     1079, 765  194x25   clip1 glyphs 23 "https://router.example."
-text    ink.body     1079, 790  118x25   clip1 glyphs 14 "invalid/api/v1"
-text    ink.body     1290, 765   25x25   clip1 glyphs 3 "Set"
-text    ink.body     1516, 765    8x25   clip1 glyphs 1 "2"
+text    ink.body      862, 765   25x25   clip1 glyphs 3 "Set"
+text    moss          962, 765   59x25   clip1 glyphs 7 "Answers"
+text    ink.body     1087, 765  354x25   clip1 glyphs 38 "Conversation, Quick lines, Prepared lines,"
+text    ink.body     1087, 790   76x25   clip1 glyphs 9 "Self-test"
 line    rule          365, 832 1490x1    clip1
 segment ink.mute      370, 860    4x4    w2 clip1 v
 segment ink.mute      374, 860    4x4    r1 w2 clip1 ^
 text    ink.hi        390, 848  103x28   clip1 glyphs 11 "lantern-box"
-text    ink.body      862, 850   42x25   clip1 glyphs 5 "Local"
-text    ink.body      920, 850  143x25   clip1 glyphs 17 "OpenAI-compatible"
-text    ink.body     1079, 850  194x25   clip1 glyphs 23 "http://127.0.0.1:1234/v"
-text    ink.body     1079, 875    8x25   clip1 glyphs 1 "1"
-text    ink.body     1290, 850   84x25   clip1 glyphs 9 "Not needed"
-text    ink.body     1516, 850    8x25   clip1 glyphs 1 "1"
-fill    ground.2      340, 952 1540x443  r5 clip1
-stroke  rule          340, 952 1540x443  r5 w1 clip1
-text    gold          365, 981  259x20   clip1 glyphs 21 "Or use a server of your own"
-segment ink.mute     1843, 989    4x4    w2 clip1 ^
-segment ink.mute     1847, 989    4x4    r1 w2 clip1 v
-stroke  edge         1697, 974  123x35   r3 w1 clip1
-text    ink.hi       1712, 979   93x25   clip1 glyphs 10 "List models"
-text    ink.mute      365,1015 1418x25   clip1 glyphs 135 "Any server that speaks the OpenAI API, on this PC or on another PC of your home network by its private address: it takes no key. Add it, press List models, then choose "
-text    ink.mute      365,1040  287x25   clip1 glyphs 31 "Conversation's provider and model."
-line    rule          365,1075 1490x1    clip1
-text    ink.hi        365,1091   38x28   clip1 glyphs 4 "Name"
-fill    ground.well  1155,1088  700x35   r3 clip1
-stroke  edge         1155,1088  700x35   r3 w1 clip1
-line    rule          365,1135 1490x1    clip1
-text    ink.hi        365,1151   75x28   clip1 glyphs 7 "Base URL"
-fill    ground.well  1155,1148  700x35   r3 clip1
-stroke  edge         1155,1148  700x35   r3 w1 clip1
-fill    gold         1787,1208   68x40   r3 clip1
-text    on.gold      1807,1214   28x28   clip1 glyphs 3 "Add"
-line    rule          365,1260 1490x1    clip1
-text    ink.hi        365,1276  216x28   clip1 glyphs 22 "Conversation's provider"
-text    gold         1348,1278  127x25   clip1 glyphs 13 "Lives in Models"
-fill    ground.well  1505,1273  350x35   r3 clip1
-stroke  edge         1505,1273  350x35   r3 w1 clip1
-text    ink.body     1536,1278   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1519,1287    4x4    w2 clip1 ^
-segment ink.mute     1519,1290    4x4    r1 w2 clip1 v
-segment ink.mute     1838,1287    4x4    w2 clip1 v
-segment ink.mute     1838,1290    4x4    r1 w2 clip1 ^
-line    rule          365,1320 1490x1    clip1
-text    ink.hi        365,1336  188x28   clip1 glyphs 19 "Conversation's model"
-text    gold         1348,1338  127x25   clip1 glyphs 13 "Lives in Models"
-fill    ground.well  1505,1333  350x35   r3 clip1
-stroke  edge         1505,1333  350x35   r3 w1 clip1
-text    ink.body     1536,1338   59x25   clip1 glyphs 7 "Default"
-segment ink.mute     1519,1347    4x4    w2 clip1 ^
-segment ink.mute     1519,1350    4x4    r1 w2 clip1 v
-segment ink.mute     1838,1347    4x4    w2 clip1 v
-segment ink.mute     1838,1350    4x4    r1 w2 clip1 ^
-stroke  edge          340,1415   78x45   r3 w1 clip1
-text    ink.hi        360,1424   38x28   clip1 glyphs 4 "Back"
-fill    gold         1802,1415   78x45   r3 clip1
-text    on.gold      1822,1424   38x28   clip1 glyphs 4 "Next"
-stroke  edge         1710,1415   78x45   r3 w1 clip1
-text    ink.hi       1730,1424   38x28   clip1 glyphs 4 "Skip"
-fill    ground.2      340,1490 1540x285  r5 clip1
-stroke  rule          340,1490 1540x285  r5 w1 clip1
-text    gold          365,1510   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1540 1490x1    clip1
-text    ink.hi        380,1554   84x28   clip1 glyphs 9 "Interface"
-text    ink.mute      862,1555  608x25   clip1 glyphs 60 "How EldenNet looks in game: its chat box, and where people's lines show."
-segment gold         1823,1568   14x0    w2 clip1 v
-segment gold         1832,1562    5x5    w2 clip1 v
-segment gold         1832,1568    5x5    r1 w2 clip1 ^
-line    rule          365,1595 1490x1    clip1
-text    ink.hi        380,1609  188x28   clip1 glyphs 20 "graceui/graceui.menu"
-segment gold         1823,1622   14x0    w2 clip1 v
-segment gold         1832,1618    5x5    w2 clip1 v
-segment gold         1832,1622    5x5    r1 w2 clip1 ^
-line    rule          365,1650 1490x1    clip1
-text    ink.hi        380,1664  216x28   clip1 glyphs 23 "graceui/graceui.browser"
-segment gold         1823,1678   14x0    w2 clip1 v
-segment gold         1832,1672    5x5    w2 clip1 v
-segment gold         1832,1678    5x5    r1 w2 clip1 ^
-line    rule          365,1705 1490x1    clip1
-text    ink.hi        380,1719   38x28   clip1 glyphs 4 "Docs"
-text    ink.mute      862,1720  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
-segment gold         1823,1732   14x0    w2 clip1 v
-segment gold         1832,1728    5x5    w2 clip1 v
-segment gold         1832,1732    5x5    r1 w2 clip1 ^
+text    ink.body      862, 850   84x25   clip1 glyphs 9 "Not needed"
+text    moss          962, 850   59x25   clip1 glyphs 7 "Answers"
+text    ink.body     1087, 850   51x25   clip1 glyphs 6 "Memory"
+fill    ground.2      340, 927 1540x443  r5 clip1
+stroke  rule          340, 927 1540x443  r5 w1 clip1
+text    gold          365, 956  259x20   clip1 glyphs 21 "Or use a server of your own"
+segment ink.mute     1843, 964    4x4    w2 clip1 ^
+segment ink.mute     1847, 964    4x4    r1 w2 clip1 v
+stroke  edge         1697, 949  123x35   r3 w1 clip1
+text    ink.hi       1712, 954   93x25   clip1 glyphs 10 "List models"
+text    ink.mute      365, 990 1418x25   clip1 glyphs 135 "Any server that speaks the OpenAI API, on this PC or on another PC of your home network by its private address: it takes no key. Add it, press List models, then choose "
+text    ink.mute      365,1015  287x25   clip1 glyphs 31 "Conversation's provider and model."
+line    rule          365,1050 1490x1    clip1
+text    ink.hi        365,1066   38x28   clip1 glyphs 4 "Name"
+fill    ground.well  1155,1063  700x35   r3 clip1
+stroke  edge         1155,1063  700x35   r3 w1 clip1
+line    rule          365,1110 1490x1    clip1
+text    ink.hi        365,1126   75x28   clip1 glyphs 7 "Base URL"
+fill    ground.well  1155,1123  700x35   r3 clip1
+stroke  edge         1155,1123  700x35   r3 w1 clip1
+fill    gold         1787,1183   68x40   r3 clip1
+text    on.gold      1807,1189   28x28   clip1 glyphs 3 "Add"
+line    rule          365,1235 1490x1    clip1
+text    ink.hi        365,1251  216x28   clip1 glyphs 22 "Conversation's provider"
+text    gold         1348,1253  127x25   clip1 glyphs 13 "Lives in Models"
+fill    ground.well  1505,1248  350x35   r3 clip1
+stroke  edge         1505,1248  350x35   r3 w1 clip1
+text    ink.body     1536,1253   59x25   clip1 glyphs 7 "Default"
+segment ink.mute     1519,1262    4x4    w2 clip1 ^
+segment ink.mute     1519,1266    4x4    r1 w2 clip1 v
+segment ink.mute     1838,1262    4x4    w2 clip1 v
+segment ink.mute     1838,1266    4x4    r1 w2 clip1 ^
+line    rule          365,1295 1490x1    clip1
+text    ink.hi        365,1311  188x28   clip1 glyphs 19 "Conversation's model"
+text    gold         1348,1313  127x25   clip1 glyphs 13 "Lives in Models"
+fill    ground.well  1505,1308  350x35   r3 clip1
+stroke  edge         1505,1308  350x35   r3 w1 clip1
+text    ink.body     1536,1313   59x25   clip1 glyphs 7 "Default"
+segment ink.mute     1519,1322    4x4    w2 clip1 ^
+segment ink.mute     1519,1326    4x4    r1 w2 clip1 v
+segment ink.mute     1838,1322    4x4    w2 clip1 v
+segment ink.mute     1838,1326    4x4    r1 w2 clip1 ^
+stroke  edge          340,1390   78x45   r3 w1 clip1
+text    ink.hi        360,1399   38x28   clip1 glyphs 4 "Back"
+fill    gold         1802,1390   78x45   r3 clip1
+text    on.gold      1822,1399   38x28   clip1 glyphs 4 "Next"
+stroke  edge         1710,1390   78x45   r3 w1 clip1
+text    ink.hi       1730,1399   38x28   clip1 glyphs 4 "Skip"
+fill    ground.2      340,1465 1540x285  r5 clip1
+stroke  rule          340,1465 1540x285  r5 w1 clip1
+text    gold          365,1485   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1515 1490x1    clip1
+text    ink.hi        380,1529   84x28   clip1 glyphs 9 "Interface"
+text    ink.mute      862,1530  608x25   clip1 glyphs 60 "How EldenNet looks in game: its chat box, and where people's lines show."
+segment gold         1823,1542   14x0    w2 clip1 v
+segment gold         1832,1538    5x5    w2 clip1 v
+segment gold         1832,1542    5x5    r1 w2 clip1 ^
+line    rule          365,1570 1490x1    clip1
+text    ink.hi        380,1584  188x28   clip1 glyphs 20 "graceui/graceui.menu"
+segment gold         1823,1598   14x0    w2 clip1 v
+segment gold         1832,1592    5x5    w2 clip1 v
+segment gold         1832,1598    5x5    r1 w2 clip1 ^
+line    rule          365,1625 1490x1    clip1
+text    ink.hi        380,1639  216x28   clip1 glyphs 23 "graceui/graceui.browser"
+segment gold         1823,1652   14x0    w2 clip1 v
+segment gold         1832,1648    5x5    w2 clip1 v
+segment gold         1832,1652    5x5    r1 w2 clip1 ^
+line    rule          365,1680 1490x1    clip1
+text    ink.hi        380,1694   38x28   clip1 glyphs 4 "Docs"
+text    ink.mute      862,1695  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
+segment gold         1823,1708   14x0    w2 clip1 v
+segment gold         1832,1702    5x5    w2 clip1 v
+segment gold         1832,1708    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -333,4 +326,4 @@ stroke  edge          474,1044   42x28   r3 w1
 text    ink.body      482,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     523,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1576, 279  247x41   r5 w3 clip1
-# 272 items, 11160 vertices, 32790 indices, 4 commands; check_draw_list: passes
+# 266 items, 11044 vertices, 32616 indices, 4 commands; check_draw_list: passes

@@ -175,8 +175,9 @@ TEST_CASE("saved: with the game closed the pages say so, and nothing of a start,
   const json status = s.body("status", f);
   CHECK(status["word"] == "Game closed");
   CHECK_FALSE(status.contains("ai_paused"));
-  CHECK(status["items"].back() ==
-        json{{"label", "Saved character"}, {"value", "Slot 1, last played 27 November 2026, 14:05"}});
+  CHECK(status["sentence"].get<std::string>().find("Shown now: Slot 1, last played 27 November 2026, 14:05.") !=
+        std::string::npos);
+  CHECK(status["sentence"].get<std::string>().find("write your notes on characters") != std::string::npos);
   const json system = s.body("system.status", f);
   CHECK(system["items"].back() == json{{"label", "Game build, last played"}, {"value", "3.14.15.0"}});
   const json report = s.body("report", f);

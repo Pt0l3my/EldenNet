@@ -1982,13 +1982,17 @@ def check_graceui_pages(r):
     need(spaces.get("eldennet", {}).get("increment") == "0.4" and spaces["eldennet"].get("version") == "0.1.0",
          "the welcome named %s" % sorted(spaces), failures)
     status = body("status")
-    items = {i.get("label"): i.get("value") for i in status.get("items", [])}
-    need(status.get("word") == "Dormant" and status.get("tone") == "glint" and status.get("page") == "system.status" and
+    items = {i.get("label"): i.get("value") for i in body("system.status").get("items", [])}
+    need(status.get("word") == "Waiting for a character" and status.get("tone") == "glint" and
+         status.get("page") == "system.status" and
          "title screen" in status.get("reason", ""), "the status lamp: %s" % {k: status.get(k) for k in
                                                                               ("word", "tone", "page", "reason")},
          failures)
-    need(items.get("EldenNet") == "0.1.0" and items.get("Game build") == "3.14.15.0, supported" and
-         items.get("GraceUI") == graceui_version(r)[0], "Home's Status card: %s" % items, failures)
+    # Home's How it stands is one sentence; the versions and the session are System › Status's.
+    need(status.get("sentence") == "At the title screen: EldenNet waits until a character is loaded." and
+         "items" not in status, "Home's How it stands: %s" % status, failures)
+    need(items.get("Game build") == "3.14.15.0, supported" and items.get("This session"),
+         "System › Status's state: %s" % items, failures)
     need(body("errors").get("checks") == [], "Problems: %s" % body("errors"), failures)
     parts = {c.get("label"): c.get("state") for c in body("system.status").get("checks", [])}
     need(parts.get("Start") == "pass" and parts.get("Reading the game") == "pass" and parts.get("Recording") == "pass" and
@@ -1997,7 +2001,8 @@ def check_graceui_pages(r):
          len(body("system.status").get("rows", [])), failures)
     # System › Status's Compatibility tab reads the topic's `compatibility` member (GraceUI D185's props.field).
     compatibility = [c.get("label") for c in body("system.status").get("compatibility", {}).get("checks", [])]
-    need("Game build 3.14.15.0" in compatibility and "EldenNet 0.1.0" in compatibility,
+    need("Game build 3.14.15.0" in compatibility and "EldenNet 0.1.0" in compatibility and
+         "GraceUI %s" % graceui_version(r)[0] in compatibility,
          "Compatibility: %s" % compatibility, failures)
     logs = d.get("logs", {})
     lines = [row.get("line", "") for row in logs.get("rows", [])]
@@ -2577,8 +2582,8 @@ case("launcher-eldennet-graceui-plain", LGAME + ["--dll", "{eldennetdll}", "--co
 # EldenNet's AI pages (S11.4.a's second to fourth slices; PAGES §4.6.2), at the title screen, against a fake model
 # server of the tests' own on loopback (tests/pages/fake_models.py) with invented models, which the models.toml installed
 # beside the DLL names for the Cloud budget preset's provider. A browser of the tests' own adds the preset's provider and
-# sets a wrong invented key on its row (GraceUI D194), whose model list is refused: the row reads Refused (D197) and
-# Health and the lead say why; sets the right key, runs the self-test once the gate allows network and lists the models;
+# sets a wrong invented key on its row (GraceUI D194), whose model list is refused: the row reads Refused (D197) and,
+# with the lead, says why; sets the right key, runs the self-test once the gate allows network and lists the models;
 # adds a server of its own on this PC through the form (D195), refused first for a public address over http:// and for
 # one holding a password, whose row reads Not needed (D197) and takes no key, and lists again (that server takes none);
 # gives Prepared lines that provider (refused first for one not in the file), whose list lacks the job's model, so it
@@ -2586,24 +2591,25 @@ case("launcher-eldennet-graceui-plain", LGAME + ["--dll", "{eldennetdll}", "--co
 # job's rows alone (D198); and is refused Remove on a row unconfirmed (GraceUI's server) and on providers jobs use
 # (EldenNet's words). Then GraceUI's menu opens AI › Providers (F5, Page Down), which draws Set and Not needed, tries
 # Remove on the server of its own (Up to it, Enter twice: D192), refused, opens Models, steps Memory's provider picker
-# on to that server (Down to it, →) and its model picker on to the first of its models (Down, →), whose help ends with
-# the default in words, and runs the self-test from Self-test's header action (Enter). Then the browser sees both jobs'
+# on to that server (Down to it past the cards, Enter on its Advanced, Down, →) and its model picker on to the first of
+# its models (Down, →), whose help ends with the default in words, and runs the self-test from Self-test's header action (Enter). Then the browser sees both jobs'
 # rows changed, resets each job (one by its model row, one by its provider row), sees no row changed, removes the server
 # of its own, chooses the NanoGPT preset, whose provider joins, and removes the unused one with its key, confirmed. Both
 # keys' values must then be nowhere: no topic, log line, recording, report or file.
 # On Providers, Up once from the preset's shortcut, the page's first focus since GraceUI 0.2.55 (D262: its body's first
 # control, never a header action; Add was it before), to the server of its own's Remove, the row's stop before it.
-# On Models, Down 20 times from the preset to Memory's provider: each card's head and its four rows (GraceUI D202), in
-# Prepared lines two stops more, its header button and its number of batches, and one press that reads on through its
-# table, longer than the screen's room (D383).
+# On Models, Down 11 times from the preset to Memory's Advanced: each card's head and its Advanced, the four rows behind
+# it folded (GR89's point 28), in Prepared lines two stops more, its header button and its number of batches, and one
+# press that reads on through its table (D383). Enter opens Memory's, and Down is its provider.
 # On Self-test, Up once from its first section's label (its first focus since D262) to its header action, Run.
 AI_KEYS = ("3120:f5,3240:next,3360:up,3600:return,3660:return,"
            "3780:next,"
-           + ",".join("%d:down" % (3900 + 28 * i) for i in range(20)) + ",4500:right,4620:down,4680:left,4800:next,"
+           + ",".join("%d:down" % (3900 + 28 * i) for i in range(11)) + ",4260:return,4320:down,"
+           "4500:right,4620:down,4680:left,4800:next,"
            "4830:up,4920:return,5400:f5")
 # The early reports name GraceUI's server to the browser (grace_port), so that its first part ends long before the menu's
 # presses need the provider it adds.
-AI_REPORTS = "600,900,1200,1500,1800,2460,3060,3180,3300,3540,3720,3840,4440,4560,4740,4860,5340,5460"
+AI_REPORTS = "600,900,1200,1500,1800,2460,3060,3180,3300,3540,3720,3840,4230,4440,4560,4740,4860,5340,5460"
 AI_SETTINGS = 'schema = 2\ndebug = { panel = true, record_sessions = true, log_level = "debug" }\n'
 AI_MODELS = ["invented-talker-small", "invented-talker-large", "invented-keeper"]
 AI_OWN = "lantern-box"  # the provider of the case's own: an invented name, on the fake server's own path
@@ -2620,8 +2626,8 @@ def install_ai(paths):
     AI_RUNS[paths["case"]] = {"key": key, "wrong": wrong, "server": server}
     # What the menu's report looks for (GraceUI_Test_MenuShows, at most four texts): a fragment both keys hold, which it
     # must never draw, and texts of the pages' that it must: a row's key state (D197; its status alone in its slot, its
-    # label Key in the table's header, since GraceUI 0.2.53's D260), a card's chip and a card's live status (D202).
-    paths["text_ai_shows"] = "|".join((key[12:24], "Not needed", "bark_pool", "Ready"))
+    # label Key in the table's header, since GraceUI 0.2.53's D260), a card's line on its model and its live status (D202).
+    paths["text_ai_shows"] = "|".join((key[12:24], "Not needed", "As Conversation", "Ready"))
     content = os.path.join(paths["endir"], "content", "eldenring")
     os.makedirs(content)
     with open(os.path.join(content, "models.toml"), "w") as f:
@@ -2671,7 +2677,7 @@ def browse_ai(paths, out):
     try:
         view = browser.Browser(port, timeout=10)
         out["welcome"] = view.welcome
-        for topic in ("settings", "ai.status", "providers", "health", "ai.jobs", "ai.budgets", "selftest",
+        for topic in ("settings", "ai.status", "providers", "ai.jobs", "ai.budgets", "selftest",
                       "ai.choices.bark_pool", "ai.choices.providers", "ai.choices.dialogue.fallback", "pages"):
             view.sub(E, topic)
         out["pages"] = view.wait(E, "pages", lambda b: bool(b.get("pages")))
@@ -2683,7 +2689,7 @@ def browse_ai(paths, out):
         out["jobs_no_key"] = view.wait(E, "ai.jobs", lambda b: word(b, "dialogue") == "No key yet", timeout=15)
         # A wrong key on the provider's row (D194): its cell says "set", never the key; the model list, once the gate
         # allows network (at the title, after 5 s of clean readings), is refused for it: the row reads "refused"
-        # (D197), Health and the lead say why, and the provider is no job's choice meanwhile.
+        # (D197) and it and the lead say why, and the provider is no job's choice meanwhile.
         out["set_wrong"] = view.command(E, "providers.key", {"id": "openrouter", "value": run["wrong"]})
         out["with_wrong"] = view.wait(E, "providers", lambda b: row_of(b, "openrouter").get("key") == "set", timeout=15)
         tries, answer, give_up = 0, {}, time.monotonic() + 60
@@ -2696,8 +2702,6 @@ def browse_ai(paths, out):
         out["list_wrong"], out["list_wrong_tries"] = answer, tries
         out["refused"] = view.wait(E, "providers", lambda b: row_of(b, "openrouter").get("key") == "refused",
                                    timeout=30)
-        out["refused_health"] = view.wait(E, "health", lambda b: row_of(b, "openrouter").get("state", "")
-                                          .startswith("Failing"), timeout=15)
         out["refused_status"] = view.wait(E, "ai.status", lambda b: "refused its key" in b.get("sentence", ""),
                                           timeout=15)
         out["refused_choices"] = view.wait(E, "ai.choices.providers", lambda b: b.get("choices") == [], timeout=15)
@@ -2799,8 +2803,8 @@ def browse_ai(paths, out):
         out["fallback_default"] = view.command(E, "settings.set", {"key": "slots.dialogue.fallback", "value": ""})
         out["changed_none"] = view.wait(E, "settings", lambda b: changed(b) == [], timeout=15)
         out["reset"] = values(out["changed_none"])
-        out["budgets_reset"] = view.wait(E, "ai.budgets", lambda b: b.get("bark_pool", {}).get("items", [{}])[0] ==
-                                         {"label": "Models", "value": "Same as Conversation"}, timeout=15)
+        out["jobs_reset"] = view.wait(E, "ai.jobs", lambda b: b.get("bark_pool", {}).get("sentence", "").startswith(
+            "As Conversation: "), timeout=15)
         out["remove_own"] = view.command(E, "providers.remove", {"id": AI_OWN, "confirm": True})
         out["own_gone"] = view.wait(E, "providers", lambda b: len(rows(b)) == 1, timeout=15)
         out["preset"] = view.command(E, "settings.set", {"key": "ai.preset", "value": "cloud-nanogpt"})
@@ -2808,7 +2812,7 @@ def browse_ai(paths, out):
         out["remove"] = view.command(E, "providers.remove", {"id": "openrouter", "confirm": True})
         out["one"] = view.wait(E, "providers", lambda b: len(rows(b)) == 1, timeout=15)
         out["jobs"] = view.latest.get((E, "ai.jobs"))
-        out["health"] = view.latest.get((E, "health"))
+        out["budgets"] = view.latest.get((E, "ai.budgets"))
     except (browser.BrowserError, OSError, ValueError, KeyError, IndexError) as e:
         out["error"] = repr(e)
     finally:
@@ -2848,17 +2852,19 @@ def check_graceui_ai(r):
     spaces = {s.get("id"): s for s in d.get("welcome", {}).get("spaces", [])}
     need(spaces.get("eldennet", {}).get("increment") == "0.4", "the welcome named %s" % sorted(spaces), failures)
     # AI › Models as the browser view has it (GraceUI's pages topic, D169): one card per job, in PAGES' order, each with
-    # its slot as its chip and its live status from ai.jobs (D202), and no Jobs table.
+    # its live status from ai.jobs (D202), its line on the job's model in sight and its rows behind Advanced; the limits
+    # one table at the end.
     models = next((pg for pg in body("pages").get("pages", []) if pg.get("id") == "ai.models"), {})
-    cards = [(s.get("id"), s.get("title"), s.get("chip"), (s.get("status") or {}).get("topic"),
-              (s.get("status") or {}).get("field")) for s in models.get("sections", []) if "chip" in s]
-    need(cards == [(slot, title, slot, "ai.jobs", slot) for slot, title in (
+    cards = [(s.get("id"), s.get("title"), (s.get("status") or {}).get("topic"), (s.get("status") or {}).get("field"),
+              (s.get("blocks") or [{}])[0].get("component"), len((s.get("advanced") or [{}])[0].get("keys", [])))
+             for s in models.get("sections", []) if "status" in s]
+    need(cards == [(slot, title, "ai.jobs", slot, "computed_sentence", 4) for slot, title in (
         ("dialogue", "Conversation"), ("bark_live", "Quick lines"), ("bark_pool", "Prepared lines"),
         ("memory", "Memory"), ("selftest", "Self-test"))], "the Models page's cards: %s" % cards, failures)
     # The page data's minor: the floor's, protocol 1.22's (GraceUI D277: the rail's icons).
     need(body("pages").get("minor") == pages_minor() and
          [s.get("id") for s in models.get("sections", [])][:2] == ["now", "preset"] and
-         len(models.get("sections", [])) == 7, "the Models page's sections: %s (minor %s)" %
+         [s.get("id") for s in models.get("sections", [])][7:] == ["limits"], "the Models page's sections: %s (minor %s)" %
          ([s.get("id") for s in models.get("sections", [])], body("pages").get("minor")), failures)
     need(body("first_status").get("sentence", "").startswith("No provider yet"),
          "the first lead: %s" % body("first_status"), failures)
@@ -2867,30 +2873,40 @@ def check_graceui_ai(r):
     added = body("added").get("rows", [{}])[0]
     need(added.get("id") == "openrouter" and added.get("key") == "" and added.get("kind") == "Cloud",
          "the provider added: %s" % added, failures)
-    # A wrong key: set, then refused by the model list (D197's Refused), Health and the lead saying why.
+    # A wrong key: set, then refused by the model list (D197's Refused), its row and the lead saying why.
     need(d.get("set_wrong", {}).get("ok") is True and row_of(body("with_wrong"), "openrouter").get("key") == "set",
          "the wrong key set on its row: %s" % d.get("set_wrong"), failures)
     need(d.get("list_wrong", {}).get("ok") is True, "models.list with the wrong key: %s after %s tries" %
          (d.get("list_wrong"), d.get("list_wrong_tries")), failures)
     need(row_of(body("refused"), "openrouter").get("key") == "refused", "the refused key's row: %s" %
          row_of(body("refused"), "openrouter"), failures)
-    need(row_of(body("refused_health"), "openrouter").get("state") == "Failing: it refused its key",
-         "Health on a refused key: %s" % body("refused_health"), failures)
+    need(row_of(body("refused"), "openrouter").get("state") == "Failing: it refused its key",
+         "How it stands on a refused key: %s" % row_of(body("refused"), "openrouter"), failures)
     need(body("refused_status").get("sentence") ==
          "openrouter refused its key: paste it again on its row on Providers.",
          "the lead on a refused key: %s" % body("refused_status"), failures)
     need(body("refused_choices").get("choices") == [], "a refused provider is a job's choice: %s" %
          body("refused_choices"), failures)
     # A card's status, as its provider fails and recovers: no key yet, failing on the refused key, ready on the right one.
-    need(body("jobs_no_key").get("dialogue") == {"word": "No key yet", "tone": "glint"} and
-         body("jobs_no_key").get("memory") == {"word": "No key yet", "tone": "glint"},
+    status_of = lambda b, slot: (b.get(slot, {}).get("word"), b.get(slot, {}).get("tone"))
+    need(status_of(body("jobs_no_key"), "dialogue") == ("No key yet", "glint") and
+         status_of(body("jobs_no_key"), "memory") == ("No key yet", "glint"),
          "the cards' status with no key: %s" % body("jobs_no_key"), failures)
-    need(body("jobs_failing").get("dialogue") == {"word": "Failing", "tone": "rot"} and
-         body("jobs_failing").get("selftest") == {"word": "Failing", "tone": "rot"},
+    need(status_of(body("jobs_failing"), "dialogue") == ("Failing", "rot") and
+         status_of(body("jobs_failing"), "selftest") == ("Failing", "rot"),
          "the cards' status on a refused key: %s" % body("jobs_failing"), failures)
-    need(all(body("jobs_ready").get(slot) == {"word": "Ready", "tone": "moss"} for slot in
+    need(all(status_of(body("jobs_ready"), slot) == ("Ready", "moss") for slot in
              ("dialogue", "bark_live", "bark_pool", "memory", "selftest")),
          "the cards' status with the right key: %s" % body("jobs_ready"), failures)
+    # Each card's line: which model does the job, which stands in, and whose models it borrows.
+    lines = {slot: body("jobs_ready").get(slot, {}).get("sentence") for slot in ("dialogue", "memory", "selftest")}
+    need(lines["dialogue"] == "invented-talker-small on openrouter; if it fails, invented-talker-large." and
+         lines["memory"].startswith("invented-keeper on openrouter") and
+         lines["selftest"].startswith("As Conversation: invented-talker-small on openrouter"),
+         "the cards' lines: %s" % lines, failures)
+    need([x.get("job") for x in body("budgets").get("rows", [])] == ["Conversation", "Quick lines", "Prepared lines",
+                                                                    "Memory", "Self-test"],
+         "the limits' table: %s" % body("budgets").get("rows"), failures)
     need(d.get("set_key", {}).get("ok") is True and "body" not in d.get("set_key", {}),
          "the key set on its row: %s" % d.get("set_key"), failures)
     need(row_of(body("with_key"), "openrouter").get("key") == "set", "the key's status", failures)
@@ -2992,7 +3008,7 @@ def check_graceui_ai(r):
          back.get("slots.dialogue.fallback") == "invented-talker-large" and
          back.get("slots.dialogue.fallback_provider") == "openrouter",
          "the jobs after the resets: %s" % {k: v for k, v in back.items() if k.startswith("slots.")}, failures)
-    need("budgets_reset" in d, "Prepared lines' card never said Same as Conversation again", failures)
+    need("jobs_reset" in d, "Prepared lines' card never said As Conversation again", failures)
     need(d.get("remove_own", {}).get("ok") is True and len(body("own_gone").get("rows", [])) == 1,
          "Remove of the server of the case's own: %s" % d.get("remove_own"), failures)
     need(d.get("preset", {}).get("ok") is True, "the NanoGPT preset: %s" % d.get("preset"), failures)
@@ -3008,8 +3024,8 @@ def check_graceui_ai(r):
          "the fake server answered %s" % counts, failures)
     # In game: F5's menu on Home; AI › Providers, which draws a row's key as Not needed, never a key's fragment; Up to
     # the server of the case's own's Remove, Enter twice, refused (a job uses it); Models, Down past each card's head and
-    # rows to Memory's provider picker, →, Down to its model picker, ←, the cards drawing a chip and a live status
-    # (D202); Self-test's Run self-test. The menu watched the pages' topics.
+    # its Advanced to Memory's, which Enter opens, Down to its provider picker, →, Down to its model picker, ←, the cards
+    # drawing their lines and a live status (D202); Self-test's Run self-test. The menu watched the pages' topics.
     failures += (want_grace(r, 3060, eldennet=1, server=1, spaces=1, menu_open=0) +
                  want_grace(r, 3180, menu_open=1, menu_page="home") +
                  want_grace(r, 3300, menu_open=1, menu_page="ai.providers", menu_focused="shortcut:ai.preset",
@@ -3019,6 +3035,7 @@ def check_graceui_ai(r):
                  want_grace(r, 3720, menu_open=1, menu_page="ai.providers", menu_refusals=1) +
                  want_grace(r, 3840, menu_open=1, menu_page="ai.models", menu_focused="setting:ai.preset",
                             shows="0011") +
+                 want_grace(r, 4230, menu_open=1, menu_page="ai.models", menu_focused="advanced:memory") +
                  want_grace(r, 4440, menu_open=1, menu_page="ai.models",
                             menu_focused="setting:slots.memory.provider") +
                  want_grace(r, 4560, menu_open=1, menu_page="ai.models", menu_refusals=1) +
@@ -3246,7 +3263,7 @@ case("launcher-eldennet-graceui-talk-paused", LGAME + ["--dll", "{eldennetdll}",
 # server of the tests' own on this PC that takes no key (providers.toml names its path for the dialogue slot). A browser
 # of the tests' own reads the page data's quick switch (Pause AI, its state status.ai_paused, living on Home) and the
 # live pages, sends the switch's command, ai.pause {"on": true}, as GraceUI's quick switches do, and sees
-# status.ai_paused flip and Home's Status card say so; the self-test and the model list are refused in en-proto's words,
+# status.ai_paused flip and Home's How it stands say so; the self-test and the model list are refused in en-proto's words,
 # and the model server is asked nothing. Then ai.pause {"on": false}: the state flips back, and a model list, once the
 # gate allows network, reaches the server and joins the calls' record as a model list's row. Last, Home's header switch
 # (GraceUI D256), read from the page data: its command sent as GraceUI sends it, {"on": ...} flipped from what
@@ -3286,7 +3303,8 @@ def browse_pause(paths, out):
         for topic in ("pages", "status", "ai.status", "calls", "usage"):
             view.sub(E, topic)
         out["pages"] = view.wait(E, "pages", lambda b: bool(b.get("pages")))
-        out["before"] = view.wait(E, "status", lambda b: paused(b) is False, timeout=30)
+        out["before"] = view.wait(E, "status", lambda b: paused(b) is False and "title screen" in b.get("sentence", ""),
+                                  timeout=30)
         out["asked_before"] = server.snapshot()
         out["calls_before"] = view.wait(E, "calls", lambda b: "requests" in b, timeout=15)
         out["on"] = view.command(E, "ai.pause", {"on": True})
@@ -3346,12 +3364,12 @@ def check_graceui_pause(r):
           "history.world", "encyclopedia", "tools.monitor", "tools.workshop"],
          "the live pages: %s" % [pg.get("id") for pg in pages.get("pages", []) if pg.get("live")], failures)
     need("ai.pause" not in pages.get("sensitive_commands", []), "ai.pause is sensitive", failures)
-    items = lambda b: {i.get("label"): i.get("value") for i in (b or {}).get("items", [])}
-    need(items(d.get("before")).get("Pause AI") == "Off", "the Status card before: %s" % items(d.get("before")),
-         failures)
+    stands = lambda name: (d.get(name) or {}).get("sentence", "")
+    at_title = "At the title screen: EldenNet waits until a character is loaded."
+    need(stands("before") == at_title, "How it stands before: %s" % stands("before"), failures)
     need(d.get("on", {}).get("ok") is True, "ai.pause on: %s" % d.get("on"), failures)
-    need(items(d.get("paused")).get("Pause AI") == "On, for this session",
-         "the Status card while paused: %s" % items(d.get("paused")), failures)
+    need(stands("paused") == at_title + " AI is paused for this session.",
+         "How it stands while paused: %s" % stands("paused"), failures)
     need((d.get("selftest") or {}).get("error") == "not_now" and (d.get("selftest") or {}).get("detail") ==
          PAUSE_SELFTEST, "selftest.run while paused: %s" % d.get("selftest"), failures)
     need((d.get("list") or {}).get("error") == "not_now" and (d.get("list") or {}).get("detail") == PAUSE_LIST,
@@ -3363,8 +3381,7 @@ def check_graceui_pause(r):
     need(ids(d.get("calls_paused")) == ids(d.get("calls_before")),
          "a call recorded while paused: %s" % d.get("calls_paused"), failures)
     need(d.get("off", {}).get("ok") is True, "ai.pause off: %s" % d.get("off"), failures)
-    need(items(d.get("resumed")).get("Pause AI") == "Off", "the Status card after: %s" % items(d.get("resumed")),
-         failures)
+    need(stands("resumed") == at_title, "How it stands after: %s" % stands("resumed"), failures)
     need((d.get("list_after") or {}).get("ok") is True, "models.list after: %s after %s tries" %
          (d.get("list_after"), d.get("list_tries")), failures)
     need((d.get("asked_after") or {}).get("open_models", 0) >= 1, "the model server after: %s" % d.get("asked_after"),
@@ -3407,7 +3424,7 @@ case("launcher-eldennet-graceui-pause", LGAME + ["--dll", "{eldennetdll}", "--co
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=240,
      prepare=install_eldennet(TALK_SETTINGS, then=install_pause), during=browse_pause, check=check_graceui_pause,
      what="Pause AI for this session from a browser, by the quick switch's command (GraceUI D252): status.ai_paused "
-          "and Home's Status card flip, the self-test and the model list are refused in en-proto's words and the "
+          "and Home's How it stands flip, the self-test and the model list are refused in en-proto's words and the "
           "local model server is asked nothing; resumed, the state flips back and a model list reaches the server "
           "and the calls' record; then on and off by Home's header switch (D256), status.ai_paused following")
 
@@ -3583,9 +3600,9 @@ def check_talk_calls(r):
     need(row.get("text") and shown.startswith(row["text"].split(" ")[0]) and
          all(word in shown.split() for word in row.get("text", "").split()), "the reply's text: %r" % row.get("text"),
          failures)
-    home = next((x for x in (d.get("calls") or {}).get("home", {}).get("rows", []) if x.get("purpose") == "reply"), {})
-    need(home.get("text") == row.get("text") and home.get("model") == "invented-lantern-a",
-         "Home's card's row: %s" % home, failures)
+    home = (d.get("usage") or {}).get("home", {}).get("sentence", "")
+    need(re.match(r"^([0-9]+ calls? to a model this session, (and it worked|none failed)\.)$", home) is not None,
+         "Home's line on the calls: %s" % home, failures)
     tiles = {t.get("label"): t.get("value") for t in (d.get("usage") or {}).get("tiles", [])}
     need(int(tiles.get("Tokens in", "0").replace(",", "")) >= 24 and "Cost reported" not in tiles,
          "the tiles: %s" % tiles, failures)
@@ -5728,7 +5745,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
      env=dict(GRACE_ENV, FAKEGAME_SHOWS="{text_ai_shows}"), timeout=300,
      prepare=install_eldennet(AI_SETTINGS, then=install_ai), during=browse_ai, check=check_graceui_ai,
      what="EldenNet's AI pages through GraceUI 0.2.126 against a fake model server on loopback: AI › Models as one "
-          "card per job with its chip and live status, a provider added from its preset (No key yet), a wrong key on "
+          "card per job with its live status and its line, a provider added from its preset (No key yet), a wrong key on "
           "its row refused (Refused; the cards Failing) and the right one set (Ready), a server of the case's own "
           "on this PC from the form (Not needed, no key), the self-test and the model lists, a job given that server "
           "and a model from its list, Conversation's fallback on it, the changed mark on each card's own rows alone, "

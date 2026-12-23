@@ -173,99 +173,79 @@ text    ink.faint    1804,  15   76x25   glyphs 7 "F5  Close"
 fill    ground.well  1626,  10  148x35   r3
 text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
 line    rule          300,  55 1620x1   
-text    ink.hi        340,  66  298x45   clip1 glyphs 13 "Set up EldenNet"
-text    ink.mute      340, 116  734x25   clip1 glyphs 71 "A few short steps: what EldenNet does, your AI provider, a short test, and how to talk."
-line    rule.strong   340, 156 1540x1    clip1
-diamond gold.deep     340, 151   11x11   w1 clip1
-stroke  gold.deep     340, 178   28x28   r14 w2 clip1
-segment gold          348, 193    5x5    w2 clip1 v
-segment gold          352, 187    8x10   r1 w2 clip1 ^
-text    ink.mute      378, 181  155x22   clip1 glyphs 14 "Before you begin"
-circle  gold          562, 178   28x28   clip1
-text    on.gold       572, 180    8x25   clip1 glyphs 1 "2"
-text    gold.hi       600, 181   87x22   clip1 glyphs 8 "This game"
-fill    gold          600, 212   86x3    clip1
-stroke  edge          716, 178   28x28   r14 w2 clip1
-text    ink.faint     726, 180    8x25   clip1 glyphs 1 "3"
-text    ink.faint     754, 181  126x22   clip1 glyphs 12 "Your provider"
-stroke  edge          910, 178   28x28   r14 w2 clip1
-text    ink.faint     920, 180    8x25   clip1 glyphs 1 "4"
-text    ink.faint     948, 181  116x22   clip1 glyphs 10 "A short test"
-stroke  edge         1093, 178   28x28   r14 w2 clip1
-text    ink.faint    1103, 180    8x25   clip1 glyphs 1 "5"
-text    ink.faint    1131, 181  136x22   clip1 glyphs 13 "Prepared lines"
-stroke  edge         1296, 178   28x28   r14 w2 clip1
-text    ink.faint    1306, 180    8x25   clip1 glyphs 1 "6"
-text    ink.faint    1334, 181   48x22   clip1 glyphs 5 "Ready"
-line    rule          340, 215 1540x1    clip1
-fill    ground.2      340, 240 1540x490  r5 clip1
-stroke  rule          340, 240 1540x490  r5 w1 clip1
-text    gold          365, 260  182x20   clip1 glyphs 17 "How EldenNet stands"
-segment ink.mute     1843, 268    4x4    w2 clip1 ^
-segment ink.mute     1847, 268    4x4    r1 w2 clip1 v
-line    rule          365, 295 1490x1    clip1
-text    ink.hi        365, 311   47x28   clip1 glyphs 5 "State"
-text    ink.body      862, 313   68x25   clip1 glyphs 8 "Inactive"
-line    rule          365, 355 1490x1    clip1
-text    ink.hi        365, 371   28x28   clip1 glyphs 3 "Why"
-text    ink.body      862, 373  481x25   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
-line    rule          365, 415 1490x1    clip1
-text    ink.hi        365, 431   75x28   clip1 glyphs 8 "EldenNet"
-text    ink.body      862, 433   42x25   clip1 glyphs 5 "0.1.0"
-line    rule          365, 475 1490x1    clip1
-text    ink.hi        365, 491   66x28   clip1 glyphs 7 "GraceUI"
-text    ink.body      862, 493   51x25   clip1 glyphs 6 "0.2.12"
-line    rule          365, 535 1490x1    clip1
-text    ink.hi        365, 551   94x28   clip1 glyphs 9 "Game build"
-text    ink.body      862, 553  236x25   clip1 glyphs 25 "3.14.15.0, not supported yet"
-line    rule          365, 595 1490x1    clip1
-text    ink.hi        365, 611  112x28   clip1 glyphs 11 "This session"
-text    ink.body      862, 613  118x25   clip1 glyphs 12 "Under a minute"
-line    rule          365, 655 1490x1    clip1
-text    ink.hi        365, 671   75x28   clip1 glyphs 7 "Pause AI"
-text    ink.body      862, 673   25x25   clip1 glyphs 3 "Off"
-fill    ground.2      340, 750 1540x190  r5 clip1
-stroke  rule          340, 750 1540x190  r5 w1 clip1
-text    gold          365, 770   77x20   clip1 glyphs 8 "Problems"
-segment ink.mute     1843, 778    4x4    w2 clip1 ^
-segment ink.mute     1847, 778    4x4    r1 w2 clip1 v
-line    rule          365, 805 1490x1    clip1
-text    rot           365, 823   51x25   clip1 glyphs 6 "Failed"
-text    ink.body      503, 821  534x28   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
-text    ink.mute     1057, 823  793x25   clip1 glyphs 77 "An update of EldenNet adds this build once it has been checked. The game itself runs as usual."
-line    rule          365, 865 1490x1    clip1
-text    ember         365, 883   59x25   clip1 glyphs 7 "Warning"
-text    ink.body      503, 881  600x28   clip1 glyphs 54 "Your settings file has a problem, so EldenNet uses its defaults."
-text    ink.mute     1123, 883  726x25   clip1 glyphs 72 "System › Logs names the setting. Correct it in settings.toml, then start the game again."
-stroke  edge          340, 960   78x45   r3 w1 clip1
-text    ink.hi        360, 969   38x28   clip1 glyphs 4 "Back"
-fill    gold         1802, 960   78x45   r3 clip1
-text    on.gold      1822, 969   38x28   clip1 glyphs 4 "Next"
-fill    ground.2      340,1035 1540x285  r5 clip1
-stroke  rule          340,1035 1540x285  r5 w1 clip1
-text    gold          365,1055   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1085 1490x1    clip1
-text    ink.hi        380,1099   84x28   clip1 glyphs 9 "Interface"
-text    ink.mute      862,1100  608x25   clip1 glyphs 60 "How EldenNet looks in game: its chat box, and where people's lines show."
-segment gold         1823,1112   14x0    w2 clip1 v
-segment gold         1832,1108    5x5    w2 clip1 v
-segment gold         1832,1112    5x5    r1 w2 clip1 ^
-line    rule          365,1140 1490x1    clip1
-text    ink.hi        380,1154  188x28   clip1 glyphs 20 "graceui/graceui.menu"
-segment gold         1823,1168   14x0    w2 clip1 v
-segment gold         1832,1162    5x5    w2 clip1 v
-segment gold         1832,1168    5x5    r1 w2 clip1 ^
-line    rule          365,1195 1490x1    clip1
-text    ink.hi        380,1209  216x28   clip1 glyphs 23 "graceui/graceui.browser"
-segment gold         1823,1222   14x0    w2 clip1 v
-segment gold         1832,1218    5x5    w2 clip1 v
-segment gold         1832,1222    5x5    r1 w2 clip1 ^
-line    rule          365,1250 1490x1    clip1
-text    ink.hi        380,1264   38x28   clip1 glyphs 4 "Docs"
-text    ink.mute      862,1265  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
-segment gold         1823,1278   14x0    w2 clip1 v
-segment gold         1832,1272    5x5    w2 clip1 v
-segment gold         1832,1278    5x5    r1 w2 clip1 ^
+text    ink.hi        340,  86  298x45   clip1 glyphs 13 "Set up EldenNet"
+text    ink.mute      340, 136  734x25   clip1 glyphs 71 "A few short steps: what EldenNet does, your AI provider, a short test, and how to talk."
+line    rule.strong   340, 176 1540x1    clip1
+diamond gold.deep     340, 171   11x11   w1 clip1
+stroke  gold.deep     340, 198   28x28   r14 w2 clip1
+segment gold          348, 213    5x5    w2 clip1 v
+segment gold          352, 207    8x10   r1 w2 clip1 ^
+text    ink.mute      378, 201  155x22   clip1 glyphs 14 "Before you begin"
+circle  gold          562, 198   28x28   clip1
+text    on.gold       572, 200    8x25   clip1 glyphs 1 "2"
+text    gold.hi       600, 201   87x22   clip1 glyphs 8 "This game"
+fill    gold          600, 232   86x3    clip1
+stroke  edge          716, 198   28x28   r14 w2 clip1
+text    ink.faint     726, 200    8x25   clip1 glyphs 1 "3"
+text    ink.faint     754, 201  126x22   clip1 glyphs 12 "Your provider"
+stroke  edge          910, 198   28x28   r14 w2 clip1
+text    ink.faint     920, 200    8x25   clip1 glyphs 1 "4"
+text    ink.faint     948, 201  116x22   clip1 glyphs 10 "A short test"
+stroke  edge         1093, 198   28x28   r14 w2 clip1
+text    ink.faint    1103, 200    8x25   clip1 glyphs 1 "5"
+text    ink.faint    1131, 201  136x22   clip1 glyphs 13 "Prepared lines"
+stroke  edge         1296, 198   28x28   r14 w2 clip1
+text    ink.faint    1306, 200    8x25   clip1 glyphs 1 "6"
+text    ink.faint    1334, 201   48x22   clip1 glyphs 5 "Ready"
+line    rule          340, 235 1540x1    clip1
+fill    ground.2      340, 260 1540x130  r5 clip1
+stroke  rule          340, 260 1540x130  r5 w1 clip1
+text    gold          365, 280  182x20   clip1 glyphs 17 "How EldenNet stands"
+segment ink.mute     1843, 288    4x4    w2 clip1 ^
+segment ink.mute     1847, 288    4x4    r1 w2 clip1 v
+text    ink.mute      365, 330  135x25   clip1 glyphs 14 "Nothing to show."
+fill    ground.2      340, 410 1540x190  r5 clip1
+stroke  rule          340, 410 1540x190  r5 w1 clip1
+text    gold          365, 430   77x20   clip1 glyphs 8 "Problems"
+segment ink.mute     1843, 438    4x4    w2 clip1 ^
+segment ink.mute     1847, 438    4x4    r1 w2 clip1 v
+line    rule          365, 465 1490x1    clip1
+text    rot           365, 483   51x25   clip1 glyphs 6 "Failed"
+text    ink.body      503, 481  534x28   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
+text    ink.mute     1057, 483  793x25   clip1 glyphs 77 "An update of EldenNet adds this build once it has been checked. The game itself runs as usual."
+line    rule          365, 525 1490x1    clip1
+text    ember         365, 543   59x25   clip1 glyphs 7 "Warning"
+text    ink.body      503, 541  600x28   clip1 glyphs 54 "Your settings file has a problem, so EldenNet uses its defaults."
+text    ink.mute     1123, 543  726x25   clip1 glyphs 72 "System › Logs names the setting. Correct it in settings.toml, then start the game again."
+stroke  edge          340, 620   78x45   r3 w1 clip1
+text    ink.hi        360, 629   38x28   clip1 glyphs 4 "Back"
+fill    gold         1802, 620   78x45   r3 clip1
+text    on.gold      1822, 629   38x28   clip1 glyphs 4 "Next"
+fill    ground.2      340, 695 1540x285  r5 clip1
+stroke  rule          340, 695 1540x285  r5 w1 clip1
+text    gold          365, 715   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 745 1490x1    clip1
+text    ink.hi        380, 759   84x28   clip1 glyphs 9 "Interface"
+text    ink.mute      862, 760  608x25   clip1 glyphs 60 "How EldenNet looks in game: its chat box, and where people's lines show."
+segment gold         1823, 772   14x0    w2 clip1 v
+segment gold         1832, 768    5x5    w2 clip1 v
+segment gold         1832, 772    5x5    r1 w2 clip1 ^
+line    rule          365, 800 1490x1    clip1
+text    ink.hi        380, 814  188x28   clip1 glyphs 20 "graceui/graceui.menu"
+segment gold         1823, 828   14x0    w2 clip1 v
+segment gold         1832, 822    5x5    w2 clip1 v
+segment gold         1832, 828    5x5    r1 w2 clip1 ^
+line    rule          365, 855 1490x1    clip1
+text    ink.hi        380, 869  216x28   clip1 glyphs 23 "graceui/graceui.browser"
+segment gold         1823, 882   14x0    w2 clip1 v
+segment gold         1832, 878    5x5    w2 clip1 v
+segment gold         1832, 882    5x5    r1 w2 clip1 ^
+line    rule          365, 910 1490x1    clip1
+text    ink.hi        380, 924   38x28   clip1 glyphs 4 "Docs"
+text    ink.mute      862, 925  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
+segment gold         1823, 938   14x0    w2 clip1 v
+segment gold         1832, 932    5x5    w2 clip1 v
+segment gold         1832, 938    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -275,5 +255,5 @@ fill    ground.well   474,1044   42x28   r3
 stroke  edge          474,1044   42x28   r3 w1
 text    ink.body      482,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     523,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi      1800, 957   84x51   r5 w3 clip1
-# 254 items, 8824 vertices, 28284 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi      1800, 617   84x51   r5 w3 clip1
+# 257 items, 9516 vertices, 30378 indices, 4 commands; check_draw_list: passes

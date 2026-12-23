@@ -194,17 +194,16 @@ text    gold          365, 221   29x20   clip1 glyphs 3 "Now"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 text    ink.body      365, 271  987x25   clip1 glyphs 95 "AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again."
-fill    ground.2      340, 351 1540x426  r5 clip1
-stroke  rule          340, 351 1540x426  r5 w1 clip1
+fill    ground.2      340, 351 1540x451  r5 clip1
+stroke  rule          340, 351 1540x451  r5 w1 clip1
 text    gold          365, 371   86x20   clip1 glyphs 9 "Providers"
 segment ink.mute     1843, 379    4x4    w2 clip1 ^
 segment ink.mute     1847, 379    4x4    r1 w2 clip1 v
 text    ink.mute      365, 396  667x25   clip1 glyphs 64 "Each key is kept on this PC, sent to its provider alone, and never shown again."
 text    ink.mute      390, 439   68x25   clip1 glyphs 8 "Provider"
-text    ink.mute      862, 439   34x25   clip1 glyphs 4 "Kind"
-text    ink.mute      920, 439   93x25   clip1 glyphs 10 "Server type"
-text    ink.mute     1079, 439   59x25   clip1 glyphs 7 "Address"
-text    ink.mute     1369, 439   25x25   clip1 glyphs 3 "Key"
+text    ink.mute      862, 439   25x25   clip1 glyphs 3 "Key"
+text    ink.mute      937, 439  110x25   clip1 glyphs 11 "How it stands"
+text    ink.mute     1180, 439   34x25   clip1 glyphs 4 "Jobs"
 line    rule          365, 469 1490x1    clip1
 segment ink.mute      370, 497    4x4    w2 clip1 v
 segment ink.mute      374, 497    4x4    r1 w2 clip1 ^
@@ -213,97 +212,77 @@ fill    rot.fill     1774, 482   81x35   r3 clip1
 text    ink.hi       1789, 487   51x25   clip1 glyphs 6 "Remove"
 stroke  edge         1679, 482   81x35   r3 w1 clip1
 text    ink.hi       1694, 487   51x25   clip1 glyphs 6 "Change"
-text    ink.body      862, 487   42x25   clip1 glyphs 5 "Cloud"
-text    ink.body      920, 487  143x25   clip1 glyphs 17 "OpenAI-compatible"
-text    ink.body     1079, 487  270x25   clip1 glyphs 32 "https://router.example.invalid/a"
-text    ink.body     1079, 512   42x25   clip1 glyphs 5 "pi/v1"
-text    ink.body     1369, 487   25x25   clip1 glyphs 3 "Set"
-line    rule          365, 554 1490x1    clip1
-segment ink.mute      370, 582    4x4    w2 clip1 v
-segment ink.mute      374, 582    4x4    r1 w2 clip1 ^
-text    ink.hi        390, 570  103x28   clip1 glyphs 11 "spare-cloud"
-fill    rot.fill     1774, 567   81x35   r3 clip1
-text    ink.hi       1789, 572   51x25   clip1 glyphs 6 "Remove"
-stroke  edge         1679, 567   81x35   r3 w1 clip1
-text    ink.hi       1694, 572   51x25   clip1 glyphs 6 "Change"
-text    ink.body      862, 572   42x25   clip1 glyphs 5 "Cloud"
-text    ink.body      920, 572  143x25   clip1 glyphs 17 "OpenAI-compatible"
-text    ink.body     1079, 572  270x25   clip1 glyphs 32 "https://spare.example.invalid/v1"
-text    ink.body     1369, 572   59x25   clip1 glyphs 7 "Refused"
-line    rule          365, 614 1490x1    clip1
-text    ink.hi        365, 630   56x28   clip1 glyphs 6 "Preset"
-text    ink.mute      365, 702 1468x25   clip1 glyphs 145 "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its "
-text    ink.mute      365, 727  397x25   clip1 glyphs 41 "key goes. Default: Cloud budget, on OpenRouter."
-text    gold         1348, 632  127x25   clip1 glyphs 13 "Lives in Models"
-stroke  edge         1505, 625  350x76   r3 w1 clip1
-fill    ground.3     1506, 626  348x36   r3 clip1
-text    gold.hi      1566, 632  228x25   clip1 glyphs 24 "Cloud budget, on OpenRouter"
-text    ink.mute     1521, 670  143x25   clip1 glyphs 15 "Cloud, on NanoGPT"
-text    ink.mute     1742, 670   51x25   clip1 glyphs 6 "Custom"
-fill    ground.2      340, 797 1540x305  r5 clip1
-stroke  rule          340, 797 1540x305  r5 w1 clip1
-text    gold          365, 817  163x20   clip1 glyphs 15 "Your own provider"
-segment ink.mute     1843, 825    4x4    w2 clip1 ^
-segment ink.mute     1847, 825    4x4    r1 w2 clip1 v
-text    ink.mute      365, 842 1485x25   clip1 glyphs 142 "A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes "
-text    ink.mute      365, 867   59x25   clip1 glyphs 6 "no key."
-line    rule          365, 902 1490x1    clip1
-text    ink.hi        365, 918   38x28   clip1 glyphs 4 "Name"
-fill    ground.well  1155, 915  700x35   r3 clip1
-stroke  edge         1155, 915  700x35   r3 w1 clip1
-line    rule          365, 962 1490x1    clip1
-text    ink.hi        365, 978   75x28   clip1 glyphs 7 "Base URL"
-fill    ground.well  1155, 975  700x35   r3 clip1
-stroke  edge         1155, 975  700x35   r3 w1 clip1
-fill    gold         1787,1035   68x40   r3 clip1
-text    on.gold      1807,1041   28x28   clip1 glyphs 3 "Add"
-fill    ground.2      340,1122 1540x190  r5 clip1
-stroke  rule          340,1122 1540x190  r5 w1 clip1
-text    gold          365,1142  125x20   clip1 glyphs 12 "Models listed"
-segment ink.mute     1843,1150    4x4    w2 clip1 ^
-segment ink.mute     1847,1150    4x4    r1 w2 clip1 v
-line    rule          365,1177 1490x1    clip1
-text    moss          365,1195   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503,1193   94x28   clip1 glyphs 10 "openrouter"
-text    ink.mute      617,1195  397x25   clip1 glyphs 40 "Lists 214 models, every job's model among them."
-line    rule          365,1237 1490x1    clip1
-text    rot           365,1255   51x25   clip1 glyphs 6 "Failed"
-text    ink.body      503,1253  103x28   clip1 glyphs 11 "spare-cloud"
-text    ink.mute      626,1255  135x25   clip1 glyphs 14 "Refused the key."
-fill    ground.2      340,1332 1540x228  r5 clip1
-stroke  rule          340,1332 1540x228  r5 w1 clip1
-text    gold          365,1352   58x20   clip1 glyphs 6 "Health"
-segment ink.mute     1843,1360    4x4    w2 clip1 ^
-segment ink.mute     1847,1360    4x4    r1 w2 clip1 v
-text    ink.mute      365,1395   68x25   clip1 glyphs 8 "Provider"
-text    ink.mute      862,1395   42x25   clip1 glyphs 5 "State"
-text    ink.mute     1131,1395  110x25   clip1 glyphs 12 "Last answered"
-text    ink.mute     1307,1395   34x25   clip1 glyphs 4 "Jobs"
-line    rule          365,1425 1490x1    clip1
-text    ink.hi        365,1441   94x28   clip1 glyphs 10 "openrouter"
-text    ink.body      862,1443  194x25   clip1 glyphs 19 "Cooling down, 42 s left"
-text    ink.body     1131,1443   59x25   clip1 glyphs 7 "0:11:40"
-text    ink.body     1307,1443  506x25   clip1 glyphs 54 "Conversation, Quick lines, Prepared lines, Memory, Self-test"
-line    rule          365,1485 1490x1    clip1
-text    ink.hi        365,1501  103x28   clip1 glyphs 11 "spare-cloud"
-text    ink.body      862,1503  228x25   clip1 glyphs 23 "Failing: it refused its key"
-text    ink.body     1131,1503  135x25   clip1 glyphs 14 "Not this session"
-text    ink.body     1307,1503   34x25   clip1 glyphs 4 "None"
-fill    ground.2      340,1580 1540x175  r5 clip1
-stroke  rule          340,1580 1540x175  r5 w1 clip1
-text    gold          365,1600   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1630 1490x1    clip1
-text    ink.hi        380,1644   56x28   clip1 glyphs 6 "Models"
-text    ink.mute      862,1645  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
-segment gold         1823,1658   14x0    w2 clip1 v
-segment gold         1832,1652    5x5    w2 clip1 v
-segment gold         1832,1658    5x5    r1 w2 clip1 ^
-line    rule          365,1685 1490x1    clip1
-text    ink.hi        380,1699   84x28   clip1 glyphs 9 "Self-test"
-text    ink.mute      862,1700  557x25   clip1 glyphs 55 "Does the model answer fast enough, and in the form EldenNet needs?"
-segment gold         1823,1712   14x0    w2 clip1 v
-segment gold         1832,1708    5x5    w2 clip1 v
-segment gold         1832,1712    5x5    r1 w2 clip1 ^
+text    ink.body      862, 487   25x25   clip1 glyphs 3 "Set"
+text    ember         937, 487  194x25   clip1 glyphs 19 "Cooling down, 42 s left"
+text    ink.body     1180, 487  219x25   clip1 glyphs 24 "Conversation, Quick lines,"
+text    ink.body     1180, 512  194x25   clip1 glyphs 21 "Prepared lines, Memory,"
+text    ink.body     1180, 537   76x25   clip1 glyphs 9 "Self-test"
+line    rule          365, 579 1490x1    clip1
+segment ink.mute      370, 607    4x4    w2 clip1 v
+segment ink.mute      374, 607    4x4    r1 w2 clip1 ^
+text    ink.hi        390, 595  103x28   clip1 glyphs 11 "spare-cloud"
+fill    rot.fill     1774, 592   81x35   r3 clip1
+text    ink.hi       1789, 597   51x25   clip1 glyphs 6 "Remove"
+stroke  edge         1679, 592   81x35   r3 w1 clip1
+text    ink.hi       1694, 597   51x25   clip1 glyphs 6 "Change"
+text    ink.body      862, 597   59x25   clip1 glyphs 7 "Refused"
+text    rot           937, 597  228x25   clip1 glyphs 23 "Failing: it refused its key"
+text    ink.body     1180, 597   34x25   clip1 glyphs 4 "None"
+line    rule          365, 639 1490x1    clip1
+text    ink.hi        365, 655   56x28   clip1 glyphs 6 "Preset"
+text    ink.mute      365, 727 1468x25   clip1 glyphs 145 "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its "
+text    ink.mute      365, 752  397x25   clip1 glyphs 41 "key goes. Default: Cloud budget, on OpenRouter."
+text    gold         1348, 657  127x25   clip1 glyphs 13 "Lives in Models"
+stroke  edge         1505, 650  350x76   r3 w1 clip1
+fill    ground.3     1506, 651  348x36   r3 clip1
+text    gold.hi      1566, 657  228x25   clip1 glyphs 24 "Cloud budget, on OpenRouter"
+text    ink.mute     1521, 695  143x25   clip1 glyphs 15 "Cloud, on NanoGPT"
+text    ink.mute     1742, 695   51x25   clip1 glyphs 6 "Custom"
+fill    ground.2      340, 822 1540x305  r5 clip1
+stroke  rule          340, 822 1540x305  r5 w1 clip1
+text    gold          365, 842  163x20   clip1 glyphs 15 "Your own provider"
+segment ink.mute     1843, 850    4x4    w2 clip1 ^
+segment ink.mute     1847, 850    4x4    r1 w2 clip1 v
+text    ink.mute      365, 867 1485x25   clip1 glyphs 142 "A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes "
+text    ink.mute      365, 892   59x25   clip1 glyphs 6 "no key."
+line    rule          365, 927 1490x1    clip1
+text    ink.hi        365, 943   38x28   clip1 glyphs 4 "Name"
+fill    ground.well  1155, 940  700x35   r3 clip1
+stroke  edge         1155, 940  700x35   r3 w1 clip1
+line    rule          365, 987 1490x1    clip1
+text    ink.hi        365,1003   75x28   clip1 glyphs 7 "Base URL"
+fill    ground.well  1155,1000  700x35   r3 clip1
+stroke  edge         1155,1000  700x35   r3 w1 clip1
+fill    gold         1787,1060   68x40   r3 clip1
+text    on.gold      1807,1066   28x28   clip1 glyphs 3 "Add"
+fill    ground.2      340,1147 1540x190  r5 clip1
+stroke  rule          340,1147 1540x190  r5 w1 clip1
+text    gold          365,1167  125x20   clip1 glyphs 12 "Models listed"
+segment ink.mute     1843,1175    4x4    w2 clip1 ^
+segment ink.mute     1847,1175    4x4    r1 w2 clip1 v
+line    rule          365,1202 1490x1    clip1
+text    moss          365,1220   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503,1218   94x28   clip1 glyphs 10 "openrouter"
+text    ink.mute      617,1220  397x25   clip1 glyphs 40 "Lists 214 models, every job's model among them."
+line    rule          365,1262 1490x1    clip1
+text    rot           365,1280   51x25   clip1 glyphs 6 "Failed"
+text    ink.body      503,1278  103x28   clip1 glyphs 11 "spare-cloud"
+text    ink.mute      626,1280  135x25   clip1 glyphs 14 "Refused the key."
+fill    ground.2      340,1357 1540x175  r5 clip1
+stroke  rule          340,1357 1540x175  r5 w1 clip1
+text    gold          365,1377   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1407 1490x1    clip1
+text    ink.hi        380,1421   56x28   clip1 glyphs 6 "Models"
+text    ink.mute      862,1422  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
+segment gold         1823,1434   14x0    w2 clip1 v
+segment gold         1832,1430    5x5    w2 clip1 v
+segment gold         1832,1434    5x5    r1 w2 clip1 ^
+line    rule          365,1462 1490x1    clip1
+text    ink.hi        380,1476   84x28   clip1 glyphs 9 "Self-test"
+text    ink.mute      862,1477  557x25   clip1 glyphs 55 "Does the model answer fast enough, and in the form EldenNet needs?"
+segment gold         1823,1490   14x0    w2 clip1 v
+segment gold         1832,1484    5x5    w2 clip1 v
+segment gold         1832,1490    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -320,5 +299,5 @@ fill    ground.well   687,1044   42x28   r3
 stroke  edge          687,1044   42x28   r3 w1
 text    ink.body      695,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     736,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi      1502, 622  356x82   r5 w3 clip1
-# 274 items, 10164 vertices, 30126 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi      1502, 647  356x82   r5 w3 clip1
+# 271 items, 10064 vertices, 29910 indices, 4 commands; check_draw_list: passes

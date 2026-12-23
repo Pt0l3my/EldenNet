@@ -158,8 +158,8 @@ json events_body(const MemoryFacts* f) {
                           {"sort", seen_sort(e.kind)}});
     }
   }
-  return json{{"columns", json::array({column("who", "Who"), column("what", "What"), column("when", "Play time"),
-                                       column("sort", "Sort")})},
+  return json{{"columns", json::array({column("when", "Play time"), column("who", "Who"), column("what", "What"),
+                                       column("sort", "Kind")})},
               {"rows", std::move(rows)}};
 }
 

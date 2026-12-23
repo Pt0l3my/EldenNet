@@ -183,105 +183,82 @@ text    ink.hi       1720,  95   75x28   clip1 glyphs 7 "Pause AI"
 fill    ground.well  1810,  95   50x28   r14 clip1
 stroke  edge         1810,  95   50x28   r14 w1 clip1
 circle  ink.mute     1814,  99   20x20   clip1
-text    ink.mute      340, 136  810x25   clip1 glyphs 76 "Whether EldenNet is working on this game, what to do if it is not, and what it asked of a model."
+text    ink.mute      340, 136  852x25   clip1 glyphs 83 "Whether characters can talk with you now, what to do if they can't, and what is happening around you."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.3      340, 201 1540x55   r3 clip1
 fill    ember         340, 201    4x55   clip1
 text    ink.hi        360, 215  534x28   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
-fill    ground.2      340, 276 1540x490  r5 clip1
-stroke  rule          340, 276 1540x490  r5 w1 clip1
-text    gold          365, 296   58x20   clip1 glyphs 6 "Status"
+fill    ground.2      340, 276 1540x130  r5 clip1
+stroke  rule          340, 276 1540x130  r5 w1 clip1
+text    gold          365, 296  125x20   clip1 glyphs 11 "How it stands"
 segment ink.mute     1843, 304    4x4    w2 clip1 ^
 segment ink.mute     1847, 304    4x4    r1 w2 clip1 v
-line    rule          365, 331 1490x1    clip1
-text    ink.hi        365, 347   47x28   clip1 glyphs 5 "State"
-text    ink.body      862, 349   68x25   clip1 glyphs 8 "Inactive"
-line    rule          365, 391 1490x1    clip1
-text    ink.hi        365, 407   28x28   clip1 glyphs 3 "Why"
-text    ink.body      862, 409  481x25   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
-line    rule          365, 451 1490x1    clip1
-text    ink.hi        365, 467   75x28   clip1 glyphs 8 "EldenNet"
-text    ink.body      862, 469   42x25   clip1 glyphs 5 "0.1.0"
-line    rule          365, 511 1490x1    clip1
-text    ink.hi        365, 527   66x28   clip1 glyphs 7 "GraceUI"
-text    ink.body      862, 529   51x25   clip1 glyphs 6 "0.2.12"
-line    rule          365, 571 1490x1    clip1
-text    ink.hi        365, 587   94x28   clip1 glyphs 9 "Game build"
-text    ink.body      862, 589  236x25   clip1 glyphs 25 "3.14.15.0, not supported yet"
-line    rule          365, 631 1490x1    clip1
-text    ink.hi        365, 647  112x28   clip1 glyphs 11 "This session"
-text    ink.body      862, 649  118x25   clip1 glyphs 12 "Under a minute"
-line    rule          365, 691 1490x1    clip1
-text    ink.hi        365, 707   75x28   clip1 glyphs 7 "Pause AI"
-text    ink.body      862, 709   25x25   clip1 glyphs 3 "Off"
-fill    ground.2      340, 786 1540x190  r5 clip1
-stroke  rule          340, 786 1540x190  r5 w1 clip1
-text    gold          365, 806   77x20   clip1 glyphs 8 "Problems"
-segment ink.mute     1843, 814    4x4    w2 clip1 ^
-segment ink.mute     1847, 814    4x4    r1 w2 clip1 v
-line    rule          365, 841 1490x1    clip1
-text    rot           365, 859   51x25   clip1 glyphs 6 "Failed"
-text    ink.body      503, 857  534x28   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
-text    ink.mute     1057, 859  793x25   clip1 glyphs 77 "An update of EldenNet adds this build once it has been checked. The game itself runs as usual."
-line    rule          365, 901 1490x1    clip1
-text    ember         365, 919   59x25   clip1 glyphs 7 "Warning"
-text    ink.body      503, 917  600x28   clip1 glyphs 54 "Your settings file has a problem, so EldenNet uses its defaults."
-text    ink.mute     1123, 919  726x25   clip1 glyphs 72 "System › Logs names the setting. Correct it in settings.toml, then start the game again."
-fill    ground.2      340, 996 1540x215  r5 clip1
-stroke  rule          340, 996 1540x215  r5 w1 clip1
-text    gold          365,1016  106x20   clip1 glyphs 10 "Model calls"
-segment ink.mute     1843,1024    4x4    w2 clip1 ^
-segment ink.mute     1847,1024    4x4    r1 w2 clip1 v
-text    ink.mute      365,1041  818x25   clip1 glyphs 79 "The last 20 calls to a model, newest first. A reply's text shows only once it reached the screen."
-line    rule          365,1076 1490x1    clip1
-text    ink.mute      365,1091  262x25   clip1 glyphs 26 "No model call yet this session."
-text    ink.body      365,1151  540x25   clip1 glyphs 54 "In the last hour: no own-initiative calls, and no requests sent."
-fill    ground.2      340,1231 1540x155  r5 clip1
-stroke  rule          340,1231 1540x155  r5 w1 clip1
-text    gold          365,1251   58x20   clip1 glyphs 6 "Nearby"
-segment ink.mute     1843,1259    4x4    w2 clip1 ^
-segment ink.mute     1847,1259    4x4    r1 w2 clip1 v
-text    ink.mute      365,1276  380x25   clip1 glyphs 36 "The people you have met who are near you now."
-line    rule          365,1311 1490x1    clip1
-text    ink.mute      365,1326  304x25   clip1 glyphs 29 "Nobody you have met is near you now."
-fill    ground.2      340,1406 1540x155  r5 clip1
-stroke  rule          340,1406 1540x155  r5 w1 clip1
-text    gold          365,1426  125x20   clip1 glyphs 12 "Happening now"
-segment ink.mute     1843,1434    4x4    w2 clip1 ^
-segment ink.mute     1847,1434    4x4    r1 w2 clip1 v
-text    ink.mute      365,1451  591x25   clip1 glyphs 57 "What you have just seen or felt. Each goes once its moment has passed."
-line    rule          365,1486 1490x1    clip1
-text    ink.mute      365,1501  152x25   clip1 glyphs 16 "Nothing right now."
-fill    ground.2      340,1581 1540x155  r5 clip1
-stroke  rule          340,1581 1540x155  r5 w1 clip1
-text    gold          365,1601  125x20   clip1 glyphs 12 "Recent events"
-segment ink.mute     1843,1609    4x4    w2 clip1 ^
-segment ink.mute     1847,1609    4x4    r1 w2 clip1 v
-text    ink.mute      365,1626  515x25   clip1 glyphs 50 "The last ten events you saw for yourself since you loaded in."
-line    rule          365,1661 1490x1    clip1
-text    ink.mute      365,1676  270x25   clip1 glyphs 27 "Nothing yet since you loaded in."
-fill    ground.2      340,1756 1540x230  r5 clip1
-stroke  rule          340,1756 1540x230  r5 w1 clip1
-text    gold          365,1776   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1806 1490x1    clip1
-text    ink.hi        380,1820   56x28   clip1 glyphs 6 "Status"
-text    ink.mute      862,1821  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
-segment gold         1823,1834   14x0    w2 clip1 v
-segment gold         1832,1828    5x5    w2 clip1 v
-segment gold         1832,1834    5x5    r1 w2 clip1 ^
-line    rule          365,1861 1490x1    clip1
-text    ink.hi        380,1875   75x28   clip1 glyphs 8 "Requests"
-text    ink.mute      862,1876  844x25   clip1 glyphs 82 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
-segment gold         1823,1888   14x0    w2 clip1 v
-segment gold         1832,1884    5x5    w2 clip1 v
-segment gold         1832,1888    5x5    r1 w2 clip1 ^
-line    rule          365,1916 1490x1    clip1
-text    ink.hi        380,1930   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      862,1931  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-segment gold         1823,1944   14x0    w2 clip1 v
-segment gold         1832,1938    5x5    w2 clip1 v
-segment gold         1832,1944    5x5    r1 w2 clip1 ^
+text    ink.body      365, 346  481x25   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
+fill    ground.2      340, 426 1540x190  r5 clip1
+stroke  rule          340, 426 1540x190  r5 w1 clip1
+text    gold          365, 446   77x20   clip1 glyphs 8 "Problems"
+segment ink.mute     1843, 454    4x4    w2 clip1 ^
+segment ink.mute     1847, 454    4x4    r1 w2 clip1 v
+line    rule          365, 481 1490x1    clip1
+text    rot           365, 499   51x25   clip1 glyphs 6 "Failed"
+text    ink.body      503, 497  534x28   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
+text    ink.mute     1057, 499  793x25   clip1 glyphs 77 "An update of EldenNet adds this build once it has been checked. The game itself runs as usual."
+line    rule          365, 541 1490x1    clip1
+text    ember         365, 559   59x25   clip1 glyphs 7 "Warning"
+text    ink.body      503, 557  600x28   clip1 glyphs 54 "Your settings file has a problem, so EldenNet uses its defaults."
+text    ink.mute     1123, 559  726x25   clip1 glyphs 72 "System › Logs names the setting. Correct it in settings.toml, then start the game again."
+fill    ground.2      340, 636 1540x155  r5 clip1
+stroke  rule          340, 636 1540x155  r5 w1 clip1
+text    gold          365, 656   58x20   clip1 glyphs 6 "Nearby"
+segment ink.mute     1843, 664    4x4    w2 clip1 ^
+segment ink.mute     1847, 664    4x4    r1 w2 clip1 v
+text    ink.mute      365, 681  380x25   clip1 glyphs 36 "The people you have met who are near you now."
+line    rule          365, 716 1490x1    clip1
+text    ink.mute      365, 731  304x25   clip1 glyphs 29 "Nobody you have met is near you now."
+fill    ground.2      340, 811 1540x155  r5 clip1
+stroke  rule          340, 811 1540x155  r5 w1 clip1
+text    gold          365, 831  125x20   clip1 glyphs 12 "Happening now"
+segment ink.mute     1843, 839    4x4    w2 clip1 ^
+segment ink.mute     1847, 839    4x4    r1 w2 clip1 v
+text    ink.mute      365, 856  591x25   clip1 glyphs 57 "What you have just seen or felt. Each goes once its moment has passed."
+line    rule          365, 891 1490x1    clip1
+text    ink.mute      365, 906  152x25   clip1 glyphs 16 "Nothing right now."
+fill    ground.2      340, 986 1540x155  r5 clip1
+stroke  rule          340, 986 1540x155  r5 w1 clip1
+text    gold          365,1006  125x20   clip1 glyphs 12 "Recent events"
+segment ink.mute     1843,1014    4x4    w2 clip1 ^
+segment ink.mute     1847,1014    4x4    r1 w2 clip1 v
+text    ink.mute      365,1031  515x25   clip1 glyphs 50 "The last ten events you saw for yourself since you loaded in."
+line    rule          365,1066 1490x1    clip1
+text    ink.mute      365,1081  270x25   clip1 glyphs 27 "Nothing yet since you loaded in."
+fill    ground.2      340,1161 1540x130  r5 clip1
+stroke  rule          340,1161 1540x130  r5 w1 clip1
+text    gold          365,1181  106x20   clip1 glyphs 10 "Model calls"
+segment ink.mute     1843,1189    4x4    w2 clip1 ^
+segment ink.mute     1847,1189    4x4    r1 w2 clip1 v
+text    ink.body      365,1231  304x25   clip1 glyphs 29 "No call to a model yet this session."
+fill    ground.2      340,1311 1540x230  r5 clip1
+stroke  rule          340,1311 1540x230  r5 w1 clip1
+text    gold          365,1331   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1361 1490x1    clip1
+text    ink.hi        380,1375   56x28   clip1 glyphs 6 "Status"
+text    ink.mute      862,1376  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
+segment gold         1823,1388   14x0    w2 clip1 v
+segment gold         1832,1384    5x5    w2 clip1 v
+segment gold         1832,1388    5x5    r1 w2 clip1 ^
+line    rule          365,1416 1490x1    clip1
+text    ink.hi        380,1430   75x28   clip1 glyphs 8 "Payloads"
+text    ink.mute      862,1431  506x25   clip1 glyphs 49 "What each model call sent and what came back, word for word."
+segment gold         1823,1444   14x0    w2 clip1 v
+segment gold         1832,1438    5x5    w2 clip1 v
+segment gold         1832,1444    5x5    r1 w2 clip1 ^
+line    rule          365,1471 1490x1    clip1
+text    ink.hi        380,1485   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute      862,1486  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+segment gold         1823,1498   14x0    w2 clip1 v
+segment gold         1832,1494    5x5    w2 clip1 v
+segment gold         1832,1498    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -292,4 +269,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 293 1516x26   r5 w3 clip1
-# 244 items, 8408 vertices, 26532 indices, 4 commands; check_draw_list: passes
+# 241 items, 9152 vertices, 28536 indices, 4 commands; check_draw_list: passes

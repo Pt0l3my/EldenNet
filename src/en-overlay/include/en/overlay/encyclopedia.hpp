@@ -36,4 +36,8 @@ inline constexpr std::string_view kBookWhole = "encyclopedia.whole";  // the com
 [[nodiscard]] nlohmann::json book_record_body(const proto::Book& book, std::uint16_t journey, std::string_view number,
                                               bool whole, const CharacterFacts* characters);
 
+// Whether `name` holds every word of `title`, in any case: "White Mask Oswin" says "Oswin". Two names of one person that
+// do not agree so are two names, and no page puts them together (SP5).
+[[nodiscard]] bool says_name(std::string_view name, std::string_view title);
+
 }  // namespace en::overlay

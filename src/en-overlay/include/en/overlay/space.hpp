@@ -319,18 +319,18 @@ inline constexpr std::array<PacingPreset, 3> kPacingPresets = {{
 // ---- AI › Requests and Home's Model calls card (PAGES §4.6.1, §4.6.2): the topic `calls`, a member per table (GraceUI
 // D185's props.field), {columns, rows}: `requests`, every row kept (20, or 200 with Developer views), each with its
 // hidden sort keys (at_ms, first_token_ms, total_ms, tokens; a key it has no value for left out, so that it sorts last,
-// GraceUI D250); `home`, the newest 20. Every row has its call's id as words, which its drawer follows (GraceUI D256:
+// GraceUI D250). Every row has its call's id as words, which its drawer follows (GraceUI D256:
 // Why and Text shown are drawer columns, shown under an opened row). A row's text is the displayed text of a reply
 // whose pages reached the screen, and nothing else of the model's or the player's (PV4): never a prompt, an unshown
 // answer, a key, a base URL or a server's message; a failure is its error class in words. A call's prompt and whole
 // answer, a reply's Recall line (O181) among it, are AI › Payloads' alone (payloads.hpp; O183). The topic `usage`:
-// Requests' tiles and the hour's line, own-initiative calls and every request sent against the bound, which Home's card
-// shows too; cost only where a provider reported one (D18). The body stays within GraceUI's frame to a page (256 KiB):
+// Requests' tiles and the hour's line, own-initiative calls and every request sent against the bound, and `home`, Home's
+// one line: how many calls, and whether any failed; cost only where a provider reported one (D18). The body of `calls`
+// stays within GraceUI's frame to a page (256 KiB):
 // past kCallsBodyMax, the oldest rows of `requests` give up their text, then go (a session's rows as they come are far
 // below it).
 inline constexpr std::string_view kCallsTopic = "calls";
 inline constexpr std::string_view kUsageTopic = "usage";
-inline constexpr std::size_t kCallsHomeRows = 20;          // Home's card: the last 20 (PAGES §4.6.1)
 inline constexpr std::size_t kCallsBodyMax = 240 * 1024;  // bytes of the body, below GRACEUI_FRAME_TO_PAGE_MAX's
 // ---- System › Performance and System › Traces (PAGES §4.6.7; DESIGN §1.3's C3 and C5): the topics
 // `system.performance` and `traces`, one body each, a member per block that needs its own (GraceUI D185's props.field).
