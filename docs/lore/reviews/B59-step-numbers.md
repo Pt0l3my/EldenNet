@@ -163,3 +163,34 @@ Fia, Millicent, Corhyn, Ranni, Boc and Melina, and also Alexander at the tunnel 
 the game has a step that is none of ours. The last stage in the file that holds is the one that counts, so a file's
 stages stand in the order of the road. Of 3,029 pairs of a character and a test state, one changed: Melina in the
 capital, where she is silent now.
+
+## What the game's items say (2026-12-23, Quarry's y1.62)
+
+The owner's two jobs (en-0071, en-0072) checked the 21 rows that rest on an item. **Nine held and twelve did not**,
+so matching by order alone was right in fewer than half of them. This table takes the place of those rows above.
+
+| Step | Number | What the items say |
+|---|---|---|
+| `ranni.blade_given` | 400391 | holds |
+| `ranni.pledged` | 400393 | holds; the sword is picked up, so it can come long after the ring |
+| `varre.knighted` | 400032 | holds |
+| `seluvis.potion_given` | 400140 | holds |
+| `seluvis.letter_given` | 400143 | holds |
+| `seluvis.draught_made` | **400145** | 400148 was wrong |
+| `bernahl.hunt_offered` | 400290 | holds |
+| `bernahl.hunt_done` | 400291 | holds |
+| `fia.dagger_given` | 400331 | holds |
+| `gowry.needle_in` | 400310 | holds: the needle, not the note |
+| `tanith.lord_told` | **400077** | 400075 was wrong |
+| `tanith.audience_offered` | **400078** | 400077 was wrong |
+| `sellen.stone_given` | **400100** | 400440 was wrong |
+| `melina.token_given` | **400001** | new: the medallion |
+
+- **Out until the last job:** `tanith.joined` (LIKELY 400072) and `tanith.first_letter` (LIKELY 400076), by order
+  and not asked; `ranni.shadow_dead`, `sellen.first_master_told`, `sellen.took_academy`, `patches.contract`,
+  `fia.clue` and `millicent.sisters_beaten`, whose numbers were wrong and whose right ones are not known.
+- **`varre.last_trial`** needs no item: it has its stage.
+- **`sellen.stone_given`** should stay out although its number is known. In that stage she is mute, being in the
+  stone. Neither her new body nor the library has a number, so she would stay mute for the rest of the journey.
+- **The 24 stage numbers** are each taken back by the event of their own block, as was thought. The stages that ask
+  `passed()` are right for that reason.
