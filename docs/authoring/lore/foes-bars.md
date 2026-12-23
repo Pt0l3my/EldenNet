@@ -191,3 +191,7 @@ may be the root champions'. That a bar can be read at all while a fight runs is 
 `leads/great-fights.json`): `root_champions` has five bars, 136100 alone, 132500 alone, then 132900, 137100 and
 137000 together, in the order its line tells. `tricia` is LIKELY 903700300 and `hugues` LIKELY 903704520; the next
 names job asks. 130401 is `vyke`'s bar in his gaol; 900000521 and 900000601 are on no bar in any script.
+
+**Later (2026-12-23), from Quarry's en-0069** (its log y1.57): the names are confirmed. `tricia` is 903700300,
+`hugues` 903704520, `vyke` 130401 and `gideon` 132400. Of the champions' five bars, 136100, 137100 and 137000 name
+the champions, and 132500 names Rogier. 903664300 and 903664301 are the catacombs' shades, who have no profile.
