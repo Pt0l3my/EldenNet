@@ -178,10 +178,11 @@ FG::ActorParts* make_parts(std::int32_t max_hp, std::int32_t hp) {
   parts->motion = make<FG::MotionPart>();
   parts->react = make<FG::ReactPart>();
   parts->grip = make<FG::GripPart>();
+  parts->grip->node = make<FG::GripNode>();
   *parts->vitals = FG::VitalsPart{max_hp, hp, 90, 80, 120, 110};
   parts->motion->pos[3] = 1.0f;
   parts->react->recv_dmg_type = 0;
-  parts->grip->throw_state = 0;
+  parts->grip->node->throw_state = 0;
   void* const more[11] = {fg_static_taskloom, fg_static_roster, fg_static_lobby, fg_static_marks,
                           fg_static_gauges,   fg_static_menu,   fg_static_veil,  fg_static_sky,
                           fg_static_eye,      fg_static_tables, fg_static_phrases};
@@ -194,6 +195,7 @@ void free_parts(FG::ActorParts* parts) {
   VirtualFree(parts->vitals, 0, MEM_RELEASE);
   VirtualFree(parts->motion, 0, MEM_RELEASE);
   VirtualFree(parts->react, 0, MEM_RELEASE);
+  VirtualFree(parts->grip->node, 0, MEM_RELEASE);
   VirtualFree(parts->grip, 0, MEM_RELEASE);
   VirtualFree(parts, 0, MEM_RELEASE);
 }
@@ -380,9 +382,37 @@ FG::TableVaultImp* make_table_vault() {
     row->team = static_cast<std::uint8_t>(10 + (i + 1) % 3);
   }
   put(FG::kNpcSheetSlot, npcs);
-  // Five more, for the tables' survey alone: invented rows of a constant size, by rising ids.
-  const std::array<std::array<std::uint32_t, 4>, 5> more{{
-      {0, 12, 0x20, 10}, {1, 200, 0x40, 1000}, {2, 9, 0x18, 70000}, {4, 64, 0x30, 1}, {7, 700, 0x10, 500000}}};
+  // Two that a job's sheets are searched in. The resting places: a flag's number (the first six are of a group the
+  // game keeps, and 7005 is set in the world), a text's (table 12), the map as the four bytes of its number, the
+  // highest first, and where each stands, fifteen metres apart on a line through the player's ground. And the lines,
+  // each with the number of its text (table 20).
+  constexpr std::uint32_t kPlaces = 64, kPlaceBytes = 0x30, kLineRows = 700, kLineBytes = 0x10;
+  const auto rows_of = [](std::uint8_t* block, std::uint32_t n) {
+    return block + sizeof(FG::ParamSheet) + n * sizeof(FG::ParamRowRef);
+  };
+  std::uint8_t* const places = make_sheet(kPlaces, kPlaceBytes, "INVENTED_PLACES_ST", [](std::uint32_t i) { return 1 + i; });
+  for (std::uint32_t i = 0; i < kPlaces; ++i) {
+    std::uint8_t* const row = rows_of(places, kPlaces) + i * kPlaceBytes;
+    const std::uint32_t flag = 7000 + i, text = 5030 + i;
+    const std::uint8_t map[4] = {0x0A, 0x1B, 0, 0};
+    const float at[3] = {15.0f * static_cast<float>(i), 12.0f, 200.0f};
+    std::memcpy(row, &flag, 4);
+    std::memcpy(row + 0x08, &text, 4);
+    std::memcpy(row + 0x10, map, 4);
+    std::memcpy(row + 0x14, at, sizeof at);
+  }
+  put(4, places);
+  std::uint32_t last_line = 0;
+  std::uint8_t* const lines = make_sheet(kLineRows, kLineBytes, "INVENTED_LINES_ST", [&](std::uint32_t i) {
+    return last_line = i < 20 ? 7000 + i : std::max(500'000 + i * (1 + i % 3), last_line + 1);  // (the talk's are 7001 on)
+  });
+  for (std::uint32_t i = 0; i < kLineRows; ++i) {
+    const std::uint32_t text = 7000 + i % 64;
+    std::memcpy(rows_of(lines, kLineRows) + i * kLineBytes + 4, &text, 4);
+  }
+  put(7, lines);
+  // Three more, for the tables' survey alone: invented rows of a constant size, by rising ids.
+  const std::array<std::array<std::uint32_t, 4>, 3> more{{{0, 12, 0x20, 10}, {1, 200, 0x40, 1000}, {2, 9, 0x18, 70000}}};
   for (const auto& [slot, n, size, first] : more) {
     std::uint32_t last = first - 1;
     put(slot, make_sheet(n, size, "INVENTED_SHEET_ST", [&, begin = first](std::uint32_t i) {
@@ -942,6 +972,16 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           ledger->f.hero->h.right_slot = slots[1];
         }
       }
+      // --throw-spans: the player holds the first character near.
+      if (const auto& spans = fakegame::options().throw_spans; !spans.empty() && w.player != nullptr && !w.npcs.empty()) {
+        std::uint8_t mine = 0;
+        for (std::size_t i = 0; i + 1 < spans.size(); i += 2) {
+          const float from = static_cast<float>(spans[i]), to = static_cast<float>(spans[i + 1]);
+          if (w.world_s >= from && w.world_s < to) mine = w.world_s < from + 0.5f ? 1 : w.world_s >= to - 0.5f ? 5 : 3;
+        }
+        w.player->a.parts->grip->node->throw_state = mine;
+        w.npcs[0]->a.parts->grip->node->throw_state = mine != 0 ? 4 : 0;
+      }
       // --summon-span, --invader-span: the near characters' types, and the roster's list of summons.
       if (!t.summon_span.empty() || !t.invader_span.empty()) {
         const auto in = [&](const std::vector<std::uint32_t>& span) {
@@ -1170,13 +1210,16 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             }
             // --struck-at: who struck the player last, from the hit on.
             static std::size_t struck_n = 0;
+            static float reels_to = 0.0f;
             while (struck_n + 1 < struck.size() && w.world_s >= static_cast<float>(struck[struck_n])) {
               const std::size_t by = struck[struck_n + 1];
               struck_n += 2;
               if (by >= w.npcs.size() || w.player == nullptr) continue;
               std::memcpy(record + 0x508, &w.npcs[by]->a.handle, sizeof(std::uint64_t));
               w.player->a.parts->vitals->hp -= 50;
+              reels_to = w.world_s + 0.8f;
             }
+            if (w.player != nullptr) w.player->a.parts->react->recv_dmg_type = w.world_s < reels_to ? 1 : 0;
             const float fade = talking ? 1.0f : 0.0f;
             std::memcpy(record + 0x4E0, &fade, sizeof fade);
           }
@@ -1398,6 +1441,8 @@ void FG::MotionTask::run(const FrameInfo* frame) {
   pp[0] = 100.0f + 20.0f * std::cos(w.player_angle);
   pp[1] = 12.0f;
   pp[2] = 200.0f + 20.0f * std::sin(w.player_angle);
+  std::memcpy(w.player->p.map_pos, pp, sizeof w.player->p.map_pos);  // one map, whose origin is the world's
+  w.player->p.map_id = w.player->a.block_id;
   for (std::size_t i = 0; i < w.npcs.size(); ++i) {
     fakegame::NpcMotion& m = w.motion[i];
     m.angle += m.speed * frame->dt;

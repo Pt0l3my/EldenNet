@@ -908,7 +908,16 @@ class Body final : public en::gal::TaskBody {
               tables->want_param(alone.near_ones[i].param);
               if (stores != nullptr) stores->want_kind(alone.near_ones[i].param);
             }
-            if (alone.talk.line) tables->want_text(*alone.talk.line);
+            if (alone.talk.line) {
+              tables->want_text(*alone.talk.line);
+              tables->want_line(*alone.talk.line);
+            }
+            // Where the player stood at a press, for the sheets' search: at the first look after it that reads it.
+            if (const std::uint32_t press = world_marks_.load(std::memory_order_acquire);
+                press != place_press_ && alone.map_pos && alone.map_id.value_or(0) != 0 && alone.map_id != 0xFFFF'FFFFu) {
+              place_press_ = press;
+              tables->want_place(press, *alone.map_id, *alone.map_pos);
+            }
             // And, for its names' search, the number of a name beside a bar that names a character near: a word the
             // look has already copied, and taken text out of.
             const std::int32_t beside = job_bar_name_.load(std::memory_order_acquire);
@@ -1129,6 +1138,11 @@ class Body final : public en::gal::TaskBody {
   }
   [[nodiscard]] en::gal::SysLayer& careful_sys() noexcept { return quiet_; }
   void set_stores(lodestar::StoresWatch* stores) noexcept { stores_.store(stores, std::memory_order_release); }
+  // For the sheets' search of a tables job, on this thread: the states of a group of event flags (ErBackend::flag_group).
+  int flag_group(const en::proto::GameThread& gt, std::uint32_t group, std::span<std::byte, 125> states) {
+    auto* backend = backend_.load(std::memory_order_acquire);
+    return backend != nullptr ? backend->flag_group(gt, group, states) : -1;
+  }
   void set_backend(en::gal::ErBackend* backend) noexcept { backend_.store(backend, std::memory_order_release); }
   void set_flag_list(const FlagList* list) noexcept { flag_list_.store(list, std::memory_order_release); }
   [[nodiscard]] FlagsRead flags_read() const noexcept {
@@ -1231,6 +1245,7 @@ class Body final : public en::gal::TaskBody {
         if (auto* talk = talk_.load(std::memory_order_acquire)) talk->pass_over(*a.name_units);
         ++w.name_frames;
         if (world_name_prev_ && *world_name_prev_ != *a.name_units) ++w.name_changes;
+        w.name_letters = *a.name_units;
         world_name_prev_ = a.name_units;
       }
     }
@@ -1671,6 +1686,7 @@ class Body final : public en::gal::TaskBody {
     world_shared_.level_changes = w.level_changes;
     world_shared_.name_frames = w.name_frames;
     world_shared_.name_changes = w.name_changes;
+    world_shared_.name_letters = w.name_letters;
     world_shared_.fp_frames = w.fp_frames;
     world_shared_.fp_over = w.fp_over;
     world_shared_.stamina_frames = w.stamina_frames;
@@ -1834,6 +1850,7 @@ class Body final : public en::gal::TaskBody {
   std::optional<std::uint64_t> world_play_prev_;
   std::optional<std::uint32_t> world_block_prev_;     // the main player's block as last read (never told)
   std::atomic<std::uint32_t> world_marks_{0};
+  std::uint32_t place_press_ = 0;  // T2's: the last press whose place the tables' search was told
   lodestar::WorldRead world_local_ = sized_world();   // this thread's
   lodestar::WorldRead world_shared_ = sized_world();  // under world_mutex_
   mutable std::mutex world_mutex_;
@@ -2791,6 +2808,12 @@ class Round {
             }
           }
           break;
+        case job::Object::NearParts:  // of the nearest characters, each in its slot (and what one pointer leads to)
+          for (std::uint32_t slot = 0; watch.part && o.parts_at != 0 && slot < Tape::kNearSlots; ++slot) {
+            if (o.roots.size() >= Tape::kMaxRoots) break;
+            o.roots.push_back({Tape::kNearPart, 0, 0, slot, *watch.part, watch.span, depth, share, hot});
+          }
+          break;
       }
       for (std::size_t r = begin; r < o.roots.size(); ++r) {
         job_watch_roots_[i].push_back(static_cast<std::uint32_t>(o.compare.size()));
@@ -2835,13 +2858,17 @@ class Round {
         o.params_rva = params;
         o.names = job_->names;
         o.ranges = job_->ranges;
+        o.sheets = job_->sheets;
+        o.flags = [body = body_](const en::proto::GameThread& gt, std::uint32_t group, std::span<std::byte, 125> states) {
+          return body->flag_group(gt, group, states);
+        };
         tables_ = new lodestar::TablesSeek(std::move(o));  // lives for the process
         tables_->again();
         body_->set_tables(tables_);
         stores_ = new lodestar::StoresWatch();  // likewise
         body_->set_stores(stores_);
         log(Line("read").word("stage", "tables").flag("text", text != 0).flag("params", params != 0)
-                .num("names", job_->names.size()).num("ranges", job_->ranges.size())
+                .num("names", job_->names.size()).num("ranges", job_->ranges.size()).num("sheets", job_->sheets.size())
                 .num("marks", marks_seen_));
       }
     }

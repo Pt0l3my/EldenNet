@@ -20,6 +20,7 @@
 // rule against text first (TapeSeek::scrub), so that a label of the developers' in a header is zeroed and only its
 // place and length stay.
 #include "en/gal/lodestar_trial.hpp"
+#include "sheet_columns.hpp"
 
 #include <algorithm>
 #include <array>
@@ -178,6 +179,9 @@ struct TablesSeek::Impl {
   };
   Taken taken;                              // the field the kinds are answered by
   std::vector<std::uint32_t> name_answers;
+  SheetColumns columns;                     // the sheets' search
+  std::uint32_t flags_asked = 0;            // groups of flags, this step
+  std::uint32_t flags_away = 0;             // askings in a row that the game's flags could not answer
   std::size_t text_answered = 0, param_answered = 0;
   std::vector<std::uint32_t> text_lookups, param_lookups;
   std::vector<std::uint32_t> rows_before[2];
@@ -1518,6 +1522,7 @@ struct TablesSeek::Impl {
     text_answered = param_answered = 0;
     text_lookups.clear();
     param_lookups.clear();
+    if (!o.sheets.empty()) begin_columns();
     const std::lock_guard lock(mutex);
     found.text = st[kText].told;
     found.params = st[kParams].told;
@@ -1530,6 +1535,80 @@ struct TablesSeek::Impl {
     found.capped = pass_copies >= kPassCopies;
     found.ids_kept = static_cast<std::uint32_t>(std::min<std::uint64_t>(ids_kept, 0xFFFF'FFFFu));
     pass_running = false;
+  }
+
+  // ---- the sheets' search ----
+
+  // The job's sheets and every text table's ids, as this pass found them. A param table's number is its place in the
+  // list that holds most of them; a text table's, the entry within where the list is a list of lists.
+  void begin_columns() {
+    std::vector<SheetColumns::Text> texts;
+    for (const TextKept& t : text_kept) {
+      const std::uint32_t entry = t.group == 0 ? t.slot : t.group - 1;
+      if (t.groups.empty() || text_at(entry) != &t) continue;
+      SheetColumns::Text& text = texts.emplace_back();
+      text.entry = entry;
+      text.spans.reserve(t.groups.size());
+      for (const Group3& g : t.groups) text.spans.push_back({g.first, g.last});
+    }
+    const auto& lists = st[kParams].lists;
+    const auto most = std::max_element(lists.begin(), lists.end(), [](const auto& x, const auto& y) { return x.tables < y.tables; });
+    std::vector<SheetColumns::Sheet> sheets;
+    for (const std::uint32_t number : o.sheets) {
+      SheetColumns::Sheet& sheet = sheets.emplace_back();
+      sheet.entry = number;
+      if (most == lists.end()) continue;
+      const std::uint32_t slot = most->first_at + number * most->stride;
+      const auto it = std::find_if(param_kept.begin(), param_kept.end(), [&](const ParamKept& p) {
+        return p.list == static_cast<std::uint32_t>(most - lists.begin()) && p.slot == slot;
+      });
+      if (it == param_kept.end()) continue;
+      sheet.at = it->at;
+      sheet.step = it->step;
+      sheet.ids = it->ids;
+    }
+    columns.begin(std::move(sheets), std::move(texts));
+    flags_away = 0;
+  }
+  // One step's share of it. True: something new to tell.
+  bool columns_step() {
+    using Read = SheetColumns::Read;
+    const auto read = [this](std::uint64_t at, std::span<std::byte> into) {
+      return copy(at, into) ? Read::Ok : cut ? Read::Cut : Read::Refused;
+    };
+    const auto units = [this](std::uint32_t entry, std::int32_t id, std::uint32_t& out) {
+      const TextKept* const t = text_at(entry);
+      if (t == nullptr) return Read::Refused;
+      const auto it = std::partition_point(t->groups.begin(), t->groups.end(), [&](const Group3& g) { return g.last < id; });
+      if (it == t->groups.end() || it->first > id) return Read::Refused;
+      std::array<std::byte, 8> raw{};
+      const std::uint64_t place = static_cast<std::uint64_t>(it->index) + static_cast<std::uint64_t>(id - it->first);
+      if (!copy(t->at + t->offsets_at + place * t->width, std::span<std::byte>(raw.data(), t->width))) {
+        return cut ? Read::Cut : Read::Refused;
+      }
+      const std::uint64_t e = t->width == 8 ? q_at(raw, 0) : d_at(raw, 0);
+      const std::uint32_t n = e == 0 ? 0xFFFF : units_at(t->string_at(e));
+      if (cut) return Read::Cut;
+      if (n != 0xFFFF) out = n;
+      return Read::Ok;
+    };
+    SheetColumns::Ways ways{read, units, {}};
+    if (o.flags) {
+      ways.flags = [this](std::uint32_t group, std::span<std::byte, SheetColumns::kGroupBytes> states) {
+        if (flags_asked == kFlagGroups) return Read::Cut;
+        ++flags_asked;
+        const int got = o.flags(*gt, group, states);
+        // At the title there may be no flags to read, and they may never come: the rest of the search waits a while
+        // for them, and then goes on as if there were no such group.
+        if (got < 0) return ++flags_away > kFlagPatience ? Read::Refused : Read::Cut;
+        flags_away = 0;
+        return got > 0 ? Read::Ok : Read::Refused;
+      };
+    }
+    flags_asked = 0;
+    bool told = false;
+    for (std::size_t n = 0; n < kSheetSteps && !cut && columns.step(ways); ++n) told = true;
+    return told;
   }
 
   // One wanted text id: every table whose groups hold it, with the group and the string's length.
@@ -1862,7 +1941,9 @@ struct TablesSeek::Impl {
 TablesSeek::TablesSeek(Options options) : impl_(std::make_unique<Impl>(std::move(options))) {
   if (impl_->o.names.size() > kMaxNameTables) impl_->o.names.resize(kMaxNameTables);
   if (impl_->o.ranges.size() > kMaxNameTables) impl_->o.ranges.resize(kMaxNameTables);
+  if (impl_->o.sheets.size() > kMaxNameTables) impl_->o.sheets.resize(kMaxNameTables);
   if (!impl_->o.names.empty()) impl_->found.names.emplace();
+  if (!impl_->o.sheets.empty()) impl_->found.sheets.emplace();
 }
 TablesSeek::~TablesSeek() = default;
 
@@ -1885,6 +1966,13 @@ void TablesSeek::want_bar(std::uint32_t id, std::uint32_t kind) {
   if (std::find(m.bar_wanted.begin(), m.bar_wanted.end(), bar) != m.bar_wanted.end()) return;
   m.bar_wanted.push_back(bar);
   want_text(id);  // and in every table of the store: great foes' names may lie in tables of their own
+}
+
+void TablesSeek::want_line(std::uint32_t id) {
+  if (!impl_->o.sheets.empty()) impl_->columns.line(id);
+}
+void TablesSeek::want_place(std::uint32_t press, std::uint32_t map, std::array<float, 3> pos) {
+  if (!impl_->o.sheets.empty()) impl_->columns.arrive(press, map, pos);
 }
 
 bool TablesSeek::busy() const noexcept {
@@ -1972,6 +2060,12 @@ void TablesSeek::step(const proto::GameThread& gt, GuardedReader& reader, std::u
       TablesNames names = m.names_told();
       const std::lock_guard lock(m.mutex);
       m.found.names = std::move(names);
+    }
+    // The sheets' search, likewise.
+    if (!m.o.sheets.empty() && !m.cut && m.columns_step()) {
+      TablesSheets sheets = m.columns.told();
+      const std::lock_guard lock(m.mutex);
+      m.found.sheets = std::move(sheets);
     }
   }
   const std::lock_guard lock(m.mutex);

@@ -1,0 +1,101 @@
+# Package 53's job 2 (JOB-FILES.md on docs/lodestar): the last two numbers of the fight. The state of a hold (a
+# critical hit, or an enemy's grasp), by EldenNet's own reader for the player and on the tape for the player and those
+# near, each by the eighteenth of its parts and what that leads to; and what a hit leaves in the second part, by hits of
+# different kinds. Its bars' names are looked up by the reader, should a great foe be met.
+schema = 1
+id = "p53-holds"
+what = "hits and holds"
+
+[seek]
+tables = true
+names = [428, 328, 18]
+fields = ["grip_node.throw_state", "reaction.reels", "talk_record.player_struck_by", "boss_bar.name_id[0]",
+          "boss_bar.handle[0]", "menus.screen_state"]
+
+[[watch]]
+object = "parts"
+part = 17
+span = 0x100
+behind = true
+
+[[watch]]
+object = "near_parts"
+part = 17
+span = 0x100
+behind = true
+
+[[watch]]
+object = "parts"
+part = 1
+span = 0x400
+
+[[watch]]
+object = "near_parts"
+part = 1
+span = 0x400
+
+[[step]]
+wait = 60
+title = "Stay at the title screen"
+detail = "EldenNet walks the game's tables. Do not load a save until the time is up."
+
+[[step]]
+do = "Load your usual character"
+detail = "Load it somewhere with no enemy near. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 60
+title = "Stand still"
+detail = "EldenNet walks the tables a second time. Hands off until the time is up."
+
+[[step]]
+do = "Strike an enemy from behind"
+detail = "Find an ordinary enemy that has not seen you and land a critical hit from behind. When it is over and you are safe, press Pause."
+button = "Done, I am safe"
+expect = ["field:1"]
+
+[[step]]
+do = "Land a critical hit from the front"
+detail = "Break an enemy's stance with heavy blows, or parry its blow, then strike it from the front. Press Pause after the fight, once no enemy is near. If it will not work after a few tries, end the fight, press Pause all the same and tell me."
+button = "Done, I am safe"
+expect = ["field:1"]
+
+[[step]]
+do = "Take a blow from a weapon"
+detail = "Let an ordinary enemy strike you once. When you are safe again, press Pause. Heal as you like, here and after the next steps."
+button = "I have been struck"
+expect = ["field:2"]
+
+[[step]]
+do = "Take an arrow, a bolt or something thrown"
+detail = "Let an enemy hit you from a distance. When you are safe again, press Pause."
+button = "It has hit me"
+expect = ["field:2"]
+
+[[step]]
+do = "Take a hit of fire, magic, lightning or holy"
+detail = "Any one of them: from an enemy, or from a burning or shining thing in the world. When you are safe again, press Pause, and tell me later which it was."
+button = "It has hit me"
+expect = ["field:2"]
+
+[[step]]
+do = "Block a blow"
+detail = "Raise your shield, or your weapon, and let an enemy strike it. When you are safe again, press Pause."
+button = "I have blocked one"
+expect = ["looks"]
+
+[[step]]
+do = "Be seized by an enemy"
+detail = "Let one that grabs people take hold of you, once; ask me in the chat for one near you. A great foe that does so is best, for its bar is read too, but any will do. Win, lose or run: press Pause after the fight, once no enemy is near."
+button = "It has held me"
+expect = ["field:1"]
+
+[[step]]
+wait = 15
+title = "Stand still"
+
+[end]
+title = "Stand a few seconds, then quit the game"
+detail = "Stand still for about five seconds, then quit the game as you usually do. That was the last job: send the files as the package's note says."

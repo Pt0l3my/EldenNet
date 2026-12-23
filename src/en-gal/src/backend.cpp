@@ -81,8 +81,13 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
     for (const auto* tables : {&fmg->npc_names, &fmg->place_names}) {
       for (const std::uint32_t t : *tables) {
         if (std::none_of(texts_.begin(), texts_.end(), [&](const TextProof& p) { return p.table == t; })) {
-          texts_.push_back(TextProof{t, 0, 0, 0, false});
+          texts_.push_back(TextProof{});
+          texts_.back().table = t;
         }
+      }
+      // The layout names an expansion's tables before the game's own.
+      if (!tables->empty()) {
+        std::find_if(texts_.begin(), texts_.end(), [&](const TextProof& p) { return p.table == tables->back(); })->base = true;
       }
     }
   }
@@ -513,7 +518,10 @@ bool ErBackend::read_parts(const GameThread& gt, const ObjView& chr_obj, proto::
     if (throw_state != nullptr) {
       const auto a = parts->ptr(b_.field(Fld::PartsGrip));
       if (a && *a != 0) {
-        if (const auto r = object(gt, Group::Combat, Cls::Grip, *a, kGrip)) {
+        const auto part = object(gt, Group::Combat, Cls::Grip, *a, kGrip);
+        const std::uint64_t node = part ? part->ptr(b_.field(Fld::GripNodeAt)).value_or(0) : 0;
+        const auto r = node != 0 ? object(gt, Group::Combat, Cls::GripNode, node, kGripNode) : std::nullopt;
+        if (r) {
           const auto t = r->integer(b_.field(Fld::Throw)).value_or(0);
           if (t < 0 || t > 6) {
             fault(Group::Combat);  // ARCH §6.7: the throw state lies in 0 to 6
@@ -969,7 +977,7 @@ PhaseA ErBackend::phase_a(const GameThread& gt) {
   // text: at least 20 tables; params: each table proved the layout's, and the known rows found.
   if (book_.state(Group::Text) == proto::GroupState::Untested) {
     const PhaseA t = text_phase_a(gt);
-    if (text_miss() != TextMiss::None) trip(Group::Text, GroupWhy::Proof);
+    if (t == PhaseA::Failed && text_miss() != TextMiss::None) trip(Group::Text, GroupWhy::Proof);
     settle(Group::Text, t == PhaseA::Running ? std::nullopt : std::optional<bool>(t == PhaseA::Passed));
   }
   if (book_.state(Group::Params) == proto::GroupState::Untested) {
@@ -1357,6 +1365,12 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
         if (const auto ride = chr->integer(ride_field); ride && *ride >= 0 && *ride <= 0xFFFF'FFFF) {
           done.ride = static_cast<std::uint32_t>(*ride);
         }
+      }
+      if (chr) {
+        const FieldLayout* const at = b_.field(Fld::MapPos);
+        const auto x = chr->f32(at, 0), y = chr->f32(at, 1), z = chr->f32(at, 2);
+        if (x && y && z && std::isfinite(*x) && std::isfinite(*y) && std::isfinite(*z)) done.map_pos = {*x, *y, *z};
+        if (const auto map = chr->integer(b_.field(Fld::MapId))) done.map_id = static_cast<std::uint32_t>(*map);
       }
       if (chr && done.fields) {
         done.self_object = true;

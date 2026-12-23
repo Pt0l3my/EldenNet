@@ -224,14 +224,14 @@ TEST_CASE("discovery: an optional item missing turns its group off; a structural
   CHECK(no_rtti->report().groups[static_cast<std::size_t>(Group::Place)] == GroupWhy::NotDiscovered);
   CHECK(no_rtti->report().rtti_missing == 1);
   // A layout refused (a release build refuses its leads) is an error, not a retry.
-  CHECK_FALSE(discover(*w.sys, *gated, w.patterns, replaced(w.layout, "[class.grip]\ncopy_size = 0x4\nstatus = \"confirmed\"",
-                                                            "[class.grip]\ncopy_size = 0x4\nstatus = \"lead\""))
+  CHECK_FALSE(discover(*w.sys, *gated, w.patterns, replaced(w.layout, "[class.grip_node]\ncopy_size = 0x4\nstatus = \"confirmed\"",
+                                                            "[class.grip_node]\ncopy_size = 0x4\nstatus = \"lead\""))
                   .has_value());
   DiscoveryOptions dev;
   dev.mode = LayoutMode::Dev;
   const auto lead = discover(*w.sys, *gated, w.patterns,
-                             replaced(w.layout, "[class.grip]\ncopy_size = 0x4\nstatus = \"confirmed\"",
-                                      "[class.grip]\ncopy_size = 0x4\nstatus = \"lead\""),
+                             replaced(w.layout, "[class.grip_node]\ncopy_size = 0x4\nstatus = \"confirmed\"",
+                                      "[class.grip_node]\ncopy_size = 0x4\nstatus = \"lead\""),
                              dev);
   REQUIRE(lead.has_value());
   CHECK(lead->report().layout_has_leads);

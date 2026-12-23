@@ -65,6 +65,7 @@ set(EN_GAL_GAME_SOURCES
   src/lodestar_follow.cpp
   src/lodestar_tape.cpp
   src/lodestar_tables.cpp
+  src/sheet_columns.cpp
   src/lodestar_layout.cpp
   src/lodestar_small.cpp
   src/lodestar_phase.cpp

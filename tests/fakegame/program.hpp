@@ -200,7 +200,11 @@ struct Options {
   std::vector<std::uint32_t> slot_spans;
   // struck_at: pairs (second, npc): the nth character near strikes the player: 50 of its health, and --talk-record's
   // record, which then stands from the start, names who it was until another strikes (the struck of round 39).
+  // A strike makes the player reel for eight tenths of a second (ReactPart's number).
   std::vector<std::uint32_t> struck_at;
+  // throw_spans: pairs (from, to): the player holds the first character near, from the world's second `from` to its
+  // second `to`: its state 1 for the first half second, 5 for the last, and 3 between; the other's is 4 throughout.
+  std::vector<std::uint32_t> throw_spans;
   std::vector<std::uint32_t> foe_flag;
   std::uint32_t wide_hud = 0;
   // paint_window: the game's window draws four bands of colour of its own, so that a picture of the window is of

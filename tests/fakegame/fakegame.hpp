@@ -460,9 +460,13 @@ struct ReactPart {
   std::int32_t spare;
   std::int32_t recv_dmg_type; // 0x04
 };
-struct GripPart {
+struct GripNode {
   std::uint8_t spare[3];
   std::uint8_t throw_state;   // 0x03
+};
+struct GripPart {
+  std::uint64_t spare;
+  GripNode* node;             // 0x08: the throw's state stands behind the part, as in the game (round 39)
 };
 struct ActorParts {           // the modules block
   VitalsPart* vitals;         // 0x00
@@ -507,6 +511,8 @@ struct PlayerFields {         // after Actor
   std::uint64_t locked_on;    // a handle, or 0
   std::uint8_t mount_state;   // 3 mounted, 0 on foot
   std::uint8_t spare[7];
+  float map_pos[3];           // where the player stands in its own map
+  std::uint32_t map_id;       // and that map's number: the block's
 };
 class PlayerActor : public Actor {
  public:
@@ -515,7 +521,7 @@ class PlayerActor : public Actor {
   PlayerFields p{};
   // Up to 2 KiB of nothing, as the game's own player object is long: --wide-leads writes a ride's flag and a
   // death's bit far into it, by their places from the object's start (world.cpp).
-  std::uint8_t wide[0x800 - 0x70]{};
+  std::uint8_t wide[0x800 - 0x80]{};
 };
 static_assert(sizeof(PlayerActor) >= 0x800);
 

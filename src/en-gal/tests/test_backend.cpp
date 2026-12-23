@@ -393,6 +393,20 @@ std::vector<en::proto::ParamRowInfo> rows_of(Running& r, std::initializer_list<s
   }
   return out;
 }
+// The text of one id, asked for and waited for: nothing where the answer has none, "?" where none came.
+std::string text_of(Running& r, std::uint32_t table, std::uint32_t id) {
+  GameCommand::ResolveText ask;
+  ask.fmg = table;
+  REQUIRE(ask.ids.try_push_back(id));
+  r.io.push_command(GameCommand{ask});
+  for (int i = 0; i < 60; ++i) {
+    r.run(1.0 / 60, 60);
+    for (const auto& t : r.io.last().new_text) {
+      if (t.id == id) return t.text ? std::string(t.text->view()) : std::string();
+    }
+  }
+  return "?";
+}
 }  // namespace
 
 TEST_CASE("backend: the text tables are proved to be the layout's before the first look-up, or the text is off with a reason") {
@@ -450,6 +464,30 @@ TEST_CASE("backend: the text tables are proved to be the layout's before the fir
     });
     CHECK(state_of(*r, Group::Text) != GroupState::Tripped);
   }
+  // An expansion's table that is not in the form (the layout names them before the game's own) is left out alone and
+  // told, whatever refuses it: the game's own goes on, and no look-up reads the other.
+  const auto without = [&](TextMiss miss, const auto& change) {
+    CAPTURE(to_string(miss));
+    const auto r = started([&](FakeWorld& w, std::uint64_t) {
+      change(w, w.mem.get<std::uint64_t>(w.mem.get<std::uint64_t>(w.text_list + 0x8) + 8 * 1));
+    });
+    CHECK(state_of(*r, Group::Text) != GroupState::Tripped);
+    CHECK(r->task.backend().text_miss() == miss);
+    CHECK(r->task.backend().text_missed() == 1);
+    r->w.world();
+    r->run(0.3, 60);
+    CHECK(text_of(*r, 5, 7001) == "Odd Lantern");
+    CHECK(text_of(*r, 1, 7101) == "");
+    CHECK(state_of(*r, Group::Text) != GroupState::Tripped);
+  };
+  // Package 52's: one string alone, which lies in memory of its own.
+  without(TextMiss::Strings, [](FakeWorld& w, std::uint64_t t) {
+    const std::uint64_t away = w.mem.alloc(0x40);
+    w.mem.put_utf16(away, u"Elsewhere");
+    w.mem.put<std::uint64_t>(t + 0x38, away);
+  });
+  without(TextMiss::Head, put32(kCount, 0x7FFF'FFFF));
+  without(TextMiss::Order, put32(kGroups + 8, 7000));
   {
     const auto r = started([](FakeWorld& w, std::uint64_t) { w.mem.put<std::uint64_t>(w.text_list + 0x8, 0); });
     CHECK(r->task.backend().book().why(Group::Text) == GroupWhy::PhaseA);
@@ -1349,6 +1387,13 @@ TEST_CASE("backend: the flags group alone reads through a layout that places the
   CHECK(out.flags->bits[2]);        // 5000005, a block by address
   CHECK_FALSE(out.flags->valid[3]); // 777000: no such group
   CHECK(backend.book().live(Group::Flags));  // untested by phase A, and not tripped
+  // A thousand of them at a time, for a job's search: as they are, and a group the game does not keep.
+  std::array<std::byte, 125> states{};
+  CHECK(backend.flag_group(gt, 5000, states) == 1);
+  CHECK((std::to_integer<unsigned>(states[0]) & (1u << (7 - 5))) != 0);
+  CHECK(backend.flag_group(gt, 1234, states) == 1);
+  CHECK(std::all_of(states.begin(), states.end(), [](std::byte b) { return b == std::byte{0}; }));
+  CHECK(backend.flag_group(gt, 777, states) == 0);
   // A flag set in the game shows at the next call.
   w.set_flag(1234001, true);
   (void)backend.flags_alone(gt, out);

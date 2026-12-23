@@ -1027,7 +1027,7 @@ constexpr auto kKeys = std::to_array<Key>({
     U("self_block_frames"), U("zero_fields_frames"), U("dead_at_zero"), AU("self_frames_by"), AU("self_dead_by"),
     AU("self_block_changes_by"), AU("calls_by"), AU("player_by"), AU("hp_zero_by"), U("clock_frames"),
     U("clock_steps"), U("clock_same"), U("clock_jumps"), U("play_frames"), U("play_rose"), U("play_fell"),
-    U("sheet_frames"), U("level_frames"), U("level_changes"), U("name_frames"), U("name_changes"),
+    U("sheet_frames"), U("level_frames"), U("level_changes"), U("name_frames"), U("name_changes"), U("name_letters"),
     U("fp_frames"), U("fp_over"), AU("fp_changes_by"), U("stamina_frames"), U("stamina_over"),
     AU("stamina_changes_by"), U("deaths_frames"), U("deaths_rose"), U("deaths_other"), U("hp_falls"),
     AU("level_changes_by"), AU("hp_most_changes_by"), AU("fp_most_changes_by"), AU("stamina_most_changes_by"),
@@ -1187,6 +1187,10 @@ constexpr auto kKeys = std::to_array<Key>({
     // and its string's length. No string, and no other value of a row.
     O("names_search"), AU("name_tables"), AU("name_sheets"), AU("name_fields"), AU("name_fields_by"),
     AU("name_answers"), U("name_verdict"), U("name_sheet"), U("name_at"), U("name_bars_wanted"), U("names_left"),
+    // The sheets' search of a tables job, since package 53 (lodestar.hpp's TablesSheets names each row's columns): counts
+    // of the fields that hold texts' numbers, places in a row, and the ids of rows the player stood by or lines were.
+    O("sheets_search"), AU("sheet_rows"), AU("sheet_fields"), AU("sheet_arrivals"), AU("sheet_places"),
+    AU("sheet_answers"), AU("sheet_flags"), AU("sheet_lit"), U("sheet_lines"), U("sheets_left"),
     // The watch of small numbers (plan 21): rows of words and of their changes (lodestar.hpp's SmallFound); a
     // value only where it reads below 32 or all ones.
     O("small_watch"), U("small_looks"), U("small_absent"), AU("small_looks_by"), AU("small_words"), AU("small_events"),
@@ -1204,7 +1208,7 @@ constexpr auto kKeys = std::to_array<Key>({
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 42, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 43, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2400,6 +2404,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("level_changes", f.level_changes);
     w.number("name_frames", f.name_frames);
     w.number("name_changes", f.name_changes);
+    w.number("name_letters", f.name_letters);
     w.number("fp_frames", f.fp_frames);
     w.number("fp_over", f.fp_over);
     numbers(w, "fp_changes_by", f.fp_changes_by);
@@ -3016,6 +3021,19 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
       w.number("name_at", f.names->at);
       w.number("name_bars_wanted", f.names->bars_wanted);
       w.number("names_left", f.names->left);
+      w.end_object();
+    }
+    if (f.sheets) {
+      w.begin_object("sheets_search");
+      numbers(w, "sheet_rows", f.sheets->sheets);
+      numbers(w, "sheet_fields", f.sheets->fields);
+      numbers(w, "sheet_arrivals", f.sheets->arrivals);
+      numbers(w, "sheet_places", f.sheets->places);
+      numbers(w, "sheet_answers", f.sheets->answers);
+      numbers(w, "sheet_flags", f.sheets->flags);
+      numbers(w, "sheet_lit", f.sheets->lit);
+      w.number("sheet_lines", f.sheets->lines);
+      w.number("sheets_left", f.sheets->left);
       w.end_object();
     }
     w.end_object();
