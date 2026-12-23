@@ -717,6 +717,17 @@ pieces, and both open worlds without the specks.
 | Are the specks gone? | On the expansion yes: 122 models left out, and with them a further square of sea of some 1.5 km², which only they had touched. The base map had about ten marks left, mended since (§14.2) |
 | What stays? | One square of low ground beside the eastern mountains, as large as a tile. It slopes gently and is the game's own, so it stays |
 
+**The fourth run** (DataPiler 0.2.57, en-0062; 7 seconds): both open worlds, finished.
+
+| Question | Answer |
+|---|---|
+| Has every sample a height? | Yes: 5.0 million of the base map's were filled in from what lies round them and 6.4 million of the expansion's, most of them outside the drawn map |
+| Do the gaps show? | Not as holes, pits or lines: the fill leads over from one coast to the other |
+| Are the marks at the tiles' middles gone? | Yes, all ten of the base map |
+| Has the sea straight ends? | None to the eye. On the base map 629,670 samples slope towards one, on the expansion none |
+| What stays? | In the mountains of the north and the north-east the game's own ground ends along tiles' edges, high above what lies beyond. The slope from there is even, but the edge itself is straight |
+| What does it cost? | 1.9 s and 161 MB for the base map, 1.6 s and 158 MB for the expansion |
+
 ### 14.8 Where a sheet lies in the world
 
 Map x = X − 7,040 and map y = 16,512 − Z, in metres, on the sheets 0, 1 and 10 alike. WHY§78's numbers were 1 m and 176 m

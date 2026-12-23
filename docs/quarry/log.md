@@ -856,3 +856,45 @@ owner's PC) · `#devkit` `#launcher` · refs: S7.12.k; 0013§13, 0014§7; O75, O
   is nobody's business.
 - Not seen yet: the map on GraceUI itself. The tests play GraceUI's part from its header (each tile compared byte for
   byte); the graceui cases and the page lint are Engine's to run.
+
+### y1.50 The bar names' check: 81 of 108 numbers have their person
+
+`2026-12-23` · FACT (game 2.7.2.0, the owner's own copy) · `#datapiler` `#roster` · refs: WHY§1647, y1.14, y1.23; O59;
+DataPiler DP38; en-0060, en-0061; Engine's K482
+
+- **83 yes and 90 no to 173 questions,** and no number without a name. The answers are in
+  `docs/research/eldenring/leads/bar-name-check.json`, in the order of `bar-names.json`; the last two are Lore's extra ones.
+- **81 of the 108 numbers hold the words of somebody on the list.** Two said yes twice: 902120001 is the same person's later
+  form, and 904290520 holds both a person's name and the kind of knight they are.
+- **Where two shared a model, the numbers part them** without a clash: 902130000 is Margit and 902130002 and 902130003 are
+  Morgott; 904720001 is Godfrey's later name; 902110000 has the Beast Clergyman and 902110001 Maliketh.
+- **Four subjects have no number among those asked about:** `foe:silver_double`, `foe:root_champions`, `tricia` and `hugues`.
+  Gurranq is on neither of Maliketh's two.
+- **None of these numbers is on an NpcParam row.** They are names of bars alone, so a row can't lead to them.
+- 27 numbers hold none of the words asked. That says no more than that: a no may be a plural, a compound or another person.
+
+### y1.51 The game's areas of the sites of grace: 54, and each has the number of a place name
+
+`2026-12-23` · FACT (game 2.7.2.0), SPECULATION (that they are the regions a player would name) · `#datapiler` `#map` · refs:
+O48; S7.12.c; DataPiler DP21, DP42, S116; en-0063, en-0064; Engine's K484
+
+- **A grace's area number is a row of a table of its own,** as was only guessed before: 55 rows, each with the number of a
+  place name and the tab of the travel list it stands under, 19 of them. One row has no grace.
+- **419 of the 422 graces have an area.** They stand on 260 maps, and on 13 of these graces of two or three areas stand
+  side by side. So a map's number doesn't always tell the area: there the nearest grace has to.
+- **54 areas are about as many as the game's own regions and big dungeons,** finer than the tabs. The small caves have none
+  of their own: their graces carry the area of the land over them.
+- What is committed is counted: `docs/research/eldenring/leads/grace-areas.json` has each area, its graces and its maps. The
+  rows stay out, and a name's number goes no further than a job that asks about it.
+- To say which area is which, the names check could ask about place names within its old bounds. That is the owner's to
+  allow (DP42).
+
+### y1.52 The relief of both open worlds is whole on the owner's own copy
+
+`2026-12-23` · FACT (what the pictures show) · `#devkit` `#map` `#graceui` `#datapiler` · refs: y1.46; 0013§14; en-0062;
+Engine's K466
+
+- **What y1.46 called LIKELY holds on the real files:** the gaps are filled without a hole, pit or line, the sea has no
+  straight end, and the ten marks at the tiles' middles are gone.
+- **A straight edge is left where the game's own ground has one:** the mountains of the north and the north-east are cut along
+  tiles' edges, and nobody can go there. A slope like the sea's would be the same work again if it shows on GraceUI's relief.
