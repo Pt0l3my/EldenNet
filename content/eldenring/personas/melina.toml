@@ -129,6 +129,8 @@ where = "beside this Tarnished, at grace"
 mood = "calm, guarded"
 journey_title = "The bargain"
 journey = "The Tarnished took her bargain, and she gave them the whistle that calls Torrent, the horned steed."
+[stages.seed]                       # O242: near a grace, resting or not; kept until `forsaken`
+greet  = ["I am here, Tarnished.", "Tarnished. You are back at grace.", "Stay a while, if you will."]
 
 [[stages]]
 id = "hold_shown"
@@ -161,7 +163,8 @@ journey = "In the capital she took her leave of the Tarnished's company, leaving
 id = "door_refused"
 when = "flag('melina.token_given')"   # no lead yet (id 0; tracks.md §18): the king fallen, the door tried, the token given
 road = "The Erdtree has refused this Tarnished. You came back with the token for the second great lift, and ask to be brought to the giants' fire: the Erdtree must burn."
-where = "in Leyndell, the capital"
+at = "here"                         # O242: near any grace
+where = "beside this Tarnished, at grace"
 mood = "resolute, grave"
 journey_title = "The thorns"
 journey = "After the Erdtree refused the Tarnished at its door she came back to them, gave them the token that works the second great lift, and asked to be brought to the fire the giants kept, by which she meant the Erdtree to burn."
@@ -179,9 +182,9 @@ journey = "After the Tarnished had heard the voice in the mountains, she said th
 [[stages]]
 id = "at_forge"
 when = "flag('melina.at_forge')"      # no lead yet (id 0; tracks.md §18): at the forge, the flame of frenzy not taken
-at = "mountaintops"
+at = "here"                         # O242: near any grace, should the Tarnished turn back first
 road = "You have come with this Tarnished to the giants' forge, high in the mountains beyond the capital."
-where = "at the giants' forge, on the Mountaintops of the Giants"
+where = "beside this Tarnished, at grace"
 mood = "resolute, still"
 journey_title = "The forge"
 journey = "At the giants' forge she asked whether the Tarnished was ready to take on the wrong of burning the Erdtree."

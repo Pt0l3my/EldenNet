@@ -22,6 +22,7 @@ reached = ["limgrave", "stormhill", "stormveil", "liurnia", "caelid", "dragonbar
 "ranni.blade_given" = true   # added for its question
 "ranni.body_seen" = true   # added for its question
 "ranni.doll_found" = true   # added for its question
+"ranni.doll_answered" = true   # her stage opens on it (O242)
 
 [blocks]                          # persona blocks: offsets set (true) and, where named, clear (false)
 blaidd = { set = [9, 10] }

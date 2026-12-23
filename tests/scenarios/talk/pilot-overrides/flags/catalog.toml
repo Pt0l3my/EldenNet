@@ -932,6 +932,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["hyetta.at_bellum", "hyetta.at_door", "hyetta.maiden"]
 
 [[flag]]
 alias = "hyetta.at_bellum"
@@ -1502,6 +1503,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["ranni.sent_away", "ranni.in_service"]
 
 [[flag]]
 alias = "ranni.sent_away"
@@ -1577,6 +1579,17 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+proved_by = ["ranni.doll_answered"]
+
+[[flag]]
+alias = "ranni.doll_answered"
+id = 990209
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+proved_by = ["ranni.past_told", "ranni.wolf_told"]
 
 [[flag]]
 alias = "ranni.past_told"

@@ -1,8 +1,9 @@
 # The flag catalogue (MEM §6.1): our own aliases for the game's event flags, each mapped to a research lead. Our own
 # file: `note` is our own words, developer-facing and never rendered; `src` points to our research documents, never a
 # label of the game's (MEM §7.6). Every entry is a lead, `verified = false`, until S6 records it in game with evidence
-# (MEM §6.3): an unverified alias evaluates Unknown whatever its bit says, so it can hide content, never show it
-# (MEM §6.4). `id = 0` is unresolved: never watched, always Unknown. The aliases are the ones v0.2's content uses: the
+# (MEM §6.3). That is a record and holds nothing back: since O209 the game reads every id from research as it is, so a
+# wrong one opens lines at the wrong time. `id = 0` is unresolved: never watched, always Unknown, and what asks for it
+# stays silent. The aliases are the ones v0.2's content uses: the
 # nine world stages (MEM §12.4), the great runes, Tanith's track and the pilot's block (NPC §3.4); and, since O206, the
 # leads that spoiler levels 2 and 3 will read (the last section). A boss's `match`
 # words, which offer `slew:<boss>` to the memory job (MEM §2.5), are its name and the one-word title our own world
@@ -569,33 +570,33 @@ note = "The jar at the red castle for the festival of combat."
 
 [[flag]]
 alias = "alexander.stuck_again"
-id = 0                                 # no lead (tracks.md §9)
+id = 3669                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["ER07 §4.7"]
+src = ["ER07 §4.7", "B59", "O59"]
 verified = false
 spoiler = 2
-note = "The jar stuck fast a second time, in the lake country."
+note = "The jar stuck fast a second time, in the lake country. Its number is LIKELY."
 
 [[flag]]
 alias = "alexander.lava"
-id = 0                                 # no lead (tracks.md §9)
+id = 3670                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["ER07 §4.7"]
+src = ["ER07 §4.7", "B59", "O59"]
 verified = false
 spoiler = 2
-note = "The jar hardening itself in the burning mountain's molten rock."
+note = "The jar hardening itself in the burning mountain's molten rock. Its number is LIKELY."
 
 [[flag]]
 alias = "alexander.duel"
-id = 0                                 # no lead (tracks.md §9)
+id = 3671                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["ER07 §4.7"]
+src = ["ER07 §4.7", "B59", "O59"]
 verified = false
 spoiler = 3
-note = "The jar in the falling city, asking the Tarnished for a last duel."
+note = "The jar in the falling city, asking the Tarnished for a last duel. Its number is LIKELY."
 
 [[flag]]
 alias = "blaidd.darriwil"
@@ -945,24 +946,24 @@ note = "The companion handing over a worn blade to return."
 
 [[flag]]
 alias = "fia.left_hold"
-id = 0                                 # no lead (tracks.md §10)
+id = 4127                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §10"]
+src = ["tracks.md §10", "B59", "O59"]
 proved_by = ["fia.at_roots", "fia.asleep"]
 verified = false
 spoiler = 2
-note = "The companion gone from the hold after the killing: her farewell once the dagger is given, not the hunter's death alone, which comes either way (P12)."
+note = "The companion gone from the hold after the killing: her farewell once the dagger is given, not the hunter's death alone, which comes either way (P12). Its number is LIKELY."
 
 [[flag]]
 alias = "fia.at_roots"
-id = 0                                 # no lead (tracks.md §10)
+id = 4128                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §10"]
+src = ["tracks.md §10", "B59", "O59"]
 verified = false
 spoiler = 3
-note = "The companion down among the roots by the prince."
+note = "The companion down among the roots by the prince. Its number is LIKELY."
 
 [[flag]]
 alias = "fia.asleep"
@@ -1063,13 +1064,13 @@ note = "The warrior given a hawk king's ashes."
 
 [[flag]]
 alias = "nepheli.lord"
-id = 0                                 # no lead (tracks.md §11)
+id = 4229                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §11"]
+src = ["tracks.md §11", "B59", "O59"]
 verified = false
 spoiler = 3
-note = "The warrior seated as the storm castle's lord."
+note = "The warrior seated as the storm castle's lord. Its number is LIKELY."
 
 [[flag]]
 alias = "gideon.ambush_done"
@@ -1093,24 +1094,24 @@ note = "The hold's leader after his ward's telling."
 
 [[flag]]
 alias = "corhyn.left_hold"
-id = 0                                 # no lead (tracks.md §11)
+id = 4206                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §11"]
+src = ["tracks.md §11", "B59", "O59"]
 proved_by = ["corhyn.found_master", "corhyn.in_capital", "corhyn.riddle_answered", "corhyn.in_snow", "corhyn.draught_offered", "corhyn.in_ash", "corhyn.lost"]
 verified = false
 spoiler = 2
-note = "The cleric gone from the hold to the plateau."
+note = "The cleric gone from the hold to the plateau. Its number is LIKELY."
 
 [[flag]]
 alias = "corhyn.found_master"
-id = 0                                 # no lead (tracks.md §11)
+id = 4207                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §11"]
+src = ["tracks.md §11", "B59", "O59"]
 verified = false
 spoiler = 2
-note = "The cleric beside the silent scholar."
+note = "The cleric beside the silent scholar. Its number is LIKELY."
 
 [[flag]]
 alias = "corhyn.in_capital"
@@ -1134,13 +1135,13 @@ note = "The cleric after the scholar's riddle is solved."
 
 [[flag]]
 alias = "corhyn.in_snow"
-id = 0                                 # no lead (tracks.md §11)
+id = 4210                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §11"]
+src = ["tracks.md §11", "B59", "O59"]
 verified = false
 spoiler = 3
-note = "The cleric with the scholar in the snow."
+note = "The cleric with the scholar in the snow. Its number is LIKELY."
 
 [[flag]]
 alias = "corhyn.draught_offered"
@@ -1154,13 +1155,13 @@ note = "The cleric offered a draught to forget, on the bridge in the snow."
 
 [[flag]]
 alias = "corhyn.in_ash"
-id = 0                                 # no lead (tracks.md §32)
+id = 4211                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §32"]
+src = ["tracks.md §32", "B59", "O59"]
 verified = false
 spoiler = 3
-note = "The cleric in the capital's ashes."
+note = "The cleric in the capital's ashes. Its number is LIKELY."
 
 [[flag]]
 alias = "corhyn.lost"
@@ -1214,23 +1215,23 @@ note = "The claimant told that the knight in his fort is beaten."
 
 [[flag]]
 alias = "kenneth.at_fort"
-id = 0                                 # no lead (tracks.md §12)
+id = 3586                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §12"]
+src = ["tracks.md §12", "B59", "O59"]
 verified = false
 spoiler = 1
-note = "The claimant back in his fort."
+note = "The claimant back in his fort. Its number is LIKELY."
 
 [[flag]]
 alias = "kenneth.in_court"
-id = 0                                 # no lead (tracks.md §12)
+id = 3587                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §12"]
+src = ["tracks.md §12", "B59", "O59"]
 verified = false
 spoiler = 3
-note = "The claimant behind the new lord's seat at the storm castle."
+note = "The claimant behind the new lord's seat at the storm castle. Its number is LIKELY."
 
 [[flag]]
 alias = "irina.letter_taken"
@@ -1274,13 +1275,13 @@ note = "The castellan by his daughter's body."
 
 [[flag]]
 alias = "hyetta.first_fruit"
-id = 0                                 # no lead (tracks.md §12)
+id = 3386                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §12"]
+src = ["tracks.md §12", "B59", "O59"]
 verified = false
 spoiler = 1
-note = "The blind traveller given her first fruit."
+note = "The blind traveller given her first fruit. Its number is LIKELY."
 
 [[flag]]
 alias = "hyetta.told"
@@ -1288,6 +1289,7 @@ id = 0                                 # no lead (tracks.md §12)
 kind = "state"
 ng = "unknown"
 src = ["tracks.md §12"]
+proved_by = ["hyetta.at_bellum", "hyetta.at_door", "hyetta.maiden"]
 verified = false
 spoiler = 1
 note = "The blind traveller told what the fruit is."
@@ -1314,13 +1316,13 @@ note = "The blind traveller before the door beneath the capital."
 
 [[flag]]
 alias = "hyetta.maiden"
-id = 0                                 # no lead (tracks.md §12)
+id = 3393                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §12"]
+src = ["tracks.md §12", "B59", "O59"]
 verified = false
 spoiler = 3
-note = "The blind traveller once the flame is taken."
+note = "The blind traveller once the flame is taken. Its number is LIKELY."
 
 [[flag]]
 alias = "sellen.first_master_told"
@@ -1494,35 +1496,35 @@ note = "The young knight told who killed his servant."
 
 [[flag]]
 alias = "diallos.joined"
-id = 0                                 # no lead (tracks.md §14)
+id = 3449                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §14"]
+src = ["tracks.md §14", "B59", "O59"]
 proved_by = ["diallos.in_jarburg", "diallos.dying"]
 verified = false
 spoiler = 2
-note = "The young knight sitting in the house he came after."
+note = "The young knight sitting in the house he came after. Its number is LIKELY."
 
 [[flag]]
 alias = "diallos.in_jarburg"
-id = 0                                 # no lead (tracks.md §14)
+id = 3450                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §14"]
+src = ["tracks.md §14", "B59", "O59"]
 proved_by = ["diallos.dying"]
 verified = false
 spoiler = 2
-note = "The young knight settled in the jars' village."
+note = "The young knight settled in the jars' village. Its number is LIKELY."
 
 [[flag]]
 alias = "diallos.dying"
-id = 0                                 # no lead (tracks.md §14)
+id = 3451                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §14"]
+src = ["tracks.md §14", "B59", "O59"]
 verified = false
 spoiler = 2
-note = "The young knight dying after the raid on the jars' village."
+note = "The young knight dying after the raid on the jars' village. Its number is LIKELY."
 
 [[flag]]
 alias = "bernahl.at_manor"
@@ -1637,13 +1639,13 @@ note = "The old sage of the rot, the girl he tended dead."
 
 [[flag]]
 alias = "millicent.healed"
-id = 0                                 # no lead (tracks.md §15)
+id = 4186                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §15"]
+src = ["tracks.md §15", "B59", "O59"]
 verified = false
 spoiler = 1
-note = "The girl of the rot given the needle."
+note = "The girl of the rot given the needle. Its number is LIKELY."
 
 [[flag]]
 alias = "millicent.at_shack"
@@ -1897,13 +1899,14 @@ note = "The witch, the bell taken from her at the church."
 
 [[flag]]
 alias = "ranni.met_in_tower"
-id = 0                                 # no lead (tracks.md §18)
+id = 1034509410                        # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §18"]
+src = ["tracks.md §18", "B59", "O59"]
+proved_by = ["ranni.sent_away", "ranni.in_service"]
 verified = false
 spoiler = 2
-note = "The witch, met at the top of her tower."
+note = "The witch, met at the top of her tower. Its number is LIKELY."
 
 [[flag]]
 alias = "ranni.sent_away"
@@ -1917,15 +1920,15 @@ note = "The witch, the Tarnished come on another's errand and sent away."
 
 [[flag]]
 alias = "ranni.in_service"
-id = 0                                 # no lead (tracks.md §18)
+id = 1034509416                        # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §18"]
+src = ["tracks.md §18", "B59", "O59"]
 proved_by = ["ranni.asleep", "ranni.blade_given", "ranni.body_seen", "ranni.doll_found",
              "ranni.past_told", "ranni.wolf_told", "ranni.shadow_dead", "ranni.pledged"]
 verified = false
 spoiler = 2
-note = "The witch, the Tarnished taken into her service."
+note = "The witch, the Tarnished taken into her service. Its number is LIKELY."
 
 [[flag]]
 alias = "ranni.asleep"
@@ -1984,9 +1987,21 @@ id = 0                                 # no lead (tracks.md §18)
 kind = "state"
 ng = "unknown"
 src = ["tracks.md §18"]
+proved_by = ["ranni.doll_answered"]
 verified = false
 spoiler = 3
 note = "The witch, the doll found by the second river."
+
+[[flag]]
+alias = "ranni.doll_answered"
+id = 0                                 # no lead (tracks.md §18, Later; O242)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+proved_by = ["ranni.past_told", "ranni.wolf_told"]
+verified = false
+spoiler = 3
+note = "The witch, her first answer from the doll, at any of three graces under the earth."
 
 [[flag]]
 alias = "ranni.past_told"
@@ -2240,13 +2255,13 @@ note = "The old swordsman heralding the festival."
 
 [[flag]]
 alias = "jerren.at_the_body"
-id = 0                                 # no lead (tracks.md §22, §29)
+id = 3369                              # LIKELY, by its place in the order (B59)
 kind = "state"
 ng = "unknown"
-src = ["tracks.md §22, §29"]
+src = ["tracks.md §22, §29", "B59", "O59"]
 verified = false
 spoiler = 2
-note = "The old swordsman over a sorceress's body on the peninsula."
+note = "The old swordsman over a sorceress's body on the peninsula. Its number is LIKELY."
 
 [[flag]]
 alias = "jerren.hunt_done"
