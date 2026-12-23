@@ -12025,7 +12025,7 @@ JOB_GAME = ["--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors
 # new job file has a row here (what the fake game plays for it) and one in JOB_GATHERED (what each step is answered).
 # The world begins twelve seconds in; a job's marks come one pace apart, waits and tasks alike, from the title's row on.
 JOB_CASES = {
-    "p53-places": ("5", ["--talk-spans", "44,48", "--talk-lines", "--talk-who", "0", "--voice", "--block-at-s", "25"], 4500,
+    "p53-places": ("5", ["--talk-spans", "50,54", "--talk-lines", "--talk-who", "0", "--voice", "--block-at-s", "32"], 4500,
                    job_places),
     "p53-holds": ("5", ["--throw-spans", "13,16,21,23,47,49", "--struck-at", "26,0,31,2,36,0"], 4200, job_holds),
     "p52-names": ("5", ["--talk-spans", "16,21", "--talk-lines", "--talk-who", "0", "--voice", "--menu-spans", "21,27,35,37,45,47"],
