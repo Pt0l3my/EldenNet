@@ -803,3 +803,26 @@ until play confirms it.
 | Which steps set the flags? | 2003:66 (480) and 2003:69 (29), and no other kind that looked like one |
 | Does it agree with what was known? | With all 21 of the boss flags in ER05 §7 and ER07 §3, which came from lists on the web, and with all twelve `boss.` flags of the catalogue, each set by the fall of the foe whose name is on the bar |
 | What stays open? | Whether a flag is set in play when the script says so. The first fight the owner wins with the flags' watcher on will tell |
+
+### 15.6 Where a script sets a flag (DP44)
+
+EldenNet reads flags to know what has happened. A fall's rows show what is set as a foe falls; what else sets a flag, or takes it
+back, they don't. `find_flag_places` answers that for the flags its caller names, and for no other.
+
+- **How events are gone through** is as in 15.3, and is one piece of code now (`event_walk.hpp`) that both use: each event once
+  for each start, with the numbers it was handed in their places, and the shared script's events for the map that starts them.
+- **What counts as a place:** a step on one flag (2003:2, 66, 69) and, as a lead from other projects' notes alone, a step on a
+  range of flags (2003:22, 63) or on one of a range at random (2003:17), when a flag asked about lies in the range. Every place
+  is handed over with its kind. The caller believes the ranges' kinds only while nearly all of their steps are laid out as two
+  numbers, the lower one first, and an on or off.
+- **What is handed over:** the flag, the event's number, set or taken back, one flag or a range, and the kind. A place is told
+  once for each event, however often the event is started.
+- **An event's own number** may be a flag too: other projects' notes say that the game sets some events' numbers when they end.
+  The reader counts the events whose number is asked about and says nothing more of them.
+- **What it can't see:** a flag set by the game's own program or by a character's talk script. "No script sets it" is therefore a
+  reason to look closer, never a proof that nothing does.
+- **The library** hands it over with `en_dk_flags` (interface 10), at most 1,024 flags a call; DataPiler asks for at most 200 a
+  job (`read_flags`, its S119).
+
+en-0070 asks for 179 flags: the 62 of the catalogue that have a number, the 35 that Lore's text rests on, and the 130 that a
+great foe's fall sets (leads/great-fights.json); some are in two of the lists.
