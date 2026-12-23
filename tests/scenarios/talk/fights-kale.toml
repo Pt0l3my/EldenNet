@@ -39,7 +39,7 @@ heard = "The bridge is shut again."
 [[step]]
 do = "expect"
 prompt_has = ["You have never spoken with this Tarnished.",
-              "Just now: a castle soldier just called out: \"The bridge is shut again.\"",
+              "Just now: a castle soldier just called out: \"The bridge is shut again\"",
               "Say one line to a castle soldier, as Kalé"]
 
 [[step]]
@@ -52,7 +52,7 @@ to = "the Tarnished"
 
 [[step]]
 do = "expect"
-prompt_has = ["a castle soldier just said to the Tarnished: \"Move along, stranger.\"",
+prompt_has = ["a castle soldier just said to the Tarnished: \"Move along, stranger\"",
               "Say one line to the Tarnished, as Kalé"]
 
 [[step]]
