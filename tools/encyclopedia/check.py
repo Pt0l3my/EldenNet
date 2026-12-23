@@ -9,6 +9,7 @@ records whose library lines have changed since, and nothing else.
 """
 import argparse
 import collections
+import json
 import pathlib
 import re
 import sys
@@ -24,6 +25,9 @@ PLACE = re.compile(r"(?<![a-z_])(?:reached|region)\(")
 TITLE_MAX = 40
 THEMES_MAX = 3
 FILE_MAX = 64 * 1024  # what the engine reads of one content file
+# The page's list goes to a view in one frame, which holds 256 KB, and each of its rows brings the words of all its open
+# texts, for the search. The bar leaves a fifth of the frame free.
+LIST_MAX = 205 * 1024
 
 
 def holds_back(level, conditions):
@@ -48,6 +52,26 @@ def texts(entry):
     for part in entry.get("part", []):
         yield from of(f"{entry['id']}#{part['id']}", part, max(level, part.get("spoiler", level)),
                       conditions + real(part.get("when", [])))
+
+
+def words(entry):
+    """The words of every text `texts` gives, a line's later forms with its first."""
+    units = [entry, *entry.get("part", [])]
+    return [t for u in units for t in (u.get("text"), *(v.get("text") for v in u.get("version", []))) if t]
+
+
+def list_size(records, library, people):
+    """The bytes of the page's list with every text open, at the most (book_list_body, src/en-overlay)."""
+    rows = []
+    for r in records:
+        said = [people.get(p.get("id"), {}).get("public", {}).get("summary", "") for p in r.get("profile", [])]
+        for e in r.get("entries", []):
+            said += words(library.get(e, {}))
+        said += [n.get("text", "") for n in r.get("note", [])]
+        marks = r["themes"] + r.get("regions", [])
+        rows.append({"id": "00.0000000000", "title": r["title"], "kind": "Peoples and orders", "about": ", ".join(marks),
+                     "themes": r["themes"], "regions": r.get("regions", []), "words": " ".join(said), "later": "Later"})
+    return len(json.dumps(rows, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
 
 def check(content):
@@ -151,9 +175,13 @@ def check(content):
     for e in sorted(set(library) - set(used)):
         faults.append(f"{e} stands in no record")
     links = sum(len(r.get("see", [])) for r in records) // 2
+    size = list_size(records, library, people)
+    if size > LIST_MAX:
+        faults.append(f"the page's list is {size // 1024} KB with everything open, over {LIST_MAX // 1024}: a view takes "
+                      "256 in one frame")
     counts = (f"{len(records)} records over {len(library)} entries, {links} links; {lines['start']} open, "
               f"{lines['part']} in part, {lines['shut']} shut; texts: {lines['open']} open, {lines['locked']} locked "
-              f"({lines['by place']} by place, {lines['by event']} by event)")
+              f"({lines['by place']} by place, {lines['by event']} by event); the list at most {size // 1024} KB")
     return faults, counts, wrong_opens
 
 

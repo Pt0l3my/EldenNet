@@ -94,6 +94,16 @@ class Check(unittest.TestCase):
                    "it stands in place.toml")
         self.found('opens = "shut"\n', 'opens = "shut"\ncolour = "red"\n', "unknown field colour")
 
+    def test_the_list_fits_a_frame(self):
+        notes = "".join(f'  [[record.note]]\n  id = "n{n}"\n  text = "{"grain " * 116}"\n' for n in range(8))
+        ring = [f'[[record]]\nid = "place.barn_{n}"\nkind = "place"\ntitle = "Barn {n}"\nthemes = ["craft"]\n'
+                f'see = ["place.barn_{(n + 1) % 40}", "place.barn_{(n - 1) % 40}"]\nopens = "start"\n{notes}'
+                for n in range(40)]
+        faults, counts = self.run_on(RECORDS + "".join(ring))
+        self.assertEqual(faults[:-1], ["place.toml is larger than 64 KB"])
+        self.assertIn("a view takes 256 in one frame", faults[-1])
+        self.assertIn("the list at most 22", counts)
+
     def test_notes(self):
         note = 'opens = "shut"\n  [[record.note]]\n  id = "flour"\n  text = "Its flour was grey."\n'
         faults, _ = self.run_on(RECORDS.replace('opens = "shut"\n', note))
