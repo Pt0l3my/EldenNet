@@ -42,3 +42,7 @@ contradiction.
 If `positive` misses the first bar and `before` does no worse, the lines do no good there, and the question goes
 back to how the model's own reading of the game is kept out. The lines stay in either case unless they miss the
 second bar, since they are true and short.
+
+**The export, tried on 2026-12-23:** 28 items, 84 runs a model. In `before`, four prompts of Kalé, Sellen and Rogier
+already hold what folk say of the queen, since those three count as common folk; none holds one of the three new
+lines.
