@@ -119,7 +119,8 @@ says "quest", and tells nothing that the stage's own prompt does not hold alread
 
 ## What to look at
 
-- **Ranni's file has no room.** It is at 16,361 of 16,384 bytes. Her two drafts need about 250.
+- **Ranni's file has room now** (2026-12-23, as the Engine agreed in K468). Its opening note was shortened, and
+  nothing a prompt reads has changed: 15,795 of 16,384 bytes. Her two drafts need about 250.
 - **The order of proof.** The stages marked numbered can be recorded in the first tests. Those with no number wait
   for one, with the rest of the open signs.
 - **V17** can read T2's row for this motive on real characters as soon as a handful of these are in, with invented
