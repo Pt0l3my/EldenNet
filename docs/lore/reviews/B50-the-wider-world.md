@@ -13,6 +13,8 @@ against the library's search words. 62 found no line. 33 still find none, and th
 | `things.arms.storied` | fighters, crafters; soldiers, nobles and Tarnished by hearsay | Three blades with a tale of their own |
 | `peoples.homelands.eochaid` | the learned; crafters, fighters and nobles by hearsay | A small realm long gone, and its swords |
 | `peoples.ancients.clay_priests` | the learned, sorcerers, hunters, the death-wise: all by hearsay | An old dynasty, and what became of its priests |
+| `peoples.homelands.land_of_reeds#fighters` | those from afar; fighters, the learned, travellers and traders by hearsay | Their armour and their blades |
+| `#blood` | the same, by hearsay | The saying that the long war has driven the country mad |
 | `powers.sorcery.glintstone#beginning` | sorcerers and the academy; the learned by hearsay | An astrologer, and a current behind the stars |
 
 All are level 0 and open from the start. The five entries have a record each in the Encyclopedia.

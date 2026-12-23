@@ -60,7 +60,7 @@ A text is locked when it is of spoiler level 2 or 3, or when it hangs on an even
 
 | | Texts | Records |
 |---|---|---|
-| Open from the start | 574 | 251 wholly, 44 with some lines still to come |
+| Open from the start | 576 | 251 wholly, 44 with some lines still to come |
 | Locked | 103 | 20 wholly |
 
 Counted on 2026-12-23 with batches B42 (§6.1), B43, B44 (§7), B46 to B50 in, over the library's 228 entries, 72 notes
