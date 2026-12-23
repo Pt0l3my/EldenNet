@@ -33,7 +33,7 @@ inline constexpr std::uint64_t kCallHourMs = 3'600'000;  // "this hour": the las
 // profile drafts, and the rest arrive with their features.
 enum class CallPurpose : std::uint8_t {
   Reply,          // "reply": the Tarnished's line answered
-  OwnInitiative,  // "own-initiative line": an NPC's own line
+  OwnInitiative,  // "unasked line": an NPC's own line
   CallOut,        // "call-out reply"
   PreparedBatch,  // "prepared-line batch": lines for a pool
   Memory,         // "memory work"
@@ -139,7 +139,7 @@ struct CallsView {
 
 // ---- The words the pages show (drafts for the owner's review) ----
 
-[[nodiscard]] const char* words(CallPurpose p) noexcept;  // "reply", "own-initiative line", ..., "profile draft"
+[[nodiscard]] const char* words(CallPurpose p) noexcept;  // "reply", "unasked line", ..., "profile draft"
 [[nodiscard]] const char* words(CallOutcome o) noexcept;  // "waiting", "shown", "not shown", ..., "answered"
 [[nodiscard]] const char* words(LightEnd e) noexcept;     // "asked again", "turned aside", "cut short", "left out"
 // The error class in words, a sentence of ours, as the row drawer says why (an HTTP status tells a server that could

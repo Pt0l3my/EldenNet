@@ -8,8 +8,8 @@ value that changes, such as the game's build, it is written ‹build› here.
 
 1. **Home**: How it stands says whether characters can talk with you now and why not, and Problems lists what went
    wrong, each with what to do.
-2. **System › Status**: Health, EldenNet's parts one by one, What EldenNet reads, and on its Compatibility tab the
-   versions and how the game was started.
+2. **System › Status**: Health, EldenNet's parts, with what has stopped or still waits first and What passes folded
+   below, and on its Compatibility tab the versions and how the game was started.
 3. **System › Logs**: EldenNet's log of this session. Set **Log detail** to Detailed before you try something again
    for a bug report.
 4. Without the menu, the log files are in `%APPDATA%\EldenNet\logs`: `eldennet.log` and `launcher.log`.

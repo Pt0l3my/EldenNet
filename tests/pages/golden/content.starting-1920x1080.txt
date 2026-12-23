@@ -179,33 +179,33 @@ text    ink.hi        340,  86  258x45   clip1 glyphs 12 "Content packs"
 text    ink.mute      340, 136  641x25   clip1 glyphs 64 "What content EldenNet runs: its own, and the files of your overrides folder."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201 1540x130  r5 clip1
-stroke  rule          340, 201 1540x130  r5 w1 clip1
-text    gold          365, 221  144x20   clip1 glyphs 14 "Shipped content"
+fill    ground.2      340, 201 1540x155  r5 clip1
+stroke  rule          340, 201 1540x155  r5 w1 clip1
+text    gold          365, 221  134x20   clip1 glyphs 13 "Your overrides"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
-text    ink.mute      365, 271  363x25   clip1 glyphs 37 "Shown once EldenNet has loaded its content."
-fill    ground.2      340, 351 1540x155  r5 clip1
-stroke  rule          340, 351 1540x155  r5 w1 clip1
-text    gold          365, 371  134x20   clip1 glyphs 13 "Your overrides"
-segment ink.mute     1843, 379    4x4    w2 clip1 ^
-segment ink.mute     1847, 379    4x4    r1 w2 clip1 v
-text    ink.mute      365, 396  810x25   clip1 glyphs 80 "Each file of your overrides folder, by its path there: it replaces EldenNet's file of that path."
-text    ink.mute      365, 446  346x25   clip1 glyphs 34 "No file of yours in the overrides folder."
-fill    ground.2      340, 526 1540x155  r5 clip1
-stroke  rule          340, 526 1540x155  r5 w1 clip1
-text    gold          365, 546   96x20   clip1 glyphs 9 "Turned off"
-segment ink.mute     1843, 554    4x4    w2 clip1 ^
-segment ink.mute     1847, 554    4x4    r1 w2 clip1 v
-text    ink.mute      365, 571  447x25   clip1 glyphs 46 "What disable.toml in your overrides folder turns off."
-text    ink.mute      365, 621  186x25   clip1 glyphs 19 "Nothing is turned off."
-fill    ground.2      340, 701 1540x155  r5 clip1
-stroke  rule          340, 701 1540x155  r5 w1 clip1
-text    gold          365, 721   67x20   clip1 glyphs 7 "Reloads"
-segment ink.mute     1843, 729    4x4    w2 clip1 ^
-segment ink.mute     1847, 729    4x4    r1 w2 clip1 v
-text    ink.mute      365, 746  548x25   clip1 glyphs 56 "Each time EldenNet loaded its content this session, newest first."
-text    ink.mute      365, 796  338x25   clip1 glyphs 34 "EldenNet has not loaded its content yet."
+text    ink.mute      365, 246  810x25   clip1 glyphs 80 "Each file of your overrides folder, by its path there: it replaces EldenNet's file of that path."
+text    ink.mute      365, 296  346x25   clip1 glyphs 34 "No file of yours in the overrides folder."
+fill    ground.2      340, 376 1540x155  r5 clip1
+stroke  rule          340, 376 1540x155  r5 w1 clip1
+text    gold          365, 396   96x20   clip1 glyphs 9 "Turned off"
+segment ink.mute     1843, 404    4x4    w2 clip1 ^
+segment ink.mute     1847, 404    4x4    r1 w2 clip1 v
+text    ink.mute      365, 421  447x25   clip1 glyphs 46 "What disable.toml in your overrides folder turns off."
+text    ink.mute      365, 471  186x25   clip1 glyphs 19 "Nothing is turned off."
+fill    ground.2      340, 551 1540x155  r5 clip1
+stroke  rule          340, 551 1540x155  r5 w1 clip1
+text    gold          365, 571   67x20   clip1 glyphs 7 "Reloads"
+segment ink.mute     1843, 579    4x4    w2 clip1 ^
+segment ink.mute     1847, 579    4x4    r1 w2 clip1 v
+text    ink.mute      365, 596  548x25   clip1 glyphs 56 "Each time EldenNet loaded its content this session, newest first."
+text    ink.mute      365, 646  338x25   clip1 glyphs 34 "EldenNet has not loaded its content yet."
+fill    ground.2      340, 726 1540x130  r5 clip1
+stroke  rule          340, 726 1540x130  r5 w1 clip1
+text    gold          365, 746  144x20   clip1 glyphs 14 "Shipped content"
+segment ink.mute     1843, 754    4x4    w2 clip1 ^
+segment ink.mute     1847, 754    4x4    r1 w2 clip1 v
+text    ink.mute      365, 796  363x25   clip1 glyphs 37 "Shown once EldenNet has loaded its content."
 fill    ground.2      340, 876 1540x175  r5 clip1
 stroke  rule          340, 876 1540x175  r5 w1 clip1
 text    gold          365, 896   67x20   clip1 glyphs 7 "Related"

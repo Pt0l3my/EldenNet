@@ -235,7 +235,7 @@ TEST_CASE("saved: the self-test runs with the game closed, and First light leave
   SpaceFacts f = closed(saved);
   f.ai = &ai;
   Space s;
-  CHECK(s.body("ai.status", f)["sentence"].get<std::string>().find("Conversation is ready for when you play") == 0);
+  CHECK(s.body("ai.status", f)["sentence"] == "");  // ready for when they play: nothing to lead with
   CHECK(answered(s.command(cmd("selftest.run", json::object()), f))["ok"] == true);
   const auto asked = s.take_requests();
   REQUIRE(asked.size() == 1);

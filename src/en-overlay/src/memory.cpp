@@ -573,26 +573,59 @@ const char* heard_words(proto::HeardAs as) noexcept {
   return "";
 }
 
-// History › World: each change that holds, by its title and its line; and who has heard, by the name on their row.
+// Names in a row, the last joined by "and": at most kHeardNames of them, the rest by their number.
+constexpr std::size_t kHeardNames = 8;
+std::string names_words(const std::vector<std::string>& names) {
+  if (names.size() > kHeardNames) {
+    std::string out;
+    for (std::size_t i = 0; i < kHeardNames; ++i) out += (i == 0 ? "" : ", ") + names[i];
+    return out + " and " + std::to_string(names.size() - kHeardNames) + " more";
+  }
+  std::string out;
+  for (std::size_t i = 0; i < names.size(); ++i) out += (i == 0 ? "" : i + 1 == names.size() ? " and " : ", ") + names[i];
+  return out;
+}
+
+// History › World: each change that holds, by its title and its line; and for each that somebody met has heard of, who
+// they are, by how sure they are of it.
 json world_body(const MemoryFacts* f) {
   json changes = json::array();
-  json rows = json::array();
+  json heard = json::array();
+  const JourneyFacts* j = f != nullptr ? f->journey(f->current) : nullptr;
   if (f != nullptr) {
     for (const proto::WorldChange& c : f->world.changes) changes.push_back(json{{"label", c.title}, {"value", c.line}});
-    const JourneyFacts* j = f->journey(f->current);
+  }
+  if (j != nullptr) {
+    struct Told {
+      std::string title;
+      std::array<std::vector<std::string>, 3> names;  // by HeardAs
+    };
+    std::vector<Told> told;  // in the order the news comes, the weightiest first
     for (const proto::WorldHeard& h : f->world.heard) {
-      if (j == nullptr) break;
       const auto m = std::find_if(j->members.begin(), j->members.end(),
                                   [&](const MemberFacts& x) { return x.persona == h.person; });
       if (m == j->members.end() || m->met == 0 || m->fell) continue;  // SP4, SP5: the people met, and still about
-      rows.push_back(json{{"id", h.person + "/" + std::to_string(rows.size() + 1)}, {"who", m->name},
-                          {"what", h.title}, {"sure", heard_words(h.as)}});
+      auto at = std::find_if(told.begin(), told.end(), [&](const Told& t) { return t.title == h.title; });
+      if (at == told.end()) at = told.insert(told.end(), Told{h.title, {}});
+      at->names[static_cast<std::size_t>(h.as)].push_back(m->name);
+    }
+    struct Sure {
+      proto::HeardAs as;
+      std::string_view words;
+    };
+    constexpr std::array<Sure, 3> kSure = {{{proto::HeardAs::Fact, "Known for certain to "},
+                                            {proto::HeardAs::Belief, "Believed by "},
+                                            {proto::HeardAs::Rumour, "Heard as talk by "}}};
+    for (const Told& t : told) {
+      std::string words;
+      for (const Sure& s : kSure) {
+        const std::vector<std::string>& names = t.names[static_cast<std::size_t>(s.as)];
+        if (!names.empty()) words += (words.empty() ? "" : " ") + std::string(s.words) + names_words(names) + ".";
+      }
+      heard.push_back(json{{"label", t.title}, {"value", std::move(words)}});
     }
   }
-  return json{{"changes", json{{"items", std::move(changes)}}},
-              {"heard", table(json::array({column("who", "Who"), column("what", "Of what"),
-                                           column("sure", "How sure they are")}),
-                              std::move(rows))}};
+  return json{{"changes", json{{"items", std::move(changes)}}}, {"heard", json{{"items", std::move(heard)}}}};
 }
 
 const MemberFacts* member(const MemoryFacts* f, std::string_view key) {
@@ -623,6 +656,29 @@ json status_items(const MemberFacts& m) {
   if (m.saw_fall != 0) item("Saw you fall", times(m.saw_fall));
   if (m.struck != 0) item("Times you struck them", std::to_string(m.struck));
   return items;
+}
+
+// How somebody is, as Playthrough says it: the same facts in a passage of their own.
+std::string status_sentence(const MemberFacts& m) {
+  std::string out = std::string(status_word(m)) + ".";
+  if (m.met == 1 && m.first_met_pt) {
+    out += " Met once, after " + play_clock(*m.first_met_pt) + " of play.";
+  } else if (m.met != 0) {
+    out += " Met " + times(m.met);
+    if (m.first_met_pt) out += ", first after " + play_clock(*m.first_met_pt) + " of play";
+    if (m.last_met_pt && m.last_met_pt != m.first_met_pt) {
+      out += std::string(m.first_met_pt ? " and last after " : ", last after ") + play_clock(*m.last_met_pt);
+    }
+    out += ".";
+  }
+  if (m.journal) out += " " + std::string(disposition_line(m.disposition));
+  std::vector<std::string> done;
+  if (m.seen != 0) done.push_back("seen you pass by " + times(m.seen));
+  if (m.fought_beside != 0) done.push_back("fought beside you " + times(m.fought_beside));
+  if (m.saw_fall != 0) done.push_back("seen you fall " + times(m.saw_fall));
+  if (!done.empty()) out += " They have " + names_words(done) + ".";
+  if (m.struck != 0) out += " You struck them " + times(m.struck) + ".";
+  return out;
 }
 
 // The step family's member, "<journey>.p.<persona>", "<journey>.e.<id>", "<journey>.q.<id>" or "<journey>.f.<key>",
@@ -838,6 +894,16 @@ std::string_view disposition_word(int d) noexcept {
   }
 }
 
+std::string_view disposition_line(int d) noexcept {
+  switch (d) {
+    case -2: return "Hostile to you.";
+    case -1: return "Wary of you.";
+    case 1: return "Warm towards you.";
+    case 2: return "Fond of you.";
+    default: return "Neither warm nor cold towards you.";
+  }
+}
+
 std::string time_words(const LocalTime& t) {
   static constexpr std::string_view kMonths[] = {"January", "February", "March",     "April",   "May",      "June",
                                                  "July",    "August",   "September", "October", "November", "December"};
@@ -1022,7 +1088,7 @@ std::vector<FoeFacts> foes_of(std::span<const FightEvent> fights, const FoeEntri
 
 bool MemoryPages::owns(std::string_view topic) noexcept {
   if (topic == kJourneysTopic || topic == kMemoryStateTopic || topic == kNearbyTopic || topic == kNowTopic ||
-      topic == kRecentTopic || topic == kDecisionsTopic || topic == kEventsTopic || topic == kWorldTopic) {
+      topic == kRecentTopic || topic == kDecisionsTopic || topic == kWorldTopic) {
     return true;
   }
   for (const std::string_view f : {kPlaythroughFamily, kMetFamily, kPastFamily, kConversationsFamily,
@@ -1048,19 +1114,16 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     return json{{"choices", std::move(choices)}};
   }
   if (topic == kMemoryStateTopic) {
-    json items = json::array();
+    json b = {{"can_forget", loaded && f->can_forget}};
     if (loaded) {
-      items.push_back(json{{"label", "Backups"}, {"value", std::to_string(f->backups)}});
-      std::size_t n = 0;
-      for (const LocalTime& t : f->backup_times) {
-        items.push_back(json{{"label", n == 0 ? "Newest" : "Then"}, {"value", time_words(t)}});
-        if (++n == 3) break;
+      std::string words = f->backups == 0 ? std::string("No backup yet") : std::to_string(f->backups) +
+                                                                              (f->backups == 1 ? " backup" : " backups");
+      if (f->backups != 0 && !f->backup_times.empty()) {
+        words += std::string(f->backups == 1 ? ", of " : ", the newest of ") + time_words(f->backup_times.front());
       }
-      items.push_back(json{{"label", "What a backup holds"},
-                           {"value", "Each holds what was remembered when it was taken, the forgotten memories "
-                                     "included, until three newer backups replace it."}});
+      b["sentence"] = words + ".";
     }
-    return json{{"items", std::move(items)}, {"can_forget", loaded && f->can_forget}};
+    return b;
   }
   if (topic == kNearbyTopic) {
     json rows = json::array();
@@ -1082,7 +1145,6 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     return table(std::move(columns), std::move(rows));
   }
   if (topic == kDecisionsTopic) return decisions_body(loaded ? f : nullptr);
-  if (topic == kEventsTopic) return events_body(loaded ? f : nullptr);
   if (topic == kWorldTopic) return world_body(loaded ? f : nullptr);
   if (topic == kNowTopic) {
     return table(json::array({column("who", "Who"), column("what", "What")}),
@@ -1138,7 +1200,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
         if (h.person == m->persona) heard.push_back(json{{"label", h.title}, {"value", heard_words(h.as)}});
       }
     }
-    return json{{"items", status_items(*m)}, {"heard", json{{"items", std::move(heard)}}}};
+    return json{{"sentence", status_sentence(*m)}, {"heard", json{{"items", std::move(heard)}}}};
   }
   if (const auto j = member_of(topic, kPastFamily)) {
     const auto n = digits(*j);
@@ -1153,12 +1215,15 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     if (jf == nullptr) return json::object();
     {
       for (const ConversationFacts& c : jf->conversations) {
-        rows.push_back(json{{"id", std::to_string(c.id)}, {"with", c.name},
-                            {"when", "After " + play_clock(c.started_pt) + " of play"},  // as the keepsakes' count below
-                            {"lines", std::to_string(c.lines)}, {"ended", end_word(c.end_reason)}});
+        // Under the person's name, their heading: the newest first, so whom you last spoke with stands first.
+        rows.push_back(json{{"id", std::to_string(c.id)}, {"with", c.name}, {"when", play_clock(c.started_pt)},
+                            {"lines", std::to_string(c.lines) + (c.lines == 1 ? " line" : " lines")},
+                            {"ended", end_word(c.end_reason)}});
       }
     }
-    return table(json::array({column("with", "With"), column("when", "When"), column("lines", "Lines"),
+    json with = column("with", "With");
+    with["drawer"] = true;
+    return table(json::array({column("when", "Play time"), std::move(with), column("lines", "Lines"),
                               column("ended", "How it ended")}),
                  std::move(rows));
   }
@@ -1204,7 +1269,6 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     const auto item = [&](std::string_view label, std::string value) {
       if (!value.empty()) card.push_back(json{{"label", label}, {"value", std::move(value)}});
     };
-    item("Their journal", m->journal ? m->summary : std::string("Nothing written yet."));
     if (m->journal) item("Disposition", std::string(disposition_word(m->disposition)));
     if (!m->told_name.empty()) {
       item(m->told_name_heard ? "The name they overheard" : "The name you told them", m->told_name);
@@ -1222,21 +1286,19 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
                                {"basis", learned_word(k.how)}, {"about", k.about},
                                {"kept", k.kept ? "Kept" : ""}});
     }
-    std::string work = "None waiting";
-    if (m->running != 0) {
-      work = "Being written now";
-    } else if (m->queued != 0) {
-      work = m->queued == 1 ? "One waiting" : std::to_string(m->queued) + " waiting";
+    if (const std::uint32_t more = m->running + m->queued; more != 0) {
+      item("Memory work", more == 1 ? "One more is being written." : std::to_string(more) + " more are being written.");
+    } else if (m->last_job == "parked") {
+      item("Memory work", "The last one could not be written, and is set aside.");
     }
-    if (!m->last_job.empty() && m->running == 0) work += "; the last: " + m->last_job;
     json forget = json::array({json{{"id", *key}, {"what", "Everything " + m->name + " remembers of this journey: "
                                                            "their facts, journal, keepsakes and conversations."}}});
-    return json{{"card", json{{"items", std::move(card)}}},
+    return json{{"sentence", m->journal ? m->summary : std::string("Nothing written yet.")},
+                {"card", json{{"items", std::move(card)}}},
                 {"keepsakes", table(json::array({column("when", "When"), column("keepsake", "Keepsake"),
                                                  column("weight", "Weight"), column("basis", "Basis"),
                                                  column("about", "About"), column("kept", "Protected")}),
                                     std::move(keepsakes))},
-                {"work", json{{"items", json::array({json{{"label", "Memory work"}, {"value", work}}})}}},
                 {"forget", table(json::array({column("what", "What goes")}), std::move(forget))}};
   }
   return json::object();

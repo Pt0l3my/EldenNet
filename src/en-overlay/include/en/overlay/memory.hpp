@@ -331,6 +331,7 @@ struct MemoryRequest {
 
 // The words for the disposition (-2 to 2), as History › Memories and Nearby show it.
 [[nodiscard]] std::string_view disposition_word(int d) noexcept;
+[[nodiscard]] std::string_view disposition_line(int d) noexcept;  // the same as a sentence: "Warm towards you."
 // Play time as the pages write it: "12 min", and from an hour on "41 h 05", which no clock's time can be taken for.
 [[nodiscard]] std::string play_clock(std::uint64_t ms);
 // An event's actor in the page's words, and who and what it was; an empty `who` is an event that is not told (S13.3.b;

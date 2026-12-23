@@ -928,7 +928,10 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     if (pages) {
       fill_space(s, core, latest, tripped, o.graceui_version(), banner_words, facts);
       facts.settings_kept = space->file_read;
-      if (const en::overlay::Surfaces* sf = o.surfaces()) facts.talk_key = sf->key_words();
+      if (const en::overlay::Surfaces* sf = o.surfaces()) {
+        facts.talk_key = sf->key_words();
+        facts.talk_pad = sf->pad_words();
+      }
       facts.ai = ai_tick(s, facts.gate_open, space->space);
       facts.characters = profiles_facts(s, core, facts.gate_open);  // Characters › Named NPCs (profiles.cpp)
       facts.types = types_facts(core);  // Characters › NPC types, from the same content and the player's [allow]

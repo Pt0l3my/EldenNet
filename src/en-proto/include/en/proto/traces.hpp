@@ -96,7 +96,7 @@ struct TracesView {
 
 // ---- The words the page shows (drafts for the owner's review) ----
 
-[[nodiscard]] const char* words(LineKind k) noexcept;     // PAGES': "reply", "own-initiative", "call-out"
+[[nodiscard]] const char* words(LineKind k) noexcept;     // PAGES': "reply", "unasked", "call-out"
 [[nodiscard]] const char* words(LineVerdict v) noexcept;  // PAGES': "quick", "acceptable", "slow"; "" for None
 // Names for logs and tests: "reply", "own_initiative", "call_out"; "none", "quick", "acceptable", "slow".
 [[nodiscard]] const char* to_string(LineKind k) noexcept;

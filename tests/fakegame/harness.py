@@ -1994,11 +1994,13 @@ def check_graceui_pages(r):
     need(items.get("Game build") == "3.14.15.0, supported" and items.get("This session"),
          "System › Status's state: %s" % items, failures)
     need(body("errors").get("checks") == [], "Problems: %s" % body("errors"), failures)
-    parts = {c.get("label"): c.get("state") for c in body("system.status").get("checks", [])}
-    need(parts.get("Start") == "pass" and parts.get("Reading the game") == "pass" and parts.get("Recording") == "pass" and
-         parts.get("GraceUI") == "pass", "EldenNet's parts: %s" % parts, failures)
-    need(len(body("system.status").get("rows", [])) == 11, "the read groups: %d rows" %
-         len(body("system.status").get("rows", [])), failures)
+    # EldenNet's parts: what waits first, then one line for those that pass, which the folded section has by name.
+    first = body("system.status").get("checks", [])
+    parts = {c.get("label"): c.get("state") for c in body("system.status").get("passed", {}).get("checks", [])}
+    need(all(parts.get(x) == "pass" for x in ("Start", "Reading the game", "Recording", "GraceUI")) and
+         set(parts.values()) == {"pass"}, "EldenNet's parts that pass: %s" % parts, failures)
+    need(first and re.match(r"^(All )?%d (others|parts) pass$" % len(parts), first[-1].get("label", "")) is not None and
+         all(c.get("state") == "wait" for c in first[:-1]), "EldenNet's parts, first: %s" % first, failures)
     # System › Status's Compatibility tab reads the topic's `compatibility` member (GraceUI D185's props.field).
     compatibility = [c.get("label") for c in body("system.status").get("compatibility", {}).get("checks", [])]
     need("Game build 3.14.15.0" in compatibility and "EldenNet 0.1.0" in compatibility and
@@ -2027,10 +2029,9 @@ def check_graceui_pages(r):
     # knowledge and rules as included; the overrides by their paths relative to the folder (PV5), disable.toml loaded
     # and the folder nested too deep left out; the test persona turned off by id; the start's load.
     content = body("content")
-    shipped = {i.get("label"): i.get("value") for i in content.get("shipped", {}).get("items", [])}
-    need(shipped.get("Version") == "0.1.0" and shipped.get("Personas") == str(shipped_cast()) and
-         shipped.get("Knowledge") == "Included" and shipped.get("Event rules") == "Included" and "Cards" not in shipped,
-         "Content packs' shipped content: %s" % shipped, failures)
+    shipped = content.get("shipped", {}).get("sentence", "")
+    need(shipped.startswith("EldenNet 0.1.0 brings %d personas" % shipped_cast()) and " cards" not in shipped and
+         "what characters know and the event rules" in shipped, "Content packs' shipped content: %s" % shipped, failures)
     files = {row.get("file"): row for row in content.get("overrides", {}).get("rows", [])}
     need(sorted(files) == ["disable.toml", PAGES_DEEP] and files["disable.toml"].get("state") == "Loaded" and
          files[PAGES_DEEP].get("state") == "Not read" and "too deep" in files[PAGES_DEEP].get("problem", ""),
@@ -2293,6 +2294,9 @@ def check_graceui_setup(r):
         else:
             need(answer.get("ok") is True, "%s on %s: %s" % (go, step, answer), failures)
     last = (walk[-1][3] if walk else None) or {}
+    # This game: one line while nothing is wrong (at the title screen here).
+    need([c.get("label") for c in first.get("game", {}).get("checks", [])] == ["Everything is in place."],
+         "the setup's This game: %s" % first.get("game"), failures)
     need(last.get("step") == "ready" and last.get("done") == ["notices", "status", "ready"] and
          last.get("start") is False, "the setup at its end: %s" % last, failures)
     failures += (want_grace(r, 360, eldennet=1, server=1, spaces=1, menu_open=0) +
@@ -2913,13 +2917,11 @@ def check_graceui_ai(r):
     need(d.get("run", {}).get("ok") is True, "selftest.run: %s after %s tries" % (d.get("run"), d.get("run_tries")),
          failures)
     st = body("selftest")
-    need(re.match(r"^(Quick|Acceptable|Slow): the first words of a reply come in about [0-9.]+ s\.",
-                  st.get("sentence", "")) is not None, "the verdict: %s" % st.get("sentence"), failures)
-    need([c.get("state") for c in st.get("checks", [])] == ["pass", "pass", "pass"],
-         "the self-test's steps: %s" % st.get("checks"), failures)
-    figures = {i.get("label"): i.get("value") for i in st.get("items", [])}
-    need(figures.get("Model") == "invented-talker-small" and figures.get("Provider") == "openrouter" and
-         "First token" in figures and figures.get("JSON check") == "Passed", "the figures: %s" % figures, failures)
+    need(re.match(r"^(Quick|Acceptable|Slow): invented-talker-small on openrouter ", st.get("sentence", "")) is not None,
+         "the verdict: %s" % st.get("sentence"), failures)
+    need([c.get("state") for c in st.get("checks", [])] == ["pass", "pass", "pass"] and
+         re.match(r"^The first words show after about [0-9.]+ s\. It writes [0-9]+ tokens a second\.$",
+                  st["checks"][1].get("detail", "")) is not None, "the self-test's steps: %s" % st.get("checks"), failures)
     need(d.get("list", {}).get("ok") is True, "models.list: %s" % d.get("list"), failures)
     checks = body("listed").get("checks", [])
     need(len(checks) == 1 and checks[0].get("state") == "pass" and
@@ -3784,9 +3786,9 @@ def check_talk_traces(r):
          all(seconds.match(row.get(k, "")) for k in ("queue", "first_token", "first_page", "total")),
          "the reply's line: %s" % row, failures)
     tiles = {t.get("label"): t.get("value") for t in traces.get("tiles", [])}
-    need(tiles.get("Lines this session") == "1" and seconds.match(tiles.get("First page, median") or "") and
-         "First page, 90th percentile" not in tiles, "the traces' tiles: %s" % tiles, failures)
-    need((traces.get("sentence") or "").startswith("Against the target for a local model, the median first page is "),
+    need(tiles.get("Lines this session") == "1" and seconds.match(tiles.get("Half the lines show within") or "") and
+         "9 in 10 lines show within" not in tiles, "the traces' tiles: %s" % tiles, failures)
+    need((traces.get("sentence") or "").startswith("With a local model EldenNet aims to show half the lines within "),
          "the traces' sentence: %s" % traces.get("sentence"), failures)
     perf = d.get("performance") or {}
     tasks = {x.get("task"): x for x in perf.get("tasks", {}).get("rows", [])}

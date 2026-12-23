@@ -271,17 +271,18 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   (`sentence`: the reason in full, with how to end a pause, and with the game closed whose memories the pages show and
   what can be done there); `errors` Home's Problems (`checks`: the
   failed start in the banner's own words with its fix, a read group stopped, a refused settings file);
-  `system.status` System › Status's Health (`items`), EldenNet's parts as lamps (`checks`: the start, reading the game,
-  the core, a refused providers file with why in words and its line, the anti-cheat watch, the log, the recording
-  when asked for, GraceUI), the read groups' self-tests
-  (`columns`, `rows`) and the Compatibility tab's versions and how EldenNet started (`compatibility`, the member its
-  block reads, GraceUI D185's `props.field`); `logs` the log's own lines (500
+  `system.status` System › Status's Health (`items`), EldenNet's parts and the read groups in one list (`checks`: what
+  failed, then what waits, the groups not tested yet on one line, then how many others pass), those that pass by name
+  (`passed`, the folded section What passes: the start, reading the game, the core, the anti-cheat watch, the log, the
+  recording when asked for, GraceUI, and each group read; a refused providers file stands above with why in words and
+  its line) and the Compatibility tab's versions and how EldenNet started (`compatibility`; each member by GraceUI
+  D185's `props.field`); `logs` the log's own lines (500
   held, from T1's first, scrubbed again of a SteamID64's shape, PV5), each row `{seq, time, line, level}`, its level the
   logger's own (`error`, `warning`, `info`, `debug`; `trace` for a later logger's), never read from its text. The AI
   pages' (`SpaceFacts::ai`, en-overlay's own `AiFacts`, which the DLL maps from en-llm): `ai.status` the cause every AI
   page leads with (PAGES §4.4: inactive, a refused providers file, no provider, no key or a refused one, no healthy
-  model for Conversation, the gate, or v0.1's observing; at L3 and L4 "Conversation is ready: NPCs answer when you speak
-  to them."; at L1 the banner's own words, O95); `providers` the providers' table (the base URL here
+  model for Conversation, the gate, or v0.1's observing; at L1 the banner's own words, O95), and an empty sentence, which
+  draws no section, while Conversation is ready and nothing stands in the way; `providers` the providers' table (the base URL here
   alone, in the row's drawer, PV2; the key column is the row's secret, D194 and D197, its cells "set", "refused" (its last call refused
   for its key, or for want of one), "none" (no key's place and none asked for, or http:// on another computer) or "",
   never a key; How it stands in the lamp's tones, a key refused or asked for among them, and its jobs; when it last
@@ -300,7 +301,8 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   `pools.prebake` is its "Prepare lines now", refused (not_now, in words) while AI is paused, with no provider, the
   gate shut, the pools closed, unavailable or off, or not at rest (held, a conversation on a local model, a fight),
   busy while it runs, else handed to the DLL (`AiRequest::Kind::Prebake`), which gives it to the core in that wake;
-  `selftest` the verdict, the steps, the figures and this session's earlier runs, nothing before the first run;
+  `selftest` the verdict with the model and provider it holds for, the steps, each with its own figures, and this
+  session's earlier runs, nothing before the first run;
   `ai.choices.<slot>` a job's model picker's choices (D193), what the job's provider (one chosen for it and waiting,
   else its own) listed last, in its order, at most 256, any id that looks like a path left out (`pickable`: a
   backslash, a leading '/' or '~', a drive's letter, a home folder; PV5); `ai.choices.<slot>.fallback` its fallback
@@ -391,10 +393,12 @@ content editors, D2). One topic, `content`, a member per section (GraceUI D185's
 `SpaceFacts::content`, en-proto's `ContentView`, which en-core's `record_load` fills on each load of the content and the
 DLL keeps on T6 (null before the first load: an empty body, each section's own words):
 
-- **Shipped content** (`shipped`, a key-value list): the name, EldenNet's version and the credit, our fixed words (the
-  shipped pack carries no manifest of its own yet); the shipped cast's persona count and its card count (v0.2 ships
-  none: left out); knowledge and event rules as "Included", never counted (SP5).
-- **Your overrides** (`overrides`, a table): each file of the overrides folder by its path relative to it (PV5:
+The sections stand in this order: Your overrides, Turned off, Reloads, Shipped content.
+
+- **Shipped content** (`shipped`, one sentence): EldenNet's version, the shipped cast's counts of personas, character
+  profiles and cards (a count of none left out), what characters know and the event rules by name, never counted (SP5),
+  and whose words they are.
+- **Your overrides** (`overrides`, a table, the refused files first): each file of the overrides folder by its path relative to it (PV5:
   `shown_path`, checked in en-core and again here; anything else on a row "Other files"), its state (Loaded, Refused,
   "Refused: the earlier version stays in use", "Not loaded: another file was refused", or Not read for a file the DLL
   left out), and a row per problem with its line
@@ -412,9 +416,9 @@ The Plugins page, and Content packs' link to it, wait for 1.1 (D104): absent unt
 
 At the rail's foot between Settings and Content packs, marked `foot`; increment 0.2, so drawn in game too (PAGES has it
 in the browser at 0.2 and in game at 0.6, but the page format cannot keep a page out of one view: GraceUI's
-eldennet-changes §77). A master page (D215): the list `docs.list` (columns Document and Covers, a row a document,
-`{id, title, headings}`, the headings joined by " · ") with the list's own search on its titles and headings (D250), so
-no body is ever searched; and one section holding the chosen row's document, `{ kind = "document", topic = "docs" }`
+eldennet-changes §77). A master page (D215): the list `docs.list` (columns Document and What it is for, a row a document,
+`{id, title, about, headings}`; `about` is the draft's line in `docs/README.md`'s table) with the list's own search on
+its titles and its headings, which no column shows (D250), so no body is ever searched; and one section holding the chosen row's document, `{ kind = "document", topic = "docs" }`
 (D251), the member `docs/<id>`, `{title, blocks}`. No command.
 
 The eleven documents are the drafts in `docs/`, in `docs/README.md`'s Markdown subset, converted by
@@ -448,8 +452,9 @@ views: a preview, with Copy and Save (GraceUI D263). Two sections:
   (EldenNet's, the build's label, GraceUI's and the floor, the game's build, what started it); State (the lamp's word
   and why, the start, the offline gate, the reading, the read groups' self-tests and those stopped, Home's problems,
   the AI's lead, the log, the recording, the session's length); and three optional parts, switched by `report.part`
-  {id, on} (declared, never a file command): Settings (whether settings.toml was read, and each setting's value as the
-  file would hold it, in the mono face; never a secret, and a value shaped like a path left out, PV5), Content (the
+  {id, on} (declared, never a file command): Settings (whether settings.toml was read, each setting the player changed as the
+  file holds it, in the mono face, and how many are as shipped; never a secret, and a value shaped like a path left
+  out, PV5), Content (the
   counts of Content packs: personas, cards, the overrides' files by state, what is turned off, the loads and the last
   one's result, the player's own notes on characters counted, never shown) and Recent log (its newest 30 lines with
   their clock, scrubbed again, in the mono face). A part left out stays in the body, its `included` false: GraceUI draws
@@ -475,8 +480,8 @@ protocol 1.15) and 0.2.43's filter bar (D250), from the model calls' record the 
 en-proto's `CallsView`, `ai_calls()`) and Pause AI as the core holds it (`SpaceFacts::ai_paused`, `ai_paused()`):
 
 - **AI › Requests** (`ai.requests`, increment 0.2, live): Now (`ai.status`); This session, `stat_tiles` on `usage`
-  (Calls, Tokens in, Tokens out, Failures, Own-initiative this hour, and Cost reported only once a provider's reply
-  reported one, D18, "by N calls") and the hour's line, own-initiative calls and every request the model client sent
+  (Calls, Tokens in, Tokens out, Failures, Unasked lines, this hour, and Cost, by the provider only once a provider's
+  reply reported one, D18, "for N calls") and the hour's line, calls for unasked lines and every request the client sent
   in the last hour against `budget.requests_per_hour`, which counts them all; Calls, a table on `calls`' `requests`
   member, every row kept (20, or 200 with Developer views from the next start), newest first: Time, Job (the slot's
   player label), Purpose and Outcome (PAGES' words, en-proto's), Speaker as shown, Provider and model ("model on
@@ -562,13 +567,13 @@ source in this version left out (absence is silent).
   are lists T6 submits, which GraceUI draws) and no memory (EldenNet counts none), so PAGES' tiles for them wait for a
   source; nor C3's other limits (the render feed, the panels, the callback, the frame rate). Related: Status, Traces.
 - **Traces** (`system.traces`, on `traces`: `SpaceFacts::traces`, en-proto's `TracesView`, which en-core's calls'
-  record keeps with its rows, `ai_traces()`): This session, `stat_tiles` (First page, median; First page, 90th
-  percentile, from 10 lines shown on; First token, median; Lines this session, "of N shown" when some calls for a line
-  showed none) and a sentence, one line in game, holding the median and the 90th percentile against C5's targets for
-  where the Conversation job's model runs (a cloud provider's 1.6 s and 3.0 s, a local one's 2.5 s and 4.5 s); Lines, a
+  record keeps with its rows, `ai_traces()`): This session, `stat_tiles` (Half the lines show within; 9 in 10
+  lines show within, from 10 lines shown on; Half the answers start within; Lines this session, "of N shown" when some
+  calls for a line showed none) and a sentence that says what EldenNet aims for where the Conversation job's model runs
+  (C5's targets: a cloud provider's 1.6 s and 3.0 s, a local one's 2.5 s and 4.5 s) and whether it does; Lines, a
   table of each line's call kept, newest first (Time, Kind in PAGES' words, Job as Requests shows it, Queue, First
   token, First page shown, Total, Verdict: quick within 1.6 s, acceptable within 3.0 s, slow beyond, a call-out's by
-  1.5 s and 2.5 s, none for an own-initiative line or one with no page), a time it does not have left out. No text at
+  1.5 s and 2.5 s, none for an unasked line or one with no page), a time it does not have left out. No text at
   all: no line, prompt, speaker, provider or model. Related: AI › Requests, AI › Self-test, Settings › Developer.
   Requests and Self-test name Traces among their Related now, and Status names Performance, as PAGES gives them.
 
@@ -634,13 +639,14 @@ PC the game runs on.", and `recording.set`, named on Workshop alone, stays sensi
 ## First light, the first-run setup (`setup.hpp`, page `setup`; PAGES §4.6.10; S15.1.a; GraceUI D278)
 
 A flow page outside the rail, its six tabs its steps, which GraceUI draws in both views with Back, Skip, Next and
-Done: the launcher's four notices, how EldenNet stands and its problems, the preset with its provider and key, the
-self-test, prepared lines, and what is ready with how to talk, which names the talk key as GraceUI binds it. Each step
+Done: the launcher's four notices, whether this game is ready (one line, or its problems alone: `wizard`'s member
+`game`), the preset with its provider and key, the self-test, prepared lines, and what is ready with how to talk, which names the talk key as GraceUI binds it, and the pad's way
+beside it where it has one. Each step
 shows what the pages show, by their own topics and commands, and settings as shortcuts: it homes nothing.
 
 - **`Setup`** is the state machine, without the game: the space gives it `SetupFacts` (whether conversations' provider
   may answer, the newest self-test, how EldenNet stands), answers `wizard.step` {step, go} from it and publishes
-  `wizard` {step, done, blocked, start, sentence, checks}. A press for a step that is not the one shown is a `conflict`,
+  `wizard` {step, done, blocked, start, sentence, checks, game}. A press for a step that is not the one shown is a `conflict`,
   so one press never moves twice. The provider's, the self-test's and prepared lines' steps wait, in words, for what
   they ask, and may be skipped; a skipped step is not checked.
 - **It asks to be shown once**, on a first run: no `setup.done` in settings.toml and no provider that may answer,
@@ -658,7 +664,7 @@ A picture of the game's whole frame for each step of the Journey's chains, kept 
 event (a `db::Append` the core sends) asks a capture when the Journey draws it (`moment_of`: a talk ended, a fight
 beside, a death seen, a great foe felled), while it is fresh (its play time within 3 s of the newest snapshot's: an
 event held while the file opened would stand for a later frame), and while its journey holds fewer pictures than
-`journey.pictures` (10 to 2000, 300 by default; the Journey page's Pictures section). The count is the store's
+`journey.pictures` (10 to 2000, 300 by default; Settings › Interface). The count is the store's
 (`JourneyRow::pictures`, as the memory pages last read it) with the captures waiting and those taken since; at the limit
 the journey takes no more, and a journey whose count is unread asks nothing. Keys are `j<journey>.s<event>`.
 `Overlay::capture` asks GraceUI for the whole frame (no NPC's box on the screen yet, so no crop), `forget_pictures`

@@ -332,8 +332,7 @@ TEST_CASE("characters: the Tarnished's own bio: the list's first row, its two fi
         json{{"id", "tarnished"}, {"name", "You, the Tarnished"}, {"role", "What any stranger sees of you"},
              {"group", "You"}});
   CHECK(Characters::general_body(f.characters, "tarnished")["items"] ==
-        json::array({json{{"label", "Profile"}, {"value", "Yourself, as anyone sees you"}},
-                     json{{"label", "Who you appear to be"},
+        json::array({json{{"label", "Who you appear to be"},
                           {"value", "A wanderer who talks little and pays in full."}}}));
   const json doc = s.body("profiles/tarnished", f);
   CHECK(doc["state"]["word"] == "Saved");

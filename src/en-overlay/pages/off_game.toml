@@ -12,8 +12,7 @@ pages = ["system.performance", "system.traces", "history.world", "tools.monitor"
 quick = ["pause"]
 actions = ["home/pause", "ai.models/prebake", "history.memories/forget_journey"]
 tabs = ["setup/status", "setup/lines"]
-sections = ["home/calls", "home/nearby", "home/now", "home/events", "system.status/reads",
-            "characters.playthrough/heard", "history.memories/forget"]
+sections = ["home/calls", "home/nearby", "home/now", "home/events", "characters.playthrough/heard", "history.memories/forget"]
 # "<page>/<section>/<topic>": the prepared lines' state and counts, which the game's core holds.
 blocks = ["ai.models/bark_pool/ai.pools"]
 
@@ -464,8 +463,8 @@ from = "See who you have met on this journey and how they were when you last saw
 to = "See who you had met on this journey when you last played, and how they were."
 
 [[say]]
-from = "Read their Status: whether they are here now, when you last met them and how often."
-to = "Read their Status: when you last met them and how often."
+from = "Read how they are: whether they are here now, when you met them and how often."
+to = "Read how they were: when you met them and how often."
 
 [[say]]
 from = "What each character remembers of this journey. You can also make them forget it here."

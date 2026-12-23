@@ -74,18 +74,18 @@ struct Ranges {
 };
 
 // `pacing` (NPC §9.4's three rules): the gap between any two own-initiative lines and between two Combat-class lines of
-// one fighting group (seconds), the rolling window (whole seconds) and each class's cap in it.
+// one fighting group (seconds), and each class's cap in the rolling window: a minute, fixed since 2026-12-23 (its
+// labels say "a minute"; until then settings.toml's `pacing.window_s`, which is read and does nothing now).
 struct Pacing {
   float gap_s = 2.5f;
   float group_gap_s = 8.0f;
-  std::uint32_t window_s = 60;
   std::uint32_t fight_max = 6;
   std::uint32_t idle_max = 2;  // O14's "sparse"
   std::uint32_t talk_max = 4;
 
   static constexpr Bounds kGap{0.5f, 10.0f};
   static constexpr Bounds kGroupGap{0.0f, 30.0f};
-  static constexpr WholeBounds kWindow{30, 300};
+  static constexpr std::uint32_t kWindowS = 60;
   static constexpr WholeBounds kFightMax{0, 20};
   static constexpr WholeBounds kIdleMax{0, 8};
   static constexpr WholeBounds kTalkMax{0, 12};
@@ -128,7 +128,7 @@ inline constexpr std::array<std::string_view, kReactionCount> kReactionIds = {
 
 struct ReactionSetting {
   bool on = true;
-  std::uint32_t cooldown_s = 0;  // seconds of play, 0 to 21,600
+  std::uint32_t cooldown_s = 0;  // seconds of play, 0 to 1,800
 
   friend constexpr bool operator==(const ReactionSetting&, const ReactionSetting&) = default;
 };
@@ -141,7 +141,8 @@ struct Reactions {
       {true, 300}, {true, 20}, {true, 300}, {true, 60}, {true, 60}, {true, 600},
   }};
 
-  static constexpr WholeBounds kCooldown{0, 21600};
+  static constexpr WholeBounds kCooldown{0, 1800};
+  static constexpr std::uint32_t kCooldownOnce = 21600;  // the most until 2026-12-23: a file's wait above 1,800 is that
 
   [[nodiscard]] const ReactionSetting& at(Reaction r) const noexcept { return by_id[static_cast<std::size_t>(r)]; }
   [[nodiscard]] ReactionSetting& at(Reaction r) noexcept { return by_id[static_cast<std::size_t>(r)]; }

@@ -17,6 +17,7 @@ inline constexpr std::string_view kDocsAbout = "about";     // the one document 
 struct BundledDoc {
   std::string_view id;        // GraceUI's document id ([a-z0-9._-], 64 at most)
   std::string_view title;
+  std::string_view about;     // what the document is for, in a few words: the list's second column
   std::string_view headings;  // its headings, levels 2 and 3, joined by " · "
   std::string_view body;      // {"blocks", "title"}: compact JSON, its keys sorted, as nlohmann/json writes it
 };

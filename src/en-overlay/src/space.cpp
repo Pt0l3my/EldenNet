@@ -156,15 +156,6 @@ const char* group_words(proto::Group g) noexcept {
   return "";
 }
 
-const char* group_state_words(proto::GroupState s) noexcept {
-  switch (s) {
-    case proto::GroupState::Untested: return "Not tested yet";
-    case proto::GroupState::Ok: return "Passed";
-    case proto::GroupState::Tripped: return "Stopped after faults";
-  }
-  return "";
-}
-
 std::string version_of(const std::array<std::uint16_t, 3>& v) {
   return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]);
 }
@@ -288,6 +279,17 @@ json errors_body(const SpaceFacts& f) {
   return json{{"checks", std::move(checks)}};
 }
 
+// First light's step for this game: the problems, or one line that there is none.
+json setup_game_body(const SpaceFacts& f) {
+  json b = errors_body(f);
+  if (!b["checks"].empty()) return b;
+  const bool ready = f.init == pw::InitState::Ready;
+  b["checks"].push_back(check(ready ? "Everything is in place." : "EldenNet is still getting ready.",
+                              ready ? "pass" : "warn",
+                              ready && f.dormant ? "EldenNet wakes when you load a character." : reason_of(f)));
+  return b;
+}
+
 json compatibility_body(const SpaceFacts& f);
 
 json log_check(const SpaceFacts& f) {
@@ -297,6 +299,29 @@ json log_check(const SpaceFacts& f) {
 }
 
 // System › Status with the game closed: what there is to say of EldenNet's own files, and the build it last ran on.
+// EldenNet's parts, one check each, as System › Status shows them: what stopped first, then what waits, then one line
+// that counts the rest, which stand in the folded section below (`passed`).
+void put_parts(json& body, json parts) {
+  json checks = json::array(), passed = json::array();
+  for (const std::string_view state : {std::string_view("fail"), std::string_view("wait")}) {
+    for (const json& c : parts) {
+      if (c["state"] == state) checks.push_back(c);
+    }
+  }
+  for (json& c : parts) {
+    if (c["state"] == "pass") passed.push_back(std::move(c));
+  }
+  if (!passed.empty()) {
+    const std::string n = std::to_string(passed.size());
+    checks.push_back(check(checks.empty()        ? "All " + n + " parts pass"
+                           : passed.size() == 1 ? "1 other passes"
+                                                : n + " others pass",
+                           "pass", ""));
+  }
+  body["checks"] = std::move(checks);
+  body["passed"] = json{{"checks", std::move(passed)}};
+}
+
 json closed_status_body(const SpaceFacts& f) {
   json items = json::array({item("State", lamp_of(f).word), item("Why", reason_of(f))});
   if (!f.saved->last.build.empty()) items.push_back(item("Game build, last played", f.saved->last.build));
@@ -306,7 +331,9 @@ json closed_status_body(const SpaceFacts& f) {
   }
   checks.push_back(log_check(f));
   if (f.graceui != 0) checks.push_back(check("GraceUI", "pass", "Connected, version " + packed_version(f.graceui)));
-  return json{{"items", std::move(items)}, {"checks", std::move(checks)}, {"compatibility", compatibility_body(f)}};
+  json body{{"items", std::move(items)}, {"compatibility", compatibility_body(f)}};
+  put_parts(body, std::move(checks));
+  return body;
 }
 
 json system_status_body(const SpaceFacts& f) {
@@ -316,7 +343,6 @@ json system_status_body(const SpaceFacts& f) {
   json items = json::array();
   items.push_back(item("State", lamp.word != nullptr ? lamp.word : "Starting"));
   if (!reason.empty()) items.push_back(item("Why", reason));
-  items.push_back(item("Start", start_words(f.init)));
   if (f.build_known) {
     items.push_back(item("Game build", build_of(f.build) + build_words(f)));
   }
@@ -324,14 +350,8 @@ json system_status_body(const SpaceFacts& f) {
   if (f.level >= Level::Observing) {
     items.push_back(item("Offline and solo", f.gate_open ? "Confirmed" : dormant_words(f)));
   }
-  if (f.have_health) {
-    std::size_t passed = 0;
-    for (const proto::GroupHealth& g : f.health.groups) passed += g.state == proto::GroupState::Ok ? 1 : 0;
-    items.push_back(item("What it can read", std::to_string(passed) + " of " + std::to_string(proto::kGroupCount) +
-                                                 " groups have passed their self-tests"));
-  }
 
-  // EldenNet's parts, a lamp each.
+  // EldenNet's parts and each group of the game's state it reads, a lamp each.
   json checks = json::array();
   const bool started = f.init == pw::InitState::Ready;
   const bool stopped = f.init == pw::InitState::Banner || f.init == pw::InitState::Inert;
@@ -361,21 +381,27 @@ json system_status_body(const SpaceFacts& f) {
   }
   if (f.graceui != 0) checks.push_back(check("GraceUI", "pass", "Connected, version " + packed_version(f.graceui)));
 
-  // What it reads: a row a group, once a snapshot has said.
-  json rows = json::array();
+  // What it reads, once a snapshot has said: a lamp a group, those not tested yet on one line.
   if (f.have_health) {
+    std::string untested;
     for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
       const proto::GroupHealth& h = f.health.groups[g];
       const bool tripped = (f.tripped & (1ull << g)) != 0 || h.state == proto::GroupState::Tripped;
-      rows.push_back(json{{"group", group_words(static_cast<proto::Group>(g))},
-                          {"state", tripped ? group_state_words(proto::GroupState::Tripped) : group_state_words(h.state)}});
+      const char* name = group_words(static_cast<proto::Group>(g));
+      if (tripped) {
+        checks.push_back(check(name, "fail", "Stopped after faults"));
+      } else if (h.state == proto::GroupState::Ok) {
+        checks.push_back(check(name, "pass", "Read, its self-test passed"));
+      } else {
+        untested += (untested.empty() ? "" : "; ") + std::string(name);
+      }
     }
+    if (!untested.empty()) checks.push_back(check("Still to be tested", "wait", untested));
   }
-  json columns = json::array({json{{"id", "group"}, {"label", "Group"}}, json{{"id", "state"}, {"label", "Self-test"}}});
   // The Compatibility tab's checks, a member of the same body (GraceUI D185's `props.field`): one topic for the page.
-  return json{{"items", std::move(items)},     {"checks", std::move(checks)},
-              {"columns", std::move(columns)}, {"rows", std::move(rows)},
-              {"compatibility", compatibility_body(f)}};
+  json body{{"items", std::move(items)}, {"compatibility", compatibility_body(f)}};
+  put_parts(body, std::move(checks));
+  return body;
 }
 
 json compatibility_body(const SpaceFacts& f) {
@@ -620,7 +646,19 @@ std::string jobs_named(const std::vector<std::string_view>& slots) {
   return out;
 }
 
-// What the AI can do now and why, which every AI page leads with (PAGES §4.4: L2, no healthy model, the gate).
+// Whether characters would answer now: nothing for the AI pages to lead with then.
+bool ai_ready(const SpaceFacts& f) {
+  const AiFacts& ai = *f.ai;
+  if (f.level == Level::Inactive || f.ai_paused || (ai.files == AiFiles::Refused && !ai.kept) || !f.gate_open) return false;
+  const auto talk = std::find_if(ai.slots.begin(), ai.slots.end(), [](const AiSlot& s) { return s.slot == proto::kDialogue; });
+  if (talk == ai.slots.end() || talk->model.empty() || !talk->healthy) return false;
+  const AiProvider* p = provider_of(ai, talk->provider);
+  if (p != nullptr && (p->key == AiKey::Missing || p->key == AiKey::Rejected)) return false;
+  return f.saved != nullptr || f.level >= Level::SpeakingInPart;
+}
+
+// What the AI can do now and why, which every AI page leads with while something stands in the way (PAGES §4.4: L2, no
+// healthy model, the gate).
 std::string ai_cause(const SpaceFacts& f) {
   const AiFacts& ai = *f.ai;
   if (f.level == Level::Inactive) return banner_words(f);  // the greyed page's one form (O95)
@@ -666,7 +704,7 @@ std::string ai_cause(const SpaceFacts& f) {
 
 json ai_status_body(const SpaceFacts& f) {
   if (f.ai == nullptr) return json::object();
-  return json{{"sentence", ai_cause(f)}};
+  return json{{"sentence", ai_ready(f) ? std::string() : ai_cause(f)}};
 }
 
 // How a provider stands, in words and the lamp's tones: its key first, then what its calls came to.
@@ -904,13 +942,19 @@ json selftest_body(const SpaceFacts& f) {
   if (st.running) {
     b["sentence"] = "The self-test is running: it takes a few seconds.";
   } else if (st.verdict != AiVerdict::None) {
-    std::string s = std::string(verdict_words(st.verdict)) + ": the first words of a reply come in about " +
-                    seconds_of(st.first_page_ms) + ".";
-    if (st.verdict == AiVerdict::Slow) s += " Replies will feel late; a faster model or provider helps.";
-    if (st.json == AiStep::Failed) s += " But its answers in JSON failed their check: see Steps.";
+    const std::string model = st.model.empty()      ? std::string("your model")
+                              : st.provider.empty() ? st.model
+                                                    : st.model + " on " + st.provider;
+    std::string s = std::string(verdict_words(st.verdict)) + ": " + model;
+    switch (st.verdict) {
+      case AiVerdict::Quick: s += " answers soon enough for a conversation."; break;
+      case AiVerdict::Acceptable: s += " answers a little late for a conversation."; break;
+      default: s += " makes replies feel late. A faster model or provider helps."; break;
+    }
+    if (st.json == AiStep::Failed) s += " But its answers in JSON failed their check.";
     b["sentence"] = std::move(s);
   } else {
-    b["sentence"] = "The self-test could not measure a reply: see Steps for what went wrong.";
+    b["sentence"] = "The self-test could not measure a reply: what went wrong stands below.";
   }
   // The steps.
   json checks = json::array();
@@ -927,27 +971,16 @@ json selftest_body(const SpaceFacts& f) {
     }
     return why != AiFailure::None ? failure_words(why) : "Answered, but not in the form asked for.";
   };
-  checks.push_back(check("A short reply", step_state(st.latency),
-                         step_detail(st.latency, st.latency_why, "Answered and streamed its reply.")));
+  std::string pace = "Answered.";
+  if (st.first_page_ms >= 0) {
+    char rate[32];
+    std::snprintf(rate, sizeof rate, "%.0f", st.tokens_per_second);
+    pace = "The first words show after about " + seconds_of(st.first_page_ms) + ". It writes " + rate + " tokens a second.";
+  }
+  checks.push_back(check("A short reply", step_state(st.latency), step_detail(st.latency, st.latency_why, pace.c_str())));
   checks.push_back(check("An answer in JSON", step_state(st.json),
                          step_detail(st.json, st.json_why, "Answered with the object asked for.")));
   b["checks"] = std::move(checks);
-  // The figures.
-  json items = json::array();
-  if (!st.model.empty()) items.push_back(item("Model", st.model));
-  if (!st.provider.empty()) items.push_back(item("Provider", st.provider));
-  if (st.first_token_ms >= 0) {
-    items.push_back(item("First token", seconds_of(st.first_token_ms)));
-    char rate[32];
-    std::snprintf(rate, sizeof rate, "%.0f", st.tokens_per_second);
-    items.push_back(item("Tokens per second", rate));
-    items.push_back(item("First page, estimated", seconds_of(st.first_page_ms)));
-  }
-  if (st.json == AiStep::Passed || st.json == AiStep::Failed) {
-    items.push_back(item("JSON check", st.json == AiStep::Passed ? "Passed" : "Failed"));
-  }
-  items.push_back(item("Run at", clock_of(st.at_ms)));
-  b["items"] = std::move(items);
   // Earlier runs this session.
   json rows = json::array();
   for (const AiRun& r : st.earlier) {
@@ -1127,10 +1160,10 @@ std::string calls_words(const proto::CallUsage& u) {
          (u.failures == 0 ? "none" : u.failures >= u.calls ? "and all" : grouped(u.failures)) + " failed.";
 }
 
-// Requests' hour: own-initiative calls in the last hour, and every request the model client sent in it against the
-// bound (budget.requests_per_hour), which counts them all, retries included.
+// Requests' hour: the calls for unasked lines in the last hour, and every request the model client sent in it against
+// the bound (budget.requests_per_hour), which counts them all, retries included.
 std::string hour_words(const proto::CallUsage& u) {
-  std::string words = "In the last hour: " + calls_counted(u.own_initiative_hour, "own-initiative call") + ", and ";
+  std::string words = "In the last hour: " + calls_counted(u.own_initiative_hour, "call") + " for unasked lines, and ";
   if (u.bound == 0) return words + calls_counted(u.requests_hour, "request") + " sent.";
   return words + grouped(u.requests_hour) + " of the " + grouped(u.bound) + " requests EldenNet may send in an hour.";
 }
@@ -1143,10 +1176,10 @@ json usage_body(const SpaceFacts& f) {
   };
   json tiles = json::array({tile("Calls", grouped(u.calls)), tile("Tokens in", grouped(u.tokens_in)),
                             tile("Tokens out", grouped(u.tokens_out)), tile("Failures", grouped(u.failures)),
-                            tile("Own-initiative this hour", grouped(u.own_initiative_hour))});
+                            tile("Unasked lines, this hour", grouped(u.own_initiative_hour))});
   if (u.cost_calls != 0) {  // D18: only what a provider's reply reported, in its own unit
-    json cost = tile("Cost reported", cost_of(u.cost));
-    cost["unit"] = u.cost_calls == 1 ? std::string("by 1 call") : "by " + grouped(u.cost_calls) + " calls";
+    json cost = tile("Cost, by the provider", cost_of(u.cost));
+    cost["unit"] = u.cost_calls == 1 ? std::string("for 1 call") : "for " + grouped(u.cost_calls) + " calls";
     tiles.push_back(std::move(cost));
   }
   return json{{"tiles", std::move(tiles)}, {"sentence", hour_words(u)}, {"home", {{"sentence", calls_words(u)}}}};
@@ -1254,26 +1287,27 @@ std::string traces_words(const proto::TraceSummary& s, bool local) {
            (s.unshown == 1 ? " for a line" : " for lines") + " ended with no page shown. AI › Requests says why.";
   }
   const proto::PageTargets t = local ? proto::kLocalTargets : proto::kCloudTargets;
-  const auto against = [](std::int64_t ms, std::int64_t target) {
-    return std::string(ms <= target ? "is within " : "is over ") + target_of(target);
-  };
-  const char* model = local ? " for a local model" : " for a cloud model";
-  if (s.first_page_p90_ms < 0) {
-    return std::string("Against the target") + model + ", the median first page " +
-           against(s.first_page_median_ms, t.median_ms) + ".";
-  }
-  return std::string("Against the targets") + model + ", the median first page " +
-         against(s.first_page_median_ms, t.median_ms) + " and the 90th percentile " +
-         against(s.first_page_p90_ms, t.p90_ms) + ".";
+  const bool half = s.first_page_median_ms <= t.median_ms;
+  std::string words = std::string("With a ") + (local ? "local" : "cloud") + " model EldenNet aims to show half the lines within " +
+                      target_of(t.median_ms);
+  if (s.first_page_p90_ms < 0) return words + (half ? ", and does." : ", and does not yet.");
+  const bool most = s.first_page_p90_ms <= t.p90_ms;
+  words += ", and 9 in 10 within " + target_of(t.p90_ms) + ". ";
+  return words + (half && most ? "It does both."
+                  : half       ? "It does the first, not the second."
+                  : most       ? "It does the second, not the first."
+                               : "It does neither yet.");
 }
 
 json traces_body(const SpaceFacts& f) {
   if (f.traces == nullptr) return json::object();
   const proto::TraceSummary& s = f.traces->summary;
   json tiles = json::array();
-  if (s.first_page_median_ms >= 0) tiles.push_back(item("First page, median", seconds_of(s.first_page_median_ms)));
-  if (s.first_page_p90_ms >= 0) tiles.push_back(item("First page, 90th percentile", seconds_of(s.first_page_p90_ms)));
-  if (s.first_token_median_ms >= 0) tiles.push_back(item("First token, median", seconds_of(s.first_token_median_ms)));
+  if (s.first_page_median_ms >= 0) tiles.push_back(item("Half the lines show within", seconds_of(s.first_page_median_ms)));
+  if (s.first_page_p90_ms >= 0) tiles.push_back(item("9 in 10 lines show within", seconds_of(s.first_page_p90_ms)));
+  if (s.first_token_median_ms >= 0) {
+    tiles.push_back(item("Half the answers start within", seconds_of(s.first_token_median_ms)));
+  }
   // The lines shown, of the calls for one when some were not (still waiting, or ended with no page).
   json lines = item("Lines this session", grouped(s.lines));
   if (s.calls > s.lines) lines["unit"] = "of " + grouped(s.calls) + " shown";
@@ -1384,8 +1418,11 @@ std::string joined(const std::vector<std::string>& ids) {
   return out;
 }
 
-void override_rows(const std::vector<proto::OverrideFile>& files, json& rows) {
+// The override files as rows, those refused first: with `refused`, them alone; else all the others.
+void override_rows(const std::vector<proto::OverrideFile>& files, bool refused, json& rows) {
   for (const proto::OverrideFile& f : files) {
+    const bool is = f.state == proto::OverrideState::Refused || f.state == proto::OverrideState::Kept;
+    if (is != refused) continue;
     // A path is shown only as en-core keeps it, relative to the folder; anything else goes on the rest's row (PV5).
     const std::string file = !f.path.empty() && proto::shown_path(f.path) ? f.path : std::string("Other files");
     if (f.problems.empty()) {
@@ -1402,19 +1439,29 @@ void override_rows(const std::vector<proto::OverrideFile>& files, json& rows) {
 json content_body(const SpaceFacts& f) {
   if (f.content == nullptr) return json::object();
   const proto::ContentView& c = *f.content;
-  json shipped = json::array();
-  shipped.push_back(item("Name", "EldenNet's own content"));
-  shipped.push_back(item("Version", version_of(f.version)));
-  shipped.push_back(item("Credit", "Written for EldenNet, in its own words"));
-  if (c.personas != 0) shipped.push_back(item("Personas", std::to_string(c.personas)));
-  if (c.characters != 0) shipped.push_back(item("Character profiles", std::to_string(c.characters)));
-  if (c.cards != 0) shipped.push_back(item("Cards", std::to_string(c.cards)));
-  if (c.knowledge) shipped.push_back(item("Knowledge", "Included"));
-  if (c.rules) shipped.push_back(item("Event rules", "Included"));
+  // "EldenNet 0.1.0 brings 124 personas, 186 character profiles, 58 cards, the knowledge and the event rules, …"
+  std::vector<std::string> brings;
+  if (c.personas != 0) brings.push_back(counted(c.personas, "persona", "personas"));
+  if (c.characters != 0) brings.push_back(counted(c.characters, "character profile", "character profiles"));
+  if (c.cards != 0) brings.push_back(counted(c.cards, "card", "cards"));
+  if (c.knowledge) brings.emplace_back("what characters know");
+  if (c.rules) brings.emplace_back("the event rules");
+  std::string shipped = "EldenNet " + version_of(f.version);
+  if (brings.empty()) {
+    shipped += " has loaded no content of its own.";
+  } else {
+    shipped += " brings ";
+    for (std::size_t i = 0; i < brings.size(); ++i) {
+      shipped += (i == 0 ? "" : i + 1 == brings.size() ? " and " : ", ") + brings[i];
+    }
+    shipped += ", written for it in its own words.";
+  }
 
   json files = json::array();
-  override_rows(c.overrides, files);
-  override_rows(c.left_out, files);
+  for (const bool refused : {true, false}) {
+    override_rows(c.overrides, refused, files);
+    override_rows(c.left_out, refused, files);
+  }
   json file_columns = json::array({json{{"id", "file"}, {"label", "File"}}, json{{"id", "state"}, {"label", "State"}},
                                    json{{"id", "line"}, {"label", "Where"}},
                                    json{{"id", "problem"}, {"label", "Problem"}}});
@@ -1434,7 +1481,7 @@ json content_body(const SpaceFacts& f) {
   json reload_columns = json::array({json{{"id", "time"}, {"label", "Time"}},
                                      json{{"id", "layer"}, {"label", "What it read"}},
                                      json{{"id", "result"}, {"label", "Result"}}});
-  return json{{"shipped", json{{"items", std::move(shipped)}}},
+  return json{{"shipped", json{{"sentence", std::move(shipped)}}},
               {"overrides", json{{"columns", std::move(file_columns)}, {"rows", std::move(files)}}},
               {"off", json{{"items", std::move(off)}}},
               {"reloads", json{{"columns", std::move(reload_columns)}, {"rows", std::move(reloads)}}}};
@@ -1453,10 +1500,11 @@ const BundledDoc* doc_of(std::string_view id) noexcept {
 json docs_list_body() {
   json rows = json::array();
   for (const BundledDoc& d : bundled_docs()) {
-    rows.push_back(json{{"id", d.id}, {"title", d.title}, {"headings", d.headings}});
+    rows.push_back(json{{"id", d.id}, {"title", d.title}, {"about", d.about}, {"headings", d.headings}});
   }
+  // The headings are the search's alone: a member of each row that no column names (GraceUI D250).
   return json{{"columns", json::array({json{{"id", "title"}, {"label", "Document"}},
-                                       json{{"id", "headings"}, {"label", "Covers"}}})},
+                                       json{{"id", "about"}, {"label", "What it is for"}}})},
               {"rows", std::move(rows)}};
 }
 
@@ -1797,6 +1845,15 @@ SpaceNote note_of(SpaceNote::What what, const std::string& topic) {
   const std::size_t slash = topic.find('/');
   if (slash == std::string::npos) return SpaceNote{what, topic, {}, {}};
   return SpaceNote{what, topic.substr(0, slash), topic.substr(slash + 1), {}};
+}
+
+// A pacing preset's values, by their settings' keys.
+std::array<std::pair<std::string_view, json>, 5> preset_values(const PacingPreset& p) {
+  return {{{"pacing.gap_s", p.gap_s},
+           {"pacing.group_gap_s", p.group_gap_s},
+           {"pacing.fight_max", p.fight_max},
+           {"pacing.idle_max", p.idle_max},
+           {"pacing.talk_max", p.talk_max}}};
 }
 
 // The rate of each state topic (GraceUI DESIGN §6.5): the least time between two publishes.
@@ -2692,13 +2749,7 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
         return answer(id, "not_now",
                       "Your settings file has a problem: correct it first. System › Logs names the setting.");
       }
-      const std::array<std::pair<std::string_view, json>, 6> values = {{{"pacing.gap_s", preset->gap_s},
-                                                                        {"pacing.group_gap_s", preset->group_gap_s},
-                                                                        {"pacing.window_s", kPresetWindowS},
-                                                                        {"pacing.fight_max", preset->fight_max},
-                                                                        {"pacing.idle_max", preset->idle_max},
-                                                                        {"pacing.talk_max", preset->talk_max}}};
-      for (const auto& [key, value] : values) {
+      for (const auto& [key, value] : preset_values(*preset)) {
         if (const Setting* row = find(key); row != nullptr && !row->locked) change(*row, value);
       }
       notes_.back().result = "ok";
@@ -2855,6 +2906,7 @@ SetupFacts Space::setup_facts(const SpaceFacts& f) const {
   s.stands = reason_of(f);
   s.lines_asked = lines_asked_;
   s.talk_key = f.talk_key;
+  s.talk_pad = f.talk_pad;
   if (f.ai == nullptr) return s;
   s.known = true;
   const auto job = std::find_if(f.ai->slots.begin(), f.ai->slots.end(), [](const AiSlot& a) { return a.slot == "dialogue"; });
@@ -2878,18 +2930,18 @@ SetupFacts Space::setup_facts(const SpaceFacts& f) const {
   return s;
 }
 
+// A job's provider and model rows are changed when providers.toml holds a model of its own for it, its fallback rows when
+// it holds a fallback (their values are the job's now, whose default stands for the preset's); any other row by its value.
+bool Space::is_changed(const Setting& s) const {
+  const JobRow row = row_of_key(s.key);
+  if (row.job == nullptr) return values_.contains(s.key) && values_.at(s.key) != s.fallback;
+  return of_fallback(row.part) ? fallback_picked_.count(row.job->slot) != 0 : picked_.count(row.job->slot) != 0;
+}
+
 json Space::settings_body() const {
-  // The rows changed from their defaults (GraceUI D198): a job's provider and model rows when providers.toml holds a
-  // model of its own for it, its fallback rows when it holds a fallback (their values are the job's now, whose default
-  // stands for the preset's), any other row by its value.
   json changed = json::array();
   for (const Setting& s : settings_) {
-    const JobRow row = row_of_key(s.key);
-    const bool is_changed =
-        row.job == nullptr    ? values_.contains(s.key) && values_.at(s.key) != s.fallback
-        : of_fallback(row.part) ? fallback_picked_.count(row.job->slot) != 0
-                                : picked_.count(row.job->slot) != 0;
-    if (is_changed) changed.push_back(s.key);
+    if (is_changed(s)) changed.push_back(s.key);
   }
   return json{{"schema", settings_description_json_.value("schema", json::object())},
               {"description", settings_description_json_.value("settings", json::array())},
@@ -2935,8 +2987,14 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kBudgets) return budgets_body(facts);
   if (topic == kPoolsTopic) return pools_body(facts);
   if (topic == kPacingWords) return pacing_body();
-  if (topic == kSetupTopic) return setup_.body(setup_facts(facts));
-  if (topic == kBookStateTopic) return json{{"whole", book_whole_}};
+  if (topic == kSetupTopic) {
+    json b = setup_.body(setup_facts(facts));
+    b["game"] = setup_game_body(facts);
+    return b;
+  }
+  if (topic == kBookStateTopic) {  // no book to show whole before a character is loaded
+    return facts.memory != nullptr && facts.memory->loaded ? json{{"whole", book_whole_}} : json::object();
+  }
   if (topic == "selftest") return selftest_body(facts);
   if (topic == "space.state") {
     const json& all = values();
@@ -3318,38 +3376,29 @@ std::string Space::report_command(const json& id, std::string_view name, json& a
   return answer(id, "", "");
 }
 
-// Behaviour › Pacing's What this means: the values in words, from the values alone.
+// Behaviour › Pacing's first line, from the values alone: the preset they are, or are nearest to with the player's own
+// changes counted; with every one of them the player's, no preset's name.
 json Space::pacing_body() const {
-  const auto value = [&](std::string_view key) -> double {
-    const auto v = values_.find(key);
-    const Setting* s = find(key);
-    const json& j = v != values_.end() ? *v : s != nullptr ? s->fallback : json(0);
-    return j.is_number() ? j.get<double>() : 0.0;
-  };
-  // 2.5 and 8, never 8.0: the values' steps are halves at the finest, a hand-written file's a tenth here.
-  const auto seconds = [](double v) {
-    const long long tenths = std::llround(v * 10);
-    return std::to_string(tenths / 10) + (tenths % 10 != 0 ? "." + std::to_string(tenths % 10) : "") + " s";
-  };
-  const double window = value("pacing.window_s");
-  const std::string per = window == 60 ? " a minute" : " every " + seconds(window);
-  const auto most = [&](std::string_view key, std::string_view one, std::string_view many, std::string_view none) {
-    const auto n = static_cast<std::size_t>(std::max(0.0, value(key)));
-    return n == 0 ? std::string(none) : "At most " + counted(n, one, many) + per + ".";
-  };
-  const double group = value("pacing.group_gap_s");
-  std::string between = "At least " + seconds(value("pacing.gap_s"));
-  if (group > value("pacing.gap_s")) between += ", and " + seconds(group) + " within one group in a fight";
-  json items = json::array();
-  const auto row = [&](std::string_view label, std::string words) {
-    items.push_back(json{{"label", label}, {"value", std::move(words)}});
-  };
-  row("In a fight", most("pacing.fight_max", "line", "lines", "Nobody speaks up."));
-  row("At rest", most("pacing.idle_max", "remark", "remarks", "Soldiers and passers-by make no remarks."));
-  row("Named characters", most("pacing.talk_max", "line", "lines", "They wait for you to speak."));
-  row("Between two lines", between + ".");
-  row("Replies to you", "Never limited.");
-  return json{{"items", std::move(items)}};
+  const PacingPreset* nearest = nullptr;
+  std::size_t fewest = 0, all = 0;
+  // Default before the others where two are as near.
+  for (const std::size_t i : {std::size_t{1}, std::size_t{0}, std::size_t{2}}) {
+    const auto held = preset_values(kPacingPresets[i]);
+    const auto own = static_cast<std::size_t>(std::count_if(held.begin(), held.end(), [&](const auto& kv) {
+      const auto v = values_.find(kv.first);
+      return v != values_.end() && *v != kv.second;
+    }));
+    if (nearest == nullptr || own < fewest) {
+      nearest = &kPacingPresets[i];
+      fewest = own;
+    }
+    all = held.size();
+  }
+  constexpr std::array<std::string_view, 5> kChanges = {", unchanged.", ", with one change of yours.",
+                                                        ", with two changes of yours.", ", with three changes of yours.",
+                                                        ", with four changes of yours."};
+  if (fewest >= all) return json{{"sentence", "All your own: no preset's value is left."}};
+  return json{{"sentence", std::string(nearest->name) + std::string(kChanges[fewest])}};
 }
 
 json Space::report_body(const SpaceFacts& f) const {
@@ -3361,11 +3410,17 @@ json Space::report_body(const SpaceFacts& f) const {
   }
   parts.push_back(report_part("versions", "Versions", false, true, report_versions(f)));
   parts.push_back(report_part("state", "State", false, true, report_state(f)));
+  // The settings the player changed, each on a line; the others are as this version ships them, and are counted.
   std::string values;
+  std::size_t shipped = 0;
   for (const Setting& s : settings_) {
     if (s.type == "secret") continue;  // never a secret, nor its status (PV2)
     const auto v = values_.find(s.key);
     const json& value = v != values_.end() ? *v : s.fallback;
+    if (!is_changed(s)) {
+      ++shipped;
+      continue;
+    }
     // A text value shaped like an address is left out too, as the log's are (PV5); setting_words leaves out paths. What
     // is left of a text is masked as every foreign one is.
     const std::string* text = value.is_string() ? &value.get_ref<const std::string&>() : nullptr;
@@ -3380,7 +3435,9 @@ json Space::report_body(const SpaceFacts& f) const {
       report_field("Settings file", !f.settings_refused ? "Read"
                                     : f.settings_kept   ? "Refused: EldenNet keeps the settings it had"
                                                         : "Refused: EldenNet uses its defaults"));
-  if (!values.empty()) settings.push_back(report_field("Values", values, true));
+  if (!values.empty()) settings.push_back(report_field("Changed by you", values, true));
+  settings.push_back(report_field(values.empty() ? "All " + std::to_string(shipped) : "The other " + std::to_string(shipped),
+                                  "As shipped"));
   parts.push_back(report_part("settings", "Settings", true, included("settings"), std::move(settings)));
   parts.push_back(report_part("content", "Content", true, included("content"), report_content(f)));
   if (f.saved != nullptr && !f.saved->last.lines.empty()) {  // the last game's: what a report is about

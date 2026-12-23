@@ -124,9 +124,12 @@ TEST_CASE("encyclopedia: a record is its open lines, hearsay apart, what it is o
   CHECK(number("place.toll_bridge") == "2639709113");  // the same in every version
 
   const json w = book_record_body(whole_book(), 1, number("place.toll_bridge"), true, &c);
-  CHECK(w["blocks"][3]["heading"] == "Later in the story");
-  CHECK(w["blocks"][4]["paragraph"][0]["text"] == "Grey ash lies on the bridge.");
-  CHECK(w["blocks"][5]["paragraph"][0]["text"] == "People say: The carter has gone.");
+  // With the whole book open each record says so first; the list, seen beside it, says nothing of it.
+  CHECK(w["blocks"][0]["note"][0]["text"] ==
+        "The whole book is open: it may tell of what your journey has not come to yet.");
+  CHECK(w["blocks"][4]["heading"] == "Later in the story");
+  CHECK(w["blocks"][5]["paragraph"][0]["text"] == "Grey ash lies on the bridge.");
+  CHECK(w["blocks"][6]["paragraph"][0]["text"] == "People say: The carter has gone.");
   CHECK(w["blocks"].back()["list"].size() == 2);
 
   // A person leads to their row under Characters, and only where that list has one.

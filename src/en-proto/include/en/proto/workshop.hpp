@@ -41,7 +41,7 @@ struct WorkshopExchange {
   RequestId id = 0;
   std::uint64_t at_ms = 0;       // when it was sent, since T1's start
   std::string slot;              // en-proto's slot name
-  std::string purpose;           // calls.hpp's words: "reply", "own-initiative line", "profile draft"
+  std::string purpose;           // calls.hpp's words: "reply", "unasked line", "profile draft"
   std::vector<WorkshopMessage> messages;
   std::size_t messages_cut = 0;  // bytes of the messages left out past kWorkshopMessagesMax
   int max_tokens = -1;           // -1: the slot's

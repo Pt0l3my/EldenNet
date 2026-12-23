@@ -188,27 +188,27 @@ text    ink.faint     378, 256  127x25   clip1 glyphs 13 "Find a document"
 fill    tint.select   350, 296  504x70   clip2
 fill    gold          350, 296    3x70   clip2
 text    gold.hi       365, 305  141x28   clip2 glyphs 14 "Getting started"
-text    ink.mute      365, 332  472x25   clip2 glyphs 44 "What this version does · What it does not do yet · What you need · Your first conversation · If something goes wrong · See also"
+text    ink.mute      365, 332  397x25   clip2 glyphs 40 "From a fresh install to your first conversation"
 text    ink.hi        365, 375  469x28   clip2 glyphs 44 "Installing and starting EldenNet, and updating GraceUI"
-text    ink.mute      365, 402  472x25   clip2 glyphs 46 "What is in the download · Installing · Starting the game · The menu with the game closed · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also"
+text    ink.mute      365, 402  405x25   clip2 glyphs 39 "What is in the download, and what each part does"
 text    ink.hi        365, 445  272x28   clip2 glyphs 24 "What is sent to your provider"
-text    ink.mute      365, 472  472x25   clip2 glyphs 46 "Where your provider can be · When EldenNet calls a model · What a conversation sends · What quick lines, prepared lines and decisions send · What a memory sends · What a profile draft sends · What the self-test and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also"
+text    ink.mute      365, 472  363x25   clip2 glyphs 35 "What leaves this PC, where it goes and when"
 text    ink.hi        365, 515   66x28   clip2 glyphs 7 "Privacy"
-text    ink.mute      365, 542  472x25   clip2 glyphs 45 "What EldenNet keeps on this PC · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also"
+text    ink.mute      365, 542  430x25   clip2 glyphs 41 "What EldenNet keeps on this PC, and how to clear it"
 text    ink.hi        365, 585  309x28   clip2 glyphs 29 "Spoilers: how EldenNet keeps them"
-text    ink.mute      365, 612  472x25   clip2 glyphs 46 "Each character knows what they would know · What the model may know · On the pages · No spoiler setting · See also"
+text    ink.mute      365, 612  304x25   clip2 glyphs 30 "Why nobody tells you what lies ahead"
 text    ink.hi        365, 655  112x28   clip2 glyphs 10 "Keys and pad"
-text    ink.mute      365, 682  472x25   clip2 glyphs 45 "The defaults · Talking to a character · Calling out · In GraceUI's menu · Changing a key · See also"
+text    ink.mute      365, 682  388x25   clip2 glyphs 38 "Every key and button, and where to change them"
 text    ink.hi        365, 725  141x28   clip2 glyphs 15 "Troubleshooting"
-text    ink.mute      365, 752  472x25   clip2 glyphs 44 "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also"
+text    ink.mute      365, 752  329x25   clip2 glyphs 32 "What each message means, and what to do"
 text    ink.hi        365, 795  244x28   clip2 glyphs 23 "Writing your own character"
-text    ink.mute      365, 822  472x25   clip2 glyphs 44 "Before you write · The fields · Who they are · What anyone sees of them · What others call them · How others speak of them · What they are like · The rhythm of their speech · The words they choose · How they speak · Your notes on how they speak · What they know · What they like to talk about · Longest reply, in words · Then talk with them · What often goes wrong · Good manners · See also"
+text    ink.mute      365, 822  295x25   clip2 glyphs 29 "A profile for somebody you have met"
 text    ink.hi        365, 865  141x28   clip2 glyphs 14 "Writing content"
-text    ink.mute      365, 892  472x25   clip2 glyphs 46 "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · A character of your own · Yourself, as others see you · By hand · Turning content off · What characters know · Writing well · Not in this version · See also"
+text    ink.mute      365, 892  397x25   clip2 glyphs 39 "Your own notes and files in place of EldenNet's"
 text    ink.hi        365, 935  188x28   clip2 glyphs 18 "Licences and credits"
-text    ink.mute      365, 962  472x25   clip2 glyphs 47 "EldenNet · What EldenNet contains · GraceUI · Design credit · The game · AI assistance · See also"
+text    ink.mute      365, 962  380x25   clip2 glyphs 37 "What EldenNet is made of, and whom it credits"
 text    ink.hi        365,1005   47x28   clip2 glyphs 5 "About"
-text    ink.mute      365,1032  186x25   clip2 glyphs 18 "The project · See also"
+text    ink.mute      365,1032  169x25   clip2 glyphs 17 "The versions you run"
 fill    edge          856, 301    4x631  r2 clip2
 fill    ground.2      894, 201  986x2196 r5 clip1
 stroke  rule          894, 201  986x2196 r5 w1 clip1
@@ -396,4 +396,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 293  510x76   r5 w3 clip1
-# 283 items, 13890 vertices, 33735 indices, 6 commands; check_draw_list: passes
+# 283 items, 13518 vertices, 33177 indices, 6 commands; check_draw_list: passes

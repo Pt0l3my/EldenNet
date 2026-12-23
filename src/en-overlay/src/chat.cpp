@@ -321,6 +321,7 @@ void Surfaces::describe_talk() {
   if (t->describe_hotkey(me_, talk_, &b) != GRACEUI_OK) return;
   b.key_text[sizeof b.key_text - 1] = '\0';
   b.chord_text[sizeof b.chord_text - 1] = '\0';
+  pad_words_ = (b.bound & GRACEUI_HOTKEY_CHORD_BOUND) != 0 ? b.chord_text : "";
   if ((b.bound & GRACEUI_HOTKEY_KEY_BOUND) != 0) {
     key_words_ = b.key_text;
     talk_vk_ = b.key;

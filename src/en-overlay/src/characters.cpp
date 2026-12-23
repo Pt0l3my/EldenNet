@@ -232,7 +232,6 @@ json Characters::general_body(const CharacterFacts* facts, std::string_view key)
       const json v = value_of(*r, id);
       return v.is_string() ? v.get<std::string>() : std::string();
     };
-    item("Profile", "Yourself, as anyone sees you");
     item("Who you appear to be", words("summary"));
     item("How you look", words("appearance"));
     return json{{"items", std::move(items)}};

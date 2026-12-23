@@ -120,8 +120,10 @@ json Setup::body(const SetupFacts& f) const {
     b["sentence"] = "The talk key has no key yet: give it one on GraceUI's Hotkeys page. Then walk up to somebody listed "
                     "on Characters › Named NPCs, press it, type a line and press Enter.";
   } else {
+    // Where only the pad has a way to it, the key's words are already the pad's.
+    const std::string pad = f.talk_pad.empty() || f.talk_pad == f.talk_key ? "" : " (on a pad: " + f.talk_pad + ")";
     b["sentence"] = "Walk up to somebody listed on Characters › Named NPCs. When the hint names them, press " +
-                    f.talk_key + ", type a line and press Enter.";
+                    f.talk_key + pad + ", type a line and press Enter.";
   }
   return b;
 }

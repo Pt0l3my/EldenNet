@@ -150,33 +150,17 @@ page ai.selftest:
   Does the model answer fast enough, and in the form EldenNet needs?
   NOW
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
-  VERDICT
-  Quick: the first words of a reply come in about 0.67 s.
-  STEPS
+  THE LAST RUN
+  Quick: talker-small on openrouter answers soon enough for a conversation.
   Passed
   Reaches openrouter
   Lists 214 models, every job's model among them.
   Passed
   A short reply
-  Answered and streamed its reply.
+  The first words show after about 0.67 s. It writes 61 tokens a second.
   Passed
   An answer in JSON
   Answered with the object asked for.
-  FIGURES
-  Model
-  talker-small
-  Provider
-  openrouter
-  First token
-  0.42 s
-  Tokens per second
-  61
-  First page, estimated
-  0.67 s
-  JSON check
-  Passed
-  Run at
-  0:11:30
   EARLIER RUNS THIS SESSION
   TIME MODEL VERDICT
   0:10:10 talker-small Acceptable
@@ -201,11 +185,11 @@ page ai.requests:
   1,322
   FAILURES
   3
-  OWN-INITIATIVE THIS HOUR
+  UNASKED LINES, THIS HOUR
   0
-  COST REPORTED
-  0.0187 by 19 calls
-  In the last hour: no own-initiative calls, and 24 of the 600 requests EldenNet may send in an hour.
+  COST, BY THE PROVIDER
+  0.0187 for 19 calls
+  In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.
   CALLS
   Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
   Job
@@ -288,15 +272,8 @@ page characters.playthrough:
   PEOPLE MET
   Oswin the Lamplighter
   Here now
-  STATUS
-  Status
-  Here now
-  Last met
-  After 12 min of play
-  First met
-  After 12 min of play
-  Times met
-  1
+  HOW THEY ARE
+  Here now. Met once, after 12 min of play.
   HAS HEARD OF
   What has changed in the land, as far as word of it has come to them. History › World tells each change.
   The fall of the tower's keeper
@@ -340,15 +317,16 @@ page history.events:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Event monitor
-  What EldenNet noticed around you and what it decided: why a line did or did not play.
+  What EldenNet decided about each line somebody had a mind to say: why it did or did not play.
   Reactions
   The moments people react to, and how long each waits before the next.
 page history.conversations:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   CONVERSATIONS
+  OSWIN THE LAMPLIGHTER
+  11 min
   Oswin the Lamplighter
-  After 11 min of play
   WHAT WAS SAID
   WHO LINE WHEN
   You Is the lamp yours? 11 min
@@ -366,37 +344,27 @@ page history.memories:
   Oswin the Lamplighter
   No keepsakes
   THEIR JOURNAL
-  Their journal
   Nothing written yet.
+  BETWEEN YOU
   Last met
   After 12 min of play
   First met
   After 12 min of play
   Times met
   1
+  Memory work
+  One more is being written.
   KEEPSAKES
   What they keep of this journey, at most eight; the protected one is never pushed out.
   No keepsake yet.
-  MEMORY WORK
-  Memory work
-  One waiting
   FORGET
   A backup is taken first, and it keeps what was forgotten until three newer backups replace it.
   WHAT GOES
   ACTIONS
   Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this character
   BACKUPS
-  Characters keep no diaries in this version.
-  Backups
-  3
-  Newest
-  27 November 2026, 14:05
-  Then
-  26 November 2026, 09:40
-  Then
-  25 November 2026, 21:02
-  What a backup holds
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
+  3 backups, the newest of 27 November 2026, 14:05.
   RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
@@ -416,16 +384,10 @@ page history.world:
   The road through the marsh has gone under, and nobody walks it.
   WHO HAS HEARD
   The people you have met on this journey. Word travels by who they are and where they live.
-  Who
-  All
-  Oswin the Lamplighter
-  Of what
-  All
   The fall of the tower's keeper
+  Believed by Oswin the Lamplighter.
   The marsh road under water
-  WHO OF WHAT HOW SURE THEY ARE
-  Oswin the Lamplighter The fall of the tower's keeper Believes it
-  Oswin the Lamplighter The marsh road under water Has heard talk of it
+  Heard as talk by Oswin the Lamplighter.
   RELATED
   Named NPCs
   Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
@@ -826,33 +788,17 @@ page ai.selftest:
   Does the model answer fast enough, and in the form EldenNet needs?
   NOW
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
-  VERDICT
-  Quick: the first words of a reply come in about 0.67 s.
-  STEPS
+  THE LAST RUN
+  Quick: talker-small on openrouter answers soon enough for a conversation.
   Passed
   Reaches openrouter
   Lists 214 models, every job's model among them.
   Passed
   A short reply
-  Answered and streamed its reply.
+  The first words show after about 0.67 s. It writes 61 tokens a second.
   Passed
   An answer in JSON
   Answered with the object asked for.
-  FIGURES
-  Model
-  talker-small
-  Provider
-  openrouter
-  First token
-  0.42 s
-  Tokens per second
-  61
-  First page, estimated
-  0.67 s
-  JSON check
-  Passed
-  Run at
-  0:11:30
   EARLIER RUNS THIS SESSION
   TIME MODEL VERDICT
   0:10:10 talker-small Acceptable
@@ -877,11 +823,11 @@ page ai.requests:
   1,322
   FAILURES
   3
-  OWN-INITIATIVE THIS HOUR
+  UNASKED LINES, THIS HOUR
   0
-  COST REPORTED
-  0.0187 by 19 calls
-  In the last hour: no own-initiative calls, and 24 of the 600 requests EldenNet may send in an hour.
+  COST, BY THE PROVIDER
+  0.0187 for 19 calls
+  In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.
   CALLS
   Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
   Job
@@ -962,15 +908,8 @@ page characters.playthrough:
   PEOPLE MET
   Oswin the Lamplighter
   Here now
-  STATUS
-  Status
-  Here now
-  Last met
-  After 12 min of play
-  First met
-  After 12 min of play
-  Times met
-  1
+  HOW THEY ARE
+  Here now. Met once, after 12 min of play.
   HAS HEARD OF
   What has changed in the land, as far as word of it has come to them. History › World tells each change.
   The fall of the tower's keeper
@@ -1014,15 +953,16 @@ page history.events:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Event monitor
-  What EldenNet noticed around you and what it decided: why a line did or did not play.
+  What EldenNet decided about each line somebody had a mind to say: why it did or did not play.
   Reactions
   The moments people react to, and how long each waits before the next.
 page history.conversations:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   CONVERSATIONS
+  OSWIN THE LAMPLIGHTER
+  11 min
   Oswin the Lamplighter
-  After 11 min of play
   WHAT WAS SAID
   WHO LINE WHEN
   You Is the lamp yours? 11 min
@@ -1040,37 +980,27 @@ page history.memories:
   Oswin the Lamplighter
   No keepsakes
   THEIR JOURNAL
-  Their journal
   Nothing written yet.
+  BETWEEN YOU
   Last met
   After 12 min of play
   First met
   After 12 min of play
   Times met
   1
+  Memory work
+  One more is being written.
   KEEPSAKES
   What they keep of this journey, at most eight; the protected one is never pushed out.
   No keepsake yet.
-  MEMORY WORK
-  Memory work
-  One waiting
   FORGET
   A backup is taken first, and it keeps what was forgotten until three newer backups replace it.
   WHAT GOES
   ACTIONS
   Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this character
   BACKUPS
-  Characters keep no diaries in this version.
-  Backups
-  3
-  Newest
-  27 November 2026, 14:05
-  Then
-  26 November 2026, 09:40
-  Then
-  25 November 2026, 21:02
-  What a backup holds
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
+  3 backups, the newest of 27 November 2026, 14:05.
   RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
@@ -1090,16 +1020,10 @@ page history.world:
   The road through the marsh has gone under, and nobody walks it.
   WHO HAS HEARD
   The people you have met on this journey. Word travels by who they are and where they live.
-  Who
-  All
-  Oswin the Lamplighter
-  Of what
-  All
   The fall of the tower's keeper
+  Believed by Oswin the Lamplighter.
   The marsh road under water
-  WHO OF WHAT HOW SURE THEY ARE
-  Oswin the Lamplighter The fall of the tower's keeper Believes it
-  Oswin the Lamplighter The marsh road under water Has heard talk of it
+  Heard as talk by Oswin the Lamplighter.
   RELATED
   Named NPCs
   Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
@@ -1346,33 +1270,17 @@ page ai.selftest:
   Does the model answer fast enough, and in the form EldenNet needs?
   NOW
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
-  VERDICT
-  Quick: the first words of a reply come in about 0.67 s.
-  STEPS
+  THE LAST RUN
+  Quick: talker-small on openrouter answers soon enough for a conversation.
   Passed
   Reaches openrouter
   Lists 214 models, every job's model among them.
   Passed
   A short reply
-  Answered and streamed its reply.
+  The first words show after about 0.67 s. It writes 61 tokens a second.
   Passed
   An answer in JSON
   Answered with the object asked for.
-  FIGURES
-  Model
-  talker-small
-  Provider
-  openrouter
-  First token
-  0.42 s
-  Tokens per second
-  61
-  First page, estimated
-  0.67 s
-  JSON check
-  Passed
-  Run at
-  0:11:30
   EARLIER RUNS THIS SESSION
   TIME MODEL VERDICT
   0:10:10 talker-small Acceptable
@@ -1397,11 +1305,11 @@ page ai.requests:
   1,322
   FAILURES
   3
-  OWN-INITIATIVE THIS HOUR
+  UNASKED LINES, THIS HOUR
   0
-  COST REPORTED
-  0.0187 by 19 calls
-  In the last hour: no own-initiative calls, and 24 of the 600 requests EldenNet may send in an hour.
+  COST, BY THE PROVIDER
+  0.0187 for 19 calls
+  In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.
   CALLS
   Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
   Job
@@ -1482,15 +1390,8 @@ page characters.playthrough:
   PEOPLE MET
   Oswin the Lamplighter
   Here now
-  STATUS
-  Status
-  Here now
-  Last met
-  After 12 min of play
-  First met
-  After 12 min of play
-  Times met
-  1
+  HOW THEY ARE
+  Here now. Met once, after 12 min of play.
   HAS HEARD OF
   What has changed in the land, as far as word of it has come to them. History › World tells each change.
   The fall of the tower's keeper
@@ -1534,15 +1435,16 @@ page history.events:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Event monitor
-  What EldenNet noticed around you and what it decided: why a line did or did not play.
+  What EldenNet decided about each line somebody had a mind to say: why it did or did not play.
   Reactions
   The moments people react to, and how long each waits before the next.
 page history.conversations:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   CONVERSATIONS
+  OSWIN THE LAMPLIGHTER
+  11 min
   Oswin the Lamplighter
-  After 11 min of play
   WHAT WAS SAID
   WHO LINE WHEN
   You Is the lamp yours? 11 min
@@ -1560,37 +1462,27 @@ page history.memories:
   Oswin the Lamplighter
   No keepsakes
   THEIR JOURNAL
-  Their journal
   Nothing written yet.
+  BETWEEN YOU
   Last met
   After 12 min of play
   First met
   After 12 min of play
   Times met
   1
+  Memory work
+  One more is being written.
   KEEPSAKES
   What they keep of this journey, at most eight; the protected one is never pushed out.
   No keepsake yet.
-  MEMORY WORK
-  Memory work
-  One waiting
   FORGET
   A backup is taken first, and it keeps what was forgotten until three newer backups replace it.
   WHAT GOES
   ACTIONS
   Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this character
   BACKUPS
-  Characters keep no diaries in this version.
-  Backups
-  3
-  Newest
-  27 November 2026, 14:05
-  Then
-  26 November 2026, 09:40
-  Then
-  25 November 2026, 21:02
-  What a backup holds
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
+  3 backups, the newest of 27 November 2026, 14:05.
   RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
@@ -1610,16 +1502,10 @@ page history.world:
   The road through the marsh has gone under, and nobody walks it.
   WHO HAS HEARD
   The people you have met on this journey. Word travels by who they are and where they live.
-  Who
-  All
-  Oswin the Lamplighter
-  Of what
-  All
   The fall of the tower's keeper
+  Believed by Oswin the Lamplighter.
   The marsh road under water
-  WHO OF WHAT HOW SURE THEY ARE
-  Oswin the Lamplighter The fall of the tower's keeper Believes it
-  Oswin the Lamplighter The marsh road under water Has heard talk of it
+  Heard as talk by Oswin the Lamplighter.
   RELATED
   Named NPCs
   Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.

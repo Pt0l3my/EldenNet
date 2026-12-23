@@ -59,7 +59,7 @@ std::optional<RangeKey> range_key(core::Ranges& r, std::string_view key) noexcep
   if (key == "fight_m") return RangeKey{&r.fight_m, core::Ranges::kFight};
   return std::nullopt;
 }
-// pacing's two gaps in seconds (NPC §9.4), and its window and caps in whole numbers.
+// pacing's two gaps in seconds (NPC §9.4), and its caps in whole numbers.
 std::optional<RangeKey> pacing_gap(core::Pacing& p, std::string_view key) noexcept {
   if (key == "gap_s") return RangeKey{&p.gap_s, core::Pacing::kGap};
   if (key == "group_gap_s") return RangeKey{&p.group_gap_s, core::Pacing::kGroupGap};
@@ -70,7 +70,6 @@ struct CountKey {
   core::WholeBounds bounds;
 };
 std::optional<CountKey> pacing_count(core::Pacing& p, std::string_view key) noexcept {
-  if (key == "window_s") return CountKey{&p.window_s, core::Pacing::kWindow};
   if (key == "fight_max") return CountKey{&p.fight_max, core::Pacing::kFightMax};
   if (key == "idle_max") return CountKey{&p.idle_max, core::Pacing::kIdleMax};
   if (key == "talk_max") return CountKey{&p.talk_max, core::Pacing::kTalkMax};
@@ -302,7 +301,8 @@ void read_range(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
-// pacing (NPC §9.4): the two gaps in seconds, the window and the caps in whole numbers, within the core's bounds.
+// pacing (NPC §9.4): the two gaps in seconds and the caps in whole numbers, within the core's bounds. `window_s`, a
+// setting until 2026-12-23, is let be: the window is a minute.
 void read_pacing(Reader& r, const toml::table& t, Settings& s) {
   core::Pacing& p = s.behaviour.pacing;
   for (const auto& [k, v] : t) {
@@ -312,7 +312,7 @@ void read_pacing(Reader& r, const toml::table& t, Settings& s) {
       if (const auto n = r.number(v, where, gap->bounds)) *gap->value = *n;
     } else if (const std::optional<CountKey> count = pacing_count(p, key)) {
       if (const auto n = r.count(v, where, count->bounds)) *count->value = *n;
-    } else {
+    } else if (key != "window_s") {
       r.problem(where, "is not a key of settings.toml");
     }
   }
@@ -335,7 +335,9 @@ void read_reactions(Reader& r, const toml::table& t, Settings& s) {
       if (rk.str() == "on") {
         if (const auto b = r.boolean(rv, at)) set.on = *b;
       } else if (rk.str() == "cooldown_s") {
-        if (const auto n = r.count(rv, at, core::Reactions::kCooldown)) set.cooldown_s = *n;
+        if (const auto n = r.count(rv, at, core::WholeBounds{0, core::Reactions::kCooldownOnce})) {
+          set.cooldown_s = std::min(*n, core::Reactions::kCooldown.hi);
+        }
       } else {
         r.problem(at, "is not a key of settings.toml");
       }
@@ -580,8 +582,8 @@ std::vector<SettingsEdit> behaviour_values(const core::Behaviour& b) {
     keys.push_back(std::string("features.") + k);
   }
   for (const char* k : {"range.talk_m", "range.hear_m", "range.fight_m", "pacing.gap_s", "pacing.group_gap_s",
-                        "pacing.window_s", "pacing.fight_max", "pacing.idle_max", "pacing.talk_max",
-                        "autonomy.enabled", "autonomy.period_s"}) {
+                        "pacing.fight_max", "pacing.idle_max", "pacing.talk_max", "autonomy.enabled",
+                        "autonomy.period_s"}) {
     keys.emplace_back(k);
   }
   keys.emplace_back(kPoolJobsKey);

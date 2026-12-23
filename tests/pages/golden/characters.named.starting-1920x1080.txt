@@ -190,22 +190,30 @@ text    ink.mute      365, 256  413x25   clip1 glyphs 40 "No character who can t
 fill    ground.2      894, 201  986x90   r5 clip1
 stroke  rule          894, 201  986x90   r5 w1 clip1
 text    ink.mute      919, 232  375x28   clip1 glyphs 34 "Choose a character to see their profile."
-fill    ground.2      894, 311  986x190  r5 clip1
-stroke  rule          894, 311  986x190  r5 w1 clip1
+fill    ground.2      894, 311  986x275  r5 clip1
+stroke  rule          894, 311  986x275  r5 w1 clip1
 text    gold          919, 331   67x20   clip1 glyphs 7 "Related"
 line    rule          919, 361  936x1    clip1
-text    ink.hi        934, 375   56x28   clip1 glyphs 6 "Models"
-text    ink.mute     1231, 376  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
-segment gold         1823, 388   14x0    w2 clip1 v
-segment gold         1832, 384    5x5    w2 clip1 v
-segment gold         1832, 388    5x5    r1 w2 clip1 ^
-line    rule          919, 416  936x1    clip1
-text    ink.hi        934, 437   38x28   clip1 glyphs 4 "Home"
-text    ink.mute     1231, 426  572x25   clip1 glyphs 55 "Whether characters can talk with you now, what to do if they can't, "
-text    ink.mute     1231, 451  278x25   clip1 glyphs 28 "and what is happening around you."
-segment gold         1823, 451   14x0    w2 clip1 v
-segment gold         1832, 446    5x5    w2 clip1 v
-segment gold         1832, 451    5x5    r1 w2 clip1 ^
+text    ink.hi        934, 382  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute     1231, 371  565x25   clip1 glyphs 56 "Every conversation you had with a named character on this journey, "
+text    ink.mute     1231, 396  135x25   clip1 glyphs 13 "as it was shown."
+segment gold         1823, 396   14x0    w2 clip1 v
+segment gold         1832, 391    5x5    w2 clip1 v
+segment gold         1832, 396    5x5    r1 w2 clip1 ^
+line    rule          919, 431  936x1    clip1
+text    ink.hi        934, 452   75x28   clip1 glyphs 8 "Memories"
+text    ink.mute     1231, 441  548x25   clip1 glyphs 54 "What each character remembers of this journey. You can also make "
+text    ink.mute     1231, 466  169x25   clip1 glyphs 17 "them forget it here."
+segment gold         1823, 466   14x0    w2 clip1 v
+segment gold         1832, 461    5x5    w2 clip1 v
+segment gold         1832, 466    5x5    r1 w2 clip1 ^
+line    rule          919, 501  936x1    clip1
+text    ink.hi        934, 522  112x28   clip1 glyphs 12 "Encyclopedia"
+text    ink.mute     1231, 511  565x25   clip1 glyphs 53 "What is known of the land, its people, its powers and its past, as "
+text    ink.mute     1231, 536  245x25   clip1 glyphs 24 "far as this journey has come."
+segment gold         1823, 536   14x0    w2 clip1 v
+segment gold         1832, 531    5x5    w2 clip1 v
+segment gold         1832, 536    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -215,5 +223,5 @@ fill    ground.well   466,1044   42x28   r3
 stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi       916, 358  942x61   r5 w3 clip1
-# 217 items, 7156 vertices, 23772 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi       916, 358  942x76   r5 w3 clip1
+# 225 items, 7692 vertices, 24840 indices, 4 commands; check_draw_list: passes

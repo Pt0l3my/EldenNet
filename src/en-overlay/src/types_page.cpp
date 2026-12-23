@@ -38,6 +38,23 @@ constexpr std::array<Field, 14> kFields = {{
     {"gestures", "Gestures", "", "for a later version: in this one, they only speak."},
 }};
 
+// A kind with several types, by its rows' word: the list's heading over them, and one of them as a choice names it.
+struct KindWords {
+  std::string_view kind, heading, one;
+};
+constexpr std::array<KindWords, 5> kKinds = {{
+    {"Named", "Named characters", "named character"},
+    {"Merchant", "Merchants", "merchant"},
+    {"Humanoid", "Humanoids", "humanoid"},
+    {"Creature", "Creatures", "creature"},
+    {"Summon", "Summons", "summon"},
+}};
+
+const KindWords* kind_of(std::string_view kind) noexcept {
+  const auto it = std::find_if(kKinds.begin(), kKinds.end(), [&](const KindWords& k) { return k.kind == kind; });
+  return it == kKinds.end() ? nullptr : &*it;
+}
+
 // A moment's field in its document, "reactions.low_hp": greet_player, stage_talk and news name an allowance too.
 constexpr std::string_view kMoment = "reactions.";
 
@@ -112,16 +129,23 @@ json on_off(std::optional<bool> v) { return v ? json(*v ? "on" : "off") : json(n
 
 json types_list_body(const TypeFacts* facts) {
   json rows = json::array();
+  json others = json::array();  // the kinds that are their one type, together at the end
   if (facts != nullptr) {
+    const KindWords* kind = nullptr;  // the heading of the kind whose rows come now
     for (const TypeRow& r : facts->rows) {
+      if (r.every) kind = kind_of(r.kind);
+      const bool under = kind != nullptr && kind->kind == r.kind;
       const std::size_t own = own_count(r);
-      rows.push_back(json{{"id", r.key},
-                          {"name", r.name},
+      // Read under the name, with no heading beside it (Grace's GR73).
+      (under ? rows : others)
+          .push_back(json{{"id", r.key},
+                          {"name", r.every ? std::string("All of them") : r.name},
                           {"speaks", speaks_words(r)},
-                          {"yours", own == 0 ? std::string("None") : std::to_string(own) + " set"},
-                          {"kind", r.kind}});
+                          {"yours", own == 0 ? std::string() : std::to_string(own) + " set by you"},
+                          {"kind", under ? kind->heading : std::string_view("Others")}});
     }
   }
+  for (json& row : others) rows.push_back(std::move(row));
   return json{{"columns", json::array({json{{"id", "name"}, {"label", "Type"}},
                                        json{{"id", "speaks"}, {"label", "Speech"}},
                                        json{{"id", "yours"}, {"label", "Your changes"}},
@@ -131,25 +155,20 @@ json types_list_body(const TypeFacts* facts) {
 
 namespace {
 
-// What anyone would see of the type, in our words, and what gives it lines.
-json general_items(const TypeRow* r) {
-  json items = json::array();
-  const auto item = [&](std::string_view label, const std::string& value) {
-    if (!value.empty()) items.push_back(json{{"label", label}, {"value", value}});
-  };
-  item("Kind", r->kind);
-  item("Tags", r->tags);
-  if (r->locked) {
-    item("Lines", "None: EldenNet cannot tell who this is, so they never speak. There is nothing to set.");
-  } else if (r->profile) {
-    item("Lines", "Their own, from their profile on Named NPCs.");
-  } else if (r->voiced) {
-    item("Lines", r->every ? "Those of each type below." : "Their type's: short lines, prepared or written.");
-  } else {
-    item("Lines", "None in this version: nothing gives them a voice yet, whatever is set here.");
+// Whom a choice here holds for, and what gives them lines.
+std::string about_words(const TypeRow& r) {
+  if (r.locked) return "EldenNet cannot tell who this is, so they never speak, and there is nothing to set.";
+  if (r.every) {
+    const KindWords* k = kind_of(r.kind);
+    std::string out = "What you set here holds for every " +
+                      (k != nullptr ? std::string(k->one) : std::string("one of them")) +
+                      " you have not set by itself.";
+    if (!r.voiced) out += " Nothing gives them a voice in this version.";
+    return out;
   }
-  if (r->every) item("Sets", "Every type of this kind that sets nothing of its own.");
-  return items;
+  if (r.profile) return "What you set here holds for this character alone. Their profile is on Named NPCs.";
+  if (r.voiced) return "What you set here holds for this type alone. They say short lines, prepared or written ahead.";
+  return "What you set here holds for this type alone. Nothing gives them a voice in this version.";
 }
 
 }  // namespace
@@ -158,7 +177,7 @@ json types_member_body(const TypeFacts* facts, std::string_view key, bool moment
                        const std::vector<std::string>& off_for_all) {
   const TypeRow* r = row_of(facts, key);
   if (r == nullptr || (moments && r->locked)) return json::object();
-  if (r->locked) return json{{"items", general_items(r)}, {"target", r->key}, {"rev", 1}, {"fields", json::array()}};
+  if (r->locked) return json{{"sentence", about_words(*r)}, {"target", r->key}, {"rev", 1}, {"fields", json::array()}};
   const json choices = json::array({json{{"value", "on"}, {"label", "On"}}, json{{"value", "off"}, {"label", "Off"}}});
   const std::optional<bool> says = speaks(*r);
   const bool silent = says && !*says;
@@ -199,7 +218,7 @@ json types_member_body(const TypeFacts* facts, std::string_view key, bool moment
   state["line"] = own == 0 ? "Nothing of yours is set here."
                            : std::to_string(own) + (own == 1 ? " choice of yours." : " choices of yours.");
   json body{{"target", r->key}, {"rev", rev_of(*r)}, {"state", std::move(state)}, {"fields", std::move(fields)}};
-  if (!moments) body["items"] = general_items(r);
+  if (!moments) body["sentence"] = about_words(*r);
   return body;
 }
 

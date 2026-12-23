@@ -131,6 +131,10 @@ json book_record_body(const proto::Book& book, std::uint16_t journey, std::strin
                                [&](const proto::BookRecord& r) { return number_of(r.id) == number; });
   if (at == book.records.end() || !shown(*at, whole)) return json::object();
   json blocks = json::array();
+  if (whole) {
+    blocks.push_back(json{{"note", json::array({json{{"text", "The whole book is open: it may tell of what your journey "
+                                                                "has not come to yet."}}})}});
+  }
   for (const proto::BookLine& l : at->lines) {
     if (!l.told) blocks.push_back(paragraph(l.text));
   }

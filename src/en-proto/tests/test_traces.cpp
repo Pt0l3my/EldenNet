@@ -74,7 +74,7 @@ TEST_CASE("every kind and verdict has PAGES' words, and each its own name") {
     words_seen.insert(words(static_cast<LineKind>(i)));
     names.insert(to_string(static_cast<LineKind>(i)));
   }
-  CHECK(words_seen == std::set<std::string>{"reply", "own-initiative", "call-out"});
+  CHECK(words_seen == std::set<std::string>{"reply", "unasked", "call-out"});
   CHECK(names.size() == kLineKinds);
   CHECK(std::string(words(LineVerdict::None)).empty());
   CHECK(std::string(words(LineVerdict::Quick)) == "quick");

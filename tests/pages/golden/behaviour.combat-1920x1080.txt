@@ -261,7 +261,7 @@ fill    ground.well  1520,1089  240x5    r2 clip1
 fill    gold         1520,1089   64x5    r2 clip1
 circle  gold.hi      1575,1082   18x18   clip1
 line    rule          365,1121 1490x1    clip1
-text    ink.hi        365,1137  150x28   clip1 glyphs 13 "Lines in a fight"
+text    ink.hi        365,1137  244x28   clip1 glyphs 21 "Lines in a fight, a minute"
 text    gold         1348,1139  127x25   clip1 glyphs 13 "Lives in Pacing"
 text    ink.body     1831,1139    9x25   clip1 glyphs 1 "6"
 fill    ground.well  1520,1149  240x5    r2 clip1

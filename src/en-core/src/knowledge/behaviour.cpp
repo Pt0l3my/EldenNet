@@ -66,7 +66,6 @@ std::optional<std::string> check_behaviour(const Behaviour& b) {
   if (out(b.range.fight_m, Ranges::kFight)) return std::string("range.fight_m");
   if (out(b.pacing.gap_s, Pacing::kGap)) return std::string("pacing.gap_s");
   if (out(b.pacing.group_gap_s, Pacing::kGroupGap)) return std::string("pacing.group_gap_s");
-  if (whole_out(b.pacing.window_s, Pacing::kWindow)) return std::string("pacing.window_s");
   if (whole_out(b.pacing.fight_max, Pacing::kFightMax)) return std::string("pacing.fight_max");
   if (whole_out(b.pacing.idle_max, Pacing::kIdleMax)) return std::string("pacing.idle_max");
   if (whole_out(b.pacing.talk_max, Pacing::kTalkMax)) return std::string("pacing.talk_max");

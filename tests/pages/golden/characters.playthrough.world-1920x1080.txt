@@ -194,59 +194,48 @@ fill    tint.select   350, 251  504x70   clip1
 fill    gold          350, 251    3x70   clip1
 text    gold.hi       365, 260  197x28   clip1 glyphs 19 "Oswin the Lamplighter"
 text    ink.mute      365, 288   68x25   clip1 glyphs 7 "Here now"
-fill    ground.2      894, 201  986x310  r5 clip1
-stroke  rule          894, 201  986x310  r5 w1 clip1
-text    gold          919, 221   58x20   clip1 glyphs 6 "Status"
+fill    ground.2      894, 201  986x130  r5 clip1
+stroke  rule          894, 201  986x130  r5 w1 clip1
+text    gold          919, 221  115x20   clip1 glyphs 10 "How they are"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
-line    rule          919, 256  936x1    clip1
-text    ink.hi        919, 272   56x28   clip1 glyphs 6 "Status"
-text    ink.body     1231, 274   68x25   clip1 glyphs 7 "Here now"
-line    rule          919, 316  936x1    clip1
-text    ink.hi        919, 332   75x28   clip1 glyphs 7 "Last met"
-text    ink.body     1231, 334  169x25   clip1 glyphs 16 "After 12 min of play"
-line    rule          919, 376  936x1    clip1
-text    ink.hi        919, 392   84x28   clip1 glyphs 8 "First met"
-text    ink.body     1231, 394  169x25   clip1 glyphs 16 "After 12 min of play"
-line    rule          919, 436  936x1    clip1
-text    ink.hi        919, 452   84x28   clip1 glyphs 8 "Times met"
-text    ink.body     1231, 454    8x25   clip1 glyphs 1 "1"
-fill    ground.2      894, 531  986x215  r5 clip1
-stroke  rule          894, 531  986x215  r5 w1 clip1
-text    gold          919, 551  115x20   clip1 glyphs 10 "Has heard of"
-segment ink.mute     1843, 559    4x4    w2 clip1 ^
-segment ink.mute     1847, 559    4x4    r1 w2 clip1 v
-text    ink.mute      919, 576  869x25   clip1 glyphs 82 "What has changed in the land, as far as word of it has come to them. History › World tells each change."
-line    rule          919, 611  936x1    clip1
-text    ink.hi        919, 627  281x28   clip1 glyphs 25 "The fall of the tower's keeper"
-text    ink.body     1231, 629   93x25   clip1 glyphs 10 "Believes it"
-line    rule          919, 671  936x1    clip1
-text    ink.hi        919, 687  244x28   clip1 glyphs 22 "The marsh road under water"
-text    ink.body     1231, 689  169x25   clip1 glyphs 16 "Has heard talk of it"
-fill    ground.2      894, 766  986x275  r5 clip1
-stroke  rule          894, 766  986x275  r5 w1 clip1
-text    gold          919, 786   67x20   clip1 glyphs 7 "Related"
-line    rule          919, 816  936x1    clip1
-text    ink.hi        934, 837   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute     1231, 826  523x25   clip1 glyphs 51 "Yourself, the named characters who can talk with you, and the "
-text    ink.mute     1231, 851  413x25   clip1 glyphs 40 "people you have met, with what you write of each."
-segment gold         1823, 851   14x0    w2 clip1 v
-segment gold         1832, 846    5x5    w2 clip1 v
-segment gold         1832, 851    5x5    r1 w2 clip1 ^
-line    rule          919, 886  936x1    clip1
-text    ink.hi        934, 907   75x28   clip1 glyphs 8 "Memories"
-text    ink.mute     1231, 896  548x25   clip1 glyphs 54 "What each character remembers of this journey. You can also make "
-text    ink.mute     1231, 921  169x25   clip1 glyphs 17 "them forget it here."
-segment gold         1823, 921   14x0    w2 clip1 v
-segment gold         1832, 916    5x5    w2 clip1 v
-segment gold         1832, 921    5x5    r1 w2 clip1 ^
-line    rule          919, 956  936x1    clip1
-text    ink.hi        934, 977  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute     1231, 966  565x25   clip1 glyphs 56 "Every conversation you had with a named character on this journey, "
-text    ink.mute     1231, 991  135x25   clip1 glyphs 13 "as it was shown."
-segment gold         1823, 991   14x0    w2 clip1 v
-segment gold         1832, 986    5x5    w2 clip1 v
-segment gold         1832, 991    5x5    r1 w2 clip1 ^
+text    ink.body      919, 271  346x25   clip1 glyphs 33 "Here now. Met once, after 12 min of play."
+fill    ground.2      894, 351  986x215  r5 clip1
+stroke  rule          894, 351  986x215  r5 w1 clip1
+text    gold          919, 371  115x20   clip1 glyphs 10 "Has heard of"
+segment ink.mute     1843, 379    4x4    w2 clip1 ^
+segment ink.mute     1847, 379    4x4    r1 w2 clip1 v
+text    ink.mute      919, 396  869x25   clip1 glyphs 82 "What has changed in the land, as far as word of it has come to them. History › World tells each change."
+line    rule          919, 431  936x1    clip1
+text    ink.hi        919, 447  281x28   clip1 glyphs 25 "The fall of the tower's keeper"
+text    ink.body     1231, 449   93x25   clip1 glyphs 10 "Believes it"
+line    rule          919, 491  936x1    clip1
+text    ink.hi        919, 507  244x28   clip1 glyphs 22 "The marsh road under water"
+text    ink.body     1231, 509  169x25   clip1 glyphs 16 "Has heard talk of it"
+fill    ground.2      894, 586  986x275  r5 clip1
+stroke  rule          894, 586  986x275  r5 w1 clip1
+text    gold          919, 606   67x20   clip1 glyphs 7 "Related"
+line    rule          919, 636  936x1    clip1
+text    ink.hi        934, 657   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute     1231, 646  523x25   clip1 glyphs 51 "Yourself, the named characters who can talk with you, and the "
+text    ink.mute     1231, 671  413x25   clip1 glyphs 40 "people you have met, with what you write of each."
+segment gold         1823, 671   14x0    w2 clip1 v
+segment gold         1832, 666    5x5    w2 clip1 v
+segment gold         1832, 671    5x5    r1 w2 clip1 ^
+line    rule          919, 706  936x1    clip1
+text    ink.hi        934, 727   75x28   clip1 glyphs 8 "Memories"
+text    ink.mute     1231, 716  548x25   clip1 glyphs 54 "What each character remembers of this journey. You can also make "
+text    ink.mute     1231, 741  169x25   clip1 glyphs 17 "them forget it here."
+segment gold         1823, 741   14x0    w2 clip1 v
+segment gold         1832, 736    5x5    w2 clip1 v
+segment gold         1832, 741    5x5    r1 w2 clip1 ^
+line    rule          919, 776  936x1    clip1
+text    ink.hi        934, 797  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute     1231, 786  565x25   clip1 glyphs 56 "Every conversation you had with a named character on this journey, "
+text    ink.mute     1231, 811  135x25   clip1 glyphs 13 "as it was shown."
+segment gold         1823, 811   14x0    w2 clip1 v
+segment gold         1832, 806    5x5    w2 clip1 v
+segment gold         1832, 811    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1
@@ -265,4 +254,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 248  510x76   r5 w3 clip1
-# 266 items, 8930 vertices, 27681 indices, 4 commands; check_draw_list: passes
+# 255 items, 8786 vertices, 27465 indices, 4 commands; check_draw_list: passes

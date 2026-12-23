@@ -16,7 +16,6 @@
 namespace en::core {
 
 inline constexpr std::size_t kSeenKept = 40;  // more than a page shows: the page leaves some out (SP5)
-inline constexpr std::size_t kSeenAllKept = 100;  // both kinds, for Tools › Event monitor (PAGES §4.6.8)
 
 // Who an actor is, for a page: the Tarnished, a persona by its profile id, or anyone else with a card's own words.
 [[nodiscard]] proto::SeenActor seen_actor(const augur::ActorRef& a, const Directory& cast, std::span<const Card> cards);
@@ -27,20 +26,16 @@ inline constexpr std::size_t kSeenAllKept = 100;  // both kinds, for Tools › E
 
 class SeenLog {
  public:
-  // An event of the step the Tarnished perceived: kept in the whole list, a stored one also in Recent events' own (so
-  // that a long fight's blows never push a death out of it); the oldest go past each list's bound.
+  // A stored event of the step the Tarnished perceived, kept for Recent events; the oldest go past the list's bound. A
+  // short-lived one is left to the live store, so that a long fight's blows never push a death out.
   void note(const augur::Event& e, const Directory& cast, std::span<const Card> cards);
-  void clear() noexcept {
-    kept_.clear();
-    all_.clear();
-  }
+  void clear() noexcept { kept_.clear(); }
   // The stored ones, and the short-lived ones `live` still holds at `now`, each newest first.
   [[nodiscard]] proto::SeenEvents view(const augur::KStore& live, Mono now, const Directory& cast,
                                        std::span<const Card> cards) const;
 
  private:
   std::deque<proto::SeenEvent> kept_;  // the stored ones, oldest first
-  std::deque<proto::SeenEvent> all_;   // both kinds, oldest first
 };
 
 }  // namespace en::core

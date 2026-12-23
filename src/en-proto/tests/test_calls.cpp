@@ -16,7 +16,7 @@ TEST_CASE("every purpose, outcome and error class has its words, and the pause i
   std::set<std::string> seen;
   for (std::size_t i = 0; i < kCallPurposes; ++i) seen.insert(words(static_cast<CallPurpose>(i)));
   CHECK(seen.size() == kCallPurposes);
-  CHECK(std::string(words(CallPurpose::OwnInitiative)) == "own-initiative line");
+  CHECK(std::string(words(CallPurpose::OwnInitiative)) == "unasked line");
   CHECK(std::string(words(CallPurpose::PreparedBatch)) == "prepared-line batch");
   seen.clear();
   for (std::size_t i = 0; i < kCallOutcomes; ++i) seen.insert(words(static_cast<CallOutcome>(i)));

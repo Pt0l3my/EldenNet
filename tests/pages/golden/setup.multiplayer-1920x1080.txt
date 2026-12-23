@@ -207,7 +207,7 @@ segment ink.mute     1847, 297    4x4    r1 w2 clip1 v
 fill    gold         1680, 282  140x35   r3 clip1
 text    on.gold      1695, 287  110x25   clip1 glyphs 12 "Run self-test"
 text    ink.mute      365, 323  844x25   clip1 glyphs 83 "This checks in a few seconds whether the model answers, how quickly, and in the form EldenNet needs."
-text    ink.body      365, 373  464x25   clip1 glyphs 44 "Quick: the first words of a reply come in about 0.67 s."
+text    ink.body      365, 373  616x25   clip1 glyphs 64 "Quick: talker-small on openrouter answers soon enough for a conversation."
 line    rule          365, 418 1490x1    clip1
 text    moss          365, 436   51x25   clip1 glyphs 6 "Passed"
 text    ink.body      503, 434  169x28   clip1 glyphs 17 "Reaches openrouter"
@@ -215,7 +215,7 @@ text    ink.mute      692, 436  397x25   clip1 glyphs 40 "Lists 214 models, ever
 line    rule          365, 478 1490x1    clip1
 text    moss          365, 496   51x25   clip1 glyphs 6 "Passed"
 text    ink.body      503, 494  122x28   clip1 glyphs 11 "A short reply"
-text    ink.mute      645, 496  270x25   clip1 glyphs 28 "Answered and streamed its reply."
+text    ink.mute      645, 496  591x25   clip1 glyphs 57 "The first words show after about 0.67 s. It writes 61 tokens a second."
 line    rule          365, 538 1490x1    clip1
 text    moss          365, 556   51x25   clip1 glyphs 6 "Passed"
 text    ink.body      503, 554  159x28   clip1 glyphs 14 "An answer in JSON"
@@ -261,4 +261,4 @@ stroke  edge          474,1044   42x28   r3 w1
 text    ink.body      482,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     523,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1677, 279  146x41   r5 w3 clip1
-# 262 items, 9540 vertices, 30342 indices, 4 commands; check_draw_list: passes
+# 262 items, 9736 vertices, 30636 indices, 4 commands; check_draw_list: passes

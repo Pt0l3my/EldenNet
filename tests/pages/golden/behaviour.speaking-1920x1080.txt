@@ -202,7 +202,7 @@ text    ink.faint     642, 360  169x25   clip1 glyphs 17 "From the next moment"
 fill    gold         1805, 357   50x28   r14 clip1
 circle  on.gold      1831, 361   20x20   clip1
 line    rule          365, 401 1490x1    clip1
-text    ink.hi        365, 417  253x28   clip1 glyphs 24 "Lines from named characters"
+text    ink.hi        365, 417  309x28   clip1 glyphs 29 "Named characters' lines, a minute"
 text    gold         1348, 419  127x25   clip1 glyphs 13 "Lives in Pacing"
 text    ink.body     1831, 419    9x25   clip1 glyphs 1 "4"
 fill    ground.well  1520, 429  240x5    r2 clip1
@@ -223,8 +223,8 @@ text    ink.hi        365, 627  150x28   clip1 glyphs 14 "Wait: greets you"
 text    gold         1323, 629  152x25   clip1 glyphs 16 "Lives in Reactions"
 text    ink.body     1796, 629   44x25   clip1 glyphs 4 "600 s"
 fill    ground.well  1520, 639  240x5    r2 clip1
-fill    gold         1520, 639    7x5    r2 clip1
-circle  gold.hi      1518, 632   18x18   clip1
+fill    gold         1520, 639   80x5    r2 clip1
+circle  gold.hi      1591, 632   18x18   clip1
 line    rule          365, 671 1490x1    clip1
 text    ink.hi        365, 687  197x28   clip1 glyphs 18 "Has business with you"
 text    gold         1323, 689  152x25   clip1 glyphs 16 "Lives in Reactions"
@@ -235,8 +235,8 @@ text    ink.hi        365, 747  253x28   clip1 glyphs 23 "Wait: has business wit
 text    gold         1323, 749  152x25   clip1 glyphs 16 "Lives in Reactions"
 text    ink.body     1796, 749   44x25   clip1 glyphs 4 "300 s"
 fill    ground.well  1520, 759  240x5    r2 clip1
-fill    gold         1520, 759    3x5    r2 clip1
-circle  gold.hi      1514, 752   18x18   clip1
+fill    gold         1520, 759   40x5    r2 clip1
+circle  gold.hi      1551, 752   18x18   clip1
 line    rule          365, 791 1490x1    clip1
 text    ink.hi        365, 807  131x28   clip1 glyphs 12 "Brings up news"
 text    gold         1323, 809  152x25   clip1 glyphs 16 "Lives in Reactions"
@@ -247,8 +247,8 @@ text    ink.hi        365, 867  188x28   clip1 glyphs 17 "Wait: brings up news"
 text    gold         1323, 869  152x25   clip1 glyphs 16 "Lives in Reactions"
 text    ink.body     1805, 869   35x25   clip1 glyphs 3 "60 s"
 fill    ground.well  1520, 879  240x5    r2 clip1
-fill    gold         1520, 879    1x5    r2 clip1
-circle  gold.hi      1512, 872   18x18   clip1
+fill    gold         1520, 879    8x5    r2 clip1
+circle  gold.hi      1519, 872   18x18   clip1
 fill    ground.2      340, 946 1540x430  r5 clip1
 stroke  rule          340, 946 1540x430  r5 w1 clip1
 text    gold          365, 966  154x20   clip1 glyphs 15 "Among themselves"
@@ -269,8 +269,8 @@ text    ink.hi        365,1137  188x28   clip1 glyphs 18 "Wait: greets another"
 text    gold         1323,1139  152x25   clip1 glyphs 16 "Lives in Reactions"
 text    ink.body     1796,1139   44x25   clip1 glyphs 4 "300 s"
 fill    ground.well  1520,1149  240x5    r2 clip1
-fill    gold         1520,1149    3x5    r2 clip1
-circle  gold.hi      1514,1142   18x18   clip1
+fill    gold         1520,1149   40x5    r2 clip1
+circle  gold.hi      1551,1142   18x18   clip1
 line    rule          365,1181 1490x1    clip1
 text    ink.hi        365,1197  234x28   clip1 glyphs 21 "Answers a line they heard"
 text    gold         1323,1199  152x25   clip1 glyphs 16 "Lives in Reactions"
@@ -281,8 +281,8 @@ text    ink.hi        365,1257  291x28   clip1 glyphs 26 "Wait: answers a line t
 text    gold         1323,1259  152x25   clip1 glyphs 16 "Lives in Reactions"
 text    ink.body     1805,1259   35x25   clip1 glyphs 3 "20 s"
 fill    ground.well  1520,1269  240x5    r2 clip1
-fill    gold         1520,1269    0x5    r2 clip1
-circle  gold.hi      1511,1262   18x18   clip1
+fill    gold         1520,1269    3x5    r2 clip1
+circle  gold.hi      1514,1262   18x18   clip1
 line    rule          365,1301 1490x1    clip1
 text    ink.hi        365,1317  150x28   clip1 glyphs 15 "Hearing distance"
 text    gold         1348,1319  127x25   clip1 glyphs 13 "Lives in Pacing"
@@ -324,10 +324,10 @@ text    ink.faint     577,1740  177x25   clip1 glyphs 17 "Waits on a game check"
 text    gold         1323,1739  152x25   clip1 glyphs 16 "Lives in Reactions"
 text    ink.body     1805,1739   35x25   clip1 glyphs 3 "90 s"
 fill    ground.well  1520,1749  240x5    r2 clip1
-fill    gold         1520,1749    1x5    r2 clip1
-circle  gold.hi      1512,1742   18x18   clip1
+fill    gold         1520,1749   12x5    r2 clip1
+circle  gold.hi      1523,1742   18x18   clip1
 line    rule          365,1781 1490x1    clip1
-text    ink.hi        365,1797  141x28   clip1 glyphs 13 "Remarks at rest"
+text    ink.hi        365,1797  234x28   clip1 glyphs 21 "Remarks at rest, a minute"
 text    gold         1348,1799  127x25   clip1 glyphs 13 "Lives in Pacing"
 text    ink.body     1831,1799    9x25   clip1 glyphs 1 "2"
 fill    ground.well  1520,1809  240x5    r2 clip1
@@ -374,4 +374,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 274 items, 9248 vertices, 29646 indices, 4 commands; check_draw_list: passes
+# 274 items, 9268 vertices, 29676 indices, 4 commands; check_draw_list: passes

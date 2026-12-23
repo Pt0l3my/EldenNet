@@ -196,7 +196,7 @@ fill    ground.well  1520, 284  240x5    r2 clip1
 fill    gold         1520, 284  125x5    r2 clip1
 circle  gold.hi      1636, 277   18x18   clip1
 line    rule          365, 341 1490x1    clip1
-text    ink.hi        365, 357  112x28   clip1 glyphs 11 "History rows"
+text    ink.hi        365, 357  169x28   clip1 glyphs 15 "Lines kept in view"
 text    ink.body     1831, 359    9x25   clip1 glyphs 1 "6"
 fill    ground.well  1520, 369  240x5    r2 clip1
 fill    gold         1520, 369   69x5    r2 clip1
@@ -209,13 +209,13 @@ fill    ground.3     1623, 413  115x36   r3 clip1
 text    gold.hi      1655, 419   51x25   clip1 glyphs 6 "Medium"
 text    ink.mute     1775, 419   42x25   clip1 glyphs 5 "Large"
 line    rule          365, 461 1490x1    clip1
-text    ink.hi        365, 477  131x28   clip1 glyphs 13 "Ground opacity"
+text    ink.hi        365, 477   94x28   clip1 glyphs 10 "Background"
 text    ink.body     1814, 479   26x25   clip1 glyphs 3 "80%"
 fill    ground.well  1520, 489  240x5    r2 clip1
 fill    gold         1520, 489  137x5    r2 clip1
 circle  gold.hi      1648, 482   18x18   clip1
 line    rule          365, 521 1490x1    clip1
-text    ink.hi        365, 537   47x28   clip1 glyphs 5 "Times"
+text    ink.hi        365, 537  244x28   clip1 glyphs 21 "Show the time of each line"
 fill    gold         1805, 537   50x28   r14 clip1
 circle  on.gold      1831, 541   20x20   clip1
 fill    ground.2      340, 616 1540x130  r5 clip1
@@ -228,23 +228,41 @@ text    ink.hi        365, 687  159x28   clip1 glyphs 15 "Lines above heads"
 text    ink.faint     539, 690  169x25   clip1 glyphs 17 "From the next moment"
 fill    gold         1805, 687   50x28   r14 clip1
 circle  on.gold      1831, 691   20x20   clip1
-fill    ground.2      340, 766 1540x148  r5 clip1
-stroke  rule          340, 766 1540x148  r5 w1 clip1
-text    gold          365, 795   48x20   clip1 glyphs 5 "Setup"
-segment ink.mute     1843, 803    4x4    w2 clip1 ^
-segment ink.mute     1847, 803    4x4    r1 w2 clip1 v
-stroke  edge         1663, 788  157x35   r3 w1 clip1
-text    ink.hi       1678, 793  127x25   clip1 glyphs 13 "Run setup again"
-text    ink.body      365, 852 1153x28   clip1 glyphs 101 "The steps EldenNet showed at the first start: your provider, a short test and how to talk. Nothing you have chosen is lost."
-fill    ground.2      340, 934 1540x120  r5 clip1
-stroke  rule          340, 934 1540x120  r5 w1 clip1
-text    gold          365, 954   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 984 1490x1    clip1
-text    ink.hi        380, 998   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      862, 999  937x25   clip1 glyphs 91 "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each."
-segment gold         1823,1012   14x0    w2 clip1 v
-segment gold         1832,1006    5x5    w2 clip1 v
-segment gold         1832,1012    5x5    r1 w2 clip1 ^
+fill    ground.2      340, 766 1540x180  r5 clip1
+stroke  rule          340, 766 1540x180  r5 w1 clip1
+text    gold          365, 786  221x20   clip1 glyphs 21 "Your journey's pictures"
+segment ink.mute     1843, 794    4x4    w2 clip1 ^
+segment ink.mute     1847, 794    4x4    r1 w2 clip1 v
+text    ink.mute      365, 811 1460x25   clip1 glyphs 140 "A picture of the game is taken at each step of your journey and kept on this PC, for Characters › Journey. To take none, turn EldenNet's pictures off on GraceUI › Installed "
+text    ink.mute      365, 836   42x25   clip1 glyphs 5 "mods."
+line    rule          365, 871 1490x1    clip1
+text    ink.hi        365, 887  188x28   clip1 glyphs 18 "Pictures per journey"
+text    ink.body     1814, 889   26x25   clip1 glyphs 3 "300"
+fill    ground.well  1520, 899  240x5    r2 clip1
+fill    gold         1520, 899   35x5    r2 clip1
+circle  gold.hi      1546, 892   18x18   clip1
+fill    ground.2      340, 966 1540x148  r5 clip1
+stroke  rule          340, 966 1540x148  r5 w1 clip1
+text    gold          365, 995   48x20   clip1 glyphs 5 "Setup"
+segment ink.mute     1843,1003    4x4    w2 clip1 ^
+segment ink.mute     1847,1003    4x4    r1 w2 clip1 v
+stroke  edge         1663, 988  157x35   r3 w1 clip1
+text    ink.hi       1678, 993  127x25   clip1 glyphs 13 "Run setup again"
+text    ink.body      365,1052 1153x28   clip1 glyphs 101 "The steps EldenNet showed at the first start: your provider, a short test and how to talk. Nothing you have chosen is lost."
+fill    ground.2      340,1134 1540x175  r5 clip1
+stroke  rule          340,1134 1540x175  r5 w1 clip1
+text    gold          365,1154   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1184 1490x1    clip1
+text    ink.hi        380,1198  188x28   clip1 glyphs 20 "graceui/graceui.menu"
+segment gold         1823,1212   14x0    w2 clip1 v
+segment gold         1832,1206    5x5    w2 clip1 v
+segment gold         1832,1212    5x5    r1 w2 clip1 ^
+line    rule          365,1239 1490x1    clip1
+text    ink.hi        380,1253   66x28   clip1 glyphs 7 "Journey"
+text    ink.mute      862,1254  869x25   clip1 glyphs 84 "The people you have met on this journey and what happened with them, each a chain along your play time."
+segment gold         1823,1266   14x0    w2 clip1 v
+segment gold         1832,1262    5x5    w2 clip1 v
+segment gold         1832,1266    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -274,4 +292,4 @@ stroke  edge          895,1044   42x28   r3 w1
 text    ink.body      903,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     944,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1502, 266  356x41   r5 w3 clip1
-# 275 items, 9084 vertices, 29550 indices, 4 commands; check_draw_list: passes
+# 278 items, 9104 vertices, 29688 indices, 4 commands; check_draw_list: passes

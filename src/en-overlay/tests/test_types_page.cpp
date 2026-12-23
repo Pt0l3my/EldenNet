@@ -57,12 +57,23 @@ TEST_CASE("types page: the page data: the master list, the two documents, the co
   CHECK(pages["topics"].size() <= 128);  // GraceUI refuses a space with more (0.2.141, protocol 1.32)
 }
 
-TEST_CASE("types page: the list says who speaks and what is the player's") {
+TEST_CASE("types page: the list, a heading a kind, says who speaks and what is the player's") {
   const json list = types_list_body(test::types_fixture("world"));
   REQUIRE(list["rows"].size() == 8);
+  CHECK(list["rows"][0]["name"] == "All of them");
   CHECK(list["rows"][1] == json{{"id", "persona.ferryman"}, {"name", "Old Bram"}, {"speaks", "Speaks"},
-                                {"yours", "2 set"}, {"kind", "Named"}});
-  CHECK(list["rows"][4]["yours"] == "None");
+                                {"yours", "2 set by you"}, {"kind", "Named characters"}});
+  CHECK(list["rows"][4]["yours"] == "");  // as shipped: nothing to say
+  CHECK(list["rows"][4]["kind"] == "Humanoids");
+  CHECK(list["rows"][7]["kind"] == "Others");
+  // What a choice here holds for, in one sentence.
+  const TypeFacts* f = test::types_fixture("world");
+  CHECK(types_member_body(f, "kind.named", false, {})["sentence"] ==
+        "What you set here holds for every named character you have not set by itself.");
+  CHECK(types_member_body(f, "persona.ferryman", false, {})["sentence"] ==
+        "What you set here holds for this character alone. Their profile is on Named NPCs.");
+  CHECK(types_member_body(f, "unknown", false, {})["sentence"] ==
+        "EldenNet cannot tell who this is, so they never speak, and there is nothing to set.");
   CHECK(list["rows"][5]["speaks"] == "Differs by type");
   CHECK(list["rows"][6]["speaks"] == "Silent");
   CHECK(list["rows"][7]["speaks"] == "Never");

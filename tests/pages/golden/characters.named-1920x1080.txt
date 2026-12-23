@@ -283,22 +283,30 @@ segment ink.mute     1334,1692    4x4    r1 w2 clip1 v
 segment ink.mute     1351,1689    4x4    w2 clip1 v
 segment ink.mute     1351,1692    4x4    r1 w2 clip1 ^
 text    ink.mute      919,1720  118x25   clip1 glyphs 12 "As shipped: 30"
-fill    ground.2      894,1790  986x190  r5 clip1
-stroke  rule          894,1790  986x190  r5 w1 clip1
+fill    ground.2      894,1790  986x275  r5 clip1
+stroke  rule          894,1790  986x275  r5 w1 clip1
 text    gold          919,1810   67x20   clip1 glyphs 7 "Related"
 line    rule          919,1840  936x1    clip1
-text    ink.hi        934,1854   56x28   clip1 glyphs 6 "Models"
-text    ink.mute     1231,1856  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
-segment gold         1823,1868   14x0    w2 clip1 v
-segment gold         1832,1863    5x5    w2 clip1 v
-segment gold         1832,1868    5x5    r1 w2 clip1 ^
-line    rule          919,1896  936x1    clip1
-text    ink.hi        934,1916   38x28   clip1 glyphs 4 "Home"
-text    ink.mute     1231,1906  572x25   clip1 glyphs 55 "Whether characters can talk with you now, what to do if they can't, "
-text    ink.mute     1231,1930  278x25   clip1 glyphs 28 "and what is happening around you."
-segment gold         1823,1930   14x0    w2 clip1 v
-segment gold         1832,1926    5x5    w2 clip1 v
-segment gold         1832,1930    5x5    r1 w2 clip1 ^
+text    ink.hi        934,1862  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute     1231,1850  565x25   clip1 glyphs 56 "Every conversation you had with a named character on this journey, "
+text    ink.mute     1231,1876  135x25   clip1 glyphs 13 "as it was shown."
+segment gold         1823,1876   14x0    w2 clip1 v
+segment gold         1832,1870    5x5    w2 clip1 v
+segment gold         1832,1876    5x5    r1 w2 clip1 ^
+line    rule          919,1910  936x1    clip1
+text    ink.hi        934,1932   75x28   clip1 glyphs 8 "Memories"
+text    ink.mute     1231,1920  548x25   clip1 glyphs 54 "What each character remembers of this journey. You can also make "
+text    ink.mute     1231,1946  169x25   clip1 glyphs 17 "them forget it here."
+segment gold         1823,1946   14x0    w2 clip1 v
+segment gold         1832,1940    5x5    w2 clip1 v
+segment gold         1832,1946    5x5    r1 w2 clip1 ^
+line    rule          919,1980  936x1    clip1
+text    ink.hi        934,2002  112x28   clip1 glyphs 12 "Encyclopedia"
+text    ink.mute     1231,1990  565x25   clip1 glyphs 53 "What is known of the land, its people, its powers and its past, as "
+text    ink.mute     1231,2016  245x25   clip1 glyphs 24 "far as this journey has come."
+segment gold         1823,2016   14x0    w2 clip1 v
+segment gold         1832,2010    5x5    w2 clip1 v
+segment gold         1832,2016    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1

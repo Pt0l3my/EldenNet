@@ -225,6 +225,7 @@ struct SpaceFacts {
   Where where = Where::Starting;
   bool gate_open = false;
   std::string_view talk_key = "B";  // its words as GraceUI binds it (Surfaces::key_words); empty: it has none
+  std::string_view talk_pad;        // the pad's way to it, likewise (Surfaces::pad_words)
   Unclean gate_why = Unclean::Loading;
   bool dormant = true;
   bool badge = false;  // "paused (multiplayer)"
@@ -301,19 +302,19 @@ struct SpaceFacts {
 inline constexpr std::string_view kPoolsTopic = "ai.pools";
 inline constexpr std::string_view kPrebakeCommand = "pools.prebake";
 
-// Behaviour › Pacing (PAGES §4.6.6): its values in words, and its presets, each writing the six pacing keys (GraceUI
-// D20; O167's provisional values, over a window of a minute).
+// Behaviour › Pacing (PAGES §4.6.6): which preset holds, in one sentence, and the presets, each writing the five pacing
+// keys (GraceUI D20; O167's provisional values, over the window of a minute).
 inline constexpr std::string_view kPacingWords = "pacing.words";
 struct PacingPreset {
   std::string_view command;
+  std::string_view name;
   double gap_s, group_gap_s;
   int fight_max, idle_max, talk_max;
 };
-inline constexpr int kPresetWindowS = 60;
 inline constexpr std::array<PacingPreset, 3> kPacingPresets = {{
-    {"pacing.quiet", 4.0, 12.0, 4, 1, 2},
-    {"pacing.default", 2.5, 8.0, 6, 2, 4},
-    {"pacing.lively", 2.0, 6.0, 8, 4, 6},
+    {"pacing.quiet", "Quiet", 4.0, 12.0, 4, 1, 2},
+    {"pacing.default", "Default", 2.5, 8.0, 6, 2, 4},
+    {"pacing.lively", "Lively", 2.0, 6.0, 8, 4, 6},
 }};
 
 // ---- AI › Requests and Home's Model calls card (PAGES §4.6.1, §4.6.2): the topic `calls`, a member per table (GraceUI
@@ -607,6 +608,8 @@ class Space {
   void collect_payloads(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames);
   nlohmann::json report_body(const SpaceFacts& facts) const;
   nlohmann::json pacing_body() const;  // kPacingWords
+  // Whether the player changed a setting from what this version ships (GraceUI D198).
+  bool is_changed(const Setting& s) const;
 
   const Setting* find(std::string_view key) const;
   std::string answer(const nlohmann::json& id, std::string_view error, std::string_view detail) const;

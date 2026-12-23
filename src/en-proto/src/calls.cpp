@@ -9,7 +9,7 @@ namespace en::proto {
 const char* words(CallPurpose p) noexcept {
   switch (p) {
     case CallPurpose::Reply: return "reply";
-    case CallPurpose::OwnInitiative: return "own-initiative line";
+    case CallPurpose::OwnInitiative: return "unasked line";
     case CallPurpose::CallOut: return "call-out reply";
     case CallPurpose::PreparedBatch: return "prepared-line batch";
     case CallPurpose::Memory: return "memory work";

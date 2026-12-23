@@ -213,46 +213,39 @@ text    ink.hi        365, 507  253x28   clip1 glyphs 23 "Call out to common fig
 text    ink.faint     633, 510  169x25   clip1 glyphs 17 "From the next moment"
 fill    gold         1805, 507   50x28   r14 clip1
 circle  on.gold      1831, 511   20x20   clip1
-fill    ground.2      340, 586 1540x190  r5 clip1
-stroke  rule          340, 586 1540x190  r5 w1 clip1
+fill    ground.2      340, 586 1540x130  r5 clip1
+stroke  rule          340, 586 1540x130  r5 w1 clip1
 text    gold          365, 606  125x20   clip1 glyphs 12 "Their replies"
 segment ink.mute     1843, 614    4x4    w2 clip1 ^
 segment ink.mute     1847, 614    4x4    r1 w2 clip1 v
 line    rule          365, 641 1490x1    clip1
-text    ink.hi        365, 657  169x28   clip1 glyphs 15 "What comes to mind"
-text    ink.faint     549, 660  177x25   clip1 glyphs 18 "From the next request"
+text    ink.hi        365, 657  356x28   clip1 glyphs 32 "Things a character recalls for a reply"
+text    ink.faint     736, 660  177x25   clip1 glyphs 18 "From the next request"
 text    ink.body     1822, 659   18x25   clip1 glyphs 2 "10"
 fill    ground.well  1520, 669  240x5    r2 clip1
 fill    gold         1520, 669  120x5    r2 clip1
 circle  gold.hi      1631, 662   18x18   clip1
-line    rule          365, 701 1490x1    clip1
-text    ink.hi        365, 717  131x28   clip1 glyphs 13 "Content safety"
-text    ink.faint     511, 720  211x25   clip1 glyphs 21 "No effect in this version"
-stroke  edge         1505, 712  350x38   r3 w1 clip1
-fill    ground.3     1506, 713  173x36   r3 clip1
-text    gold.hi      1559, 719   68x25   clip1 glyphs 8 "Faithful"
-text    ink.mute     1742, 719   51x25   clip1 glyphs 6 "Gentle"
-fill    ground.2      340, 796 1540x230  r5 clip1
-stroke  rule          340, 796 1540x230  r5 w1 clip1
-text    gold          365, 816   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 846 1490x1    clip1
-text    ink.hi        380, 860  103x28   clip1 glyphs 10 "Speaking up"
-text    ink.mute      862, 861  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
-segment gold         1823, 874   14x0    w2 clip1 v
-segment gold         1832, 868    5x5    w2 clip1 v
-segment gold         1832, 874    5x5    r1 w2 clip1 ^
-line    rule          365, 901 1490x1    clip1
-text    ink.hi        380, 915   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      862, 916  937x25   clip1 glyphs 91 "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each."
-segment gold         1823, 928   14x0    w2 clip1 v
-segment gold         1832, 924    5x5    w2 clip1 v
-segment gold         1832, 928    5x5    r1 w2 clip1 ^
-line    rule          365, 956 1490x1    clip1
-text    ink.hi        380, 970   56x28   clip1 glyphs 6 "Models"
-text    ink.mute      862, 971  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
-segment gold         1823, 984   14x0    w2 clip1 v
-segment gold         1832, 978    5x5    w2 clip1 v
-segment gold         1832, 984    5x5    r1 w2 clip1 ^
+fill    ground.2      340, 736 1540x230  r5 clip1
+stroke  rule          340, 736 1540x230  r5 w1 clip1
+text    gold          365, 756   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 786 1490x1    clip1
+text    ink.hi        380, 800  103x28   clip1 glyphs 10 "Speaking up"
+text    ink.mute      862, 801  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
+segment gold         1823, 814   14x0    w2 clip1 v
+segment gold         1832, 808    5x5    w2 clip1 v
+segment gold         1832, 814    5x5    r1 w2 clip1 ^
+line    rule          365, 841 1490x1    clip1
+text    ink.hi        380, 855   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      862, 856  937x25   clip1 glyphs 91 "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each."
+segment gold         1823, 868   14x0    w2 clip1 v
+segment gold         1832, 864    5x5    w2 clip1 v
+segment gold         1832, 868    5x5    r1 w2 clip1 ^
+line    rule          365, 896 1490x1    clip1
+text    ink.hi        380, 910   56x28   clip1 glyphs 6 "Models"
+text    ink.mute      862, 911  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
+segment gold         1823, 924   14x0    w2 clip1 v
+segment gold         1832, 918    5x5    w2 clip1 v
+segment gold         1832, 924    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -267,4 +260,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 268 items, 9304 vertices, 29442 indices, 4 commands; check_draw_list: passes
+# 261 items, 9104 vertices, 28932 indices, 4 commands; check_draw_list: passes

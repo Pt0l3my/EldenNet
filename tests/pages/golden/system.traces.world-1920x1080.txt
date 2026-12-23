@@ -191,19 +191,19 @@ text    gold          365, 221  115x20   clip1 glyphs 11 "This session"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 fill    ground.3      365, 264  361x90   r3 clip1
-text    ink.mute      380, 274  152x25   clip1 glyphs 16 "First page, median"
+text    ink.mute      380, 274  219x25   clip1 glyphs 22 "Half the lines show within"
 text    ink.hi        380, 299   86x35   clip1 glyphs 5 "1.24 s"
 fill    ground.3      741, 264  361x90   r3 clip1
-text    ink.mute      756, 274  228x25   clip1 glyphs 24 "First page, 90th percentile"
+text    ink.mute      756, 274  211x25   clip1 glyphs 20 "9 in 10 lines show within"
 text    ink.hi        756, 299   86x35   clip1 glyphs 5 "3.18 s"
 fill    ground.3     1117, 264  361x90   r3 clip1
-text    ink.mute     1132, 274  160x25   clip1 glyphs 17 "First token, median"
+text    ink.mute     1132, 274  245x25   clip1 glyphs 25 "Half the answers start within"
 text    ink.hi       1132, 299   86x35   clip1 glyphs 5 "0.66 s"
 fill    ground.3     1493, 264  361x90   r3 clip1
 text    ink.mute     1508, 274  152x25   clip1 glyphs 16 "Lines this session"
 text    ink.hi       1508, 299   29x35   clip1 glyphs 2 "21"
 text    ink.mute     1544, 306   93x25   clip1 glyphs 9 "of 24 shown"
-text    ink.body      365, 376  970x25   clip1 glyphs 93 "Against the targets for a cloud model, the median first page is within 1.6 s and the 90th percentile is over 3.0 s."
+text    ink.body      365, 376 1097x25   clip1 glyphs 103 "With a cloud model EldenNet aims to show half the lines within 1.6 s, and 9 in 10 within 3.0 s. It does the first, not the second."
 fill    ground.2      340, 456 1540x553  r5 clip1
 stroke  rule          340, 456 1540x553  r5 w1 clip1
 text    gold          365, 476   48x20   clip1 glyphs 5 "Lines"
@@ -301,4 +301,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 283 items, 8620 vertices, 26094 indices, 4 commands; check_draw_list: passes
+# 283 items, 8700 vertices, 26214 indices, 4 commands; check_draw_list: passes
