@@ -64,6 +64,8 @@ struct UnitLintOptions {
   bool release = false;                          // KN6, and KN10: a review of "pending" is an error
   std::vector<std::string> public_lexicon;       // more public words, beside the content's lexicon/public.toml
   std::vector<std::int64_t> census;              // the census's ids, once a census file exists (KN9)
+  std::vector<std::string> npcs;                 // the NPCs whose files are read, by id (empty: every one). For a test
+                                                 // that changes one file: the walks of all the others are most of the time
 };
 
 [[nodiscard]] std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintState> states,

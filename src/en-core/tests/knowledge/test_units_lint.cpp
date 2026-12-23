@@ -35,8 +35,23 @@ struct Change {
   std::string path, from, to;
 };
 
-// What the lints say of the fixtures once each change has replaced its first `from` by `to`.
-std::vector<std::string> lint_with(const std::vector<Change>& changes, const UnitLintOptions& options = {}) {
+// The NPCs a change is for: the fixtures' own, and the one whose file it changes. The others are what the lint of the
+// unchanged files reads (lint_unchanged() below).
+std::vector<std::string> npcs_of(const std::vector<Change>& changes) {
+  std::vector<std::string> out = {"test_stake", "test_tollwarden"};
+  for (const Change& c : changes) {
+    for (const std::string_view folder : {"knowledge/npcs/", "personas/", "characters/"}) {
+      if (c.path.rfind(folder, 0) != 0 || c.path.size() < folder.size() + 5) continue;
+      out.push_back(c.path.substr(folder.size(), c.path.size() - folder.size() - 5));  // less ".toml"
+    }
+  }
+  return out;
+}
+
+// What the lints say of the fixtures once each change has replaced its first `from` by `to`: of every NPC's file with
+// no change, else of the library and of the NPCs the changes are for (npcs_of).
+std::vector<std::string> lint_with(const std::vector<Change>& changes, UnitLintOptions options = {}) {
+  if (!changes.empty()) options.npcs = npcs_of(changes);
   const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
     for (const Change& c : changes) {
       bool changed = false;
@@ -56,6 +71,12 @@ std::vector<std::string> lint_with(const std::vector<Change>& changes, const Uni
   return out;
 }
 
+// The same with no change, read once: every NPC's file, which takes seconds in a debug build.
+const std::vector<std::string>& lint_unchanged() {
+  static const std::vector<std::string> found = lint_with({});
+  return found;
+}
+
 // One finding holds every one of the words.
 bool finds(const std::vector<std::string>& findings, std::initializer_list<std::string_view> words) {
   return std::any_of(findings.begin(), findings.end(), [&](const std::string& f) {
@@ -72,7 +93,7 @@ std::string repeated(std::string_view word, std::size_t n) {
 }  // namespace
 
 TEST_CASE("KN: the fixtures lint with no error and no warning, and the profiles with no file are reported") {
-  const std::vector<std::string> found = lint_with({});
+  const std::vector<std::string>& found = lint_unchanged();
   for (const std::string& f : found) {
     CHECK_MESSAGE(f.rfind("KN9 report ", 0) == 0, f);  // every region has its gate since Lore's e76 (O207)
   }
@@ -182,7 +203,7 @@ TEST_CASE("KN5: a level's spoiler is at least what its criteria read, and a spoi
     const std::vector<std::string> found = lint_with({{drift, "spoiler = 1", "spoiler = 2"}});
     CHECK_MESSAGE(finds(found, {"KN5 error", drift, "entry[0].when[1]: region() opens library ground of spoiler 1 at most (O198)"}),
                   joined(found));
-    CHECK_FALSE(finds(lint_with({}), {"(O198)"}));
+    CHECK_FALSE(finds(lint_unchanged(), {"(O198)"}));
   }
 }
 
@@ -211,8 +232,8 @@ TEST_CASE("KN6: at a release, a route at spoiler 2 or more on a flag with no id 
                        f.find("tollfolk") == std::string::npos && f.find("strangers") == std::string::npos;
     CHECK_MESSAGE((f.rfind("KN6 report ", 0) == 0 || f.rfind("KN9 report ", 0) == 0 || waits), f);
   }
-  CHECK_FALSE(finds(lint_with({}), {"KN6"}));
-  CHECK_FALSE(finds(lint_with({}), {"KN10"}));
+  CHECK_FALSE(finds(lint_unchanged(), {"KN6"}));
+  CHECK_FALSE(finds(lint_unchanged(), {"KN10"}));
 }
 
 // Gates for the places the KN12 cases name (O207): the plateau's and the mountaintops' on an event, the burnt land's
@@ -227,7 +248,7 @@ TEST_CASE("KN12: a unit of spoiler 2 or 3 asks its floor and its place reached o
     return lint_with({{kAge, when, to}, {kAge, "spoiler = 2", spoiler}, {std::string(kFloorsFile), shipped_gates(), kTestGates}});
   };
   const std::string_view at = "KN12 error knowledge/lore/history/test_age.toml";
-  CHECK_FALSE(finds(lint_with({}), {at}));  // its event seen opens it alone at level 2
+  CHECK_FALSE(finds(lint_unchanged(), {at}));  // its event seen opens it alone at level 2
   // A step of a character's own story has happened as well, so it opens a line alone (O235); while it has not, no.
   CHECK_FALSE(finds(age("when = [\"flag('tanith.devouring')\"]"), {at}));
   CHECK(finds(age("when = [\"!flag('tanith.devouring')\"]"), {at, "its chain lacks runes >= 2"}));
@@ -505,6 +526,7 @@ TEST_CASE("KN8: W6 and W7 on every text; the library and known texts impersonal;
 TEST_CASE("KN9: the census's ids no entry holds are counted, never listed") {
   UnitLintOptions census;
   census.census = {900001, 900002, 900003};
+  census.npcs = {"test_stake"};  // the census is the library's
   const std::vector<std::string> found = lint_with({}, census);
   CHECK_MESSAGE(finds(found, {"KN9 report knowledge/lore/:0: 2 census ids have no entry"}), joined(found));
   CHECK_FALSE(finds(found, {"900002"}));
@@ -679,7 +701,7 @@ TEST_CASE("O216: a great foe's title and lines are worded for the player, and a 
 TEST_CASE("KN13: the news of a great foe who has a profile says whom it is of") {
   const std::string path(kWorldStagesPath);
   const auto without = [&](const char* about) { return lint_with({{path, about, ""}}); };
-  CHECK_FALSE(finds(lint_with({}), {"KN13"}));  // the shipped stages say so
+  CHECK_FALSE(finds(lint_unchanged(), {"KN13"}));  // the shipped stages say so
   const auto castle = without("about   = \"godrick\"\n");
   CHECK_MESSAGE(finds(castle, {"KN13 warn world/stages.toml:", "world_stage[0].about: missing", "\"godrick\""}), joined(castle));
   // The foe's key names a form of them; the profile is the one whose id begins it.

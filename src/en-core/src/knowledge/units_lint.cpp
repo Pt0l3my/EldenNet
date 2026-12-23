@@ -477,7 +477,9 @@ struct UnitLint {
       add("KN1", n.unheld ? LintLevel::Warn : LintLevel::Report, n.at.file, n.at.line, n.at.problem);
     }
     library();
-    for (const NpcKnowledge& n : k.knowledge_files().npcs) npc(n);
+    for (const NpcKnowledge& n : k.knowledge_files().npcs) {
+      if (options.npcs.empty() || std::find(options.npcs.begin(), options.npcs.end(), n.npc) != options.npcs.end()) npc(n);
+    }
     // KN9: profiles with no knowledge file.
     for (std::size_t s = 0; s < k.subjects(); ++s) {
       const std::string id(k.subject_id(s));
