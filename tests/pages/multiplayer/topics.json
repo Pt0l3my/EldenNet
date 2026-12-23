@@ -2243,6 +2243,16 @@
         "value": null
       },
       {
+        "help": "Plain or learned, a trade's own words, what they swear by.",
+        "id": "diction",
+        "kind": "prose",
+        "label": "The words they choose",
+        "max_chars": 280,
+        "max_words": 40,
+        "nullable": true,
+        "value": null
+      },
+      {
         "choices": [
           {
             "label": "Old and stately",
@@ -2403,6 +2413,16 @@
         "label": "The rhythm of their speech",
         "max_chars": 420,
         "max_words": 60,
+        "nullable": true,
+        "value": null
+      },
+      {
+        "help": "Plain or learned, a trade's own words, what they swear by.",
+        "id": "diction",
+        "kind": "prose",
+        "label": "The words they choose",
+        "max_chars": 280,
+        "max_words": 40,
         "nullable": true,
         "value": null
       },

@@ -83,8 +83,8 @@ EldenNet is shown, and locked.
 Once you have met somebody whom EldenNet has no profile for, they are in the same list, tagged **Met**, by the name the
 game gives them. A soldier has no name there, and somebody you only ever fought is not offered. Under **Your notes**,
 write who they are, said to them: "You cut reeds by the lake, as your mother did." That field alone must be there; the
-others are how they look, what others call them, their temper, the rhythm of their speech, what they know and what they
-like to talk about. **Save**, and you can talk with them.
+others are how they look, what others call them, their temper, the rhythm of their speech, the words they choose, what
+they know and what they like to talk about. **Save**, and you can talk with them.
 
 They are recognised by where and as whom you met them. If you find the same person somewhere else, the page says so:
 save again, and they keep your profile there too. **Reset** takes your character away, and the file with it.

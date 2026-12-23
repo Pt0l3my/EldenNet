@@ -231,6 +231,7 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   CHECK(doc_of(blank, "identity")["value"] == "");
   CHECK(doc_of(blank, "brief")["kind"] == "line");
   CHECK(doc_of(blank, "knows")["max_items"] == 6);
+  CHECK(doc_of(blank, "diction")["max_words"] == 40);
   const json mine = s.body("profiles/mine.p70100", f);
   CHECK(mine["state"]["word"] == "Met elsewhere");
   CHECK(mine["rev"] == 2);

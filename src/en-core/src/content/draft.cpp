@@ -108,8 +108,8 @@ bool within(std::string_view s, const OwnCaps& c) {
 }
 
 constexpr std::array<std::string_view, 2> kLayerDraft = {"instructions", "subjects"};
-constexpr std::array<std::string_view, 8> kOwnDraft = {"brief",   "summary", "identity", "personality",
-                                                       "cadence", "knows",   "subjects", "instructions"};
+constexpr std::array<std::string_view, 9> kOwnDraft = {"brief",   "summary", "identity", "personality", "cadence",
+                                                       "diction", "knows",   "subjects", "instructions"};
 
 // The fields and their lengths, as the prompt gives them.
 std::string field_spec(LayerOf of) {
@@ -126,6 +126,7 @@ std::string field_spec(LayerOf of) {
         n("summary") + " words; identity: who they are, said to them as \"you\", at most " + n("identity") +
         " words; personality: what they are like, at most " + n("personality") +
         " words; cadence: the rhythm of their speech, at most " + n("cadence") +
+        " words; diction: the kind of words they choose, at most " + n("diction") +
         " words; knows: up to four things they know to be true, each one sentence of at most " + n("knows") +
         " words; ";
   }

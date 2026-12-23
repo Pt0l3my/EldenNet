@@ -295,6 +295,7 @@ json own_fields(const ProfileRow& r) {
             "How their words sound: long or short sentences, quick or slow. Leave gestures out: a bow written here is "
             "acted out in most replies.",
             60, 420),
+      prose("diction", "The words they choose", "Plain or learned, a trade's own words, what they swear by.", 40, 280),
       json{{"id", "register"},
            {"label", "How they speak"},
            {"kind", "choice"},
