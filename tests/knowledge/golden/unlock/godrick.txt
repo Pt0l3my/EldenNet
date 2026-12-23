@@ -87,8 +87,8 @@ known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
 known topic fact s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
-known topic fact s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
+known topic fact s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic fact s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
@@ -259,9 +259,15 @@ known topic rumour s0 text lore.things.arms.storied
 
 == godrick @ fresh
 = as @ after_godrick
+- known topic fact s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s0 v0 lore.places.limgrave.castle#warden
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
 
 == godrick @ lake_no_rune
 = as @ after_godrick
+- known topic fact s1 v1 lore.places.limgrave.castle#warden
++ known topic fact s0 v0 lore.places.limgrave.castle#warden
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
 
 == godrick @ two_runes
 = as @ after_godrick
