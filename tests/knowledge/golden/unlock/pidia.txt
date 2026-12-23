@@ -8,7 +8,7 @@
 
 == pidia @ fresh
 known always fact s0 text bio_knows
-    The way to the storeroom goes over the manor's roofs, and few strangers find it.
+    The way to the storeroom goes over the roofs of Caria Manor, and few strangers find it.
 known always fact s0 text bio_knows#line_1
     Your wares are few and odd: some horns and fangs, a pot, an axe, a shield, an old map.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows

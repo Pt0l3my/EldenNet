@@ -11,7 +11,7 @@ words_max = 10
 reply_words_max = 30
 pronouns = "he"
 display_name_fallback = "the round-plated knight"
-lexicon = ["Radahn"]
+lexicon = ["Radahn", "Redmane", "Castle"]
 tags = { race = "human" }
 identity = "A knight of the Tarnished, stout and no longer young, who holds that armour is for standing in front of people."
 address_forms = ["my friend"]
@@ -58,7 +58,7 @@ beside = "Puts himself between a friend and the foe, every time. Asks who is hur
 [[knows_when]]                      # the festival, while it is on
 when = "flag('story.festival_on') && !boss('radahn')"
 spoiler = 2
-text = "The castle in the east calls fighters to a festival of arms: its general, Radahn, is mad with the rot."
+text = "Redmane Castle calls fighters to a festival of arms: its general, Radahn, is mad with the rot."
 
 [[knows_when]]                      # the festival, while it is on
 when = "flag('story.festival_on') && !boss('radahn')"

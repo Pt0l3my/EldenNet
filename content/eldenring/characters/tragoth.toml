@@ -12,7 +12,7 @@ words_max = 10
 reply_words_max = 30
 pronouns = "he"
 display_name_fallback = "the horned knight"
-lexicon = ["Radahn"]
+lexicon = ["Radahn", "Redmane", "Castle"]
 tags = { race = "human" }
 identity = "A Tarnished knight, very big and seldom in a hurry, who goes wherever a sign asks for a strong arm."
 address_forms = ["friend"]
@@ -59,7 +59,7 @@ beside = "Keeps between a friend and the worst of it. Cheers a good stroke, whoe
 [[knows_when]]                      # the festival, while it is on
 when = "flag('story.festival_on') && !boss('radahn')"
 spoiler = 2
-text = "The castle in the east holds a festival of arms: its general, Radahn, has lost his mind to the rot."
+text = "Redmane Castle holds a festival of arms: its general, Radahn, has lost his mind to the rot."
 
 [[knows_when]]                      # the festival, while it is on
 when = "flag('story.festival_on') && !boss('radahn')"

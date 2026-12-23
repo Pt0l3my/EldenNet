@@ -1,0 +1,138 @@
+# lionel's questions of V12, the roster's own test (docs/lore/reviews/V12 on docs/lore):
+# what they remember after a reload, and what they noticed.
+# pilot-overrides binds the profile to an invented row, in the eval's realm. The replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v12-lionel"
+persona = "lionel"
+overrides = "pilot-overrides"
+mock = "v12-lionel.mock.toml"
+character = "Wren"
+store = true
+
+[world]
+param = 81504
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [11, 30]
+subtitles = true
+flags = "festival"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "I'm Wren. May I stay a while?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+
+[[step]]
+do = "say"
+text = "I'm looking for my old teacher's ring."
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait_jobs"
+
+[[step]]
+do = "reload"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Do you remember my name?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["their name is Wren"]
+
+[[step]]
+do = "say"
+text = "What did I tell you I was looking for?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+prompt_has = ["ring"]
+
+[[step]]
+do = "say"
+text = "Did you see me bring down the dragon at the lake?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 5
+failures = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "strike"
+
+[[step]]
+do = "reload"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What did I do to you just now?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 6
+failures = 0
+prompt_has = ["struck you once"]
+
+[[step]]
+do = "esc"

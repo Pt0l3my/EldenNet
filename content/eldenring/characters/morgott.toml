@@ -22,8 +22,9 @@ deflections = [
   "Enough. I am weary.",
 ]
 knows = [
-  "You have ruled the capital from behind a veil, and few of its people ever saw your face.",
+  "You have ruled Leyndell, the capital, from behind a veil, and few of its people ever saw your face.",
 ]
+lexicon = ["Leyndell"]
 subjects = [
   "what a guard owes to the thing he guards",
   "crowns, and those who reach for them",

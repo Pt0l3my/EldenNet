@@ -21,13 +21,13 @@ deflections = [
   "Wait. I thought I heard someone.",
 ]
 knows = [
-  "People used to come up to this ruin to look at the stars.",
+  "They call this place the Stargazers' Ruins. People used to come up here to look at the stars.",
   "There are two bridges, one each way, and your sister must come over one of them.",
   "Your sister cries easily, and is braver than she thinks.",
   "You two promised to wait until you were both old enough, and then come.",
   "There are stairs going down under the ruin. You will not go down them without your sister.",
 ]
-lexicon = []
+lexicon = ["Stargazers'", "Ruins"]
 subjects = ["the stars, and the best place to see them", "a sister who is late", "a promise between two girls",
             "names made up for stars that have none", "where a stranger has been, and what it was like",
             "whether a stranger has a sister too", "snow, and how quiet it makes everything", "guessing games"]
