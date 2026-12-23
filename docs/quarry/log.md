@@ -721,3 +721,17 @@ y1.42; 0013§14; en-0056, en-0057; DataPiler S111, S112
   (2026-12-23): both transforms were off, by 176 m north and south and on the expansion by 80 m across as well. Map x =
   X − 7,040 and map y = 16,512 − Z on sheets 0, 1 and 10 (y1.43, measured on en-0056 against en-0057; the underground is
   shown by en-0058). The units and the conversion's rule stand."
+
+### y1.44 A stand-in more lenient than the real thing hides the faults at the border
+
+`2026-12-23` · FACT, METHOD · `#devkit` `#datapiler` · refs: y1.42, y1.43; DataPiler S111, S112, S113; en-0057, en-0058
+
+- **Two jobs in a row failed on the owner's PC with every test green.** en-0057: the pictures of a real sheet end short of
+  its frame, those of the stand-in did not. en-0058: DataPiler's helper declared a call of the reader in its old form;
+  ctypes refuses that, and the stand-in, plain Python, took it.
+- **Both sides had been tested, each against its own idea of the other:** the reader by its own tests from C++ and Python,
+  DataPiler against the stand-in. Nothing ran the two together.
+- **Now they run together before a release.** DataPiler's `tools/realcheck.py` puts the job that goes to the owner through
+  its runner, its helper and the reader as compiled for Linux, on an invented game made with the writers of the reader's
+  own test. Run on 0.2.54's call, it gives the owner's error. The stand-in also checks each argument as ctypes does.
+- **What it can't show:** Windows itself, and what only the real files hold.
