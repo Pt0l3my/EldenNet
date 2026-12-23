@@ -150,18 +150,19 @@ always  fact    trade
 =4      fact    lore.powers.erdtree.tree#at_the_capital
 =4      fact    lore.powers.erdtree.tree#faith
 =4      fact    lore.powers.erdtree.tree#minor
+=4      fact    lore.powers.erdtree.tree#within
 =4      fact    lore.powers.grace.guidance#blessing
 =4      fact    lore.powers.grace.guidance#rest
 =2      fact    lore.powers.fingers.two_fingers
 =2      rumour  lore.powers.fingers.two_fingers#chosen
 =2      fact    lore.powers.fingers.two_fingers#maidenless
-=2      fact    lore.powers.fingers.two_fingers#maidens
 
 == kale_himself: kale at fresh
 always  fact    trade
 
 == kale_asked_of_the_riders_by_their_name: kale at fresh
 always  fact    trade
+=4      rumour  lore.customs.roads.night_roads#captain
 =4      fact    lore.customs.roads.night_roads#riders
 =3      fact    lore.places.limgrave.roads
 =3      rumour  lore.places.limgrave.roads#dragon
@@ -170,7 +171,6 @@ always  fact    trade
 =2      fact    lore.beasts.vermin.vermin#bats
 =2      fact    lore.customs.roads.night_roads
 =2      fact    lore.customs.roads.night_roads#cellars
-=2      fact    lore.beasts.vermin.vermin
 
 == kale_asked_of_the_boatman_by_his_name: kale at fresh
 always  fact    trade

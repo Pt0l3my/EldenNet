@@ -40,6 +40,13 @@ review  = "B6-basics"
   topics  = ["minor erdtree", "lesser tree", "small tree"]
   text    = "Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian."
 
+  # B55: an open question is said to be open (O237).
+  [[entry.part]]
+  id      = "within"
+  topics  = ["inside the erdtree", "within the erdtree", "enter the erdtree", "into the erdtree"]
+  lexicon = ["Erdtree"]
+  text    = "What lies within the Erdtree, no one on the road can say."
+
   # B18: from the fall of the capital's king, by the flag as the Fingers' line is: known at the Hold and in the
   # capital. Told as past, so that it holds when the way is open at the journey's end. Level 2.
   [[entry.part]]
