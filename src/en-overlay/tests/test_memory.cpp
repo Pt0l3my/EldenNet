@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <iterator>
+#include <map>
 #include <set>
 #include <string>
 
@@ -37,7 +38,7 @@ TEST_CASE("memory pages: Playthrough lists the people met on the journey in view
   REQUIRE(second["rows"].size() == 1);
   CHECK(second["rows"][0]["id"] == "2.lantern_keeper");
   CHECK(second["rows"][0]["status"] == "Here now");
-  CHECK(second["rows"][0]["last_met"] == "0:12");
+  CHECK(second["rows"][0]["last_met"] == "12 min");
   const json first = MemoryPages::body("playthrough/1", world());
   REQUIRE(first["rows"].size() == 2);
   CHECK(first["rows"][0]["name"] == "Merrit of the Ferry");
@@ -45,13 +46,38 @@ TEST_CASE("memory pages: Playthrough lists the people met on the journey in view
   CHECK(MemoryPages::body("playthrough/3", world()).empty());  // no such journey: nothing
   CHECK(MemoryPages::body("playthrough/2", nullptr).empty());
   CHECK(MemoryPages::body("met/2.ferry_warden", world()).empty());  // not met on journey 2: absent (SP4)
+  // How they are, in words: their state as last perceived, the meetings, how they stand to you, what they saw of you.
   const json met = MemoryPages::body("met/1.lantern_keeper", world());
-  bool fact = false;
-  for (const json& i : met["items"]) {
-    if (i["label"] == "Seen you pass by") fact = i["value"] == "2 times";
-    CHECK(i["label"] != "Stage");
+  CHECK(met["sentence"] == "Alive when last met. Met 4 times, first after 10 min of play and last after 2 h 30. "
+                           "Warm towards you. They have seen you pass by 2 times.");
+  CHECK_FALSE(met.contains("items"));
+  // Met once: one time, said once; no journal, so nothing of how they stand to you.
+  CHECK(MemoryPages::body("met/1.ferry_warden", world())["sentence"].get<std::string>().find(
+            "Met once, after 50 min of play.") != std::string::npos);
+  // All of it within a minute: one time again; and the first minute of a journey has words, not "0 min".
+  MemoryFacts close = *world();
+  for (JourneyFacts& j : close.journeys) {
+    for (MemberFacts& m : j.members) {
+      if (m.persona != "lantern_keeper") continue;
+      m.first_met_pt = 600000;
+      m.last_met_pt = 601000;
+    }
   }
-  CHECK(fact);
+  CHECK(MemoryPages::body("met/1.lantern_keeper", &close)["sentence"].get<std::string>().find(
+            "Met 4 times, after 10 min of play. ") != std::string::npos);
+  for (JourneyFacts& j : close.journeys) {
+    for (MemberFacts& m : j.members) m.first_met_pt = 59999;
+  }
+  CHECK(MemoryPages::body("met/1.lantern_keeper", &close)["sentence"].get<std::string>().find(
+            "Met 4 times, first after less than a minute of play and last after 10 min. ") != std::string::npos);
+}
+
+TEST_CASE("memory pages: how each stands to you, a line for every step") {
+  CHECK(disposition_line(-2) == "Hostile to you.");
+  CHECK(disposition_line(-1) == "Wary of you.");
+  CHECK_FALSE(disposition_line(0).empty());
+  CHECK(disposition_line(1) == "Warm towards you.");
+  CHECK(disposition_line(2) == "Fond of you.");
 }
 
 TEST_CASE("memory pages: the status word's precedence: Here now, then Fell, then Away, then Alive when last met") {
@@ -90,13 +116,9 @@ TEST_CASE("memory pages: the status word's precedence: Here now, then Fell, then
                                  [&](const json& r) { return r["id"] == std::string("1.") + c.id; });
     REQUIRE(it != rows.end());
     CHECK((*it)["status"] == c.word);
-    // The Status card says the same word.
-    bool said = false;
+    // How they are opens with the same word.
     const json card = MemoryPages::body(std::string("met/1.") + c.id, &f);
-    for (const json& i : card["items"]) {
-      if (i["label"] == "Status") said = i["value"] == c.word;
-    }
-    CHECK(said);
+    CHECK(card["sentence"].get<std::string>().rfind(std::string(c.word) + ".", 0) == 0);
   }
 }
 
@@ -110,11 +132,19 @@ TEST_CASE("memory pages: Events tells a journey's perceived events in Home's wor
     return json{};
   };
   CHECK(b["rows"][0]["id"] == "105");
-  CHECK(row("103") == json{{"id", "103"}, {"when", "1:08"}, {"who", "You"}, {"what", "Won a great fight"},
-                           {"sort", "Fights and deaths"}, {"sure", "Certain"},
+  CHECK(row("103") == json{{"id", "103"}, {"when", "1 h 08"}, {"who", "You"}, {"what", "Won a great fight"},
+                           {"sort", "Fights and deaths"},
                            {"knew", "Merrit of the Ferry"}});  // the unmet stranger neither named nor counted
   CHECK(row("102")["who"] == "Merrit of the Ferry");
+  // Likely is marked after its kind (GR89's points 17 and 18), and only what is not certain is.
   CHECK(row("102")["sure"] == "Likely");
+  CHECK(b["columns"][0]["id"] == "when");
+  CHECK(b["columns"][3] == json{{"id", "sort"}, {"label", "Kind"}, {"tag", "sure"}});
+  MemoryFacts sure = *world();
+  for (PastEvent& e : sure.journeys[1].past) e.conf = 1.0f;
+  const json certain = MemoryPages::body("events/2", &sure);
+  CHECK_FALSE(certain["columns"][3].contains("tag"));  // nothing in doubt, and nothing said of it
+  for (const json& r : certain["rows"]) CHECK_FALSE(r.contains("sure"));
   CHECK_FALSE(row("102").contains("knew"));  // the one it is about, not "else"
   CHECK(row("105")["sort"] == "People");
   CHECK(row("100")["knew"] == "Merrit of the Ferry, Oswin the Lamplighter");
@@ -204,9 +234,37 @@ TEST_CASE("memory pages: Conversations by journey, keys as strings of digits, an
   REQUIRE(list["rows"].size() == 1);
   CHECK(list["rows"][0]["id"] == "12");
   CHECK(list["rows"][0]["ended"] == "Still open");
-  CHECK(list["rows"][0]["when"].get<std::string>().starts_with("At "));  // read under the name, with no heading beside it
-  CHECK(list["rows"][0]["when"].get<std::string>().ends_with(" of play"));
+  // Under the person's name, by the play time it began at, with how much was said.
+  CHECK(list["rows"][0]["with"] == "Oswin the Lamplighter");
+  CHECK(list["rows"][0]["when"].get<std::string>().find(' ') != std::string::npos);
+  CHECK(list["rows"][0]["lines"].get<std::string>().ends_with(" lines"));
+  CHECK(list["columns"][0]["id"] == "when");
   CHECK(MemoryPages::body("conversations/1", world())["rows"][0]["ended"] == "You travelled");
+  // Twenty talks among five people, newest first as the store gives them: every row names its person, by whom the page
+  // groups the list, and says when and how much, so that no two talks with one person read alike.
+  MemoryFacts many = *world();
+  std::vector<ConversationFacts> talks;
+  for (int i = 0; i < 20; ++i) {
+    ConversationFacts c;
+    c.id = 100u + static_cast<unsigned>(i);
+    c.persona = "person_" + std::to_string(i % 5);
+    c.name = "Person " + std::to_string(i % 5);
+    c.started_pt = static_cast<std::uint64_t>(20 - i) * 600'000;
+    c.ended_pt = c.started_pt + 60'000;
+    c.end_reason = "travel";
+    c.lines = static_cast<std::uint32_t>(2 + i);
+    talks.push_back(std::move(c));
+  }
+  for (JourneyFacts& j : many.journeys) {
+    if (j.journey == 2) j.conversations = talks;
+  }
+  const json twenty = MemoryPages::body("conversations/2", &many)["rows"];
+  REQUIRE(twenty.size() == 20);
+  std::map<std::string, std::set<std::string>> said;
+  for (const json& r : twenty) said[r["with"]].insert(r["when"].get<std::string>() + ", " + r["lines"].get<std::string>());
+  CHECK(said.size() == 5);
+  for (const auto& [who, rows] : said) CHECK(rows.size() == 4);
+  CHECK(twenty[0]["with"] == "Person 0");  // whom you last spoke with stands first
   const json t = MemoryPages::body("conversation/12", world());
   REQUIRE(t["rows"].size() == 2);
   CHECK(t["rows"][0]["who"] == "You");
@@ -229,8 +287,9 @@ TEST_CASE("memory pages: Memories' card, keepsakes and work, from MEM 2.2's rend
   CHECK(list["rows"][0]["keepsakes"] == "No keepsakes");
   CHECK(list["rows"][1]["keepsakes"] == "1 keepsake");
   const json j = MemoryPages::body("journal/1.lantern_keeper", world());
-  CHECK(j["card"]["items"][0] == json{{"label", "Their journal"},
-                             {"value", "A traveller who asks after the lamp, and listens to the answer."}});
+  CHECK(j["sentence"] == "A traveller who asks after the lamp, and listens to the answer.");  // in their own words
+  CHECK(j["card"].dump().find("Their journal") == std::string::npos);
+  CHECK(j["card"].dump().find("Memory work") == std::string::npos);  // nothing is being written
   CHECK(j["keepsakes"]["rows"][0]["kept"] == "Kept");
   CHECK(j["keepsakes"]["rows"][0]["weight"] == "0.8");
   CHECK(j["keepsakes"]["rows"][0]["basis"] == "Seen");
@@ -266,14 +325,17 @@ TEST_CASE("memory pages: Memories' card, keepsakes and work, from MEM 2.2's rend
   for (const char* never : {"stage_seen", "world_seen", "spoke_pt", "verified:", "world_cued"}) {
     CHECK(text.find(never) == std::string::npos);
   }
-  CHECK(MemoryPages::body("journal/2.lantern_keeper", world())["work"]["items"][0]["value"] == "One waiting");
-  // Backups by count, no path; and what a backup keeps.
+  CHECK(MemoryPages::body("journal/2.lantern_keeper", world())["card"]["items"].back() ==
+        json{{"label", "Memory work"}, {"value", "One more is being written."}});
+  // Backups in one sentence, by count, no path.
   const json st = MemoryPages::body(kMemoryStateTopic, world());
-  CHECK(st["items"][0] == json{{"label", "Backups"}, {"value", "3"}});
-  CHECK(st["items"][1] == json{{"label", "Newest"}, {"value", "27 November 2026, 14:05"}});
+  CHECK(st["sentence"] == "3 backups, the newest of 27 November 2026, 14:05.");
   CHECK(time_words(LocalTime{2027, 1, 3, 0, 0}) == "3 January 2027, 00:00");
-  CHECK(st.dump().find("three newer backups") != std::string::npos);
   CHECK(st.dump().find(".sqlite") == std::string::npos);
+  MemoryFacts none = *world();
+  none.backups = 0;
+  none.backup_times.clear();
+  CHECK(MemoryPages::body(kMemoryStateTopic, &none)["sentence"] == "No backup yet.");
 }
 
 TEST_CASE("memory pages: Nearby shows the met NPCs perceived now, with no number") {
@@ -396,24 +458,22 @@ TEST_CASE("memory pages: World tells the changes that hold, and who met on this 
   CHECK(b["changes"]["items"][0]["label"] == "The fall of the tower's keeper");
   CHECK(b["changes"]["items"][0]["value"] == "The one who kept the old tower is dead, and its door stands open.");
   // The ferry's warden has heard too, and is not met on this journey: neither named nor counted (SP4, SP5).
-  const json rows = b["heard"]["rows"];
-  REQUIRE(rows.size() == 2);
-  for (const json& r : rows) CHECK(r["who"] == "Oswin the Lamplighter");
-  CHECK(rows[0]["sure"] == "Believes it");
-  CHECK(rows[1]["sure"] == "Has heard talk of it");
+  CHECK(b["heard"]["items"] ==
+        json::array({json{{"label", "The fall of the tower's keeper"}, {"value", "Believed by Oswin the Lamplighter."}},
+                     json{{"label", "The marsh road under water"}, {"value", "Heard as talk by Oswin the Lamplighter."}}}));
   CHECK(b.dump().find("Merrit") == std::string::npos);
   CHECK(world()->heard_of() == std::vector<std::string>{"lantern_keeper"});
   // On their own card, of the journey being played alone: an earlier one's news is not today's.
   const json now = MemoryPages::body("met/2.lantern_keeper", world());
   REQUIRE(now["heard"]["items"].size() == 2);
-  CHECK(now["heard"]["items"][1] == json{{"label", "The marsh road under water"}, {"value", "Has heard talk of it"}});
+  CHECK(now["heard"]["items"][1] == json{{"label", "The marsh road under water"}, {"value", "Has heard talk of it"}});  // one person's own
   CHECK(MemoryPages::body("met/1.lantern_keeper", world())["heard"]["items"].empty());
   // Someone seen to fall hears nothing more, and nothing is told before a character is loaded.
   MemoryFacts f = *world();
   for (JourneyFacts& j : f.journeys) {
     for (MemberFacts& m : j.members) m.fell = true;
   }
-  CHECK(MemoryPages::body(kWorldTopic, &f)["heard"]["rows"].empty());
+  CHECK(MemoryPages::body(kWorldTopic, &f)["heard"]["items"].empty());
   CHECK(f.heard_of().empty());
   CHECK(MemoryPages::body(kWorldTopic, nullptr)["changes"]["items"].empty());
 }
@@ -454,7 +514,10 @@ TEST_CASE("memory pages: the member keys") {
   CHECK_FALSE(MemoryPages::member_key("0.lantern_keeper"));
   CHECK_FALSE(MemoryPages::member_key("2."));
   CHECK_FALSE(MemoryPages::member_key("2.Lantern"));
-  CHECK(play_clock(3600000 + 2 * 60000) == "1:02");
+  CHECK(play_clock(0) == "0 min");
+  CHECK(play_clock(59 * 60000 + 59999) == "59 min");
+  CHECK(play_clock(3600000 + 2 * 60000) == "1 h 02");
+  CHECK(play_clock(41 * 3600000ull + 12 * 60000) == "41 h 12");  // no clock's time can be taken for it
   CHECK(disposition_word(-2) == "Hostile");
   CHECK(MemoryPages::owns("journal/2.x"));
   CHECK_FALSE(MemoryPages::owns("journals/2"));
@@ -1035,28 +1098,29 @@ TEST_CASE("memory pages: a step names the picture of its first moment that has o
 
 TEST_CASE("memory pages: a step's details: a person's card, a step's card, its talks, transcripts and memories") {
   CHECK(MemoryPages::owns("journey.step/1.e.105"));
-  // A person's card, as the met card's items; nobody not met on the journey.
+  // A person's card, their state and their meetings each on a line; nobody not met on the journey.
   const json card = MemoryPages::body("journey.step/1.p.ferry_warden", world());
-  CHECK(card == json{{"card", json{{"items", MemoryPages::body("met/1.ferry_warden", world())["items"]}}}});
+  REQUIRE(card["card"]["items"].size() >= 2);
+  CHECK(card["card"]["items"][0]["label"] == "Status");
   CHECK(MemoryPages::body("journey.step/2.p.ferry_warden", world()) == json::object());
   // A step that is no talk: its card alone.
   CHECK(MemoryPages::body("journey.step/1.e.102", world()) ==
         json{{"card", json{{"items", json::array({json{{"label", "What"}, {"value", "Fought beside Merrit of the Ferry"}},
-                                                  json{{"label", "When"}, {"value", "At 1:06 of play"}}})}}}});
+                                                  json{{"label", "When"}, {"value", "After 1 h 06 of play"}}})}}}});
   // A foe's step (S14.3.f): a great foe's card, with Lore's lines, its first facing, its fall and its count; another
   // foe's, its fall and its count; a foe not fought on the journey, nothing.
   CHECK(MemoryPages::body("journey.step/1.f.tower_sentinel", world()) ==
         json{{"card", json{{"items", json::array({
                               json{{"label", "What"}, {"value", "A sentinel at the old tower"}},
-                              json{{"label", "First faced"}, {"value", "At 1:05 of play"}},
+                              json{{"label", "First faced"}, {"value", "After 1 h 05 of play"}},
                               json{{"label", "What happened"},
                                    {"value", "It stood at the tower's door and would not let you pass."}},
-                              json{{"label", "Felled"}, {"value", "At 1:08 of play"}},
+                              json{{"label", "Felled"}, {"value", "After 1 h 08 of play"}},
                               json{{"label", "Of note"}, {"value", "Faced once before it fell"}},
                               json{{"label", "At its fall"}, {"value", "The tower's door stands open now."}}})}}}});
   CHECK(MemoryPages::body("journey.step/1.f.b7100", world()) ==
         json{{"card", json{{"items", json::array({json{{"label", "What"}, {"value", "A foe felled"}},
-                                                  json{{"label", "Felled"}, {"value", "At 2:38 of play"}},
+                                                  json{{"label", "Felled"}, {"value", "After 2 h 38 of play"}},
                                                   json{{"label", "Of note"}, {"value", "Felled at the first try"}}})}}}});
   // With the name the game's bar gave it, in both; a great foe keeps Lore's title whatever its bar says.
   MemoryFacts named = *world();
@@ -1076,7 +1140,7 @@ TEST_CASE("memory pages: a step's details: a person's card, a step's card, its t
   MemoryFacts f = *world();
   const json talk = MemoryPages::body("journey.step/1.e.105", &f);
   CHECK(talk["card"]["items"][2] == json{{"label", "Of note"}, {"value", "6 lines"}});
-  CHECK(talk["talks"]["rows"] == json::array({json{{"id", "105"}, {"when", "2:28"}, {"lines", "6"}}}));
+  CHECK(talk["talks"]["rows"] == json::array({json{{"id", "105"}, {"when", "2 h 28"}, {"lines", "6"}}}));
   CHECK_FALSE(talk.contains("transcript"));
   REQUIRE(talk.contains("memories"));
   CHECK(talk["memories"]["rows"][0]["keepsake"] == "They asked whose lamp it was.");
@@ -1091,7 +1155,7 @@ TEST_CASE("memory pages: a step's details: a person's card, a step's card, its t
   const json read = MemoryPages::body("journey.step/1.e.105", &f);
   REQUIRE(read.contains("transcript"));
   CHECK(read["transcript"]["rows"][0] ==
-        json{{"id", "7.1"}, {"who", "You"}, {"line", "Whose lamp is this?"}, {"when", "2:26"}});
+        json{{"id", "7.1"}, {"who", "You"}, {"line", "Whose lamp is this?"}, {"when", "2 h 26"}});
   CHECK(read["transcript"]["rows"][1]["who"] == "Oswin the Lamplighter");
   // No such step, a talk folded into an earlier one, another journey's, and keys of no step: nothing.
   CHECK(MemoryPages::body("journey.step/1.e.999", &f) == json::object());
@@ -1107,7 +1171,7 @@ TEST_CASE("memory pages: a step's details: a person's card, a step's card, its t
   MemoryFacts run = moments_at(times, "Oswin the Lamplighter", MomentFacts::Kind::Talk);
   for (MomentFacts& m : run.journeys[0].moments) m.conv = 100 + m.id;
   const json folded = MemoryPages::body("journey.step/1.e.1", &run);
-  CHECK(folded["card"]["items"][1] == json{{"label", "When"}, {"value", "From 0:01 to 0:12 of play"}});
+  CHECK(folded["card"]["items"][1] == json{{"label", "When"}, {"value", "From 1 min to 12 min of play"}});
   CHECK(folded["talks"]["rows"].size() == kStepTalks + 2);
   CHECK(MemoryPages::body("journey.step/1.e.2", &run) == json::object());  // folded into the first
   MemoryPages more;
@@ -1150,7 +1214,7 @@ TEST_CASE("memory pages: a quest step is a step of its own in its person's chain
   // Its details: its card with its line for the player.
   CHECK(MemoryPages::body("journey.step/1.q.4", &f) ==
         json{{"card", json{{"items", json::array({json{{"label", "What"}, {"value", "The shut door"}},
-                                                  json{{"label", "When"}, {"value", "At 0:04 of play"}},
+                                                  json{{"label", "When"}, {"value", "After 4 min of play"}},
                                                   json{{"label", "What happened"},
                                                        {"value", "The lamplighter found it shut."}}})}}}});
   // The talk at the same event is its own step, by its own key; a quest key of no quest step names nothing.

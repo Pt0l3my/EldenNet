@@ -41,8 +41,9 @@ std::string plural(std::uint32_t n, std::string_view one, std::string_view many)
 
 std::string play_time_words(proto::Pt ms) {
   const std::uint64_t minutes = ms / 60000;
+  if (minutes < 60) return std::to_string(minutes) + " min";
   const std::uint64_t m = minutes % 60;
-  return std::to_string(minutes / 60) + ":" + (m < 10 ? "0" : "") + std::to_string(m);
+  return std::to_string(minutes / 60) + " h " + (m < 10 ? "0" : "") + std::to_string(m);
 }
 
 proto::ChoicePanel choice_panel(const db::RollbackSummary& s, std::uint32_t id, const NameOf& name_of) {
@@ -58,7 +59,7 @@ proto::ChoicePanel choice_panel(const db::RollbackSummary& s, std::uint32_t id, 
     c.lead = "This save is " + span_words(s.file_pt > s.save_pt ? s.file_pt - s.save_pt : 0) +
              " older than what EldenNet remembers for this character. What should the people you have met remember?";
   }
-  const auto at = [](proto::Pt pt) { return "at " + play_time_words(pt) + " of play"; };
+  const auto at = [](proto::Pt pt) { return "after " + play_time_words(pt) + " of play"; };
   c.bullets.push_back(ChoiceBullet{ChoiceTone::Save, "This save: journey " + std::to_string(s.save_journey) + ", " +
                                                          play_time_words(s.save_pt) + " of play."});
   c.bullets.push_back(ChoiceBullet{ChoiceTone::Memory, "EldenNet remembers up to journey " +

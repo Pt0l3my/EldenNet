@@ -605,7 +605,7 @@ TEST_CASE("overlay: watched topics published, each command answered once at once
   CHECK(s.page_refused == GRACEUI_OK);
   REQUIRE(g.published_of("settings").size() == 1);
   CHECK(parsed(g.published_of("settings")[0])["body"]["values"]["debug.log_level"] == "info");
-  CHECK(parsed(g.published_of("status")[0])["body"]["word"] == "Dormant");
+  CHECK(parsed(g.published_of("status")[0])["body"]["word"] == "Waiting for a character");
   CHECK(parsed(g.published_of("logs")[0])["rows"][0]["line"] == "init state=ready");
   CHECK(g.events.empty());
 

@@ -22,6 +22,7 @@
 #include "en/dk/bnd4.hpp"
 #include "en/dk/caves.hpp"
 #include "en/dk/fights.hpp"
+#include "en/dk/flags.hpp"
 #include "en/dk/game_files.hpp"
 #include "en/dk/heights.hpp"
 #include "en/dk/install.hpp"
@@ -356,8 +357,10 @@ std::unique_ptr<const SharedScript> open_shared(const GameFiles& files) {
   return out;
 }
 
-std::int32_t fights(en_dk_game& game, std::uint32_t map, en_dk_take_fight take, void* context,
-                    en_dk_fight_count& count) {
+// Opens the script of a map, and the one with the events that every map shares, and lets `find` go through them. What is
+// told of every script goes into `count`; `find` answers what it handed over, and what going through the events came to.
+template <class Count, class Find>
+std::int32_t with_script(en_dk_game& game, std::uint32_t map, Count& count, const Find& find) {
   const GameFiles files(game.install, game.oodle.get());
   const auto bytes = files.read(map == EN_DK_NO_MAP ? std::string(kCommonScriptPath) : script_path(map_of(map)));
   if (!bytes) return number_of(bytes.error().kind);
@@ -376,17 +379,45 @@ std::int32_t fights(en_dk_game& game, std::uint32_t map, en_dk_take_fight take, 
   count.shared = static_cast<std::uint32_t>(game.shared->answer);
   const Script* const shared = game.shared->script ? &*game.shared->script : nullptr;
   if (shared != nullptr) count.shared_amiss = shared->amiss();
-  const Fights read = read_fights(*script, shared);
-  count.runs = read.runs, count.lost = read.lost, count.short_of = read.short_of, count.odd = read.odd;
-  count.nameless = read.nameless, count.hidden = read.hidden, count.falls = read.falls;
-  count.cut_short = read.cut_short ? 1 : 0;
-  for (const Fight& f : read.fights) {
-    const std::uint32_t what = f.what == Fight::What::Bar ? EN_DK_FIGHT_BAR : EN_DK_FIGHT_FALL;
-    const en_dk_fight out{what, f.kind, f.event, f.entity, f.number, f.after ? 1u : 0u};
-    ++count.given;
-    if (take(context, &out) != 0) return EN_DK_STOPPED;
-  }
-  return EN_DK_OK;
+  const auto walked = [&count](const Walked& w) {
+    count.runs = w.runs, count.lost = w.lost, count.short_of = w.short_of, count.odd = w.odd;
+    count.cut_short = w.cut_short ? 1 : 0;
+  };
+  return find(*script, shared, walked);
+}
+
+std::int32_t fights(en_dk_game& game, std::uint32_t map, en_dk_take_fight take, void* context,
+                    en_dk_fight_count& count) {
+  return with_script(game, map, count, [&](const Script& script, const Script* shared, const auto& walked) {
+    const Fights read = read_fights(script, shared);
+    walked(read);
+    count.nameless = read.nameless, count.hidden = read.hidden, count.falls = read.falls;
+    for (const Fight& f : read.fights) {
+      const std::uint32_t what = f.what == Fight::What::Bar ? EN_DK_FIGHT_BAR : EN_DK_FIGHT_FALL;
+      const en_dk_fight out{what, f.kind, f.event, f.entity, f.number, f.after ? 1u : 0u};
+      ++count.given;
+      if (take(context, &out) != 0) return EN_DK_STOPPED;
+    }
+    return EN_DK_OK;
+  });
+}
+
+std::int32_t flags(en_dk_game& game, std::uint32_t map, std::span<const std::uint32_t> wanted, en_dk_take_flag take,
+                   void* context, en_dk_flag_count& count) {
+  return with_script(game, map, count, [&](const Script& script, const Script* shared, const auto& walked) {
+    const FlagPlaces read = find_flag_places(script, shared, wanted);
+    walked(read);
+    count.alone = read.alone, count.ranges = read.ranges, count.odd_ranges = read.odd_ranges, count.own = read.own;
+    for (const FlagPlace& f : read.places) {
+      const std::uint32_t how = f.how == FlagPlace::How::Alone   ? EN_DK_FLAG_ALONE
+                                : f.how == FlagPlace::How::Range ? EN_DK_FLAG_RANGE
+                                                                 : EN_DK_FLAG_ONE_OF_RANGE;
+      const en_dk_flag out{f.flag, f.event, f.sets ? 1u : 0u, how, f.kind};
+      ++count.given;
+      if (take(context, &out) != 0) return EN_DK_STOPPED;
+    }
+    return EN_DK_OK;
+  });
 }
 
 }  // namespace
@@ -496,6 +527,18 @@ std::int32_t en_dk_fights(en_dk_game* game, std::uint32_t map, en_dk_take_fight 
   const bool right = game != nullptr && (map < 100'000'000 || map == EN_DK_NO_MAP) && take != nullptr;
   const std::int32_t answer =
       !right ? EN_DK_WRONG_CALL : guarded([&] { return fights(*game, map, take, context, seen); });
+  if (count != nullptr) *count = seen;
+  return answer;
+}
+
+std::int32_t en_dk_flags(en_dk_game* game, std::uint32_t map, const std::uint32_t* wanted, std::uint32_t wanted_count,
+                         en_dk_take_flag take, void* context, en_dk_flag_count* count) {
+  en_dk_flag_count seen{};
+  const bool right = game != nullptr && (map < 100'000'000 || map == EN_DK_NO_MAP) && take != nullptr &&
+                     wanted != nullptr && wanted_count > 0 && wanted_count <= EN_DK_FLAGS_MOST;
+  const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
+    return flags(*game, map, std::span(wanted, wanted_count), take, context, seen);
+  });
   if (count != nullptr) *count = seen;
   return answer;
 }

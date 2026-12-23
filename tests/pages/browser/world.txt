@@ -16,42 +16,16 @@ rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
-  Whether EldenNet is working on this game, what to do if it is not, and what it asked of a model.
-  STATUS
-  State
-  Observing
-  Why
-  AI is paused for this session.
-  EldenNet
-  0.1.0
-  GraceUI
-  0.2.12
-  Game build
-  3.14.15.0, supported
-  This session
-  1 h 5 min
-  Pause AI
-  On, for this session
+  Whether characters can talk with you now, what to do if they can't, and what is happening around you.
+  HOW IT STANDS
+  AI is paused for this session. No model is called until you turn Pause AI off.
   PROBLEMS
   Warning
   The camera: EldenNet stopped reading it after faults.
   Everything else goes on. Restarting the game tries it again.
-  MODEL CALLS
-  The last 20 calls to a model, newest first. A reply's text shows only once it reached the screen.
-  DETAILS
-  TIME JOB PURPOSE SPEAKER MODEL FIRST TOKEN TOTAL OUTCOME
-  1:05:05 Conversation reply Ysolde talker-small waiting
-  1:00:55 Conversation reply Old Bram talker-small 0.64 s 1.72 s shown
-  1:00:42 Conversation reply Old Bram talker-large 2.95 s 4.10 s fallback model
-  1:00:10 Conversation reply Ysolde talker-small 0.70 s 1.30 s not shown
-  0:59:50 Conversation reply Ysolde talker-small 6.00 s timed out
-  0:59:20 Profile drafts profile draft talker-small 0.90 s 3.40 s answered
-  0:58:20 Conversation reply Old Bram talker-small 2.20 s failed
-  0:58:00 Conversation reply Old Bram talker-small 0.61 s 1.54 s shown
-  In the last hour: no own-initiative calls, and 24 of the 600 requests EldenNet may send in an hour.
   NEARBY
   The people you have met who are near you now.
-  NAME NOW DISPOSITION
+  NAME NOW
   Oswin the Lamplighter Here
   HAPPENING NOW
   What you have just seen or felt. Each goes once its moment has passed.
@@ -62,16 +36,18 @@ page home:
   You Mounted
   RECENT EVENTS
   The last ten events you saw for yourself since you loaded in.
-  WHO WHAT PLAY TIME
-  Oswin the Lamplighter Spoke with you 0:12
-  Oswin the Lamplighter Fought beside you 0:11
-  You Won a great fight 0:11
-  You Died 0:10
+  PLAY TIME WHO WHAT
+  12 min Oswin the Lamplighter Spoke with you
+  11 min Oswin the Lamplighter Fought beside you
+  11 min You Won a great fight
+  10 min You Died
+  MODEL CALLS
+  31 calls to a model this session, 3 failed.
   RELATED
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
-  Requests
-  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
+  Payloads
+  What each model call sent and what came back, word for word.
   Logs
   EldenNet's own log of this session, with nothing personal in it.
 page ai.providers:
@@ -83,16 +59,17 @@ page ai.providers:
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   PROVIDERS
   Each key is kept on this PC, sent to its provider alone, and never shown again.
-  PROVIDER KIND SERVER TYPE ADDRESS KEY REQUESTS AT ONCE JSON ANSWERS
+  DETAILS
+  PROVIDER KEY HOW IT STANDS JOBS
   ACTIONS
-  openrouter Cloud OpenAI-compatible https://router.example.invalid/api/v1
+  openrouter
   Set
   Save
-  2 JSON schema Remove
-  spare-cloud Cloud OpenAI-compatible https://spare.example.invalid/v1
+  Cooling down, 42 s left Conversation, Quick lines, Prepared lines, Memory, Self-test Remove
+  spare-cloud
   Refused
   Save
-  2 JSON schema Remove
+  Failing: it refused its key None Remove
   Preset
   Lives in Models
   Cloud budget, on OpenRouter
@@ -110,10 +87,6 @@ page ai.providers:
   Failed
   spare-cloud
   Refused the key.
-  HEALTH
-  PROVIDER STATE LAST ANSWERED JOBS
-  openrouter Cooling down, 42 s left 0:11:40 Conversation, Quick lines, Prepared lines, Memory, Self-test
-  spare-cloud Failing: it refused its key Not this session None
   RELATED
   Models
   Which model does each job, and the preset that sets them all.
@@ -131,110 +104,20 @@ page ai.models:
   Cloud, on NanoGPT
   Custom
   CONVERSATION
-  dialogue
   Cooling down
-  Replies when you talk to a character. Its limits are the same in every preset.
-  Conversation's provider
-  From the next request
-  Default
-  openrouter
-  Conversation's model
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Conversation's fallback provider
-  From the next request
-  Default
-  openrouter
-  Conversation's fallback
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Longest answer
-  140 tokens
-  Temperature
-  0.8
-  First token within
-  6 s, 10 s on a local server
-  Whole answer within
-  20 s
-  Retries
-  None
+  Replies when you talk to a character.
+  talker-small on openrouter; if it fails, talker-large.
+  Advanced
   QUICK LINES
-  bark_live
   Cooling down
-  Short lines said in the moment, such as the answer when you call out to someone. Its limits are the same in every preset.
-  Quick lines' provider
-  From the next request
-  Default
-  openrouter
-  Quick lines' model
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Quick lines' fallback provider
-  From the next request
-  Default
-  openrouter
-  Quick lines' fallback
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Longest answer
-  32 tokens
-  Temperature
-  0.9
-  First token within
-  1.5 s
-  Whole answer within
-  3 s
-  Retries
-  None
+  Short lines said in the moment, such as the answer when you call out to someone.
+  talker-small on openrouter.
+  Advanced
   PREPARED LINES
-  bark_pool
   Prepare lines now
   Cooling down
-  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset.
-  Prepared lines' provider
-  From the next request
-  Default
-  openrouter
-  Prepared lines' model
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Prepared lines' fallback provider
-  From the next request
-  Default
-  openrouter
-  Prepared lines' fallback
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
+  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
+  pool-flash on openrouter.
   Prepared-line batches per session
   From the next request
   60
@@ -243,94 +126,19 @@ page ai.models:
   Gate warden 2 18
   Lamp pilgrim 1 9
   Reed scavenger Not met this session
-  Longest answer
-  600 tokens
-  Temperature
-  1
-  First token within
-  15 s
-  Whole answer within
-  60 s
-  Retries
-  1
+  Advanced
   MEMORY
-  memory
   Cooling down
-  Writes what characters remember of what happened. Its limits are the same in every preset.
-  Memory's provider
-  From the next request
-  Default
-  openrouter
-  Memory's model
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Memory's fallback provider
-  From the next request
-  Default
-  openrouter
-  Memory's fallback
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Longest answer
-  500 tokens
-  Temperature
-  0.3
-  First token within
-  20 s
-  Whole answer within
-  60 s
-  Retries
-  2
+  Writes what characters remember of what happened.
+  keeper-large on openrouter.
+  Advanced
   SELF-TEST
-  selftest
   Cooling down
-  What the self-test measures. Its limits are the same in every preset.
-  Self-test's provider
-  From the next request
-  Default
-  openrouter
-  Self-test's model
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Self-test's fallback provider
-  From the next request
-  Default
-  openrouter
-  Self-test's fallback
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Models
-  Same as Conversation
-  Longest answer
-  32 tokens
-  Temperature
-  0
-  First token within
-  10 s
-  Whole answer within
-  20 s
-  Retries
-  None
+  What the self-test measures.
+  As Conversation: talker-small on openrouter; if it fails, talker-large.
+  Advanced
+  LIMITS
+  How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset.
   RELATED
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
@@ -342,33 +150,17 @@ page ai.selftest:
   Does the model answer fast enough, and in the form EldenNet needs?
   NOW
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
-  VERDICT
-  Quick: the first words of a reply come in about 0.67 s.
-  STEPS
+  THE LAST RUN
+  Quick: talker-small on openrouter answers soon enough for a conversation.
   Passed
   Reaches openrouter
   Lists 214 models, every job's model among them.
   Passed
   A short reply
-  Answered and streamed its reply.
+  The first words show after about 0.67 s. It writes 61 tokens a second.
   Passed
   An answer in JSON
   Answered with the object asked for.
-  FIGURES
-  Model
-  talker-small
-  Provider
-  openrouter
-  First token
-  0.42 s
-  Tokens per second
-  61
-  First page, estimated
-  0.67 s
-  JSON check
-  Passed
-  Run at
-  0:11:30
   EARLIER RUNS THIS SESSION
   TIME MODEL VERDICT
   0:10:10 talker-small Acceptable
@@ -393,11 +185,11 @@ page ai.requests:
   1,322
   FAILURES
   3
-  OWN-INITIATIVE THIS HOUR
+  UNASKED LINES, THIS HOUR
   0
-  COST REPORTED
-  0.0187 by 19 calls
-  In the last hour: no own-initiative calls, and 24 of the 600 requests EldenNet may send in an hour.
+  COST, BY THE PROVIDER
+  0.0187 for 19 calls
+  In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.
   CALLS
   Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
   Job
@@ -478,15 +270,8 @@ page characters.playthrough:
   PEOPLE MET
   Oswin the Lamplighter
   Here now
-  STATUS
-  Status
-  Here now
-  Last met
-  At 0:12 of play
-  First met
-  At 0:12 of play
-  Times met
-  1
+  HOW THEY ARE
+  Here now. Met once, after 12 min of play.
   HAS HEARD OF
   What has changed in the land, as far as word of it has come to them. History › World tells each change.
   The fall of the tower's keeper
@@ -507,7 +292,7 @@ page history.events:
   What you saw happen on this journey, as EldenNet recorded it.
   WHAT HAPPENED
   Newest first, the last 500 you saw or felt yourself. What people said is under Conversations.
-  Sort
+  Kind
   All
   Fights and deaths
   Journey
@@ -521,28 +306,29 @@ page history.events:
   Began a great fight
   Fought beside you
   Rested at a grace
-  WHO WHAT PLAY TIME SORT HOW SURE WHO ELSE KNOWS
-  You Left a great fight 0:11 Fights and deaths Certain Oswin the Lamplighter
-  You Began a great fight 0:11 Fights and deaths Certain Oswin the Lamplighter
-  Oswin the Lamplighter Fought beside you 0:11 Fights and deaths Likely
-  You Rested at a grace 0:10 Journey Certain
+  PLAY TIME WHO WHAT KIND WHO ELSE KNOWS
+  11 min You Left a great fight Fights and deaths Oswin the Lamplighter
+  11 min You Began a great fight Fights and deaths Oswin the Lamplighter
+  11 min Oswin the Lamplighter Fought beside you Fights and deaths LIKELY
+  10 min You Rested at a grace Journey
   RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Event monitor
-  What EldenNet noticed around you and what it decided: why a line did or did not play.
+  What EldenNet decided about each line somebody had a mind to say: why it did or did not play.
   Reactions
   The moments people react to, and how long each waits before the next.
 page history.conversations:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   CONVERSATIONS
+  OSWIN THE LAMPLIGHTER
+  11 min
   Oswin the Lamplighter
-  At 0:11 of play
   WHAT WAS SAID
   WHO LINE WHEN
-  You Is the lamp yours? 0:11
-  Oswin the Lamplighter It keeps me as I keep it. 0:11
+  You Is the lamp yours? 11 min
+  Oswin the Lamplighter It keeps me as I keep it. 11 min
   RELATED
   Memories
   What each character remembers of this journey. You can also make them forget it here.
@@ -556,37 +342,27 @@ page history.memories:
   Oswin the Lamplighter
   No keepsakes
   THEIR JOURNAL
-  Their journal
   Nothing written yet.
+  BETWEEN YOU
   Last met
-  At 0:12 of play
+  After 12 min of play
   First met
-  At 0:12 of play
+  After 12 min of play
   Times met
   1
+  Memory work
+  One more is being written.
   KEEPSAKES
   What they keep of this journey, at most eight; the protected one is never pushed out.
   No keepsake yet.
-  MEMORY WORK
-  Memory work
-  One waiting
   FORGET
   A backup is taken first, and it keeps what was forgotten until three newer backups replace it.
   WHAT GOES
   ACTIONS
   Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this character
   BACKUPS
-  Characters keep no diaries in this version.
-  Backups
-  3
-  Newest
-  27 November 2026, 14:05
-  Then
-  26 November 2026, 09:40
-  Then
-  25 November 2026, 21:02
-  What a backup holds
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
+  3 backups, the newest of 27 November 2026, 14:05.
   RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
@@ -606,16 +382,10 @@ page history.world:
   The road through the marsh has gone under, and nobody walks it.
   WHO HAS HEARD
   The people you have met on this journey. Word travels by who they are and where they live.
-  Who
-  All
-  Oswin the Lamplighter
-  Of what
-  All
   The fall of the tower's keeper
+  Believed by Oswin the Lamplighter.
   The marsh road under water
-  WHO OF WHAT HOW SURE THEY ARE
-  Oswin the Lamplighter The fall of the tower's keeper Believes it
-  Oswin the Lamplighter The marsh road under water Has heard talk of it
+  Heard as talk by Oswin the Lamplighter.
   RELATED
   Named NPCs
   Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
@@ -721,42 +491,16 @@ rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
-  Whether EldenNet is working on this game, what to do if it is not, and what it asked of a model.
-  STATUS
-  State
-  Observing
-  Why
-  AI is paused for this session.
-  EldenNet
-  0.1.0
-  GraceUI
-  0.2.12
-  Game build
-  3.14.15.0, supported
-  This session
-  1 h 5 min
-  Pause AI
-  On, for this session
+  Whether characters can talk with you now, what to do if they can't, and what is happening around you.
+  HOW IT STANDS
+  AI is paused for this session. No model is called until you turn Pause AI off.
   PROBLEMS
   Warning
   The camera: EldenNet stopped reading it after faults.
   Everything else goes on. Restarting the game tries it again.
-  MODEL CALLS
-  The last 20 calls to a model, newest first. A reply's text shows only once it reached the screen.
-  DETAILS
-  TIME JOB PURPOSE SPEAKER MODEL FIRST TOKEN TOTAL OUTCOME
-  1:05:05 Conversation reply Ysolde talker-small waiting
-  1:00:55 Conversation reply Old Bram talker-small 0.64 s 1.72 s shown
-  1:00:42 Conversation reply Old Bram talker-large 2.95 s 4.10 s fallback model
-  1:00:10 Conversation reply Ysolde talker-small 0.70 s 1.30 s not shown
-  0:59:50 Conversation reply Ysolde talker-small 6.00 s timed out
-  0:59:20 Profile drafts profile draft talker-small 0.90 s 3.40 s answered
-  0:58:20 Conversation reply Old Bram talker-small 2.20 s failed
-  0:58:00 Conversation reply Old Bram talker-small 0.61 s 1.54 s shown
-  In the last hour: no own-initiative calls, and 24 of the 600 requests EldenNet may send in an hour.
   NEARBY
   The people you have met who are near you now.
-  NAME NOW DISPOSITION
+  NAME NOW
   Oswin the Lamplighter Here
   HAPPENING NOW
   What you have just seen or felt. Each goes once its moment has passed.
@@ -767,16 +511,18 @@ page home:
   You Mounted
   RECENT EVENTS
   The last ten events you saw for yourself since you loaded in.
-  WHO WHAT PLAY TIME
-  Oswin the Lamplighter Spoke with you 0:12
-  Oswin the Lamplighter Fought beside you 0:11
-  You Won a great fight 0:11
-  You Died 0:10
+  PLAY TIME WHO WHAT
+  12 min Oswin the Lamplighter Spoke with you
+  11 min Oswin the Lamplighter Fought beside you
+  11 min You Won a great fight
+  10 min You Died
+  MODEL CALLS
+  31 calls to a model this session, 3 failed.
   RELATED
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
-  Requests
-  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
+  Payloads
+  What each model call sent and what came back, word for word.
   Logs
   EldenNet's own log of this session, with nothing personal in it.
 page ai.providers:
@@ -788,16 +534,17 @@ page ai.providers:
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   PROVIDERS
   Each key is kept on this PC, sent to its provider alone, and never shown again.
-  PROVIDER KIND SERVER TYPE ADDRESS KEY REQUESTS AT ONCE JSON ANSWERS
+  DETAILS
+  PROVIDER KEY HOW IT STANDS JOBS
   ACTIONS
-  openrouter Cloud OpenAI-compatible https://router.example.invalid/api/v1
+  openrouter
   Set
   Save
-  2 JSON schema Remove
-  spare-cloud Cloud OpenAI-compatible https://spare.example.invalid/v1
+  Cooling down, 42 s left Conversation, Quick lines, Prepared lines, Memory, Self-test Remove
+  spare-cloud
   Refused
   Save
-  2 JSON schema Remove
+  Failing: it refused its key None Remove
   Preset
   Lives in Models
   Cloud budget, on OpenRouter
@@ -815,10 +562,6 @@ page ai.providers:
   Failed
   spare-cloud
   Refused the key.
-  HEALTH
-  PROVIDER STATE LAST ANSWERED JOBS
-  openrouter Cooling down, 42 s left 0:11:40 Conversation, Quick lines, Prepared lines, Memory, Self-test
-  spare-cloud Failing: it refused its key Not this session None
   RELATED
   Models
   Which model does each job, and the preset that sets them all.
@@ -836,110 +579,20 @@ page ai.models:
   Cloud, on NanoGPT
   Custom
   CONVERSATION
-  dialogue
   Cooling down
-  Replies when you talk to a character. Its limits are the same in every preset.
-  Conversation's provider
-  From the next request
-  Default
-  openrouter
-  Conversation's model
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Conversation's fallback provider
-  From the next request
-  Default
-  openrouter
-  Conversation's fallback
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Longest answer
-  140 tokens
-  Temperature
-  0.8
-  First token within
-  6 s, 10 s on a local server
-  Whole answer within
-  20 s
-  Retries
-  None
+  Replies when you talk to a character.
+  talker-small on openrouter; if it fails, talker-large.
+  Advanced
   QUICK LINES
-  bark_live
   Cooling down
-  Short lines said in the moment, such as the answer when you call out to someone. Its limits are the same in every preset.
-  Quick lines' provider
-  From the next request
-  Default
-  openrouter
-  Quick lines' model
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Quick lines' fallback provider
-  From the next request
-  Default
-  openrouter
-  Quick lines' fallback
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Longest answer
-  32 tokens
-  Temperature
-  0.9
-  First token within
-  1.5 s
-  Whole answer within
-  3 s
-  Retries
-  None
+  Short lines said in the moment, such as the answer when you call out to someone.
+  talker-small on openrouter.
+  Advanced
   PREPARED LINES
-  bark_pool
   Prepare lines now
   Cooling down
-  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset.
-  Prepared lines' provider
-  From the next request
-  Default
-  openrouter
-  Prepared lines' model
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Prepared lines' fallback provider
-  From the next request
-  Default
-  openrouter
-  Prepared lines' fallback
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
+  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
+  pool-flash on openrouter.
   Prepared-line batches per session
   From the next request
   60
@@ -948,94 +601,19 @@ page ai.models:
   Gate warden 2 18
   Lamp pilgrim 1 9
   Reed scavenger Not met this session
-  Longest answer
-  600 tokens
-  Temperature
-  1
-  First token within
-  15 s
-  Whole answer within
-  60 s
-  Retries
-  1
+  Advanced
   MEMORY
-  memory
   Cooling down
-  Writes what characters remember of what happened. Its limits are the same in every preset.
-  Memory's provider
-  From the next request
-  Default
-  openrouter
-  Memory's model
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Memory's fallback provider
-  From the next request
-  Default
-  openrouter
-  Memory's fallback
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Longest answer
-  500 tokens
-  Temperature
-  0.3
-  First token within
-  20 s
-  Whole answer within
-  60 s
-  Retries
-  2
+  Writes what characters remember of what happened.
+  keeper-large on openrouter.
+  Advanced
   SELF-TEST
-  selftest
   Cooling down
-  What the self-test measures. Its limits are the same in every preset.
-  Self-test's provider
-  From the next request
-  Default
-  openrouter
-  Self-test's model
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Self-test's fallback provider
-  From the next request
-  Default
-  openrouter
-  Self-test's fallback
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Models
-  Same as Conversation
-  Longest answer
-  32 tokens
-  Temperature
-  0
-  First token within
-  10 s
-  Whole answer within
-  20 s
-  Retries
-  None
+  What the self-test measures.
+  As Conversation: talker-small on openrouter; if it fails, talker-large.
+  Advanced
+  LIMITS
+  How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset.
   RELATED
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
@@ -1047,33 +625,17 @@ page ai.selftest:
   Does the model answer fast enough, and in the form EldenNet needs?
   NOW
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
-  VERDICT
-  Quick: the first words of a reply come in about 0.67 s.
-  STEPS
+  THE LAST RUN
+  Quick: talker-small on openrouter answers soon enough for a conversation.
   Passed
   Reaches openrouter
   Lists 214 models, every job's model among them.
   Passed
   A short reply
-  Answered and streamed its reply.
+  The first words show after about 0.67 s. It writes 61 tokens a second.
   Passed
   An answer in JSON
   Answered with the object asked for.
-  FIGURES
-  Model
-  talker-small
-  Provider
-  openrouter
-  First token
-  0.42 s
-  Tokens per second
-  61
-  First page, estimated
-  0.67 s
-  JSON check
-  Passed
-  Run at
-  0:11:30
   EARLIER RUNS THIS SESSION
   TIME MODEL VERDICT
   0:10:10 talker-small Acceptable
@@ -1098,11 +660,11 @@ page ai.requests:
   1,322
   FAILURES
   3
-  OWN-INITIATIVE THIS HOUR
+  UNASKED LINES, THIS HOUR
   0
-  COST REPORTED
-  0.0187 by 19 calls
-  In the last hour: no own-initiative calls, and 24 of the 600 requests EldenNet may send in an hour.
+  COST, BY THE PROVIDER
+  0.0187 for 19 calls
+  In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.
   CALLS
   Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
   Job
@@ -1183,15 +745,8 @@ page characters.playthrough:
   PEOPLE MET
   Oswin the Lamplighter
   Here now
-  STATUS
-  Status
-  Here now
-  Last met
-  At 0:12 of play
-  First met
-  At 0:12 of play
-  Times met
-  1
+  HOW THEY ARE
+  Here now. Met once, after 12 min of play.
   HAS HEARD OF
   What has changed in the land, as far as word of it has come to them. History › World tells each change.
   The fall of the tower's keeper
@@ -1212,7 +767,7 @@ page history.events:
   What you saw happen on this journey, as EldenNet recorded it.
   WHAT HAPPENED
   Newest first, the last 500 you saw or felt yourself. What people said is under Conversations.
-  Sort
+  Kind
   All
   Fights and deaths
   Journey
@@ -1226,28 +781,29 @@ page history.events:
   Began a great fight
   Fought beside you
   Rested at a grace
-  WHO WHAT PLAY TIME SORT HOW SURE WHO ELSE KNOWS
-  You Left a great fight 0:11 Fights and deaths Certain Oswin the Lamplighter
-  You Began a great fight 0:11 Fights and deaths Certain Oswin the Lamplighter
-  Oswin the Lamplighter Fought beside you 0:11 Fights and deaths Likely
-  You Rested at a grace 0:10 Journey Certain
+  PLAY TIME WHO WHAT KIND WHO ELSE KNOWS
+  11 min You Left a great fight Fights and deaths Oswin the Lamplighter
+  11 min You Began a great fight Fights and deaths Oswin the Lamplighter
+  11 min Oswin the Lamplighter Fought beside you Fights and deaths LIKELY
+  10 min You Rested at a grace Journey
   RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Event monitor
-  What EldenNet noticed around you and what it decided: why a line did or did not play.
+  What EldenNet decided about each line somebody had a mind to say: why it did or did not play.
   Reactions
   The moments people react to, and how long each waits before the next.
 page history.conversations:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   CONVERSATIONS
+  OSWIN THE LAMPLIGHTER
+  11 min
   Oswin the Lamplighter
-  At 0:11 of play
   WHAT WAS SAID
   WHO LINE WHEN
-  You Is the lamp yours? 0:11
-  Oswin the Lamplighter It keeps me as I keep it. 0:11
+  You Is the lamp yours? 11 min
+  Oswin the Lamplighter It keeps me as I keep it. 11 min
   RELATED
   Memories
   What each character remembers of this journey. You can also make them forget it here.
@@ -1261,37 +817,27 @@ page history.memories:
   Oswin the Lamplighter
   No keepsakes
   THEIR JOURNAL
-  Their journal
   Nothing written yet.
+  BETWEEN YOU
   Last met
-  At 0:12 of play
+  After 12 min of play
   First met
-  At 0:12 of play
+  After 12 min of play
   Times met
   1
+  Memory work
+  One more is being written.
   KEEPSAKES
   What they keep of this journey, at most eight; the protected one is never pushed out.
   No keepsake yet.
-  MEMORY WORK
-  Memory work
-  One waiting
   FORGET
   A backup is taken first, and it keeps what was forgotten until three newer backups replace it.
   WHAT GOES
   ACTIONS
   Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this character
   BACKUPS
-  Characters keep no diaries in this version.
-  Backups
-  3
-  Newest
-  27 November 2026, 14:05
-  Then
-  26 November 2026, 09:40
-  Then
-  25 November 2026, 21:02
-  What a backup holds
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
+  3 backups, the newest of 27 November 2026, 14:05.
   RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
@@ -1311,16 +857,10 @@ page history.world:
   The road through the marsh has gone under, and nobody walks it.
   WHO HAS HEARD
   The people you have met on this journey. Word travels by who they are and where they live.
-  Who
-  All
-  Oswin the Lamplighter
-  Of what
-  All
   The fall of the tower's keeper
+  Believed by Oswin the Lamplighter.
   The marsh road under water
-  WHO OF WHAT HOW SURE THEY ARE
-  Oswin the Lamplighter The fall of the tower's keeper Believes it
-  Oswin the Lamplighter The marsh road under water Has heard talk of it
+  Heard as talk by Oswin the Lamplighter.
   RELATED
   Named NPCs
   Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
@@ -1433,42 +973,16 @@ rail: Content packs (icon cube): content
 page home:
   Home
   Pause AI
-  Whether EldenNet is working on this game, what to do if it is not, and what it asked of a model.
-  STATUS
-  State
-  Observing
-  Why
-  AI is paused for this session.
-  EldenNet
-  0.1.0
-  GraceUI
-  0.2.12
-  Game build
-  3.14.15.0, supported
-  This session
-  1 h 5 min
-  Pause AI
-  On, for this session
+  Whether characters can talk with you now, what to do if they can't, and what is happening around you.
+  HOW IT STANDS
+  AI is paused for this session. No model is called until you turn Pause AI off.
   PROBLEMS
   Warning
   The camera: EldenNet stopped reading it after faults.
   Everything else goes on. Restarting the game tries it again.
-  MODEL CALLS
-  The last 20 calls to a model, newest first. A reply's text shows only once it reached the screen.
-  DETAILS
-  TIME JOB PURPOSE SPEAKER MODEL FIRST TOKEN TOTAL OUTCOME
-  1:05:05 Conversation reply Ysolde talker-small waiting
-  1:00:55 Conversation reply Old Bram talker-small 0.64 s 1.72 s shown
-  1:00:42 Conversation reply Old Bram talker-large 2.95 s 4.10 s fallback model
-  1:00:10 Conversation reply Ysolde talker-small 0.70 s 1.30 s not shown
-  0:59:50 Conversation reply Ysolde talker-small 6.00 s timed out
-  0:59:20 Profile drafts profile draft talker-small 0.90 s 3.40 s answered
-  0:58:20 Conversation reply Old Bram talker-small 2.20 s failed
-  0:58:00 Conversation reply Old Bram talker-small 0.61 s 1.54 s shown
-  In the last hour: no own-initiative calls, and 24 of the 600 requests EldenNet may send in an hour.
   NEARBY
   The people you have met who are near you now.
-  NAME NOW DISPOSITION
+  NAME NOW
   Oswin the Lamplighter Here
   HAPPENING NOW
   What you have just seen or felt. Each goes once its moment has passed.
@@ -1479,16 +993,18 @@ page home:
   You Mounted
   RECENT EVENTS
   The last ten events you saw for yourself since you loaded in.
-  WHO WHAT PLAY TIME
-  Oswin the Lamplighter Spoke with you 0:12
-  Oswin the Lamplighter Fought beside you 0:11
-  You Won a great fight 0:11
-  You Died 0:10
+  PLAY TIME WHO WHAT
+  12 min Oswin the Lamplighter Spoke with you
+  11 min Oswin the Lamplighter Fought beside you
+  11 min You Won a great fight
+  10 min You Died
+  MODEL CALLS
+  31 calls to a model this session, 3 failed.
   RELATED
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
-  Requests
-  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
+  Payloads
+  What each model call sent and what came back, word for word.
   Logs
   EldenNet's own log of this session, with nothing personal in it.
 page ai.providers:
@@ -1500,16 +1016,17 @@ page ai.providers:
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   PROVIDERS
   Each key is kept on this PC, sent to its provider alone, and never shown again.
-  PROVIDER KIND SERVER TYPE ADDRESS KEY REQUESTS AT ONCE JSON ANSWERS
+  DETAILS
+  PROVIDER KEY HOW IT STANDS JOBS
   ACTIONS
-  openrouter Cloud OpenAI-compatible https://router.example.invalid/api/v1
+  openrouter
   Set
   Save
-  2 JSON schema Remove
-  spare-cloud Cloud OpenAI-compatible https://spare.example.invalid/v1
+  Cooling down, 42 s left Conversation, Quick lines, Prepared lines, Memory, Self-test Remove
+  spare-cloud
   Refused
   Save
-  2 JSON schema Remove
+  Failing: it refused its key None Remove
   Preset
   Lives in Models
   Cloud budget, on OpenRouter
@@ -1527,10 +1044,6 @@ page ai.providers:
   Failed
   spare-cloud
   Refused the key.
-  HEALTH
-  PROVIDER STATE LAST ANSWERED JOBS
-  openrouter Cooling down, 42 s left 0:11:40 Conversation, Quick lines, Prepared lines, Memory, Self-test
-  spare-cloud Failing: it refused its key Not this session None
   RELATED
   Models
   Which model does each job, and the preset that sets them all.
@@ -1548,110 +1061,20 @@ page ai.models:
   Cloud, on NanoGPT
   Custom
   CONVERSATION
-  dialogue
   Cooling down
-  Replies when you talk to a character. Its limits are the same in every preset.
-  Conversation's provider
-  From the next request
-  Default
-  openrouter
-  Conversation's model
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Conversation's fallback provider
-  From the next request
-  Default
-  openrouter
-  Conversation's fallback
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Longest answer
-  140 tokens
-  Temperature
-  0.8
-  First token within
-  6 s, 10 s on a local server
-  Whole answer within
-  20 s
-  Retries
-  None
+  Replies when you talk to a character.
+  talker-small on openrouter; if it fails, talker-large.
+  Advanced
   QUICK LINES
-  bark_live
   Cooling down
-  Short lines said in the moment, such as the answer when you call out to someone. Its limits are the same in every preset.
-  Quick lines' provider
-  From the next request
-  Default
-  openrouter
-  Quick lines' model
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Quick lines' fallback provider
-  From the next request
-  Default
-  openrouter
-  Quick lines' fallback
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Longest answer
-  32 tokens
-  Temperature
-  0.9
-  First token within
-  1.5 s
-  Whole answer within
-  3 s
-  Retries
-  None
+  Short lines said in the moment, such as the answer when you call out to someone.
+  talker-small on openrouter.
+  Advanced
   PREPARED LINES
-  bark_pool
   Prepare lines now
   Cooling down
-  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset.
-  Prepared lines' provider
-  From the next request
-  Default
-  openrouter
-  Prepared lines' model
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Prepared lines' fallback provider
-  From the next request
-  Default
-  openrouter
-  Prepared lines' fallback
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
+  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
+  pool-flash on openrouter.
   Prepared-line batches per session
   From the next request
   60
@@ -1660,94 +1083,19 @@ page ai.models:
   Gate warden 2 18
   Lamp pilgrim 1 9
   Reed scavenger Not met this session
-  Longest answer
-  600 tokens
-  Temperature
-  1
-  First token within
-  15 s
-  Whole answer within
-  60 s
-  Retries
-  1
+  Advanced
   MEMORY
-  memory
   Cooling down
-  Writes what characters remember of what happened. Its limits are the same in every preset.
-  Memory's provider
-  From the next request
-  Default
-  openrouter
-  Memory's model
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Memory's fallback provider
-  From the next request
-  Default
-  openrouter
-  Memory's fallback
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Longest answer
-  500 tokens
-  Temperature
-  0.3
-  First token within
-  20 s
-  Whole answer within
-  60 s
-  Retries
-  2
+  Writes what characters remember of what happened.
+  keeper-large on openrouter.
+  Advanced
   SELF-TEST
-  selftest
   Cooling down
-  What the self-test measures. Its limits are the same in every preset.
-  Self-test's provider
-  From the next request
-  Default
-  openrouter
-  Self-test's model
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Self-test's fallback provider
-  From the next request
-  Default
-  openrouter
-  Self-test's fallback
-  From the next request
-  Default
-  talker-small
-  talker-large
-  pool-flash
-  keeper-large
-  keeper-small
-  Models
-  Same as Conversation
-  Longest answer
-  32 tokens
-  Temperature
-  0
-  First token within
-  10 s
-  Whole answer within
-  20 s
-  Retries
-  None
+  What the self-test measures.
+  As Conversation: talker-small on openrouter; if it fails, talker-large.
+  Advanced
+  LIMITS
+  How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset.
   RELATED
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
@@ -1759,33 +1107,17 @@ page ai.selftest:
   Does the model answer fast enough, and in the form EldenNet needs?
   NOW
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
-  VERDICT
-  Quick: the first words of a reply come in about 0.67 s.
-  STEPS
+  THE LAST RUN
+  Quick: talker-small on openrouter answers soon enough for a conversation.
   Passed
   Reaches openrouter
   Lists 214 models, every job's model among them.
   Passed
   A short reply
-  Answered and streamed its reply.
+  The first words show after about 0.67 s. It writes 61 tokens a second.
   Passed
   An answer in JSON
   Answered with the object asked for.
-  FIGURES
-  Model
-  talker-small
-  Provider
-  openrouter
-  First token
-  0.42 s
-  Tokens per second
-  61
-  First page, estimated
-  0.67 s
-  JSON check
-  Passed
-  Run at
-  0:11:30
   EARLIER RUNS THIS SESSION
   TIME MODEL VERDICT
   0:10:10 talker-small Acceptable
@@ -1810,11 +1142,11 @@ page ai.requests:
   1,322
   FAILURES
   3
-  OWN-INITIATIVE THIS HOUR
+  UNASKED LINES, THIS HOUR
   0
-  COST REPORTED
-  0.0187 by 19 calls
-  In the last hour: no own-initiative calls, and 24 of the 600 requests EldenNet may send in an hour.
+  COST, BY THE PROVIDER
+  0.0187 for 19 calls
+  In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.
   CALLS
   Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
   Job
@@ -1897,15 +1229,8 @@ page characters.playthrough:
   PEOPLE MET
   Oswin the Lamplighter
   Here now
-  STATUS
-  Status
-  Here now
-  Last met
-  At 0:12 of play
-  First met
-  At 0:12 of play
-  Times met
-  1
+  HOW THEY ARE
+  Here now. Met once, after 12 min of play.
   HAS HEARD OF
   What has changed in the land, as far as word of it has come to them. History › World tells each change.
   The fall of the tower's keeper
@@ -1926,7 +1251,7 @@ page history.events:
   What you saw happen on this journey, as EldenNet recorded it.
   WHAT HAPPENED
   Newest first, the last 500 you saw or felt yourself. What people said is under Conversations.
-  Sort
+  Kind
   All
   Fights and deaths
   Journey
@@ -1940,28 +1265,29 @@ page history.events:
   Began a great fight
   Fought beside you
   Rested at a grace
-  WHO WHAT PLAY TIME SORT HOW SURE WHO ELSE KNOWS
-  You Left a great fight 0:11 Fights and deaths Certain Oswin the Lamplighter
-  You Began a great fight 0:11 Fights and deaths Certain Oswin the Lamplighter
-  Oswin the Lamplighter Fought beside you 0:11 Fights and deaths Likely
-  You Rested at a grace 0:10 Journey Certain
+  PLAY TIME WHO WHAT KIND WHO ELSE KNOWS
+  11 min You Left a great fight Fights and deaths Oswin the Lamplighter
+  11 min You Began a great fight Fights and deaths Oswin the Lamplighter
+  11 min Oswin the Lamplighter Fought beside you Fights and deaths LIKELY
+  10 min You Rested at a grace Journey
   RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   Event monitor
-  What EldenNet noticed around you and what it decided: why a line did or did not play.
+  What EldenNet decided about each line somebody had a mind to say: why it did or did not play.
   Reactions
   The moments people react to, and how long each waits before the next.
 page history.conversations:
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
   CONVERSATIONS
+  OSWIN THE LAMPLIGHTER
+  11 min
   Oswin the Lamplighter
-  At 0:11 of play
   WHAT WAS SAID
   WHO LINE WHEN
-  You Is the lamp yours? 0:11
-  Oswin the Lamplighter It keeps me as I keep it. 0:11
+  You Is the lamp yours? 11 min
+  Oswin the Lamplighter It keeps me as I keep it. 11 min
   RELATED
   Memories
   What each character remembers of this journey. You can also make them forget it here.
@@ -1975,37 +1301,27 @@ page history.memories:
   Oswin the Lamplighter
   No keepsakes
   THEIR JOURNAL
-  Their journal
   Nothing written yet.
+  BETWEEN YOU
   Last met
-  At 0:12 of play
+  After 12 min of play
   First met
-  At 0:12 of play
+  After 12 min of play
   Times met
   1
+  Memory work
+  One more is being written.
   KEEPSAKES
   What they keep of this journey, at most eight; the protected one is never pushed out.
   No keepsake yet.
-  MEMORY WORK
-  Memory work
-  One waiting
   FORGET
   A backup is taken first, and it keeps what was forgotten until three newer backups replace it.
   WHAT GOES
   ACTIONS
   Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this character
   BACKUPS
-  Characters keep no diaries in this version.
-  Backups
-  3
-  Newest
-  27 November 2026, 14:05
-  Then
-  26 November 2026, 09:40
-  Then
-  25 November 2026, 21:02
-  What a backup holds
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
+  3 backups, the newest of 27 November 2026, 14:05.
   RELATED
   Conversations
   Every conversation you had with a named character on this journey, as it was shown.
@@ -2025,16 +1341,10 @@ page history.world:
   The road through the marsh has gone under, and nobody walks it.
   WHO HAS HEARD
   The people you have met on this journey. Word travels by who they are and where they live.
-  Who
-  All
-  Oswin the Lamplighter
-  Of what
-  All
   The fall of the tower's keeper
+  Believed by Oswin the Lamplighter.
   The marsh road under water
-  WHO OF WHAT HOW SURE THEY ARE
-  Oswin the Lamplighter The fall of the tower's keeper Believes it
-  Oswin the Lamplighter The marsh road under water Has heard talk of it
+  Heard as talk by Oswin the Lamplighter.
   RELATED
   Named NPCs
   Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.

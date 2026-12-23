@@ -144,7 +144,7 @@ TEST_CASE("each purpose and outcome has PAGES' words, and each its own name") {
     words.insert(proto::words(static_cast<CallPurpose>(i)));
     names.insert(proto::to_string(static_cast<CallPurpose>(i)));
   }
-  CHECK(words == std::set<std::string>{"reply", "own-initiative line", "call-out reply", "prepared-line batch",
+  CHECK(words == std::set<std::string>{"reply", "unasked line", "call-out reply", "prepared-line batch",
                                        "memory work", "self-test", "model list", "profile draft", "decision"});
   CHECK(names.size() == proto::kCallPurposes);
   words.clear();

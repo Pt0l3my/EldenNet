@@ -318,7 +318,6 @@ TEST_CASE("pacer: a refusal names its rule and when that rule lets go by itself"
   Pacing pace;
   pace.gap_s = 6;
   pace.group_gap_s = 12;
-  pace.window_s = 60;
   pace.fight_max = 2;
   p.set(pace);
   const auto ask = [](std::string key, std::uint64_t group, std::uint64_t speaker) {

@@ -82,7 +82,6 @@ TEST_CASE("event monitor: nothing tells of a person not met, nor that somebody h
   f.fates = {x};
   CHECK(decisions_body(&f)["rows"].empty());
   CHECK(decisions_body(nullptr)["rows"].empty());
-  CHECK(events_body(nullptr)["rows"].empty());
 }
 
 TEST_CASE("event monitor: every reason a rule can give has words, and none is an id") {
@@ -102,16 +101,3 @@ TEST_CASE("event monitor: every reason a rule can give has words, and none is an
   CHECK(reason_words("pace:gap", 121'000) == "Too soon after the last line (3 min left)");
 }
 
-TEST_CASE("event monitor: the events, both kinds in one list, as Home words them") {
-  const json rows = MemoryPages::body(kEventsTopic, &world())["rows"];
-  REQUIRE(rows.size() == 4);  // the ferry warden's first sight is left out
-  CHECK(rows[0]["what"] == "Struck you");
-  CHECK(rows[1]["who"] == "Someone");
-  CHECK(rows[2]["what"] == "Spoke with you");
-  CHECK(rows[3]["what"] == "Died");
-  // The three sorts of History › Events, for the filter.
-  CHECK(rows[0]["sort"] == "Fights and deaths");
-  CHECK(rows[2]["sort"] == "People");
-  CHECK(rows[3]["sort"] == "Fights and deaths");
-  CHECK(rows.dump().find("arden") == std::string::npos);
-}

@@ -565,7 +565,7 @@ TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their
   const Behaviour d;
   CHECK(d.pacing.gap_s == 2.5f);
   CHECK(d.pacing.group_gap_s == 8.0f);
-  CHECK(d.pacing.window_s == 60);
+  CHECK(Pacing::kWindowS == 60);
   CHECK(d.pacing.fight_max == 6);
   CHECK(d.pacing.idle_max == 2);
   CHECK(d.pacing.talk_max == 4);
@@ -592,7 +592,6 @@ TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their
   };
   CHECK(out([](Behaviour& b) { b.pacing.gap_s = 0.4f; }) == "pacing.gap_s");
   CHECK(out([](Behaviour& b) { b.pacing.group_gap_s = 31.0f; }) == "pacing.group_gap_s");
-  CHECK(out([](Behaviour& b) { b.pacing.window_s = 29; }) == "pacing.window_s");
   CHECK(out([](Behaviour& b) { b.pacing.fight_max = 21; }) == "pacing.fight_max");
   CHECK(out([](Behaviour& b) { b.pacing.idle_max = 9; }) == "pacing.idle_max");
   CHECK(out([](Behaviour& b) { b.pacing.talk_max = 13; }) == "pacing.talk_max");

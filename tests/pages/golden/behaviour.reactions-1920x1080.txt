@@ -208,8 +208,8 @@ text    ink.hi        365, 416  188x28   clip1 glyphs 17 "Wait: enters a fight"
 text    ink.faint     568, 419  169x25   clip1 glyphs 17 "From the next moment"
 text    ink.body     1805, 418   35x25   clip1 glyphs 3 "20 s"
 fill    ground.well  1520, 428  240x5    r2 clip1
-fill    gold         1520, 428    0x5    r2 clip1
-circle  gold.hi      1511, 421   18x18   clip1
+fill    gold         1520, 428    3x5    r2 clip1
+circle  gold.hi      1514, 421   18x18   clip1
 line    rule          365, 460 1490x1    clip1
 text    ink.hi        365, 476  169x28   clip1 glyphs 15 "Takes a heavy blow"
 text    ink.faint     549, 479  169x25   clip1 glyphs 17 "From the next moment"
@@ -220,8 +220,8 @@ text    ink.hi        365, 536  225x28   clip1 glyphs 20 "Wait: takes a heavy bl
 text    ink.faint     605, 539  169x25   clip1 glyphs 17 "From the next moment"
 text    ink.body     1805, 538   35x25   clip1 glyphs 3 "20 s"
 fill    ground.well  1520, 548  240x5    r2 clip1
-fill    gold         1520, 548    0x5    r2 clip1
-circle  gold.hi      1511, 541   18x18   clip1
+fill    gold         1520, 548    3x5    r2 clip1
+circle  gold.hi      1514, 541   18x18   clip1
 line    rule          365, 580 1490x1    clip1
 text    ink.hi        365, 596   94x28   clip1 glyphs 9 "Badly hurt"
 text    ink.faint     474, 599  169x25   clip1 glyphs 17 "From the next moment"
@@ -232,8 +232,8 @@ text    ink.hi        365, 656  150x28   clip1 glyphs 14 "Wait: badly hurt"
 text    ink.faint     530, 659  169x25   clip1 glyphs 17 "From the next moment"
 text    ink.body     1805, 658   35x25   clip1 glyphs 3 "60 s"
 fill    ground.well  1520, 668  240x5    r2 clip1
-fill    gold         1520, 668    1x5    r2 clip1
-circle  gold.hi      1512, 661   18x18   clip1
+fill    gold         1520, 668    8x5    r2 clip1
+circle  gold.hi      1519, 661   18x18   clip1
 line    rule          365, 700 1490x1    clip1
 text    ink.hi        365, 716  244x28   clip1 glyphs 21 "Sees one of their own fall"
 text    ink.faint     624, 719  169x25   clip1 glyphs 17 "From the next moment"
@@ -244,8 +244,8 @@ text    ink.hi        365, 776  300x28   clip1 glyphs 26 "Wait: sees one of thei
 text    ink.faint     680, 779  169x25   clip1 glyphs 17 "From the next moment"
 text    ink.body     1805, 778   35x25   clip1 glyphs 3 "20 s"
 fill    ground.well  1520, 788  240x5    r2 clip1
-fill    gold         1520, 788    0x5    r2 clip1
-circle  gold.hi      1511, 781   18x18   clip1
+fill    gold         1520, 788    3x5    r2 clip1
+circle  gold.hi      1514, 781   18x18   clip1
 line    rule          365, 820 1490x1    clip1
 text    ink.hi        365, 836  103x28   clip1 glyphs 9 "Fells a foe"
 text    ink.faint     483, 839  169x25   clip1 glyphs 17 "From the next moment"
@@ -256,8 +256,8 @@ text    ink.hi        365, 896  159x28   clip1 glyphs 14 "Wait: fells a foe"
 text    ink.faint     539, 899  169x25   clip1 glyphs 17 "From the next moment"
 text    ink.body     1805, 898   35x25   clip1 glyphs 3 "20 s"
 fill    ground.well  1520, 908  240x5    r2 clip1
-fill    gold         1520, 908    0x5    r2 clip1
-circle  gold.hi      1511, 901   18x18   clip1
+fill    gold         1520, 908    3x5    r2 clip1
+circle  gold.hi      1514, 901   18x18   clip1
 line    rule          365, 940 1490x1    clip1
 text    ink.hi        365, 956  122x28   clip1 glyphs 11 "Sees you fall"
 text    ink.faint     502, 959  169x25   clip1 glyphs 17 "From the next moment"
@@ -280,8 +280,8 @@ text    ink.hi        365,1136  216x28   clip1 glyphs 19 "Wait: a foe breaks awa
 text    ink.faint     596,1139  169x25   clip1 glyphs 17 "From the next moment"
 text    ink.body     1805,1138   35x25   clip1 glyphs 3 "30 s"
 fill    ground.well  1520,1148  240x5    r2 clip1
-fill    gold         1520,1148    0x5    r2 clip1
-circle  gold.hi      1511,1141   18x18   clip1
+fill    gold         1520,1148    4x5    r2 clip1
+circle  gold.hi      1515,1141   18x18   clip1
 line    rule          365,1180 1490x1    clip1
 text    ink.hi        365,1196  103x28   clip1 glyphs 9 "A foe heals"
 text    ink.faint     483,1199  169x25   clip1 glyphs 17 "From the next moment"
@@ -292,8 +292,8 @@ text    ink.hi        365,1256  159x28   clip1 glyphs 14 "Wait: a foe heals"
 text    ink.faint     539,1259  169x25   clip1 glyphs 17 "From the next moment"
 text    ink.body     1805,1258   35x25   clip1 glyphs 3 "30 s"
 fill    ground.well  1520,1268  240x5    r2 clip1
-fill    gold         1520,1268    0x5    r2 clip1
-circle  gold.hi      1511,1261   18x18   clip1
+fill    gold         1520,1268    4x5    r2 clip1
+circle  gold.hi      1515,1261   18x18   clip1
 fill    ground.2      340,1335 1540x285  r5 clip1
 stroke  rule          340,1335 1540x285  r5 w1 clip1
 text    gold          365,1355   67x20   clip1 glyphs 7 "Related"
@@ -311,7 +311,7 @@ segment gold         1832,1462    5x5    w2 clip1 v
 segment gold         1832,1468    5x5    r1 w2 clip1 ^
 line    rule          365,1495 1490x1    clip1
 text    ink.hi        380,1509  122x28   clip1 glyphs 12 "Event monitor"
-text    ink.mute      862,1510  717x25   clip1 glyphs 69 "What EldenNet noticed around you and what it decided: why a line did or did not play."
+text    ink.mute      862,1510  785x25   clip1 glyphs 75 "What EldenNet decided about each line somebody had a mind to say: why it did or did not play."
 segment gold         1823,1522   14x0    w2 clip1 v
 segment gold         1832,1518    5x5    w2 clip1 v
 segment gold         1832,1522    5x5    r1 w2 clip1 ^
@@ -335,4 +335,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 328   56x34   r5 w3 clip1
-# 280 items, 9028 vertices, 28578 indices, 4 commands; check_draw_list: passes
+# 284 items, 9108 vertices, 28914 indices, 4 commands; check_draw_list: passes

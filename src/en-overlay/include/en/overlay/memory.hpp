@@ -81,7 +81,7 @@ inline constexpr std::string_view kNowTopic = "shortlived";
 inline constexpr std::string_view kRecentTopic = "events.recent";
 inline constexpr std::size_t kNowRows = 8;
 inline constexpr std::size_t kRecentRows = 10;
-inline constexpr float kPastCertain = 0.9f;  // History › Events: an event this sure reads "Certain", any other "Likely"
+inline constexpr float kPastCertain = 0.9f;  // History › Events: an event less sure than this is marked "Likely"
 inline constexpr std::string_view kForgetNpc = "memory.forget_npc";
 inline constexpr std::string_view kForgetJourney = "memory.forget_journey";
 inline constexpr std::string_view kJourneyGraphFamily = "journey.graph";
@@ -331,7 +331,8 @@ struct MemoryRequest {
 
 // The words for the disposition (-2 to 2), as History › Memories and Nearby show it.
 [[nodiscard]] std::string_view disposition_word(int d) noexcept;
-// Play time as the pages write it: "1:02" (hours and minutes).
+[[nodiscard]] std::string_view disposition_line(int d) noexcept;  // the same as a sentence: "Warm towards you."
+// Play time as the pages write it: "12 min", and from an hour on "41 h 05", which no clock's time can be taken for.
 [[nodiscard]] std::string play_clock(std::uint64_t ms);
 // An event's actor in the page's words, and who and what it was; an empty `who` is an event that is not told (S13.3.b;
 // SP5): shared by Home's cards and Tools › Event monitor.

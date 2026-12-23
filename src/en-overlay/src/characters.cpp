@@ -3,6 +3,9 @@
 // the space's one entry point.
 #include "en/overlay/characters.hpp"
 
+#include "en/overlay/encyclopedia.hpp"
+#include "en/overlay/memory.hpp"
+
 #include <algorithm>
 #include <array>
 #include <span>
@@ -162,9 +165,27 @@ bool Characters::owns_command(std::string_view name) noexcept {
          name == "profile.draft";
 }
 
-json Characters::list_body(const CharacterFacts* facts) {
-  json rows = json::array();
+json Characters::list_body(const CharacterFacts* facts, const MemoryFacts* memory) {
+  // In the order they stand in the list. Somebody met is in the second whoever wrote their profile, and one of the
+  // player's own whom they have not met since the load is in the third.
+  static constexpr std::array<std::string_view, 4> kGroups = {"You", "People you have met", "Your own characters",
+                                                              "Others who can talk"};
+  std::array<json, kGroups.size()> groups;
+  groups.fill(json::array());
   bool tagged = false;
+  const JourneyFacts* journey = memory != nullptr && memory->loaded ? memory->journey(memory->current) : nullptr;
+  const auto met = [&](const ProfileRow& r) {
+    if (r.own && !written(r)) return true;  // listed because they were met
+    if (journey == nullptr) return false;
+    const std::size_t dot = r.key.find('.');
+    if (dot == std::string::npos) return false;
+    const std::string_view id = std::string_view(r.key).substr(dot + 1);
+    // The list names them as a first meeting does (SP3), the journey as the game shows them by now. Where the two are
+    // different names, the group would tell that they are one person's (SP5): the row stays with everyone else's.
+    return std::any_of(journey->members.begin(), journey->members.end(), [&](const MemberFacts& m) {
+      return m.met != 0 && m.persona == id && (says_name(m.name, r.name) || says_name(r.name, m.name));
+    });
+  };
   if (facts != nullptr) {
     for (const ProfileRow& r : facts->rows) {
       json row{{"id", r.key},
@@ -179,8 +200,14 @@ json Characters::list_body(const CharacterFacts* facts) {
         row["tag"] = "Boss";
         tagged = true;
       }
-      rows.push_back(std::move(row));
+      const std::size_t group = r.tarnished ? 0 : met(r) ? 1 : r.own ? 2 : 3;
+      row["group"] = kGroups[group];
+      groups[group].push_back(std::move(row));
     }
+  }
+  json rows = json::array();
+  for (json& g : groups) {
+    for (json& row : g) rows.push_back(std::move(row));
   }
   // The tag shows as a chip after the name (GraceUI 0.2.130, D360; eldennet-changes §160), and stays a column in the
   // row's drawer so that a filter can name it. Neither is there with no boss row: absence is silent. A GraceUI older
@@ -205,7 +232,6 @@ json Characters::general_body(const CharacterFacts* facts, std::string_view key)
       const json v = value_of(*r, id);
       return v.is_string() ? v.get<std::string>() : std::string();
     };
-    item("Profile", "Yourself, as anyone sees you");
     item("Who you appear to be", words("summary"));
     item("How you look", words("appearance"));
     return json{{"items", std::move(items)}};

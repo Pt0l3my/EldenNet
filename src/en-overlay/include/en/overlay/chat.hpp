@@ -156,6 +156,7 @@ class Surfaces {
   [[nodiscard]] std::uint32_t talk_hotkey() const noexcept { return talk_; }
   [[nodiscard]] std::uint32_t skip_hotkey() const noexcept { return skip_; }
   [[nodiscard]] const std::string& key_words() const noexcept { return key_words_; }
+  [[nodiscard]] const std::string& pad_words() const noexcept { return pad_words_; }
   // The last open: when its talk key was polled, and when the box's first frame was submitted (T6's mono ms).
   struct Opened {
     std::uint64_t pressed = 0;
@@ -287,6 +288,7 @@ class Surfaces {
   std::uint32_t skip_ = 0;
   std::uint32_t talk_vk_ = kKeyTalk;
   std::string key_words_ = "B";
+  std::string pad_words_;  // the pad's chord; empty: none, or GraceUI does not say
   void* wake_ = nullptr;
   surfaces::Display display_;
   surfaces::Display made_for_;

@@ -82,7 +82,6 @@ reactions = false
   CHECK(b.autonomy.period_s == 300);
   CHECK(b.pacing.gap_s == 4.0f);
   CHECK(b.pacing.group_gap_s == 12.5f);
-  CHECK(b.pacing.window_s == 90);
   CHECK(b.pacing.fight_max == 4);
   CHECK(b.pacing.idle_max == 0);
   CHECK(b.pacing.talk_max == 2);
@@ -103,7 +102,6 @@ reactions = false
   // Each out of bounds, of the wrong kind or no key of the file refuses the whole file, by its place.
   const std::vector<std::pair<const char*, const char*>> bad = {
       {"pacing = { gap_s = 0.2 }\n", "pacing.gap_s"},
-      {"pacing = { window_s = 30.5 }\n", "pacing.window_s"},
       {"pacing = { idle_max = 9 }\n", "pacing.idle_max"},
       {"pacing = { ambient = 2 }\n", "pacing.ambient"},
       {"autonomy = { period_s = 10 }\n", "autonomy.period_s"},
@@ -245,11 +243,21 @@ TEST_CASE("settings: a pages' change of a behaviour key, on the behaviour held; 
 TEST_CASE("settings: Behaviour > Pacing's keys from a page: gaps, whole counts, bounds, the file, the values") {
   using en::core::Behaviour;
   const auto number = [](const char* key, double n) { return SettingsEdit{key, false, false, {}, true, n}; };
-  for (const char* k : {"pacing.gap_s", "pacing.group_gap_s", "pacing.window_s", "pacing.fight_max", "pacing.idle_max",
+  for (const char* k : {"pacing.gap_s", "pacing.group_gap_s", "pacing.fight_max", "pacing.idle_max",
                         "pacing.talk_max"}) {
     CHECK(is_behaviour_key(k));
   }
-  for (const char* k : {"pacing", "pacing.", "pacing.gap", "pacing.preset"}) CHECK_FALSE(is_behaviour_key(k));
+  for (const char* k : {"pacing", "pacing.", "pacing.gap", "pacing.preset", "pacing.window_s"}) {
+    CHECK_FALSE(is_behaviour_key(k));
+  }
+  // The window, a setting until 2026-12-23, is let be in a file that still has it; a wait above 1,800 s is that.
+  const auto once = parse_settings("schema = 2\npacing = { window_s = 90 }\n"
+                                   "reactions = { idle = { cooldown_s = 21600 }, news = { cooldown_s = 1801 } }\n", false);
+  CHECK(once.problems.empty());
+  CHECK(once.settings.behaviour.pacing == en::core::Pacing{});
+  CHECK(once.settings.behaviour.reactions.at(en::core::Reaction::Idle).cooldown_s == 1800);
+  CHECK(once.settings.behaviour.reactions.at(en::core::Reaction::News).cooldown_s == 1800);
+  CHECK_FALSE(parse_settings("schema = 2\nreactions = { idle = { cooldown_s = 21601 } }\n", false).problems.empty());
   Behaviour b;
   // A change, on the behaviour held.
   CHECK(edit_behaviour(b, number("pacing.gap_s", 4.0)));
@@ -261,12 +269,12 @@ TEST_CASE("settings: Behaviour > Pacing's keys from a page: gaps, whole counts, 
   CHECK_FALSE(edit_behaviour(b, number("pacing.fight_max", 2.5)));  // a count is whole
   CHECK_FALSE(edit_behaviour(b, number("pacing.fight_max", -1.0)));
   CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pacing.gap_s", true, false, "4"}));
-  CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pacing.window_s", false, true, {}}));
+  CHECK_FALSE(edit_behaviour(b, SettingsEdit{"pacing.fight_max", false, true, {}}));
   CHECK_FALSE(edit_behaviour(b, number("pacing.preset", 1.0)));
   CHECK(b == before);
   // Out of bounds: refused by the core's check, by its key.
-  CHECK(edit_behaviour(b, number("pacing.window_s", 20.0)));
-  CHECK(en::core::check_behaviour(b) == std::optional<std::string>("pacing.window_s"));
+  CHECK(edit_behaviour(b, number("pacing.fight_max", 21.0)));
+  CHECK(en::core::check_behaviour(b) == std::optional<std::string>("pacing.fight_max"));
   // A preset's edits written together, and read back.
   const auto written = edit_settings("schema = 2\n", {number("pacing.gap_s", 2.5), number("pacing.group_gap_s", 6.0),
                                                       number("pacing.fight_max", 8.0)}, false);
@@ -384,9 +392,9 @@ TEST_CASE("settings: each behaviour setting's default and bounds on its page are
     CHECK_FALSE(taken(held->first, lo - step));
     CHECK_FALSE(taken(held->first, hi + step));
   }
-  // Pacing's nine, the pools' limit, Speaking up's five, Reactions' forty, Conversation's four, Awareness's three
+  // Pacing's eight, the pools' limit, Speaking up's five, Reactions' forty, Conversation's three, Awareness's three
   // and Interface's switch for the labels; the light check's switch has no row yet.
-  CHECK(seen == 63);
+  CHECK(seen == 61);
 }
 
 TEST_CASE("settings: the Prepared lines card's batches per session, a behaviour key of whole numbers") {

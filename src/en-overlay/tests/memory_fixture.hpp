@@ -85,8 +85,7 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
       m.seen.recent = {ev(SeenKind::NativeTalk, keeper, {}, 720000), ev(SeenKind::PersonaSeen, warden, {}, 710000),
                        ev(SeenKind::FoughtBeside, keeper, {}, 690000), ev(SeenKind::GreatFightWon, {}, {}, 690000),
                        ev(SeenKind::PlayerDied, me, {}, 640000)};
-      // Tools › Event monitor (S13.3.a): both kinds in one list, and what became of each line somebody had a mind to say.
-      m.seen.all = {m.seen.now[0], m.seen.now[1], m.seen.recent[0], m.seen.recent[1], m.seen.recent[4]};
+      // Tools › Event monitor (S13.3.a): what became of each line somebody had a mind to say.
       using Fate = proto::LineFate;
       const auto fate = [](std::string trigger, SeenActor who, bool own, Fate::Result res, Fate::Source src,
                            std::string why, std::uint64_t until, std::uint32_t times, std::uint64_t pt) {

@@ -93,8 +93,8 @@ Behaviour › Awareness, nothing more is written to the file or read from it, an
 At certain moments, such as a great foe's fall or the end of a talk, EldenNet has a picture of the game taken for
 **Characters › Journey**, without the menu or the chat box in it. GraceUI keeps the pictures on this PC, in `pictures`
 inside its `user` folder. They go to no provider and into no log, report or recording. Making everyone forget a journey
-also deletes its pictures. **Pictures per journey**, on the same page, says how many are kept, and GraceUI › Installed
-mods turns them off.
+also deletes its pictures. **Pictures per journey**, on Settings › Interface, says how many are kept, and GraceUI ›
+Installed mods turns them off.
 
 ## Your character's name
 

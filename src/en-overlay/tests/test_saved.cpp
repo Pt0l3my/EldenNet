@@ -175,10 +175,21 @@ TEST_CASE("saved: with the game closed the pages say so, and nothing of a start,
   const json status = s.body("status", f);
   CHECK(status["word"] == "Game closed");
   CHECK_FALSE(status.contains("ai_paused"));
-  CHECK(status["items"].back() ==
-        json{{"label", "Saved character"}, {"value", "Slot 1, last played 27 November 2026, 14:05"}});
+  CHECK(status["sentence"].get<std::string>().find("Shown now: Slot 1, last played 27 November 2026, 14:05.") !=
+        std::string::npos);
+  CHECK(status["sentence"].get<std::string>().find("write your notes on characters") != std::string::npos);
   const json system = s.body("system.status", f);
   CHECK(system["items"].back() == json{{"label", "Game build, last played"}, {"value", "3.14.15.0"}});
+  // Its parts in one line, in words that count one as one.
+  REQUIRE(system["checks"].size() == 1);
+  SpaceFacts alone = f;
+  alone.graceui = 0;
+  const json one = s.body("system.status", alone);
+  CHECK(one["checks"] == json::array({json{{"label", "Its one part passes"}, {"state", "pass"}}}));
+  CHECK(one["passed"]["checks"].size() == 1);
+  SpaceFacts both = f;
+  both.graceui = GRACEUI_VERSION_PACK(0, 2, 12);
+  CHECK(s.body("system.status", both)["checks"][0]["label"] == "All 2 parts pass");
   const json report = s.body("report", f);
   for (const json& body : {status, system, report, s.body("wizard", f), s.body("errors", f), s.body("space.state", f)}) {
     const std::string text = body.dump();
@@ -234,7 +245,7 @@ TEST_CASE("saved: the self-test runs with the game closed, and First light leave
   SpaceFacts f = closed(saved);
   f.ai = &ai;
   Space s;
-  CHECK(s.body("ai.status", f)["sentence"].get<std::string>().find("Conversation is ready for when you play") == 0);
+  CHECK(s.body("ai.status", f)["sentence"] == "");  // ready for when they play: nothing to lead with
   CHECK(answered(s.command(cmd("selftest.run", json::object()), f))["ok"] == true);
   const auto asked = s.take_requests();
   REQUIRE(asked.size() == 1);

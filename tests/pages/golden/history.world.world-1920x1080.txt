@@ -196,60 +196,39 @@ text    ink.body      862, 274  548x25   clip1 glyphs 52 "The one who kept the o
 line    rule          365, 316 1490x1    clip1
 text    ink.hi        365, 332  244x28   clip1 glyphs 22 "The marsh road under water"
 text    ink.body      862, 334  532x25   clip1 glyphs 52 "The road through the marsh has gone under, and nobody walks it."
-fill    ground.2      340, 411 1540x303  r5 clip1
-stroke  rule          340, 411 1540x303  r5 w1 clip1
+fill    ground.2      340, 411 1540x215  r5 clip1
+stroke  rule          340, 411 1540x215  r5 w1 clip1
 text    gold          365, 431  125x20   clip1 glyphs 11 "Who has heard"
 segment ink.mute     1843, 439    4x4    w2 clip1 ^
 segment ink.mute     1847, 439    4x4    r1 w2 clip1 v
 text    ink.mute      365, 456  759x25   clip1 glyphs 73 "The people you have met on this journey. Word travels by who they are and where they live."
-text    ink.mute      365, 501   25x25   clip1 glyphs 3 "Who"
-fill    ground.well   400, 496  120x35   r3 clip1
-stroke  edge          400, 496  120x35   r3 w1 clip1
-segment ink.mute      412, 510    4x4    w2 clip1 ^
-segment ink.mute      412, 514    4x4    r1 w2 clip1 v
-text    ink.hi        428, 501   25x25   clip1 glyphs 3 "All"
-segment ink.mute      504, 510    4x4    w2 clip1 v
-segment ink.mute      504, 514    4x4    r1 w2 clip1 ^
-text    ink.mute      540, 501   59x25   clip1 glyphs 6 "Of what"
-fill    ground.well   609, 496  120x35   r3 clip1
-stroke  edge          609, 496  120x35   r3 w1 clip1
-segment ink.mute      622, 510    4x4    w2 clip1 ^
-segment ink.mute      622, 514    4x4    r1 w2 clip1 v
-text    ink.hi        637, 501   25x25   clip1 glyphs 3 "All"
-segment ink.mute      714, 510    4x4    w2 clip1 v
-segment ink.mute      714, 514    4x4    r1 w2 clip1 ^
-text    ink.mute      365, 549   25x25   clip1 glyphs 3 "Who"
-text    ink.mute      862, 549   59x25   clip1 glyphs 6 "Of what"
-text    ink.mute     1401, 549  143x25   clip1 glyphs 14 "How sure they are"
-line    rule          365, 579 1490x1    clip1
-text    ink.hi        365, 595  197x28   clip1 glyphs 19 "Oswin the Lamplighter"
-text    ink.body      862, 597  253x25   clip1 glyphs 25 "The fall of the tower's keeper"
-text    ink.body     1401, 597   93x25   clip1 glyphs 10 "Believes it"
-line    rule          365, 639 1490x1    clip1
-text    ink.hi        365, 655  197x28   clip1 glyphs 19 "Oswin the Lamplighter"
-text    ink.body      862, 657  219x25   clip1 glyphs 22 "The marsh road under water"
-text    ink.body     1401, 657  169x25   clip1 glyphs 16 "Has heard talk of it"
-fill    ground.2      340, 734 1540x230  r5 clip1
-stroke  rule          340, 734 1540x230  r5 w1 clip1
-text    gold          365, 754   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 784 1490x1    clip1
-text    ink.hi        380, 798   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      862, 799  937x25   clip1 glyphs 91 "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each."
-segment gold         1823, 812   14x0    w2 clip1 v
-segment gold         1832, 806    5x5    w2 clip1 v
-segment gold         1832, 812    5x5    r1 w2 clip1 ^
-line    rule          365, 839 1490x1    clip1
-text    ink.hi        380, 853  103x28   clip1 glyphs 10 "Speaking up"
-text    ink.mute      862, 854  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
-segment gold         1823, 866   14x0    w2 clip1 v
-segment gold         1832, 862    5x5    w2 clip1 v
-segment gold         1832, 866    5x5    r1 w2 clip1 ^
-line    rule          365, 894 1490x1    clip1
-text    ink.hi        380, 908   56x28   clip1 glyphs 6 "Events"
-text    ink.mute      862, 909  515x25   clip1 glyphs 51 "What you saw happen on this journey, as EldenNet recorded it."
-segment gold         1823, 922   14x0    w2 clip1 v
-segment gold         1832, 916    5x5    w2 clip1 v
-segment gold         1832, 922    5x5    r1 w2 clip1 ^
+line    rule          365, 491 1490x1    clip1
+text    ink.hi        365, 507  281x28   clip1 glyphs 25 "The fall of the tower's keeper"
+text    ink.body      862, 509  287x25   clip1 glyphs 30 "Believed by Oswin the Lamplighter."
+line    rule          365, 551 1490x1    clip1
+text    ink.hi        365, 567  244x28   clip1 glyphs 22 "The marsh road under water"
+text    ink.body      862, 569  329x25   clip1 glyphs 33 "Heard as talk by Oswin the Lamplighter."
+fill    ground.2      340, 646 1540x230  r5 clip1
+stroke  rule          340, 646 1540x230  r5 w1 clip1
+text    gold          365, 666   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 696 1490x1    clip1
+text    ink.hi        380, 710   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      862, 711  937x25   clip1 glyphs 91 "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each."
+segment gold         1823, 724   14x0    w2 clip1 v
+segment gold         1832, 718    5x5    w2 clip1 v
+segment gold         1832, 724    5x5    r1 w2 clip1 ^
+line    rule          365, 751 1490x1    clip1
+text    ink.hi        380, 765  103x28   clip1 glyphs 10 "Speaking up"
+text    ink.mute      862, 766  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
+segment gold         1823, 778   14x0    w2 clip1 v
+segment gold         1832, 774    5x5    w2 clip1 v
+segment gold         1832, 778    5x5    r1 w2 clip1 ^
+line    rule          365, 806 1490x1    clip1
+text    ink.hi        380, 820   56x28   clip1 glyphs 6 "Events"
+text    ink.mute      862, 821  515x25   clip1 glyphs 51 "What you saw happen on this journey, as EldenNet recorded it."
+segment gold         1823, 834   14x0    w2 clip1 v
+segment gold         1832, 828    5x5    w2 clip1 v
+segment gold         1832, 834    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -260,4 +239,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 261 items, 9336 vertices, 28764 indices, 4 commands; check_draw_list: passes
+# 240 items, 8780 vertices, 26862 indices, 4 commands; check_draw_list: passes

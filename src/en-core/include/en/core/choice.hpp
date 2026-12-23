@@ -26,7 +26,7 @@ namespace en::core {
 // A persona's name for the panel, by its profile id: none where the content has no such persona.
 using NameOf = std::function<std::optional<std::string>(std::string_view persona)>;
 
-// Play time as the panel writes it: "0:42" (hours and minutes), "12:05".
+// Play time as the panel writes it, in the pages' one form (en-overlay's play_clock): "42 min", "12 h 05".
 [[nodiscard]] std::string play_time_words(proto::Pt ms);
 [[nodiscard]] proto::ChoicePanel choice_panel(const proto::db::RollbackSummary& s, std::uint32_t id,
                                               const NameOf& name_of);

@@ -124,7 +124,6 @@ TEST_CASE("types facts: every kind's row, then its types or names, and the locke
                                          "kind.humanoid", "kind.creature", "creature.troll", "kind.boss",
                                          "kind.invader", "kind.summon", "summon.npc", "summon.spirit", "kind.mount",
                                          "unknown"});
-  CHECK(row(f, "merchant.river").tags == "River wardens, Human");
   CHECK(row(f, "kind.boss").name == "Great foe");  // a kind that is its one type goes by the type's label
   CHECK(row(f, "persona.bram").name == "Old Bram");
   CHECK(row(f, "unknown").locked);

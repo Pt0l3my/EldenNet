@@ -168,7 +168,7 @@ TEST_CASE("what the Tarnished perceived lately: the ride in the core's own step,
   (void)s.feed(in(ride));
   CHECK(rides() == 1);  // Augur's own mark, kept with the short-lived entry
   // Numbered as the store and the pages number journeys: a row of another number is never shown.
-  for (const proto::SeenEvent& e : s.core.seen(s.t).all) CHECK(e.journey == s.core.store().journey());
+  for (const proto::SeenEvent& e : s.core.seen(s.t).now) CHECK(e.journey == s.core.store().journey());
   const proto::SeenEvents later = s.core.seen(s.t + 31000);
   CHECK(std::none_of(later.now.begin(), later.now.end(),
                      [](const proto::SeenEvent& e) { return e.kind == proto::SeenKind::Mounted; }));  // its 30 s over

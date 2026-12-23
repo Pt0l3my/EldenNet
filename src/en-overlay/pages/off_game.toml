@@ -12,8 +12,7 @@ pages = ["system.performance", "system.traces", "history.world", "tools.monitor"
 quick = ["pause"]
 actions = ["home/pause", "ai.models/prebake", "history.memories/forget_journey"]
 tabs = ["setup/status", "setup/lines"]
-sections = ["home/calls", "home/nearby", "home/now", "home/events", "system.status/reads",
-            "characters.playthrough/heard", "history.memories/forget"]
+sections = ["home/calls", "home/nearby", "home/now", "home/events", "characters.playthrough/heard", "history.memories/forget"]
 # "<page>/<section>/<topic>": the prepared lines' state and counts, which the game's core holds.
 blocks = ["ai.models/bark_pool/ai.pools"]
 
@@ -372,19 +371,19 @@ blocks = [
 # Words that differ: each `from` is a whole text of the pages, and an empty `to` takes a step of a page's help away.
 
 [[say]]
-from = "Whether EldenNet is working on this game, what to do if it is not, and what it asked of a model."
+from = "Whether characters can talk with you now, what to do if they can't, and what is happening around you."
 to = "How EldenNet is set up, what needs putting right, and the characters it has kept memories of."
 
 [[say]]
-from = "See at a glance whether EldenNet is working, what to do when something is wrong, and its model calls."
+from = "See at a glance whether EldenNet is working, what to do when something is wrong, and what is happening around you."
 to = "See at a glance how EldenNet is set up, what to do when something is wrong, and whose memories it has kept."
 
 [[say]]
-from = "Read the Status card: its first line says how EldenNet stands, the next one why."
-to = "Read the Status card: Elden Ring is closed, so every page shows what EldenNet saved."
+from = "Read How it stands: it says whether characters can talk with you now, and if not, what EldenNet waits for."
+to = "Read How it stands: Elden Ring is closed, so every page shows what EldenNet saved."
 
 [[say]]
-from = "Read Model calls for the last calls to a model; open a row for the text that reached the screen."
+from = "Look down Nearby, Happening now and Recent events for the people you have met and what you have just seen."
 to = "Look down Saved characters: Journey, Playthrough and the pages of History show one of them, chosen in their header."
 
 [[say]]
@@ -392,7 +391,7 @@ from = "Pause AI for this session with its switch at the top or in the quick swi
 to = ""
 
 [[say]]
-from = "Open System for the details: the start, EldenNet's parts and its log."
+from = "Open System for the details: the start, EldenNet's parts and its log. AI › Payloads has each call to a model."
 to = "Open System for the details: the versions and the log."
 
 [[say]]
@@ -464,8 +463,8 @@ from = "See who you have met on this journey and how they were when you last saw
 to = "See who you had met on this journey when you last played, and how they were."
 
 [[say]]
-from = "Read their Status: whether they are here now, when you last met them and how often."
-to = "Read their Status: when you last met them and how often."
+from = "Read how they are: whether they are here now, when you met them and how often."
+to = "Read how they were: when you met them and how often."
 
 [[say]]
 from = "What each character remembers of this journey. You can also make them forget it here."

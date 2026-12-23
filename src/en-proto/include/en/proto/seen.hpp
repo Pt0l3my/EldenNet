@@ -50,7 +50,6 @@ struct SeenEvent {
 struct SeenEvents {
   std::vector<SeenEvent> now;     // short-lived ones still live, newest first
   std::vector<SeenEvent> recent;  // stored ones of this session, newest first
-  std::vector<SeenEvent> all;     // both kinds of this session, newest first: Tools › Event monitor
 
   friend bool operator==(const SeenEvents&, const SeenEvents&) = default;
 };

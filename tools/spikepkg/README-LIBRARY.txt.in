@@ -5,18 +5,15 @@ With this, DataPiler reads your game's own files by itself. You no longer have t
 Smithbox, or load maps in it to find out who stands where.
 
 Built from EldenNet's devkit branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
-alone, labelled @LABEL@.
+alone, labelled @LABEL@. Its interface is number @INTERFACE@.
 
 
-The steps
----------
+Where it belongs
+----------------
 
-  1. Unzip this package. You get one folder, @FOLDER@. Put it where you like, but not inside the game's
-     folder.
-  2. In DataPiler, open Settings and choose that folder as the EldenNet devkit folder.
-
-That is all. Nothing in here is started by hand. When a newer package comes, drop its zip on the devkit's part of
-DataPiler's Update window, or choose its folder instead.
+This folder, @FOLDER@, comes inside DataPiler's own, and DataPiler's updates bring a newer one when there
+is one. There is nothing for you to unpack, choose or start. Leave its files as they are: DataPiler loads the reader
+only while it is the one that this package lists.
 
 
 What it does, and what it does not
@@ -24,7 +21,8 @@ What it does, and what it does not
 
 DataPiler loads eldennet-devkit.dll into a small process of its own, and asks it for one thing at a time: the texts of
 one of the game's text files, each with its number, the characters one map places, each with its numbers and its place,
-one picture of the map, how high the ground lies, or the numbers of the great fights. The game may be closed or open.
+one picture of the map, how high the ground lies, the numbers of the great fights, or where the game's scripts set a
+flag that a job names. The game may be closed or open.
 
   - It reads eldenring.exe and the archives beside it, and changes nothing.
   - The keys to the archives are found in your own eldenring.exe each time. They stay in memory and are never saved,
@@ -40,7 +38,8 @@ How high the ground lies is worked out from the game's own models of its land. F
 of them, which takes the longest of all it does, and hands over heights alone: no model.
 
 The great fights come from the game's event scripts. The reader takes only these numbers out of them: whose name stands
-on a health bar, and which flags are set when that foe falls. It hands over nothing else of a script.
+on a health bar, and which flags are set when that foe falls. For a flag that a job names it also tells where a script
+sets it or takes it back: the number of the event, and which of the two. It hands over nothing else of a script.
 
 The texts, the full list of characters, the pictures and the heights go into DataPiler's own files on your PC and stay
 there. A map that DataPiler draws from them stays in its workspace on your PC and is never shared. What DataPiler shares

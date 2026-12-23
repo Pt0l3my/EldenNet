@@ -178,11 +178,8 @@ fill    ground.well  1471,  10  140x35   r3
 text    ink.body     1486,  15  110x25   glyphs 12 "Updates: Live"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86  238x45   clip1 glyphs 12 "Encyclopedia"
-stroke  edge         1597,  89  283x40   r3 w1 clip1
-text    ink.hi       1617,  95  178x28   clip1 glyphs 16 "Show the whole book"
-fill    ground.well  1810,  95   50x28   r14 clip1
-stroke  edge         1810,  95   50x28   r14 w1 clip1
-circle  ink.mute     1814,  99   20x20   clip1
+stroke  edge         1493,  89  387x40   r3 w1 clip1
+text    ink.mute     1513,  95  347x28   clip1 glyphs 28 "Show the whole book  ·  Not known yet"
 text    ink.mute      340, 136  810x25   clip1 glyphs 77 "What is known of the land, its people, its powers and its past, as far as this journey has come."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
@@ -218,5 +215,5 @@ fill    ground.well   508,1044   42x28   r3
 stroke  edge          508,1044   42x28   r3 w1
 text    ink.body      516,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     558,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi      1594,  86  289x46   r5 w3 clip1
-# 220 items, 7376 vertices, 24816 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi      1490,  86  393x46   r5 w3 clip1
+# 217 items, 7204 vertices, 23910 indices, 4 commands; check_draw_list: passes

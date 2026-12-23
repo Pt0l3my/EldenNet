@@ -206,7 +206,7 @@ segment gold         1832, 524    5x5    w2 clip1 v
 segment gold         1832, 528    5x5    r1 w2 clip1 ^
 line    rule          365, 556 1490x1    clip1
 text    ink.hi        380, 570  122x28   clip1 glyphs 12 "Event monitor"
-text    ink.mute      862, 571  717x25   clip1 glyphs 69 "What EldenNet noticed around you and what it decided: why a line did or did not play."
+text    ink.mute      862, 571  785x25   clip1 glyphs 75 "What EldenNet decided about each line somebody had a mind to say: why it did or did not play."
 segment gold         1823, 584   14x0    w2 clip1 v
 segment gold         1832, 578    5x5    w2 clip1 v
 segment gold         1832, 584    5x5    r1 w2 clip1 ^
@@ -226,4 +226,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 293 1516x26   r5 w3 clip1
-# 227 items, 7672 vertices, 24822 indices, 4 commands; check_draw_list: passes
+# 227 items, 7696 vertices, 24858 indices, 4 commands; check_draw_list: passes

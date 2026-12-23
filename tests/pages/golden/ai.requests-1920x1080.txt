@@ -210,9 +210,9 @@ fill    ground.3     1268, 414  286x90   r3 clip1
 text    ink.mute     1283, 424   68x25   clip1 glyphs 8 "Failures"
 text    ink.hi       1283, 449   14x35   clip1 glyphs 1 "0"
 fill    ground.3     1569, 414  286x90   r3 clip1
-text    ink.mute     1584, 424  202x25   clip1 glyphs 22 "Own-initiative this hour"
+text    ink.mute     1584, 424  202x25   clip1 glyphs 21 "Unasked lines, this hour"
 text    ink.hi       1584, 449   14x35   clip1 glyphs 1 "0"
-text    ink.body      365, 526  827x25   clip1 glyphs 80 "In the last hour: no own-initiative calls, and 6 of the 600 requests EldenNet may send in an hour."
+text    ink.body      365, 526  852x25   clip1 glyphs 81 "In the last hour: no calls for unasked lines, and 6 of the 600 requests EldenNet may send in an hour."
 fill    ground.2      340, 606 1540x483  r5 clip1
 stroke  rule          340, 606 1540x483  r5 w1 clip1
 text    gold          365, 626   48x20   clip1 glyphs 5 "Calls"

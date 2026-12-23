@@ -43,7 +43,6 @@ struct TypeRow {
   std::string slot;  // "card:vulgar_militia": settings.toml's
   std::string name;  // our label, or a named character's first-meeting name
   std::string kind;  // the kind in our words
-  std::string tags;  // our words, by commas; empty with none
   bool every = false;    // the kind's own row
   bool profile = false;  // a named character with a profile
   bool voiced = false;   // something gives it lines in this version

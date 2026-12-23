@@ -1037,7 +1037,7 @@ TEST_CASE("surfaces: the rollback choice: centred on the modal layer, its bullet
   panel.id = 3;
   panel.title = "An invented title";
   panel.lead = "An invented lead that runs on.";
-  panel.bullets = {proto::ChoiceBullet{proto::ChoiceTone::Save, "This save: journey 1, 0:10 of play."},
+  panel.bullets = {proto::ChoiceBullet{proto::ChoiceTone::Save, "This save: journey 1, 10 min of play."},
                    proto::ChoiceBullet{proto::ChoiceTone::Stage, "A story would go back."}};
   panel.answers = {"Forget what came after", "Keep everything", "This is a new character"};
   Painter p;
@@ -1058,7 +1058,7 @@ TEST_CASE("surfaces: the rollback choice: centred on the modal layer, its bullet
   CHECK_FALSE(has(tone_colour(proto::ChoiceTone::Undone)));
   CHECK(has(kChoiceFocus));  // the focused answer's fill
   // More bullets than fit: only whole ones, the answers' row kept.
-  panel.bullets.assign(200, proto::ChoiceBullet{proto::ChoiceTone::Undone, "A conversation, at 0:12 of play."});
+  panel.bullets.assign(200, proto::ChoiceBullet{proto::ChoiceTone::Undone, "A conversation, after 12 min of play."});
   p.reset(c.width, c.height, kWhite, 0.5f, 0.5f);
   paint_choice(p, faces, kHd, panel, 0);
   CHECK_MESSAGE(valid(p, c.width, c.height, why), why);

@@ -1,129 +1,79 @@
 {
   "ai.budgets": {
-    "bark_live": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "32 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0.9"
-        },
-        {
-          "label": "First token within",
-          "value": "1.5 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "3 s"
-        },
-        {
-          "label": "Retries",
-          "value": "None"
-        }
-      ]
-    },
-    "bark_pool": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "600 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "1"
-        },
-        {
-          "label": "First token within",
-          "value": "15 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "60 s"
-        },
-        {
-          "label": "Retries",
-          "value": "1"
-        }
-      ]
-    },
-    "dialogue": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "140 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0.8"
-        },
-        {
-          "label": "First token within",
-          "value": "6 s, 10 s on a local server"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "20 s"
-        },
-        {
-          "label": "Retries",
-          "value": "None"
-        }
-      ]
-    },
-    "memory": {
-      "items": [
-        {
-          "label": "Longest answer",
-          "value": "500 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0.3"
-        },
-        {
-          "label": "First token within",
-          "value": "20 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "60 s"
-        },
-        {
-          "label": "Retries",
-          "value": "2"
-        }
-      ]
-    },
-    "selftest": {
-      "items": [
-        {
-          "label": "Models",
-          "value": "Same as Conversation"
-        },
-        {
-          "label": "Longest answer",
-          "value": "32 tokens"
-        },
-        {
-          "label": "Temperature",
-          "value": "0"
-        },
-        {
-          "label": "First token within",
-          "value": "10 s"
-        },
-        {
-          "label": "Whole answer within",
-          "value": "20 s"
-        },
-        {
-          "label": "Retries",
-          "value": "None"
-        }
-      ]
-    }
+    "columns": [
+      {
+        "id": "job",
+        "label": "Job"
+      },
+      {
+        "id": "longest",
+        "label": "Longest answer"
+      },
+      {
+        "id": "temperature",
+        "label": "Temperature",
+        "numeric": true
+      },
+      {
+        "id": "first",
+        "label": "First token within"
+      },
+      {
+        "id": "whole",
+        "label": "Whole answer within"
+      },
+      {
+        "id": "retries",
+        "label": "Retries"
+      }
+    ],
+    "rows": [
+      {
+        "first": "6 s, 10 s on a local server",
+        "id": "dialogue",
+        "job": "Conversation",
+        "longest": "140 tokens",
+        "retries": "None",
+        "temperature": "0.8",
+        "whole": "20 s"
+      },
+      {
+        "first": "1.5 s",
+        "id": "bark_live",
+        "job": "Quick lines",
+        "longest": "32 tokens",
+        "retries": "None",
+        "temperature": "0.9",
+        "whole": "3 s"
+      },
+      {
+        "first": "15 s",
+        "id": "bark_pool",
+        "job": "Prepared lines",
+        "longest": "600 tokens",
+        "retries": "1",
+        "temperature": "1",
+        "whole": "60 s"
+      },
+      {
+        "first": "20 s",
+        "id": "memory",
+        "job": "Memory",
+        "longest": "500 tokens",
+        "retries": "2",
+        "temperature": "0.3",
+        "whole": "60 s"
+      },
+      {
+        "first": "10 s",
+        "id": "selftest",
+        "job": "Self-test",
+        "longest": "32 tokens",
+        "retries": "None",
+        "temperature": "0",
+        "whole": "20 s"
+      }
+    ]
   },
   "ai.choices.bark_live": {
     "choices": [
@@ -355,122 +305,35 @@
   },
   "ai.jobs": {
     "bark_live": {
+      "sentence": "talker-small on openrouter.",
       "tone": "moss",
       "word": "Ready"
     },
     "bark_pool": {
+      "sentence": "pool-flash on openrouter.",
       "tone": "moss",
       "word": "Ready"
     },
     "dialogue": {
+      "sentence": "talker-small on openrouter; if it fails, talker-large.",
       "tone": "moss",
       "word": "Ready"
     },
     "memory": {
+      "sentence": "lantern-keeper on lantern-box.",
       "tone": "moss",
       "word": "Ready"
     },
     "selftest": {
+      "sentence": "As Conversation: talker-small on openrouter; if it fails, talker-large.",
       "tone": "moss",
       "word": "Ready"
     }
   },
   "ai.status": {
-    "sentence": "Conversation is ready for when you play. The self-test checks your provider now."
+    "sentence": ""
   },
   "calls": {
-    "home": {
-      "columns": [
-        {
-          "id": "time",
-          "label": "Time"
-        },
-        {
-          "id": "slot",
-          "label": "Job"
-        },
-        {
-          "id": "purpose",
-          "label": "Purpose"
-        },
-        {
-          "id": "speaker",
-          "label": "Speaker"
-        },
-        {
-          "id": "model",
-          "label": "Model"
-        },
-        {
-          "id": "first_token",
-          "label": "First token",
-          "numeric": true
-        },
-        {
-          "id": "total",
-          "label": "Total",
-          "numeric": true
-        },
-        {
-          "id": "outcome",
-          "label": "Outcome",
-          "tone": "outcome_tone"
-        },
-        {
-          "drawer": true,
-          "id": "text",
-          "label": "Text shown"
-        }
-      ],
-      "rows": [
-        {
-          "id": "5",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "purpose": "model list",
-          "time": "0:11:45",
-          "total": "0.14 s"
-        },
-        {
-          "id": "4",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "purpose": "model list",
-          "time": "0:11:45",
-          "total": "0.61 s"
-        },
-        {
-          "first_token": "0.38 s",
-          "id": "3",
-          "model": "talker-small",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "purpose": "self-test",
-          "slot": "Self-test",
-          "time": "0:11:30",
-          "total": "1.02 s"
-        },
-        {
-          "first_token": "0.42 s",
-          "id": "2",
-          "model": "talker-small",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "purpose": "self-test",
-          "slot": "Self-test",
-          "time": "0:11:30",
-          "total": "0.59 s"
-        },
-        {
-          "id": "1",
-          "outcome": "answered",
-          "outcome_tone": "moss",
-          "purpose": "self-test",
-          "time": "0:11:30",
-          "total": "0.30 s"
-        }
-      ]
-    },
     "requests": {
       "columns": [
         {
@@ -630,16 +493,16 @@
       ],
       "rows": [
         {
-          "file": "disable.toml",
-          "line": "Line 3",
-          "problem": "cards[1]: names no shipped card, so nothing is turned off",
-          "state": "Loaded"
-        },
-        {
           "file": "layers/persona-ferryman.toml",
           "line": "",
           "problem": "reply_words_max: refused: Must be a whole number from 10 to 60.",
           "state": "Refused"
+        },
+        {
+          "file": "disable.toml",
+          "line": "Line 3",
+          "problem": "cards[1]: names no shipped card, so nothing is turned off",
+          "state": "Loaded"
         },
         {
           "file": "layers/persona-weaver.toml",
@@ -673,36 +536,7 @@
       ]
     },
     "shipped": {
-      "items": [
-        {
-          "label": "Name",
-          "value": "EldenNet's own content"
-        },
-        {
-          "label": "Version",
-          "value": "0.1.0"
-        },
-        {
-          "label": "Credit",
-          "value": "Written for EldenNet, in its own words"
-        },
-        {
-          "label": "Personas",
-          "value": "2"
-        },
-        {
-          "label": "Cards",
-          "value": "3"
-        },
-        {
-          "label": "Knowledge",
-          "value": "Included"
-        },
-        {
-          "label": "Event rules",
-          "value": "Included"
-        }
-      ]
+      "sentence": "EldenNet 0.1.0 brings 2 personas, 3 cards, what characters know and the event rules, written for it in its own words."
     }
   },
   "conversation/12": {
@@ -724,13 +558,13 @@
       {
         "id": "1",
         "line": "Is the lamp yours?",
-        "when": "0:11",
+        "when": "11 min",
         "who": "You"
       },
       {
         "id": "2",
         "line": "It keeps me as I keep it.",
-        "when": "0:11",
+        "when": "11 min",
         "who": "Oswin the Lamplighter"
       }
     ]
@@ -738,12 +572,13 @@
   "conversations/1": {
     "columns": [
       {
-        "id": "with",
-        "label": "With"
+        "id": "when",
+        "label": "Play time"
       },
       {
-        "id": "when",
-        "label": "When"
+        "drawer": true,
+        "id": "with",
+        "label": "With"
       },
       {
         "id": "lines",
@@ -758,8 +593,8 @@
       {
         "ended": "You travelled",
         "id": "7",
-        "lines": "6",
-        "when": "At 2:26 of play",
+        "lines": "6 lines",
+        "when": "2 h 26",
         "with": "Oswin the Lamplighter"
       }
     ]
@@ -767,12 +602,13 @@
   "conversations/2": {
     "columns": [
       {
-        "id": "with",
-        "label": "With"
+        "id": "when",
+        "label": "Play time"
       },
       {
-        "id": "when",
-        "label": "When"
+        "drawer": true,
+        "id": "with",
+        "label": "With"
       },
       {
         "id": "lines",
@@ -787,8 +623,8 @@
       {
         "ended": "Still open",
         "id": "12",
-        "lines": "2",
-        "when": "At 0:11 of play",
+        "lines": "2 lines",
+        "when": "11 min",
         "with": "Oswin the Lamplighter"
       }
     ]
@@ -953,62 +789,73 @@
         "label": "Document"
       },
       {
-        "id": "headings",
-        "label": "Covers"
+        "id": "about",
+        "label": "What it is for"
       }
     ],
     "rows": [
       {
+        "about": "From a fresh install to your first conversation",
         "headings": "What this version does · What it does not do yet · What you need · Your first conversation · If something goes wrong · See also",
         "id": "getting-started",
         "title": "Getting started"
       },
       {
+        "about": "What is in the download, and what each part does",
         "headings": "What is in the download · Installing · Starting the game · The menu with the game closed · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
         "id": "installing",
         "title": "Installing and starting EldenNet, and updating GraceUI"
       },
       {
+        "about": "What leaves this PC, where it goes and when",
         "headings": "Where your provider can be · When EldenNet calls a model · What a conversation sends · What quick lines, prepared lines and decisions send · What a memory sends · What a profile draft sends · What the self-test and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
         "id": "provider",
         "title": "What is sent to your provider"
       },
       {
+        "about": "What EldenNet keeps on this PC, and how to clear it",
         "headings": "What EldenNet keeps on this PC · The logs · Bug reports · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
         "id": "privacy",
         "title": "Privacy"
       },
       {
+        "about": "Why nobody tells you what lies ahead",
         "headings": "Each character knows what they would know · What the model may know · On the pages · No spoiler setting · See also",
         "id": "spoilers",
         "title": "Spoilers: how EldenNet keeps them"
       },
       {
+        "about": "Every key and button, and where to change them",
         "headings": "The defaults · Talking to a character · Calling out · In GraceUI's menu · Changing a key · See also",
         "id": "keys",
         "title": "Keys and pad"
       },
       {
-        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · Home's state · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
+        "about": "What each message means, and what to do",
+        "headings": "Where to look first · Reporting a bug · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · How EldenNet stands · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
       },
       {
+        "about": "A profile for somebody you have met",
         "headings": "Before you write · The fields · Who they are · What anyone sees of them · What others call them · How others speak of them · What they are like · The rhythm of their speech · The words they choose · How they speak · Your notes on how they speak · What they know · What they like to talk about · Longest reply, in words · Then talk with them · What often goes wrong · Good manners · See also",
         "id": "writing-character",
         "title": "Writing your own character"
       },
       {
+        "about": "Your own notes and files in place of EldenNet's",
         "headings": "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · A character of your own · Yourself, as others see you · By hand · Turning content off · What characters know · Writing well · Not in this version · See also",
         "id": "writing-content",
         "title": "Writing content"
       },
       {
+        "about": "What EldenNet is made of, and whom it credits",
         "headings": "EldenNet · What EldenNet contains · GraceUI · Design credit · The game · AI assistance · See also",
         "id": "licences",
         "title": "Licences and credits"
       },
       {
+        "about": "The versions you run",
         "headings": "The project · See also",
         "id": "about",
         "title": "About"
@@ -1412,14 +1259,14 @@
           ],
           [
             {
-              "text": "Load your character. When Home's state reads "
+              "text": "Load your character. When the menu's lamp reads "
             },
             {
               "strong": true,
-              "text": "Speaking"
+              "text": "Ready to talk"
             },
             {
-              "text": ", walk up to one of the characters on Characters › Named NPCs. When you are close, a hint shows the talk key: press "
+              "text": ", walk up to one of those on Characters › Named NPCs. When you are close, a hint shows the talk key: press "
             },
             {
               "strong": true,
@@ -1528,6 +1375,13 @@
   "encyclopedia.record/1.1432201308": {
     "blocks": [
       {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
+      {
         "paragraph": [
           {
             "text": "A causeway of old stones crosses the marsh, and the lamps along it are lit every evening."
@@ -1584,6 +1438,13 @@
   "encyclopedia.record/1.1924310383": {
     "blocks": [
       {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
+      {
         "paragraph": [
           {
             "text": "One man tends every lamp on the marsh road, and he is never seen without his pole."
@@ -1618,6 +1479,13 @@
   "encyclopedia.record/1.4235989737": {
     "blocks": [
       {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
+      {
         "paragraph": [
           {
             "text": "A round tower stands over the marsh. Its door has been shut for longer than anyone remembers."
@@ -1651,6 +1519,13 @@
   },
   "encyclopedia.record/2.1432201308": {
     "blocks": [
+      {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
       {
         "paragraph": [
           {
@@ -1714,6 +1589,13 @@
   "encyclopedia.record/2.1711852182": {
     "blocks": [
       {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
+      {
         "heading": "Later in the story",
         "level": 2
       },
@@ -1752,6 +1634,13 @@
   "encyclopedia.record/2.1924310383": {
     "blocks": [
       {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
+      {
         "paragraph": [
           {
             "text": "One man tends every lamp on the marsh road, and he is never seen without his pole."
@@ -1785,6 +1674,13 @@
   },
   "encyclopedia.record/2.2450530537": {
     "blocks": [
+      {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
       {
         "paragraph": [
           {
@@ -1825,6 +1721,13 @@
   },
   "encyclopedia.record/2.254944743": {
     "blocks": [
+      {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
       {
         "paragraph": [
           {
@@ -1870,6 +1773,13 @@
   },
   "encyclopedia.record/2.4235989737": {
     "blocks": [
+      {
+        "note": [
+          {
+            "text": "The whole book is open: it may tell of what your journey has not come to yet."
+          }
+        ]
+      },
       {
         "paragraph": [
           {
@@ -2076,6 +1986,10 @@
   "events/1": {
     "columns": [
       {
+        "id": "when",
+        "label": "Play time"
+      },
+      {
         "id": "who",
         "label": "Who"
       },
@@ -2084,16 +1998,9 @@
         "label": "What"
       },
       {
-        "id": "when",
-        "label": "Play time"
-      },
-      {
         "id": "sort",
-        "label": "Sort"
-      },
-      {
-        "id": "sure",
-        "label": "How sure"
+        "label": "Kind",
+        "tag": "sure"
       },
       {
         "id": "knew",
@@ -2104,18 +2011,16 @@
       {
         "id": "105",
         "sort": "People",
-        "sure": "Certain",
         "what": "Spoke with you",
-        "when": "2:28",
+        "when": "2 h 28",
         "who": "Oswin the Lamplighter"
       },
       {
         "id": "103",
         "knew": "Merrit of the Ferry",
         "sort": "Fights and deaths",
-        "sure": "Certain",
         "what": "Won a great fight",
-        "when": "1:08",
+        "when": "1 h 08",
         "who": "You"
       },
       {
@@ -2123,39 +2028,40 @@
         "sort": "Fights and deaths",
         "sure": "Likely",
         "what": "Fought beside you",
-        "when": "1:06",
+        "when": "1 h 06",
         "who": "Merrit of the Ferry"
       },
       {
         "id": "101",
         "knew": "Merrit of the Ferry",
         "sort": "Fights and deaths",
-        "sure": "Certain",
         "what": "Began a great fight",
-        "when": "1:05",
+        "when": "1 h 05",
         "who": "You"
       },
       {
         "id": "100",
         "knew": "Merrit of the Ferry, Oswin the Lamplighter",
         "sort": "Fights and deaths",
-        "sure": "Certain",
         "what": "Died",
-        "when": "0:58",
+        "when": "58 min",
         "who": "You"
       },
       {
         "id": "99",
         "sort": "Journey",
-        "sure": "Certain",
         "what": "Found a new grace",
-        "when": "0:10",
+        "when": "10 min",
         "who": "You"
       }
     ]
   },
   "events/2": {
     "columns": [
+      {
+        "id": "when",
+        "label": "Play time"
+      },
       {
         "id": "who",
         "label": "Who"
@@ -2165,16 +2071,9 @@
         "label": "What"
       },
       {
-        "id": "when",
-        "label": "Play time"
-      },
-      {
         "id": "sort",
-        "label": "Sort"
-      },
-      {
-        "id": "sure",
-        "label": "How sure"
+        "label": "Kind",
+        "tag": "sure"
       },
       {
         "id": "knew",
@@ -2186,18 +2085,16 @@
         "id": "204",
         "knew": "Oswin the Lamplighter",
         "sort": "Fights and deaths",
-        "sure": "Certain",
         "what": "Left a great fight",
-        "when": "0:11",
+        "when": "11 min",
         "who": "You"
       },
       {
         "id": "202",
         "knew": "Oswin the Lamplighter",
         "sort": "Fights and deaths",
-        "sure": "Certain",
         "what": "Began a great fight",
-        "when": "0:11",
+        "when": "11 min",
         "who": "You"
       },
       {
@@ -2205,50 +2102,15 @@
         "sort": "Fights and deaths",
         "sure": "Likely",
         "what": "Fought beside you",
-        "when": "0:11",
+        "when": "11 min",
         "who": "Oswin the Lamplighter"
       },
       {
         "id": "200",
         "sort": "Journey",
-        "sure": "Certain",
         "what": "Rested at a grace",
-        "when": "0:10",
+        "when": "10 min",
         "who": "You"
-      }
-    ]
-  },
-  "health": {
-    "columns": [
-      {
-        "id": "id",
-        "label": "Provider"
-      },
-      {
-        "id": "state",
-        "label": "State"
-      },
-      {
-        "id": "answered",
-        "label": "Last answered"
-      },
-      {
-        "id": "jobs",
-        "label": "Jobs"
-      }
-    ],
-    "rows": [
-      {
-        "answered": "0:11:40",
-        "id": "openrouter",
-        "jobs": "Conversation, Quick lines, Prepared lines, Self-test",
-        "state": "Healthy"
-      },
-      {
-        "answered": "0:11:45",
-        "id": "lantern-box",
-        "jobs": "Memory",
-        "state": "Healthy"
       }
     ]
   },
@@ -2256,16 +2118,12 @@
     "card": {
       "items": [
         {
-          "label": "Their journal",
-          "value": "Nothing written yet."
-        },
-        {
           "label": "Last met",
-          "value": "At 0:50 of play"
+          "value": "After 50 min of play"
         },
         {
           "label": "First met",
-          "value": "At 0:50 of play"
+          "value": "After 50 min of play"
         },
         {
           "label": "Times met",
@@ -2316,37 +2174,26 @@
       ],
       "rows": []
     },
-    "work": {
-      "items": [
-        {
-          "label": "Memory work",
-          "value": "None waiting"
-        }
-      ]
-    }
+    "sentence": "Nothing written yet."
   },
   "journal/1.lantern_keeper": {
     "card": {
       "items": [
-        {
-          "label": "Their journal",
-          "value": "A traveller who asks after the lamp, and listens to the answer."
-        },
         {
           "label": "Disposition",
           "value": "Warm"
         },
         {
           "label": "Written",
-          "value": "At 2:31 of play"
+          "value": "After 2 h 31 of play"
         },
         {
           "label": "Last met",
-          "value": "At 2:30 of play"
+          "value": "After 2 h 30 of play"
         },
         {
           "label": "First met",
-          "value": "At 0:10 of play"
+          "value": "After 10 min of play"
         },
         {
           "label": "Times met",
@@ -2407,37 +2254,30 @@
           "keepsake": "They asked whose lamp it was.",
           "kept": "Kept",
           "weight": "0.8",
-          "when": "0:15"
+          "when": "15 min"
         }
       ]
     },
-    "work": {
-      "items": [
-        {
-          "label": "Memory work",
-          "value": "None waiting"
-        }
-      ]
-    }
+    "sentence": "A traveller who asks after the lamp, and listens to the answer."
   },
   "journal/2.lantern_keeper": {
     "card": {
       "items": [
         {
-          "label": "Their journal",
-          "value": "Nothing written yet."
-        },
-        {
           "label": "Last met",
-          "value": "At 0:12 of play"
+          "value": "After 12 min of play"
         },
         {
           "label": "First met",
-          "value": "At 0:12 of play"
+          "value": "After 12 min of play"
         },
         {
           "label": "Times met",
           "value": "1"
+        },
+        {
+          "label": "Memory work",
+          "value": "One more is being written."
         }
       ]
     },
@@ -2484,14 +2324,7 @@
       ],
       "rows": []
     },
-    "work": {
-      "items": [
-        {
-          "label": "Memory work",
-          "value": "One waiting"
-        }
-      ]
-    }
+    "sentence": "Nothing written yet."
   },
   "journey.graph/1": {
     "chains": [
@@ -2636,7 +2469,7 @@
         },
         {
           "label": "When",
-          "value": "At 2:28 of play"
+          "value": "After 2 h 28 of play"
         },
         {
           "label": "Of note",
@@ -2669,7 +2502,7 @@
           "basis": "Seen",
           "id": "1",
           "keepsake": "They asked whose lamp it was.",
-          "when": "0:15"
+          "when": "15 min"
         }
       ]
     },
@@ -2688,7 +2521,7 @@
         {
           "id": "105",
           "lines": "6",
-          "when": "2:28"
+          "when": "2 h 28"
         }
       ]
     }
@@ -2702,11 +2535,11 @@
         },
         {
           "label": "Last met",
-          "value": "At 0:50 of play"
+          "value": "After 50 min of play"
         },
         {
           "label": "First met",
-          "value": "At 0:50 of play"
+          "value": "After 50 min of play"
         },
         {
           "label": "Times met",
@@ -2772,7 +2605,7 @@
         "id": "1.lantern_keeper",
         "keepsakes": "1 keepsake",
         "name": "Oswin the Lamplighter",
-        "written": "2:31"
+        "written": "2 h 31"
       }
     ]
   },
@@ -2802,105 +2635,25 @@
   },
   "memory.state": {
     "can_forget": false,
-    "items": [
-      {
-        "label": "Backups",
-        "value": "3"
-      },
-      {
-        "label": "Newest",
-        "value": "27 November 2026, 14:05"
-      },
-      {
-        "label": "Then",
-        "value": "26 November 2026, 09:40"
-      },
-      {
-        "label": "Then",
-        "value": "25 November 2026, 21:02"
-      },
-      {
-        "label": "What a backup holds",
-        "value": "Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it."
-      }
-    ]
+    "sentence": "3 backups, the newest of 27 November 2026, 14:05."
   },
   "met/1.ferry_warden": {
     "heard": {
       "items": []
     },
-    "items": [
-      {
-        "label": "Status",
-        "value": "Alive when last met"
-      },
-      {
-        "label": "Last met",
-        "value": "At 0:50 of play"
-      },
-      {
-        "label": "First met",
-        "value": "At 0:50 of play"
-      },
-      {
-        "label": "Times met",
-        "value": "1"
-      }
-    ]
+    "sentence": "Alive when last met. Met once, after 50 min of play."
   },
   "met/1.lantern_keeper": {
     "heard": {
       "items": []
     },
-    "items": [
-      {
-        "label": "Status",
-        "value": "Alive when last met"
-      },
-      {
-        "label": "Last met",
-        "value": "At 2:30 of play"
-      },
-      {
-        "label": "First met",
-        "value": "At 0:10 of play"
-      },
-      {
-        "label": "Times met",
-        "value": "4"
-      },
-      {
-        "label": "Disposition",
-        "value": "Warm"
-      },
-      {
-        "label": "Seen you pass by",
-        "value": "2 times"
-      }
-    ]
+    "sentence": "Alive when last met. Met 4 times, first after 10 min of play and last after 2 h 30. Warm towards you. They have seen you pass by 2 times."
   },
   "met/2.lantern_keeper": {
     "heard": {
       "items": []
     },
-    "items": [
-      {
-        "label": "Status",
-        "value": "Alive when last met"
-      },
-      {
-        "label": "Last met",
-        "value": "At 0:12 of play"
-      },
-      {
-        "label": "First met",
-        "value": "At 0:12 of play"
-      },
-      {
-        "label": "Times met",
-        "value": "1"
-      }
-    ]
+    "sentence": "Alive when last met. Met once, after 12 min of play."
   },
   "named.list": {
     "columns": [
@@ -2915,11 +2668,13 @@
     ],
     "rows": [
       {
+        "group": "Others who can talk",
         "id": "persona.ferryman",
         "name": "Old Bram",
         "role": "a ferryman on the grey river"
       },
       {
+        "group": "Others who can talk",
         "id": "persona.weaver",
         "name": "Ysolde",
         "role": "a weaver of fishing nets"
@@ -2971,28 +2726,7 @@
     ]
   },
   "pacing.words": {
-    "items": [
-      {
-        "label": "In a fight",
-        "value": "At most 6 lines a minute."
-      },
-      {
-        "label": "At rest",
-        "value": "At most 2 remarks a minute."
-      },
-      {
-        "label": "Named characters",
-        "value": "At most 4 lines a minute."
-      },
-      {
-        "label": "Between two lines",
-        "value": "At least 2.5 s, and 8 s within one group in a fight."
-      },
-      {
-        "label": "Replies to you",
-        "value": "Never limited."
-      }
-    ]
+    "sentence": "Default, unchanged."
   },
   "payload/2": {
     "blocks": [
@@ -3195,14 +2929,14 @@
     "rows": [
       {
         "id": "1.ferry_warden",
-        "last_met": "0:50",
+        "last_met": "50 min",
         "met": "1",
         "name": "Merrit of the Ferry",
         "status": "Alive when last met"
       },
       {
         "id": "1.lantern_keeper",
-        "last_met": "2:30",
+        "last_met": "2 h 30",
         "met": "4",
         "name": "Oswin the Lamplighter",
         "status": "Alive when last met"
@@ -3231,7 +2965,7 @@
     "rows": [
       {
         "id": "2.lantern_keeper",
-        "last_met": "0:12",
+        "last_met": "12 min",
         "met": "1",
         "name": "Oswin the Lamplighter",
         "status": "Alive when last met"
@@ -3425,27 +3159,45 @@
         "label": "Provider"
       },
       {
-        "id": "kind",
-        "label": "Kind"
-      },
-      {
-        "id": "type",
-        "label": "Server type"
-      },
-      {
-        "id": "address",
-        "label": "Address"
-      },
-      {
         "id": "key",
         "label": "Key"
       },
       {
-        "id": "requests",
-        "label": "Requests at once",
-        "numeric": true
+        "id": "state",
+        "label": "How it stands",
+        "tone": "state_tone"
       },
       {
+        "id": "jobs",
+        "label": "Jobs"
+      },
+      {
+        "drawer": true,
+        "id": "kind",
+        "label": "Kind"
+      },
+      {
+        "drawer": true,
+        "id": "type",
+        "label": "Server type"
+      },
+      {
+        "drawer": true,
+        "id": "address",
+        "label": "Address"
+      },
+      {
+        "drawer": true,
+        "id": "answered",
+        "label": "Last answered"
+      },
+      {
+        "drawer": true,
+        "id": "requests",
+        "label": "Requests at once"
+      },
+      {
+        "drawer": true,
         "id": "json",
         "label": "JSON answers"
       }
@@ -3453,20 +3205,28 @@
     "rows": [
       {
         "address": "https://router.example.invalid/api/v1",
+        "answered": "0:11:40",
         "id": "openrouter",
+        "jobs": "Conversation, Quick lines, Prepared lines, Self-test",
         "json": "JSON schema",
         "key": "set",
         "kind": "Cloud",
         "requests": "2",
+        "state": "Answers",
+        "state_tone": "moss",
         "type": "OpenAI-compatible"
       },
       {
         "address": "http://127.0.0.1:1234/v1",
+        "answered": "0:11:45",
         "id": "lantern-box",
+        "jobs": "Memory",
         "json": "JSON schema",
         "key": "none",
         "kind": "Local",
         "requests": "1",
+        "state": "Answers",
+        "state_tone": "moss",
         "type": "OpenAI-compatible"
       }
     ]
@@ -3528,9 +3288,8 @@
             "value": "Read"
           },
           {
-            "code": true,
-            "label": "Values",
-            "value": "debug.panel = false\ndebug.record_sessions = false\ndebug.log_level = \"info\"\njourney.pictures = 300\nfeatures.labels = true\nchat.width = 46\nchat.rows = 6\nchat.text_size = \"medium\"\nchat.opacity = 80\nchat.times = true\nai.preset = \"cloud-budget\"\nslots.dialogue.provider = \"\"\nslots.dialogue.model = \"\"\nslots.dialogue.fallback_provider = \"\"\nslots.dialogue.fallback = \"\"\nslots.bark_live.provider = \"\"\nslots.bark_live.model = \"\"\nslots.bark_live.fallback_provider = \"\"\nslots.bark_live.fallback = \"\"\nslots.bark_pool.provider = \"\"\nslots.bark_pool.model = \"\"\nslots.bark_pool.fallback_provider = \"\"\nslots.bark_pool.fallback = \"\"\npools.max_jobs_per_session = 60\nfeatures.chat = true\nfeatures.callout = true\nknowledge.lines = 10\nsafety.level = \"faithful\"\nfeatures.self_awareness = true\nfeatures.status_awareness = true\nfeatures.memory = true\nfeatures.speak_up = true\nfeatures.barks = true\nfeatures.npc_to_npc = true\nautonomy.enabled = true\nautonomy.period_s = 120\nreactions.engaged.on = true\nreactions.engaged.cooldown_s = 20\nreactions.struck_hard.on = true\nreactions.struck_hard.cooldown_s = 20\nreactions.low_hp.on = true\nreactions.low_hp.cooldown_s = 60\nreactions.ally_fell.on = true\nreactions.ally_fell.cooldown_s = 20\nreactions.foe_fell.on = true\nreactions.foe_fell.cooldown_s = 20\nreactions.player_fell.on = true\nreactions.player_fell.cooldown_s = 0\nreactions.foe_fled.on = true\nreactions.foe_fled.cooldown_s = 30\nreactions.foe_healed.on = true\nreactions.foe_healed.cooldown_s = 30\nreactions.status_self.on = true\nreactions.status_self.cooldown_s = 30\nreactions.status_plea.on = true\nreactions.status_plea.cooldown_s = 45\nreactions.status_warn.on = true\nreactions.status_warn.cooldown_s = 20\nreactions.status_foe.on = true\nreactions.status_foe.cooldown_s = 20\nreactions.greet_player.on = true\nreactions.greet_player.cooldown_s = 600\nreactions.stage_talk.on = true\nreactions.stage_talk.cooldown_s = 300\nreactions.news.on = true\nreactions.news.cooldown_s = 60\nreactions.greet_npc.on = true\nreactions.greet_npc.cooldown_s = 300\nreactions.answer.on = true\nreactions.answer.cooldown_s = 20\nreactions.idle.on = true\nreactions.idle.cooldown_s = 90\nreactions.saw_kill.on = true\nreactions.saw_kill.cooldown_s = 60\nreactions.saw_victory.on = true\nreactions.saw_victory.cooldown_s = 600\npacing.gap_s = 2.5\npacing.group_gap_s = 8\npacing.window_s = 60\npacing.fight_max = 6\npacing.idle_max = 2\npacing.talk_max = 4\nrange.talk_m = 8\nrange.hear_m = 20\nrange.fight_m = 40\nslots.memory.provider = \"\"\nslots.memory.model = \"\"\nslots.memory.fallback_provider = \"\"\nslots.memory.fallback = \"\"\nslots.selftest.provider = \"\"\nslots.selftest.model = \"\"\nslots.selftest.fallback_provider = \"\"\nslots.selftest.fallback = \"\""
+            "label": "All 91",
+            "value": "As shipped"
           }
         ],
         "id": "settings",
@@ -3626,14 +3385,14 @@
         "now": "Shown now",
         "played": "27 November 2026, 14:05",
         "slot": "Slot 1",
-        "time": "2:40"
+        "time": "2 h 40"
       },
       {
         "id": "c1",
         "journey": "Journey 1",
         "played": "20 November 2026, 21:40",
         "slot": "Slot 4",
-        "time": "0:21"
+        "time": "21 min"
       },
       {
         "id": "c2",
@@ -3657,7 +3416,7 @@
         "state": "pass"
       },
       {
-        "detail": "Answered and streamed its reply.",
+        "detail": "The first words show after about 0.67 s. It writes 61 tokens a second.",
         "label": "A short reply",
         "state": "pass"
       },
@@ -3681,36 +3440,6 @@
         "label": "Verdict"
       }
     ],
-    "items": [
-      {
-        "label": "Model",
-        "value": "talker-small"
-      },
-      {
-        "label": "Provider",
-        "value": "openrouter"
-      },
-      {
-        "label": "First token",
-        "value": "0.42 s"
-      },
-      {
-        "label": "Tokens per second",
-        "value": "61"
-      },
-      {
-        "label": "First page, estimated",
-        "value": "0.67 s"
-      },
-      {
-        "label": "JSON check",
-        "value": "Passed"
-      },
-      {
-        "label": "Run at",
-        "value": "0:11:30"
-      }
-    ],
     "rows": [
       {
         "model": "talker-small",
@@ -3718,49 +3447,22 @@
         "verdict": "Acceptable"
       }
     ],
-    "sentence": "Quick: the first words of a reply come in about 0.67 s."
+    "sentence": "Quick: talker-small on openrouter answers soon enough for a conversation."
   },
   "space.state": {
     "greyed": {}
   },
   "status": {
-    "items": [
-      {
-        "label": "State",
-        "value": "Game closed"
-      },
-      {
-        "label": "Why",
-        "value": "Elden Ring is closed: these pages show what EldenNet has saved."
-      },
-      {
-        "label": "EldenNet",
-        "value": "0.1.0"
-      },
-      {
-        "label": "GraceUI",
-        "value": "0.2.12"
-      },
-      {
-        "label": "Saved character",
-        "value": "Slot 1, last played 27 November 2026, 14:05"
-      }
-    ],
     "page": "system.status",
     "reason": "Elden Ring is closed: these pages show what EldenNet has saved.",
+    "sentence": "Elden Ring is closed: these pages show what EldenNet has saved. Shown now: Slot 1, last played 27 November 2026, 14:05. Until you play again, you can read through History, set up your provider, and write your notes on characters.",
     "tone": "glint",
     "word": "Game closed"
   },
   "system.status": {
     "checks": [
       {
-        "detail": "Writing",
-        "label": "The log",
-        "state": "pass"
-      },
-      {
-        "detail": "Connected, version 0.2.12",
-        "label": "GraceUI",
+        "label": "All 2 parts pass",
         "state": "pass"
       }
     ],
@@ -3790,7 +3492,21 @@
         "label": "Game build, last played",
         "value": "3.14.15.0"
       }
-    ]
+    ],
+    "passed": {
+      "checks": [
+        {
+          "detail": "Writing",
+          "label": "The log",
+          "state": "pass"
+        },
+        {
+          "detail": "Connected, version 0.2.12",
+          "label": "GraceUI",
+          "state": "pass"
+        }
+      ]
+    }
   },
   "types.list": {
     "columns": [
@@ -3815,59 +3531,59 @@
     "rows": [
       {
         "id": "kind.named",
-        "kind": "Named",
-        "name": "Named, every NPC",
+        "kind": "Named characters",
+        "name": "All of them",
         "speaks": "Speaks",
-        "yours": "None"
+        "yours": ""
       },
       {
         "id": "persona.ferryman",
-        "kind": "Named",
+        "kind": "Named characters",
         "name": "Old Bram",
         "speaks": "Speaks",
-        "yours": "None"
+        "yours": ""
       },
       {
         "id": "persona.weaver",
-        "kind": "Named",
+        "kind": "Named characters",
         "name": "Ysolde",
         "speaks": "Speaks",
-        "yours": "None"
+        "yours": ""
       },
       {
         "id": "kind.humanoid",
-        "kind": "Humanoid",
-        "name": "Humanoid, every type",
+        "kind": "Humanoids",
+        "name": "All of them",
         "speaks": "Speaks",
-        "yours": "None"
+        "yours": ""
       },
       {
         "id": "card.river_warden",
-        "kind": "Humanoid",
+        "kind": "Humanoids",
         "name": "River warden",
         "speaks": "Speaks",
-        "yours": "None"
+        "yours": ""
       },
       {
         "id": "kind.summon",
-        "kind": "Summon",
-        "name": "Summon, every type",
+        "kind": "Summons",
+        "name": "All of them",
         "speaks": "Differs by type",
-        "yours": "None"
+        "yours": ""
       },
       {
         "id": "summon.spirit",
-        "kind": "Summon",
+        "kind": "Summons",
         "name": "Summoned spirit",
         "speaks": "Silent",
-        "yours": "None"
+        "yours": ""
       },
       {
         "id": "unknown",
-        "kind": "Unknown",
+        "kind": "Others",
         "name": "Unknown",
         "speaks": "Never",
-        "yours": "None"
+        "yours": ""
       }
     ]
   },
@@ -5147,21 +4863,8 @@
         "value": null
       }
     ],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Humanoid"
-      },
-      {
-        "label": "Tags",
-        "value": "Human, River wardens"
-      },
-      {
-        "label": "Lines",
-        "value": "Their type's: short lines, prepared or written."
-      }
-    ],
     "rev": 1315743361,
+    "sentence": "What you set here holds for this type alone. They say short lines, prepared or written ahead.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
@@ -5412,21 +5115,8 @@
         "value": null
       }
     ],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Humanoid"
-      },
-      {
-        "label": "Lines",
-        "value": "Those of each type below."
-      },
-      {
-        "label": "Sets",
-        "value": "Every type of this kind that sets nothing of its own."
-      }
-    ],
     "rev": 1315743361,
+    "sentence": "What you set here holds for every humanoid you have not set by itself.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
@@ -5717,21 +5407,8 @@
         "value": null
       }
     ],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Named"
-      },
-      {
-        "label": "Lines",
-        "value": "Those of each type below."
-      },
-      {
-        "label": "Sets",
-        "value": "Every type of this kind that sets nothing of its own."
-      }
-    ],
     "rev": 1315743361,
+    "sentence": "What you set here holds for every named character you have not set by itself.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
@@ -5982,21 +5659,8 @@
         "value": null
       }
     ],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Summon"
-      },
-      {
-        "label": "Lines",
-        "value": "None in this version: nothing gives them a voice yet, whatever is set here."
-      },
-      {
-        "label": "Sets",
-        "value": "Every type of this kind that sets nothing of its own."
-      }
-    ],
     "rev": 1315743361,
+    "sentence": "What you set here holds for every summon you have not set by itself. Nothing gives them a voice in this version.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
@@ -6287,17 +5951,8 @@
         "value": null
       }
     ],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Named"
-      },
-      {
-        "label": "Lines",
-        "value": "Their own, from their profile on Named NPCs."
-      }
-    ],
     "rev": 1315743361,
+    "sentence": "What you set here holds for this character alone. Their profile is on Named NPCs.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
@@ -6588,17 +6243,8 @@
         "value": null
       }
     ],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Named"
-      },
-      {
-        "label": "Lines",
-        "value": "Their own, from their profile on Named NPCs."
-      }
-    ],
     "rev": 1315743361,
+    "sentence": "What you set here holds for this character alone. Their profile is on Named NPCs.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
@@ -6857,17 +6503,8 @@
         "value": null
       }
     ],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Summon"
-      },
-      {
-        "label": "Lines",
-        "value": "None in this version: nothing gives them a voice yet, whatever is set here."
-      }
-    ],
     "rev": 1315743361,
+    "sentence": "What you set here holds for this type alone. Nothing gives them a voice in this version.",
     "state": {
       "line": "Nothing of yours is set here.",
       "tone": "mute",
@@ -6877,21 +6514,15 @@
   },
   "types/unknown": {
     "fields": [],
-    "items": [
-      {
-        "label": "Kind",
-        "value": "Unknown"
-      },
-      {
-        "label": "Lines",
-        "value": "None: EldenNet cannot tell who this is, so they never speak. There is nothing to set."
-      }
-    ],
     "rev": 1,
+    "sentence": "EldenNet cannot tell who this is, so they never speak, and there is nothing to set.",
     "target": "unknown"
   },
   "usage": {
-    "sentence": "In the last hour: no own-initiative calls, and 6 of the 600 requests EldenNet may send in an hour.",
+    "home": {
+      "sentence": "5 calls to a model this session, none failed."
+    },
+    "sentence": "In the last hour: no calls for unasked lines, and 6 of the 600 requests EldenNet may send in an hour.",
     "tiles": [
       {
         "label": "Calls",
@@ -6910,7 +6541,7 @@
         "value": "0"
       },
       {
-        "label": "Own-initiative this hour",
+        "label": "Unasked lines, this hour",
         "value": "0"
       }
     ]
@@ -6934,6 +6565,15 @@
       }
     ],
     "done": [],
+    "game": {
+      "checks": [
+        {
+          "detail": "EldenNet wakes when you load a character.",
+          "label": "Everything is in place.",
+          "state": "pass"
+        }
+      ]
+    },
     "sentence": "Start the game and walk up to somebody listed on Characters › Named NPCs. When the hint names them, press the key it shows, type a line and press Enter.",
     "start": false,
     "step": "notices"

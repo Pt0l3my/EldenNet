@@ -193,8 +193,8 @@ fill    ground.well   365, 329 1490x81   r3 clip1
 stroke  edge          365, 329 1490x81   r3 w1 clip1
 fill    gold         1656, 438  199x40   r3 clip1
 text    on.gold      1676, 444  159x28   clip1 glyphs 14 "Add to the report"
-fill    ground.2      340, 525 1540x3886 r5 clip1
-stroke  rule          340, 525 1540x3886 r5 w1 clip1
+fill    ground.2      340, 525 1540x1586 r5 clip1
+stroke  rule          340, 525 1540x1586 r5 w1 clip1
 text    gold          365, 545   96x20   clip1 glyphs 9 "The report"
 segment ink.mute     1843, 553    4x4    w2 clip1 ^
 segment ink.mute     1847, 553    4x4    r1 w2 clip1 v
@@ -221,7 +221,7 @@ text    ink.body      812, 991  177x25   clip1 glyphs 19 "The EldenNet launcher"
 line    rule          365,1032 1490x1    clip1
 text    ink.hi        365,1048   47x28   clip1 glyphs 5 "State"
 text    ink.mute      365,1097   42x25   clip1 glyphs 5 "State"
-text    ink.body      812,1097   76x25   clip1 glyphs 9 "Observing"
+text    ink.body      812,1097   76x25   clip1 glyphs 8 "AI paused"
 text    ink.mute      365,1135   25x25   clip1 glyphs 3 "Why"
 text    ink.body      812,1135  253x25   clip1 glyphs 25 "AI is paused for this session."
 text    ink.mute      365,1173   42x25   clip1 glyphs 5 "Start"
@@ -251,148 +251,56 @@ fill    gold         1805,1572   50x28   r14 clip1
 circle  on.gold      1831,1576   20x20   clip1
 text    ink.mute      365,1621  110x25   clip1 glyphs 12 "Settings file"
 text    ink.body      812,1621   34x25   clip1 glyphs 4 "Read"
-text    ink.mute      365,1659   51x25   clip1 glyphs 6 "Values"
-text    ink.body      812,1659  166x25   clip1 glyphs 17 "debug.panel = false"
-text    ink.body      812,1684  254x25   clip1 glyphs 27 "debug.record_sessions = false"
-text    ink.body      812,1709  210x25   clip1 glyphs 22 "debug.log_level = "info""
-text    ink.body      812,1734  192x25   clip1 glyphs 20 "journey.pictures = 300"
-text    ink.body      812,1759  192x25   clip1 glyphs 20 "features.labels = true"
-text    ink.body      812,1784  131x25   clip1 glyphs 13 "chat.width = 46"
-text    ink.body      812,1809  114x25   clip1 glyphs 11 "chat.rows = 6"
-text    ink.body      812,1834  219x25   clip1 glyphs 23 "chat.text_size = "medium""
-text    ink.body      812,1859  149x25   clip1 glyphs 15 "chat.opacity = 80"
-text    ink.body      812,1884  149x25   clip1 glyphs 15 "chat.times = true"
-text    ink.body      812,1909  228x25   clip1 glyphs 24 "ai.preset = "cloud-budget""
-text    ink.body      812,1934  245x25   clip1 glyphs 26 "slots.dialogue.provider = """
-text    ink.body      812,1959  219x25   clip1 glyphs 23 "slots.dialogue.model = """
-text    ink.body      812,1984  324x25   clip1 glyphs 35 "slots.dialogue.fallback_provider = """
-text    ink.body      812,2009  245x25   clip1 glyphs 26 "slots.dialogue.fallback = """
-text    ink.body      812,2034  254x25   clip1 glyphs 27 "slots.bark_live.provider = """
-text    ink.body      812,2059  228x25   clip1 glyphs 24 "slots.bark_live.model = """
-text    ink.body      812,2084  332x25   clip1 glyphs 36 "slots.bark_live.fallback_provider = """
-text    ink.body      812,2109  254x25   clip1 glyphs 27 "slots.bark_live.fallback = """
-text    ink.body      812,2134  254x25   clip1 glyphs 27 "slots.bark_pool.provider = """
-text    ink.body      812,2159  228x25   clip1 glyphs 24 "slots.bark_pool.model = """
-text    ink.body      812,2184  332x25   clip1 glyphs 36 "slots.bark_pool.fallback_provider = """
-text    ink.body      812,2209  254x25   clip1 glyphs 27 "slots.bark_pool.fallback = """
-text    ink.body      812,2234  271x25   clip1 glyphs 29 "pools.max_jobs_per_session = 60"
-text    ink.body      812,2259  175x25   clip1 glyphs 18 "features.chat = true"
-text    ink.body      812,2284  201x25   clip1 glyphs 21 "features.callout = true"
-text    ink.body      812,2309  175x25   clip1 glyphs 18 "knowledge.lines = 10"
-text    ink.body      812,2334  219x25   clip1 glyphs 23 "safety.level = "faithful""
-text    ink.body      812,2359  262x25   clip1 glyphs 28 "features.self_awareness = true"
-text    ink.body      812,2384  280x25   clip1 glyphs 30 "features.status_awareness = true"
-text    ink.body      812,2409  192x25   clip1 glyphs 20 "features.memory = true"
-text    ink.body      812,2434  210x25   clip1 glyphs 22 "features.speak_up = true"
-text    ink.body      812,2459  184x25   clip1 glyphs 19 "features.barks = true"
-text    ink.body      812,2484  228x25   clip1 glyphs 24 "features.npc_to_npc = true"
-text    ink.body      812,2509  201x25   clip1 glyphs 21 "autonomy.enabled = true"
-text    ink.body      812,2534  201x25   clip1 glyphs 21 "autonomy.period_s = 120"
-text    ink.body      812,2559  236x25   clip1 glyphs 25 "reactions.engaged.on = true"
-text    ink.body      812,2584  289x25   clip1 glyphs 31 "reactions.engaged.cooldown_s = 20"
-text    ink.body      812,2609  271x25   clip1 glyphs 29 "reactions.struck_hard.on = true"
-text    ink.body      812,2634  324x25   clip1 glyphs 35 "reactions.struck_hard.cooldown_s = 20"
-text    ink.body      812,2659  228x25   clip1 glyphs 24 "reactions.low_hp.on = true"
-text    ink.body      812,2684  280x25   clip1 glyphs 30 "reactions.low_hp.cooldown_s = 60"
-text    ink.body      812,2709  254x25   clip1 glyphs 27 "reactions.ally_fell.on = true"
-text    ink.body      812,2734  306x25   clip1 glyphs 33 "reactions.ally_fell.cooldown_s = 20"
-text    ink.body      812,2759  245x25   clip1 glyphs 26 "reactions.foe_fell.on = true"
-text    ink.body      812,2784  298x25   clip1 glyphs 32 "reactions.foe_fell.cooldown_s = 20"
-text    ink.body      812,2809  271x25   clip1 glyphs 29 "reactions.player_fell.on = true"
-text    ink.body      812,2834  315x25   clip1 glyphs 34 "reactions.player_fell.cooldown_s = 0"
-text    ink.body      812,2859  245x25   clip1 glyphs 26 "reactions.foe_fled.on = true"
-text    ink.body      812,2884  298x25   clip1 glyphs 32 "reactions.foe_fled.cooldown_s = 30"
-text    ink.body      812,2909  262x25   clip1 glyphs 28 "reactions.foe_healed.on = true"
-text    ink.body      812,2934  315x25   clip1 glyphs 34 "reactions.foe_healed.cooldown_s = 30"
-text    ink.body      812,2959  271x25   clip1 glyphs 29 "reactions.status_self.on = true"
-text    ink.body      812,2984  324x25   clip1 glyphs 35 "reactions.status_self.cooldown_s = 30"
-text    ink.body      812,3009  271x25   clip1 glyphs 29 "reactions.status_plea.on = true"
-text    ink.body      812,3034  324x25   clip1 glyphs 35 "reactions.status_plea.cooldown_s = 45"
-text    ink.body      812,3059  271x25   clip1 glyphs 29 "reactions.status_warn.on = true"
-text    ink.body      812,3084  324x25   clip1 glyphs 35 "reactions.status_warn.cooldown_s = 20"
-text    ink.body      812,3109  262x25   clip1 glyphs 28 "reactions.status_foe.on = true"
-text    ink.body      812,3134  315x25   clip1 glyphs 34 "reactions.status_foe.cooldown_s = 20"
-text    ink.body      812,3159  280x25   clip1 glyphs 30 "reactions.greet_player.on = true"
-text    ink.body      812,3184  341x25   clip1 glyphs 37 "reactions.greet_player.cooldown_s = 600"
-text    ink.body      812,3209  262x25   clip1 glyphs 28 "reactions.stage_talk.on = true"
-text    ink.body      812,3234  324x25   clip1 glyphs 35 "reactions.stage_talk.cooldown_s = 300"
-text    ink.body      812,3259  210x25   clip1 glyphs 22 "reactions.news.on = true"
-text    ink.body      812,3284  262x25   clip1 glyphs 28 "reactions.news.cooldown_s = 60"
-text    ink.body      812,3309  254x25   clip1 glyphs 27 "reactions.greet_npc.on = true"
-text    ink.body      812,3334  315x25   clip1 glyphs 34 "reactions.greet_npc.cooldown_s = 300"
-text    ink.body      812,3359  228x25   clip1 glyphs 24 "reactions.answer.on = true"
-text    ink.body      812,3384  280x25   clip1 glyphs 30 "reactions.answer.cooldown_s = 20"
-text    ink.body      812,3409  210x25   clip1 glyphs 22 "reactions.idle.on = true"
-text    ink.body      812,3434  262x25   clip1 glyphs 28 "reactions.idle.cooldown_s = 90"
-text    ink.body      812,3459  245x25   clip1 glyphs 26 "reactions.saw_kill.on = true"
-text    ink.body      812,3484  298x25   clip1 glyphs 32 "reactions.saw_kill.cooldown_s = 60"
-text    ink.body      812,3509  271x25   clip1 glyphs 29 "reactions.saw_victory.on = true"
-text    ink.body      812,3534  332x25   clip1 glyphs 36 "reactions.saw_victory.cooldown_s = 600"
-text    ink.body      812,3559  158x25   clip1 glyphs 16 "pacing.gap_s = 2.5"
-text    ink.body      812,3584  192x25   clip1 glyphs 20 "pacing.group_gap_s = 8"
-text    ink.body      812,3609  175x25   clip1 glyphs 18 "pacing.window_s = 60"
-text    ink.body      812,3634  175x25   clip1 glyphs 18 "pacing.fight_max = 6"
-text    ink.body      812,3659  166x25   clip1 glyphs 17 "pacing.idle_max = 2"
-text    ink.body      812,3684  166x25   clip1 glyphs 17 "pacing.talk_max = 4"
-text    ink.body      812,3709  140x25   clip1 glyphs 14 "range.talk_m = 8"
-text    ink.body      812,3734  149x25   clip1 glyphs 15 "range.hear_m = 20"
-text    ink.body      812,3759  158x25   clip1 glyphs 16 "range.fight_m = 40"
-text    ink.body      812,3784  228x25   clip1 glyphs 24 "slots.memory.provider = """
-text    ink.body      812,3809  201x25   clip1 glyphs 21 "slots.memory.model = """
-text    ink.body      812,3834  306x25   clip1 glyphs 33 "slots.memory.fallback_provider = """
-text    ink.body      812,3859  228x25   clip1 glyphs 24 "slots.memory.fallback = """
-text    ink.body      812,3884  245x25   clip1 glyphs 26 "slots.selftest.provider = """
-text    ink.body      812,3909  219x25   clip1 glyphs 23 "slots.selftest.model = """
-text    ink.body      812,3934  324x25   clip1 glyphs 35 "slots.selftest.fallback_provider = """
-text    ink.body      812,3959  245x25   clip1 glyphs 26 "slots.selftest.fallback = """
-line    rule          365,4000 1490x1    clip1
-text    ink.mute      365,4016   66x28   clip1 glyphs 7 "Content"
-text    ink.body     1722,4018   68x25   clip1 glyphs 7 "Left out"
-fill    ground.well  1805,4016   50x28   r14 clip1
-stroke  edge         1805,4016   50x28   r14 w1 clip1
-circle  ink.mute     1809,4020   20x20   clip1
-line    rule          365,4060 1490x1    clip1
-text    ink.hi        365,4076   94x28   clip1 glyphs 9 "Recent log"
-text    ink.body     1722,4078   68x25   clip1 glyphs 8 "Included"
-fill    gold         1805,4076   50x28   r14 clip1
-circle  on.gold      1831,4080   20x20   clip1
-text    ink.mute      365,4125  101x25   clip1 glyphs 11 "Newest lines"
-text    ink.body      812,4125  709x25   clip1 glyphs 74 "0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev"
-text    ink.body      812,4150  289x25   clip1 glyphs 29 "0:00:00  gate result=passed ms=11"
-text    ink.body      812,4175  245x25   clip1 glyphs 25 "0:00:00  init state=settings"
-text    ink.body      812,4200  814x25   clip1 glyphs 84 "0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12"
-text    ink.body      812,4225  219x25   clip1 glyphs 22 "0:00:06  init state=ready"
-text    ink.body      812,4250  306x25   clip1 glyphs 31 "0:00:06  change what=phase to=title"
-text    ink.body      812,4275  332x25   clip1 glyphs 34 "0:01:01  change what=phase to=in_world"
-text    ink.body      812,4300  254x25   clip1 glyphs 26 "0:20:00  tripped group=camera"
+text    ink.mute      365,1659   51x25   clip1 glyphs 5 "All 91"
+text    ink.body      812,1659   84x25   clip1 glyphs 9 "As shipped"
+line    rule          365,1700 1490x1    clip1
+text    ink.mute      365,1716   66x28   clip1 glyphs 7 "Content"
+text    ink.body     1722,1718   68x25   clip1 glyphs 7 "Left out"
+fill    ground.well  1805,1716   50x28   r14 clip1
+stroke  edge         1805,1716   50x28   r14 w1 clip1
+circle  ink.mute     1809,1720   20x20   clip1
+line    rule          365,1760 1490x1    clip1
+text    ink.hi        365,1776   94x28   clip1 glyphs 9 "Recent log"
+text    ink.body     1722,1778   68x25   clip1 glyphs 8 "Included"
+fill    gold         1805,1776   50x28   r14 clip1
+circle  on.gold      1831,1780   20x20   clip1
+text    ink.mute      365,1825  101x25   clip1 glyphs 11 "Newest lines"
+text    ink.body      812,1825  709x25   clip1 glyphs 74 "0:00:00  boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev"
+text    ink.body      812,1850  289x25   clip1 glyphs 29 "0:00:00  gate result=passed ms=11"
+text    ink.body      812,1875  245x25   clip1 glyphs 25 "0:00:00  init state=settings"
+text    ink.body      812,1900  814x25   clip1 glyphs 84 "0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12"
+text    ink.body      812,1925  219x25   clip1 glyphs 22 "0:00:06  init state=ready"
+text    ink.body      812,1950  306x25   clip1 glyphs 31 "0:00:06  change what=phase to=title"
+text    ink.body      812,1975  332x25   clip1 glyphs 34 "0:01:01  change what=phase to=in_world"
+text    ink.body      812,2000  254x25   clip1 glyphs 26 "0:20:00  tripped group=camera"
 fill    ground.2      341, 980 1538x55   clip1
 line    rule          365, 980 1490x1    clip1
 stroke  edge          365, 990   64x35   r3 w1 clip1
 text    ink.hi        380, 995   34x25   clip1 glyphs 4 "Copy"
 stroke  edge          444, 990   64x35   r3 w1 clip1
 text    ink.hi        459, 995   34x25   clip1 glyphs 4 "Save"
-fill    ground.2      340,4431 1540x120  r5 clip1
-stroke  rule          340,4431 1540x120  r5 w1 clip1
-text    gold          365,4451  163x20   clip1 glyphs 15 "GraceUI's own log"
-segment ink.mute     1843,4459    4x4    w2 clip1 ^
-segment ink.mute     1847,4459    4x4    r1 w2 clip1 v
-text    ink.mute      365,4476 1477x25   clip1 glyphs 147 "GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, "
-text    ink.mute      365,4501  228x25   clip1 glyphs 22 "in game or in your browser."
-fill    ground.2      340,4571 1540x175  r5 clip1
-stroke  rule          340,4571 1540x175  r5 w1 clip1
-text    gold          365,4591   67x20   clip1 glyphs 7 "Related"
-line    rule          365,4621 1490x1    clip1
-text    ink.hi        380,4635   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      862,4636  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-segment gold         1823,4648   14x0    w2 clip1 v
-segment gold         1832,4644    5x5    w2 clip1 v
-segment gold         1832,4648    5x5    r1 w2 clip1 ^
-line    rule          365,4676 1490x1    clip1
-text    ink.hi        380,4690   38x28   clip1 glyphs 4 "Docs"
-text    ink.mute      862,4691  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
-segment gold         1823,4704   14x0    w2 clip1 v
-segment gold         1832,4698    5x5    w2 clip1 v
-segment gold         1832,4704    5x5    r1 w2 clip1 ^
+fill    ground.2      340,2131 1540x120  r5 clip1
+stroke  rule          340,2131 1540x120  r5 w1 clip1
+text    gold          365,2151  163x20   clip1 glyphs 15 "GraceUI's own log"
+segment ink.mute     1843,2159    4x4    w2 clip1 ^
+segment ink.mute     1847,2159    4x4    r1 w2 clip1 v
+text    ink.mute      365,2176 1477x25   clip1 glyphs 147 "GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, "
+text    ink.mute      365,2201  228x25   clip1 glyphs 22 "in game or in your browser."
+fill    ground.2      340,2271 1540x175  r5 clip1
+stroke  rule          340,2271 1540x175  r5 w1 clip1
+text    gold          365,2291   67x20   clip1 glyphs 7 "Related"
+line    rule          365,2321 1490x1    clip1
+text    ink.hi        380,2335   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute      862,2336  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+segment gold         1823,2348   14x0    w2 clip1 v
+segment gold         1832,2344    5x5    w2 clip1 v
+segment gold         1832,2348    5x5    r1 w2 clip1 ^
+line    rule          365,2376 1490x1    clip1
+text    ink.hi        380,2390   38x28   clip1 glyphs 4 "Docs"
+text    ink.mute      862,2391  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
+segment gold         1823,2404   14x0    w2 clip1 v
+segment gold         1832,2398    5x5    w2 clip1 v
+segment gold         1832,2404    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1

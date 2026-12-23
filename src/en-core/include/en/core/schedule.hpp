@@ -181,7 +181,7 @@ class Pacer {
   };
   void record(const PaceRequest& r, PlayMs at);
   void prune(PlayMs now) const;
-  [[nodiscard]] PlayMs window_ms() const noexcept { return PlayMs{pacing_.window_s} * 1000; }
+  [[nodiscard]] static constexpr PlayMs window_ms() noexcept { return PlayMs{Pacing::kWindowS} * 1000; }
   [[nodiscard]] PaceWhy gaps(const PaceRequest& r, PlayMs now) const noexcept;
 
   Pacing pacing_;

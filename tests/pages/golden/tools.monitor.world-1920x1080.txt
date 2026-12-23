@@ -180,7 +180,7 @@ fill    ground.well  1471,  10  140x35   r3
 text    ink.body     1486,  15  110x25   glyphs 12 "Updates: Live"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86  258x45   clip1 glyphs 12 "Event monitor"
-text    ink.mute      340, 136  717x25   clip1 glyphs 69 "What EldenNet noticed around you and what it decided: why a line did or did not play."
+text    ink.mute      340, 136  785x25   clip1 glyphs 75 "What EldenNet decided about each line somebody had a mind to say: why it did or did not play."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201 1540x543  r5 clip1
@@ -223,118 +223,64 @@ line    rule          365, 369 1490x1    clip1
 text    ink.hi        365, 385  197x28   clip1 glyphs 19 "Oswin the Lamplighter"
 text    ink.body      862, 387  101x25   clip1 glyphs 11 "Greeting you"
 text    ink.body     1093, 387   59x25   clip1 glyphs 7 "Waiting"
-text    ink.body     1605, 387   34x25   clip1 glyphs 4 "0:12"
+text    ink.body     1605, 387   51x25   clip1 glyphs 5 "12 min"
 line    rule          365, 429 1490x1    clip1
 text    ink.hi        365, 445  103x28   clip1 glyphs 10 "Marsh guard"
 text    ink.body      862, 447   93x25   clip1 glyphs 10 "Struck hard"
 text    ink.body     1093, 447   51x25   clip1 glyphs 6 "Played"
-text    ink.body     1605, 447   34x25   clip1 glyphs 4 "0:12"
+text    ink.body     1605, 447   51x25   clip1 glyphs 5 "12 min"
 text    ink.body     1734, 447   68x25   clip1 glyphs 8 "Prepared"
 line    rule          365, 489 1490x1    clip1
 text    ink.hi        365, 505   66x28   clip1 glyphs 7 "Someone"
 text    ink.body      862, 507  110x25   clip1 glyphs 11 "A fight began"
 text    ink.body     1093, 507   76x25   clip1 glyphs 8 "Held back"
 text    ink.body     1222, 507  329x25   clip1 glyphs 31 "Too soon after the last line (4 s left)"
-text    ink.body     1605, 507   34x25   clip1 glyphs 4 "0:12"
+text    ink.body     1605, 507   51x25   clip1 glyphs 5 "12 min"
 line    rule          365, 549 1490x1    clip1
 text    ink.hi        365, 565  197x28   clip1 glyphs 19 "Oswin the Lamplighter"
 text    ink.body      862, 567  127x25   clip1 glyphs 13 "A thought aloud"
 text    ink.body     1093, 567   76x25   clip1 glyphs 8 "Held back"
 text    ink.body     1222, 567  312x25   clip1 glyphs 30 "Said too lately (4 min left), 3 times"
-text    ink.body     1605, 567   34x25   clip1 glyphs 4 "0:11"
+text    ink.body     1605, 567   51x25   clip1 glyphs 5 "11 min"
 line    rule          365, 609 1490x1    clip1
 text    ink.hi        365, 625  103x28   clip1 glyphs 10 "Marsh guard"
 text    ink.body      862, 627  118x25   clip1 glyphs 12 "A quiet moment"
 text    ink.body     1093, 627   76x25   clip1 glyphs 8 "Not shown"
 text    ink.body     1222, 627  118x25   clip1 glyphs 11 "A fight was on"
-text    ink.body     1605, 627   34x25   clip1 glyphs 4 "0:11"
+text    ink.body     1605, 627   51x25   clip1 glyphs 5 "11 min"
 line    rule          365, 669 1490x1    clip1
 text    ink.hi        365, 685  197x28   clip1 glyphs 19 "Oswin the Lamplighter"
 text    ink.body      862, 687  177x25   clip1 glyphs 18 "Something to tell you"
 text    ink.body     1093, 687   51x25   clip1 glyphs 6 "Played"
-text    ink.body     1605, 687   34x25   clip1 glyphs 4 "0:10"
+text    ink.body     1605, 687   51x25   clip1 glyphs 5 "10 min"
 text    ink.body     1734, 687   59x25   clip1 glyphs 7 "Written"
-fill    ground.2      340, 764 1540x423  r5 clip1
-stroke  rule          340, 764 1540x423  r5 w1 clip1
-text    gold          365, 784   58x20   clip1 glyphs 6 "Events"
-segment ink.mute     1843, 792    4x4    w2 clip1 ^
-segment ink.mute     1847, 792    4x4    r1 w2 clip1 v
-text    ink.mute      365, 809  439x25   clip1 glyphs 43 "Newest first, the last 100 you saw or felt yourself."
-text    ink.mute      365, 854   34x25   clip1 glyphs 4 "Sort"
-fill    ground.well   409, 849  120x35   r3 clip1
-stroke  edge          409, 849  120x35   r3 w1 clip1
-segment ink.mute      421, 863    4x4    w2 clip1 ^
-segment ink.mute      421, 866    4x4    r1 w2 clip1 v
-text    ink.hi        437, 854   25x25   clip1 glyphs 3 "All"
-segment ink.mute      513, 863    4x4    w2 clip1 v
-segment ink.mute      513, 866    4x4    r1 w2 clip1 ^
-text    ink.mute      549, 854   25x25   clip1 glyphs 3 "Who"
-fill    ground.well   584, 849  120x35   r3 clip1
-stroke  edge          584, 849  120x35   r3 w1 clip1
-segment ink.mute      596, 863    4x4    w2 clip1 ^
-segment ink.mute      596, 866    4x4    r1 w2 clip1 v
-text    ink.hi        612, 854   25x25   clip1 glyphs 3 "All"
-segment ink.mute      688, 863    4x4    w2 clip1 v
-segment ink.mute      688, 866    4x4    r1 w2 clip1 ^
-text    ink.mute      724, 854   34x25   clip1 glyphs 4 "What"
-fill    ground.well   768, 849  120x35   r3 clip1
-stroke  edge          768, 849  120x35   r3 w1 clip1
-segment ink.mute      780, 863    4x4    w2 clip1 ^
-segment ink.mute      780, 866    4x4    r1 w2 clip1 v
-text    ink.hi        796, 854   25x25   clip1 glyphs 3 "All"
-segment ink.mute      872, 863    4x4    w2 clip1 v
-segment ink.mute      872, 866    4x4    r1 w2 clip1 ^
-text    ink.mute      365, 902   25x25   clip1 glyphs 3 "Who"
-text    ink.mute      862, 902   34x25   clip1 glyphs 4 "What"
-text    ink.mute     1199, 902   76x25   clip1 glyphs 8 "Play time"
-text    ink.mute     1493, 902   34x25   clip1 glyphs 4 "Sort"
-line    rule          365, 932 1490x1    clip1
-text    ink.hi        365, 948  103x28   clip1 glyphs 10 "Marsh guard"
-text    ink.body      862, 950   84x25   clip1 glyphs 9 "Struck you"
-text    ink.body     1199, 950   34x25   clip1 glyphs 4 "0:12"
-text    ink.body     1493, 950  143x25   clip1 glyphs 15 "Fights and deaths"
-line    rule          365, 992 1490x1    clip1
-text    ink.hi        365,1008   66x28   clip1 glyphs 7 "Someone"
-text    ink.body      862,1010  110x25   clip1 glyphs 11 "Turned on you"
-text    ink.body     1199,1010   34x25   clip1 glyphs 4 "0:12"
-text    ink.body     1493,1010  143x25   clip1 glyphs 15 "Fights and deaths"
-line    rule          365,1052 1490x1    clip1
-text    ink.hi        365,1068  197x28   clip1 glyphs 19 "Oswin the Lamplighter"
-text    ink.body      862,1070  118x25   clip1 glyphs 12 "Spoke with you"
-text    ink.body     1199,1070   34x25   clip1 glyphs 4 "0:12"
-text    ink.body     1493,1070   51x25   clip1 glyphs 6 "People"
-line    rule          365,1112 1490x1    clip1
-text    ink.hi        365,1128   28x28   clip1 glyphs 3 "You"
-text    ink.body      862,1130   34x25   clip1 glyphs 4 "Died"
-text    ink.body     1199,1130   34x25   clip1 glyphs 4 "0:10"
-text    ink.body     1493,1130  143x25   clip1 glyphs 15 "Fights and deaths"
-fill    ground.2      340,1207 1540x285  r5 clip1
-stroke  rule          340,1207 1540x285  r5 w1 clip1
-text    gold          365,1227   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1257 1490x1    clip1
-text    ink.hi        380,1271   56x28   clip1 glyphs 6 "Events"
-text    ink.mute      862,1272  515x25   clip1 glyphs 51 "What you saw happen on this journey, as EldenNet recorded it."
-segment gold         1823,1284   14x0    w2 clip1 v
-segment gold         1832,1280    5x5    w2 clip1 v
-segment gold         1832,1284    5x5    r1 w2 clip1 ^
-line    rule          365,1312 1490x1    clip1
-text    ink.hi        380,1326   84x28   clip1 glyphs 9 "Reactions"
-text    ink.mute      862,1327  582x25   clip1 glyphs 57 "The moments people react to, and how long each waits before the next."
-segment gold         1823,1340   14x0    w2 clip1 v
-segment gold         1832,1334    5x5    w2 clip1 v
-segment gold         1832,1340    5x5    r1 w2 clip1 ^
-line    rule          365,1367 1490x1    clip1
-text    ink.hi        380,1381   56x28   clip1 glyphs 6 "Pacing"
-text    ink.mute      862,1382  624x25   clip1 glyphs 61 "How often people speak of their own accord, and how far their lines carry."
-segment gold         1823,1394   14x0    w2 clip1 v
-segment gold         1832,1390    5x5    w2 clip1 v
-segment gold         1832,1394    5x5    r1 w2 clip1 ^
-line    rule          365,1422 1490x1    clip1
-text    ink.hi        380,1436   75x28   clip1 glyphs 8 "Requests"
-text    ink.mute      862,1437  844x25   clip1 glyphs 82 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
-segment gold         1823,1450   14x0    w2 clip1 v
-segment gold         1832,1444    5x5    w2 clip1 v
-segment gold         1832,1450    5x5    r1 w2 clip1 ^
+fill    ground.2      340, 764 1540x285  r5 clip1
+stroke  rule          340, 764 1540x285  r5 w1 clip1
+text    gold          365, 784   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 814 1490x1    clip1
+text    ink.hi        380, 828   56x28   clip1 glyphs 6 "Events"
+text    ink.mute      862, 829  515x25   clip1 glyphs 51 "What you saw happen on this journey, as EldenNet recorded it."
+segment gold         1823, 842   14x0    w2 clip1 v
+segment gold         1832, 836    5x5    w2 clip1 v
+segment gold         1832, 842    5x5    r1 w2 clip1 ^
+line    rule          365, 869 1490x1    clip1
+text    ink.hi        380, 883   84x28   clip1 glyphs 9 "Reactions"
+text    ink.mute      862, 884  582x25   clip1 glyphs 57 "The moments people react to, and how long each waits before the next."
+segment gold         1823, 896   14x0    w2 clip1 v
+segment gold         1832, 892    5x5    w2 clip1 v
+segment gold         1832, 896    5x5    r1 w2 clip1 ^
+line    rule          365, 924 1490x1    clip1
+text    ink.hi        380, 938   56x28   clip1 glyphs 6 "Pacing"
+text    ink.mute      862, 939  624x25   clip1 glyphs 61 "How often people speak of their own accord, and how far their lines carry."
+segment gold         1823, 952   14x0    w2 clip1 v
+segment gold         1832, 946    5x5    w2 clip1 v
+segment gold         1832, 952    5x5    r1 w2 clip1 ^
+line    rule          365, 979 1490x1    clip1
+text    ink.hi        380, 993   75x28   clip1 glyphs 8 "Requests"
+text    ink.mute      862, 994  844x25   clip1 glyphs 82 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
+segment gold         1823,1006   14x0    w2 clip1 v
+segment gold         1832,1002    5x5    w2 clip1 v
+segment gold         1832,1006    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -345,4 +291,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 309 items, 9724 vertices, 30408 indices, 4 commands; check_draw_list: passes
+# 292 items, 10028 vertices, 30156 indices, 4 commands; check_draw_list: passes

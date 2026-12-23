@@ -5,19 +5,19 @@ that maps one to one onto GraceUI's document block (GraceUI's proposal 0013, §1
 member `docs/<id>` of its family and lists it in the master list with its title and headings; nothing in game or in the
 browser fetches anything for them (PV6).
 
-| Id | Title |
-|---|---|
-| `getting-started` | Getting started |
-| `installing` | Installing and starting EldenNet, and updating GraceUI |
-| `provider` | What is sent to your provider |
-| `privacy` | Privacy |
-| `spoilers` | Spoilers: how EldenNet keeps them |
-| `keys` | Keys and pad |
-| `troubleshooting` | Troubleshooting |
-| `writing-character` | Writing your own character |
-| `writing-content` | Writing content |
-| `licences` | Licences and credits |
-| `about` | About |
+| Id | Title | What it is for |
+|---|---|---|
+| `getting-started` | Getting started | From a fresh install to your first conversation |
+| `installing` | Installing and starting EldenNet, and updating GraceUI | What is in the download, and what each part does |
+| `provider` | What is sent to your provider | What leaves this PC, where it goes and when |
+| `privacy` | Privacy | What EldenNet keeps on this PC, and how to clear it |
+| `spoilers` | Spoilers: how EldenNet keeps them | Why nobody tells you what lies ahead |
+| `keys` | Keys and pad | Every key and button, and where to change them |
+| `troubleshooting` | Troubleshooting | What each message means, and what to do |
+| `writing-character` | Writing your own character | A profile for somebody you have met |
+| `writing-content` | Writing content | Your own notes and files in place of EldenNet's |
+| `licences` | Licences and credits | What EldenNet is made of, and whom it credits |
+| `about` | About | The versions you run |
 
 ## The format
 

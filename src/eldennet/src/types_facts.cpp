@@ -41,13 +41,6 @@ constexpr std::array<Allow, 14> kOrder = {
     Allow::SelfAwareness,   Allow::StatusAwareness, Allow::Tts,           Allow::Actions,  Allow::Gestures};
 static_assert(kOrder.size() + 1 == core::kAllowCount);
 
-// "castle_garrison" as words: "Castle garrison".
-std::string words_of(std::string_view tag) {
-  std::string out(tag);
-  std::replace(out.begin(), out.end(), '_', ' ');
-  if (!out.empty() && out[0] >= 'a' && out[0] <= 'z') out[0] = static_cast<char>(out[0] - 'a' + 'A');
-  return out;
-}
 
 // A topic's member for a slot: no colon.
 std::string member_of(std::string slot) {
@@ -160,7 +153,6 @@ overlay::TypeFacts type_facts(const core::TypeTable& types, const core::AllowTab
       row.key = member_of(row.slot);
       row.name = t->label;
       row.kind = std::string(k.word);
-      for (const auto& [tag, word] : t->tags) row.tags += (row.tags.empty() ? "" : ", ") + words_of(word);
       row.voiced = t->match.kind == core::TypeMatch::Kind::Card || t->id.rfind("card:", 0) == 0;
       fill(row, std::span(&who, 1), without(row.slot), false);
       out.rows.push_back(std::move(row));

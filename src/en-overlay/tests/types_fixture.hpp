@@ -44,7 +44,6 @@ inline const TypeFacts* types_fixture(std::string_view state) {
     TypeRow humanoid = type_row("kind:humanoid", "Humanoid, every type", "Humanoid", false);
     humanoid.every = humanoid.voiced = true;
     TypeRow warden = type_row("card:river_warden", "River warden", "Humanoid", false);
-    warden.tags = "Human, River wardens";
     warden.voiced = true;
     TypeRow summon = type_row("kind:summon", "Summon, every type", "Summon", false);
     summon.every = true;

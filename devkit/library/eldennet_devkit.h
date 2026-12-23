@@ -2,9 +2,9 @@
  * player's PC and for nothing else (EldenNet O75 and O79; DataPiler DP39 and its design 0003).
  *
  *   It hands over what a reader made of a file: a text by its table and its number, the numbers of what stands in a
- *   map, a map tile's pixels, how high the ground lies, or a great fight's numbers. It never hands over a file, takes no path within the
- *   archives and lists none. What it hands over is the game's: it is for the player's own PC, and the caller's own rules
- *   keep it there.
+ *   map, a map tile's pixels, how high the ground lies, a great fight's numbers, or where a script sets a flag that the
+ *   caller names. It never hands over a file, takes no path within the archives and lists none. What it hands over is
+ *   the game's: it is for the player's own PC, and the caller's own rules keep it there.
  *   It reads the player's install alone and changes nothing. The archives' keys are found in the player's own
  *   executable at each en_dk_open, stay in memory and are never handed over. The Oodle library is the one in the
  *   game's folder.
@@ -20,7 +20,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 9u
+#define EN_DK_ABI 10u
 
 #ifdef __cplusplus
 extern "C" {
@@ -236,6 +236,44 @@ typedef int32_t (*en_dk_take_fight)(void* context, const en_dk_fight* fight);
 
 enum { EN_DK_NO_MAP = 0x7fffffff };
 
+/* A place in a map's event script that sets one of the flags a caller named, or takes it back (DataPiler DP44). */
+enum {
+  EN_DK_FLAG_ALONE = 1,
+  EN_DK_FLAG_RANGE = 2,       /* with every flag from one number to another */
+  EN_DK_FLAG_ONE_OF_RANGE = 3 /* one flag of such a range, picked at random, so it may be this one */
+};
+typedef struct en_dk_flag {
+  uint32_t flag;
+  uint32_t event; /* the event it stands in: one of the map's, or one that every map shares */
+  uint32_t sets;  /* 1 when it sets the flag, 0 when it takes it back */
+  uint32_t how;   /* EN_DK_FLAG_ */
+  uint32_t kind;  /* the game's own number for the step */
+} en_dk_flag;
+
+typedef struct en_dk_flag_count {
+  uint32_t version;
+  uint32_t events, steps;
+  uint32_t amiss;
+  uint32_t shared;
+  uint32_t shared_amiss;
+  uint32_t given;
+  uint32_t runs;
+  uint32_t lost;
+  uint32_t short_of;
+  uint32_t odd;
+  uint32_t cut_short;  /* these twelve as in en_dk_fight_count */
+  uint32_t alone;      /* steps gone through that set or take back a single flag, whichever it is */
+  uint32_t ranges;     /* those that do it to a range */
+  uint32_t odd_ranges; /* steps of the kinds that take a range, laid out otherwise */
+  uint32_t own;        /* events gone through whose own number, with their slot's, is that of a flag asked about */
+  uint32_t header[16];
+} en_dk_flag_count;
+
+/* `flag` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_flag)(void* context, const en_dk_flag* flag);
+
+enum { EN_DK_FLAGS_MOST = 1024 };
+
 #ifndef EN_DK_API
 #define EN_DK_API
 #endif
@@ -309,6 +347,14 @@ EN_DK_API int32_t en_dk_cave_floor(en_dk_game* game, uint32_t map, en_dk_cell* c
  * are read at the first call and kept. `count` as above. */
 EN_DK_API int32_t en_dk_fights(en_dk_game* game, uint32_t map, en_dk_take_fight take, void* context,
                                en_dk_fight_count* count);
+
+/* Hands over every place in one map's event script that sets one of the flags `wanted` or takes it back, each once, and
+ * nothing of any other flag. `wanted_count` is 1 to EN_DK_FLAGS_MOST. `map`, the answers and `count` as in en_dk_fights.
+ * A place's kind is a lead: those of a single flag are borne out as en_dk_fights says, and those of a range when
+ * odd_ranges is 0 over all the scripts. Not seen: a flag that the game's program itself sets, one that a character's
+ * talk script sets, and one that is changed as a bit of a counter. */
+EN_DK_API int32_t en_dk_flags(en_dk_game* game, uint32_t map, const uint32_t* wanted, uint32_t wanted_count,
+                              en_dk_take_flag take, void* context, en_dk_flag_count* count);
 
 #ifdef __cplusplus
 }

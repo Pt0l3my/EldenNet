@@ -1142,7 +1142,7 @@ TEST_CASE("store path: the choice's panel: up when calm, asked again after a clo
                                                   std::string(kChoiceNew)});
   REQUIRE(panel.bullets.size() >= 3);
   CHECK(panel.bullets[0].tone == proto::ChoiceTone::Save);
-  CHECK(panel.bullets[0].text == "This save: journey 1, 0:10 of play.");
+  CHECK(panel.bullets[0].text == "This save: journey 1, 10 min of play.");
   CHECK(panel.bullets[1].tone == proto::ChoiceTone::Memory);
   CHECK(panel.lead.find("1 h 50 min older") != std::string::npos);
   // A conversation with the test persona, by its name as the content gives it; no chat text anywhere in it.
@@ -1173,9 +1173,9 @@ TEST_CASE("store path: the choice's panel: up when calm, asked again after a clo
 }
 
 TEST_CASE("store path: the choice's words: play time, the gap, who, and the counts") {
-  CHECK(play_time_words(0) == "0:00");
-  CHECK(play_time_words(42 * 60000 + 59000) == "0:42");
-  CHECK(play_time_words(12 * 3600000 + 5 * 60000) == "12:05");
+  CHECK(play_time_words(0) == "0 min");
+  CHECK(play_time_words(42 * 60000 + 59000) == "42 min");
+  CHECK(play_time_words(12 * 3600000 + 5 * 60000) == "12 h 05");
   db::RollbackSummary sum;
   sum.save_pt = 600000;
   sum.file_pt = 600000 + 2 * 3600000 + 14 * 60000;
@@ -1192,11 +1192,11 @@ TEST_CASE("store path: the choice's words: play time, the gap, who, and the coun
   CHECK(c.lead.rfind("This save is 2 h 14 min older", 0) == 0);
   std::vector<std::string> texts;
   for (const proto::ChoiceBullet& b : c.bullets) texts.push_back(b.text);
-  CHECK(std::find(texts.begin(), texts.end(), "Someone spoke to you, at 0:15 of play.") != texts.end());
-  CHECK(std::find(texts.begin(), texts.end(), "Someone you know saw something happen, at 0:13 of play.") !=
+  CHECK(std::find(texts.begin(), texts.end(), "Someone spoke to you, after 15 min of play.") != texts.end());
+  CHECK(std::find(texts.begin(), texts.end(), "Someone you know saw something happen, after 13 min of play.") !=
         texts.end());
   CHECK(std::find(texts.begin(), texts.end(),
-                  "Oswin the Lamplighter's story would go back to where it stood before 0:11 of play.") != texts.end());
+                  "Oswin the Lamplighter's story would go back to where it stood before 11 min of play.") != texts.end());
   CHECK(std::find(texts.begin(), texts.end(), "After this save, in all: 1 line of conversation and 2 memories.") !=
         texts.end());
   db::RollbackSummary earlier;
