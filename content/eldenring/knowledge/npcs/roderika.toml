@@ -30,7 +30,7 @@ text    = "You have come to the Roundtable Hold and sit by its fire, with no tra
 [[segment]]
 id      = "tuner"
 block   = "self"
-when    = ["since('tuner') && flag('roderika.tuner')"]
+when    = ["since('tuner') && passed('roderika.tuner')"]
 spoiler = 1
 lexicon = ["Hold"]
 text    = "Hewg, the Hold's smith, agreed to teach you, and you work beside him now as the Hold's spirit tuner: you strengthen the ashes that Tarnished bring you."

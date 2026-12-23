@@ -58,6 +58,6 @@ text    = "You have followed Goldmask to a bridge on the Mountaintops of the Gia
 [[segment]]
 id      = "draught_offered"
 block   = "self"
-when    = ["during('snow') && flag('corhyn.draught_offered')"]
+when    = ["during('snow') && passed('corhyn.draught_offered')"]
 spoiler = 3
 text    = "This Tarnished has offered you a draught that makes one forget. You laughed, and said you only wished it were so easy."

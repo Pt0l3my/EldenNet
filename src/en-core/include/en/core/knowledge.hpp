@@ -5,7 +5,8 @@
 // - **The content.** `flags/catalog.toml` (MEM §6.1: our aliases for the game's flags, each a lead until S6 verifies
 //   it), `regions.toml` (NPC §9.5's keys and their Sky column), `world/stages.toml` (the nine states of the land, MEM
 //   §12.4) and `world/tracks.toml` (tracks owned by no persona). A pack without them knows nothing of the world.
-// - **Predicates** (MEM §6.5, §6.6): `flag('alias')`, `boss('x')` (the alias `boss.x`), `stage('t', 's')` (t has reached
+// - **Predicates** (MEM §6.5, §6.6): `flag('alias')`, `passed('alias')` (a flag of the kind state, set now or seen
+//   set earlier this journey: the game takes a step's flag back at the next one), `boss('x')` (the alias `boss.x`), `stage('t', 's')` (t has reached
 //   s: that stage's `when`), `world('x')`, `region('key')`, `runes >= n` (the great runes, through `runes.ge<n>`),
 //   `journey >= n`, `true`, `false`, with `!`, `&&` and `||`, in three values (Kleene's). An alias the catalogue lacks,
 //   a raw number, `knows()` (the KB's, v0.3), a cycle of `stage()` or `world()`, or a world stage's `when` with `!`,
@@ -194,8 +195,13 @@ struct FlagState {
   std::vector<std::uint8_t> reached;     // per region of regions.toml: 1 once the Tarnished has stood in it this
                                          // journey (O207's latch, kept with the playthrough); reached() reads
                                          // Unknown while none is set, as nothing has been read of where they went
+  std::vector<std::uint8_t> passed;      // per catalogue flag of the kind state: 1 once it has been read as set this
+                                         // journey, now or earlier (kept as `reached` is). The game takes a step's flag
+                                         // back at the next one, so flag() says "now" and passed() "by now"
 
   [[nodiscard]] Tri flag(std::size_t i) const noexcept;
+  // What passed() reads: True once the step has shown, whatever its flag says now; else as flag().
+  [[nodiscard]] Tri past(std::size_t i) const noexcept;
   friend bool operator==(const FlagState&, const FlagState&) = default;
 };
 
@@ -276,10 +282,10 @@ struct KnowledgeView {
 // What Knowledge compiles (knowledge.cpp): a predicate as a program in postfix order, and each persona's stages and ties.
 struct KnowledgeOp {
   enum class Code : std::uint8_t {
-    Const, Flag, Runes, Journey, Region, Stage, World, Not, And, Or, Knows, During, Since, Recall, Reached
+    Const, Flag, Runes, Journey, Region, Stage, World, Not, And, Or, Knows, During, Since, Recall, Reached, Passed
   };
   Code code = Code::Const;
-  std::uint32_t a = 0;  // Const: 0 or 1; Flag: the alias; Runes, Journey: n; Region, Reached: the region; Stage: its
+  std::uint32_t a = 0;  // Const: 0 or 1; Flag, Passed: the alias; Runes, Journey: n; Region, Reached: the region; Stage: its
                         // program; World, Knows: the world stage; During, Since: a stage of the file's own persona;
                         // Recall: n in its low 24 bits, which count in the next two (kRecallWhich), and bit 26 set
                         // when the term stands under an odd number of `!`
@@ -603,13 +609,18 @@ class Knowledge {
   // cleared in a catalogue block (a block the catalogue lacks is a persona of a later version, and is left), `[tracks]`
   // steps whose `when`'s aliases are set; every alias verified and valid, an alias not listed false. An alias the
   // catalogue lacks is an error. `reached` lists the regions stood in this journey (O207), `region` among them;
+  // `passed` the steps seen earlier in it whose flags are taken back (a flag set now has passed too);
   // `unproved` the aliases that read Unknown, as a flag with no number does in the game.
   [[nodiscard]] proto::Expected<FlagState, std::string> fixture(std::string_view toml) const;
   // The watch list for a realm (WatchList), and the flag state a FlagFrame gives against it: an alias not watched is
   // Unknown; a frame of another version leaves nothing read. `region` is where the Tarnished stands, the snapshot's
   // region key (O198): kept only when it names a region of regions.toml, else region() reads Unknown. `reached` are
   // the regions the Tarnished has stood in this journey (O207's latch), `region` among them; a key regions.toml lacks
-  // is left out. `near_grace`: that region is the nearest site of grace's, so its neighbours come with it.
+  // is left out, and passed_key()'s of a step seen set earlier. `near_grace`: that region is the nearest site of
+  // grace's, so its neighbours come with it.
+  // The steps a state shows as set now, each as the key the playthrough's latch keeps it by: its number, not its alias,
+  // so that a number mended later starts afresh.
+  [[nodiscard]] std::vector<std::string> steps_set(const FlagState& fs) const;
   [[nodiscard]] WatchList watch(Realm realm, std::uint32_t version) const;
   [[nodiscard]] FlagState from_frame(const WatchList& watch, const proto::FlagFrame& frame, Realm realm,
                                      std::uint8_t journey, std::string_view region = {},

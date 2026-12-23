@@ -832,6 +832,29 @@ TEST_CASE("regions.toml: a region's areas and the regions beside it are checked,
   }
 }
 
+TEST_CASE("through the core: a step once seen set is kept with the journey, though the game takes its flag back") {
+  PilotSession s;
+  REQUIRE(s.core.load_content(with_pilot_overrides(), Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  REQUIRE(s.watch.has_value());
+  const Catalogue& cat = s.core.knowledge().catalogue();
+  const std::size_t met = *cat.find("blaidd.darriwil"), sworn = *cat.find("blaidd.sworn");
+  const auto now = [&](std::size_t i) { return std::pair{s.core.flags().flag(i), s.core.flags().past(i)}; };
+  (void)s.feed(in(playthrough_ready()));
+  s.world(4);
+  CHECK(now(met) == std::pair{Tri::F, Tri::F});
+  s.flags = {{"blaidd.darriwil", true}};
+  s.world(4);
+  CHECK(now(met) == std::pair{Tri::T, Tri::T});
+  s.flags = {{"blaidd.sworn", true}};
+  s.world(4);
+  CHECK(now(met) == std::pair{Tri::F, Tri::T});
+  CHECK(now(sworn) == std::pair{Tri::T, Tri::T});
+  std::vector<std::string> kept = {"f" + std::to_string(cat.flags[met].id), "f" + std::to_string(cat.flags[sworn].id)};
+  std::sort(kept.begin(), kept.end());
+  CHECK(s.core.store().reached() == kept);
+}
+
 TEST_CASE("through the core: the region comes from the map the Tarnished is on, and goes in the open world") {
   PilotSession s;
   REQUIRE(s.core.load_content(with_pilot_overrides(), Realm::Eval).empty());

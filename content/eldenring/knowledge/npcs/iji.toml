@@ -15,7 +15,7 @@ review  = "B33-what-they-offer-to-tell"
 [[segment]]
 id      = "sent_by_wolf"
 block   = "self"
-when    = ["since('sent_by_wolf') && !since('in_service') && flag('iji.sent_by_wolf')"]  # P25 §7: the wolf's word is an optional talk
+when    = ["since('sent_by_wolf') && !since('in_service') && passed('iji.sent_by_wolf')"]  # P25 §7: the wolf's word is an optional talk
 spoiler = 1
 text    = "The half-wolf Blaidd sent this Tarnished to you, and for his sake you have more to sell them."
 
@@ -23,7 +23,7 @@ text    = "The half-wolf Blaidd sent this Tarnished to you, and for his sake you
 [[segment]]
 id      = "in_service"
 block   = "self"
-when    = ["since('in_service') && flag('iji.in_service')"]      # P25 §7: the half-wolf is gaoled on any path
+when    = ["since('in_service') && passed('iji.in_service')"]      # P25 §7: the half-wolf is gaoled on any path
 spoiler = 2
 lexicon = ["Ranni"]
 text    = "This Tarnished serves your lady now, so you name her to them: Ranni. You no longer hide that you are her war counsellor."
@@ -32,7 +32,7 @@ text    = "This Tarnished serves your lady now, so you name her to them: Ranni. 
 [[segment]]
 id      = "the_city"
 block   = "self"
-when    = ["during('in_service') && flag('iji.in_service')"]
+when    = ["during('in_service') && passed('iji.in_service')"]
 spoiler = 2
 lexicon = ["Nokron", "Radahn"]
 text    = "The city your lady seeks is Nokron, under Limgrave. You hold that the way there opens only when Radahn, the general, no longer holds the stars still."
@@ -41,7 +41,7 @@ text    = "The city your lady seeks is Nokron, under Limgrave. You hold that the
 [[segment]]
 id      = "her_childhood"
 block   = "self"
-when    = ["during('in_service') && flag('iji.in_service')"]
+when    = ["during('in_service') && passed('iji.in_service')"]
 spoiler = 2
 lexicon = ["Blaidd"]
 text    = "You have known your lady since she was small: she and the half-wolf Blaidd grew up side by side, and you were seldom far from them."

@@ -39,7 +39,7 @@ text      = "The master of the manor has met his end inside his own mountain."
 [[segment]]
 id      = "kick"
 block   = "self"
-when    = ["since('cliff_kick') && flag('patches.after_kick')"]
+when    = ["since('cliff_kick') && passed('patches.after_kick')"]
 spoiler = 2
 text    = "You led this Tarnished to a cliff's edge on the mountain with a trail of shining stones and kicked them off it. You call it a friendly warning to keep away from the manor up there."
 

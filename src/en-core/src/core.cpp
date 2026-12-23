@@ -505,6 +505,13 @@ void Core::on_flags(const proto::WorldSnapshot& s) {
   std::string_view region = s.place ? s.place->region.view() : std::string_view();
   if (!s.place && flags_.region) region = *flags_.region;
   FlagState next = knowledge_.from_frame(watch_, *s.flags, realm_, journey, region, store_.reached());
+  // The steps of the characters' roads, kept as the regions are: the game takes each back at the next (passed()).
+  if (state_.phase == Phase::InWorld && s.player) {
+    for (const std::string& step : knowledge_.steps_set(next)) {
+      store_.note_reached(static_cast<std::uint16_t>(s.player->ng_lvl + 1), step,
+                          static_cast<proto::Pt>(s.player->play_time_ms));
+    }
+  }
   if (next == flags_) return;
   flags_ = std::move(next);
   KnowledgeView view = knowledge_.view(flags_);

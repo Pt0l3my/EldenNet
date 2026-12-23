@@ -295,7 +295,7 @@ struct PutFirstFrame {
 // `reached.<journey>.<region>` with the play time it was first stood in. The first one written stands.
 struct PutReached {
   std::uint16_t journey = 1;
-  std::string region;  // a key of regions.toml
+  std::string region;  // a key of regions.toml, or "f<number>": a step of a character's road, by its flag
   Pt pt = 0;
 };
 // The encyclopedia's locked texts that are open on a journey, by id (O234; book.hpp), whole each time: kept in `meta` as

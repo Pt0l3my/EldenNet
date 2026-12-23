@@ -199,6 +199,62 @@ TEST_CASE("O207: reached() reads the playthrough's latch of the regions stood in
   CHECK_FALSE(w.knowledge.fixture("schema = 1\nstate = \"x\"\nreached = \"caelid\"\n").has_value());
 }
 
+TEST_CASE("passed() holds once a step has shown this journey, for the game takes its flag back at the next one") {
+  const UnitsWorld w = probe_world("test_stake", {
+      "[\"passed('blaidd.darriwil')\"]",   // 0
+      "[\"!passed('blaidd.darriwil')\"]",  // 1
+      "[\"flag('blaidd.darriwil')\"]",     // 2
+      "[\"passed('corhyn.left_hold')\"]",  // 3: a step with no number yet
+  });
+  const auto state = [&](const std::string& toml) {
+    auto fs = w.knowledge.fixture("schema = 1\nstate = \"x\"\n" + toml);
+    REQUIRE_MESSAGE(fs.has_value(), toml);
+    return *fs;
+  };
+  const auto values = [&](const FlagState& fs) {
+    return std::vector<Tri>{value(w, "test_stake", 0, fs), value(w, "test_stake", 1, fs), value(w, "test_stake", 2, fs)};
+  };
+  CHECK(values(w.knowledge.unread()) == std::vector<Tri>{U, U, U});
+  CHECK(values(state("")) == std::vector<Tri>{F, T, F});
+  CHECK(values(state("[flags]\n\"blaidd.darriwil\" = true\n")) == std::vector<Tri>{T, F, T});
+  CHECK(values(state("passed = [\"blaidd.darriwil\"]\n")) == std::vector<Tri>{T, F, F});  // he has moved on
+  CHECK(value(w, "test_stake", 0, state("unproved = [\"blaidd.darriwil\"]\npassed = [\"blaidd.darriwil\"]\n")) == U);
+
+  // In the game's frames: a step set is told by its number, and that number, kept, says it has passed.
+  const auto at = w.knowledge.catalogue().find("blaidd.darriwil"), next = w.knowledge.catalogue().find("blaidd.sworn");
+  REQUIRE((at && next));
+  const std::string key = "f" + std::to_string(w.knowledge.catalogue().flags[*at].id);
+  const WatchList watch = w.knowledge.watch(Realm::Game, 1);
+  const auto frame = [&](std::size_t alias) {
+    proto::FlagFrame f;
+    f.watch_version = 1;
+    f.valid.set();
+    const auto id = std::lower_bound(watch.ids.begin(), watch.ids.end(), w.knowledge.catalogue().flags[alias].id);
+    REQUIRE(id != watch.ids.end());
+    f.bits[static_cast<std::size_t>(id - watch.ids.begin())] = true;
+    return f;
+  };
+  const FlagState first = w.knowledge.from_frame(watch, frame(*at), Realm::Game, 1);
+  CHECK(w.knowledge.steps_set(first) == std::vector<std::string>{key});
+  const std::vector<std::string> kept = {"caelid", key};
+  const FlagState later = w.knowledge.from_frame(watch, frame(*next), Realm::Game, 1, {}, kept);
+  CHECK(values(later) == std::vector<Tri>{T, F, F});
+  CHECK(w.knowledge.steps_set(later) == std::vector<std::string>{"f" + std::to_string(w.knowledge.catalogue().flags[*next].id)});
+  CHECK(values(w.knowledge.from_frame(watch, frame(*next), Realm::Game, 1)) == std::vector<Tri>{F, T, F});
+  CHECK(value(w, "test_stake", 3, later) == U);  // never read, so never known
+
+  // An outcome stays set, so it is asked with flag(); an alias the catalogue lacks is none.
+  auto bad = probe_errors("test_stake", {"[\"passed('boss.godrick')\"]"});
+  REQUIRE(bad.size() == 1);
+  CHECK(bad[0].find("passed() asks a flag of the kind state") != std::string::npos);
+  bad = probe_errors("test_stake", {"[\"passed('no.such_step')\"]"});
+  REQUIRE(bad.size() == 1);
+  CHECK(bad[0].find("passed() names no alias of the catalogue") != std::string::npos);
+  const auto listed = w.knowledge.fixture("schema = 1\nstate = \"x\"\npassed = [\"boss.godrick\"]\n");
+  REQUIRE_FALSE(listed.has_value());
+  CHECK(listed.error() == "passed: names no flag of the kind state");
+}
+
 TEST_CASE("O207: reached() asks its region's gate, the event that opens that part of the game, verified") {
   const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
     replace_file(files, "knowledge/npcs/test_stake.toml",

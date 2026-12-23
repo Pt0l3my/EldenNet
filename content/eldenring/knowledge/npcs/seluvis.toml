@@ -13,7 +13,7 @@ review  = "B33-what-they-offer-to-tell"
 [[segment]]
 id      = "letter"
 block   = "self"
-when    = ["since('in_his_tower') && flag('seluvis.letter_given')"]
+when    = ["since('in_his_tower') && passed('seluvis.letter_given')"]
 spoiler = 2
 lexicon = ["Nokron"]
 text    = "Nokron, the hidden city, is an errand left to this Tarnished and the half-wolf. The one to ask is Sellen, a sorceress in Limgrave in your debt, already set to the question; you sent them to her with a letter."

@@ -21,7 +21,7 @@ text    = "Tanith is the lady of Volcano Manor, gracious to its guests and certa
 
   [[entry.part]]
   id      = "gone"
-  when    = ["runes >= 2 && reached('volcano_manor') && flag('boss.morgott') && flag('tanith.devouring')"]
+  when    = ["runes >= 2 && reached('volcano_manor') && flag('boss.morgott') && passed('tanith.devouring')"]
   spoiler = 3
   topics  = ["tanith gone", "where tanith went"]
   text    = "Tanith is gone from the hall where she received Volcano Manor's guests."
@@ -45,7 +45,7 @@ text    = "Rya has brought many of its guests to Volcano Manor. She is shy, and 
 id      = "lore.figures.manor.bernahl"
 about   = "bernahl"
 audience = ["faction:volcano_manor"]
-when    = ["reached('volcano_manor') && flag('bernahl.at_manor')"]
+when    = ["reached('volcano_manor') && passed('bernahl.at_manor')"]
 spoiler = 2
 topics  = ["bernahl", "veteran knight", "who else", "people here", "others here"]
 see     = ["lore.places.volcano_manor.house"]
@@ -58,7 +58,7 @@ text    = "Bernahl is a veteran knight who joined Volcano Manor. He teaches the 
 
   [[entry.part]]
   id      = "left"
-  when    = ["reached('volcano_manor') && flag('bernahl.at_manor') && world('manor_lord_fallen')"]
+  when    = ["reached('volcano_manor') && passed('bernahl.at_manor') && world('manor_lord_fallen')"]
   spoiler = 2
   topics  = ["bernahl gone", "where bernahl went"]
   text    = "Bernahl has left Volcano Manor since its lord fell."
@@ -82,7 +82,7 @@ text    = "Patches is a bald, smooth-talking trader who came to Volcano Manor wi
 id      = "lore.figures.manor.diallos"
 about   = "diallos"
 audience = ["faction:volcano_manor"]
-when    = ["reached('volcano_manor') && flag('diallos.joined') && !flag('diallos.in_jarburg')"]
+when    = ["reached('volcano_manor') && passed('diallos.joined') && !passed('diallos.in_jarburg')"]
 spoiler = 2
 topics  = ["diallos", "young knight"]
 see     = ["lore.places.volcano_manor.house", "lore.peoples.nobles.hoslow"]
@@ -95,7 +95,7 @@ text    = "Diallos, a young knight of House Hoslow, has joined Volcano Manor, an
 
   [[entry.part]]
   id      = "left"
-  when    = ["reached('volcano_manor') && flag('diallos.joined') && !flag('diallos.in_jarburg') && world('manor_lord_fallen')"]
+  when    = ["reached('volcano_manor') && passed('diallos.joined') && !passed('diallos.in_jarburg') && world('manor_lord_fallen')"]
   spoiler = 2
   topics  = ["diallos gone", "where diallos went"]
   text    = "Diallos has gone from Volcano Manor since its lord fell."

@@ -365,7 +365,7 @@ struct KnowledgeBuilder {
         return;
       }
       const std::string name = t.text;
-      if (name == "flag" || name == "boss") {
+      if (name == "flag" || name == "boss" || name == "passed") {
         const auto a = string_arg();
         if (!a) return;
         expect(Token::Kind::RParen, "a call is not closed");
@@ -377,10 +377,18 @@ struct KnowledgeBuilder {
         if (alias.rfind("grace.", 0) == 0) fail(t.col, "grace flags never gate content");
         const auto i = k.catalogue_.find(alias);
         if (!i) {
-          fail(t.col, name == "boss" ? "boss() names no boss alias of the catalogue" : "flag() names no alias of the catalogue");
+          fail(t.col, name == "boss"     ? "boss() names no boss alias of the catalogue"
+                      : name == "passed" ? "passed() names no alias of the catalogue"
+                                         : "flag() names no alias of the catalogue");
           return;
         }
-        prog.push_back(Op{Op::Code::Flag, static_cast<std::uint32_t>(*i)});
+        if (name == "passed") {
+          if (latched(use)) fail(t.col, w1_refusal(use));
+          if (k.catalogue_.flags[*i].outcome) {
+            fail(t.col, "passed() asks a flag of the kind state; an outcome stays set: use flag()");
+          }
+        }
+        prog.push_back(Op{name == "passed" ? Op::Code::Passed : Op::Code::Flag, static_cast<std::uint32_t>(*i)});
         return;
       }
       if (name == "world" || (name == "knows" && (use == Use::Segment || use == Use::SelfSegment))) {
@@ -653,6 +661,9 @@ struct KnowledgeEval {
         case KnowledgeOp::Code::Flag:
           st.push_back(flag(op.a));
           break;
+        case KnowledgeOp::Code::Passed:
+          st.push_back(fs.past(op.a));
+          break;
         case KnowledgeOp::Code::Runes:
           st.push_back(runes(op.a));
           break;
@@ -718,6 +729,9 @@ struct KnowledgeEval {
         case KnowledgeOp::Code::Flag:
           st.push_back(flag(op.a));
           break;
+        case KnowledgeOp::Code::Passed:
+          st.push_back(fs.past(op.a));
+          break;
         case KnowledgeOp::Code::Runes:
           st.push_back(std::nullopt);
           break;
@@ -765,6 +779,7 @@ struct KnowledgeEval {
     for (const KnowledgeOp& op : programs[slot]) {
       switch (op.code) {
         case KnowledgeOp::Code::Flag:
+        case KnowledgeOp::Code::Passed:
           if (!fs.have_frame || op.a >= fs.verified.size() || fs.verified[op.a] == 0 || fs.valid[op.a] == 0) return false;
           break;
         case KnowledgeOp::Code::Runes:
@@ -863,6 +878,11 @@ bool Catalogue::read(std::size_t flag, Realm realm) const noexcept {
 Tri FlagState::flag(std::size_t i) const noexcept {
   if (!have_frame || i >= bits.size() || verified[i] == 0 || valid[i] == 0) return Tri::U;
   return bits[i] != 0 ? Tri::T : Tri::F;
+}
+
+Tri FlagState::past(std::size_t i) const noexcept {
+  const Tri now = flag(i);
+  return now != Tri::U && i < passed.size() && passed[i] != 0 ? Tri::T : now;
 }
 
 namespace {
@@ -1705,6 +1725,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
       for (const KnowledgeOp& op : k.programs_[slot]) {
         switch (op.code) {
           case KnowledgeOp::Code::Flag:
+          case KnowledgeOp::Code::Passed:
             st.emplace_back(k.catalogue_.flags[op.a].spoiler, 0);
             break;
           case KnowledgeOp::Code::Runes: {
@@ -1820,7 +1841,25 @@ FlagState Knowledge::unread() const {
   fs.valid.assign(n, 0);
   fs.verified.assign(n, 0);
   fs.reached.assign(regions_.size(), 0);
+  fs.passed.assign(n, 0);
   return fs;
+}
+
+namespace {
+
+// The latch's key of a step: the playthrough keeps it beside the regions stood in, whose keys never look like it.
+std::string passed_key(std::uint32_t id) { return "f" + std::to_string(id); }
+
+}  // namespace
+
+std::vector<std::string> Knowledge::steps_set(const FlagState& fs) const {
+  std::vector<std::string> out;
+  for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
+    if (!catalogue_.flags[i].outcome && catalogue_.flags[i].id != 0 && fs.flag(i) == Tri::T) {
+      out.push_back(passed_key(catalogue_.flags[i].id));
+    }
+  }
+  return out;
 }
 
 proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text) const {
@@ -1833,7 +1872,7 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
   for (auto&& [key, v] : t) {
     const std::string_view kk = key.str();
     if (kk != "schema" && kk != "state" && kk != "journey" && kk != "region" && kk != "reached" && kk != "flags" &&
-        kk != "blocks" && kk != "tracks" && kk != "unproved") {
+        kk != "blocks" && kk != "tracks" && kk != "unproved" && kk != "passed") {
       return proto::Unexpected{"an unknown key " + std::string(kk)};
     }
   }
@@ -1925,6 +1964,21 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
       }
     }
   }
+  // The steps seen earlier in the journey, and those set now.
+  if (t.contains("passed")) {
+    const toml::array* as = t["passed"].as_array();
+    if (as == nullptr) return proto::Unexpected{std::string("passed: is not a list of aliases")};
+    for (const toml::node& a : *as) {
+      const auto i = catalogue_.find(a.value_or(std::string_view()));
+      if (!i || catalogue_.flags[*i].outcome) {
+        return proto::Unexpected{std::string("passed: names no flag of the kind state")};
+      }
+      fs.passed[*i] = 1;
+    }
+  }
+  for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
+    if (!catalogue_.flags[i].outcome && fs.bits[i] != 0) fs.passed[i] = 1;
+  }
   return fs;
 }
 
@@ -1987,6 +2041,8 @@ FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& 
     if (b >= proto::kMaxWatchFlags) continue;
     fs.bits[i] = frame.bits[b] ? 1 : 0;
     fs.valid[i] = frame.valid[b] ? 1 : 0;
+    fs.passed[i] = !catalogue_.flags[i].outcome &&
+                   (fs.bits[i] != 0 || std::find(reached.begin(), reached.end(), passed_key(id)) != reached.end());
   }
   return fs;
 }
@@ -2366,6 +2422,7 @@ std::vector<std::size_t> Knowledge::flags_read(const Criteria& c, std::size_t i)
     for (const KnowledgeOp& op : programs_[slot]) {
       switch (op.code) {
         case KnowledgeOp::Code::Flag:
+        case KnowledgeOp::Code::Passed:
           out.insert(op.a);
           break;
         case KnowledgeOp::Code::Runes:
@@ -2400,6 +2457,7 @@ std::vector<std::size_t> named_in(const std::vector<KnowledgeOp>& prog, bool neg
   for (const KnowledgeOp& op : prog) {
     switch (op.code) {
       case KnowledgeOp::Code::Flag:
+      case KnowledgeOp::Code::Passed:
         st.push_back({{op.a, false}});
         break;
       case KnowledgeOp::Code::Not:
@@ -2479,7 +2537,8 @@ Knowledge::Asks Knowledge::asks(const Criteria& c, std::size_t i) const {
     for (const KnowledgeOp& op : programs_[slot]) {
       Asks a;
       switch (op.code) {
-        case KnowledgeOp::Code::Flag: {
+        case KnowledgeOp::Code::Flag:
+        case KnowledgeOp::Code::Passed: {
           const CatalogueFlag& f = catalogue_.flags[op.a];
           a.flags.push_back(op.a);
           if (f.alias.rfind("runes.ge", 0) == 0) {
@@ -2646,6 +2705,7 @@ void Knowledge::list_book() {
           break;
         }
         case KnowledgeOp::Code::Flag:
+        case KnowledgeOp::Code::Passed:
         case KnowledgeOp::Code::World:
         case KnowledgeOp::Code::Knows:
         case KnowledgeOp::Code::Stage:
