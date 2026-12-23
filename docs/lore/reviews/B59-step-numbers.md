@@ -194,3 +194,24 @@ so matching by order alone was right in fewer than half of them. This table take
   stone. Neither her new body nor the library has a number, so she would stay mute for the rest of the journey.
 - **The 24 stage numbers** are each taken back by the event of their own block, as was thought. The stages that ask
   `passed()` are right for that reason.
+
+## The second look at the items (2026-12-23, Quarry's y1.64)
+
+28 of the 31 items asked for by their names' words were found, each with its flag. All 28 numbers are in the shipped
+catalogue since feat/lore 3fc505ec; the 13 of y1.62 went in with f7be26e9. The table with every remark is Quarry's.
+
+- **Seven are LIKELY** and say so in the catalogue: ranni.body_seen, ranni.bell_given, millicent.sisters_beaten,
+  gurranq.calmed, kenneth.fort_retaken, yura.at_gate, boggart.prawn_seller.
+- **Three can be set without the step:** albus.token_given, irina.letter_taken and boggart.prawn_seller, LIKELY by
+  taking the thing from the body. The person is dead then and talks no more; a line of someone else's that asks for
+  the step would be wrong.
+- **gurranq.calmed is the fifth gift,** so between the fit's end and the next root he refuses talk. A refusal, not a
+  wrong word.
+- **sellen.took_academy has no later number,** so once she is changed she still counts as talking. To be mended with
+  sellen.changed.
+- **The shadow's fall proves the doll's first answer** (`ranni.doll_answered`): the shadow comes only on her errand.
+- **Not found:** the weapon for yura.dying, and the gestures for kale.howl_told and thops.key_given. Quarry asks for
+  the weapon by its number next.
+
+Whether the doll may answer from the moment she is found (`ranni.doll_found`, 400394) until doll_answered has a
+number is the owner's to decide.

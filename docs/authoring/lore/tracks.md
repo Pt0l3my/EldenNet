@@ -2961,3 +2961,51 @@ record now.
 can't be told apart by region, so their `where` is true of both places: Iji's `in_service`, "on the Carian lands,
 where the manor and your lady's tower stand", and Yura's `after_gully`, "in the country about Agheel Lake and the
 river gully".
+
+## 37. Steps told by where they are met (2026-12-23; for the Engine)
+
+After sheet B59 and Quarry's y1.64, 105 of the 201 stages after a persona's first can be read, and 96 wait for a
+step that has no number. For 18 of those the game shows the step without any number: the person stands in a region
+where none of their earlier stages stands. The game puts them there only when the step is reached, so to meet them
+there is to know it (LIKELY for each row, from the places in this document).
+
+Today such a meeting is allowed (O219's guard lets it pass, since a stage that can't be read stands there), but the
+prompt tells the road of the old stage as past and names no place, and every library line that asks for the step
+stays shut.
+
+**The rule proposed.**
+
+- A row of the catalogue without a number may say where the step is met: `met = { who = "roderika", at =
+  "roundtable" }`, and `after = "<step>"` where they have stood there before.
+- The step has passed once the person has been in reach of the talk key in that region, awake, not hostile, not a
+  summon and not on a boss bar. The region is the one the place map gives, never a neighbour's by the nearest site
+  of grace.
+- It is kept with the playthrough, as `passed` is, and both flag() and passed() read it as true. File order already
+  lets a later stage win.
+- Before the meeting the step is Unknown, as today, so nothing is told too early. Once the row gets a number, the
+  number is read and `met` goes.
+
+| Who | Step | Met in | Only after |
+|---|---|---|---|
+| bernahl | `bernahl.at_manor` | volcano_manor | none |
+| boggart | `boggart.at_moat` | leyndell | none |
+| corhyn | `corhyn.in_capital` | leyndell | none |
+| devin | `devin.avenged` | depths | none |
+| diallos | `diallos.at_body` | liurnia | none |
+| diallos | `diallos.learned` | roundtable | `diallos.at_body` |
+| hyetta | `hyetta.at_door` | depths | none |
+| jerren | `jerren.hunt_done` | raya_lucaria | none |
+| millicent | `millicent.on_plateau` | altus | none |
+| millicent | `millicent.in_snows` | mountaintops | none |
+| millicent | `millicent.at_tree` | haligtree | none |
+| nepheli_loux | `nepheli.at_village` | liurnia | none |
+| nepheli_loux | `nepheli.heartsick` | roundtable | `nepheli.at_village` |
+| roderika | `roderika.in_hold` | roundtable | none |
+| rya | `rya.on_plateau` | altus | none |
+| rya | `rya.at_home` | volcano_manor | none |
+| sellen | `sellen.in_puppet` | liurnia | none |
+| yura | `yura.dying` | altus | none |
+
+**Left out:** sellen.stone_given (a thing in the Tarnished's keeping, not a person); boc.reborn and corhyn.lost (no
+talk there either way). **What it can't tell:** the 57 steps taken on the same ground as the one before, and the 14
+of those who go with the Tarnished. Those need numbers. Melina's four stages come with the Engine's own numbers.
