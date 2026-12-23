@@ -106,3 +106,13 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
   lake country's.
 - **Test questions:** what the sealed tower is; how it is opened.
 - **Lexicon:** none.
+
+### sky_stones: what is generally known (B42, 2026-12-23)
+- **Held to be so:**
+  - [said] In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly
+    from within. They are believed to come from a temple up there.
+- **Rests on:** the wiki on the Ruin Fragment: found where ruins fell from the sky, glowing from within, held to be
+  of a temple there.
+- **Who would know it, and from when:** `kind:traveller`, `kind:trader`, `kind:learned`, `kind:folk~rumour`; from
+  the start.
+- **Leaves out:** the name of the place, and who built it.

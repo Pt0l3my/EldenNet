@@ -26,3 +26,11 @@ places are `places/underground`'s; the horned folk of the rivers are told there 
 Later (2026-12-06, the second readings): told to sorcerers only, as hearsay (the learned at large had no reason to
 know it), and kept from the witch whose errand runs through those cities, by a tie. The lord is "a ruler of their
 own": the game's title for him is not used.
+
+### night_tale: what is generally known (B42, 2026-12-23)
+- **Held to be so:**
+  - [said] There is an old tale of a people of the night, who angered the Greater Will and were driven from the open
+    sky for it.
+- **Rests on:** the note on `peoples.ancients.night_folk`.
+- **Who would know it, and from when:** `kind:sorcery~rumour`; once the journey is under way (one Great Rune held).
+- **Leaves out:** the cities, where they went, and what they wait for. That stands in `peoples.ancients.night_folk`.

@@ -47,7 +47,7 @@ source: a line corrected there is corrected everywhere.
 | `see` | Its cross-references, always both ways |
 | `opens` | From the start, in part, or shut until the story gets there (§4) |
 
-**The labels are written**: `content/eldenring/encyclopedia/records.toml` holds 182 records and 349 links.
+**The labels are written**: `content/eldenring/encyclopedia/records.toml` holds 183 records and 350 links.
 `tools/encyclopedia/check.py` checks that every entry is in exactly one record, that every title and id is used once,
 that every theme and region is known, that every link runs both ways, that no record is without one, and that `opens`
 says what the library's own conditions say. What is written for the reader alone is a `note` of the record, with an id,
@@ -59,22 +59,25 @@ A text is locked when it is of spoiler level 2 or 3, or when it hangs on an even
 
 | | Texts | Records |
 |---|---|---|
-| Open from the start | 331 | 112 wholly, 42 with some lines still to come |
-| Locked | 128 | 28 wholly |
+| Open from the start | 356 | 113 wholly, 64 with some lines still to come |
+| Locked | 126 | 6 wholly |
 
-- **50 of the 128 open by place.** The journey already keeps which of the 21 regions the Tarnished has stood in. For
+Counted on 2026-12-23 with batch B42 in (§6.1), over the library's 206 entries and four notes.
+
+- **50 of the 126 open by place.** The journey already keeps which of the 21 regions the Tarnished has stood in. For
   the page, having been there is enough: the Great Runes that the characters' condition also asks for are left out.
-- **78 open by a story sign**, one of 32, such as the fall of a lord or the start of the festival. They are the same
-  signs the characters' knowledge waits for, so nothing is chased for the encyclopedia alone. None has been checked in
-  the game yet, and an unchecked sign opens nothing (SP6). Until then these stay shut, unless the switch is on.
-- **It is tied to the playthrough.** What is open is worked out for the journey shown, and an earlier one can be read
-  as it stood.
+- **76 open by a story sign**, one of 32, such as the fall of a lord or the start of the festival. They are the same
+  signs the characters' knowledge waits for, so nothing is chased for the encyclopedia alone. A sign counts as soon as
+  research gives its number, proved in play or not (O209). 19 of the 32 have one today, which opens 56 of the 76 texts.
+  The other 20 wait for a number, and stay shut until then, unless the switch is on.
+- **It is tied to the playthrough.** What is open is worked out for the journey shown and saved with it, so an
+  earlier journey, or a saved character with the game closed, reads as it stood. An older save takes it back too.
 - **Flowers, ingredients, creatures and the like need no trigger**, since they are open. So EldenNet needs no reader for
   the inventory, which it does not read today, and no table of creatures for this.
 - **The switch, "Show the whole book",** is off at first and asks once, saying that it holds the whole story. It touches
   this page alone.
 - **Where a line has versions**, the page shows the one that is true now, as the characters' pick does. With the switch
-  on, the versions still to come stand under a heading of their own, "Later in the story", and never as true today.
+  on, every line that is still to come stands under a heading of its own, "Later in the story", and never as true today.
 - **A link can tell a secret too.** It shows only when the line it comes from is open and the record it leads to is
   open. What is shut leaves no trace: no grey row, no count, no "not yet" (SP5).
 
@@ -92,15 +95,19 @@ A text is locked when it is of spoiler level 2 or 3, or when it hangs on an even
   you this". The engine knows what a speaker had in mind and not what was said aloud.
 - **It only reads.** Opening it asks no model and changes nothing a character knows. It works for a saved character with
   the game closed.
-- **Its place** is a page of its own, under History beside World or in the rail by itself. Grace rules on that.
+- **Its place** is a row of its own in the rail, "Encyclopedia", after History (Grace's ruling, 2026-12-23): it is a
+  book the player opens on purpose, not something that happened.
+- **Its layout** (the same ruling): the list at the left, with headings by kind, its search and two filters, theme and
+  region. At the right the record: its title, its open lines as paragraphs, "Later in the story" when the switch is on,
+  its themes and regions in one quiet line, and See also at the end. On a phone the list comes first.
 
 ## 6. For the model: looking things up
 
 - **The rule doesn't change (O86).** A character looks things up only among the lines it holds itself. One who could
   read the whole book would tell the whole story.
-- **What is new is the look-up.** When the player's line names a record by its title and no picked line is about it, the
-  engine takes that record's lines, and then those of its cross-references, out of what the character holds. It costs no
-  model call and no waiting, and the ten lines and the 1,000 tokens stay the limit.
+- **What is new is the look-up**, built as part of the pick. When the player's newest line names a record by its title,
+  the lines of that record weigh as much as a line whose search word was named, and the lines of its cross-references as
+  much as a related line. It costs no model call and no waiting, and the ten lines and the 1,000 tokens stay the limit.
 - **When the character holds nothing on it,** the prompt can say so: "You have heard nothing of ...". Today it says
   only that a question past what one knows is met in one's own way, which leaves a model room to make something up.
   This is a change to a prompt, so it is measured first.
@@ -121,14 +128,14 @@ spoilers so the LLM isn't given a chance to spoil".
 
 1. **The spoiler-free version.** Proposal 0006 has versions already, from the owner's own words there: a part has more
    than one, and the last whose conditions hold is the one given. The first says only what is generally known.
-2. **The tag**, when the character would hold more once the story got there: a plain fact, as O36 asks, that part of this
-   matter lies ahead of the traveller. The character can then hold something back knowingly, where today it can only
-   seem ignorant. The tag is measured against the prompt without it before it ships.
+2. **The tag**, when the character would hold more once the story got there: a plain fact, as O36 asks, that part of
+   this matter lies ahead of the traveller. The character can then hold something back knowingly, where today it can
+   only seem ignorant. The tag is measured against the prompt without it before it ships.
 
-**How far the versions reach, counted on 2026-12-23.** Of the 128 locked texts, 13 are the later version of a line that
-has an open one, 72 stand beside open lines on the same subject, and 43, on 28 subjects, have nothing open. Batch B42
-gives those 28 a general line each, save where the subject itself is the secret, such as a place nobody knows of. There
-the character is given nothing, and the tag alone where it applies.
+**How far the versions reach.** Of the 128 texts locked on the morning of 2026-12-23, 13 were the later version of a
+line that has an open one, 72 stood beside open lines on the same subject, and 43, on 28 subjects, had nothing open.
+Batch B42 gave 22 of the 28 a general line. Six have none, since there the subject itself is the secret. On those the
+character is given nothing, and the tag alone where it applies.
 
 ## 7. What goes in, and in what order
 
@@ -138,7 +145,8 @@ the character is given nothing, and the tag alone where it applies.
    small things first, since nothing there is locked, then the longer accounts of the story, which are.
 
 A text written for the reader alone gets a field of its own. What the characters are given is never changed for the
-page's sake. Item names come from the player's own game at run time, and never from our files.
+page's sake. An item's name comes from the player's own game at run time, and never from our files. Its record holds a
+title of our own as a stand-in, and `item = { list = "goods", id = N }` once the number is proved.
 
 ## 8. Who builds what
 
@@ -146,12 +154,12 @@ page's sake. Item names come from the player's own game at run time, and never f
 |---|---|
 | Lore | The records, titles, themes, links and texts, and what is locked. This proposal. |
 | Engine | The record's fields and their lint, the page's data and its tests, the look-up (§6), the page in EldenNet's space, and the amendments below. |
-| Grace | The layout in both views, and whatever the page format lacks: whether a list can be filtered by two fields, and whether a link can lead to a page under Characters. |
+| Grace | The layout in both views, and what the page format lacked: headings in the list, a filter on a field that holds a list, and a link to a row of another page, such as a person under Characters. |
 
 **Rules to amend, with the owner's approval of this proposal:** PAGES §4.8 SP1, where the encyclopedia becomes the
 named exception to "no knowledge text", and the player's page on spoilers, which says today that there is no spoiler
 setting.
-SP3, SP5, SP6 and SP9 stay as they are.
+SP3, SP5, SP6 (as O209 has it) and SP9 stay as they are.
 
 ## 9. How it is tested
 

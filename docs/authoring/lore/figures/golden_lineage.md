@@ -171,3 +171,13 @@ names its profile and that profile never links it (proposal 0006 §3.1).
 - **Versions:** none.
 - **Leaves out:** what else he is (level 3).
 - **Test questions:** whether he and the queen are one; where he is; what he hides.
+
+### radagon_champion: what is generally known (B42, 2026-12-23)
+- **Held to be so:**
+  - [said] Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long
+    ago.
+- **Rests on:** the wiki on Radagon and the prayer of the Liurnian wars: red-haired, and in the ranks of the
+  Erdtree's champions there.
+- **Who would know it, and from when:** `kind:learned`, `home:liurnia~rumour`; once the journey is under way (one
+  Great Rune held).
+- **Leaves out:** whom he wed, and all that follows. That stands in `figures.golden_lineage.radagon`.
