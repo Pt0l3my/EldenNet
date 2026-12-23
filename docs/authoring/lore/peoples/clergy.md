@@ -6,7 +6,9 @@ knowledge, which is no source by itself: each line keeps to what a traveller see
 
 ### fire_monks: the monks of flame
 - **Held to be so:**
-  - [seen] Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+  - [W, the pages on their armour and hood] The fire monks go in black iron and red cloth, wield flame, and keep to
+    camps and forts of their own in the wilds.
+    (Until 2026-12-23 they wore "red cowls". The hood is of iron links: sheet A2.)
 - **Who would know it, and from when:** travellers and soldiers, once the journey is under way (one Great Rune held).
 - **Versions:** none.
 - **Leaves out:** what they guard and that they are forbidden its use (general knowledge only; and the fire itself

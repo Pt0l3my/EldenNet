@@ -77,3 +77,6 @@ subcategory of `beasts`.
 - **Leaves out:** where one stands guard.
 - **Test questions:** what the cloaked thing was.
 - **Lexicon:** Altus, Plateau.
+
+Later (2026-12-23, K451): `star_beasts` lost the words "falling star" and "fallen star". Once the great star is
+down, those mean that one.

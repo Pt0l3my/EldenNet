@@ -5,7 +5,8 @@ have no primer section. Ids are `lore-note:beasts.shore_and_marsh.<section>`. Ev
 
 ### shallows: what lives in the shallows and on the beaches
 - **Held to be so:**
-  - [GK s0] Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
+  - [W, the page on them] Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
+    (Until 2026-12-23 this line had them lie under the mud. They cannot: sheet A2.)
   - [GK s0] Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 - **Who would know it, and from when:** anyone who lives near water, from the start.
 - **Versions:** none.

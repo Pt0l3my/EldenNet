@@ -33,3 +33,6 @@ section. Ids are `lore-note:beasts.vermin.<section>`. Everything here is level 0
 - **Leaves out:** what they carry.
 - **Test questions:** what the glowing beetles are.
 - **Lexicon:** none.
+
+Later (2026-12-23, sheet A2): the singing bats' line no longer says "after dark". They sing in high or dark places,
+at any hour.

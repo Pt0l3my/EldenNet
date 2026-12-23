@@ -66,3 +66,5 @@ are unchanged.
 
 Both came with B39 (2026-12-23). They are entries of their own: as parts of `hosts` they came along whenever someone
 asked after soldiers.
+
+Later (2026-12-23, K451): `helmed` is found by the helm alone. "Madman" is what a player may call anyone.
