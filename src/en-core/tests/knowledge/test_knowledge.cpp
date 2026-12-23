@@ -371,6 +371,11 @@ TEST_CASE("the howl stage: Unknown in game, false at every fixture state, and sh
   auto told = w.knowledge.fixture("schema = 1\nstate = \"howl\"\n[flags]\n\"kale.howl_told\" = true\n");
   REQUIRE(told.has_value());
   CHECK(w.knowledge.active_stage(w.kale, *told) == 1);
+  // The grounding names the later stages that can't be read, for O219's guard: none once every flag is read.
+  const auto unread = [&](const FlagState& fs) { return w.knowledge.view(fs).personas[w.kale].unread; };
+  CHECK(unread(w.knowledge.unread()) == std::vector<std::size_t>{1});
+  CHECK(unread(state(w, "after_radahn")).empty());
+  CHECK(unread(*told).empty());
   const nlohmann::json r = w.pack.personas[w.kale].resolved(1);
   CHECK(r["stage"]["mood"] == "easygoing, curious how that went");
   CHECK(r["stage"]["road"] == w.pack.personas[w.kale].resolved(0)["stage"]["road"]);  // inherited
@@ -406,9 +411,14 @@ TEST_CASE("the watch list and a frame: a ci: record verifies in the eval's realm
     set += frame.bits[b] ? 1 : 0;
   }
   CHECK(set >= 3 + 3);  // the castle's and the general's falls and the star; Blaidd's two steps and Alexander's one
+  // With the regions the state's journey has stood in, without which a stage that asks reached() can't be read.
+  std::vector<std::string> been;
+  for (std::size_t i = 0; i < radahn.reached.size(); ++i) {
+    if (radahn.reached[i] != 0) been.push_back(w.knowledge.regions()[i].key);
+  }
   const FlagState fs = w.knowledge.from_frame(eval, frame, Realm::Eval, 1);
   CHECK(fs.have_frame);
-  const KnowledgeView framed = w.knowledge.view(fs);
+  const KnowledgeView framed = w.knowledge.view(w.knowledge.from_frame(eval, frame, Realm::Eval, 1, {}, been));
   const KnowledgeView fixture = w.knowledge.view(state(w, "after_radahn"));
   CHECK(framed.world == fixture.world);
   REQUIRE(framed.personas.size() == fixture.personas.size());

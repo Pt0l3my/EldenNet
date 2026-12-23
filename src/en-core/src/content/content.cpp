@@ -589,6 +589,14 @@ bool Persona::away_at(std::size_t active, std::string_view region) const noexcep
   return !at.empty() && at != "here" && at != region;
 }
 
+bool Persona::may_stand_in(std::string_view region, std::span<const std::size_t> unread) const noexcept {
+  return std::any_of(unread.begin(), unread.end(), [&](std::size_t i) {
+    if (i >= stages.size() || away_at(i, region) || chat_at(i) != ChatMode::Allowed) return false;
+    const Conscious s = state_at(i);
+    return s != Conscious::Asleep && s != Conscious::Senseless;
+  });
+}
+
 std::vector<std::string> Persona::forbid_at(std::size_t active) const {
   std::vector<std::string> out;
   const auto rs = record.find("stages");

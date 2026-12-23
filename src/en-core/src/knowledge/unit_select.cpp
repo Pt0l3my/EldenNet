@@ -359,7 +359,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     const KnowledgePersona::StageInfo& stage = personas_[subject].stages[view.personas[subject]];
     // "here" is the ground of the meeting (NPC §3.1): the Tarnished's region, else the last one its stages gave.
     const std::string region = stage.at != "here" ? stage.at : fs.region.value_or(stage.named);
-    if (!stage.where.empty() && !region.empty()) {
+    // Met on other ground than its stage's (O219's guard, a later stage unread): its `where` tells of another place.
+    if (!stage.where.empty() && !region.empty() && (stage.at == "here" || fs.region.value_or(region) == region)) {
       where.emplace(stage.where, aliases_);
       here = "region:" + region;
     }

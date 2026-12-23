@@ -502,6 +502,9 @@ struct Conversation::Impl {
     PartnerFacts f;
     f.persona = &cast()->persona(c.binding.persona);
     f.stage = stage_of(c.binding.persona);
+    if (const KnowledgeView* k = in->world.knowledge; k != nullptr && c.binding.persona < k->personas.size()) {
+      f.unread = k->personas[c.binding.persona].unread;
+    }
     f.chr = &snap()->chars[c.chr];
     f.summon = c.binding.form == "summon";
     f.hostile = hostile(*f.chr);
@@ -1099,7 +1102,11 @@ struct Conversation::Impl {
   // Renders and sends a request for the current reply; false when nothing went (a failed render sends nothing).
   bool send(ReplyRun& r) {
     const Persona& p = cast()->persona(conv->persona);
-    const nlohmann::json record = p.resolved(stage_of(conv->persona));
+    const std::size_t stage = stage_of(conv->persona);
+    nlohmann::json record = p.resolved(stage);
+    // Met where its stage does not stand, since a later one can't be read (O219's guard): "You are ..." would name the
+    // wrong place, so the prompt says nothing of where it is. Its road stays.
+    if (p.away_at(stage, around.region) && record.contains("stage")) record["stage"].erase("where");
     // Block 6 (b) is what came before the newest run of the Tarnished's lines, which block 10 recaps (its last three).
     std::size_t split = conv->turns.size();
     while (split > 0 && conv->turns[split - 1].who == Turn::Who::Tarnished) --split;

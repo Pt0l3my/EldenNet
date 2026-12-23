@@ -53,8 +53,9 @@ std::optional<NotConversable> conversable(const PartnerFacts& p, const Surroundi
   if (p.muted) return NotConversable::Muted;
   if (p.persona->chat_at(p.stage) != ChatMode::Allowed) return NotConversable::Stage;
   // O219: a stage that stands in a region the Tarnished is known not to stand in has nothing to say there until the
-  // game's own talk moves it; `here` stands wherever they are.
-  if (p.persona->away_at(p.stage, w.region)) return NotConversable::Away;
+  // game's own talk moves it; `here` stands wherever they are. Unless a later stage, whose flag can't be read yet, has
+  // the persona on this ground: it may be at that one, and no talk of the game would ever move the stage EldenNet reads.
+  if (p.persona->away_at(p.stage, w.region) && !p.persona->may_stand_in(w.region, p.unread)) return NotConversable::Away;
   if (p.hostile) return NotConversable::Hostile;  // the +1/+2/+3 bits wait for the catalogue
   if (p.attacked_at && now - *p.attacked_at < ConversationTimes::kAttackedMs) return NotConversable::RecentlyAttacked;
   if (w.native) return NotConversable::NativeTalk;  // before S3 the observer cannot tell how near: any native talk

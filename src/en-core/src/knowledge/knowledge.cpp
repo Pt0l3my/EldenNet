@@ -2177,6 +2177,10 @@ Grounding Knowledge::ground(std::size_t persona, const FlagState& fs, const Worl
   if (persona >= personas_.size() || persona >= view.personas.size() || personas_[persona].stages.empty()) return g;
   const KnowledgePersona& p = personas_[persona];
   g.stage = std::min(view.personas[persona], p.stages.size() - 1);
+  KnowledgeEval e{programs_, stage_when_, stages_, regions_, catalogue_, fs, std::vector<std::optional<Tri>>(stages_.size())};
+  for (std::size_t i = g.stage + 1; i < p.stages.size(); ++i) {
+    if (e.run(p.stages[i].when) == Tri::U) g.unread.push_back(i);
+  }
   std::vector<KnownLine> lines = known_lines(persona, fs, view, seen);
   for (const KnownLine& l : lines) g.known.push_back(l.known);
   // The known set, less what a known item supersedes; then own affairs, tied, rank (higher first), id (MEM §12.6).

@@ -159,9 +159,11 @@ class StubPrompt final : public PromptRenderer {
  public:
   std::optional<PromptRefusal> refuse;  // set it to make every render fail so
   mutable std::vector<Turn> history;     // the last context's `history` (block 6's turns)
+  mutable nlohmann::json record;         // and its persona's record at the stage
 
   [[nodiscard]] proto::Expected<RenderedPrompt, PromptError> render(const DialogueContext& context) const override {
     history.assign(context.history.begin(), context.history.end());
+    if (context.record != nullptr) record = *context.record;
     if (refuse) return proto::Unexpected{PromptError{*refuse, "the stub was told to refuse"}};
     std::string recap;
     for (const std::string& line : context.recap) {

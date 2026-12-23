@@ -157,6 +157,26 @@ TEST_CASE("conversable: O219, a stage that stands in another region than the Tar
   p.stage = 3;
   CHECK_FALSE(conversable(p, in("caelid"), 0).has_value());
   CHECK_FALSE(conversable(p, in("limgrave"), 0).has_value());
+  // A later stage whose condition can't be read yet: where it would have them on this ground and talking, or "here",
+  // they may be at it already, and they talk. A stage that would refuse, sleep or stand elsewhere changes nothing.
+  p.stage = 0;
+  const std::vector<std::size_t> away{1}, met{3}, sulk{4}, both{4, 2}, none{9};
+  p.unread = away;
+  CHECK_FALSE(conversable(p, in("caelid"), 0).has_value());
+  CHECK(conversable(p, in("liurnia"), 0) == NotConversable::Away);
+  p.unread = met;
+  CHECK_FALSE(conversable(p, in("liurnia"), 0).has_value());
+  p.unread = sulk;
+  CHECK(conversable(p, in("caelid"), 0) == NotConversable::Away);
+  p.unread = both;
+  CHECK_FALSE(conversable(p, in("caelid"), 0).has_value());
+  p.unread = none;
+  CHECK(conversable(p, in("caelid"), 0) == NotConversable::Away);
+  Persona sleeper = wren;
+  sleeper.stages[1].state = Conscious::Asleep;
+  CHECK(wren.may_stand_in("caelid", away));
+  CHECK_FALSE(sleeper.may_stand_in("caelid", away));
+  p.unread = {};
   // A refusing stage refuses as the stage first.
   p.stage = 4;
   CHECK(conversable(p, in("limgrave"), 0) == NotConversable::Stage);
@@ -180,6 +200,29 @@ TEST_CASE("the refusals at the talk key give their toasts, or none") {
     CHECK(r.conv.state() == proto::ConvState::Closed);
     CHECK(r.toasted("They have nothing to say to you."));
     CHECK(r.requests.empty());
+  }
+  SUBCASE("O219: a stage in another region opens where a later one can't be read, and the prompt names no place") {
+    const std::string at = "at = \"limgrave\"\n";
+    std::string record = kWrenRecord;
+    REQUIRE(record.find(at) != std::string::npos);
+    record.replace(record.find(at), at.size(), at + "where = \"by the broken cart on the hill\"\n");
+    record += "[[stages]]\nid = \"moved\"\nwhen = \"runes_held >= 1\"\nat = \"caelid\"\n";
+    for (const char* region : {"limgrave", "caelid"}) {
+      CAPTURE(region);
+      Rig r(record);
+      r.flags = FlagState{};
+      r.flags->region = region;
+      r.knowledge.emplace().personas.resize(8);
+      for (Grounding& g : r.knowledge->personas) g.unread = {1};
+      r.remove(kKeeper);
+      r.add(character(kWren, 4100, 2.0f));
+      r.open_box();
+      r.say("Hello.");
+      REQUIRE_FALSE(r.requests.empty());
+      const nlohmann::json& stage = r.stub.prompt.record["stage"];
+      CHECK(stage["road"] == "You mend nets by the ford.");
+      CHECK(stage.contains("where") == (std::string_view(region) == "limgrave"));
+    }
   }
   SUBCASE("O219: the same stage in its own region opens") {
     Rig r;

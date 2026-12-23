@@ -332,6 +332,9 @@ struct Persona {
   // the Tarnished's region key, is known and another. Such a persona does not talk until the game's own talk there
   // moves its stage. An empty `region` (unknown) is never away.
   [[nodiscard]] bool away_at(std::size_t active, std::string_view region) const noexcept;
+  // Whether one of the stages `unread` (Grounding's: after the active one, their condition not readable yet) would have
+  // the persona in `region` and talking: it stands there or "here", awake and not refusing. The persona may be at it.
+  [[nodiscard]] bool may_stand_in(std::string_view region, std::span<const std::size_t> unread) const noexcept;
   // The fallback lines of `key` (`greet` or `beckon`) at stage `active` (NPC §5.9; P21 §3): the latest stage up to it
   // that sets its own `seed.<key>`, else the persona's [seed]; empty when neither does. Never rendered in a prompt.
   [[nodiscard]] std::vector<std::string> seed_at(std::size_t active, std::string_view key) const;

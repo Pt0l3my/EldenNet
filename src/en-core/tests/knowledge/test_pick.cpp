@@ -385,7 +385,9 @@ TEST_CASE("e357: asked of the place itself, the pick reads the words the stage's
     Moment m;
     m.region = std::move(region);
     m.player = std::move(player);
-    return with_talk(w, m, "fresh", [&](const FlagState& fs, const TurnTalk& talk) {
+    return with_talk(w, m, "fresh", [&](const FlagState& read, const TurnTalk& talk) {
+      FlagState fs = read;
+      if (!m.region.empty()) fs.region = m.region;  // as the core has it: one region for both
       return shape(w.knowledge.knowledge_lines(units_subject(w, "test_stake"), fs, w.knowledge.derive(fs), talk));
     });
   };
@@ -393,6 +395,7 @@ TEST_CASE("e357: asked of the place itself, the pick reads the words the stage's
   REQUIRE(w.knowledge.here().size() == 2);
   CHECK(asked(w, {"What is this place?"}) == kWatch + "=3");  // two words of it, no more than 3, and nothing beside it
   CHECK(asked(w, {"Where are we?"}, "limgrave") == kWatch + "=4");  // and the region the two stand in
+  CHECK(asked(w, {"Where are we?"}, "caelid").empty());  // met on other ground (O219's guard): that is not this place
   CHECK(asked(w, {"What a fine day."}).empty());
   CHECK(asked(w, {"What is this place?", "What a fine day."}).empty());  // the newest line alone asks
   // What the line names counts as ever and comes first; a word it names is not counted again for the place.

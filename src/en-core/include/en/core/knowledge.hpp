@@ -243,6 +243,9 @@ inline constexpr Recall kRecallFavour{0, 0, 0, 0, true};
 // One persona's grounding at its active stage: its known set, and block 5b's lines (MEM §12.6).
 struct Grounding {
   std::size_t stage = 0;
+  // The stages after `stage` whose condition can't be read yet, since a flag of it has no number or no proof (O209), in
+  // order: the persona may stand at one of them already. O219's guard reads them.
+  std::vector<std::size_t> unread;
   std::vector<Known> known;
   Standing tied;                  // the affairs tied to its own road
   Standing land;                  // the land's

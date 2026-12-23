@@ -157,6 +157,7 @@ inline constexpr std::string_view kBoxFault = "Conversation closed after a fault
 struct PartnerFacts {
   const Persona* persona = nullptr;
   std::size_t stage = 0;
+  std::span<const std::size_t> unread;  // the later stages it may stand at, their condition not readable (Grounding)
   const proto::Chr* chr = nullptr;
   bool summon = false;                  // the row's form is a summon
   bool hostile = false;                 // its live team is hostile
