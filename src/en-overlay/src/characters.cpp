@@ -52,9 +52,7 @@ constexpr std::array<std::pair<std::string_view, std::string_view>, 4> kPronouns
 // Whether the player has written a file for the row, one that does not load among them.
 bool written(const ProfileRow& r) { return r.layer || r.refused || r.newer; }
 
-std::string_view own_role(const ProfileRow& r) {
-  return written(r) ? "A character of your own" : "Someone you have met";
-}
+constexpr std::string_view kOwnRole = "A character of your own";
 
 // awareness.news (O30): which news the character raises unasked, in words.
 std::string_view news_words(std::string_view news) {
@@ -247,7 +245,7 @@ json Characters::listed(const CharacterFacts* facts, const JourneyFacts* journey
       json row{{"id", r.key}, {"name", r.name}, {"role", r.tarnished ? "What any stranger sees of you" : r.role}};
       // One of the player's own, by what its heading does not say already.
       if (r.own && group == 1) {
-        row["role"] = written(r) ? std::string(own_role(r)) : std::string("Not written yet");
+        row["role"] = written(r) ? kOwnRole : std::string_view("Not written yet");
         if (written(r)) {
           row["tag"] = "Yours";
           tagged = true;
@@ -304,7 +302,9 @@ json Characters::general_body(const CharacterFacts* facts, std::string_view key)
     item("How you look", words("appearance"));
     return json{{"items", std::move(items)}};
   }
-  if (r->own) item("Profile", std::string(own_role(*r)));
+  // Somebody met whom nobody has written has no profile to show, and no tab for one (shown_with): the page opens on
+  // Your notes, where the player writes who they are.
+  if (r->own && written(*r)) item("Profile", std::string(kOwnRole));
   item("Title", r->title);  // O196: shown apart from the name, as the prompt keeps it
   item("What they are", r->what_they_are);  // O193: as a stranger sees it; whom they serve is private, never here
   item("What anyone sees of them", r->summary);

@@ -360,9 +360,8 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
                                 {"group", "Your own characters"}});  // the heading says whose
   CHECK(list["rows"][1] == json{{"id", "mine.p70200"}, {"name", "Tollhouse Maud"}, {"role", "Not written yet"},
                                 {"group", "People you have met"}});
-  // Only met: that alone, never a word of theirs or ours on who they are.
-  CHECK(Characters::general_body(f.characters, "mine.p70200")["items"] ==
-        json::array({json{{"label", "Profile"}, {"value", "Someone you have met"}}}));
+  // Only met: nothing to show, so no Profile tab, and never a word of theirs or ours on who they are.
+  CHECK(Characters::general_body(f.characters, "mine.p70200") == json{{"items", json::array()}});
   CHECK(Characters::general_body(f.characters, "mine.p70100")["items"].size() == 3);
   const json blank = s.body("profiles/mine.p70200", f);
   CHECK(blank["state"]["word"] == "Not written yet");
