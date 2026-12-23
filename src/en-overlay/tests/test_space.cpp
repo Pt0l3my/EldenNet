@@ -2644,7 +2644,7 @@ TEST_CASE("space: Bug report: the shapes a shared report never holds, and EldenN
   }
   CHECK(report_never("id 76561197960287930") == "Steam account number");
   CHECK(report_never("key sk-invented-0123456789") == "key");
-  for (const char* ours : {"3.14.15.0, supported", "1.10.0.0", "1.16.1.0", "0.2.158 or later", "10.0.0", "Saved: yes",
+  for (const char* ours : {"3.14.15.0, supported", "1.10.0.0", "1.16.1.0", "0.2.159 or later", "10.0.0", "Saved: yes",
                            "ai.models/prebake", "GraceUI\\user", "a/b", "task-force", "sk-1", "7656119796028793", ""}) {
     CHECK_MESSAGE(report_never(ours).empty(), ours);
   }
