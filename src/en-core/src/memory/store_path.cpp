@@ -859,10 +859,11 @@ void StorePath::emit(Op& op) {
   const std::string to(between ? persona_of(ev.object) : std::string_view());
   const proto::EventId id = ev.id;
   const proto::Pt pt = ev.t_play_ms;
+  const bool death = ev.kind == "PersonaDied";
   a.event = std::move(ev);
   send(std::move(a), op.speech);
   if (!from.empty() && !to.empty() && from != to) note_exchange(from, to, id, pt);
-  for (const std::string& who : witnesses) side_job(who, proto::JobCause::Witness, id, pt);
+  for (const std::string& who : witnesses) side_job(who, proto::JobCause::Witness, id, pt, death);
   if (next_journey) take_frame();  // the core noted the JourneyChanged's frame as it saw it
 }
 
@@ -875,12 +876,13 @@ void StorePath::note_exchange(const std::string& from, const std::string& to, pr
   for (const std::string& who : {from, to}) side_job(who, proto::JobCause::Exchange, ev, pt);
 }
 
-void StorePath::side_job(const std::string& who, proto::JobCause cause, proto::EventId ev, proto::Pt pt) {
+void StorePath::side_job(const std::string& who, proto::JobCause cause, proto::EventId ev, proto::Pt pt, bool death) {
   if (const auto it = jobs_.find(who); it != jobs_.end()) {
     // The job it has, up to this event, in the state it is in: one put off or parked is not tried again for this. One
-    // running is let end, and the event waits above its watermark.
-    if (it->second.state == proto::JobState::Running) return;
-    if (it->second.id == 0) {
+    // running is let end, and the event waits above its watermark; a death has the next job at once.
+    const bool running = it->second.state == proto::JobState::Running;
+    if (running && !death) return;
+    if (running || it->second.id == 0) {
       merge_after_[who] = ev;
       return;
     }
@@ -890,7 +892,7 @@ void StorePath::side_job(const std::string& who, proto::JobCause cause, proto::E
     return;
   }
   const auto last = side_job_pt_.find(who);
-  if (last != side_job_pt_.end() && pt >= last->second && pt - last->second < kSideJobEveryMs) return;
+  if (!death && last != side_job_pt_.end() && pt >= last->second && pt - last->second < kSideJobEveryMs) return;
   side_job_pt_[who] = pt;
   proto::MemoryJob job;
   job.journey = journey_;

@@ -1431,6 +1431,30 @@ TEST_CASE("store path: one who only witnessed a deed, a death or a talk has a jo
     saved.clear();
   };
   finish(id(1));
+  // Save for a death: it has its job whatever was made lately, and one of its own after the job that runs.
+  seen(augur::PersonaAttacked{augur::PersonaId{0}}, 640000);
+  CHECK(saved.empty());
+  seen(augur::PersonaDied{augur::PersonaId{0}, true}, 641000);
+  REQUIRE(saved.size() == 1);
+  CHECK(saved[0].cause == proto::JobCause::Witness);
+  proto::MemoryJob runs = saved[0];
+  runs.state = proto::JobState::Running;
+  p.save_job(runs);
+  pump();
+  saved.clear();
+  seen(augur::PersonaDied{augur::PersonaId{0}, true}, 642000);
+  CHECK(saved.empty());  // the one that runs is let end
+  {
+    db::CommitJournal done;
+    done.version.persona = id(1);
+    p.commit_journal(done);
+    pump();
+  }
+  REQUIRE(named(id(1)) == 2);  // the one that ran, done, then the next
+  CHECK(saved[0].state == proto::JobState::Done);
+  CHECK(saved[1].state == proto::JobState::Queued);
+  CHECK(saved[1].upto_event_id.value() == runs.upto_event_id.value() + 1);
+  finish(id(1));
   augur::BossFightEnded won, left;
   won.outcome = augur::BossOutcome::Victory;
   left.outcome = augur::BossOutcome::Left;
@@ -1438,7 +1462,7 @@ TEST_CASE("store path: one who only witnessed a deed, a death or a talk has a jo
   CHECK(saved.empty());
   seen(left, 1230000);
   CHECK(saved.empty());  // nobody was brought down
-  seen(won, 1240000);
+  seen(won, 1242000);
   CHECK(named(id(1)) == 1);
   finish(id(1));
   // A talk of the Tarnished's with persona 0: one line overheard is too little, two make a job as it ends.

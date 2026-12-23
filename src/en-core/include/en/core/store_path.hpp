@@ -215,8 +215,9 @@ class StorePath {
   // two has a job up to it (MEM §3.1). One who only overheard it keeps it for its next job.
   void note_exchange(const std::string& from, const std::string& to, proto::EventId ev, proto::Pt pt);
   // A job for `who` up to `ev`, made by a talk with another NPC or by what it witnessed: the open one it has reaches
-  // further; a new one, when none of these was made for it in the last kSideJobEveryMs of play.
-  void side_job(const std::string& who, proto::JobCause cause, proto::EventId ev, proto::Pt pt);
+  // further; a new one, when none of these was made for it in the last kSideJobEveryMs of play. A death it saw
+  // (`death`) always has its job: after the one that runs, and whatever was made lately.
+  void side_job(const std::string& who, proto::JobCause cause, proto::EventId ev, proto::Pt pt, bool death = false);
   void lift();
   void send(proto::DbRequest::Op op, bool speech);
   void fail(proto::db::Fault cause, Effect& e);

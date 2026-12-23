@@ -1578,6 +1578,10 @@ void Core::run_memory(Mono at, Outputs& out) {
   } else if (!calm_since_) {
     calm_since_ = at;
   }
+  // A blow is no fight while nobody is hostile, and no calm either: what follows it belongs to the same memory.
+  if (const std::optional<augur::Mono>& blow = augur_.world().last_combat_signal(); calm_since_ && blow) {
+    calm_since_ = std::max(*calm_since_, *blow);
+  }
   if (memory_run_) {
     if (memory_run_->retry_at && at >= *memory_run_->retry_at && calm) send_memory(at, out);
     return;
