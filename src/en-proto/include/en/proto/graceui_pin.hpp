@@ -109,7 +109,7 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // asks before it is turned on (D409, D410), the Encyclopedia's page: the floor moves with the page data's minor, and the
 // ABI and the headers stay; and at 0.2.154 (main db0459f) for the settings file that the game and the dashboard's program
 // take turns at (D413) and the wrapper's poll where there are pages and no hotkeys (D411): the floor moves, the protocol
-// and the ABI stay; and at 0.2.158 (main 88d42eb) for protocol 1.35's setting beside its switch, sections in two columns and
+// and the ABI stay; and at 0.2.158 (main 842c4b2) for protocol 1.35's setting beside its switch, sections in two columns and
 // transcript (D425 to D427), on 0.2.157's lower pages (D419 to D424): the floor moves with the page data's minor, and
 // the ABI and the headers stay;
 // GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
@@ -117,7 +117,7 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 158};
-inline constexpr std::string_view kCommit = "88d42eb";  // GraceUI's main (D169 to D428), GraceUI 0.2.158
+inline constexpr std::string_view kCommit = "842c4b2";  // GraceUI's main (D169 to D428), GraceUI 0.2.158
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

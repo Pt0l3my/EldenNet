@@ -4020,7 +4020,8 @@ for _kind, _what, _extra, _scripted in (
 CALLOUT_TYPED = "Who holds this gate"
 CALLOUT_REPLY = ["None that ", "you will pass, ", "Tarnished."]
 CALLOUT_KEYS = "1500:b,1700:return,2300:b"
-CALLOUT_REPORTS = "1440,1530,1680,1760,1800,1840,1880,1920,2360"
+# The box has a second to open before it is looked at and typed into: half of one was missed once, three cases at a time.
+CALLOUT_REPORTS = "1440,1560,1680,1760,1800,1840,1880,1920,2360"
 # The box's edge, #9E3B32, along the foot of the frame (0.36 W centred: from x 307 to 653; 46 px tall).
 CALLOUT_EDGE_PROBE = "300,488,660,540,158,59,50,40"
 
@@ -4054,7 +4055,7 @@ def check_callout(r):
     # The box: input held, the mouse left to the game, its red edge on the frame.
     opened = [e for e in r.events("ELDENNET", "chat") if e.get("what") == "opened"]
     need(len(opened) == 1, "boxes opened: %s" % opened, failures)
-    failures += want_grace(r, 1530, holder=2, cursor=0, probe=lambda v: int(v) > 100)
+    failures += want_grace(r, 1560, holder=2, cursor=0, probe=lambda v: int(v) > 100)
     failures += want(r, "ELDENNET", "chat", which="first", what="submit", chars=str(len(CALLOUT_TYPED)))
     failures += want_grace(r, 1760, holder=0, probe=0)
     # One request, on the quick lines' slot, with the line called in it; its answer in the feed as the foe's.
@@ -4081,7 +4082,7 @@ def check_callout(r):
 
 case("launcher-eldennet-graceui-callout", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--calm", "--foe-actor", "3", "--foe-ahead", "14", "--press-keys", CALLOUT_KEYS, "--type-at",
-          "1560:" + CALLOUT_TYPED, "--lock-on-at", "2200", "--grace-report", CALLOUT_REPORTS,
+          "1590:" + CALLOUT_TYPED, "--lock-on-at", "2200", "--grace-report", CALLOUT_REPORTS,
           "--grace-probe", CALLOUT_EDGE_PROBE, "--grace-probe", BARK_INK_PROBE, frames=2420),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
