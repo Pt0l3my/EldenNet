@@ -412,7 +412,7 @@ std::int32_t flags(en_dk_game& game, std::uint32_t map, std::span<const std::uin
       const std::uint32_t how = f.how == FlagPlace::How::Alone   ? EN_DK_FLAG_ALONE
                                 : f.how == FlagPlace::How::Range ? EN_DK_FLAG_RANGE
                                                                  : EN_DK_FLAG_ONE_OF_RANGE;
-      const en_dk_flag out{f.flag, f.event, f.sets ? 1u : 0u, how, f.kind};
+      const en_dk_flag out{f.flag, f.event, f.sets ? 1u : 0u, how, f.kind, f.first, f.last};
       ++count.given;
       if (take(context, &out) != 0) return EN_DK_STOPPED;
     }

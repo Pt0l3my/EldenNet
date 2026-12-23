@@ -102,7 +102,7 @@ class FightCount(ctypes.Structure):
 
 
 class Flag(ctypes.Structure):
-    _fields_ = [(n, ctypes.c_uint32) for n in ("flag", "event", "sets", "how", "kind")]
+    _fields_ = [(n, ctypes.c_uint32) for n in ("flag", "event", "sets", "how", "kind", "first", "last")]
 
 
 class FlagCount(ctypes.Structure):
@@ -146,17 +146,20 @@ def script(events):
 
 
 # The map's first event starts one of its own, which shows a bar, and one that every map shares, which settles the death
-# of the character it is handed and sets a flag of the same number before it, and one of its own after it.
+# of the character it is handed and sets a flag of the same number before it, and one of its own after it, which it takes
+# back at last with every flag around it.
 SCRIPT = [(0, [(2000, 0, struct.pack("<3I", 0, 50, 800)), (2000, 6, struct.pack("<3I", 0, 90_000_100, 800)),
                (2000, 0, struct.pack("<2I", 0, 51))], []),
           (50, [(1001, 0, bytes(4)), (2003, 11, struct.pack("<IIII", 1, 9, 0, 904_000_001)),
                 (2003, 11, struct.pack("<IIII", 0, 9, 0, 904_000_001))], [(1, 4, 0, 4), (2, 4, 0, 4)])]
 SHARED = [(90_000_100, [(2003, 66, struct.pack("<III", 0, 1, 1)), (2003, 12, struct.pack("<II", 1, 0)),
-                        (2003, 69, struct.pack("<III", 0, 9_100, 1))], [(0, 4, 0, 4), (1, 0, 0, 4)])]
+                        (2003, 69, struct.pack("<III", 0, 9_100, 1)),
+                        (2003, 22, struct.pack("<III", 9_050, 9_200, 0))], [(0, 4, 0, 4), (1, 0, 0, 4)])]
 FOUGHT = [(BAR, 11, 50, 800, 904_000_001, 0), (FALL, 66, 90_000_100, 800, 800, 0), (FALL, 69, 90_000_100, 800, 9_100, 1)]
 FOUGHT_COUNTS = (0xCD, 2, 6, 0, OK, 0, 3, 3, 1, 0, 0, 0, 1, 1, 0)
-FLAGGED = [(800, 90_000_100, 1, ALONE, 66), (9_100, 90_000_100, 1, ALONE, 69)]
-FLAGGED_COUNTS = (0xCD, 2, 6, 0, OK, 0, 2, 3, 1, 0, 0, 0, 2, 0, 0, 1)
+FLAGGED = [(800, 90_000_100, 1, ALONE, 66, 800, 800), (9_100, 90_000_100, 1, ALONE, 69, 9_100, 9_100),
+           (9_100, 90_000_100, 0, RANGE, 22, 9_050, 9_200)]
+FLAGGED_COUNTS = (0xCD, 2, 6, 0, OK, 0, 3, 3, 1, 0, 0, 0, 2, 1, 0, 1)
 
 
 class Mask(ctypes.Structure):
@@ -324,7 +327,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 10 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 11 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -427,7 +430,7 @@ def from_python(library, exe, wants, placed, masked, check):
     check("stops at a flag", got == STOPPED and rows == FLAGGED[:1] and count.given == 1)
     got, rows, count = flags(NO_MAP, list(range(9_201, 9_201 + 1024)))
     check("the script of no map sets a range: %d %s" % (got, rows[:3]), got == OK and rows == [
-        (n, 0, 0, RANGE, 22) for n in range(9_201, 9_301)] and count.ranges == 1 and count.odd_ranges == 0)
+        (n, 0, 0, RANGE, 22, 9_200, 9_300) for n in range(9_201, 9_301)] and count.ranges == 1 and count.odd_ranges == 0)
     got, rows, count = flags(LATER_MAP, [800])
     check("flags of another script: %d" % got, got == UNSUPPORTED and not rows and count.numbers() == (0,) * 16 and
           list(count.header)[:3] == [2, 0x90, 6])
@@ -729,7 +732,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 10 label 0."))
+            check("loads", lines[0].startswith("abi 11 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want
@@ -749,8 +752,8 @@ def main():
             (("fights", MAP, 0), "fights 0 version 205 events 2 steps 6 amiss 0 0 shared 0 given 3 runs 3 lost 1 short 0 "
              "odd 0 nameless 0 hidden 1 falls 1 cut 0 header 0 calls 3 sum " +
              digest_bytes(b"".join(struct.pack("<6I", *f) for f in FOUGHT))),
-            (("flags", MAP, 9_100), "flags 0 version 205 given 1 runs 3 lost 1 odd 0 alone 2 ranges 0 odd 0 own 0 calls 1 "
-             "sum " + digest_bytes(struct.pack("<5I", *FLAGGED[1]))),
+            (("flags", MAP, 9_100), "flags 0 version 205 given 2 runs 3 lost 1 odd 0 alone 2 ranges 1 odd 0 own 0 calls 2 "
+             "sum " + digest_bytes(b"".join(struct.pack("<7I", *r) for r in FLAGGED[1:]))),
             (("masks", 0, 0), "masks 0 sheets 2 refused 1 why 4 given 3 calls 3 sum " +
              digest_bytes(b"".join(struct.pack("<6I", *m) for m in masked))),
             (("tile", 307, 5), "tile 6 then 0 size 8x8 bytes 256 seen 64 sum " + digest_bytes(whole)),
