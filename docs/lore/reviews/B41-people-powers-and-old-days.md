@@ -1,15 +1,16 @@
 # Review sheet: people, powers and old days (B41)
 
-Written on 2026-12-23. It ends what sheet A2 began. The last of the older lines, on powers and history (23 entries,
-42 parts), were held against the wiki's pages on them. Then 126 questions a player may ask about people, powers and
-the past were held against the library's search words.
+Written on 2026-12-23. It ends what sheet A2 began. The last of the older lines were held against the wiki's pages
+on them: powers and history (23 entries, 42 parts), things, customs, and the great houses. Then 131 questions a
+player may ask about people, powers and the past were held against the library's search words.
 
-## Two older lines corrected
+## Three older lines corrected
 
 | Unit | Before | Now | Why |
 |---|---|---|---|
 | `powers.rot.scarlet_rot#sick` | ... Fire holds it back for a while; nothing is known to end it. | Those the rot touches sicken by degrees. Fire holds it back for a while; once it has settled in, nothing is known to end it. | Two things cure a fresh touch of it, and a merchant on the first road into that land sells one. A character who says otherwise misleads the player. |
 | `powers.erdtree.tree#minor` | ... and each has a guardian. | Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian. | The one in the Mistwood has none, and it is the first a player meets. |
+| `things.wayside.pointing_statues` | By some roads stands a stone figure with an arm raised, pointing the way to the nearest catacomb. | By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to the nearest catacomb. | No page gives it a raised arm. It is a stooped figure that holds out a dish, and the page on an axe that shows it says whom it guides. |
 
 What the pages speak to stood otherwise. The line that reads boldest, that the academy put out its two old masters,
 is the wiki's own word. Two kinds of line were left as they are:

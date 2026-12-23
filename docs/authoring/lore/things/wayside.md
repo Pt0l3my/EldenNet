@@ -21,6 +21,9 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
 - **Leaves out:** whom the figure shows; the light that runs from it.
 - **Test questions:** what the statues point at.
 - **Lexicon:** none.
+- **Later (2026-12-23, library batch B41):** the raised arm is taken out. [the page on an axe with the same figure
+  on it, and a second wiki's page on the figure] It is stooped, holds out a small dish that serves as a candle, and
+  shows the dead to the catacombs.
 
 ### waygates: the gates of light
 - **Held to be so:**
