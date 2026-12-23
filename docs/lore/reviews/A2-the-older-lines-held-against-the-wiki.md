@@ -26,7 +26,7 @@ in. So do the other creatures' lines.
 
 Not yet held against a page: the arts and the faith (`powers`) and the two histories. They tell of belief and
 events, not of looks, and each was read against the primer when it was written.
-*Later (2026-12-23):* held as well, with things, customs and the great houses: sheet B41.
+*Later (2026-12-23):* held as well. Things, customs and the great houses were read through, not held: sheet B41.
 
 ## Checks
 

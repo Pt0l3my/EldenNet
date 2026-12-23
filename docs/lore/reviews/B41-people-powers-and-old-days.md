@@ -1,8 +1,10 @@
 # Review sheet: people, powers and old days (B41)
 
-Written on 2026-12-23. It ends what sheet A2 began. The last of the older lines were held against the wiki's pages
-on them: powers and history (23 entries, 42 parts), things, customs, and the great houses. Then 131 questions a
-player may ask about people, powers and the past were held against the library's search words.
+Written on 2026-12-23. It ends what sheet A2 began. The older lines on powers and history (23 entries, 42 parts)
+were held against the wiki's pages on them. Those on things, customs and the great houses were read through, and a
+page was opened only where a line gave cause for doubt. Several of those pages do not exist, so most of these lines
+still rest on their notes. Then 131 questions a player may ask about people, powers and the past were held against
+the library's search words.
 
 ## Three older lines corrected
 
