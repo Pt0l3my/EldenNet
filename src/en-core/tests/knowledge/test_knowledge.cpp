@@ -630,6 +630,7 @@ struct PilotSession {
   proto::Meter hp{100, 100};
   std::optional<std::string> region;  // the snapshot's place, by its region key (O198); none: no place block
   proto::BlockId block;               // the map the Tarnished is on; nothing until a test sets one
+  std::optional<std::uint32_t> area;  // the area's number at the nearest site of grace; none until a test sets one
 
   Outputs feed(CoreInput in) {
     last = core.step(std::move(in), t);
@@ -655,6 +656,10 @@ struct PilotSession {
       proto::Place p;
       p.region = proto::RegionKey::from(*region).value();
       s.place = p;
+    }
+    if (area) {
+      if (!s.place) s.place.emplace();
+      s.place->area_id = area;
     }
     if (watch && watch->ids) {
       proto::FlagFrame f;
@@ -886,6 +891,34 @@ TEST_CASE("through the core: the region comes from the map the Tarnished is on, 
   s.block = proto::BlockId::of(14, 0, 0, 0);
   s.world(1);
   CHECK(s.core.flags().region == std::optional<std::string>("liurnia"));
+}
+
+TEST_CASE("through the core: in the open world the region is the nearest site of grace's, with the regions beside it") {
+  PilotSession s;
+  REQUIRE(s.core.load_content(with_pilot_overrides(), Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  REQUIRE(s.watch.has_value());
+  (void)s.feed(in(playthrough_ready()));
+  s.block = proto::BlockId::of(60, 42, 36, 0);
+  s.area = 61000;
+  s.world(4);
+  REQUIRE(s.core.flags().have_frame);
+  using Beside = std::vector<std::string>;
+  CHECK(s.core.flags().region == std::optional<std::string>("limgrave"));
+  CHECK(s.core.flags().beside == Beside{"stormhill", "weeping_peninsula", "caelid"});
+  CHECK(s.core.store().reached() == Beside{"limgrave"});
+  s.block = {};  // a load: the last region stays, and how it was told
+  s.world(1);
+  CHECK(s.core.flags().beside.size() == 3);
+  s.block = proto::BlockId::of(14, 0, 0, 0);  // a map of its own goes before the grace, and stands alone
+  s.world(1);
+  CHECK(s.core.flags().region == std::optional<std::string>("raya_lucaria"));
+  CHECK(s.core.flags().beside.empty());
+  s.block = proto::BlockId::of(60, 47, 42, 0);  // an area that is nobody's region: unknown
+  s.area = 63003;
+  s.world(1);
+  CHECK_FALSE(s.core.flags().region.has_value());
+  CHECK(s.core.flags().beside.empty());
 }
 
 TEST_CASE("through the core: a bloodied pilot says so in block 9, unless self-awareness is off; chat off opens nothing") {
