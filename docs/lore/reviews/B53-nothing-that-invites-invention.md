@@ -49,3 +49,7 @@ thoughts did not reach five of them, and Gideon's were not counted by subject.
 
 **Taken in the same day (K498):** the owner's decision is O237, and all six are in the Engine session's next batch.
 A subject holds ten words at most, so two were shortened; the table shows them as they stand.
+
+**Lore's own profiles (2026-12-23):** of the 84, seven have such subjects, 31 in all. One asked for what nobody had
+written: Pidia's "an unlucky life, told at length" is now "how much he would sooner have any other task", which his
+own lines tell. The six kinds of nameless people with subjects grumble about rations, pay and officers; that stays.

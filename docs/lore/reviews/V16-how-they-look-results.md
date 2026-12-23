@@ -55,3 +55,10 @@ set.
 **Decided (2026-12-23):** made-up small talk may stay as long as it contradicts nothing in the game (the owner's
 words are on sheet B53). So the other six people get no line, and the five repairs stand, since those went against
 the game or the character, or have an answer.
+
+**Read once more after the decision (2026-12-23):** of the other six, five made harmless talk, or said their own
+line in other words (Boggart). **Diallos goes against the game:** twice he makes the flowers on his helm somebody's
+own idea, and they are the emblem of House Hoslow. So he gets an answer: "Asked of his helm, says that it is made
+after the one the head of House Hoslow wears." It is true, and does not say why he had it made. **Sellen** can have
+the true one too, since hers was vague: "Asked of her stone crown, says that the academy gives such crowns to
+scholars who excel." Both rest on the helms' own pages. Proposed to the Engine session.
