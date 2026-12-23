@@ -1020,3 +1020,16 @@ O59, S14.3.f, S7.12.c; DP38, DP42; en-0069; Lore's words
 - **Of the great foes' flags** only 9021 and 9295 are ever taken back. 9021 is set by 32 events and says nothing of who fell; 9295
   is the gaols' (y1.56). Eleven more are set in several places: Margit's three also by Morgott's fall, and 71301 and seven foes'
   flags of falls, each on its own map or that map's second one.
+
+### y1.59 The reader comes inside DataPiler's update
+
+`2026-12-23` · DECIDED (the owner's request) · `#devkit` `#datapiler` `#process` · refs: 0013§15.8; DP39, DP41, DP45, DP46
+
+- **One zip from now on.** The owner: "can we make the datapiler updated have the devkit packs merged instead of being separate? if
+  the devkit needs updating it will just do it along the datapiler update. From now on that is." DataPiler 0.2.62 holds the reader
+  devkit.15 (interface 10; it reads as devkit.14 does) in a folder of its own, and the second drop box is gone.
+- **Why in DataPiler's folder and not in the folder set in Settings:** an update that wrote to both couldn't be taken back as one,
+  and the update helper of 0.2.61, which installs 0.2.62, writes only inside DataPiler's folder.
+- **A reader that is gone is told as gone.** DataPiler doesn't look for an older one in the folder of Settings, because an old
+  reader's refusal would hide that a protection program took the new one.
+- **Open:** how a release made on GitHub gets the reader, and whether it should hold it at all (DP46).

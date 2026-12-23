@@ -837,3 +837,20 @@ great foe's fall sets (leads/great-fights.json); some are in two of the lists.
 | Which does no script set? | 104, 134, 136, 137, 138, 140 and 3186, all seven the catalogue's. 3186 is taken back all the same |
 | What does it say of the great foes? | Every flag of their falls is set by a script. Two of them, 9021 and 9295, stand for many foes and are taken back, so neither tells who fell |
 | What stays open? | Who sets the seven. The game's own program and the characters' talk scripts aren't read |
+
+### 15.8 One update for DataPiler and the reader (DataPiler 0.2.62, DP45)
+
+On 2026-12-23 the owner asked for one package in place of two: "if the devkit needs updating it will just do it along the
+datapiler update. From now on that is." So `build.py library` still makes the reader's package, and DataPiler's release takes it
+in, as `reader/EldenNet-Devkit-Library`:
+
+- The package's README states the interface (`EN_DK_ABI`) since devkit.15. DataPiler's `tools/reader.py` refuses a package that
+  isn't whole by its own `SHA256SUMS`, or whose interface isn't the one that this DataPiler knows.
+- The files are the release's own: listed in its manifest, compared at each start, backed up and put back with the rest. DataPiler
+  and the reader can no longer get out of step.
+- The repository never holds the package. DataPiler's `tools/release.sh` puts it in when an update is made.
+- An update that DataPiler's workflow would make on GitHub has no reader to take yet, so the workflow stops. Whether a public release
+  holds the reader, and how it gets it, is DataPiler's DP46 (open): DP39 keeps the library out of EldenNet's package for players.
+
+A change of the reader now always goes out as a DataPiler update, with a new version of DataPiler. The devkit's own commands
+(`devkit check`, `map`, `text`) stay a package of their own, for EldenNet alone.
