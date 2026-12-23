@@ -7,7 +7,7 @@ schema = 1
 # (their profile's active stage) choose among what they know of its region.
 here = [
   "this place", "these parts", "around here", "round here", "hereabouts", "happened here", "what is here",
-  "where are we", "where am I",
+  "where are we", "where am I", "this village", "this castle", "this town",
 ]
 
 [[alias]]
@@ -209,3 +209,7 @@ topic = "who rules leyndell"
 [[alias]]
 says  = ["dead rise", "dead walk", "dead get up", "rise from the dead", "dead come back"]
 topic = "undead"
+
+[[alias]]
+says  = ["mends the ring", "mends the elden ring"]
+topic = "mended"

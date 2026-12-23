@@ -375,3 +375,21 @@ opens = "shut"
   id = "theodorix"
   spoiler = 2
   when = ["reached('snowfield')"]
+
+[[record]]
+id = "beast.creeping_hands"
+kind = "beast"
+title = "The creeping hands"
+themes = ["danger"]
+entries = ["lore.beasts.horrors.creeping_hands"]
+see = ["beast.revenants"]
+opens = "start"
+
+[[record]]
+id = "beast.revenants"
+kind = "beast"
+title = "Revenants"
+themes = ["danger", "death"]
+entries = ["lore.beasts.horrors.revenants"]
+see = ["beast.creeping_hands"]
+opens = "start"

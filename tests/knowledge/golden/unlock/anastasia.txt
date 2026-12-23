@@ -45,6 +45,8 @@ known topic rumour s0 text lore.peoples.invaders.bloody_fingers#hunters
 known topic rumour s0 text lore.peoples.invaders.bloody_fingers#lord
     The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
     in it.
+known topic rumour s0 text lore.peoples.jars.living_jars#potentate
+    Living jars like to have a potentate to look after them, and they are choosy: the hands must be smooth.
 known topic rumour s0 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -82,6 +84,9 @@ known topic rumour s0 text lore.places.stormveil.within#stitched
 known topic rumour s0 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
+known topic fact s0 text lore.beasts.horrors.creeping_hands
+    About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones
+    come in numbers, and the largest could hold a man.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
@@ -166,6 +171,8 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk#shut
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
     The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
     at anything.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#cuckoos
+    The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy

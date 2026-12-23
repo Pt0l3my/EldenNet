@@ -97,3 +97,30 @@ content = "base"
 drafted = "assisted"
 review  = "B39-what-walks-by-night"
 text    = "On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death."
+
+# B49: the hands of the manor, as anyone who has gone near it tells of them.
+[[entry]]
+id      = "lore.beasts.horrors.creeping_hands"
+audience = ["home:liurnia", "kind:traveller~rumour", "kind:sorcery~rumour", "kind:hunter~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["those hands", "giant hand", "crawling hand", "severed hand", "hands in the manor", "fingercreeper"]
+src     = ["lore-note:beasts.horrors.creeping_hands"]
+lexicon = ["Caria", "Manor"]
+content = "base"
+drafted = "assisted"
+review  = "B49-the-later-regions"
+text    = "About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones come in numbers, and the largest could hold a man."
+
+# B49: whose they were is told nowhere.
+[[entry]]
+id      = "lore.beasts.horrors.revenants"
+audience = ["kind:hunter", "kind:faithful~rumour", "kind:death_wise~rumour", "kind:traveller~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["revenant", "many arms", "thing with many arms"]
+src     = ["lore-note:beasts.horrors.revenants"]
+content = "base"
+drafted = "assisted"
+review  = "B49-the-later-regions"
+text    = "Revenants are pale, spiteful things with far too many arms, and come up out of the ground in an instant. A healing prayer does them more harm than a sword."

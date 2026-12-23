@@ -49,7 +49,7 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   [[entry.part]]
   id      = "feared"
   audience = ["home:leyndell", "kind:learned~rumour"]
-  topics  = ["prisoner under the capital", "feared prisoner", "whom the capital feared"]
+  topics  = ["prisoner under the capital", "feared prisoner", "whom the capital feared", "kept under the city", "shut away under the city"]
   text    = "Leyndell once shut away beneath it a man the whole city feared."
 
   # B18: the city in ash, told once that is news. Level 3: it follows the loosing of what the falling city kept.
