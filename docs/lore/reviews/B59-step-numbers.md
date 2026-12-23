@@ -104,10 +104,9 @@ without a number is Unknown, and its lines stay silent. With a wrong number they
 
 ## Words for the items (for Quarry, before any run)
 
-The owner has not answered yet whether such a run may be made (Quarry's DP47); this is only made ready. Each word is
-a whole word that the item's English name should hold. **Please ask every number of a row for every set of words in
-it**, not only the one that this sheet guesses: the whole order of a road is then settled at once, and a wrong guess
-shows itself.
+The owner has allowed the run (Quarry's 26). Each word is a whole word that the item's English name should hold.
+**Please ask every number of a row for every set of words in it**, not only the one that this sheet guesses: the
+whole order of a road is then settled at once, and a wrong guess shows itself.
 
 | Whose | Numbers | Words | What a match settles |
 |---|---|---|---|
@@ -151,14 +150,16 @@ that follow: the witch was met in her tower if she sent the Tarnished away or to
 traveller was told what the grapes are if she stands anywhere later, since her quest goes no further until she is
 told.
 
-**`melina.accord` waits.** Its number is as LIKELY as the others, but none of her later steps has one. With it alone
-she would stand at every grace for the rest of the journey: after she has taken her leave in the capital, after the
-flame of frenzy, and after the fire. It goes in together with the flags for `burnt` and `forsaken`, which the Engine
-makes out of others, and with one for `parted`. For that the capital's first visit (136) would do: it comes a little
-early, and all it costs is her silence. She then stays silent until `token_given` has a number.
+**`melina.accord` waits for the Engine's own commit.** Its number is as LIKELY as the others, but none of her later
+steps has one. With it alone she would stand at every grace for the rest of the journey: after she has taken her
+leave in the capital, after the flame of frenzy, and after the fire. So the Engine adds it together with `burnt` and
+`forsaken`, each made of two flags (K542). Her leave needs no number: her stage `parted` asks whether the Tarnished
+has stood in the capital. She then stays silent until `token_given` has a number.
 
 **Steps with a gap after them.** The game takes a stage's number back at the next stage. Where that next one has no
-number yet, the character falls back to the first stage of the quest, as if nothing had happened. That is no worse
-than before, when every stage was unknown, but it can be better: five characters have such gaps (Jerren, Hyetta,
-Fia, Millicent and Corhyn). If their stages ask `passed()` instead of `flag()`, they keep the last step that
-EldenNet saw. The lint accepts it; the stages are the Engine's, so it is proposed and not done.
+number yet, the character fell back to the first stage of the quest, as if nothing had happened. Since the Engine's
+yes (K542) such stages ask `passed()` and not `flag()`, and keep the last step that EldenNet saw: Jerren, Hyetta,
+Fia, Millicent, Corhyn, Ranni, Boc and Melina, and also Alexander at the tunnel and Patches at the lake, after whom
+the game has a step that is none of ours. The last stage in the file that holds is the one that counts, so a file's
+stages stand in the order of the road. Of 3,029 pairs of a character and a test state, one changed: Melina in the
+capital, where she is silent now.

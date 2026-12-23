@@ -876,6 +876,10 @@ ring. Her place follows: `at` is `here` and `where` is the doll, at `doll`, `pas
 before). Melina's `door_refused` and `at_forge` take `here` and "beside this Tarnished, at grace" as well, and her
 greetings from `accord` on suit a Tarnished who only walks by.
 
+Later (2026-12-23, K542). A stage whose next step has no number asks `passed()`, so that the character keeps the
+last step seen and doesn't fall back to the first (sheet B59). Melina's `parted` asks for the accord and for the
+capital stood in, `reached('leyndell')`; her `forsaken` and `burnt` are each made of two flags.
+
 Later (2026-12-11, Melina's page read again ahead of the batch; second reading, batch 18). Four things the
 searches had not returned (wiki/A, her Later note). **On the plateau** she tells who set her task and what she
 is: a stage `plateau_told`, keyed on that talk and on nothing else (a player may rest in the capital first), and
