@@ -120,6 +120,9 @@ struct ReadHealth {
   // Whether this build has a place for last_hit_by. Where it has none, an empty last_hit_by is "not known", never "no
   // one" (Engine's K355).
   bool strikers_known = true;
+  // Whether the player's own last_hit_by was read in this snapshot, from the game's talk record (Engine's K401): a
+  // build may have that and no place for the others'. It says who struck last and never when. False until it is read.
+  bool player_striker_known = false;
 
   [[nodiscard]] constexpr GroupHealth& of(Group g) noexcept { return groups[static_cast<std::size_t>(g)]; }
   [[nodiscard]] constexpr const GroupHealth& of(Group g) const noexcept { return groups[static_cast<std::size_t>(g)]; }
@@ -220,6 +223,7 @@ struct Player {
   std::optional<ChrHandle> last_hit_by;
   std::optional<ChrHandle> felled_by;    // who felled it, where the build tells (a death's, never a blow's)
   std::uint8_t throw_state = 0;  // the throw module
+  bool reels = false;            // a blow has it reeling, where the build tells
   bool roundtable = false;       // the Roundtable's effect in the list (ARCH §7.1)
   StatusSet statuses = StatusSet::None;
   BlockId block;
@@ -290,6 +294,7 @@ struct Chr {
   std::optional<ChrHandle> felled_by;  // who felled it, where the build tells: last_hit_by is a blow's
   std::int32_t recv_dmg_type = 0;
   std::uint8_t throw_state = 0;
+  bool reels = false;     // a blow has it reeling, where the build tells
   float dist_m = 0;       // |pos - player.pos|, computed by us
   float bearing_deg = 0;  // against the camera's forward; NaN without the camera
   bool on_screen = false;

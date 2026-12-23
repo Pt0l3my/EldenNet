@@ -58,6 +58,14 @@ bool finite3(const std::array<float, 3>& p) { return std::isfinite(p[0]) && std:
 // Nothing, or all ones (no lock reads so in the game, the twenty-third round): neither is a handle.
 constexpr bool is_handle(std::uint64_t h) { return h != 0 && h != ~std::uint64_t{0}; }
 
+// Whether a reading in the world says solo play (O230): each of the three the layout carries reads as solo, and the
+// player set holds one. The core's gate judges the same, with the anti-cheat's and the co-op mod's marks beside it.
+bool solo(const proto::Session& s) {
+  return (!s.carries_lobby || s.lobby == proto::LobbyState::None) &&
+         (!s.carries_role || s.role == proto::MultiplayRole::Host) && (!s.carries_my_world || s.is_my_world) &&
+         s.player_set_len == 1;
+}
+
 }  // namespace
 
 ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOptions& options)
@@ -116,6 +124,7 @@ void ErBackend::fault(Group g) noexcept {
 void ErBackend::fill_health(proto::ReadHealth& out) const noexcept {
   book_.fill(out);
   out.strikers_known = b_.field(Fld::ChrLastHit) != nullptr;
+  out.player_striker_known = player_striker_read_;
 }
 
 void ErBackend::count_fault(Group g) noexcept {
@@ -278,6 +287,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   building_ = true;
   word_count_ = 0;
   faulted_now_ = 0;
+  player_striker_read_ = false;
   // Steady reading's ends: the reading dropped, with nothing counted against any group.
   const auto unsteady = [&](std::uint64_t& counter) -> Expected<void, proto::ReadError> {
     ++counter;
@@ -330,9 +340,7 @@ Expected<void, proto::ReadError> ErBackend::snapshot(const GameThread& gt, proto
   }
   if (mode_ != ReadMode::Loading && book_.live(Group::Session)) read_session(gt, out);
   if (mode_ == ReadMode::Full) {
-    const proto::Session& s = out.session;
-    const bool solo = s.lobby == proto::LobbyState::None && s.role == proto::MultiplayRole::Host && s.is_my_world;
-    if (book_.state(Group::Session) == proto::GroupState::Ok && !solo) mode_ = ReadMode::Dormant;
+    if (book_.state(Group::Session) == proto::GroupState::Ok && !solo(out.session)) mode_ = ReadMode::Dormant;
   }
   if (!out.life.main_player || mode_ == ReadMode::Loading) {
     in_world_ = false;
@@ -414,9 +422,14 @@ void ErBackend::read_lifecycle(const GameThread& gt, proto::WorldSnapshot& out) 
 }
 
 void ErBackend::read_session(const GameThread& gt, proto::WorldSnapshot& out) {
-  const auto session = item_object(gt, Group::Session, Item::Session);
-  if (!session) return;
-  {
+  // What the layout carries of the three must read as solo, and what it doesn't is not asked (O230): the snapshot says
+  // which, so that a value never read is told from one that reads otherwise.
+  out.session.carries_role = b_.carries(Fld::Role);
+  out.session.carries_my_world = b_.carries(Fld::MyWorld);
+  out.session.carries_lobby = b_.carries(Fld::Lobby);
+  if (out.session.carries_lobby) {
+    const auto session = item_object(gt, Group::Session, Item::Session);
+    if (!session) return;
     const auto raw = session->integer(b_.field(Fld::Lobby));
     const auto* t = b_.table(Enum::Lobby);
     const auto name = raw && t != nullptr ? t->name_of(*raw) : std::nullopt;
@@ -432,11 +445,13 @@ void ErBackend::read_session(const GameThread& gt, proto::WorldSnapshot& out) {
   }
   // The role and the own-world flag, from the player's sheet through the save data (Unknown at the title, where the
   // sheet may be empty).
-  if (const auto save = item_object(gt, Group::Session, Item::SaveData)) {
+  const bool sheet = out.session.carries_role || out.session.carries_my_world;
+  if (const auto save = sheet ? item_object(gt, Group::Session, Item::SaveData) : std::nullopt) {
     const auto pd_addr = save->ptr(b_.field(Fld::SavePlayerData));
     if (pd_addr && *pd_addr != 0) {
       if (const auto pd = object(gt, Group::Session, Cls::PlayerData, *pd_addr, kPlayerData)) {
-        const auto raw = pd->integer(b_.field(Fld::Role));
+        const FieldLayout* const role = b_.field(Fld::Role);
+        const auto raw = role != nullptr ? pd->integer(role) : std::nullopt;
         const auto* t = b_.table(Enum::Role);
         const auto name = raw && t != nullptr ? t->name_of(*raw) : std::nullopt;
         if (name) {
@@ -445,10 +460,13 @@ void ErBackend::read_session(const GameThread& gt, proto::WorldSnapshot& out) {
                                                                   {"Invader", proto::MultiplayRole::Invader},
                                                                   {"Other", proto::MultiplayRole::Other}},
                                                            proto::MultiplayRole::Unknown);
-        } else if (out.life.main_player) {
+        } else if (out.session.carries_role && out.life.main_player) {
           fault(Group::Session);  // in the world the role must be one the layout names
         }
-        out.session.is_my_world = pd->integer(b_.field(Fld::MyWorld)).value_or(0) != 0;
+        if (const FieldLayout* const mine = b_.field(Fld::MyWorld)) {
+          const auto v = pd->integer(mine);
+          out.session.is_my_world = v && *v != 0 && ObjView::in_range(mine, *v);
+        }
       }
     }
   }
@@ -481,7 +499,8 @@ void ErBackend::read_session(const GameThread& gt, proto::WorldSnapshot& out) {
 }
 
 bool ErBackend::read_parts(const GameThread& gt, const ObjView& chr_obj, proto::Meter& hp, std::array<float, 3>& pos,
-                           std::int32_t* recv_dmg, std::uint8_t* throw_state, proto::Meter* fp, proto::Meter* stamina) {
+                           std::int32_t* recv_dmg, std::uint8_t* throw_state, bool* reels, proto::Meter* fp,
+                           proto::Meter* stamina) {
   const auto parts_addr = chr_obj.ptr(b_.field(Fld::ChrParts));
   if (!parts_addr || *parts_addr == 0) return false;
   const auto parts = object(gt, Group::World, Cls::Parts, *parts_addr, kParts);
@@ -507,11 +526,16 @@ bool ErBackend::read_parts(const GameThread& gt, const ObjView& chr_obj, proto::
   for (std::size_t i = 0; i < 3; ++i) pos[i] = mot->f32(b_.field(Fld::Pos), i).value_or(NAN);
   if (!finite3(pos)) return false;
   if (book_.live(Group::Combat)) {
-    if (recv_dmg != nullptr) {
+    if (recv_dmg != nullptr || reels != nullptr) {
       const auto a = parts->ptr(b_.field(Fld::PartsReaction));
       if (a && *a != 0) {
         if (const auto r = object(gt, Group::Combat, Cls::Reaction, *a, kReaction)) {
-          *recv_dmg = static_cast<std::int32_t>(r->integer(b_.field(Fld::RecvDmg)).value_or(0));
+          if (const FieldLayout* f = b_.field(Fld::RecvDmg); f != nullptr && recv_dmg != nullptr) {
+            *recv_dmg = static_cast<std::int32_t>(r->integer(f).value_or(0));
+          }
+          if (const FieldLayout* f = b_.field(Fld::Reels); f != nullptr && reels != nullptr) {
+            *reels = r->integer(f).value_or(0) != 0;
+          }
         }
       }
     }
@@ -557,7 +581,7 @@ bool ErBackend::read_player(const GameThread& gt, proto::WorldSnapshot& out) {
     if (const auto raw = p->integer(b_.field(Fld::PlayerRide))) pl.riding = ride->name_of(*raw) == std::optional<std::string_view>("Riding");
   }
   std::int32_t recv = 0;
-  if (!read_parts(gt, *p, pl.hp, pl.pos, &recv, &pl.throw_state, &pl.fp, &pl.stamina)) {
+  if (!read_parts(gt, *p, pl.hp, pl.pos, &recv, &pl.throw_state, &pl.reels, &pl.fp, &pl.stamina)) {
     fault(Group::Player);
     return false;
   }
@@ -737,7 +761,7 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
     }
     std::int32_t recv = 0;
     std::uint8_t thr = 0;
-    if (!read_parts(gt, *c, ch.hp, ch.pos, &recv, &thr, nullptr, nullptr)) {
+    if (!read_parts(gt, *c, ch.hp, ch.pos, &recv, &thr, &ch.reels, nullptr, nullptr)) {
       if (reader_.spent() || book_.state(Group::World) == proto::GroupState::Tripped) return;
       soft(Group::World);
       continue;
@@ -815,7 +839,14 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
   }
   // The game's talk record, where the build places the talks' static and the layout binds its rows: who speaks
   // and the line's id, each empty where the record holds none.
-  talk_into(talk_record(gt), out.ui);
+  const WorldAlone::TalkRead talk = talk_record(gt);
+  talk_into(talk, out.ui);
+  // The same record names who struck the player last, the player alone (Engine's K401): it says who and never when.
+  if (talk.player_struck_by && out.player && book_.live(Group::Combat)) {
+    out.player->last_hit_by.reset();
+    if (is_handle(*talk.player_struck_by)) out.player->last_hit_by = proto::ChrHandle{*talk.player_struck_by};
+    player_striker_read_ = true;
+  }
   // The game's offer of an act with a character at hand, where the build places its two statics and the layout
   // binds their rows: its kind, whether it is on screen, and the character it is with.
   offer_into(offer_to_talk(gt), out.ui);
@@ -922,10 +953,12 @@ PhaseA ErBackend::phase_a(const GameThread& gt) {
     if (item_object(gt, g, i)) return true;
     return tick_[roles::index(i)] == kNull ? std::nullopt : std::optional<bool>(false);
   };
-  // session: the instance's vtable, the lobby in its enum.
+  // session: where the layout carries the lobby's state, its object's vtable and the state in its enum; else the
+  // characters' static, which holds the player set.
   if (book_.state(Group::Session) == proto::GroupState::Untested) {
-    std::optional<bool> ok = inst_ok(Group::Session, Item::Session);
-    if (ok && *ok) {
+    const bool lobby = b_.carries(Fld::Lobby);
+    std::optional<bool> ok = inst_ok(Group::Session, lobby ? Item::Session : Item::Characters);
+    if (lobby && ok && *ok) {
       const auto v = item_object(gt, Group::Session, Item::Session);
       const auto raw = v ? v->integer(b_.field(Fld::Lobby)) : std::nullopt;
       ok = raw && b_.table(Enum::Lobby) != nullptr && b_.table(Enum::Lobby)->name_of(*raw).has_value();
@@ -1030,7 +1063,7 @@ ErBackend::WorldAlone::TalkRead ErBackend::talk_record(const GameThread& gt) {
   if (const FieldLayout* rec_ptr = b_.field(Fld::TalkRecordPtr);
       talk_static.has_value() && rec_ptr != nullptr && b_.size_of(Cls::TalkWorld) != 0 && b_.size_of(Cls::TalkRecord) != 0 &&
       (b_.field(Fld::TalkSpeaker) != nullptr || b_.field(Fld::TalkLastSpeaker) != nullptr ||
-       b_.field(Fld::TalkLine) != nullptr)) {
+       b_.field(Fld::TalkLine) != nullptr || b_.field(Fld::PlayerStruckBy) != nullptr)) {
     talk.asked = true;
     const auto plausible = [](std::uint64_t at) { return at >= 0x10000 && at % 8 == 0 && at < 0x0000'8000'0000'0000ull; };
     const auto owner_at = reader_.copy<std::uint64_t>(gt, Group::Ui, *talk_static);
@@ -1052,6 +1085,7 @@ ErBackend::WorldAlone::TalkRead ErBackend::talk_record(const GameThread& gt) {
             if (const auto n = record->u64(f)) talk.line = static_cast<std::uint32_t>(*n);
           }
           if (const FieldLayout* f = b_.field(Fld::TalkFade)) talk.fade = record->f32(f);
+          if (const FieldLayout* f = b_.field(Fld::PlayerStruckBy)) talk.player_struck_by = record->u64(f);
         } else {
           talk.failed = true;
         }
@@ -1640,11 +1674,10 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
 }
 
 void ErBackend::phase_b(const GameThread& gt, const proto::WorldSnapshot& out) {
-  // session: solo play reads Host and the own world, with one player in the set.
+  // session: solo play reads Host and the own world, where the layout carries them, with one player in the set.
   if (book_.live(Group::Session)) {
     const proto::Session& s = out.session;
-    const bool ok = s.lobby != proto::LobbyState::None ||
-                    (s.role == proto::MultiplayRole::Host && s.is_my_world && s.player_set_len == 1);
+    const bool ok = (s.carries_lobby && s.lobby != proto::LobbyState::None) || solo(s);
     book_.set_phase_b(Group::Session, ok);
     if (!ok) trip(Group::Session, GroupWhy::PhaseB);
   }

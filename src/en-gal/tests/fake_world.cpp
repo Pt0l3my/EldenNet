@@ -593,6 +593,15 @@ void FakeWorld::build_image(const WorldOptions& options) {
     constexpr std::string_view hit = "last_hit_by = { off = 0x28, ty = \"handle\", group = \"combat\" }\n";
     layout.erase(layout.find(hit), hit.size());
   }
+  const auto without = [this](std::string_view text) { layout.erase(layout.find(text), text.size()); };
+  if (!options.role) {
+    without("multiplay_role = { off = 0x13, ty = \"u8\", group = \"session\", enum = \"multiplay_role\" }\n");
+  }
+  if (!options.my_world) without("is_my_world = { off = 0x14, ty = \"u8\", group = \"session\", range = [0, 1] }\n");
+  if (!options.lobby) {  // the whole class: nothing else is read of it
+    const std::size_t from = layout.find("[class.session]\n");
+    layout.erase(from, layout.find("[class.hud]\n") - from);
+  }
   if (options.param_rows != 3) {
     constexpr std::string_view rows = "rows = 3\n";
     layout.replace(layout.find(rows), rows.size(), "rows = " + std::to_string(options.param_rows) + "\n");

@@ -224,6 +224,162 @@ TEST_CASE("backend: a build with no place for who last struck reads the fight, a
   told(false);
 }
 
+TEST_CASE("backend: solo play is judged by what the layout carries of the three, and always by the player set (O230)") {
+  // The three as the layout carries them, one bit each: the role, the own world, the lobby.
+  for (int carried = 0; carried < 8; ++carried) {
+    CAPTURE(carried);
+    WorldOptions o;
+    o.role = (carried & 1) != 0;
+    o.my_world = (carried & 2) != 0;
+    o.lobby = (carried & 4) != 0;
+    Running r(o);
+    r.start();
+    r.w.world();
+    r.run(0.5, 60);
+    const auto& s = r.io.last();
+    CHECK(state_of(r, Group::Session) == GroupState::Ok);
+    CHECK(s.session.carries_role == o.role);
+    CHECK(s.session.carries_my_world == o.my_world);
+    CHECK(s.session.carries_lobby == o.lobby);
+    // What it doesn't carry stays as nothing read.
+    CHECK(s.session.role == (o.role ? en::proto::MultiplayRole::Host : en::proto::MultiplayRole::Unknown));
+    CHECK(s.session.is_my_world == o.my_world);
+    CHECK(s.session.lobby == (o.lobby ? en::proto::LobbyState::None : en::proto::LobbyState::Unknown));
+    CHECK(s.session.player_set_len == 1);
+    CHECK(s.player.has_value());
+    CHECK(r.task.backend().last_mode() == ReadMode::Full);
+    // Another in the set: no solo play, whatever the layout carries; and solo again once they have gone.
+    const std::uint64_t roster = r.w.instance("characters");
+    const std::uint64_t set = r.w.mem.get<std::uint64_t>(roster + 0x38);
+    r.w.mem.put<std::uint64_t>(set + 0x8, r.w.npcs.front());
+    r.run(0.3, 60);
+    CHECK(r.io.last().session.player_set_len == 2);
+    CHECK_FALSE(r.io.last().player.has_value());
+    CHECK(r.task.backend().last_mode() == ReadMode::Dormant);
+    CHECK(state_of(r, Group::Session) == GroupState::Ok);
+    r.w.mem.put<std::uint64_t>(set + 0x8, 0);
+    r.run(0.3, 60);
+    CHECK(r.io.last().player.has_value());
+    // One it carries that reads otherwise: no solo play. One it doesn't carry isn't looked at.
+    const std::uint64_t save = r.w.instance("save_data");
+    const std::uint64_t sheet = r.w.mem.get<std::uint64_t>(save + 0x20);
+    const auto other = [&](bool asked, std::uint64_t at, std::uint8_t to) {
+      const auto was = r.w.mem.get<std::uint8_t>(at);
+      r.w.mem.put<std::uint8_t>(at, to);
+      r.run(0.3, 60);
+      CHECK(r.io.last().player.has_value() == !asked);
+      r.w.mem.put<std::uint8_t>(at, was);
+      r.run(0.3, 60);
+      CHECK(r.io.last().player.has_value());
+    };
+    other(o.role, sheet + 0x13, 2);
+    other(o.my_world, sheet + 0x14, 0);
+    other(o.my_world, sheet + 0x14, 7);  // no value the layout allows
+    other(o.lobby, r.w.instance("session") + 0x8, 1);
+    // A value it carries and names no meaning of, or cannot read: a fault of the group, and never solo.
+    r.w.mem.put<std::uint8_t>(sheet + 0x13, 99);
+    r.w.mem.put<std::uint8_t>(r.w.instance("session") + 0x8, 99);
+    r.run(0.1, 60);
+    CHECK(r.io.last().player.has_value() == (!o.role && !o.lobby));
+  }
+}
+
+TEST_CASE("backend: a sign of solo play the layout carries but the reader cannot use turns the session off (O230)") {
+  // Another kind than the reader's: no absence, so the group has a gap and nothing passes for solo.
+  FakeWorld w;
+  const std::string mine = "is_my_world = { off = 0x14, ty = \"u8\"";
+  const std::size_t at = w.layout.find(mine);
+  REQUIRE(at != std::string::npos);
+  w.layout.replace(at, w.layout.find('\n', at) - at, "is_my_world = { off = 0x14, ty = \"f32\", group = \"session\" }");
+  const Discovery d = discovered(w);
+  CHECK_FALSE(d.has(Group::Session));
+  CHECK_FALSE(d.ready());
+  CHECK(d.bound().carries(roles::Fld::MyWorld));
+  CHECK(d.bound().field(roles::Fld::MyWorld) == nullptr);
+}
+
+TEST_CASE("backend: who struck the player last comes from the talk record, where the layout places it (K401)") {
+  // As the game's table has it: no place for last_hit_by in a character, and one in the talk record for the player's.
+  WorldOptions o;
+  o.strikers = false;
+  FakeWorld w(o);
+  w.layout +=
+      "\n[class.talk_world]\ncopy_size = 0x48\nstatus = \"confirmed\"\n[class.talk_world.fields]\n"
+      "record = { off = 0x40, ty = \"ptr\", group = \"ui\" }\n"
+      "\n[class.talk_record]\ncopy_size = 0\nstatus = \"confirmed\"\n[class.talk_record.fields]\n"
+      "player_struck_by = { off = 0x508, ty = \"handle\", far = true, group = \"combat\" }\n";
+  DiscoveryOptions options;
+  options.static_slots.emplace_back("talk_world", static_cast<std::uint32_t>(w.at("st_talk_world") - w.base));
+  const auto gated = gate_image(*w.sys, w.builds);
+  REQUIRE(gated.has_value());
+  const auto d = discover(*w.sys, *gated, w.patterns, w.layout, options);
+  REQUIRE(d.has_value());
+  REQUIRE(d->ready());
+  FakeIo io;
+  GalTask task(*w.sys, *d, io);
+  REQUIRE(install_task(*w.sys, *d, task).has_value());
+  const auto run = [&](int ticks) {
+    for (int i = 0; i < ticks; ++i) {
+      w.advance_play(16);
+      w.sys->tick(16'667);
+    }
+  };
+  w.world();
+  run(60);
+  // No record yet: the player's striker is not known, which is not "no one".
+  REQUIRE(io.last().player.has_value());
+  CHECK_FALSE(io.last().health.strikers_known);
+  CHECK_FALSE(io.last().health.player_striker_known);
+  CHECK_FALSE(io.last().player->last_hit_by.has_value());
+  const std::uint64_t owner = w.mem.alloc(0x100), record = w.mem.alloc(0x600);
+  w.mem.put<std::uint64_t>(w.at("st_talk_world"), owner);
+  w.mem.put<std::uint64_t>(owner + 0x40, record);
+  w.mem.put<std::uint64_t>(record + 0x508, ~std::uint64_t{0});  // no one has
+  run(30);
+  CHECK(io.last().health.player_striker_known);
+  CHECK_FALSE(io.last().player->last_hit_by.has_value());
+  const std::uint64_t foe = w.mem.get<std::uint64_t>(w.npcs.front() + 0x8);
+  w.mem.put<std::uint64_t>(record + 0x508, foe);
+  run(30);
+  CHECK(io.last().health.player_striker_known);
+  CHECK_FALSE(io.last().health.strikers_known);  // the others' still have no place
+  REQUIRE(io.last().player->last_hit_by.has_value());
+  CHECK(io.last().player->last_hit_by->raw == foe);
+  // At a load nothing is read, and what was read before isn't kept.
+  w.loading();
+  run(30);
+  CHECK_FALSE(io.last().health.player_striker_known);
+}
+
+TEST_CASE("backend: a character that reels says so, the player and those near") {
+  Running r;
+  r.start();
+  r.w.world();
+  r.run(0.5, 60);
+  REQUIRE(r.io.last().player.has_value());
+  CHECK_FALSE(r.io.last().player->reels);
+  for (const auto& c : r.io.last().chars) CHECK_FALSE(c.reels);
+  const auto reaction = [&](std::uint64_t chr) {
+    const auto parts = r.w.mem.get<std::uint64_t>(chr + r.d.bound().field(roles::Fld::ChrParts)->off);
+    return r.w.mem.get<std::uint64_t>(parts + 0x10);
+  };
+  r.w.mem.put<std::int32_t>(reaction(r.w.player) + 0x4, 1);
+  r.w.mem.put<std::int32_t>(reaction(r.w.npcs.front()) + 0x4, 3);
+  r.run(0.3, 60);
+  REQUIRE(r.io.last().player.has_value());
+  CHECK(r.io.last().player->reels);
+  const std::uint64_t handle = r.w.mem.get<std::uint64_t>(r.w.npcs.front() + 0x8);
+  std::size_t reeling = 0;
+  for (const auto& c : r.io.last().chars) {
+    reeling += c.reels ? 1 : 0;
+    CHECK(c.reels == (c.handle.raw == handle));
+  }
+  CHECK(reeling == 1);
+  r.w.mem.put<std::int32_t>(reaction(r.w.player) + 0x4, 0);
+  r.run(0.3, 60);
+  CHECK_FALSE(r.io.last().player->reels);
+}
+
 TEST_CASE("backend: an all-ones handle is no one: not who last struck, and not a boss bar") {
   // As with the lock (the twenty-third round): all ones is no handle. Who last struck reads as nothing rather than
   // as an attacker unseen, and an empty bar slot reading all ones is no phantom bar holding the boss fight open.

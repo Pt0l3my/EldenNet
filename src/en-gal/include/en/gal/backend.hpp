@@ -245,6 +245,7 @@ class ErBackend final : public proto::GameBackend {
       // the speaker stands among them, its speech part's handle as read (all ones where it names no one), and
       // whether that handle is the main player's, judged here so that the caller is told no handle of the player.
       std::optional<float> fade;
+      std::optional<std::uint64_t> player_struck_by;  // who struck the player last, as read (package 51's third job)
       bool spoken_read = false;
       std::optional<std::uint64_t> spoken_to;
       bool spoken_self = false;
@@ -468,7 +469,7 @@ class ErBackend final : public proto::GameBackend {
   // Whom a character speaks to, by its speech part, as read; nothing where the layout binds no row of the way.
   std::optional<std::uint64_t> spoken_to(const proto::GameThread& gt, const ObjView& chr);
   bool read_parts(const proto::GameThread& gt, const ObjView& chr_obj, proto::Meter& hp, std::array<float, 3>& pos,
-                  std::int32_t* recv_dmg, std::uint8_t* throw_state, proto::Meter* fp, proto::Meter* stamina);
+                  std::int32_t* recv_dmg, std::uint8_t* throw_state, bool* reels, proto::Meter* fp, proto::Meter* stamina);
   // Text and params (readers.cpp).
   bool text_lookup(const proto::GameThread& gt, std::uint32_t table, std::uint32_t id, proto::TextEntry& out);
   StoreName name_of(const proto::GameThread& gt, std::int32_t number);  // in the layout's tables of names, in their order
@@ -526,6 +527,7 @@ class ErBackend final : public proto::GameBackend {
   bool building_ = false;
   std::uint16_t faulted_now_ = 0;
   std::uint16_t faulted_before_ = 0;
+  bool player_striker_read_ = false;  // this snapshot read who struck the player last, from the talk record
   struct LifeSeen {
     bool known = false;
     bool main_player = false;

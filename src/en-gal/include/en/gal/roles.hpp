@@ -163,6 +163,8 @@ class Bound {
   explicit Bound(const Layout& layout) noexcept;
   [[nodiscard]] const ClassLayout* cls(Cls c) const noexcept { return cls_[static_cast<std::size_t>(c)]; }
   [[nodiscard]] const FieldLayout* field(Fld f) const noexcept { return fld_[index(f)]; }
+  // Whether the layout has the field at all, though it may be of a kind the reader can't use (field() is null then).
+  [[nodiscard]] bool carries(Fld f) const noexcept;
   [[nodiscard]] const EnumTable* table(Enum e) const noexcept { return enum_[static_cast<std::size_t>(e)]; }
   // A class's copy size (or stride, for an element class): what one guarded copy of its object takes.
   [[nodiscard]] std::uint32_t size_of(Cls c) const noexcept;
