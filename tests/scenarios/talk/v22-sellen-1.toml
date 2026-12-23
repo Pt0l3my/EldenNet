@@ -1,0 +1,29 @@
+# A question of V22 to sellen, on a thing described and not named (docs/lore/reviews/V22 on docs/lore), at a first
+# meeting. The reply is our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v22-sellen-1"
+persona = "sellen"
+overrides = "pilot-overrides"
+mock = "v22-sellen-1.mock.toml"
+
+[world]
+param = 81422
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What kind of beast comes out of the sky?"
+
+[[step]]
+do = "wait"
+ms = 20000

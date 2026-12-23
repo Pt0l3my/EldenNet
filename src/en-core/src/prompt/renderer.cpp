@@ -363,9 +363,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   }
   d["kb"] = {{"lines", std::move(kb_lines)}};
   regroup_knowledge(d);
-  d["asked"] = {{"unknown", json::array()}, {"ahead", json::array()}};
+  d["asked"] = {{"unknown", json::array()}};
   for (const std::string& title : context.asked_unknown) d["asked"]["unknown"].push_back(title);
-  for (const std::string& title : context.asked_ahead) d["asked"]["ahead"].push_back(title);
   json self = json::array();
   for (const std::string& l : context.self_lines) {
     if (!l.empty()) self.push_back(l);

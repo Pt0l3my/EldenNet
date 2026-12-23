@@ -411,3 +411,72 @@ TEST_CASE("e357: asked of the place itself, the pick reads the words the stage's
   const std::string mill = "where_in = [{ region = \"limgrave\", where = \"in the old mill\" }]\n";
   CHECK(asked(world(phrases, "here", mill), {"Where are we?"}, "limgrave").empty());
 }
+
+TEST_CASE("B57: a thing described and not named, by the question's own words") {
+  // `described` in aliases.toml lets it, up to so many lines; `more` stand in the library and are open to nobody here.
+  // Words the shipped library has nowhere, since how many of its units hold a word is what counts.
+  const auto world = [](const std::string& described, int more = 0) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\n" + described;
+        if (f.path == kBridgeFile) f.text.replace(f.text.find("asked at its gate."), 18, "asked by the brindled quern.");
+        if (f.path == "knowledge/lore/figures/strangers.toml") {
+          f.text.replace(f.text.find("the same question."), 18, "of a wimpled gnomon.");
+        }
+      }
+      for (int i = 0; i < more; ++i) {
+        const std::string n = std::to_string(i);
+        for (ContentFile& f : files) {
+          if (f.path != kBridgeFile) continue;
+          f.text += "\n[[entry]]\nid = \"lore.things.test_bridge.pillar_" + n +
+                    "\"\nwhen = [\"true\"]\nspoiler = 0\ntopics = [\"pillar\", \"column\"]\nsrc = [\"lore-note:test.bridge\"]\n" +
+                    "drafted = \"hand\"\nreview = \"fixture\"\ntext = \"A brindled pillar and a quern.\"\n";
+        }
+      }
+    });
+  };
+  const auto asked = [](const UnitsWorld& w, std::vector<std::string> player, std::size_t lines = kKnowledgeLinesDefault) {
+    Moment m;
+    m.player = std::move(player);
+    m.lines = lines;
+    return pick(w, m);
+  };
+  const UnitsWorld w = world("described = 3\n");
+  REQUIRE(w.knowledge.described() == 3);
+  const std::string bridge = kPost + " " + kBridge + "=0";
+  // Two words of its text, neither of them a topic; it brings nothing beside it, and gives the turn no key.
+  CHECK(asked(w, {"What is that brindled thing like a quern?"}) == bridge);
+  Moment m;
+  m.player = {"What is that brindled thing like a quern?"};
+  CHECK(keys(w, m).empty());
+  // A word's endings aside, and "you" is a word any question has.
+  CHECK(asked(w, {"Do you know those brindling querns?"}) == bridge);
+  // One word is not enough, nor the same word twice; and only a question asks, the newest line's.
+  CHECK(asked(w, {"What is that brindled thing?"}) == kPost);
+  CHECK(asked(w, {"What is so brindled, and brindling?"}) == kPost);
+  CHECK(asked(w, {"I saw a brindled thing like a quern."}) == kPost);
+  CHECK(asked(w, {"What is that brindled thing like a quern?", "Never mind."}) == kPost);
+  // Small talk brings nothing.
+  CHECK(asked(w, {"Is it always this quiet?"}) == kPost);
+  CHECK(asked(w, {"How do you pass the time?"}) == kPost);
+  CHECK(asked(w, {}) == kPost);
+  // What a topic word finds goes first, and where that fills the turn's lines nothing more comes.
+  const std::string road = kPost + " " + kStranger + "=4";
+  CHECK(asked(w, {"Is there a brindled quern on the road?"}) == road + " " + kBridge + "=0");
+  CHECK(asked(w, {"Is there a brindled quern on the road?"}, 2) == road);
+  // Where the lines are full it takes the place of one that merely stands beside another, never of one the talk found.
+  const std::string watch = kPost + " " + kWatch + "=4";
+  const std::string both = "Does the watch know of a wimpled gnomon?";
+  CHECK(asked(w, {both}) == watch + " " + kTrade + "=2 " + kBridge + "=2 " + kStranger + "=0");
+  CHECK(asked(w, {both}, 4) == watch + " " + kTrade + "=2 " + kStranger + "=0");
+  CHECK(asked(w, {both}, 3) == watch + " " + kStranger + "=0");
+  CHECK(asked(w, {both}, 2) == watch);
+  // It opens nothing: the masons' line is not open yet.
+  CHECK(asked(w, {"Are those masons from the lake country?"}) == kPost);
+  // Off without the key, and at 0.
+  CHECK(asked(world(""), {"What is that brindled thing like a quern?"}) == kPost);
+  CHECK(asked(world("described = 0\n"), {"What is that brindled thing like a quern?"}) == kPost);
+  // Two words that many of the library's units hold say too little: twice one by the root of 11 is 0.603, of 12 0.577.
+  CHECK(asked(world("described = 3\n", 10), {"What is that brindled thing like a quern?"}) == bridge);
+  CHECK(asked(world("described = 3\n", 11), {"What is that brindled thing like a quern?"}) == kPost);
+}

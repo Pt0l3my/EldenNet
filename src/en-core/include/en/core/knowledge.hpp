@@ -32,6 +32,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <optional>
 #include <span>
 #include <string>
@@ -416,7 +417,6 @@ struct KnowledgeLine {
 // holds, and nothing of what it doesn't: a title is the Tarnished's own word.
 struct TurnAsked {
   std::vector<std::string> unknown;  // the speaker holds no line on it
-  std::vector<std::string> ahead;    // it would hold more once the story gets there
 
   friend bool operator==(const TurnAsked&, const TurnAsked&) = default;
 };
@@ -443,6 +443,9 @@ inline constexpr int kPickHere = 2;     // a word its stage's `where` has for it
 inline constexpr int kPickHereMost = 3;  // and two or more: below one word the line names itself
 inline constexpr int kPickShown = 1;    // shown last turn: it orders the chosen, and chooses nothing
 inline constexpr int kPickStrong = 4;
+// A thing described and not named (Lore's B57): what a question's own words must come to in a library line, and how many.
+inline constexpr std::size_t kDescribedWords = 2;
+inline constexpr double kDescribedSum = 0.6;  // each word gives one by the square root of the units that hold it
 inline constexpr int kPickFloor = 2;
 
 // The turn's situation (proposal 0010 §2.2 points 1 and 4, §2.3), in the game's own ids: the knowledge model maps them
@@ -724,6 +727,9 @@ class Knowledge {
   [[nodiscard]] std::span<const std::vector<std::string>> here() const noexcept { return here_; }
   // Its `kin`, the same way: the phrases that ask after the speaker's own people.
   [[nodiscard]] std::span<const std::vector<std::string>> kin() const noexcept { return kin_; }
+  // Its `described`: the most library lines a turn takes by a question's own words where no topic word finds them (a
+  // thing described and not named); 0, or no such key, takes none.
+  [[nodiscard]] std::size_t described() const noexcept { return described_; }
   // lexicon/public.toml's words (MEM §7.2): the proper nouns any authored text may use.
   [[nodiscard]] std::span<const std::string> public_lexicon() const noexcept { return public_lexicon_; }
   // The pack's personas' names (each display_name_fallback, in the pack's order; O196): KN8 knows their words as it
@@ -778,6 +784,18 @@ class Knowledge {
   std::vector<TopicAlias> aliases_;
   std::vector<std::vector<std::string>> here_;
   std::vector<std::vector<std::string>> kin_;
+  std::size_t described_ = 0;
+  // For `described`, built at load: the library's texts by word, each word by its stems, and each text's unit. A text is
+  // one version of a part, its `inside` apart; they stand by entry, part and version.
+  struct LibraryText {
+    std::size_t unit = 0;
+    int version = -1;
+    bool inside = false;
+  };
+  std::vector<LibraryText> texts_;
+  std::map<std::string, std::vector<std::size_t>, std::less<>> texts_with_;  // by stem: into texts_, ascending
+  std::map<std::string, std::size_t, std::less<>> text_of_;                   // by unit id: its first text
+  void index_texts();
   std::vector<std::string> public_lexicon_;
   std::vector<std::string> persona_names_;
   std::vector<BookText> book_texts_;  // by record, by its entries' order, then its notes
