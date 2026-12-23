@@ -47,7 +47,7 @@ review  = "B6-basics"
   audience = ["home:roundtable", "home:leyndell~rumour", "kind:guided~rumour"]
   when    = ["flag('boss.morgott')"]
   spoiler = 2
-  topics  = ["into the erdtree", "way into the tree", "barred", "enter the tree"]
+  topics  = ["into the erdtree", "way into the tree", "barred", "enter the tree", "thorns"]
   text    = "When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its foot."
 
   # B18: told once the burning is news, and every country can see it. Level 2.

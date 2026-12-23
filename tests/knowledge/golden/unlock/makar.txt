@@ -32,6 +32,8 @@ known topic rumour s0 text lore.peoples.albinaurics.made_folk#younger
     the use of their legs.
 known topic rumour s0 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
+known topic rumour s0 text lore.peoples.jars.living_jars#potentate
+    Living jars like to have a potentate to look after them, and they are choosy: the hands must be smooth.
 known topic rumour s0 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -63,6 +65,9 @@ known topic rumour s0 text lore.powers.grace.guidance#rest
     Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
 known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
+known topic fact s0 text lore.beasts.horrors.creeping_hands
+    About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones
+    come in numbers, and the largest could hold a man.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
@@ -128,6 +133,8 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk#shut
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
     The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
     at anything.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#cuckoos
+    The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy

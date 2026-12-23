@@ -55,6 +55,8 @@ known topic fact s0 text lore.customs.war.hosts_at_war#horns
     A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
 known topic fact s0 text lore.customs.war.hosts_at_war#fields
     Old battlefields lie as they were left, thick with swords standing in the ground.
+known topic fact s0 text lore.customs.war.hosts_at_war#surgeons
+    Surgeons in white masks used to walk the field after a battle, and gave a quick end to those past mending.
 known topic fact s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic fact s0 text lore.customs.war.arenas#rite
@@ -253,6 +255,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 known topic rumour s0 text lore.beasts.horrors.tree_serpents
     Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
     sores.
+known topic rumour s0 text lore.beasts.horrors.revenants
+    Revenants are pale, spiteful things with far too many arms, and come up out of the ground in an instant. A healing
+    prayer does them more harm than a sword.
 known topic rumour s0 text lore.customs.faith.saint_trina
     Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on
     little else.

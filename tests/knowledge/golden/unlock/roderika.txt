@@ -76,6 +76,8 @@ known topic fact s0 text lore.customs.war.hosts_at_war#horns
     A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
 known topic fact s0 text lore.customs.war.hosts_at_war#fields
     Old battlefields lie as they were left, thick with swords standing in the ground.
+known topic fact s0 text lore.customs.war.hosts_at_war#surgeons
+    Surgeons in white masks used to walk the field after a battle, and gave a quick end to those past mending.
 known topic fact s0 text lore.figures.as_found.bernahl
     A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of battle to
     anyone who can pay in runes.
@@ -249,6 +251,8 @@ known topic rumour s0 text lore.peoples.sorcerers.academy_folk#crowns
     to.
 known topic rumour s0 text lore.peoples.sorcerers.academy_folk#shut
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
+known topic rumour s0 text lore.peoples.sorcerers.academy_folk#cuckoos
+    The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia.
 known topic rumour s0 text lore.places.altus.shaded_castle#lords
     The Shaded Castle was long the seat of House Marais, headsmen from father to son.
 known topic rumour s0 text lore.places.caelid.rot_country

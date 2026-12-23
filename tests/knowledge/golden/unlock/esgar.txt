@@ -7,6 +7,9 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == esgar @ after_godrick
+known topic rumour s0 text lore.beasts.horrors.revenants
+    Revenants are pale, spiteful things with far too many arms, and come up out of the ground in an instant. A healing
+    prayer does them more harm than a sword.
 known topic rumour s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.

@@ -113,6 +113,8 @@ known topic rumour s0 text lore.peoples.homelands.numen
     of them.
 known topic rumour s0 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
+known topic rumour s0 text lore.peoples.jars.living_jars#potentate
+    Living jars like to have a potentate to look after them, and they are choosy: the hands must be smooth.
 known topic rumour s0 text lore.peoples.merchants.road_traders#buried
     The road traders are what is left of one great caravan. It was charged with heresy, and its people were put under
     the ground living.
@@ -122,6 +124,9 @@ known topic rumour s0 text lore.peoples.omens.horned#hunters
     Hunters in grim masks make a trade of killing omens.
 known topic rumour s0 text lore.peoples.omens.horned#first_hunter
     The first hunter of omens is said to have been a perfumer, who drugged himself numb before he took up the cleaver.
+known topic rumour s0 text lore.peoples.sorcerers.crystal_folk
+    Crystalians are people of living crystal, few and silent, met in caves and mines. A blade slides off them, and a
+    hammer cracks them.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -453,6 +458,8 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk#shut
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
     The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
     at anything.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#cuckoos
+    The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia.
 known topic fact s0 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.

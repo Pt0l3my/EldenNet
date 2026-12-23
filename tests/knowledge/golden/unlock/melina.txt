@@ -21,6 +21,9 @@ known topic rumour s0 text lore.beasts.horrors.stone_gargoyles
 known topic rumour s0 text lore.beasts.horrors.tree_serpents
     Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
     sores.
+known topic rumour s0 text lore.beasts.horrors.revenants
+    Revenants are pale, spiteful things with far too many arms, and come up out of the ground in an instant. A healing
+    prayer does them more harm than a sword.
 known topic rumour s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
@@ -121,6 +124,8 @@ known topic rumour s0 text lore.peoples.invaders.bloody_fingers#lord
     in it.
 known topic rumour s0 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
+known topic rumour s0 text lore.peoples.jars.living_jars#potentate
+    Living jars like to have a potentate to look after them, and they are choosy: the hands must be smooth.
 known topic rumour s0 text lore.peoples.merchants.road_traders#buried
     The road traders are what is left of one great caravan. It was charged with heresy, and its people were put under
     the ground living.
@@ -136,6 +141,9 @@ known topic rumour s0 text lore.peoples.recusants.hunters_of_kin
 known topic rumour s0 text lore.peoples.recusants.hunters_of_kin#letters
     It has been the Volcano Manor's way to send a recusant after a quarry by letter, and to reward the work when it is
     done.
+known topic rumour s0 text lore.peoples.sorcerers.crystal_folk
+    Crystalians are people of living crystal, few and silent, met in caves and mines. A blade slides off them, and a
+    hammer cracks them.
 known topic rumour s0 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
@@ -421,6 +429,8 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk#shut
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
     The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
     at anything.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#cuckoos
+    The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia.
 known topic fact s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace

@@ -67,6 +67,8 @@ known topic fact s0 text lore.customs.war.hosts_at_war#horns
     A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
 known topic fact s0 text lore.customs.war.hosts_at_war#fields
     Old battlefields lie as they were left, thick with swords standing in the ground.
+known topic fact s0 text lore.customs.war.hosts_at_war#surgeons
+    Surgeons in white masks used to walk the field after a battle, and gave a quick end to those past mending.
 known topic fact s0 text lore.figures.as_found.patches
     A bald man with a spear and a shield has been met in Murkwater Cave. He robs those who come in, and begs and
     bargains when he loses.
@@ -160,6 +162,8 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk#shut
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
     The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
     at anything.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#cuckoos
+    The academy's soldiers are called Cuckoos. In the war they answered to nobody for what they did in Liurnia.
 known topic fact s0 text lore.places.limgrave.roads
     One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
@@ -272,6 +276,9 @@ known topic rumour s0 text lore.beasts.horrors.star_beasts
 known topic rumour s0 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
+known topic rumour s0 text lore.beasts.horrors.revenants
+    Revenants are pale, spiteful things with far too many arms, and come up out of the ground in an instant. A healing
+    prayer does them more harm than a sword.
 known topic rumour s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#octopus
@@ -402,6 +409,8 @@ known topic rumour s0 text lore.peoples.jars.living_jars#poachers
     Poachers break living jars for what is inside them.
 known topic rumour s0 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
+known topic rumour s0 text lore.peoples.jars.living_jars#potentate
+    Living jars like to have a potentate to look after them, and they are choosy: the hands must be smooth.
 known topic rumour s0 text lore.peoples.merchants.road_traders
     Nomadic merchants camp by the roads, each alone with a fire and a pack beast, and sell to anyone who comes.
 known topic rumour s0 text lore.peoples.merchants.road_traders#people
@@ -427,6 +436,9 @@ known topic rumour s0 text lore.peoples.soldiery.kaiden
 known topic rumour s0 text lore.peoples.soldiery.helmed
     There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
     fight is near.
+known topic rumour s0 text lore.peoples.sorcerers.crystal_folk
+    Crystalians are people of living crystal, few and silent, met in caves and mines. A blade slides off them, and a
+    hammer cracks them.
 known topic rumour s0 text lore.places.altus.plateau
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.

@@ -26,6 +26,12 @@ text    = "The hosts hold their ground behind stakes and barricades, with great 
   topics  = ["battlefield", "sword graves", "old battle"]
   text    = "Old battlefields lie as they were left, thick with swords standing in the ground."
 
+  # B49: the white masks, as the hosts knew them.
+  [[entry.part]]
+  id      = "surgeons"
+  topics  = ["white mask", "surgeon", "war surgeon"]
+  text    = "Surgeons in white masks used to walk the field after a battle, and gave a quick end to those past mending."
+
 # B27: the great arenas. The jar before Caelid's is places/caelid's.
 [[entry]]
 id      = "lore.customs.war.arenas"

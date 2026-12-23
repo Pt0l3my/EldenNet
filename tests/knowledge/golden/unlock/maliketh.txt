@@ -119,6 +119,9 @@ known topic fact s0 text lore.things.wayside.walking_tombs#within
     to go with their lords into death.
 known topic rumour s0 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
+known topic rumour s0 text lore.beasts.horrors.revenants
+    Revenants are pale, spiteful things with far too many arms, and come up out of the ground in an instant. A healing
+    prayer does them more harm than a sword.
 known topic rumour s0 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
 known topic rumour s0 text lore.peoples.clergy.godskins#queen
