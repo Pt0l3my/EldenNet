@@ -15,14 +15,17 @@ first two figures were taken with those eleven in, and they were chosen for beas
 
 | | First set | Second set, in other words | Third set: peoples, powers, customs |
 |---|---|---|---|
-| Before | 22 of 48 | 9 of 48 | 18 of 50 |
-| The rule alone (by simulation) | 36 of 48 | 28 of 48 | 25 of 50 |
-| The synonyms alone (in the engine) | 39 of 48 | 26 of 48 | 46 of 50 |
-| Both (by simulation) | 45 of 48 | 37 of 48 | 46 of 50 |
+| Before, in the engine | 22 of 48 | 9 of 48 | 18 of 50 |
+| The synonyms alone, in the engine | 39 of 48 | 26 of 48 | 46 of 50 |
+| Before, by simulation | 21 | 7 | 14 |
+| The rule alone, by simulation | 31 | 21 | 20 |
+| The synonyms alone, by simulation | 38 | 24 | 43 |
+| Both, by simulation | 42 | 32 | 44 |
 
 **How to read it.** The synonyms were chosen after the questions had been read, so their figures say how well a
-known question is mended, not how well a new one will do. The rule was fixed before the third set was written, so
-its 25 of 50 there is a fair test. New questions will do worse than the last row.
+known question is mended, not how well a new one will do. On words the synonyms don't know, the rule brings the
+right line for about 12 to 29 in a hundred questions more. The simulation has no lines of the region a character
+stands in, so it finds a little less than the engine.
 
 ## The synonyms
 
@@ -34,34 +37,41 @@ A plural's ending is set aside, so "leaves" would have caught "Leave me alone". 
 were made longer. The new rows were then tried on 55 lines of everyday talk, "Did I hurt you?" among them: none is
 caught.
 
-## The rule proposed
+## The rule
 
-- **When:** the newest line of the Tarnished's holds a question mark and none of the words you, your, yours and
-  yourself.
+- **When:** the newest line of the Tarnished's holds a question mark.
 - **What:** among the units open to the speaker that no topic word has found, take those whose text or topics hold
-  two or more of the question's own words, or one that is rare: it stands in at most three units of the whole
-  library.
-- **How many:** the best three, by the sum over the shared words of one divided by the square root of the number of
-  units that hold the word. They come after every line a topic word found.
+  two or more of the question's own words. Each shared word counts one divided by the square root of the number of
+  units in the whole library that hold it, and the sum must be 0.6 or more. So two words that stand everywhere are
+  not enough.
+- **How many:** the best three by that sum. They come after every line a topic word found.
 - **Words:** as `asking_words` has them, but from three letters up, with a longer list of words that say nothing. A
   plural is set aside as now, and also the endings -ing, -ed, -er, -en, -y and -e.
 
-It opens nothing: it chooses among what is open to the speaker already, as every topic word does.
+It opens nothing: it chooses among what is open to the speaker already, as every topic word does. The Engine's terms
+for building it are in its K506.
+
+### Changed the same day, before it was built
+
+The rule first proposed took one rare word as enough, and left out every question with "you" in it. Its test on
+small talk was at fault: nearly all thirty lines had "you" in them or were no question, so the rule never ran. On 36
+idle questions without "you" ("Is it always this quiet?") put to two characters, it brought stray lines to 34 of 72.
+The rule above brings them to 1 of 72. It needs no word about "you", so "Do you know what that is?" does as well as
+the plain question.
+
+| Everyday questions, by simulation | Given a stray line |
+|---|---|
+| 36 idle questions, two characters | 1 of 72 |
+| The first thirty lines of small talk, three characters | 3 of 90 (one question, on a mask) |
+| 30 fresh ones, written after the sum was set, three characters | 0 of 90 |
+
+The price: with the synonyms in, it finds 118 of the 146 descriptions where the looser rule found 128. The sum of
+0.6 was chosen on the idle questions and the three sets. The thirty fresh ones are its only fair test on small talk.
 
 ## What it costs
 
-- About one and a half lines more for a question it applies to, within the block's ten lines and its cap.
-- **Small talk stays clean.** Thirty small-talk lines were put to three characters. Without the limit on "you", the
-  rule brought 0.47 unrelated lines each (thanks for help brought a tale of a girl by the lake). With the limit it
-  brought none, and no description was lost by it.
-- Not measured: the time a turn takes, and what a model does with the extra lines. A set with and without the rule
-  can measure the second.
-
-## The simulation's limits
-
-It reads the units open at each character's barest state from the unlock goldens and matches words as the engine
-does. For the present pick it gives 21 and 7 where the engine gives 22 and 9, so it can be trusted to within a few
-questions.
+- A third of a line more for a question, on the average, within the block's ten lines and its cap.
+- Not measured yet: the time a turn takes, and what a model does with the lines. V22 asks after the second.
 
 ## The questions
 
