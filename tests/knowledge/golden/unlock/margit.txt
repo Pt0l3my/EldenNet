@@ -125,6 +125,8 @@ known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
+known topic fact s0 text lore.powers.erdtree.tree#within
+    What lies within the Erdtree, no one on the road can say.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -136,6 +138,8 @@ known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.grace.tarnished#why
+    Why grace was taken from the Tarnished's forebears, folk do not know.
 known topic fact s0 text lore.powers.ring_and_runes.ring
     The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
@@ -163,6 +167,10 @@ known topic rumour s0 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
+known topic rumour s0 text lore.figures.golden_lineage.malenia#where
+    Where her knight carried Malenia, no one who tells the tale can say.
+known topic rumour s0 text lore.figures.golden_lineage.malenia#why
+    Why Malenia came against Radahn was never made known.
 known topic rumour s0 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 known topic rumour s0 text lore.figures.redmane.radahn#horse

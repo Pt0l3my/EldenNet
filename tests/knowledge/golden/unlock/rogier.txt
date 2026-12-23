@@ -337,6 +337,8 @@ known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
+known topic fact s0 text lore.powers.erdtree.tree#within
+    What lies within the Erdtree, no one on the road can say.
 known topic fact s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic fact s0 text lore.powers.fingers.two_fingers#readers
@@ -363,6 +365,8 @@ known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.grace.tarnished#why
+    Why grace was taken from the Tarnished's forebears, folk do not know.
 known topic fact s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic fact s0 text lore.powers.grace.guidance#rest
@@ -483,6 +487,8 @@ known topic rumour s0 text lore.customs.law.gaols
     end.
 known topic rumour s0 text lore.customs.law.gaols#prisoner
     Whoever steps into an Evergaol's ring is drawn inside, to face its prisoner alone.
+known topic rumour s0 text lore.customs.roads.night_roads#captain
+    The black riders of the night once had an omen for their captain, and were the death of many a great warrior.
 known topic rumour s0 text lore.customs.war.hosts_at_war
     The hosts hold their ground behind stakes and barricades, with great bolt-throwers on their gates and walls.
 known topic rumour s0 text lore.customs.war.hosts_at_war#horns
@@ -510,6 +516,10 @@ known topic rumour s0 text lore.figures.golden_lineage.malenia#born
     Malenia was born with the scarlet rot in her.
 known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
+known topic rumour s0 text lore.figures.golden_lineage.malenia#where
+    Where her knight carried Malenia, no one who tells the tale can say.
+known topic rumour s0 text lore.figures.golden_lineage.malenia#why
+    Why Malenia came against Radahn was never made known.
 known topic rumour s0 text lore.figures.golden_lineage.morgott
     Morgott is the name given to Leyndell's unseen king.
 known topic rumour s0 text lore.figures.golden_lineage.radagon#statue
@@ -538,6 +548,8 @@ known topic rumour s0 text lore.peoples.ancients.night_folk#lord
 known topic rumour s0 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
+known topic rumour s0 text lore.peoples.ancients.night_folk#offence
+    What the people of the night did to anger the Greater Will, the tale does not say.
 known topic rumour s0 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
@@ -673,6 +685,8 @@ known topic rumour s0 text lore.places.haligtree.tale
     There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 known topic rumour s0 text lore.places.haligtree.tale#maker
     The haven in the north is said to be the demigod Miquella's, who raised a tree of his own there, the Haligtree.
+known topic rumour s0 text lore.places.haligtree.tale#raiser
+    What became of Miquella, the tale does not say.
 known topic rumour s0 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 known topic rumour s0 text lore.places.leyndell.capital#dragon

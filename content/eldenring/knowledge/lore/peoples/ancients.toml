@@ -29,6 +29,13 @@ text    = "A people of the night built the cities under the earth and hung a sky
   topics  = ["dragon soldiers", "dragons born underground", "false dragons", "dragonkin"]
   text    = "Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser things than true dragons."
 
+  # B55: an open question is said to be open (O237).
+  [[entry.part]]
+  id      = "offence"
+  topics  = ["anger the greater will", "angered the greater will", "why were they driven", "driven below"]
+  lexicon = ["Greater", "Will"]
+  text    = "What the people of the night did to anger the Greater Will, the tale does not say."
+
 # B42: what is generally known of it, without the spoiler (0015 §6.1).
 [[entry]]
 id      = "lore.peoples.ancients.night_tale"

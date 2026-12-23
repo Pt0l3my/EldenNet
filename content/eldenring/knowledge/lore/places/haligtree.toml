@@ -49,3 +49,10 @@ text    = "There is a tale of a haven hidden far to the north, and no one on the
   topics  = ["haligtree", "miquella's haligtree", "whose haven", "miquella"]
   lexicon = ["Miquella", "Haligtree"]
   text    = "The haven in the north is said to be the demigod Miquella's, who raised a tree of his own there, the Haligtree."
+
+  # B55: an open question is said to be open (O237).
+  [[entry.part]]
+  id      = "raiser"
+  topics  = ["where is miquella", "became of miquella", "happened to miquella", "miquella now"]
+  lexicon = ["Miquella"]
+  text    = "What became of Miquella, the tale does not say."

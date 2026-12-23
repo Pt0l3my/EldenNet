@@ -93,6 +93,8 @@ known topic rumour s0 text lore.peoples.ancients.night_folk#lord
 known topic rumour s0 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
+known topic rumour s0 text lore.peoples.ancients.night_folk#offence
+    What the people of the night did to anger the Greater Will, the tale does not say.
 known topic rumour s0 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.

@@ -127,7 +127,7 @@ text    = "The Church of Elleh stands in ruins beside the coast road, the first 
 
   [[entry.part]]
   id      = "anvil"
-  topics  = ["anvil", "smith"]
+  topics  = ["anvil", "smith", "inn", "place to sleep", "place to rest", "bed for the night"]
   text    = "Travellers rest at the Church of Elleh, and its anvil still serves."
 
   [[entry.part]]

@@ -23,7 +23,7 @@ text    = "Sorcery is the study of glintstone, a blue stone said to come from th
   [[entry.part]]
   id      = "incantations"
   audience = ["kind:sorcery", "kind:faithful", "kind:learned"]
-  topics  = ["incantation", "sacred seal", "miracle"]
+  topics  = ["incantation", "sacred seal", "miracle", "staff"]
   text    = "Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff."
 
   # B50: how the art is held to have begun; what the old masters found in it is `first_masters`.

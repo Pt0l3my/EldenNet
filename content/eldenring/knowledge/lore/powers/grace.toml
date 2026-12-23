@@ -30,6 +30,12 @@ text    = "The Tarnished are outlanders whose forebears were sent away long ago,
   topics  = ["hunt", "hunters"]
   text    = "Some Tarnished hunt their own kind."
 
+  # B55: an open question is said to be open (O237).
+  [[entry.part]]
+  id      = "why"
+  topics  = ["why was grace taken", "why were the tarnished sent away", "why were we sent away", "lost grace", "lose grace", "grace taken"]
+  text    = "Why grace was taken from the Tarnished's forebears, folk do not know."
+
 [[entry]]
 id      = "lore.powers.grace.guidance"
 audience = ["kind:tarnished", "kind:guided", "heard"]
