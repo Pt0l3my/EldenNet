@@ -220,6 +220,26 @@ TEST_CASE("seen_lately: the kills are one line, and a fall told leaves its fight
   CHECK(lines[0].events.size() == 3);
 }
 
+TEST_CASE("seen_lately: beside a death, one the Tarnished only struck still stands (WHY§1633)") {
+  using Lines = std::vector<std::string>;
+  Seen s;
+  augur::Struck st;
+  st.att = kTarnished;
+  st.vic = knight(3);
+  s.live_event(s.event(st, 1000, st.vic));
+  const Mono then = 1001 + kJustNowMs;
+  CHECK(s.told(0, then) == Lines{"a moment ago the Tarnished was trading blows with a road knight close by"});
+  s.kill(soldier(1), 2000);
+  CHECK(s.told(0, 2100) == Lines{"the Tarnished just killed a castle soldier nearby",
+                                 "the Tarnished is trading blows with a road knight close by"});
+  const Lines both = s.told(0, then);
+  REQUIRE(both.size() == 2);
+  CHECK(both[1] == "a moment ago the Tarnished was trading blows with a road knight, who still stands");
+  // Its own death seen too: the blow is not told, as before. One with no name for it keeps the plain words.
+  s.kill(knight(3), 2500);
+  CHECK(s.told(0, then).size() == 1);
+}
+
 TEST_CASE("seen_lately: a great foe's fall is kept as long as a kill, and its own death is the same deed") {
   Seen s;
   augur::BossFightEnded be;

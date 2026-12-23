@@ -14,6 +14,7 @@ namespace en::core {
 namespace {
 
 constexpr std::string_view kAgo = "a moment ago ";
+constexpr std::string_view kCloseBy = " close by";
 
 std::string count_word(std::size_t n) {
   constexpr std::array<std::string_view, 11> kWords = {"no",   "one", "two",   "three", "four", "five",
@@ -223,7 +224,15 @@ std::vector<JustNow> seen_lately(augur::PersonaId p, Mono now, const augur::KSto
       line.events.push_back(s.ev->id);
     }
     if (line.text.empty()) continue;
-    if (now - s.at > kJustNowMs) line.text = aged_line(line.text);
+    if (now - s.at > kJustNowMs) {
+      line.text = aged_line(line.text);
+      // Beside a death, one the Tarnished only struck is said to stand: else both are taken for dead (WHY§1633).
+      if (const auto* blow = std::get_if<augur::Struck>(&s.ev->kind);
+          blow != nullptr && !dead.empty() && blow->att && is_player(*blow->att) && name && !name(blow->vic).empty() &&
+          line.text.ends_with(kCloseBy)) {
+        line.text.replace(line.text.size() - kCloseBy.size(), kCloseBy.size(), ", who still stands");
+      }
+    }
     line.at = s.at;
     line.priority = s.ev->priority;
     // Two of a kind read as one: "a castle soldier just turned on the Tarnished nearby".
