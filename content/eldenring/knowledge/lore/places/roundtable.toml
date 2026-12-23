@@ -46,3 +46,19 @@ text    = "The Roundtable Hold is where Tarnished on the road have long gathered
   spoiler = 2
   topics  = ["hold burning", "fire in the hold", "hold on fire", "erdtree", "great tree"]
   text    = "The Roundtable Hold has burned from within since the Erdtree began to burn."
+
+# "Who else is here?" (B52): the Hold's own know one another anywhere, but this is asked of the place the two stand in,
+# so it opens there alone, and leads on to those who are always there.
+[[entry]]
+id      = "lore.places.roundtable.company"
+audience = ["faction:roundtable"]
+when    = ["region('roundtable')"]
+spoiler = 1
+topics  = ["who else", "people here", "others here"]
+see     = ["lore.places.roundtable.hold", "lore.figures.the_hold.hewg", "lore.figures.the_hold.enia", "lore.figures.the_hold.gideon", "lore.figures.the_hold.corhyn", "lore.figures.the_hold.fia"]
+src     = ["lore-note:figures.the_hold.hewg", "lore-note:figures.the_hold.enia", "lore-note:figures.the_hold.gideon"]
+lexicon = ["Roundtable", "Hold"]
+content = "base"
+drafted = "assisted"
+review  = "B52-the-hold-knows-its-own"
+text    = "The smith and the finger reader of the Roundtable Hold are always there. Others come and go."

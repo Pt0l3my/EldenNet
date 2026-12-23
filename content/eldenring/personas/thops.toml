@@ -73,7 +73,7 @@ kinds = ["folk", "sorcery", "learned", "lowly"]
 to      = "lore.figures.road.sellen"
 when    = ["true"]
 inside  = true
-spoiler = 1
+spoiler = 0
 
 [[stages]]
 id = "in_the_church"

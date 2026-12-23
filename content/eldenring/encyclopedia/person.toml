@@ -98,7 +98,12 @@ see = [
   "person.queen_marika", "person.godwyn", "person.radagon", "people.trolls", "power.crucible_and_its_knights",
   "power.tarnished", "person.godfrey_shade", "event.war_with_the_giants",
 ]
-opens = "start"
+opens = "part"
+
+  [[record.profile]]
+  id = "godfrey"
+  spoiler = 3
+  when = ["world('capital_ashen')"]
 
 [[record]]
 id = "person.godwyn"
@@ -124,6 +129,11 @@ see = [
   "power.scarlet_rot",
 ]
 opens = "part"
+
+  [[record.profile]]
+  id = "malenia"
+  spoiler = 2
+  when = ["reached('haligtree')"]
 
   [[record.note]]
   id = "fall"
@@ -251,9 +261,8 @@ entries = ["lore.figures.road.tragoth"]
 see = ["place.redmane_castle"]
 opens = "part"
 
-  [[record.note]]
-  id = "as_found"
-  text = "A huge knight in heavy plate set with two great horns, leaning on a hammer, easy in his manner and glad of company."
+  [[record.profile]]
+  id = "tragoth"
 
 [[record]]
 id = "person.therolina"
@@ -264,9 +273,8 @@ entries = ["lore.figures.road.therolina"]
 see = ["place.redmane_castle"]
 opens = "part"
 
-  [[record.note]]
-  id = "as_found"
-  text = "A slight young woman in a maiden's white dress and hood, who bows to strangers and says nothing."
+  [[record.profile]]
+  id = "therolina"
 
 [[record]]
 id = "person.lionel"
@@ -277,9 +285,8 @@ entries = ["lore.figures.road.lionel"]
 see = ["place.redmane_castle"]
 opens = "part"
 
-  [[record.note]]
-  id = "as_found"
-  text = "A very broad knight in heavy, rounded plate, with a long thrusting sword, who is courtly to everyone he meets."
+  [[record.profile]]
+  id = "lionel"
 
 [[record]]
 id = "person.okina"
@@ -290,9 +297,8 @@ entries = ["lore.figures.road.okina"]
 see = ["people.land_of_reeds", "place.redmane_castle"]
 opens = "part"
 
-  [[record.note]]
-  id = "as_found"
-  text = "A slender swordsman in white, his face behind a carved, snarling mask. He is still, and very polite."
+  [[record.profile]]
+  id = "okina"
 
 [[record]]
 id = "person.nepheli_loux"
@@ -375,6 +381,9 @@ entries = ["lore.figures.the_hold.corhyn"]
 see = ["place.roundtable_hold", "power.erdtree", "power.golden_order", "person.goldmask"]
 opens = "part"
 
+  [[record.profile]]
+  id = "corhyn"
+
 [[record]]
 id = "person.gideon_ofnir"
 kind = "person"
@@ -437,6 +446,9 @@ themes = ["war"]
 entries = ["lore.figures.the_hold.ensha"]
 see = ["person.gideon_ofnir", "place.roundtable_hold"]
 opens = "part"
+
+  [[record.profile]]
+  id = "ensha"
 
 [[record]]
 id = "person.ranni"
