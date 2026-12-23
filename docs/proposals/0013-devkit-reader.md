@@ -364,8 +364,9 @@ fuzz target each, before the one run for all three.
 
 ## 13. The reader's own process for the dashboard (proposal 0014, step 6)
 
-*Agreed by Engine, 2026-12-22 (K437, K440). The program, the messages and their tests are built (2026-12-23); the side in
-`eldennet.dll` and the pages are not. What the building changed is in the text.*
+*Agreed by Engine, 2026-12-22 (K437, K440). The program, the messages and their tests are built, and so are the side in
+`eldennet.dll` and the first page, the self-test (2026-12-23); the map's and the texts' pages are not. What the building
+changed is in the text.*
 
 The dashboard's devkit tools read the game off game alone, in a process of their own: a child of the dashboard's
 program, started when one of the tools is opened and ended when the last is closed. It parses the game's files, loads the
@@ -420,6 +421,22 @@ What the child does:
 
 If it dies or doesn't answer in time (30 s for `open`, 10 s for the rest), the page says that the devkit's tool has
 stopped and offers to start it again. Nothing starts it again by itself.
+
+How `eldennet.dll` runs it, as built:
+
+- Its main thread does it all on its wakes, ten a second at least: it looks whether an answer lies in the pipe and never waits
+  for one. A question that the pipe has no room for is refused, not waited with. No thread was added.
+- It learns the game's path from the program that loads it, `eldennet-dashboard.exe`, which has it from its own
+  settings: a new last field `game` of the block they share (`en/proto/offgame.hpp`, now version 2). The path is
+  never logged.
+- The child runs while three things hold: Developer views are on, the player has agreed, and a page of the tools is open
+  in some tab. When the last one closes it is ended five seconds later, so that going from one tool to the next does not
+  open the game anew; when the player takes the agreement back or turns Developer views off, at once.
+- If the job's limits can't be set, it does not start.
+- "Check my game" ends it and starts another, so that a game updated meanwhile is read as it now is. While the game is
+  being opened or checked, the button does nothing.
+- EldenNet's log has a line for its start, for each question's word, time and fault, and for its end with the exit
+  code. Nothing else of it is logged.
 
 ### 13.3 A message
 
@@ -482,9 +499,23 @@ stops if `eldennet.dll` ever links another target of the devkit's (`en_link_neve
 - It is gone within a second when its input closes while it works, when nobody reads its answers any more, and (on Linux)
   when the process that started it is killed. It wrote no file, and it printed nothing.
 - No word of a text, no path and no name in any head, as `cli_test.py` looks for them in the commands' reports.
-- One short run on the owner's PC, with the first tool: does it start with its lowered rights, and read.
+- The side in `eldennet.dll`, without Windows: `test_devkit.cpp` plays the child's part by hand, late answers, answers
+  nobody asked for and another version's among them.
+- That side with real processes, under Wine (`launcher-devkit-reader`): what the child is given, its end with whoever started
+  it, and the child itself on the invented games. **Wine takes a job's limits and doesn't keep to them,** so one process
+  and 1 GiB are asked for here but seen to hold on Windows alone.
+- The page through the DLL with no game (`launcher-eldennet-devkit-page`), over a GraceUI of the tests' own.
+- One short run on the owner's PC, with the first tool: does it start with its lowered rights, and read; does the job hold.
 
 ### 13.7 For the player
+
+**Tools › Devkit** (`tools.devkit`), in the browser with the game closed, with Developer views on. Its header has the
+switch "I agree to Safe use" and the button "Check my game". The disclosure of proposal 0002 §2.4 stands on the page word
+for word, before the agreement and after it. The agreement holds while the dashboard runs and is asked for again at
+the next start: it is kept in no file. Nothing of the game is read before it.
+
+The self-test shows the devkit's version, whether the game's archives open, whether its unpacker (Oodle) was found, and a
+line for each kind of file: "Read.", or what is wrong with it in words.
 
 On the map's page and the texts' page, beside the disclosure (O75):
 

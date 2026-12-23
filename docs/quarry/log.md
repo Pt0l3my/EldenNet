@@ -794,3 +794,26 @@ Engine's K466
   fills the gaps.
 - **A sample with a height no longer means that ground was read there.** So whose ground it is goes beside the heights, and
   what asks whether a character stands on the ground goes by that.
+
+### y1.47 The dashboard's first devkit page runs whole on an invented game; Wine takes a job's limits without keeping to them
+
+`2026-12-23` · FACT (under Wine, on invented games), LIKELY (the lowered rights and the job's limits, until a run on the
+owner's PC) · `#devkit` `#launcher` · refs: S7.12.k; 0013§13, 0014§7; O75, O76, O78, O79; Engine's K437, K440, K487
+
+- **Tools › Devkit reads the game in a process of its own,** started, asked and ended by `eldennet.dll`'s main thread on its
+  ordinary wakes. On an invented game the archives are open 0.1 s after the start and the self-test is done 0.1 s later. Each
+  is one wake of that thread: the reader itself is faster than its caller looks.
+- **Anonymous pipes can be used without a thread or a wait.** The writing end takes `PIPE_NOWAIT`, under Wine too, so a
+  question that has no room is refused at once, and `PeekNamedPipe` tells whether an answer lies there. A look takes 4 MiB
+  at most, so a flood holds nobody up.
+- **Wine takes a job's limits and doesn't keep to them:** a process in a job that allows one process and 1 GiB started
+  another and was given 1.5 GiB, and the job tells its limits as zero. That whoever holds the job takes the process with
+  it was seen. So those two limits are asked for, and refuse the start when they can't be set, but only a run on Windows shows
+  them hold; the test says so in its output instead of passing over it.
+- **Wine also gives every process variables of its own,** whatever environment it was started with. The test leaves out those
+  names alone, under Wine alone, and looks for a planted secret everywhere.
+- **The agreement is a switch of the page, kept in memory.** Nothing of the game is touched before it, it is asked for
+  again at each start of the dashboard, and taking it back ends the reader at once. A file that remembered it would have
+  been one more thing to explain.
+- **A DLL that nobody of ours can load here can be stood in for:** the page's test runs `eldennet.dll` over a `graceui.dll` of
+  the tests' own, which plays a browser tab from a script. It covers all but GraceUI itself.
