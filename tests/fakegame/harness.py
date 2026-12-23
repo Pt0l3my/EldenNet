@@ -2604,13 +2604,13 @@ case("launcher-eldennet-graceui-plain", LGAME + ["--dll", "{eldennetdll}", "--co
 # keys' values must then be nowhere: no topic, log line, recording, report or file.
 # On Providers, Up once from the preset's shortcut, the page's first focus since GraceUI 0.2.55 (D262: its body's first
 # control, never a header action; Add was it before), to the server of its own's Remove, the row's stop before it.
-# On Models, Down 11 times from the preset to Memory's Advanced: each card's head and its Advanced, the four rows behind
-# it folded (GR89's point 28), in Prepared lines two stops more, its header button and its number of batches, and one
-# press that reads on through its table (D383). Enter opens Memory's, and Down is its provider.
+# On Models, Down 10 times from the preset to Memory's Advanced: each card's head and its Advanced, the four rows behind
+# it folded (GR89's point 28), and in Prepared lines two stops more, its header button and its number of batches. Enter
+# opens Memory's, and Down is its provider.
 # On Self-test, Up once from its first section's label (its first focus since D262) to its header action, Run.
 AI_KEYS = ("3120:f5,3240:next,3360:up,3600:return,3660:return,"
            "3780:next,"
-           + ",".join("%d:down" % (3900 + 28 * i) for i in range(11)) + ",4260:return,4320:down,"
+           + ",".join("%d:down" % (3900 + 28 * i) for i in range(10)) + ",4260:return,4320:down,"
            "4500:right,4620:down,4680:left,4800:next,"
            "4830:up,4920:return,5400:f5")
 # The early reports name GraceUI's server to the browser (grace_port), so that its first part ends long before the menu's
