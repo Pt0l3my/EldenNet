@@ -103,6 +103,8 @@ Any selector may end `~rumour` or `~belief`. Three rules need no word:
   the entry's or a part's, stands in the rule's stead, so it names its ground as well where it means it.
 - **The tie rule.** A character with a tie to an entry holds that entry (§2.1).
 - **`far`** (a kind): one who trades or wanders widely takes as rumour every level-0 line no other path gives.
+  *Later (2026-12-23, WHY§1658):* save a line whose audience is only a faction's or a tie's (`faction:`, `tie:`), which
+  its people keep among themselves. One that travels has an audience beside them, such as `kind:trader~rumour`.
 
 Races and factions are the words of `identity/types.toml`'s `[tags]`, as a persona's tags are; kinds and the
 regions' neighbours are in `knowledge/audience.toml`.

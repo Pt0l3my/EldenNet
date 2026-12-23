@@ -886,6 +886,9 @@ the only binding (a player's may not replace it). A full persona with a stage tr
 
 **Owner's words.** "for Melina, I would go with "b"".
 
+**Later changes.** *2026-12-23, O242:* she no longer needs the Tarnished to rest. From her accord on she counts as
+standing at every site of grace, and she may speak first.
+
 **Follows from.** O19, O43, O45, O62; NPC §1.3; ER04 §10 item 8.
 
 ## O64
@@ -5089,6 +5092,9 @@ Lore session, relayed in its e183): "Add the guard". A character whose stage giv
 to stand in does not talk until its stage catches up, and the talk key shows the hint line; `here` is never refused.
 The guard waits on the place map (S2) for its region in game. (WHY§1322.)
 
+*Note (2026-12-23).* The region is read from the map in the great dungeons and the Hold (WHY§1648), and there the ground
+of this decision fails for the steps whose flag can't be read: put to the owner as O236.
+
 ## O220
 
 **Round 36, the foes watch: may a Lodestar round read quietly while the owner plays their own game?** ·
@@ -5473,6 +5479,8 @@ engine that builds it (roadmap S15.1.h). O86 stands: what a character has not co
 
 **Follows from.** O86, O51, O172.
 
+*Note (2026-12-23).* A character is not told that there is more to come: the owner dropped the tag (O241).
+
 ## O235
 
 **What may a character hold back of what it knows?** · *2026-12-23 · Decided by the owner*
@@ -5507,3 +5515,176 @@ for progress alone, listed in Lore's sheet B46. KN12 takes a step of a character
 the library as it was. Nothing was told that has not happened (WHY§1639).
 
 **Amends.** O207, for the library's lines. **Follows from.** O86, O206, O207, O234; WHY§1634.
+
+## O236
+
+**The talk guard, where the step that would move a character's stage can't be read yet: refuse, or let them talk?** ·
+*Open since 2026-12-23 (asked by the Engine session, on the Lore session's count)*
+
+**Question.** O219's guard refuses talk with a character met in another region than its stage gives, until its stage
+catches up. It was decided on the ground that this lasts only until the game's own next talk. Since the region is read
+from the map (WHY§1648) the guard works in the great dungeons, and there its ground does not always hold. A stage whose
+flag has no number yet, or none proved in play, is never read (O209), so the character's stage stays behind for good and
+the refusal with it. Over the stages as built, those that refuse talk or sleep left out, that is 16 characters at 31
+stages, some of them in the Hold, where the player meets them most; two more reach their `here` stages by such a step
+only.
+**Options:** (a) **let them talk there**: where a later stage has the character on this ground, or at `here`, awake and
+willing to talk, and its flag can't be read, the guard does not refuse. The prompt then leaves out the old stage's
+sentence of where they are, which would name the wrong place. What it still tells of their road is the old stage's, so
+they may not know of a step they have taken. Their own unasked lines stay held there. Each flag that gets its number
+and its proof brings the guard back for that step by itself; (b) **keep the guard as it is**: no wrong word, and those
+characters say "They have nothing to say to you." in their new place until their flags are proved.
+**Recommended:** (a). A character with an old road still talks as themselves, while a refusal that never ends looks
+like a broken mod. It gets rarer with every flag proved.
+**Status.** Open. The engine does (a) until the answer; (b) is one condition less.
+
+## O237
+
+**May characters make up harmless small talk where the game gives no answer?** · *2026-12-23 · Decided by the owner*
+
+**Question.** Asked about something the game never tells, the models sometimes answer with a small thing of their own.
+Most of it harms nothing, and some of it goes against the game. Should EldenNet write fixed answers for such questions,
+hold the replies to what is known, or leave them?
+
+**Decision.** Theories, guesses and small talk of a character's own are allowed as long as they contradict nothing in
+the game. EldenNet does not encourage invention:
+1. The rule on what is not known stays as it is. No fixed lines are written for small talk, and nothing filters a reply
+   (O86 stands).
+2. What contradicts the game or the character is a fault, and is mended as far as is reasonable.
+3. Nothing in a prompt may invite invention: no pointer to an empty part, no subject that a character's own lines can't
+   fill, and no line that says somebody knows a thing without what they know.
+
+What a model makes up outside those bounds by its own choice is not held to be EldenNet's fault.
+
+**Owner's words.** "Theory crafting is a big part of the game, the unknown, mysticism. such things are allowed as long
+as they don't contradict anything in game. However, we don't encourage hallucinations and rewriting anything from lore.
+What I don't want is for the AI to be fed information that encourages such behavior, if the model itself decides to act
+out of those boundaries then it's not our fault. we try to remedy that as far as reasonably doable." (To Lore,
+2026-12-23; relayed in its message e402.)
+
+**What it changes.** Lore's test sets count two things apart: what contradicts, with a bar, and what is only made up,
+without one. Six subjects that asked for a fact their character was never given are reworded (WHY§1662).
+
+**Follows from.** O86, O233, O235; WHY§1653, WHY§1655.
+
+## O238
+
+**One Engine session, or two?** · *2026-12-23 · Decided by the owner*
+
+**Question.** Lore, Lodestar, Quarry and Grace all bring their work to one Engine session, and it takes too long to get
+through it.
+
+**Decision.** A second session, Engine Support, does exactly what Engine does, with the same rights and the same rules.
+The two share the work by whole jobs, never the tasks of one job. At every new job each compares the two queues, and
+the job goes where it keeps them even.
+
+**Owner's words.** "It seems it takes way too long for you to process this many request from all agents, so we should
+create an "Engine Support" agent which will do exactly what you are doing, and the two of you will split up jobs between
+yourselves. what I mean about splitting jobs is that each time you are given a job to do, you will check and make sure
+that jobs are evenly split between the two of you, that means you will check your job queue and try to even it out. also
+try to make sure you don't split each job's tasks up between the two of you only split up jobs as whole."
+
+**What it changes.** CLAUDE.md's working rules. How the two share, claim files and land by turn, and the first split:
+[handover-2026-12-23](../handover-2026-12-23/HANDOVER.md). By habit Lore and Lodestar write to Engine, Grace and Quarry
+to Engine Support.
+
+**Follows from.** WHY§810, WHY§1076.
+
+## O240
+
+**May EldenNet keep what it asks the model and what comes back in a file on the player's PC, while they have that
+switched on?** · *Open since 2026-12-23 (asked by the Engine session, after the owner's idea, brought by the Lodestar
+session)*
+
+**Question.** For the first evenings with a build that talks, the owner thought of matching the calls with the logs and
+the pictures of the watch. Each call's whole text stands on **AI › Payloads** already, but only while the game runs, and
+PV4 (O183 to O187) keeps it out of every file. So a wrong line noticed at a table can be looked up that evening and not
+the day after, and not beside the watch's record. **Options:** (a) **a switch on that page, off unless the player turns
+it on, and shown with Developer views only**: from then on, until the game closes, each request and its reply go to a
+file of their own in EldenNet's folder, timed by the clock the watch uses. Keys, addresses and path-shaped names are
+masked as on the page; the character's name stays, as there. It goes nowhere by itself: no report takes it, and the
+player sends the file or not. The last five are kept. (b) **PV4 as it is**: no file. A call is read on the page and
+copied from there, one at a time, while the game runs. **Recommended:** (a). It is what tells us why a line was wrong,
+and only the one who wants to help with that turns it on. **What each answer changes.** (a): PV4 gains this one
+exception, and the page a switch with a sentence beside it that says what the file holds. (b): the first build's sheet
+asks for the time on the clock and a copy of the call. **Follows from.** O183 to O187; PAGES §4.9's PV4 and PV5; O78,
+O79. **Status.** Open. Nothing of it is built.
+
+## O241
+
+**May a character be told that part of a subject still lies ahead of the player?** · *2026-12-23 · Decided by the owner*
+
+**Question.** Where a character would hold more on a subject once the story got there, its prompt could say so: that
+part of the matter lies ahead of the traveller (O234; proposal 0015 §6.1, point 2). It would let them hold something
+back knowingly, and might make them coy instead. It was to be measured before it shipped. Lore asked first whether it
+is still wanted: since O235 and O237 few lines are left for it to speak of.
+
+**Decision.** No. The tag is dropped, unmeasured. A character is given what it holds today and nothing on what is still
+to come, and what it holds nothing on may still be said to be unknown to it, once that line has been measured (V18).
+
+**Owner's words.** To "Should I drop the 'this part lies ahead' tag?": "Drop the tag". (To Lore, 2026-12-23; relayed in
+its message e411.)
+
+**What it changes.** Nothing in a shipped prompt: no template ever printed it. The list behind it goes from the engine.
+The player's own book stays as it is: what is locked there is still shown as locked.
+
+**Follows from.** O234, O235, O237.
+
+## O242
+
+**Two companions who talk without a body near** · *2026-12-23 · Decided by the owner*
+
+**Question.** O63 lets the guide met at grace talk only while the Tarnished rests there, and nothing let the witch talk
+through the doll that carries her. The owner asked whether the doll could speak at all, and Lore put two questions: at
+any grace or only where the game has her speak, and where she talks after the ring.
+
+**Decision.** Neither is tied to a rest. Each is present by a rule of its own:
+
+- **The guide** is there at every site of grace from her accord with the Tarnished on: near one, she counts as standing
+  there. She can be talked to and may speak first.
+- **The one in the doll** is with the Tarnished wherever they go, from her first answer until the shadow falls, and
+  again after the ring for the rest of the journey. She may speak first too.
+- **Each has a switch**, so that a player can keep her mute. Both are on at first.
+
+What follows from each one's stage, who hears them and when they keep silent is in
+[proposal 0016](proposals/0016-companions-without-a-body.md), which Lore wrote and the Engine session checked. It still
+writes nothing into the game and calls none of its functions.
+
+**Owner's words.** "I think Melina and Doll Ranni needs a more sophisticated solution. Since both Melina and Ranni
+travel with the Tarnished. As far as I understand Melina only interacts with the Tarnished when at a grace, so if the
+player agrees to have Melina as his maiden, then from that point Melina could become available to AI talk at any grace.
+Meaning that grace will be considered Melina being in range, so she will be considered being there for the AI to choose
+her to talk, and she can begin conversations as well. Basically the grace sites will become her." "In Ranni's case, once
+the Doll is in player's inventory, she can talk to the player after the initial conversation (when the player has to try
+to talk to her three times, then she says [a line of the game's, left out here]). Once those conditions are met, doll
+Ranni and the player can talk to each other. Basically doll Ranni will become a similar case to Johnny Silverhand from
+Cyberpunk 2077." "I also want an AI toggle setting for each, so the player can choose to keep them mute." On the time
+after the ring: "Doll talks anywhere". (To Lore, 2026-12-23; relayed in its messages e421 and e424.)
+
+**Asked the same day.** Whether the one in the doll can show her full form while she talks: decided as O243.
+
+**Amends.** O63: the rest at a grace is no longer needed.
+
+**Follows from.** O43, O45, O63, O86, O97; R2.
+
+## O243
+
+**A portrait beside the chat box while the one in the doll talks** · *2026-12-23 · Decided by the owner*
+
+**Question.** The owner asked whether the one in the doll could show her full form while she talks (O242). The game's
+own figure would need writes and calls, which v1 doesn't make (R2). A figure of our own drawn into the scene needs a
+renderer that neither EldenNet nor GraceUI has. (a) Her portrait beside the chat box while she talks, in version 1
+(recommended by the Engine, Lodestar and Lore sessions); (b) wait for a figure drawn into the scene.
+
+**Decision.** (a). The picture is one EldenNet takes from the player's own screen when they meet her at her tower, as
+the journey's pictures are taken (O210). It is shown whenever she talks, and nothing of the game's is shipped. A drawn
+figure may still follow after v1.0; that is not decided.
+
+**Owner's words.** "I think it would be cool if doll Ranni could also project her full form if she chooses (so her full
+sized form appears while she talks, let's ask engine and lodestar if that can be done)." Then: "Picture beside chat".
+(To Lore, 2026-12-23; relayed in its messages e423 and e426.)
+
+**What it asks of GraceUI.** A mod's picture can't be drawn in its own panel yet: textures are registered at load only
+(GraceUI's invariant 11). The Grace session designs that and the look beside the box.
+
+**Follows from.** O242, O210, O218; R2; [proposal 0016](proposals/0016-companions-without-a-body.md) §11.

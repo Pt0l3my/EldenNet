@@ -1028,6 +1028,13 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   value is scrubbed of a SteamID's, a path's and a local address's shape, and the typed words stay in memory for the
   preview alone. Related is System › Logs and Docs (Related names a page, not one document). `report.save` and
   `report.copy` come at 0.6, marked sensitive.
+- *Later (2026-12-23, WHY§1651; engine 2d69cc0e):* Copy and Save are built, ahead of 0.6. The page's topic carries
+  GraceUI's `share`: the parts that are in, as plain text, or one sentence saying why there is nothing to share. GraceUI
+  copies in both views and downloads in the browser by itself, so `report.copy` is not a command. In game Save sends
+  `report.save` (sensitive, never from a paired device), and the file goes to `%APPDATA%\EldenNet\reports`, never over
+  another. Each configured key, the names the PC knows its user and itself by, the character's name and the host of a
+  server of the player's own are taken out of every text that is not EldenNet's, as PV5 asks; then the whole text is
+  looked over once more, and a part that still holds a key, a path, an address or an account number stops the report.
 
 **Workshop** (`tools.workshop`; 0.2; the browser only, with `debug.panel` on).
 

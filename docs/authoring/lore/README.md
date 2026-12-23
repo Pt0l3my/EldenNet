@@ -40,6 +40,9 @@ written from. Notes are never shipped and never reach a prompt.
   back only because it has not happened yet, because the speaker would not know it (the audience's work), or because
   it is someone's own secret or a hidden place. Never hold back what someone in the game tells earlier: look up who
   tells it, and when (sheet B46). The next rule holds for what is left.
+- **What has happened asks `passed()`, never `flag()`** (2026-12-23, WHY§1670). The game takes a character's step back
+  when the next one comes, so `flag('x.step')` is true only while they stand at it. A line on what they did, or on what
+  the Tarnished did for them, asks `passed('x.step')`; only a line about the step they stand at now asks flag().
 - **Levels 2 and 3 open on more than one condition** (O207; owner, 2026-12-06: "I think this should be added more
   than one condition. That way we'd have better control over how far the player can progress before higher tier
   spoilers are unlocked."). A unit of spoiler 2 opens on two Great Runes held and the place it tells of reached:
@@ -194,7 +197,8 @@ nothing. A derived line never stands in every prompt: only a character's own tex
   folk say of the queen is `kind:folk`, though the entry is `all`.
 - Kinds are a closed list in `content/eldenring/knowledge/audience.toml`, with the regions' neighbours; races
   and factions are the words of `identity/types.toml`'s `[tags]` (the Engine session's file: ask for a word).
-  `far` is the kind of one who trades or wanders widely: it takes as rumour every level-0 line no other path gives.
+  `far` is the kind of one who trades or wanders widely: it takes as rumour every level-0 line no other path gives,
+  save one whose audience is only `faction:` or `tie:`. Give such a line `kind:trader~rumour` too where it travels.
 
 **A character's `[belongs]`** says what it is, in closed words: its `ground` where that is not its home, where it
 has `been`, the countries it has only `heard` of, its `kinds`, a later membership (`also`), and its involvements

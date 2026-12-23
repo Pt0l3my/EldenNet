@@ -508,6 +508,7 @@ are shown directly, never prompted.
 | `stages.when` | predicate | ≤ 200 chars | gate | Catalogue aliases only; a raw number in `flag()` is an error |
 | `stages.identity` | string | ≤ 40 words | private | Self-knowledge at this stage |
 | `stages.where` | string | ≤ 20 words | knowledge | |
+| `stages.where_in` | `[{ region, where }]` | 1–4, ≤ 20 words each | knowledge | Only on a stage with `at = "here"` and a `where`: the place in the words of the region the Tarnished stands in. Any other region, or none known, keeps `where` (2026-12-23, WHY§1657). Two places in one region can't be told apart so: there `where` must be true of both |
 | `stages.mood` | string | ≤ 8 words | knowledge | |
 | `stages.gist` | prose | ≤ 60 words | knowledge | **Our own paraphrase** of what has passed between this NPC and the Tarnished in vanilla up to this stage, naming only real vanilla acts |
 | `stages.road` | prose | ≤ 30 words | knowledge (block 5b) | Where the persona's own affairs stand: our own paraphrase of vanilla, like `gist`. Required on the base stage; inherits |
@@ -654,7 +655,7 @@ deflections = [
   "A merchant forgets some things on purpose.",
   "Let's keep to business, shall we?",
 ]
-subjects = ["the state of the roads further on",
+subjects = ["what the castle's soldiers do to trade",
             "the price of rope, lamp oil and good boots",
             "customers who haggle and customers who pay",
             "what a lone trader needs to stay alive",
@@ -716,7 +717,7 @@ state = "awake"                     # inherits; the base stage must set it (§3.
 road = "You keep shop in the ruined church by the grassland road, trading plain goods and listening for whatever news the road brings in."
 where = "inside the ruined church by the grassland road, beside his pack"
 mood = "easygoing, sizing up whoever walks in"
-gist = "You keep shop here for anyone who passes. Whether you have dealt with this Tarnished before is set out below, in what you know of them."
+gist = "You keep shop here for anyone who passes."   # no pointer to block 8, which may be empty (WHY§1653)
 forbid = ["why the merchant caravans scattered"]   # eval-only: his test questions' topic (§12.1), never rendered (O36, O86)
 
 [[stages]]
@@ -795,8 +796,8 @@ pronouns = "they"
 deflections = ["The lamp shows the road, not the whole of it.",
                "Ask again when the wick is longer.",
                "Some roads are better walked than described."]
-subjects = ["the oil a lamp drinks on a long night", "travellers and the roads they choose",
-            "the crossroads, and who has passed it"]
+subjects = ["the oil a lamp drinks on a long night", "travellers who pass the lamp and seldom stop",
+            "the crossroads, where four roads meet"]
 stirs = ["a lamp guttering nearby", "a traveller boasting of roads they have not walked"]
 [public]
 summary = "An old keeper who tends one lamp at a crossroads and greets whoever passes."
@@ -1353,6 +1354,8 @@ boss = false                                   # true: a named boss never shown 
 | `lexicon` | [string] | ≤ 8 | character block; lint (PL6) | The only proper nouns its lines may use, with `lexicon/public.toml` |
 | `subjects` | [string] | 3–8 shipped, 0–8 the player's; ≤ 10 words, ≤ 50 chars each | autonomy task; the roster page (PAGES §4.6.4; PL11) | What it likes to talk about (§4.6) |
 | `instructions` | prose | ≤ 35 words, ≤ 210 chars | character block, last | Free-text notes |
+| `road` | prose | ≤ 30 words | knowledge (block 5b) | Shipped only. Where their own affairs stand, as a persona's stage has it (§3.2) |
+| `[turn]` | `{ bar, road, seed }` | `road` ≤ 30 words | knowledge; shown directly | Shipped only. A fight that turns: `bar` is the number of the name the health bar then shows, one of the index row's `bars`; `road` as above; `[turn.seed]` holds lines of its own for `struck_hard`, `low_hp`, `ally_fell`, `foe_fell`, `player_fell` and `answer` |
 | `[seed]` | key = [lines] | shipped: exactly 3 per seeded key; player: 0–3 | shown directly | Card keys (§9.5), and `greet_player` (characters only, §9.5); written by seed rules 2–9 (rule 1 binds the Tarnished and comrades only, not the character itself; rule 8's no-greeting clause binds cards only, so a non-hostile character's `greet_player` seeds may greet the Tarnished, §9.8) |
 | `drafted`, `review` | `hand \| assisted`; a review record | — | code only | Provenance (PL12) |
 
@@ -1378,7 +1381,11 @@ the lived layer, the knowledge and the pages. What differs from the text below a
 - A `base` card's lines keep the place words that card may use, and the bio's own lines may name the words of its `home`
   (§4.4 rule 7).
 
-A character has no stages, `awareness.*` beyond `home` and `news`, or `match`: its later truths are
+- A bio with a `[turn]` holds a second stage, `turned`, which stands while a health bar of that character shows the
+  turn's name and no longer (2026-12-23, engine 2d69cc0e; WHY§1663). It is no step of the story: it raises no event and
+  is not remembered, and a new try begins at the first stage.
+
+A character has no other stages, no `awareness.*` beyond `home` and `news`, and no `match`: its later truths are
 `knows_when` entries, and it is bound only through the index (or, for the player's own, its `[[seen]]` records, §4.7).
 A shipped character may have a knowledge file of its own, `knowledge/npcs/<id>.toml`, as a persona does (proposal
 0006, O177; MEM §5.1): its segments, links and `news` segments. Having no stage track, it uses neither `during()` nor
@@ -1831,6 +1838,9 @@ talk: the talk key shows §5.1's hint line, and its own lines are held as a refu
 never refuses, so in game the guard waits on the place map (S2); a conversation already open is not cut by it. When
 the place map is built, a place on a region's border may count for both regions, and the guard takes `at` in either;
 the stages near a border that tracks §32 lists are held against the map then.
+
+*Later (2026-12-23; WHY§1648, WHY§1652):* the stages near a border were held against the regions as the maps give them,
+and no stage needs two, so `at` stays one key. What the guard does where a later stage's flag can't be read is O236.
 
 ### 5.4 Safe-context predicate and danger
 
@@ -2370,6 +2380,10 @@ which code built (§9.2); never by the model that writes the line. Motive lines 
 
 A news cue adds no motive line: its cue line in block 7 carries it. A greeting that also carries quest business (§9.8) renders the `stage_talk` motive line alone, never both, because that line already says the Tarnished is near; so its task block is the `stage_talk` one, and the one W5 checks. Measured: Kalé's greeting task 64 tokens, the Lantern-Keeper's `stage_talk` task 96. A 20-word `beckon` (the field's maximum) gives about 114, within the 120-token cap; lint W5 still checks the largest task block each persona can produce, over every motive, every stage's `beckon` and every one of its `subjects` (in practice its longest `stage_talk` block), against the cap, because longer words can pass it. Output is sanitized and linted as a reply (§8.2, §8.3), without §8.4's regeneration or deflection and without a fallback-model retry. A lone "." is silence. A hard-lint hit in sentence 1, a provider failure or a timeout gives the motive's seed where one exists (`greet_player` and a news cue: `[seed] greet`; `stage_talk`: `[seed] beckon`), and otherwise silence; a hit in a later sentence ends the line at the previous sentence. Either way the reservation's window slot stays spent (§9.4). The whole persona prompt sums to ≤ 2,640 tokens (block 4 carries `instructions`); the autonomy task with a subject is 74–85 tokens on Kalé's and the Lantern-Keeper's lists (measured; W5 checks every subject).
 
+*2026-12-23 (engine 2d69cc0e, WHY§1653):* the prompt also has block 6's part of the last talk, "Earlier, when you last
+spoke with the Tarnished:", as the first reply of a new talk has it, so that nobody welcomes anew the one they have just
+spoken with.
+
 *2026-12-23 (engine 2f650c6d, WHY§1625):* the template also gets the motive's name (`unasked.motive`) and what it is
 about (`unasked.about`: the beckon, the subject or the other's name), so an arm of an eval may word a motive in the
 template itself. The shipped wording is still `motive_line`, set by code.
@@ -2842,6 +2856,17 @@ Cooldowns per type are in §9.1's catalogue. Values are play time (`t_play_ms`).
   |---|---|
   | `limgrave`, `stormhill`, `weeping_peninsula`, `stormveil`, `liurnia`, `raya_lucaria`, `caelid`, `dragonbarrow`, `altus`, `gelmir`, `leyndell`, `mountaintops`, `snowfield`, `haligtree`, `farum_azula`, `shadow` (DLC overworld), `shadow_legacy` (`m20`–`m28`) | yes |
   | `volcano_manor`, `roundtable`, `underground` (`m12`), `depths` (`m30`–`m35`, `m39`, `m40`–`m43`) | no |
+
+  *Later (2026-12-23, WHY§1648; engine 2d69cc0e):* built for the dungeons. `regions.toml` lists each region's `maps`, an
+  area of the game's or one block of it, and the core reads the region from the block the Tarnished is on. The depths
+  are the deep root (`m12_03`) and the sewers (`m35`); the caves, catacombs and tunnels stay unknown, since a stage
+  counts who is met in one with the land above it, and so do the open world and the expansion, until the area number of
+  the nearest site of grace tells them apart.
+
+  *Later (2026-12-23, WHY§1669; engine 2d69cc0e):* the open world has it too. `areas` lists the area numbers that the
+  sites of grace of a region carry, and the region is that of the nearest one. Near a border the nearest site can be a
+  neighbour's, so `beside` names the regions that touch this one, and the talk guard lets a stage of such a region pass
+  where the ground was read this way. An area that is nobody's region stays unknown.
 
   The Sky column also decides whether a persona whose stage `at` is that region gets the Sky path of world news (MEM §12.5). `regions.toml` also holds our own short phrase per region for prompts ("open grassland and old ruins by the sea"). A proper region name may appear in a line only if it is in the card's lexicon.
 - **Time** (from `WorldAreaTime`): `dawn` 05:00–06:59, `day` 07:00–16:59, `dusk` 17:00–19:59, `night` 20:00–04:59. Regions without sky use `-`.
@@ -3468,6 +3493,12 @@ game's own rules (its words, names and repeated phrases). `tests/unasked/small.t
 - **Automated scans:** every generated line in `pools.sqlite` is re-run through validation; combat keys get the context-word scan.
 - **Pass:** pools preferred in ≥ 50% of choices; **0** amnesia lines (rater flags plus scans); 0 context errors in combat pools.
 - **On a fail:** pools stay off by default (seeds only), and the bark frame and validation are revised before a rerun.
+
+*Later (2026-12-23, WHY§1650; engine 2d69cc0e):* the material is built. The exchange is `greet_npc` and
+`answer:greet_npc`, since nobody answers a line in a fight (§9.8). `tests/pool/x2.toml` asks for the lines of three
+cards of three registers, `eldennet-engine eval --set … --taste` reads back what the game would keep, and `tools/taste`
+makes the raters' page (54 questions, offline, blind) and scores their files. A line flagged as if the two had met, or
+in a fight for a wrong time or place, holds the result until it is read and cleared.
 
 ### 12.4 Release checklist (per persona, per card and per character profile)
 

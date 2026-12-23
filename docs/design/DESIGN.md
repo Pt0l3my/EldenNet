@@ -855,7 +855,7 @@ The flag rate follows the snapshot count rather than a clock, so the R10 self-th
 | A. Questline NPCs | **Important** | The six personas: persona, stages, gated knowledge, journal, chat when not hostile. Every other questline NPC: a character profile (bio), journal, chat when not hostile, the land by its ground (§7.8) |
 | B. Named services (Kalé, Hewg…) | **Important** | Same pipeline; vanilla menus stay the only way to trade (ER04 §2.4) |
 | B′. Nomadic merchants | Mute ("They have nothing to say to you.") unless a character profile binds them | A shared card waits until entity identity is verified (J3 #11); a bound one speaks as a character, conversation and memory included (O45, §7.8) |
-| C. Named bosses, D. named invaders, Melina | **Character** (our own bio from v1.0, O43); Melina's conversable only while the Tarnished rests at a site of grace, in EldenNet's chat box (a panel through GraceUI), once she has met them (O63) | A bound boss or invader speaks combat lines in its fights once S3 has recorded its kind (§9.10), and converses and remembers only where the game lets the Tarnished meet it calm and not hostile (O45), never while it holds a bar or invades (built-in rules (a), (b)); Melina is bound by our own profile only (O63); a boss whose bar shows a kind's name stays mute unless a profile binds it; others' combat lines in their fights follow O42 (§9.10) |
+| C. Named bosses, D. named invaders, Melina | **Character** (our own bio from v1.0, O43); Melina's conversable near any site of grace from her accord on, in EldenNet's chat box (a panel through GraceUI), and the one in the doll wherever the Tarnished goes, each present by a rule of her own and with a switch (O63 as O242 amends it; proposal 0016; not built yet) | A bound boss or invader speaks combat lines in its fights once S3 has recorded its kind (§9.10), and converses and remembers only where the game lets the Tarnished meet it calm and not hostile (O45), never while it holds a bar or invades (built-in rules (a), (b)); Melina is bound by our own profile only (O63); a boss whose bar shows a kind's name stays mute unless a profile binds it; others' combat lines in their fights follow O42 (§9.10) |
 | E. Generic humanoids | **Generic** | Archetype card: barks plus a one-line call-out reply |
 | F. Voiceless (beasts, spirits, golems, Twin Maiden Husks, Goldmask, Torrent) | Mute | Perceived only |
 | Summoned questline NPCs | Important; combat lines only, in its own voice, from its bio's companion layer (O42, O46; §7.8) | `FoughtBeside` recorded; followers, on the same layer, after v1.0 (O85) |
@@ -907,7 +907,8 @@ register = "formal"
 reply_words_max = 30
 address_forms = ["traveller", "Tarnished"]
 deflections = ["The lamp shows the road, not the whole of it.", "Ask again when the wick is longer."]
-subjects = ["the oil a lamp drinks on a long night", "travellers and the roads they choose", "the crossroads, and who has passed it"]
+subjects = ["the oil a lamp drinks on a long night", "travellers who pass the lamp and seldom stop", "the crossroads,
+where four roads meet"]
 stirs = ["a lamp guttering nearby", "a traveller boasting of roads they have not walked"]
 [public]
 summary = "An old keeper who tends one lamp at a crossroads and greets whoever passes."
@@ -2431,7 +2432,7 @@ Each check runs and gates from the first increment in which the thing it checks 
 | Backpressure: speech reserve | v0.2 | v0.2 | v0.2 |
 | Backpressure: stalled store | v0.3 | v0.3 | v0.3 |
 | Backpressure: net saturation | v0.4 | v0.4 | v0.4 |
-| Bug-report bundle holds no key, address, chat text or player-profile text | v0.6, with Tools › Bug report's copy (PAGES §4.6.8; NPC §10.6) | Untested | v0.6: a deterministic scan test, with canary profiles and a ticked recording made while a canary profile is saved through the editor and drafted |
+| Bug-report bundle holds no key, address, chat text or player-profile text | v0.6, with Tools › Bug report's copy (PAGES §4.6.8; NPC §10.6) | Tested offline since 2026-12-23 (WHY§1651) for the report as it is, which carries no recording | v0.6: a deterministic scan test, with canary profiles and, should a recording be added to the report, a ticked one made while a canary profile is saved through the editor and drafted |
 
 **World-awareness tests** (MEM §12.11)
 
@@ -2746,7 +2747,7 @@ table.
 | [O60](../DECISIONS.md#o60) | Should EldenNet and GraceUI be written in C++? | C++20 for both (Min confirmed the blueprint is C++; our own engine is C++ too, O84); the design was re-based on it on 2026-11-16 (roadmap S8.1.e); Python stays for tools | Decided 2026-11-08 |
 | [O61](../DECISIONS.md#o61) | Which kinds of creature and enemy may speak? | The evidence rule: only kinds the game shows a speaker of (demi-humans, living jars, beastmen, man-serpents, albinaurics, Omens, Hornsent); the rest, dragons included, stay mute | Decided 2026-11-09 |
 | [O62](../DECISIONS.md#o62) | Whose voices does TTS speak in? | The game's own voice recordings, cloned on the player's PC from their own install, as SkyrimNet does; never shipped or uploaded | Decided 2026-11-09 |
-| [O63](../DECISIONS.md#o63) | Melina: mute, or a voice of her own? | (b): a character profile, conversable in EldenNet's overlay while resting at a grace once she has met the Tarnished; a full persona later | Decided 2026-11-09 |
+| [O63](../DECISIONS.md#o63) | Melina: mute, or a voice of her own? | (b): a character profile, conversable in EldenNet's overlay while resting at a grace once she has met the Tarnished; a full persona later | Decided 2026-11-09; amended by O242 |
 | [O64](../DECISIONS.md#o64) | Where does the privacy sweep live, and what of EldenNet's history? | Only in the owner's private Skyrizz repository, installed from that checkout; EldenNet's history rewritten without it, the old commits purged by GitHub Support | Decided 2026-11-15 |
 | [O65](../DECISIONS.md#o65) | How may EldenNet itself hook? | (a) its own hook library, for functions GraceUI does not hook, each hook with its spike and the owner's approval | Decided 2026-11-15 |
 | [O66](../DECISIONS.md#o66) | Content plugins? | (a) yes, in 1.1: profiles, cards, lore and layers, checked like EldenNet's own content | Decided 2026-11-15 |
@@ -2918,4 +2919,11 @@ table.
 | [O233](../DECISIONS.md#o233) | What does a character do with news, and with a claim that is not so? | Free to tell the news or keep it; nothing invented; a guess or a doubt, but never a yes to what has not happened | Decided 2026-12-22 |
 | [O234](../DECISIONS.md#o234) | What may the player read of the lore, and when? | An Encyclopedia: open from the start save what tells of the story, which opens as the journey gets there or by a switch; a character still speaks from its own lines (proposal 0015) | Decided 2026-12-23 |
 | [O235](../DECISIONS.md#o235) | What may a character hold back of what it knows? | Only what has not happened, what the speaker would not know, and someone's own secret or a hidden place; the past waits for nothing | Decided 2026-12-23 |
+| [O236](../DECISIONS.md#o236) | The talk guard, where the step that would move a character's stage can't be read yet: refuse, or let them talk? | (a): let them talk there, without the old stage's place in the prompt; the guard comes back for each step whose flag is proved | Open since 2026-12-23 |
+| [O237](../DECISIONS.md#o237) | May characters make up harmless small talk where the game gives no answer? | Yes, as long as it contradicts nothing in the game; no prompt may invite invention, and what contradicts is mended | Decided 2026-12-23 |
+| [O238](../DECISIONS.md#o238) | One Engine session, or two? | Two, Engine and Engine Support, sharing whole jobs and keeping their queues even | Decided 2026-12-23 |
+| [O240](../DECISIONS.md#o240) | May EldenNet keep a session's requests and replies in a file on the player's PC, while they have that switched on? | (a): a switch on AI › Payloads, off by default, Developer views only; masked as on the page, sent by nobody but the player | Open 2026-12-23 |
+| [O241](../DECISIONS.md#o241) | May a character be told that part of a subject still lies ahead of the player? | No: the tag is dropped, unmeasured | Decided 2026-12-23 |
+| [O242](../DECISIONS.md#o242) | Two companions who talk without a body near: where and when? | The guide at every site of grace from her accord on; the one in the doll wherever the Tarnished goes, from her first answer until the shadow falls and again after the ring; each may speak first and has a switch (amends O63; proposal 0016) | Decided 2026-12-23 |
+| [O243](../DECISIONS.md#o243) | The full form of the one in the doll while she talks: how? | A portrait beside the chat box, taken by EldenNet from the player's own screen when they meet her; a drawn figure may follow after v1.0, not decided | Decided 2026-12-23 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |
