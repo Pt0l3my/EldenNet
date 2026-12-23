@@ -897,6 +897,15 @@ TEST_CASE("space: the words: no lamp while starting, the banner's own words, abs
   CHECK(first[0]["state"] == "fail");
   CHECK(first.back() == json{{"label", std::to_string(passed.size()) + " others pass"}, {"state", "pass"}});
   for (std::size_t i = 0; i + 1 < first.size(); ++i) CHECK(first[i]["state"] != "pass");
+  // A warning is no pass: it stands with what wants a look, and nothing of the list is lost.
+  SpaceFacts dropping = world();
+  dropping.log_dropped = 12;
+  const json warned = s.body("system.status", dropping);
+  CHECK(std::count_if(warned["checks"].begin(), warned["checks"].end(), [](const json& c) {
+          return c["label"] == "The log" && c["state"] == "warn" && c["detail"] == "12 lines dropped";
+        }) == 1);
+  CHECK(warned["passed"]["checks"].size() + 1 == passed.size());
+  CHECK(warned["checks"].size() == first.size() + 1);
   std::size_t groups = 0;
   for (const json& c : passed) {
     CHECK(c["state"] == "pass");

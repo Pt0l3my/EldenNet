@@ -298,12 +298,11 @@ json log_check(const SpaceFacts& f) {
   return check("The log", "pass", "Writing");
 }
 
-// System › Status with the game closed: what there is to say of EldenNet's own files, and the build it last ran on.
-// EldenNet's parts, one check each, as System › Status shows them: what stopped first, then what waits, then one line
-// that counts the rest, which stand in the folded section below (`passed`).
+// EldenNet's parts, one check each, as System › Status shows them: what stopped first, then what wants a look, then what
+// waits, then one line that counts the rest, which stand in the folded section below (`passed`).
 void put_parts(json& body, json parts) {
   json checks = json::array(), passed = json::array();
-  for (const std::string_view state : {std::string_view("fail"), std::string_view("wait")}) {
+  for (const std::string_view state : {std::string_view("fail"), std::string_view("warn"), std::string_view("wait")}) {
     for (const json& c : parts) {
       if (c["state"] == state) checks.push_back(c);
     }
@@ -313,15 +312,16 @@ void put_parts(json& body, json parts) {
   }
   if (!passed.empty()) {
     const std::string n = std::to_string(passed.size());
-    checks.push_back(check(checks.empty()        ? "All " + n + " parts pass"
-                           : passed.size() == 1 ? "1 other passes"
-                                                : n + " others pass",
+    const bool one = passed.size() == 1;
+    checks.push_back(check(checks.empty() ? (one ? "Its one part passes" : "All " + n + " parts pass")
+                                          : (one ? "1 other passes" : n + " others pass"),
                            "pass", ""));
   }
   body["checks"] = std::move(checks);
   body["passed"] = json{{"checks", std::move(passed)}};
 }
 
+// System › Status with the game closed: what there is to say of EldenNet's own files, and the build it last ran on.
 json closed_status_body(const SpaceFacts& f) {
   json items = json::array({item("State", lamp_of(f).word), item("Why", reason_of(f))});
   if (!f.saved->last.build.empty()) items.push_back(item("Game build, last played", f.saved->last.build));

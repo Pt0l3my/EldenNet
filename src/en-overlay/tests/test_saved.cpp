@@ -180,6 +180,16 @@ TEST_CASE("saved: with the game closed the pages say so, and nothing of a start,
   CHECK(status["sentence"].get<std::string>().find("write your notes on characters") != std::string::npos);
   const json system = s.body("system.status", f);
   CHECK(system["items"].back() == json{{"label", "Game build, last played"}, {"value", "3.14.15.0"}});
+  // Its parts in one line, in words that count one as one.
+  REQUIRE(system["checks"].size() == 1);
+  SpaceFacts alone = f;
+  alone.graceui = 0;
+  const json one = s.body("system.status", alone);
+  CHECK(one["checks"] == json::array({json{{"label", "Its one part passes"}, {"state", "pass"}}}));
+  CHECK(one["passed"]["checks"].size() == 1);
+  SpaceFacts both = f;
+  both.graceui = GRACEUI_VERSION_PACK(0, 2, 12);
+  CHECK(s.body("system.status", both)["checks"][0]["label"] == "All 2 parts pass");
   const json report = s.body("report", f);
   for (const json& body : {status, system, report, s.body("wizard", f), s.body("errors", f), s.body("space.state", f)}) {
     const std::string text = body.dump();
