@@ -1358,6 +1358,13 @@ TEST_CASE("backend: the flags group alone reads through a layout that places the
   CHECK(out.flags->bits[2]);        // 5000005, a block by address
   CHECK_FALSE(out.flags->valid[3]); // 777000: no such group
   CHECK(backend.book().live(Group::Flags));  // untested by phase A, and not tripped
+  // A thousand of them at a time, for a job's search: as they are, and a group the game does not keep.
+  std::array<std::byte, 125> states{};
+  CHECK(backend.flag_group(gt, 5000, states) == 1);
+  CHECK((std::to_integer<unsigned>(states[0]) & (1u << (7 - 5))) != 0);
+  CHECK(backend.flag_group(gt, 1234, states) == 1);
+  CHECK(std::all_of(states.begin(), states.end(), [](std::byte b) { return b == std::byte{0}; }));
+  CHECK(backend.flag_group(gt, 777, states) == 0);
   // A flag set in the game shows at the next call.
   w.set_flag(1234001, true);
   (void)backend.flags_alone(gt, out);

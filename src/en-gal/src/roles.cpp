@@ -217,6 +217,11 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::PlayerData, "left_slot", Kind::Int, kPlayer, true},
     {Cls::PlayerData, "right_slot", Kind::Int, kPlayer, true},
     {Cls::TalkRecord, "player_struck_by", Kind::Int, kCombat, true},
+    // The tapes of rounds 38 and 40: beside each other in the main player's object the place where it stands in its own
+    // map, which does not move when the game shifts the world's origin as motion.pos does, and the map's number. What
+    // the rows of graces and of places are to be compared with (Engine's K439).
+    {Cls::PlayerCharacter, "map_pos", Kind::Vec3, kPlayer, true},
+    {Cls::PlayerCharacter, "map_id", Kind::Int, kPlayer, true},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

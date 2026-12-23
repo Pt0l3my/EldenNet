@@ -200,6 +200,9 @@ class ErBackend final : public proto::GameBackend {
     std::uint32_t near_block = 0;             // a block that reads as a block's id (the round's shape for one)
     std::uint32_t near_block_self = 0;        // of those, the block the main player is in
     bool self_type_none = false;              // the main player's type reads nothing
+    // Where the main player stands in its own map, and the map's number, each where the layout binds it.
+    std::optional<std::array<float, 3>> map_pos;
+    std::optional<std::uint32_t> map_id;
     std::optional<std::uint32_t> self_block;  // its block, where it reads as one: for the caller to see it change
     // The world's clock and the play time, each read where the layout binds it (`lacks` has kClock, kPlay
     // otherwise), in every call: the clock where its hour is below 24 and its minute below 60.
@@ -350,6 +353,9 @@ class ErBackend final : public proto::GameBackend {
   StoreProofs stores_proof(const proto::GameThread& gt, const StoreProofs& before);
   StoreName kind_name(const proto::GameThread& gt, std::uint32_t kind);
   StoreName number_name(const proto::GameThread& gt, std::int32_t number);
+  // The states of the thousand flags from group * 1000 on, a tick of its own (the sheets' search of a job): 1 read,
+  // 0 the game keeps no such group, -1 not now (no store yet, a read refused, or the group is off).
+  int flag_group(const proto::GameThread& gt, std::uint32_t group, std::span<std::byte, 125> states);
   // The game's talk record through the layout, as world_alone and snapshot() read it: three guarded copies at the
   // most, and nothing asked where the build places no static for it or the layout binds no row.
   WorldAlone::TalkRead talk_record(const proto::GameThread& gt);

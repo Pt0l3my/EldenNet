@@ -245,6 +245,8 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\nnames = [7]\n[[watch]]", "seek.names: needs tables = true"},
       {"[[watch]]", "[seek]\nranges = [7]\n[[watch]]", "seek.ranges: needs tables = true"},
       {"[[watch]]", "[seek]\ntables = true\nranges = [7, 7]\n[[watch]]", "seek.ranges[1]: is named twice"},
+      {"[[watch]]", "[seek]\nsheets = [18]\n[[watch]]", "seek.sheets: needs tables = true"},
+      {"[[watch]]", "[seek]\ntables = true\nsheets = [1, 2, 3, 4, 5, 6, 7, 8, 9]\n[[watch]]", "seek.sheets: must be 1 to 8 numbers"},
       {"[[watch]]", "[seek]\nfields = []\n[[watch]]", "seek.fields: must name one field at least"},
       {"[[watch]]", "[seek]\nfields = [\"hud.hud_state\", \"hud.hud_state\"]\n[[watch]]", "seek.fields[1]: is named twice"},
       {"[[watch]]", "[seek]\nfields = [\"hud.0x78\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
@@ -275,12 +277,13 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
 TEST_CASE("job file: fields read through the table, ids by range, and what stands behind a part") {
   const auto r = read_job(with(
       "[[watch]]\nobject = \"menus\"\nfrom = 0x40\nspan = 0x100\n",
-      "[seek]\ntables = true\nranges = [429, 19]\nfields = [\"hud.hud_state\", \"boss_bar.name_id[2]\", \"character.dead\"]\n"
+      "[seek]\ntables = true\nranges = [429, 19]\nsheets = [18, 43]\nfields = [\"hud.hud_state\", \"boss_bar.name_id[2]\", \"character.dead\"]\n"
       "[[watch]]\nobject = \"parts\"\nspan = 0x200\npart = 17\nbehind = true\n"
       "[[watch]]\nobject = \"parts\"\nspan = 0x200\nbehind = true\n[[watch]]\nobject = \"player\"\nspan = 0x2000\n"
       "[[watch]]\nobject = \"parts\"\nspan = 0x100\npart = 1\n"));
   REQUIRE_MESSAGE(r, refusal(with("menus", "menus")));
   CHECK(r->ranges == std::vector<std::uint32_t>{429, 19});
+  CHECK(r->sheets == std::vector<std::uint32_t>{18, 43});
   CHECK(r->names.empty());
   CHECK(r->fields == std::vector<LayoutAsk>{{roles::Fld::HudState, 0}, {roles::Fld::BarNameId, 2}, {roles::Fld::ChrDead, 0}});
   CHECK_FALSE(r->needs_word());

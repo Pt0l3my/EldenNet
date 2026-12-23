@@ -590,6 +590,10 @@ copy_size = 0x800
 status = "lead"
 [class.player_character.fields]
 locked_on = { off = 0x6B0, ty = "handle", group = "combat", status = "confirmed" }
+# LEADS of the tapes of rounds 38 and 40: the place in the player's own map (motion.pos less the shift of the world's
+# origin, in every look at rest), and beside it the map's number, the block's in every look.
+map_pos = { off = 0x6C0, ty = "vec3f", group = "player" }
+map_id = { off = 0x6D0, ty = "u32", group = "player" }
 ride_state = { off = 0x7C8, ty = "u32", group = "player", status = "confirmed" }
 
 [class.character_parts]

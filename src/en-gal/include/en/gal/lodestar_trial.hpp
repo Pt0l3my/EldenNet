@@ -1440,8 +1440,9 @@ class TablesSeek {
   // numbers it must have, all but a quarter of its numbers names, to be taken.
   static constexpr std::size_t kMaxRangeRows = 16'384;  // of all the tables asked for by `ranges`
   static constexpr std::size_t kMaxNameTables = 8, kMaxSheets = 8, kSheetsAtOnce = 3, kNameChunks = 2,
-                               kMaxFieldsTold = 24, kMaxNameAnswers = 1024;
+                               kMaxFieldsTold = 24, kMaxNameAnswers = 1024, kSheetSteps = 4;
   static constexpr std::uint32_t kRowBytes = 0x1000, kLeastNamed = 4, kLeastDifferent = 8, kMaxNameIds = 1u << 20;
+  static constexpr std::uint32_t kFlagGroups = 32;  // groups of event flags asked for, a step
   static constexpr std::uint32_t kNoField = 0, kOneField = 1, kTooClose = 2;
   static constexpr std::uint32_t kAKind = 1, kABar = 2, kMarkup = 1, kLineEnd = 2, kLowUnit = 4;
   // A row's state; what a header stores; what a sample is.
@@ -1457,6 +1458,10 @@ class TablesSeek {
     std::uint32_t text_rva = 0, params_rva = 0;  // the two stores' statics (0: none)
     std::vector<std::uint32_t> names;            // the text's entries searched for names (none: no search)
     std::vector<std::uint32_t> ranges;           // the text's entries whose groups' ids are told (none: no table's)
+    std::vector<std::uint32_t> sheets;           // the param tables searched, by number in the list (none: no search)
+    // The states of the thousand event flags from group * 1000 on, for the sheets' search: 1 read, 0 the game keeps no
+    // such group, -1 not now. The stepping thread's.
+    std::function<int(const proto::GameThread&, std::uint32_t group, std::span<std::byte, 125> states)> flags;
   };
   explicit TablesSeek(Options options);
   ~TablesSeek();
@@ -1468,6 +1473,9 @@ class TablesSeek {
   void want_param(std::uint32_t id);  // likewise
   // A foe's bar: its own number of a name, looked up among the job's tables and among all, and the kind it stands for.
   void want_bar(std::uint32_t id, std::uint32_t kind);
+  // For the sheets' search: a line spoken; and the map and the place in it where the player stood at a press.
+  void want_line(std::uint32_t id);
+  void want_place(std::uint32_t press, std::uint32_t map, std::array<float, 3> pos);
   [[nodiscard]] bool busy() const noexcept;  // a pass is under way or asked for; the stepping thread's
   void step(const proto::GameThread& gt, GuardedReader& reader, std::uint64_t now_us);
   [[nodiscard]] TablesFound found() const;

@@ -98,6 +98,7 @@ void read_seek(const toml::table& t, const std::string& path, Errors& errors, co
   };
   entries("names", out.names);
   entries("ranges", out.ranges);
+  entries("sheets", out.sheets);
   if (const toml::array* small = seek.array("small", false)) {
     const auto labels = toml_read::strings_of(*small, seek.where("small"), errors, 3, 32);
     for (std::size_t i = 0; labels && i < labels->size(); ++i) {

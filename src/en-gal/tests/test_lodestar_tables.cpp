@@ -840,6 +840,141 @@ TEST_CASE("the tables' survey: the game's own shape: a list of one entry, tables
   }
 }
 
+TEST_CASE("the tables' survey: the sheets' search tells which fields hold texts and flags, and which rows are near") {
+  Walk k;
+  FakeWorld& w = k.w;
+  w.world();
+  // Texts: table 1 the lines, 18 the names of kinds, 19 the names of places, as the game's own shape has them.
+  const std::uint64_t book = w.mem.alloc(0x400), outer = w.mem.alloc(0x40), list = w.mem.alloc(64 * 8);
+  w.mem.put<std::uint64_t>(w.at("st_menus"), book);
+  w.mem.put<std::uint64_t>(book + 0x08, outer);
+  w.mem.put<std::uint64_t>(outer, list);
+  const auto text = [&](std::uint32_t entry, const std::vector<Group>& groups, std::int32_t skip) {
+    w.mem.put<std::uint64_t>(list + entry * 8ull, text_loaded(w, groups, skip));
+  };
+  text(1, {{40'000, 40'199}, {41'000, 41'049}, {42'000, 42'000}}, 7);
+  text(18, {{18'000, 18'049}, {18'100, 18'100}, {18'200, 18'249}}, 0);
+  text(19, {{61'000, 61'009}, {61'050, 61'099}, {62'000, 62'001}}, 9);
+  for (std::uint32_t e = 30; e < 40; ++e) text(e, {{90'000'000, 90'000'004}, {90'000'010, 90'000'010}, {90'000'020, 90'000'021}}, 0);
+  // Sheets, seventy-two bytes apart: 0 the kinds, 1 the lines, 2 the graces, 3 a sheet with nothing of ours.
+  const std::uint64_t store = w.mem.alloc(0x4000);
+  w.mem.put<std::uint64_t>(w.at("st_hud"), store);
+  const std::uint16_t many = 60;
+  std::array<std::uint64_t, 4> data{};
+  const std::array<std::uint32_t, 4> first{1000, 500'000, 710'000, 3000};
+  const std::array<std::uint16_t, 4> size{0x20, 0x30, 0x60, 0x20};
+  for (std::size_t i = 0; i < 4; ++i) {
+    const std::uint64_t at = param_block(w, first[i], many, size[i]);
+    w.mem.put<std::uint64_t>(store + 0x88 + i * 0x48, at);
+    data[i] = at + 0x40 + many * 24ull;
+    for (std::uint32_t b = 0; b < std::uint32_t{many} * size[i]; b += 4) w.mem.put<std::uint32_t>(data[i] + b, 0);
+  }
+  const auto row = [&](std::size_t sheet, std::uint32_t i) { return data[sheet] + std::uint64_t{i} * size[sheet]; };
+  for (std::uint32_t i = 0; i < many; ++i) {
+    w.mem.put<std::uint32_t>(row(1, i) + 0x04, 40'000 + i);        // the line's text; one row's is no text's number
+    w.mem.put<std::uint32_t>(row(1, i) + 0x10, 7);
+    w.mem.put<std::uint32_t>(row(2, i) + 0x00, 7'000'000 + i);     // a flag
+    w.mem.put<std::uint32_t>(row(2, i) + 0x08, i % 3 == 0 ? 0 : 61'050 + i % 50);
+    w.mem.put<std::uint32_t>(row(2, i) + 0x10, 0x0000'0000u | 60u | (40u + i / 10) << 8 | 37u << 16);  // the map, byte by byte
+    w.mem.put<float>(row(2, i) + 0x14, -100.0F + 20.0F * static_cast<float>(i % 10));
+    w.mem.put<float>(row(2, i) + 0x18, 8.0F);
+    w.mem.put<float>(row(2, i) + 0x1C, 30.0F);
+    w.mem.put<std::uint32_t>(row(2, i) + 0x40, 12'345'000 + 1000 * i);  // no flag's number
+  }
+  w.mem.put<std::uint32_t>(row(1, 59) + 0x04, 123'456'789);
+  Seek::Options o = k.options("st_menus", "st_hud");
+  o.sheets = {1, 2, 9};
+  std::uint32_t asked = 0;
+  o.flags = [&](const en::proto::GameThread&, std::uint32_t group, std::span<std::byte, 125> states) {
+    ++asked;
+    if (group != 7000) return 0;
+    std::fill(states.begin(), states.end(), std::byte{0});
+    states[0] = std::byte{0xC0};  // the first two are set
+    states[1] = std::byte{0x10};  // and 7,000,011
+    return 1;
+  };
+  Seek seek(o);
+  seek.want_line(500'030);             // the fourth row's
+  seek.want_line(500'034);             // no row's: four above it
+  seek.want_line(0);                   // no line
+  seek.want_place(3, 0x3C292500u, {-78.0F, 9.0F, 31.0F});  // two metres and a bit from the twelfth row
+  seek.want_place(4, 0x0B0A0000u, {0.0F, 0.0F, 0.0F});     // a map no row is in
+  for (int pass = 1; pass <= 2; ++pass) {
+    CAPTURE(pass);
+    seek.again();
+    k.run(seek);
+    for (int i = 0; i < 40 && seek.found().sheets->left != 0; ++i) k.run(seek);
+    const lodestar::TablesFound f = seek.found();
+    REQUIRE(f.passes == static_cast<std::uint32_t>(pass));
+    REQUIRE(f.params.tables == 4);
+    REQUIRE(f.sheets);
+    const lodestar::TablesSheets& t = *f.sheets;
+    CHECK(t.left == 0);
+    CHECK(t.lines == 2);
+    using Row = std::vector<std::uint32_t>;
+    const auto sheets = rows_of(t.sheets, 5);
+    REQUIRE(sheets.size() == 3);
+    CHECK(sheets[0] == Row{1, many, 0x30, many, 1});
+    CHECK(sheets[1] == Row{2, many, 0x60, many, 1});
+    CHECK(sheets[2] == Row{9, 0, 0, 0, 0});  // there is none
+    const auto fields = rows_of(t.fields, 12);
+    REQUIRE(fields.size() == 2);
+    // The line's text: every row but one, all of table 1.
+    CHECK(Row(fields[0].begin(), fields[0].begin() + 5) == Row{0, 0x04, 0, many - 1u, 1});
+    CHECK(fields[0][5] > 50);
+    CHECK(Row(fields[0].begin() + 6, fields[0].end()) == Row{1, many - 1u, 0xFFFF'FFFFu, 0, 0xFFFF'FFFFu, 0});
+    // The grace's place: a third of them have none.
+    CHECK(Row(fields[1].begin(), fields[1].begin() + 5) == Row{1, 0x08, 20, 40, 0});
+    CHECK(Row(fields[1].begin() + 6, fields[1].begin() + 8) == Row{19, 40});
+    const auto places = rows_of(t.places, 8);
+    REQUIRE_FALSE(places.empty());
+    CHECK(places[0] == Row{3, 1, 0x10, 1, 0x14, 710'110, 24, 10});
+    for (const Row& p : places) CHECK(p[0] == 3);  // nothing near at the other press
+    const auto arrivals = rows_of(t.arrivals, 5);
+    REQUIRE(arrivals.size() == 2);
+    CHECK(arrivals[0] == Row{3, 0x3C292500u, static_cast<std::uint32_t>(-780), 90, 310});
+    // The answers: the line's row and its text's length; the line that is no row; the nearest rows' texts.
+    const auto answers = rows_of(t.answers, 8);
+    const auto has = [&](const Row& want) { return std::find(answers.begin(), answers.end(), want) != answers.end(); };
+    CHECK(has({1, 500'030, 0, 500'030, 0, 0x04, 1, static_cast<std::uint32_t>(line_of(40'003).size())}));
+    CHECK(has({1, 500'034, 0, 500'030, 4, 0xFFFF'FFFFu, 0xFFFF'FFFFu, 0xFFFF'FFFFu}));
+    CHECK(has({2, 3, 1, 710'110, 0, 0x08, 19, static_cast<std::uint32_t>(line_of(61'061).size())}));
+    // The flags: the field's alone, three of the sixty set; the row near has the third of them.
+    CHECK(rows_of(t.flags, 6).size() == 1);
+    const Row flags = rows_of(t.flags, 6).at(0);
+    CHECK(Row(flags.begin(), flags.begin() + 5) == Row{1, 0x00, 3, many - 3u, 0});
+    CHECK(flags[5] > 50);
+    const auto lit = rows_of(t.lit, 5);
+    CHECK(std::find(lit.begin(), lit.end(), Row{3, 1, 710'110, 0x00, 1}) != lit.end());
+  }
+  CHECK(asked < 200);  // each group once a pass
+  // Nothing asked for, nothing told; and in small steps the same comes out.
+  Seek::Options none = k.options("st_menus", "st_hud");
+  Seek plain(none);
+  plain.want_line(500'030);
+  plain.want_place(1, 0x3C292500u, {0.0F, 0.0F, 0.0F});
+  plain.again();
+  k.run(plain);
+  CHECK_FALSE(plain.found().sheets);
+  Seek slow(o);
+  slow.want_line(500'030);
+  slow.want_line(500'034);
+  slow.want_place(3, 0x3C292500u, {-78.0F, 9.0F, 31.0F});
+  slow.want_place(4, 0x0B0A0000u, {0.0F, 0.0F, 0.0F});
+  slow.again();
+  k.run(slow, 20000, ReadBudget{700, 8u << 20});
+  REQUIRE(slow.found().dropped == 0);
+  for (int i = 0; i < 200 && (slow.found().sheets->sheets.empty() || slow.found().sheets->left != 0); ++i) {
+    k.run(slow, 20000, ReadBudget{2, 8u << 20});
+  }
+  const lodestar::TablesSheets one = *slow.found().sheets, other = *seek.found().sheets;
+  CHECK(one.fields == other.fields);
+  CHECK(one.places == other.places);
+  CHECK(one.answers == other.answers);
+  CHECK(one.flags == other.flags);
+  CHECK(one.lit == other.lit);
+}
+
 TEST_CASE("the tables' survey: a store that is not there, or holds no table, is told as that, with what its words are") {
   Walk k;
   FakeWorld& w = k.w;

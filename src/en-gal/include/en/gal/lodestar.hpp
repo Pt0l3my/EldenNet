@@ -1524,6 +1524,33 @@ struct TablesNames {
   std::uint32_t bars_wanted = 0;
   std::uint32_t left = 0;            // sheets not read to their end, and kinds and bars not answered yet
 };
+// The sheets' search (a job's `sheets`, for package 53), once a pass has told its tables: of each param table the job
+// names by its number in the game's list, which fields hold numbers of texts and of which text tables; by which fields
+// a row stands in the world, told by the rows near which the player stood at each press; and whether the lines spoken
+// are rows of it; and which fields hold numbers of event flags. Counts and places: of a row only its own id, where the
+// player stood by it or a line was it, of the texts that its fields name the table and the length, and of the flags
+// whether they are set. No value of a field is kept, and no text.
+//   sheets (5): the param table's number, its rows, a row's size, the rows read, and the fields told of it.
+//   fields (12): the sheet (its place in the job's order), the field's place; the rows that hold nothing (nought or
+//     less), an id of some text table (with a string or not), and another number; its different ids (at most 1024, a
+//     little under the true count); and the three text tables with most of them, each its number and the rows.
+//   arrivals (5): the press; the map's number, as the player's character has it, and the player's place in that map
+//     in decimetres (three; below nothing as two's complement; 0xFFFFFFFF: no number).
+//   places (8): the press, the sheet; where in the row the map's number stands and how (0 as the character has it,
+//     1 byte by byte), where the place's three numbers stand; the nearest row's id, how far it is in decimetres, and
+//     how many rows are within three hundred metres along each axis. The nearest first, 32 at most a sheet and a press.
+//   answers (8): 1 a line spoken or 2 an arrival; the line's number or the press; the sheet, the row's id, and how
+//     far the line's number is above it (0: the row is the line's own); the field's place, the text table and the
+//     string's length in units (0xFFFFFFFF: none). Of an arrival, the four nearest different rows of each sheet.
+//   flags (6): the sheet, the field's place; the rows whose number is a flag that is set, one that is not, and of no
+//     flag the game keeps; and the different flags (at most 1024, as above).
+//   lit (5): the press, the sheet, the row's id, the field's place, and whether that flag is set (1, 0; 0xFFFFFFFF: no
+//     such flag).
+struct TablesSheets {
+  std::vector<std::uint32_t> sheets, fields, arrivals, places, answers, flags, lit;
+  std::uint32_t lines = 0;           // the lines spoken that were asked for
+  std::uint32_t left = 0;            // sheets, arrivals, lines and answers not gone through yet
+};
 struct TablesSample {
   std::uint32_t what = 0, list = 0, slot = 0;
   std::vector<std::uint32_t> words, runs;
@@ -1551,6 +1578,7 @@ struct TablesFound {
   std::vector<std::uint32_t> text_lookups, param_lookups;
   std::uint32_t text_wanted = 0, param_wanted = 0;
   std::optional<TablesNames> names;  // where the job asks for the names' search
+  std::optional<TablesSheets> sheets;  // where the job asks for the sheets' search
   // Where the job asks for ids (its `ranges`): of each group of those tables of text, 3 numbers: the text's entry, the
   // group's first id and its last. Ids of texts, never a text: the place where a field of an object holds one of
   // them is then looked for in the tape, with the game closed.

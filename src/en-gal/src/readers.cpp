@@ -151,6 +151,19 @@ void ErBackend::read_flags(const GameThread& gt, proto::WorldSnapshot& out) {
   out.flags = frame;
 }
 
+int ErBackend::flag_group(const GameThread& gt, std::uint32_t group, std::span<std::byte, 125> states) {
+  if (inert_ || !book_.live(Group::Flags)) return -1;
+  reader_.begin_tick();
+  book_.begin_tick();
+  tick_.fill(kUnread);
+  read_statics(gt);
+  const auto flags = item_object(gt, Group::Flags, Item::EventFlags);
+  if (!flags || flags->integer(b_.field(Fld::Divisor)) != std::optional<std::int64_t>(kFlagDivisor)) return -1;
+  const auto block = flag_block(gt, *flags, group);
+  if (!block) return reader_.spent() || book_.faulted(Group::Flags) ? -1 : 0;
+  return reader_.copy_into(gt, Group::Flags, *block, states) ? 1 : -1;
+}
+
 // ---- Text ----
 
 const char* to_string(TextMiss m) noexcept {

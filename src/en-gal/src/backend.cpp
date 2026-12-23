@@ -1362,6 +1362,12 @@ ErBackend::WorldAlone ErBackend::world_alone(const GameThread& gt, bool fields) 
           done.ride = static_cast<std::uint32_t>(*ride);
         }
       }
+      if (chr) {
+        const FieldLayout* const at = b_.field(Fld::MapPos);
+        const auto x = chr->f32(at, 0), y = chr->f32(at, 1), z = chr->f32(at, 2);
+        if (x && y && z && std::isfinite(*x) && std::isfinite(*y) && std::isfinite(*z)) done.map_pos = {*x, *y, *z};
+        if (const auto map = chr->integer(b_.field(Fld::MapId))) done.map_id = static_cast<std::uint32_t>(*map);
+      }
       if (chr && done.fields) {
         done.self_object = true;
         self_handle = chr->u64(handle_field).value_or(0);

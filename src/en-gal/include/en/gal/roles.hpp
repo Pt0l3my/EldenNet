@@ -111,8 +111,10 @@ enum class Fld : std::uint8_t {
   ChrFelledBy,
   // Round 39's leads: which of its three slots each hand uses, and who struck the player last (roles.cpp).
   LeftSlot, RightSlot, PlayerStruckBy,
+  // The main player's place in its own map, and that map's number (round 40's tapes; roles.cpp).
+  MapPos, MapId,
 };
-inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::PlayerStruckBy) + 1;
+inline constexpr std::size_t kFldCount = static_cast<std::size_t>(Fld::MapId) + 1;
 inline constexpr std::size_t kMenuLeadCount =
     static_cast<std::size_t>(Fld::HudLeadState) - static_cast<std::size_t>(Fld::MenuUp) + 1;
 
