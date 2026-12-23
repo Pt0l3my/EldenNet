@@ -186,3 +186,8 @@ fights has another number for each kind of place, so most need no region any mor
 cellar's keeper still do. Five have no number: `gold_warrior`, `gideon`, `silver_double`, `root_champions` and
 `earth_shadow`. Words for 26 of the 27 numbers left empty went to the Quarry session the same day, and two of them
 may be the root champions'. That a bar can be read at all while a fight runs is still to be settled in game.
+
+**Later (2026-12-23), from Quarry's en-0065 and en-0067** (its log y1.55 and y1.56; numbers in its
+`leads/great-fights.json`): `root_champions` has five bars, 136100 alone, 132500 alone, then 132900, 137100 and
+137000 together, in the order its line tells. `tricia` is LIKELY 903700300 and `hugues` LIKELY 903704520; the next
+names job asks. 130401 is `vyke`'s bar in his gaol; 900000521 and 900000601 are on no bar in any script.
