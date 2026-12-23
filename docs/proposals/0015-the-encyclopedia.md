@@ -1,4 +1,4 @@
-# Proposal 0011: The encyclopedia: one lore database, for the player and for the model
+# Proposal 0015: The encyclopedia: one lore database, for the player and for the model
 
 **Status: approved by the owner on 2026-12-23 ("Build the Encyclopedia"); proposed the same day by the knowledge
 session. The records are written and checked (§3). The page and the look-up are to be built (§8).**
@@ -44,10 +44,11 @@ source: a line corrected there is corrected everywhere.
 | `themes` | One to three of 17 fixed words, such as war, faith, death, sorcery, trade, travel |
 | `regions` | The regions it belongs to, where it has one |
 | `entries` | The library entries it is made of. A person with three entries is one record |
+| `profile` | A persona or character file whose public summary stands first, with a spoiler level and conditions of its own |
 | `see` | Its cross-references, always both ways |
 | `opens` | From the start, in part, or shut until the story gets there (§4) |
 
-**The labels are written**: `content/eldenring/encyclopedia/` holds 216 records and 421 links, in
+**The labels are written**: `content/eldenring/encyclopedia/` holds 300 records and 596 links, in
 one file for each kind. `tools/encyclopedia/check.py` checks that every entry is in exactly one record, that every
 title and id is used once, that every theme and region is known, that every link runs both ways, that no record is
 without one, and that `opens` says what the library's own conditions say. What is written for the reader alone is a
@@ -59,16 +60,17 @@ A text is locked when it is of spoiler level 2 or 3, or when it hangs on an even
 
 | | Texts | Records |
 |---|---|---|
-| Open from the start | 416 | 146 wholly, 64 with some lines still to come |
-| Locked | 126 | 6 wholly |
+| Open from the start | 488 | 213 wholly, 65 with some lines still to come |
+| Locked | 147 | 22 wholly |
 
-Counted on 2026-12-23 with batches B42 (§6.1) and B43 (§7) in, over the library's 216 entries and 54 notes.
+Counted on 2026-12-23 with batches B42 (§6.1), B43 and B44 (§7) in, over the library's 216 entries, 54 notes and 93
+profiles.
 
-- **50 of the 126 open by place.** The journey already keeps which of the 21 regions the Tarnished has stood in. For
+- **70 of the 147 open by place.** The journey already keeps which of the 21 regions the Tarnished has stood in. For
   the page, having been there is enough: the Great Runes that the characters' condition also asks for are left out.
-- **76 open by a story sign**, one of 32, such as the fall of a lord or the start of the festival. They are the same
+- **77 open by a story sign**, one of 32, such as the fall of a lord or the start of the festival. They are the same
   signs the characters' knowledge waits for, so nothing is chased for the encyclopedia alone. A sign counts as soon as
-  research gives its number, proved in play or not (O209). 19 of the 32 have one today, which opens 56 of the 76 texts.
+  research gives its number, proved in play or not (O209). 19 of the 32 have one today, which opens 57 of the 77 texts.
   The other 20 wait for a number, and stay shut until then, unless the switch is on.
 - **It is tied to the playthrough.** What is open is worked out for the journey shown and saved with it, so an
   earlier journey, or a saved character with the game closed, reads as it stood. An older save takes it back too.
@@ -140,7 +142,8 @@ character is given nothing, and the tag alone where it applies.
 ## 7. What goes in, and in what order
 
 1. **The library as it stood**: 182 records. Done.
-2. **What is written but lies elsewhere**: the characters' public profiles, the great foes, the regions.
+2. **What is written but lies elsewhere**: the characters' public profiles and the great foes (B44, done: 84 records),
+   and the regions.
 3. **What the research holds and no line tells yet**, written for the reader in our own words: ingredients first,
    since nothing there is locked (B43, done: 33 records), then the longer accounts of the story, which are.
 

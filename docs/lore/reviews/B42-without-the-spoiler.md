@@ -3,7 +3,7 @@
 Written on 2026-12-23, after the owner's words of that day: "I was wondering if more than one version we should
 supply for story related entries. one that is original, and one that removes spoilers and only ships general
 knowledge without spoilers so the LLM isn't given a chance to spoil". 28 subjects of the encyclopedia had no line
-that is open from the start (0011 §6.1). 22 have one now.
+that is open from the start (0015 §6.1). 22 have one now.
 
 ## Eleven people, as anyone finds them
 
@@ -19,11 +19,11 @@ word, so whoever asks by name finds it. Nobody is told of one of their own as of
 | `as_found.patches` | 0 | 24 | A bald man with a spear and a shield has been met in Murkwater Cave. He robs those who come in, and begs and bargains when he loses. | where he turns up later, and his snares |
 | `as_found.roderika` | 0 | 22 | A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the castle. | her name, the Hold, and what gift she has |
 | `as_found.blaidd` | 1 | 23 | A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did no traveller harm. | whom he serves, whom he hunts, what he is to her |
-| `as_found.jerren` | 1 | 17 | An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it. | the festival, and whom he hunts after it |
-| `as_found.iji` | 1 | 24 | An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells strangers to keep away from the manor. | whom he serves, and why he wears the helm |
-| `as_found.seluvis` | 1 | 17 | A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him. | whom he serves, his draught and his puppets |
+| `as_found.jerren` | 1 | 17 | An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it. | the festival, and whom he hunts after it |
+| `as_found.iji` | 1 | 24 | An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and courteously told strangers to keep away from the manor. | whom he serves, and why he wears the helm |
+| `as_found.seluvis` | 1 | 17 | A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came to him. | whom he serves, his draught and his puppets |
 | `as_found.rya` | 1 | 29 | A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help. | the necklace, whom she serves, what she is |
-| `as_found.tanith` | 1 | 32 | The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent knight beside her. | what the house asks of its guests, and who its lord is |
+| `as_found.tanith` | 1 | 32 | The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a silent knight beside her. | what the house asks of its guests, and who its lord is |
 
 ## Eight general lines
 

@@ -1,7 +1,7 @@
 # Review sheet: what the land gives (B43)
 
 Written on 2026-12-23. The owner named flowers and ingredients as what an encyclopedia should hold, and that small
-things need no lock. This is the first chapter for them (proposal 0011 §7). All of it is open from the start.
+things need no lock. This is the first chapter for them (proposal 0015 §7). All of it is open from the start.
 
 The game has 68 materials outside its expansion. 33 records tell of 63 of them, grouped as a person would group
 them. Ten have a line in the library, so that traders, travellers and those who make things can speak of them. The
@@ -17,7 +17,7 @@ rest are notes for the reader alone.
 | `from_the_land.yellow_flowers` | 28 | A small flower of a dusty yellow grows all over the land, and folk say it comes up where the Erdtree's leaves once fell. | Erdleaf Flower |
 | `from_the_land.lightning_flowers` | 16 | Where lightning has struck, a yellow flower comes up. It gives pots, arrows and greases their spark. | Fulgurbloom |
 | `from_the_land.sunflowers` | 28 | Tall golden flowers stand about the minor Erdtrees, with their faces turned to the great one. What is made from them hurts the risen dead. | Golden Sunflower |
-| `from_the_land.game` | 19 | Travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater against something. | Sliver of Meat, Beast Liver, Lump of Flesh |
+| `from_the_land.game` | 19 | Many travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater against something. | Sliver of Meat, Beast Liver, Lump of Flesh |
 | `from_the_land.bones` | 19 | Whoever runs short of arrows makes them of bone: thin bones from any beast will do, and the heavy ones of great beasts make great arrows. | Thin Beast Bones, Hefty Beast Bone |
 | `from_the_land.feathers` | 19 | The wing feathers of hunting birds make an arrow fly further. A fowl's foot with four toes is counted lucky. | Flight Pinion, Four-Toed Fowl Foot |
 | `from_the_land.fireflies` | 34 | Fireflies gather over still water. Those by the minor Erdtrees shine gold, and folk say that they draw runes to whoever carries them. | Gold Firefly |
