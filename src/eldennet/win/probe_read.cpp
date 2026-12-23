@@ -4406,8 +4406,12 @@ class Round {
             return m.id == clock && m.status == en::gal::derive::Status::Derived;
           });
       if (best != nullptr && !named && !named_at(best->rva)) {
+        // Told when the clock is found, and once more when the second static's object shows it too: the two are looked
+        // at in turn, so the second may go round for the second time some looks after the first.
         const bool fresh = std::none_of(found_.invariants.begin(), found_.invariants.end(),
-                                        [&](const lodestar::InvariantFound& v) { return v.id == clock; });
+                                        [&](const lodestar::InvariantFound& v) { return v.id == clock; }) ||
+                           (other != nullptr && !clock_second_);
+        clock_second_ = clock_second_ || other != nullptr;
         lodestar::InvariantFound& v =
             invariant(clock, en::gal::roles::info(en::gal::roles::Item::WorldClock).label, best->rva,
                       best->bits[0].offset);
@@ -5334,6 +5338,7 @@ class Round {
   Body* body_ = nullptr;
   en::shell::TalkEvents* events_ = nullptr;  // the thirty-fourth round's own Augur; lives for the process
   en::gal::probe::RisingSearch* rising_ = nullptr;
+  bool clock_second_ = false;  // the log has said that a second static's object shows the world's clock
   lodestar::MemberSearch* members_ = nullptr;
   lodestar::Watch* watch_ = nullptr;
   bool play_time_way_ = false;
