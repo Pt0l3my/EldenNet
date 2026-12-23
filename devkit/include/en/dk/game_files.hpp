@@ -8,14 +8,17 @@
 #include "en/dk/dcx.hpp"
 #include "en/dk/fault.hpp"
 #include "en/dk/install.hpp"
+#include "en/dk/limits.hpp"
 #include "en/proto/expected.hpp"
 
 namespace en::dk {
 
 class GameFiles {
  public:
-  // Both must outlive it. `oodle` may be none: a packed file is then refused with NoOodle.
-  GameFiles(const Install& game, Unpacker* oodle) noexcept : game_(&game), oodle_(oodle) {}
+  // Both must outlive it. `oodle` may be none: a packed file is then refused with NoOodle. `limits` holds what is
+  // unpacked; what is stored, the install's own do.
+  GameFiles(const Install& game, Unpacker* oodle, const Limits& limits = {}) noexcept
+      : game_(&game), oodle_(oodle), limits_(limits) {}
 
   [[nodiscard]] proto::Expected<Entry, Fault> find(std::string_view path) const { return game_->find(path); }
   // The whole file, unpacked where it is packed.
@@ -29,6 +32,7 @@ class GameFiles {
  private:
   const Install* game_;
   Unpacker* oodle_;
+  Limits limits_;
 };
 
 }  // namespace en::dk

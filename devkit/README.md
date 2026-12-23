@@ -13,6 +13,9 @@ later, plugin authors. The decisions are O73 to O75, O79 and O102; the plan is
 | `en_devkit_cmd` | `cmd` | `eldennet-engine devkit keys`, the key check; `devkit check`, which compares what the reader gives with files that another tool unpacked; `devkit map` and `devkit text`, which read some of the map's files and the English text tables and answer in counts and measures; `devkit map` also says which event scripts hold a given number, and `devkit text` how many of the lines that Lodestar's reports tell of have a text. Their reports are of the kinds `devkit_keys`, `devkit_check`, `devkit_map` and `devkit_text`. What a command says also goes into a log beside its report (`say.hpp`). The executable is given by its path, chosen in a window (`--ask`) or found (`--installed`, `installed.hpp`) |
 | `en_devkit_library` | `library` | `eldennet-devkit.dll`, the reader behind a plain C interface, for DataPiler's own helper process on the player's PC (DataPiler DP39). It opens an install and hands over texts, each with its table and number, the characters a map places, each with its numbers and its place, the places on the map's sheets with their masks, and one tile's pixels at a time, the map alone unless the whole tile is asked for; it has no call that gives a file, takes a path within the archives or lists one. `eldennet_devkit.h` is the interface. The default build leaves it out, and no other package may hold it |
 
+| `en_dk_messages` | `messages` | What EldenNet's dashboard and the program below say to each other, written, read and checked by one text of the rules for both sides (0013 §13.3, §13.4). It holds nothing of the reader, and it is all of the devkit that `eldennet.dll` may link: the configuration stops otherwise |
+| `eldennet-devkit-child` | `child` | `eldennet-devkit.exe`, the reader in a process of its own, for the dashboard's tools while the game is closed (0013 §13; proposal 0014). It answers through its two pipes: a self-test, which maps there are, one tile of a map, a binder's text tables, one text. It has no command line, writes no file and no log, gives up the right to write before it reads its first message, and ends when its input closes |
+
 The key check and the match passed on the owner's PC on 2026-12-22, on game 2.7.2.0: the keys, the indexes, the paths,
 the encryption, the digests, the packing and the binders are facts for that version (0013 §9). So are the map's models,
 placement files, pictures and masks, the binder in two files and the text tables, since `devkit map` and `devkit text`
@@ -32,7 +35,9 @@ thread of the game's.
 - Nothing of the game is in here: no file, text, key, path list or byte of its code. The tests invent all they read.
 - Commands print, log and report counts, numbers and checks only. A text goes from the reader to its caller and nowhere
   else: `cli_test.py` looks for one in everything that `devkit text` says.
-- Every reader treats its input as hostile, and has a fuzz target (`fuzz/dk_*`).
+- `eldennet-devkit.exe` hands a text or a tile to the dashboard, which asked for it, and to nothing else. The build stops
+  when it imports anything but the system's plain libraries, so it has no way to the network.
+- Every reader treats its input as hostile, and has a fuzz target (`fuzz/dk_*`). So do the messages, both ways.
 - `--installed` finds the game as EldenNet's launcher does, with the launcher's own code: the one `launcher.toml`
   remembers, else the one in Steam's libraries. It only reads them, writes nothing there, opens no window and says which
   of the two it was, never where. With no game to find, the command says so in one line and ends with 8. Only
@@ -43,7 +48,10 @@ thread of the game's.
 `ctest -R devkit` runs `en_devkit_tests`; in the Linux builds also `en_devkit_power` (the RSA operation against Python's
 arithmetic), `en_devkit_pixels` (the packed pixels against Pillow's; skipped where Python has no Pillow, which nothing
 else needs), `en_devkit_cli` (the commands on an invented game folder that Python writes) and `en_devkit_library` (the C
-interface on such a folder, from C++ and from Python, in a library built for the tests under a name of its own).
+interface on such a folder, from C++ and from Python, in a library built for the tests under a name of its own) and
+`en_devkit_child` (`eldennet-devkit.exe` through its pipes, by a second hand's messages: every question, every rule broken,
+and that it is gone at once when its input closes or whoever started it is killed). `child_test.py` and `library_test.py`
+take `--wine` for the Windows builds.
 `en_devkit_reading` is the second half of `en_devkit_tests`, so that the two run side by side. Under Wine, `cli_test.py` with `--wine`, `--game`
 and `--oodle` also plays the part of `devkit check` that runs beside the game.
 

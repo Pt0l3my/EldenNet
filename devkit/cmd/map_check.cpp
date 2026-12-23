@@ -28,16 +28,6 @@ struct Loaded {
   Model model;
 };
 
-// The model in a piece's binder.
-proto::Expected<Model, Fault> model_in(std::span<const std::byte> binder) {
-  const auto opened = open_binder(binder);
-  if (!opened) return proto::Unexpected{opened.error()};
-  for (const Binder::File& f : opened->files()) {
-    if (looks_like_model(f.bytes)) return read_model(f.bytes);
-  }
-  return proto::Unexpected{Fault{FaultKind::NotFound, 0, opened->files().size(), 0}};
-}
-
 // Where a small tile's centre lies from the centre of the square `map`, by the tile's numbers.
 Point offset(MapId map, PieceNumber n) {
   const auto along = [&](std::uint8_t tile, std::uint8_t square) {

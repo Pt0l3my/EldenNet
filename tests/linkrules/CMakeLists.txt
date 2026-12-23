@@ -28,6 +28,14 @@ elseif(EN_CASE STREQUAL "condition")  # behind a condition that is false in this
 elseif(EN_CASE STREQUAL "alias")    # under another name
   add_library(en::core ALIAS core)
   target_link_libraries(launcher INTERFACE en::core)
+elseif(EN_CASE STREQUAL "never")    # the rule the other way round, broken through another module
+  en_link_never(shell REACHES tool)
+  add_library(tool INTERFACE)
+  target_link_libraries(core INTERFACE $<LINK_ONLY:tool>)
+elseif(EN_CASE STREQUAL "never_kept")
+  add_library(tool INTERFACE)
+  target_link_libraries(tool INTERFACE proto)
+  en_link_never(shell REACHES tool launcher)
 elseif(NOT EN_CASE STREQUAL "clean")
-  message(FATAL_ERROR "EN_CASE: clean, through, deep, link_only, condition or alias")
+  message(FATAL_ERROR "EN_CASE: clean, through, deep, link_only, condition, alias, never or never_kept")
 endif()

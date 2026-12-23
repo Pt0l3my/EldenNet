@@ -38,6 +38,7 @@ en_fuzz_target(dk_texture en_devkit)    # the devkit's texture packs, and the im
 en_fuzz_target(dk_pixels en_devkit)     # the devkit's packed pixels, BC1 and BC7, of any size
 en_fuzz_target(dk_tile_mask en_devkit)  # the devkit's masks of the map's tiles
 en_fuzz_target(dk_text en_devkit)       # the devkit's text tables: every number asked for, its text read
+en_fuzz_target(dk_messages en_dk_messages)  # what the dashboard and the devkit's reader send each other, both ways
 # The layout's build is gated on an invented image, made by the tests' own FakeImage.
 target_sources(en_fuzz_galtoml PRIVATE ${PROJECT_SOURCE_DIR}/src/en-gal/tests/fake_image.cpp)
 target_include_directories(en_fuzz_galtoml PRIVATE ${PROJECT_SOURCE_DIR}/src/en-gal/tests)

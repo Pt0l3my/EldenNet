@@ -17,19 +17,16 @@
 #include <utility>
 
 #include "en/dk/bnd4.hpp"
-#include "en/dk/file.hpp"
 #include "en/dk/game_files.hpp"
 #include "en/dk/install.hpp"
-#include "en/dk/limits.hpp"
 #include "en/dk/map_area.hpp"
 #include "en/dk/map_tiles.hpp"
-#include "en/dk/oodle.hpp"
 #include "en/dk/paths.hpp"
 #include "en/dk/pixels.hpp"
 #include "en/dk/placement.hpp"
+#include "en/dk/player_game.hpp"
 #include "en/dk/text.hpp"
 #include "en/dk/tile_mask.hpp"
-#include "en/gal/pe.hpp"
 
 using namespace en::dk;
 
@@ -78,26 +75,16 @@ std::int32_t open(const char* executable, en_dk_game** game, en_dk_about& about)
     return EN_DK_WRONG_CALL;
   }
   if (!path.is_absolute()) return EN_DK_WRONG_CALL;
-  {
-    const auto exe = open_file(path);
-    if (!exe) return number_of(exe.error().kind);
-    if ((*exe)->size() > kMaxExeBytes) return EN_DK_TOO_LARGE;
-    const auto image = en::gal::read_image(**exe, en::gal::ImageLayout::File);
-    if (!image) return EN_DK_MALFORMED;
-    if (image->version) {
-      about.has_version = 1;
-      std::copy(image->version->file_version.begin(), image->version->file_version.end(), std::begin(about.version));
-    }
+  auto opened = open_player_game(path);
+  if (!opened) return number_of(opened.error().kind);
+  if (opened->version) {
+    about.has_version = 1;
+    std::copy(opened->version->begin(), opened->version->end(), std::begin(about.version));
   }
-  auto files = open_game(path);
-  if (!files) return number_of(files.error().kind);
-  auto install = open_install(std::move(*files));
-  if (!install) return number_of(install.error().kind);
-  about.archives = static_cast<std::uint32_t>(install->archives());
-  for (std::size_t i = 0; i < install->archives(); ++i) about.usable += install->fault(i) ? 0 : 1;
-  auto oodle = load_oodle(path.parent_path());
-  about.oodle = static_cast<std::uint32_t>(oodle ? EN_DK_OK : number_of(oodle.error().kind));
-  *game = new en_dk_game{std::move(*install), oodle ? std::move(*oodle) : nullptr, std::nullopt};
+  about.archives = static_cast<std::uint32_t>(opened->install.archives());
+  about.usable = static_cast<std::uint32_t>(opened->usable());
+  about.oodle = static_cast<std::uint32_t>(opened->oodle_fault ? number_of(opened->oodle_fault->kind) : EN_DK_OK);
+  *game = new en_dk_game{std::move(opened->install), std::move(opened->oodle), std::nullopt};
   return EN_DK_OK;
 }
 
