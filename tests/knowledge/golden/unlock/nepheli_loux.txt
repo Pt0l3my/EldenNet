@@ -378,10 +378,10 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
 + known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -562,10 +562,10 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
 + known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -774,10 +774,10 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
 + known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -981,10 +981,10 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
 + known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -1172,10 +1172,10 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
 + known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -1371,10 +1371,10 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
 + known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -1578,10 +1578,10 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
 + known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -1787,10 +1787,10 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
 + known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -1994,10 +1994,10 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
 + known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -2237,10 +2237,10 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
 + known topic rumour s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia

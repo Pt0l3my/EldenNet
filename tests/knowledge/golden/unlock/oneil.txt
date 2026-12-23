@@ -186,7 +186,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
@@ -273,7 +273,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
@@ -382,7 +382,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
@@ -491,7 +491,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
@@ -589,7 +589,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
@@ -684,7 +684,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
@@ -795,7 +795,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
@@ -895,7 +895,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
@@ -1006,7 +1006,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
@@ -1100,7 +1100,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.malenia

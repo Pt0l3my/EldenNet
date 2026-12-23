@@ -262,8 +262,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -325,8 +325,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -394,8 +394,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -463,8 +463,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -532,8 +532,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -596,8 +596,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -669,8 +669,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -733,8 +733,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -806,8 +806,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -874,8 +874,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.

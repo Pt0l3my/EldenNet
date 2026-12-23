@@ -138,7 +138,7 @@ drafted = "assisted"
 review  = "B40-what-a-newcomer-asks"
 text    = "Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who works out the riddle set at the door."
 
-# B42: what is generally known of it, without the spoiler (0011 §6.1).
+# B42: what is generally known of it, without the spoiler (0015 §6.1).
 [[entry]]
 id      = "lore.things.wayside.sky_stones"
 audience = ["kind:traveller", "kind:trader", "kind:learned", "kind:folk~rumour"]

@@ -140,8 +140,8 @@ known topic fact s0 text lore.things.from_the_land.fireflies
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
@@ -258,8 +258,8 @@ known topic fact s0 text lore.things.from_the_land.fireflies
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -378,8 +378,8 @@ known topic fact s0 text lore.things.from_the_land.fireflies
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -493,8 +493,8 @@ known topic fact s0 text lore.things.from_the_land.fireflies
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
@@ -608,8 +608,8 @@ known topic fact s0 text lore.things.from_the_land.fireflies
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -729,8 +729,8 @@ known topic fact s0 text lore.things.from_the_land.fireflies
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -851,8 +851,8 @@ known topic fact s0 text lore.things.from_the_land.fireflies
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -972,8 +972,8 @@ known topic fact s0 text lore.things.from_the_land.fireflies
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1089,8 +1089,8 @@ known topic fact s0 text lore.things.from_the_land.fireflies
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1271,8 +1271,8 @@ known topic fact s0 text lore.things.from_the_land.fireflies
 + known topic rumour s1 text lore.places.stormveil.within#stitched
     Things stitched together out of many arms and legs walk Stormveil's halls.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen

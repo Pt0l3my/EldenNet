@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: MIT
-# The encyclopedia (proposal 0011 §3): one record a subject, laid over the knowledge library, in one file for each kind.
-# The texts are the library's own and stay there; a `note` is what is written for the reader alone. `see` runs both
-# ways. `opens` is worked out from the library (0011 §4): `start`, `part` when some lines wait, `shut` when all do. A
-# material's title is ours: the game's own name for a thing is read from the player's game, by a note's `item`, once its
-# number is proved. tools/encyclopedia/check.py holds the rules. This file has the themes a record may name.
+# The encyclopedia (proposal 0015 §3): one record a subject, laid over the knowledge library, in one file for each
+# kind. The texts are the library's own and stay there; a `note` is what is written for the reader alone. `see` runs
+# both ways. A `profile` names a persona or a character file, whose public summary the page shows above the rest.
+# `opens` is worked out from the library (0015 §4): `start`, `part` when some lines wait, `shut` when all do. A
+# material's title is ours: the game's own name for a thing is read from the player's game, by a note's `item`, once
+# its number is proved. tools/encyclopedia/check.py holds the rules. This file has the themes a record may name.
 
 schema = 1
 themes = [

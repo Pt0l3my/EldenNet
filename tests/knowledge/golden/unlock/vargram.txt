@@ -194,8 +194,8 @@ known topic rumour s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
@@ -247,8 +247,8 @@ known topic rumour s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -312,8 +312,8 @@ known topic rumour s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -372,8 +372,8 @@ known topic rumour s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -432,8 +432,8 @@ known topic rumour s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -497,8 +497,8 @@ known topic rumour s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -557,8 +557,8 @@ known topic rumour s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -622,8 +622,8 @@ known topic rumour s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -682,8 +682,8 @@ known topic rumour s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
@@ -735,8 +735,8 @@ known topic rumour s0 text lore.peoples.jars.living_jars#warriors
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general

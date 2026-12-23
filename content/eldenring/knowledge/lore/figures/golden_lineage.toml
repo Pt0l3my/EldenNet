@@ -304,7 +304,7 @@ text    = "Radagon, a red-haired champion of the Golden Order, wed Rennala, then
   lexicon = ["Radagon"]
   text    = "Where Radagon has been since the Elden Ring was broken, no one can say."
 
-# B42: what is generally known of it, without the spoiler (0011 §6.1).
+# B42: what is generally known of it, without the spoiler (0015 §6.1).
 [[entry]]
 id      = "lore.figures.golden_lineage.radagon_champion"
 about   = "radagon"

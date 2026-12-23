@@ -115,7 +115,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -143,7 +144,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -185,7 +187,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -218,7 +221,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -248,7 +252,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -284,7 +289,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -326,7 +332,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -359,7 +366,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -401,7 +409,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -434,7 +443,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left

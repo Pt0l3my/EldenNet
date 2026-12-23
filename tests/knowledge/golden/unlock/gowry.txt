@@ -359,7 +359,7 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -442,7 +442,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -588,7 +589,7 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -687,7 +688,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -942,7 +944,7 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1041,7 +1043,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1264,7 +1267,7 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1352,7 +1355,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1550,7 +1554,7 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1633,7 +1637,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1834,7 +1839,7 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1937,7 +1942,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2227,7 +2233,7 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -2321,7 +2327,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2533,7 +2540,7 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -2636,7 +2643,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2912,7 +2920,7 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -2997,7 +3005,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -3153,7 +3162,7 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.jerren
-    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
+    An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -3236,7 +3245,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left

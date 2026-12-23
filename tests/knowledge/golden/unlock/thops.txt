@@ -316,8 +316,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
@@ -430,7 +430,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -569,8 +570,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -699,7 +700,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -946,8 +948,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1076,7 +1078,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1291,8 +1294,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
@@ -1407,7 +1410,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1600,8 +1604,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1719,7 +1723,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1911,8 +1916,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -2045,7 +2050,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -2327,8 +2333,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -2454,7 +2460,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -2660,8 +2667,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -2794,7 +2801,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -3062,8 +3070,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -3176,7 +3184,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -3392,8 +3401,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -3506,7 +3515,8 @@ known topic rumour s0 text lore.things.wayside.talismans
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia

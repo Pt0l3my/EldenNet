@@ -195,10 +195,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -249,10 +250,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -320,10 +322,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -377,10 +380,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -431,10 +435,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -498,10 +503,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -564,10 +570,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -628,10 +635,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -694,10 +702,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -748,10 +757,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left

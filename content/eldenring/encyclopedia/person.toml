@@ -16,6 +16,9 @@ see = [
 ]
 opens = "part"
 
+  [[record.profile]]
+  id = "rennala"
+
 [[record]]
 id = "person.iji"
 kind = "person"
@@ -63,8 +66,14 @@ title = "Godrick"
 themes = ["rule", "war"]
 regions = ["stormveil", "stormhill"]
 entries = ["lore.figures.golden_lineage.godrick"]
-see = ["person.queen_marika", "person.shardbearers", "place.stormveil_castle", "place.inside_stormveil_castle"]
+see = [
+  "person.queen_marika", "person.shardbearers", "place.stormveil_castle", "place.inside_stormveil_castle",
+  "person.godefroy",
+]
 opens = "part"
+
+  [[record.profile]]
+  id = "godrick"
 
 [[record]]
 id = "person.godfrey"
@@ -74,7 +83,7 @@ themes = ["rule", "war"]
 entries = ["lore.figures.golden_lineage.godfrey"]
 see = [
   "person.queen_marika", "person.godwyn", "person.radagon", "people.trolls", "power.crucible_and_its_knights",
-  "power.tarnished",
+  "power.tarnished", "person.godfrey_shade",
 ]
 opens = "start"
 
@@ -112,7 +121,8 @@ see = [
   "person.rennala", "person.queen_marika", "person.godrick", "person.godwyn", "person.malenia", "person.radahn",
   "place.altus_plateau", "place.caelid", "place.mount_gelmir", "place.leyndell_the_royal_capital",
   "place.roads_of_limgrave", "place.stormveil_castle", "place.liurnia_of_the_lakes", "place.volcano_manor",
-  "power.erdtree", "power.elden_ring", "power.scarlet_rot", "thing.walking_mausoleums",
+  "power.erdtree", "power.elden_ring", "power.scarlet_rot", "thing.walking_mausoleums", "person.morgott",
+  "person.rykard",
 ]
 opens = "part"
 
@@ -131,7 +141,7 @@ kind = "person"
 title = "Tanith"
 themes = ["rule", "outcasts"]
 entries = ["lore.figures.as_found.tanith", "lore.figures.manor.tanith"]
-see = ["place.volcano_manor"]
+see = ["place.volcano_manor", "person.tanith_knight"]
 opens = "part"
 
 [[record]]
@@ -182,6 +192,11 @@ see = [
   "power.stars_and_fate",
 ]
 opens = "part"
+
+  [[record.profile]]
+  id = "radahn"
+  spoiler = 2
+  when = ["reached('caelid')"]
 
 [[record]]
 id = "person.jerren"
@@ -331,7 +346,7 @@ kind = "person"
 title = "Corhyn"
 themes = ["faith"]
 entries = ["lore.figures.the_hold.corhyn"]
-see = ["place.roundtable_hold", "power.erdtree", "power.golden_order"]
+see = ["place.roundtable_hold", "power.erdtree", "power.golden_order", "person.goldmask"]
 opens = "part"
 
 [[record]]
@@ -396,3 +411,871 @@ themes = ["war"]
 entries = ["lore.figures.the_hold.ensha"]
 see = ["person.gideon_ofnir", "place.roundtable_hold"]
 opens = "part"
+
+[[record]]
+id = "person.ranni"
+kind = "person"
+title = "Renna"
+themes = ["sorcery", "stars"]
+regions = ["limgrave"]
+see = ["place.church_of_elleh", "power.spirit_ashes"]
+opens = "start"
+
+  [[record.profile]]
+  id = "ranni"
+
+[[record]]
+id = "person.melina"
+kind = "person"
+title = "Melina"
+themes = ["grace", "faith"]
+see = ["power.grace", "power.erdtree"]
+opens = "start"
+
+  [[record.profile]]
+  id = "melina"
+
+[[record]]
+id = "person.varre"
+kind = "person"
+title = "Varré"
+themes = ["travel", "outcasts"]
+regions = ["limgrave"]
+see = ["place.roads_of_limgrave", "power.tarnished"]
+opens = "start"
+
+  [[record.profile]]
+  id = "varre"
+
+[[record]]
+id = "person.kale"
+kind = "person"
+title = "Kalé"
+themes = ["trade", "travel"]
+regions = ["limgrave"]
+see = ["place.church_of_elleh", "people.nomadic_merchants", "custom.wayside_trade"]
+opens = "start"
+
+  [[record.profile]]
+  id = "kale"
+
+[[record]]
+id = "person.boc"
+kind = "person"
+title = "Boc"
+themes = ["craft", "outcasts"]
+regions = ["limgrave"]
+see = ["people.demi_humans", "place.roads_of_limgrave"]
+opens = "start"
+
+  [[record.profile]]
+  id = "boc"
+
+[[record]]
+id = "person.boggart"
+kind = "person"
+title = "Boggart"
+themes = ["trade", "outcasts"]
+regions = ["liurnia"]
+see = ["place.lake_of_liurnia", "beast.beasts_of_shore_and_marsh"]
+opens = "start"
+
+  [[record.profile]]
+  id = "boggart"
+
+[[record]]
+id = "person.devin"
+kind = "person"
+title = "The knight by the falls"
+themes = ["faith", "death"]
+regions = ["underground"]
+see = ["place.rivers_under_the_earth", "power.golden_order"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "devin"
+  spoiler = 2
+  when = ["reached('underground')"]
+
+[[record]]
+id = "person.dung_eater"
+kind = "person"
+title = "Dung Eater"
+themes = ["danger", "outcasts"]
+regions = ["roundtable"]
+see = ["place.roundtable_hold", "people.omens"]
+opens = "start"
+
+  [[record.profile]]
+  id = "dung_eater"
+
+[[record]]
+id = "person.edgar"
+kind = "person"
+title = "Edgar"
+themes = ["war", "rule"]
+regions = ["weeping_peninsula"]
+see = ["place.weeping_peninsula", "people.misbegotten", "person.irina"]
+opens = "start"
+
+  [[record.profile]]
+  id = "edgar"
+
+[[record]]
+id = "person.irina"
+kind = "person"
+title = "Irina"
+themes = ["travel"]
+regions = ["weeping_peninsula"]
+see = ["place.weeping_peninsula", "person.edgar"]
+opens = "start"
+
+  [[record.profile]]
+  id = "irina"
+
+[[record]]
+id = "person.gowry"
+kind = "person"
+title = "Gowry"
+themes = ["sorcery", "rot"]
+regions = ["caelid"]
+see = ["place.sellia_town_of_sorcery", "power.scarlet_rot"]
+opens = "start"
+
+  [[record.profile]]
+  id = "gowry"
+
+[[record]]
+id = "person.millicent"
+kind = "person"
+title = "Millicent"
+themes = ["rot"]
+regions = ["caelid"]
+see = ["power.scarlet_rot", "place.caelid"]
+opens = "start"
+
+  [[record.profile]]
+  id = "millicent"
+
+[[record]]
+id = "person.gurranq"
+kind = "person"
+title = "Gurranq"
+themes = ["faith", "death"]
+regions = ["dragonbarrow"]
+see = ["place.bestial_sanctum", "power.deathroot"]
+opens = "start"
+
+  [[record.profile]]
+  id = "gurranq"
+
+[[record]]
+id = "person.hyetta"
+kind = "person"
+title = "Hyetta"
+themes = ["faith", "travel"]
+regions = ["liurnia"]
+see = ["place.liurnia_of_the_lakes"]
+opens = "start"
+
+  [[record.profile]]
+  id = "hyetta"
+
+[[record]]
+id = "person.latenna"
+kind = "person"
+title = "Latenna"
+themes = ["war", "outcasts"]
+regions = ["liurnia"]
+see = ["people.albinaurics", "place.village_of_the_albinaurics", "beast.wolves_and_hounds"]
+opens = "start"
+
+  [[record.profile]]
+  id = "latenna"
+
+[[record]]
+id = "person.miriel"
+kind = "person"
+title = "Miriel"
+themes = ["faith", "sorcery"]
+regions = ["liurnia"]
+see = ["place.church_of_vows", "power.teachers_of_sorcery_and_prayer"]
+opens = "start"
+
+  [[record.profile]]
+  id = "miriel"
+
+[[record]]
+id = "person.shabriri"
+kind = "person"
+title = "Shabriri"
+themes = ["frenzy"]
+regions = ["mountaintops"]
+see = ["power.flame_of_frenzy", "place.mountaintops_of_the_giants"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "shabriri"
+  spoiler = 2
+  when = ["reached('mountaintops')"]
+
+[[record]]
+id = "person.thops"
+kind = "person"
+title = "Thops"
+themes = ["sorcery"]
+regions = ["liurnia"]
+see = ["place.academy_of_raya_lucaria", "people.sorcerers_of_the_academy", "power.teachers_of_sorcery_and_prayer"]
+opens = "start"
+
+  [[record.profile]]
+  id = "thops"
+
+[[record]]
+id = "person.yura"
+kind = "person"
+title = "Yura"
+themes = ["war", "travel"]
+regions = ["limgrave"]
+see = ["people.land_of_reeds", "place.murkwater_gorge", "people.bloody_fingers"]
+opens = "start"
+
+  [[record.profile]]
+  id = "yura"
+
+[[record]]
+id = "person.adan"
+kind = "person"
+title = "Adan"
+themes = ["war", "danger"]
+regions = ["liurnia"]
+see = ["custom.evergaols", "place.liurnia_of_the_lakes"]
+opens = "start"
+
+  [[record.profile]]
+  id = "adan"
+
+[[record]]
+id = "person.alberich"
+kind = "person"
+title = "Alberich"
+themes = ["sorcery", "danger"]
+regions = ["roundtable"]
+see = ["place.roundtable_hold", "power.tarnished"]
+opens = "start"
+
+  [[record.profile]]
+  id = "alberich"
+
+[[record]]
+id = "person.alecto"
+kind = "person"
+title = "Alecto"
+themes = ["war", "danger"]
+regions = ["liurnia"]
+see = ["custom.evergaols", "place.liurnia_of_the_lakes"]
+opens = "start"
+
+  [[record.profile]]
+  id = "alecto"
+
+[[record]]
+id = "person.polyanna"
+kind = "person"
+title = "The red-haired swordswomen"
+themes = ["war"]
+regions = ["caelid", "haligtree"]
+see = ["place.caelid", "place.haligtree"]
+opens = "part"
+
+  [[record.profile]]
+  id = "polyanna"
+
+  [[record.profile]]
+  id = "amy"
+  spoiler = 2
+  when = ["reached('haligtree')"]
+
+  [[record.profile]]
+  id = "mary"
+  spoiler = 2
+  when = ["reached('haligtree')"]
+
+  [[record.profile]]
+  id = "maureen"
+  spoiler = 2
+  when = ["reached('haligtree')"]
+
+[[record]]
+id = "person.anastasia"
+kind = "person"
+title = "Anastasia"
+themes = ["danger"]
+regions = ["caelid"]
+see = ["place.caelid", "power.tarnished"]
+opens = "start"
+
+  [[record.profile]]
+  id = "anastasia"
+
+[[record]]
+id = "person.arghanthy"
+kind = "person"
+title = "Arghanthy"
+themes = ["war", "faith"]
+regions = ["mountaintops"]
+see = ["place.mountaintops_of_the_giants", "people.fire_monks"]
+opens = "start"
+
+  [[record.profile]]
+  id = "arghanthy"
+
+[[record]]
+id = "person.aureliette"
+kind = "person"
+title = "Aureliette"
+themes = ["death"]
+regions = ["mountaintops"]
+see = ["place.mountaintops_of_the_giants", "power.spirit_ashes"]
+opens = "start"
+
+  [[record.profile]]
+  id = "aureliette"
+
+[[record]]
+id = "person.azur"
+kind = "person"
+title = "Azur"
+themes = ["sorcery", "stars"]
+regions = ["gelmir"]
+see = ["power.first_masters_of_the_academy", "place.mount_gelmir"]
+opens = "start"
+
+  [[record.profile]]
+  id = "azur"
+
+[[record]]
+id = "person.lusat"
+kind = "person"
+title = "Lusat"
+themes = ["sorcery", "stars"]
+regions = ["caelid"]
+see = ["power.first_masters_of_the_academy"]
+opens = "start"
+
+  [[record.profile]]
+  id = "lusat"
+
+[[record]]
+id = "person.bols"
+kind = "person"
+title = "Bols"
+themes = ["war", "sorcery"]
+regions = ["liurnia"]
+see = ["custom.evergaols", "people.trolls", "place.liurnia_of_the_lakes"]
+opens = "start"
+
+  [[record.profile]]
+  id = "bols"
+
+[[record]]
+id = "person.darriwil"
+kind = "person"
+title = "Darriwil"
+themes = ["war"]
+regions = ["limgrave"]
+see = ["place.forlorn_hound_evergaol"]
+opens = "start"
+
+  [[record.profile]]
+  id = "darriwil"
+
+[[record]]
+id = "person.elemer"
+kind = "person"
+title = "Elemer"
+themes = ["war"]
+regions = ["altus"]
+see = ["place.shaded_castle"]
+opens = "start"
+
+  [[record.profile]]
+  id = "elemer"
+
+[[record]]
+id = "person.maleigh_marais"
+kind = "person"
+title = "Maleigh Marais"
+themes = ["rule"]
+regions = ["altus"]
+see = ["place.shaded_castle"]
+opens = "start"
+
+  [[record.profile]]
+  id = "maleigh_marais"
+
+[[record]]
+id = "person.eleonora"
+kind = "person"
+title = "Eleonora"
+themes = ["war", "blood"]
+regions = ["altus"]
+see = ["place.altus_plateau"]
+opens = "start"
+
+  [[record.profile]]
+  id = "eleonora"
+
+[[record]]
+id = "person.esgar"
+kind = "person"
+title = "Esgar"
+themes = ["blood", "faith"]
+regions = ["leyndell"]
+see = ["place.leyndell_the_royal_capital", "beast.wolves_and_hounds", "custom.burial_and_the_catacombs"]
+opens = "start"
+
+  [[record.profile]]
+  id = "esgar"
+
+[[record]]
+id = "person.fire_giant"
+kind = "person"
+title = "The last giant"
+themes = ["war"]
+regions = ["mountaintops"]
+see = ["place.mountaintops_of_the_giants"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "fire_giant"
+  spoiler = 2
+  when = ["reached('mountaintops')"]
+
+[[record]]
+id = "person.garris"
+kind = "person"
+title = "Garris"
+themes = ["death", "sorcery"]
+regions = ["altus"]
+see = ["place.altus_plateau", "beast.risen_dead"]
+opens = "start"
+
+  [[record.profile]]
+  id = "garris"
+
+[[record]]
+id = "person.ghiza"
+kind = "person"
+title = "Ghiza"
+themes = ["danger"]
+regions = ["gelmir"]
+see = ["place.mount_gelmir"]
+opens = "start"
+
+  [[record.profile]]
+  id = "ghiza"
+
+[[record]]
+id = "person.gilika"
+kind = "person"
+title = "The demi-humans' gaunt queens"
+themes = ["rule", "outcasts"]
+regions = ["altus", "gelmir"]
+see = ["people.demi_humans", "place.altus_plateau", "place.hermit_village"]
+opens = "start"
+
+  [[record.profile]]
+  id = "gilika"
+
+  [[record.profile]]
+  id = "maggie"
+
+  [[record.profile]]
+  id = "margot"
+
+[[record]]
+id = "person.godefroy"
+kind = "person"
+title = "Godefroy"
+themes = ["rule", "war"]
+regions = ["altus"]
+see = ["custom.evergaols", "place.altus_plateau", "person.godrick"]
+opens = "start"
+
+  [[record.profile]]
+  id = "godefroy"
+
+[[record]]
+id = "person.godfrey_shade"
+kind = "person"
+title = "The golden likeness"
+themes = ["grace", "war"]
+regions = ["leyndell"]
+see = ["place.leyndell_the_royal_capital", "person.godfrey"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "godfrey_shade"
+  spoiler = 2
+  when = ["reached('leyndell')"]
+
+[[record]]
+id = "person.goldmask"
+kind = "person"
+title = "Goldmask"
+themes = ["faith"]
+regions = ["altus"]
+see = ["place.altus_plateau", "power.golden_order", "person.corhyn"]
+opens = "start"
+
+  [[record.profile]]
+  id = "goldmask"
+
+[[record]]
+id = "person.great_jar"
+kind = "person"
+title = "The great jar"
+themes = ["war"]
+regions = ["caelid"]
+see = ["place.arena_of_caelid", "people.living_jars"]
+opens = "start"
+
+  [[record.profile]]
+  id = "great_jar"
+
+[[record]]
+id = "person.henricus"
+kind = "person"
+title = "Henricus"
+themes = ["war", "danger"]
+regions = ["limgrave"]
+see = ["place.roads_of_limgrave", "power.tarnished"]
+opens = "start"
+
+  [[record.profile]]
+  id = "henricus"
+
+[[record]]
+id = "person.hugues"
+kind = "person"
+title = "Hugues"
+themes = ["sorcery"]
+regions = ["caelid"]
+see = ["custom.evergaols", "place.sellia_town_of_sorcery"]
+opens = "start"
+
+  [[record.profile]]
+  id = "hugues"
+
+[[record]]
+id = "person.istvan"
+kind = "person"
+title = "Istvan"
+themes = ["war"]
+regions = ["limgrave"]
+see = ["place.coast_of_limgrave", "power.tarnished"]
+opens = "start"
+
+  [[record.profile]]
+  id = "istvan"
+
+[[record]]
+id = "person.juno_hoslow"
+kind = "person"
+title = "Juno Hoslow"
+themes = ["war", "rule"]
+regions = ["mountaintops"]
+see = ["people.house_hoslow", "place.mountaintops_of_the_giants", "power.tarnished"]
+opens = "start"
+
+  [[record.profile]]
+  id = "juno_hoslow"
+
+[[record]]
+id = "person.loretta"
+kind = "person"
+title = "Loretta"
+themes = ["war"]
+regions = ["liurnia"]
+see = ["place.caria_manor"]
+opens = "start"
+
+  [[record.profile]]
+  id = "loretta"
+
+[[record]]
+id = "person.magnus"
+kind = "person"
+title = "Magnus"
+themes = ["war", "danger"]
+regions = ["altus"]
+see = ["place.altus_plateau", "power.tarnished"]
+opens = "start"
+
+  [[record.profile]]
+  id = "magnus"
+
+[[record]]
+id = "person.maliketh"
+kind = "person"
+title = "Maliketh"
+themes = ["death"]
+regions = ["farum_azula"]
+see = ["place.crumbling_farum_azula"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "maliketh"
+  spoiler = 2
+  when = ["reached('farum_azula')"]
+
+[[record]]
+id = "person.margit"
+kind = "person"
+title = "Margit"
+themes = ["war", "rule"]
+regions = ["stormhill", "stormveil"]
+see = ["place.stormveil_castle", "place.stormhill", "people.omens", "person.morgott"]
+opens = "start"
+
+  [[record.profile]]
+  id = "margit"
+
+[[record]]
+id = "person.morgott"
+kind = "person"
+title = "Morgott"
+themes = ["rule"]
+regions = ["leyndell"]
+see = ["place.leyndell_the_royal_capital", "person.margit", "person.shardbearers"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "morgott"
+  spoiler = 2
+  when = ["reached('leyndell')"]
+
+[[record]]
+id = "person.miriam"
+kind = "person"
+title = "Miriam"
+themes = ["sorcery"]
+regions = ["liurnia"]
+see = ["place.liurnia_of_the_lakes", "power.glintstone_sorcery"]
+opens = "start"
+
+  [[record.profile]]
+  id = "miriam"
+
+[[record]]
+id = "person.mohg"
+kind = "person"
+title = "Mohg"
+themes = ["blood", "rule"]
+regions = ["leyndell"]
+see = ["place.leyndell_the_royal_capital", "place.palace_of_blood", "people.omens"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "mohg"
+  spoiler = 2
+  when = ["reached('leyndell')"]
+
+[[record]]
+id = "person.moongrum"
+kind = "person"
+title = "Moongrum"
+themes = ["war", "sorcery"]
+regions = ["raya_lucaria"]
+see = ["place.academy_of_raya_lucaria", "place.caria_manor"]
+opens = "start"
+
+  [[record.profile]]
+  id = "moongrum"
+
+[[record]]
+id = "person.niall"
+kind = "person"
+title = "Niall"
+themes = ["war", "rule"]
+regions = ["mountaintops"]
+see = ["place.mountaintops_of_the_giants", "power.spirit_ashes"]
+opens = "start"
+
+  [[record.profile]]
+  id = "niall"
+
+[[record]]
+id = "person.nerijus"
+kind = "person"
+title = "Nerijus"
+themes = ["blood", "danger"]
+regions = ["limgrave"]
+see = ["place.murkwater_gorge", "people.bloody_fingers"]
+opens = "start"
+
+  [[record.profile]]
+  id = "nerijus"
+
+[[record]]
+id = "person.oneil"
+kind = "person"
+title = "O'Neil"
+themes = ["war", "rot"]
+regions = ["caelid"]
+see = ["place.swamp_of_aeonia"]
+opens = "start"
+
+  [[record.profile]]
+  id = "oneil"
+
+[[record]]
+id = "person.ordovis"
+kind = "person"
+title = "Ordovis"
+themes = ["war"]
+regions = ["leyndell"]
+see = ["power.crucible_and_its_knights", "place.leyndell_the_royal_capital", "custom.burial_and_the_catacombs"]
+opens = "start"
+
+  [[record.profile]]
+  id = "ordovis"
+
+[[record]]
+id = "person.siluria"
+kind = "person"
+title = "Siluria"
+themes = ["war"]
+regions = ["depths"]
+see = ["power.crucible_and_its_knights", "place.deeproot_depths"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "siluria"
+  spoiler = 2
+  when = ["reached('depths')"]
+
+[[record]]
+id = "person.phillia"
+kind = "person"
+title = "Phillia"
+themes = ["outcasts"]
+regions = ["snowfield"]
+see = ["place.consecrated_snowfield", "people.albinaurics"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "phillia"
+  spoiler = 2
+  when = ["reached('snowfield')"]
+
+[[record]]
+id = "person.pidia"
+kind = "person"
+title = "Pidia"
+themes = ["trade"]
+regions = ["liurnia"]
+see = ["place.caria_manor", "custom.wayside_trade", "people.albinaurics"]
+opens = "start"
+
+  [[record.profile]]
+  id = "pidia"
+
+[[record]]
+id = "person.ravenmount"
+kind = "person"
+title = "The feathered killer"
+themes = ["danger"]
+regions = ["liurnia"]
+see = ["place.liurnia_of_the_lakes"]
+opens = "start"
+
+  [[record.profile]]
+  id = "ravenmount"
+
+[[record]]
+id = "person.rileigh"
+kind = "person"
+title = "Rileigh"
+themes = ["danger"]
+regions = ["altus"]
+see = ["place.altus_plateau", "power.tarnished"]
+opens = "start"
+
+  [[record.profile]]
+  id = "rileigh"
+
+[[record]]
+id = "person.rykard"
+kind = "person"
+title = "Rykard"
+themes = ["rule"]
+regions = ["volcano_manor"]
+see = ["place.volcano_manor", "person.shardbearers", "beast.god_serpent"]
+opens = "shut"
+
+  [[record.profile]]
+  id = "rykard"
+  spoiler = 2
+  when = ["reached('volcano_manor')"]
+
+[[record]]
+id = "person.tanith_knight"
+kind = "person"
+title = "The lady's tall knight"
+themes = ["war"]
+regions = ["volcano_manor"]
+see = ["place.volcano_manor", "person.tanith"]
+opens = "start"
+
+  [[record.profile]]
+  id = "tanith_knight"
+
+[[record]]
+id = "person.tricia"
+kind = "person"
+title = "Tricia"
+themes = ["craft"]
+regions = ["altus"]
+see = ["people.perfumers", "people.misbegotten", "place.altus_plateau"]
+opens = "start"
+
+  [[record.profile]]
+  id = "tricia"
+
+[[record]]
+id = "person.vargram"
+kind = "person"
+title = "Vargram"
+themes = ["war"]
+regions = ["leyndell"]
+see = ["place.leyndell_the_royal_capital", "power.tarnished"]
+opens = "start"
+
+  [[record.profile]]
+  id = "vargram"
+
+[[record]]
+id = "person.vyke"
+kind = "person"
+title = "Vyke"
+themes = ["frenzy", "war"]
+regions = ["liurnia"]
+see = ["power.flame_of_frenzy", "place.liurnia_of_the_lakes"]
+opens = "start"
+
+  [[record.profile]]
+  id = "vyke"
+
+[[record]]
+id = "person.wilhelm"
+kind = "person"
+title = "Wilhelm"
+themes = ["sorcery"]
+regions = ["leyndell"]
+see = ["place.leyndell_the_royal_capital", "power.tarnished"]
+opens = "start"
+
+  [[record.profile]]
+  id = "wilhelm"

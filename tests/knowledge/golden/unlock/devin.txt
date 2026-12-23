@@ -265,8 +265,8 @@ known topic rumour s0 text lore.things.from_the_land.yellow_flowers
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -375,8 +375,8 @@ known topic rumour s0 text lore.things.from_the_land.yellow_flowers
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -518,8 +518,8 @@ known topic rumour s0 text lore.things.from_the_land.yellow_flowers
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -654,8 +654,8 @@ known topic rumour s0 text lore.things.from_the_land.yellow_flowers
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -777,8 +777,8 @@ known topic rumour s0 text lore.things.from_the_land.yellow_flowers
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -901,8 +901,8 @@ known topic rumour s0 text lore.things.from_the_land.yellow_flowers
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -1046,8 +1046,8 @@ known topic rumour s0 text lore.things.from_the_land.yellow_flowers
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -1175,8 +1175,8 @@ known topic rumour s0 text lore.things.from_the_land.yellow_flowers
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -1311,8 +1311,8 @@ known topic rumour s0 text lore.things.from_the_land.yellow_flowers
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -1414,8 +1414,8 @@ known topic rumour s0 text lore.things.from_the_land.yellow_flowers
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood

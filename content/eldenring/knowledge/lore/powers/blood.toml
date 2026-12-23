@@ -19,7 +19,7 @@ drafted = "assisted"
 review  = "B21-the-outer-powers"
 text    = "The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those who wound her."
 
-# B42: what is generally known of it, without the spoiler (0011 §6.1).
+# B42: what is generally known of it, without the spoiler (0015 §6.1).
 [[entry]]
 id      = "lore.powers.blood.blades"
 audience = ["kind:learned~rumour", "kind:hunter"]

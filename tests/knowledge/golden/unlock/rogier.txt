@@ -377,8 +377,8 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
@@ -513,10 +513,11 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
@@ -685,8 +686,8 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -854,10 +855,11 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
@@ -1125,8 +1127,8 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1294,10 +1296,11 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
@@ -1533,8 +1536,8 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
@@ -1683,10 +1686,11 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
@@ -1900,8 +1904,8 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -2050,10 +2054,11 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
@@ -2266,8 +2271,8 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -2439,10 +2444,11 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
@@ -2748,8 +2754,8 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -2906,10 +2912,11 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
@@ -3136,8 +3143,8 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -3309,10 +3316,11 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
@@ -3604,8 +3612,8 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -3740,10 +3748,11 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
@@ -3983,8 +3992,8 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -4119,10 +4128,11 @@ known topic rumour s0 text lore.things.from_the_land.mushrooms
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general

@@ -98,7 +98,7 @@ text    = "Apostles who go wrapped in pale flayed skin wield a black flame, and 
   lexicon = ["Marika", "Death"]
   text    = "The apostles of the black flame followed a queen of their own. A servant of Marika's beat her, and when Death was sealed away the black flame lost its power to kill gods."
 
-# B42: what is generally known of it, without the spoiler (0011 §6.1).
+# B42: what is generally known of it, without the spoiler (0015 §6.1).
 [[entry]]
 id      = "lore.peoples.clergy.pale_skins"
 audience = ["kind:learned~rumour", "kind:death_wise~rumour"]

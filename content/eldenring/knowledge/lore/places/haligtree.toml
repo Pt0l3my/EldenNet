@@ -31,7 +31,7 @@ text    = "The demigod Miquella raised the Haligtree in the far north as a refug
   lexicon = ["Haligtree", "Caelid"]
   text    = "The knights of the city under the Haligtree are veterans of the war in Caelid; they carry its rot, and serve on."
 
-# B42: what is generally known of it, without the spoiler (0011 §6.1).
+# B42: what is generally known of it, without the spoiler (0015 §6.1).
 [[entry]]
 id      = "lore.places.haligtree.tale"
 audience = ["kind:learned~rumour"]

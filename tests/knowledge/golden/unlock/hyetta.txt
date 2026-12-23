@@ -164,8 +164,8 @@ known topic fact s0 text lore.things.from_the_land.sunflowers
     Tall golden flowers stand about the minor Erdtrees, with their faces turned to the great one. What is made from them
     hurts the risen dead.
 known topic fact s0 text lore.things.from_the_land.game
-    Travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater against
-    something.
+    Many travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater
+    against something.
 known topic fact s0 text lore.things.from_the_land.bones
     Whoever runs short of arrows makes them of bone: thin bones from any beast will do, and the heavy ones of great
     beasts make great arrows.
@@ -349,8 +349,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic rumour s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic rumour s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
@@ -495,8 +495,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic rumour s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic rumour s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -652,8 +652,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic rumour s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic rumour s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -809,8 +809,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic rumour s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic rumour s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
@@ -959,8 +959,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic rumour s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic rumour s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1114,8 +1114,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic rumour s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic rumour s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1271,8 +1271,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic rumour s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic rumour s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1433,8 +1433,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic rumour s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic rumour s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1590,8 +1590,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic rumour s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic rumour s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1800,8 +1800,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic rumour s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic rumour s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen

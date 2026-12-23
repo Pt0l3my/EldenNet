@@ -278,8 +278,8 @@ known topic rumour s0 text lore.things.from_the_land.sunflowers
     Tall golden flowers stand about the minor Erdtrees, with their faces turned to the great one. What is made from them
     hurts the risen dead.
 known topic rumour s0 text lore.things.from_the_land.game
-    Travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater against
-    something.
+    Many travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater
+    against something.
 known topic rumour s0 text lore.things.from_the_land.bones
     Whoever runs short of arrows makes them of bone: thin bones from any beast will do, and the heavy ones of great
     beasts make great arrows.
@@ -469,8 +469,8 @@ known topic fact s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -707,8 +707,8 @@ known topic fact s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1062,8 +1062,8 @@ known topic fact s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1387,8 +1387,8 @@ known topic fact s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1675,8 +1675,8 @@ known topic fact s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1972,8 +1972,8 @@ known topic fact s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2362,8 +2362,8 @@ known topic fact s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2678,8 +2678,8 @@ known topic fact s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -3050,8 +3050,8 @@ known topic fact s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -3288,8 +3288,8 @@ known topic fact s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.customs.faith.pipers
     There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
-    knight beside her.
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left

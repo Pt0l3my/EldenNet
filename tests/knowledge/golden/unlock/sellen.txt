@@ -378,8 +378,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -461,7 +461,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
@@ -564,8 +565,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -651,7 +652,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s2 text lore.figures.golden_lineage.radagon
@@ -776,8 +778,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -863,7 +865,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s2 text lore.figures.golden_lineage.radagon
@@ -979,8 +982,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -1066,7 +1069,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
@@ -1175,8 +1179,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -1260,7 +1264,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
@@ -1366,8 +1371,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -1457,7 +1462,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s2 text lore.figures.golden_lineage.radagon
@@ -1582,8 +1588,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -1667,7 +1673,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s2 text lore.figures.golden_lineage.radagon
@@ -1780,8 +1787,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -1871,7 +1878,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s2 text lore.figures.golden_lineage.radagon
@@ -1996,8 +2004,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -2079,7 +2087,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
@@ -2255,8 +2264,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
     A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
     no traveller harm.
 + known topic fact s1 text lore.figures.as_found.iji
-    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
-    strangers to keep away from the manor.
+    An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
+    courteously told strangers to keep away from the manor.
 + known topic fact s1 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -2338,7 +2347,8 @@ known topic rumour s0 text lore.things.wayside.sky_stones
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.radagon_champion

@@ -12,7 +12,7 @@ entries = ["lore.customs.burial.rites"]
 see = [
   "beast.deathbirds", "beast.tree_spirits", "beast.risen_dead", "beast.vermin", "power.erdtree", "thing.imp_seals",
   "thing.statues_that_point_to_catacombs", "thing.walking_mausoleums", "material.grave_violets",
-  "material.root_resin",
+  "material.root_resin", "person.esgar", "person.ordovis",
 ]
 opens = "start"
 
@@ -49,7 +49,9 @@ kind = "custom"
 title = "Evergaols"
 themes = ["rule", "danger"]
 entries = ["lore.customs.law.gaols"]
-see = ["place.forlorn_hound_evergaol"]
+see = [
+  "place.forlorn_hound_evergaol", "person.adan", "person.alecto", "person.bols", "person.godefroy", "person.hugues",
+]
 opens = "start"
 
 [[record]]
@@ -85,7 +87,10 @@ kind = "custom"
 title = "Wayside trade"
 themes = ["trade", "travel"]
 entries = ["lore.customs.trade.wayside"]
-see = ["custom.runes_as_coin", "people.nomadic_merchants", "thing.talismans", "material.roadside_berries"]
+see = [
+  "custom.runes_as_coin", "people.nomadic_merchants", "thing.talismans", "material.roadside_berries", "person.kale",
+  "person.pidia",
+]
 opens = "start"
 
 [[record]]

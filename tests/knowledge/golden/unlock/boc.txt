@@ -216,8 +216,8 @@ known topic fact s0 text lore.things.from_the_land.sunflowers
     Tall golden flowers stand about the minor Erdtrees, with their faces turned to the great one. What is made from them
     hurts the risen dead.
 known topic fact s0 text lore.things.from_the_land.game
-    Travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater against
-    something.
+    Many travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater
+    against something.
 known topic fact s0 text lore.things.from_the_land.bones
     Whoever runs short of arrows makes them of bone: thin bones from any beast will do, and the heavy ones of great
     beasts make great arrows.

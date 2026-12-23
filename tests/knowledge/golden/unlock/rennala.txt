@@ -71,7 +71,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic fact s1 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
@@ -163,7 +164,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic fact s1 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s2 text lore.peoples.ancients.night_folk
     A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
     had angered the Greater Will and were driven below for it.
@@ -264,7 +266,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic fact s1 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
@@ -345,7 +348,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic fact s1 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
@@ -437,7 +441,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic fact s1 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
@@ -529,7 +534,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic fact s1 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s2 text lore.peoples.ancients.night_folk
     A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
     had angered the Greater Will and were driven below for it.
@@ -627,7 +633,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic fact s1 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
@@ -719,7 +726,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic fact s1 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s2 text lore.peoples.ancients.night_folk
     A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they
     had angered the Greater Will and were driven below for it.
@@ -817,7 +825,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic fact s1 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
@@ -966,7 +975,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic fact s1 text lore.powers.sorcery.cast_out
     The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.figures.as_found.seluvis
-    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
+    A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on whoever came
+    to him.
 + known topic rumour s1 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
