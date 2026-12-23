@@ -167,7 +167,7 @@ known topic fact s0 text lore.things.keys_and_tokens.imp_seals
     Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the
     opening.
 known topic fact s0 text lore.things.wayside.map_pillars
-    Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had.
+    Tall slabs of stone stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic fact s0 text lore.things.wayside.pointing_statues
     By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to
     the nearest catacomb.

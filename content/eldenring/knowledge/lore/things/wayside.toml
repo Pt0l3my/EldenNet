@@ -15,7 +15,7 @@ src     = ["lore-note:things.wayside.map_pillars"]
 content = "base"
 drafted = "assisted"
 review  = "B13-things-by-the-wayside"
-text    = "Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had."
+text    = "Tall slabs of stone stand by the roads, and at the foot of each a map of the country round about can be had."
 
 [[entry]]
 id      = "lore.things.wayside.pointing_statues"
