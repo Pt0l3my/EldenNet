@@ -1,0 +1,435 @@
+"""1.5.1: redo a stopped or failed job, and follow its tasks. Retry failed and skipped (the same job, by its plan now: its
+picks, changed after a stop or a finish; a done run never sent again; a retried run's new result in place of its old
+one, in results.jsonl and the zip); Run again (a new job from the same file, its picks carried over); the Tasks
+picker at any time but a job's last moments; a "*" route leaving out a server of the wrong kind once its kind is
+known; Retry after a restart and on a job made by 1.4; Stop and Remove after a Retry; and Running now's log. Against
+the tests' own stand-in text and decision llama-servers."""
+import base64
+import importlib.util
+import io
+import json
+import os
+import shutil
+import tempfile
+import time
+import unittest
+import zipfile
+
+from _harness import Home, LiveApp, cfg_with, finish, jr, read, runner, wait
+from test_kinds import Base, DECIDE
+
+
+def pack(items, **head):
+    return json.dumps(dict({"format": "jobpack/1", "name": "redo", "items": items}, **head)).encode()
+
+
+def chat(i, server=None, **kw):
+    return dict({"id": "c%d" % i, "prompt": "hello %d" % i}, **(dict(kw, server=server) if server else kw))
+
+
+class Retry(Base):
+    def lines_of(self, j):
+        return [json.loads(x) for x in read(os.path.join(j["dir"], "results.jsonl")).splitlines() if x.strip()]
+
+    def one_each(self, j):
+        """results.jsonl and the zip hold one result a run, done or failed, and none of a run that left the job."""
+        lines = self.lines_of(j)
+        keys = [(x["item"], x["id"], x["server"], x["run"]) for x in lines]
+        self.assertEqual(len(keys), len(set(keys)), keys)
+        want = sorted((r["item"], r["id"], r["server"], r["run"]) for r in j["runs"] if r["state"] in ("done", "failed"))
+        self.assertEqual(sorted(keys), want)
+        z = self.zipped(j)
+        zk = [(x["item"], x["id"], x["server"], x["run"]) for x in map(json.loads, z["results.jsonl"].splitlines())]
+        self.assertEqual(sorted(zk), want)
+        return lines, json.loads(z["summary.json"])
+
+    def test_failed_and_skipped_go_again_and_their_new_results_replace_the_old(self):
+        self.three()
+        self.w.cfg["status"] = 400                          # the writer refuses at first: its tasks fail
+        R = self.start([(self.w, "writer"), (self.s, "scribe"), (self.d, "judge")])
+        raw = pack([chat(1, "writer"), chat(2, "writer"), chat(3, "scribe"), chat(4, "judge")])
+        j = self.go(raw)
+        c = R.counts(j)
+        self.assertEqual((c["done"], c["failed"], c["skipped"]), (1, 2, 1))    # c4: its server is a decision model
+        self.assertEqual(R.retry_count(j), 3)
+        job = next(x for x in R.state()["jobs"] if x["id"] == j["id"])
+        self.assertEqual((job["retry"], job["again"], job["editable"]), (3, True, True))   # the picker, for a Retry
+        n_scribe, n_writer = len(self.s.requests), len(self.w.requests)
+        self.w.cfg["status"] = 200
+        r = R.act(j["id"], "retry")
+        self.assertEqual((r["sent"], r["again"], r["moved"], r["left"]), (3, 3, 0, 0))
+        self.assertEqual(j["state"], "running")
+        self.assertTrue(finish(R, j))
+        c = R.counts(j)
+        self.assertEqual((len(j["runs"]), c["done"], c["failed"], c["skipped"]), (4, 3, 0, 1))
+        self.assertEqual(len(self.s.requests), n_scribe)                       # a done run is never sent again
+        self.assertEqual(len(self.w.requests), n_writer + 2)
+        lines, summ = self.one_each(j)
+        self.assertTrue(all(x["ok"] for x in lines))
+        self.assertEqual((summ["counts"]["done"], summ["retries"]), (3, 1))
+        self.assertNotIn("retried", json.dumps(summ))                          # how many times, never when
+        job = next(x for x in R.state()["jobs"] if x["id"] == j["id"])
+        self.assertEqual((job["retries"], job["retry"], job["state"]), (1, 1, "done"))
+        self.assertIn("3 sent again", job["retryWords"])
+        self.assertIsInstance(job["retried"], float)
+        self.assertIn("retried: 3 sent again", read(os.path.join(j["dir"], "run.log")))
+        pays = [json.loads(x) for x in read(os.path.join(j["dir"], "payloads.jsonl")).splitlines()]
+        self.assertEqual(len([p for p in pays if p["id"] in ("c1", "c2")]), 4)    # the payload log keeps both sends
+        with self.assertRaises(jr.Bad):                   # Retry only once it has stopped or finished
+            j["state"] = "running"
+            R.act(j["id"], "retry")
+        j["state"] = "done"
+
+    def test_a_changed_pick_routes_the_retry_elsewhere(self):
+        self.three()
+        self.s.cfg["status"] = 400                          # the scribe fails its tasks
+        R = self.start([(self.w, "writer"), (self.s, "scribe"), (self.d, "judge")])
+        j = self.go(pack([chat(1, "scribe"), chat(2, "scribe"), chat(3, "writer")]))
+        self.assertEqual(R.counts(j)["failed"], 2)
+        n_writer = len(self.w.requests)
+        R.route(j["id"], "chat", [self.key(self.w)])        # after the finish: kept for the Retry, nothing sent
+        self.assertEqual((j["state"], len(self.w.requests)), ("done", n_writer))
+        line = {x["task"]: x for x in R.routes_view(j)}["chat"]
+        self.assertEqual(([v["name"] for v in line["servers"]], line["picked"]), (["writer"], True))
+        r = R.act(j["id"], "retry")
+        self.assertEqual((r["again"], r["moved"], r["left"]), (0, 2, 0))
+        self.assertTrue(finish(R, j))
+        self.assertEqual(sorted((r["id"], r["server"], r["state"]) for r in j["runs"]),
+                         [("c1", "writer", "done"), ("c2", "writer", "done"), ("c3", "writer", "done")])
+        self.assertEqual(len(self.w.requests), n_writer + 2)  # c3 was done there: not sent again
+        lines, _ = self.one_each(j)
+        self.assertEqual({x["server"] for x in lines}, {"writer"})              # scribe's failed lines are gone
+
+    def test_a_run_whose_only_server_is_unticked_waits(self):
+        self.three()
+        self.s.cfg["status"] = 400
+        R = self.start([(self.w, "writer"), (self.s, "scribe"), (self.d, "judge")])
+        j = self.go(pack([chat(1, "scribe"), chat(2, "writer")]))
+        R.route(j["id"], "chat", [])                        # no server ticked for chat tasks
+        R.act(j["id"], "retry")
+        r1 = next(r for r in j["runs"] if r["id"] == "c1")
+        self.assertEqual((r1["state"], r1["key"], r1["hold"]), ("queued", None, "no text server is picked"))
+        line = {x["task"]: x for x in R.routes_view(j)}["chat"]
+        self.assertEqual((line["servers"], line["wait"]), ([], "no text server is picked"))
+        time.sleep(0.5)
+        self.assertEqual((j["state"], r1["state"]), ("running", "queued"))      # it waits, as 1.5's routing does
+        self.assertTrue(R.pickable(j))
+        R.route(j["id"], "chat", [self.key(self.w)])        # while it runs: its waiting run goes to the writer
+        self.assertTrue(finish(R, j))
+        self.assertEqual(sorted((r["id"], r["server"], r["state"]) for r in j["runs"]),
+                         [("c1", "writer", "done"), ("c2", "writer", "done")])
+        self.one_each(j)
+
+    def test_stop_during_a_retry_and_remove_after_it(self):
+        self.three()
+        self.w.cfg["status"] = 400
+        R = self.start([(self.w, "writer"), (self.s, "scribe"), (self.d, "judge")])
+        j = self.go(pack([chat(i, "writer") for i in range(1, 7)] + [chat(7, "scribe")]))
+        self.assertEqual(R.counts(j)["failed"], 6)
+        self.w.cfg.update(status=200, delay=0.15)
+        R.act(j["id"], "retry")
+        self.assertTrue(wait(lambda: R.counts(j)["done"] >= 2, 15))
+        R.act(j["id"], "cancel")                            # Stop, as the page's button
+        self.assertTrue(finish(R, j))
+        c = R.counts(j)
+        self.assertEqual(j["state"], "cancelled")
+        self.assertEqual(c["done"] + c["skipped"] + c["failed"], 7)
+        self.assertGreater(c["skipped"], 0)
+        self.assertEqual(R.retry_count(j), c["skipped"] + c["failed"])        # and it can be retried again
+        self.one_each(j)
+        R.act(j["id"], "remove")                            # Remove after a retry: off the page, its folder kept
+        self.assertTrue(j["removed"])
+        self.assertNotIn(j["id"], R.order)
+        before = read(os.path.join(j["dir"], "results.jsonl"))
+        R.quit()
+        R2 = self.R = runner(cfg_with([(self.w.url, "writer"), (self.s.url, "scribe"), (self.d.url, "judge")]))
+        R2.load_folder()
+        j2 = R2.jobs[j["id"]]
+        self.assertTrue(j2["removed"])
+        self.assertNotIn(j["id"], R2.order)
+        self.assertEqual(sorted((r["id"], r["state"]) for r in j2["runs"]), sorted((r["id"], r["state"]) for r in j["runs"]))
+        self.assertEqual(read(os.path.join(j["dir"], "results.jsonl")), before)
+        j3, again = R2.add("t.jobpack.json", pack([chat(i, "writer") for i in range(1, 7)] + [chat(7, "scribe")]))
+        self.assertEqual((j3["id"], again, j3["removed"]), (j["id"], True, False))    # the file again: it is back
+
+    def test_retry_after_a_restart_reads_the_jobpack_kept_in_its_folder(self):
+        self.three()
+        self.w.cfg["status"] = 400
+        servers = [(self.w.url, "writer"), (self.s.url, "scribe"), (self.d.url, "judge")]
+        R = self.start([(self.w, "writer"), (self.s, "scribe"), (self.d, "judge")])
+        j = self.go(pack([chat(1, "writer"), chat(2, "scribe")]))
+        R.quit()
+        R2 = self.R = runner(cfg_with(servers))             # nothing of the job in memory: only its folder
+        R2.load_folder()
+        j2 = R2.jobs[j["id"]]
+        self.assertEqual((j2["state"], R2.retry_count(j2)), ("done", 1))
+        kept = os.path.join(j2["dir"], "jobpack.json")
+        raw = read(kept, "rb")
+        os.remove(kept)                                     # its file gone from its folder too: Retry says so
+        with self.assertRaises(jr.Bad) as e:
+            R2.act(j2["id"], "retry")
+        self.assertIn("its jobpack.json is not in its folder any more", str(e.exception))
+        self.assertEqual((j2["state"], R2.retry_count(j2)), ("done", 1))     # and nothing changed
+        with open(kept, "wb") as fh:
+            fh.write(raw)
+        self.w.cfg["status"] = 200
+        R2.act(j2["id"], "retry")
+        self.assertTrue(finish(R2, j2))
+        self.assertEqual(R2.counts(j2)["done"], 2)
+        self.one_each(j2)
+        st = json.loads(read(os.path.join(j2["dir"], "state.json")))
+        self.assertEqual((st["id"], len(st["retried"])), (j["id"], 1))
+
+    def test_a_job_made_by_14_is_retried(self):
+        """A folder as 1.4 left it (its state.json without kinds, picks or an id; its result lines without a kind): a
+        "*" job across two text servers and a decision server, stopped - the decision server's runs failed or skipped,
+        and two of the scribe's failed. Loaded by 1.5.1, the decision server is out of its plan at once; Retry sends
+        the scribe's two again and the decision server's runs leave the job."""
+        self.three()
+        out = os.path.join(jr.HERE, "out")
+        d = os.path.join(out, "old-star 2026-11-28 1400")
+        os.makedirs(d)
+        raw = pack([chat(i) for i in range(1, 5)], server="*", name="old-star")
+        sha = jr.hashlib.sha256(raw).hexdigest()
+        with open(os.path.join(d, "jobpack.json"), "wb") as fh:
+            fh.write(raw)
+        targets = [{"server": n, "key": self.key(f), "vision": False} for f, n in
+                   ((self.w, "writer"), (self.s, "scribe"), (self.d, "judge"))]
+        with open(os.path.join(d, "state.json"), "w") as fh:
+            json.dump({"name": "old-star", "title": "old-star 2026-11-28 1400", "file": "old-star.jobpack.json",
+                       "sha": sha, "state": "cancelled", "removed": False, "created": 1.0, "started": 2.0,
+                       "ended": 3.0, "description": "", "kind": "", "targets": targets, "checked": None,
+                       "cloud": {"requests": 0, "usd": 0.0, "costed": 0}}, fh)
+
+        def line(i, server, ok, err=""):
+            o = {"item": i, "id": "c%d" % i, "run": 1, "ok": ok, "server": server, "model": "example-12b.Q4_K_M.gguf",
+                 "reply": "Hello there." if ok else "", "finish_reason": "stop" if ok else None, "usage": {},
+                 "timings": {}, "first_token_s": 0.1, "total_s": 0.2, "params": {"max_tokens": 512}}
+            if err:
+                o["error"] = err
+            return json.dumps(o)
+        rows = [line(i, "writer", True) for i in range(1, 5)] + [line(1, "scribe", True), line(2, "scribe", True)]
+        rows += [line(3, "scribe", False, "the server said 500: the model is loading"),
+                 line(4, "scribe", False, "the server said 500: the model is loading"),
+                 line(1, "judge", False, "the server said 500: " + "This model is a decision model without text "
+                      "generation, use /v1/systemone")]
+        with open(os.path.join(d, "results.jsonl"), "w") as fh:
+            fh.write("\n".join(rows) + "\n")
+        R2 = self.R = runner(cfg_with([(self.w.url, "writer"), (self.s.url, "scribe"), (self.d.url, "judge")]))
+        R2.load_folder()
+        j = R2.jobs[sha[:12]]
+        c = R2.counts(j)
+        self.assertEqual((len(j["runs"]), c["done"], c["failed"], c["skipped"]), (12, 6, 3, 3))
+        R2.refresh_jobs()                                   # the judge's kind, known: out of the "*" plan
+        self.assertTrue(all(r.get("off") for r in j["runs"] if r["server"] == "judge"))
+        line_ = {x["task"]: x for x in R2.routes_view(j)}["chat"]
+        self.assertEqual(([v["name"] for v in line_["servers"]], line_["off"]), (["writer", "scribe"], ["judge"]))
+        st = json.loads(read(os.path.join(d, "state.json")))
+        self.assertEqual({t["server"]: t["kind"] for t in st["targets"]}["judge"], "decision")
+        n_writer = len(self.w.requests)
+        r = R2.act(j["id"], "retry")
+        self.assertEqual((r["again"], r["moved"], r["left"]), (2, 0, 4))
+        self.assertTrue(finish(R2, j))
+        c = R2.counts(j)
+        self.assertEqual((len(j["runs"]), c["done"], c["failed"], c["skipped"]), (8, 8, 0, 0))
+        self.assertEqual((len(self.w.requests), len(self.s.requests), self.d.requests), (n_writer, 2, []))
+        lines, summ = self.one_each(j)
+        self.assertEqual((len(lines), summ["runs"], summ["retries"]), (8, 8, 1))
+        self.assertIn("4 left the job", j["retry_words"])
+
+    @unittest.skipUnless(os.environ.get("JR_OLD_TOOL"), "JR_OLD_TOOL (1.4's llm_jobrunner.py)")
+    def test_a_job_made_by_14_itself_is_retried(self):
+        """1.4 itself runs a "*" job across a text server and a decision server (its chat requests there fail), and
+        is stopped; 1.5.1 loads its folder and retries it: the decision server's runs leave the job."""
+        spec = importlib.util.spec_from_file_location("jr14", os.environ["JR_OLD_TOOL"])
+        old = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(old)
+        self.assertEqual(old.VERSION, "1.4")
+        self.three()
+        old.set_home(jr.HERE)
+        old.CONNECT_S, old.PROBE_S, old.TICK_S, old.RETRY_S, old.BUSY_S = 2, 1, 0.2, (0.05, 0.05, 0.05), 0.1
+        servers = [(self.w.url, "writer"), (self.d.url, "judge")]
+        o = old.Runner(old.settings_check({"servers": [{"url": u, "name": n} for u, n in servers],
+                                           "output_dir": os.path.join(jr.HERE, "out")}))
+        for k in list(o.srv):
+            o.probe(k)
+        import threading
+        threading.Thread(target=o.monitor, daemon=True).start()
+        raw = pack([chat(i) for i in range(1, 4)], server="*", name="from-14")
+        oj, _ = o.add("from-14.jobpack.json", raw)
+        o.act(oj["id"], "start")
+        self.assertTrue(finish(o, oj, 60))
+        self.assertEqual({(r["server"], r["state"]) for r in oj["runs"]}, {("writer", "done"), ("judge", "failed")})
+        o.quit()
+        R = self.R = runner(cfg_with(servers))
+        R.load_folder()
+        j = R.jobs[oj["id"]]
+        R.refresh_jobs()
+        self.assertTrue(all(r.get("off") for r in j["runs"] if r["server"] == "judge"))
+        n = R.retry_count(j)
+        self.assertGreater(n, 0)
+        r = R.act(j["id"], "retry")
+        self.assertEqual(r["left"], n)
+        self.assertTrue(finish(R, j))
+        self.assertEqual({(r["server"], r["state"]) for r in j["runs"]}, {("writer", "done")})
+        self.one_each(j)
+
+
+class RunAgain(Base):
+    def test_a_new_job_from_the_same_file_with_its_picks(self):
+        self.three()
+        R = self.start([(self.w, "writer"), (self.s, "scribe"), (self.d, "judge")])
+        raw = pack([chat(1), chat(2), dict(DECIDE, id="d1")], server="*")
+        j, _ = R.add("m.jobpack.json", raw)
+        R.route(j["id"], "chat", [self.key(self.s)])        # picked before Start: scribe alone
+        self.go_on(j)
+        before = read(os.path.join(j["dir"], "results.jsonl"))
+        with self.assertRaises(jr.Bad):
+            R.act(j["id"], "retry")                         # nothing failed or skipped
+        r = R.act(j["id"], "again")
+        n = R.jobs[r["id"]]
+        self.assertEqual(r["id"], j["id"] + "-2")
+        self.assertNotEqual(n["dir"], j["dir"])
+        self.assertEqual(n["state"], "running")
+        self.assertEqual([p["server"] for p in n["picks"]["chat"]], ["scribe"])
+        self.assertTrue(finish(R, n))
+        self.assertEqual(sorted((r["kind"], r["server"], r["state"]) for r in n["runs"]),
+                         [("chat", "scribe", "done")] * 2 + [("systemone", "judge", "done")])
+        self.assertEqual(read(os.path.join(j["dir"], "results.jsonl")), before)  # the old job as it was
+        self.assertEqual((j["state"], R.counts(j)["done"]), ("done", 3))
+        self.assertIn("a new run of the file of", read(os.path.join(n["dir"], "run.log")))
+        again, _ = R.add("m.jobpack.json", raw)             # the file dropped again: the newest job of it
+        self.assertEqual(again["id"], n["id"])
+        R.quit()
+        R2 = self.R = runner(cfg_with([(self.w.url, "writer"), (self.s.url, "scribe"), (self.d.url, "judge")]))
+        R2.load_folder()                                    # both come back, each with its own id
+        self.assertEqual(sorted(x for x in R2.jobs), sorted([j["id"], n["id"]]))
+        self.assertEqual(R2.counts(R2.jobs[n["id"]])["done"], 3)
+
+
+class Picker(Base):
+    def test_a_change_while_it_runs_moves_its_runs_not_yet_sent(self):
+        self.three()
+        self.w.cfg["delay"] = 0.05
+        R = self.start([(self.w, "writer"), (self.s, "scribe"), (self.d, "judge")])
+        j, _ = R.add("p.jobpack.json", pack([chat(i, "writer") for i in range(1, 9)]))
+        R.act(j["id"], "start")
+        self.assertTrue(wait(lambda: R.counts(j)["done"] >= 2, 15))
+        self.assertTrue(next(x for x in R.state()["jobs"] if x["id"] == j["id"])["editable"])
+        R.route(j["id"], "chat", [self.key(self.s)])
+        self.assertTrue(finish(R, j))
+        by = {}
+        for r in j["runs"]:
+            by.setdefault(r["id"], []).append((r["server"], r["state"]))
+        self.assertEqual(sorted(by), ["c%d" % i for i in range(1, 9)])
+        self.assertTrue(all(len(v) == 1 and v[0][1] == "done" for v in by.values()), by)   # each task once
+        self.assertGreaterEqual(sum(1 for v in by.values() if v[0][0] == "scribe"), 4)
+        self.assertEqual(len(self.w.requests) + len(self.s.requests), 8)
+        self.assertIn("its servers: Chat tasks: scribe", read(os.path.join(j["dir"], "run.log")))
+
+    def test_its_last_moments_and_a_check_are_locked(self):
+        self.three()
+        self.w.cfg["delay"] = 0.3
+        R = self.start([(self.w, "writer"), (self.s, "scribe"), (self.d, "judge")])
+        j, _ = R.add("p.jobpack.json", pack([chat(1, "writer")]))
+        R.act(j["id"], "start")
+        self.assertTrue(wait(lambda: j["runs"][0]["state"] == "running"))
+        with self.assertRaises(jr.Bad) as e:                # its last run under way: nothing is left to route
+            R.route(j["id"], "chat", [self.key(self.s)])
+        self.assertEqual(str(e.exception), "its last runs are under way: nothing is left to route")
+        self.assertTrue(finish(R, j))
+        k = R.check_servers()
+        self.assertFalse(R.pickable(k))
+
+
+class Kinds(Base):
+    def test_a_kind_found_after_start_leaves_its_star_runs_out(self):
+        """The judge is taken as Text at first (its look says neither); the job starts with Pause while I play on,
+        so nothing is sent; Check servers' look then finds it a decision server: its "*" chat runs leave the job at
+        once, never sent and never counted, and the line no longer lists it."""
+        self.three(props_says=False, look_status=500)
+        R = self.start([(self.w, "writer"), (self.s, "scribe"), (self.d, "judge")])
+        self.assertEqual(R.kind_of(self.key(self.d)), ("text", "none"))
+        R.set_play(True)
+        j, _ = R.add("s.jobpack.json", pack([chat(i) for i in range(1, 4)], server="*"))
+        R.act(j["id"], "start")
+        self.assertEqual(len([r for r in j["runs"] if r["server"] == "judge"]), 3)
+        self.d.cfg["look_status"] = None
+        R.detect_now()                                      # as Check servers looks
+        self.assertEqual(R.kind_of(self.key(self.d)), ("decision", "route"))
+        self.assertEqual([r for r in j["runs"] if r["server"] == "judge"], [])
+        self.assertEqual(len(j["runs"]), 6)
+        line = {x["task"]: x for x in R.routes_view(j)}["chat"]
+        self.assertEqual([(v["name"], v["warn"]) for v in line["servers"]], [("writer", False), ("scribe", False)])
+        self.assertEqual({t["server"]: t["kind"] for t in j["targets"]}["judge"], "decision")
+        R.set_play(False)
+        self.assertTrue(finish(R, j))
+        self.assertEqual((R.counts(j)["done"], self.d.requests), (6, []))
+        self.assertIn("3 chat tasks left the job, never sent: judge is a decision model", read(os.path.join(j["dir"], "run.log")))
+
+    def test_a_picked_server_of_the_other_kind_keeps_its_warning_and_its_runs(self):
+        self.three()
+        R = self.start([(self.w, "writer"), (self.s, "scribe"), (self.d, "judge")])
+        j, _ = R.add("s.jobpack.json", pack([chat(1)], server="*"))
+        R.route(j["id"], "chat", [self.key(self.w), self.key(self.d)])
+        line = {x["task"]: x for x in R.routes_view(j)}["chat"]
+        self.assertEqual([(v["name"], v["warn"]) for v in line["servers"]], [("writer", False), ("judge", True)])
+        self.go_on(j)
+        self.assertEqual(sorted((r["server"], r["state"]) for r in j["runs"]), [("judge", "skipped"), ("writer", "done")])
+        line = {x["task"]: x for x in R.routes_view(j)}["chat"]
+        self.assertEqual([(v["name"], v["warn"]) for v in line["servers"]], [("writer", False), ("judge", True)])
+
+
+class RunningNow(Base):
+    def test_a_log_of_recent_runs_in_memory_only(self):
+        self.three()
+        self.s.cfg["status"] = 400
+        R = self.start([(self.w, "writer"), (self.s, "scribe"), (self.d, "judge")])
+        old = jr.RUNLOG_MAX
+        jr.RUNLOG_MAX = 5
+        try:
+            self.go(pack([chat(i, "writer") for i in range(1, 4)]), "a.jobpack.json")
+            j = self.go(pack([chat(6, "scribe"), chat(7, "judge"), dict(DECIDE, id="d1", server="judge")]), "b.jobpack.json")
+        finally:
+            jr.RUNLOG_MAX = old
+        v = R.runlog_view(0)
+        self.assertEqual(len(v["log"]), 5)                  # the newest, bounded
+        self.assertEqual(v["first"], v["log"][0]["n"])
+        by = {e["id"]: e for e in v["log"]}
+        self.assertEqual((by["c6"]["state"], by["c6"]["server"], by["c6"]["kind"]), ("failed", "scribe", "chat"))
+        self.assertIn("the server said 400", by["c6"]["why"])
+        self.assertEqual((by["c7"]["state"], by["c7"]["why"]), ("skipped", jr.WRONG_SERVER["chat"]))
+        self.assertEqual((by["d1"]["state"], by["d1"]["kind"], by["d1"]["jname"]), ("done", "systemone", j["title"]))
+        self.assertIsInstance(by["d1"]["total"], float)
+        self.assertEqual(R.runlog_view(v["v"])["log"], [])  # nothing new since
+        blob = json.dumps(v)
+        for bad in ("127.0.0.1", str(self.w.port), str(self.s.port), "hello", "C:/models", jr.HERE):
+            self.assertNotIn(bad, blob)                     # no address, no prompt, no path
+        self.assertEqual(sorted(os.listdir(j["dir"])), ["jobpack.json", "payloads.jsonl", "results.jsonl", "run.log",
+                                                       "state.json"])         # nothing of the log is written
+
+    def test_the_page_reads_it_with_what_streams_now(self):
+        servers = self.three()
+        self.h.write_settings({"servers": [{"url": f.url, "name": n} for f, n in servers],
+                               "output_dir": os.path.join(jr.HERE, "out")})
+        self.app = A = LiveApp(self.h)
+        st, b = A.post("/api/drop", {"name": "r.jobpack.json", "data": base64.b64encode(pack([chat(1, "writer")])).decode()})
+        A.post("/api/act", {"id": b["id"], "what": "start"})
+        self.assertTrue(finish(A.R, A.R.jobs[b["id"]]))
+        st, v = A.get("/api/live?since=0")
+        self.assertEqual(st, 200)
+        self.assertEqual(set(v), {"log", "first", "v", "live"})
+        self.assertEqual([(e["id"], e["state"], e["server"]) for e in v["log"]], [("c1", "done", "writer")])
+        st, v2 = A.get("/api/live?since=%d" % v["v"])
+        self.assertEqual(v2["log"], [])
+        st, r = A.post("/api/act", {"id": b["id"], "what": "again"})
+        self.assertEqual(st, 200, r)
+        self.assertTrue(finish(A.R, A.R.jobs[r["id"]]))
+        st, v3 = A.get("/api/live?since=%d" % v["v"])
+        self.assertEqual([(e["id"], e["jname"]) for e in v3["log"]], [("c1", A.R.jobs[r["id"]]["title"])])
+        st, x = A.post("/api/route", {"id": r["id"], "task": "chat", "back": True})
+        self.assertEqual((st, x["error"]), (400, "it is done, with nothing to retry: its servers are set"))
+
+
+if __name__ == "__main__":
+    unittest.main()

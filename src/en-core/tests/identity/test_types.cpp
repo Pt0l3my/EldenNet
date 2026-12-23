@@ -176,3 +176,60 @@ TEST_CASE("types.toml: its lints, in fixed words") {
   CHECK(fine->types().boss_scripted(10000050) == Scripted::None);
   CHECK(fine->types().boss_scripted(10010000) == Scripted::Unknown);
 }
+
+TEST_CASE("O193: the catalogue's [tags] words; a type's tags and a persona's among them") {
+  const std::string shipped = shipped_text("identity/types.toml");
+  const auto bad = [&](std::string_view from, std::string_view to) {
+    return problems_of(shipped_with({over("identity/types.toml", with_replaced(shipped, from, to))}));
+  };
+  // A type's tag must be a word of [tags].
+  CHECK(has_problem(bad("tags = { race = \"troll\" }", "tags = { race = \"giant\" }"),
+                    "type \"creature:troll\".tags.race: is no word of [tags].race"));
+  CHECK(has_problem(bad("race = [\"human\", \"demi_human\", \"troll\", \"living_jar\", \"half_wolf\", \"misbegotten\"]",
+                        "race = [\"human\", \"Human\"]"),
+                    "tags.race: must be a list of distinct words"));
+  CHECK(has_problem(bad("[tags]\n", "[tags]\ncreed = [\"none\"]\n"), "tags: has an unknown key \"creed\""));
+  // A persona's tags: words of the catalogue, or refused, naming the key.
+  const std::string boc = shipped_text("personas/boc.toml");
+  const auto boc_with = [&](std::string_view tags) {  // in place of his own tags (F1)
+    return with_replaced(boc, "tags = { race = \"demi_human\" }", "tags = " + std::string(tags));
+  };
+  auto fine = identity_of(shipped_with({over("personas/boc.toml", boc_with("{ race = \"demi_human\" }"))}));
+  REQUIRE_MESSAGE(fine.has_value(), (fine.has_value() ? std::string() : describe(fine.error().front())));
+  CHECK(has_problem(problems_of(shipped_with({over("personas/boc.toml", boc_with("{ faction = \"tailors\" }"))})),
+                    "tags.faction: is no word of identity/types.toml's [tags].faction (O193)"));
+}
+
+TEST_CASE("TagWords: the catalogue's [tags] read alone, the one reading TypeTable and the knowledge model share") {
+  const std::string shipped = shipped_text("identity/types.toml");
+  const auto file = [](std::string text) { return ContentFile{"identity/types.toml", std::move(text)}; };
+  const auto words = TagWords::parse(file(shipped));
+  REQUIRE_MESSAGE(words.has_value(), (words.has_value() ? std::string() : describe(words.error().front())));
+  const Identity id = loaded(builtin_content());
+  for (const std::string_view key : {"race", "faction"}) {
+    CAPTURE(key);
+    CHECK_FALSE(words->words(key).empty());
+    CHECK(std::ranges::equal(words->words(key), id.types().tag_words().words(key)));
+    for (const std::string& w : words->words(key)) CHECK(id.types().tag_word(key, w));
+  }
+  CHECK(words->has("race", "troll"));
+  CHECK(words->has("faction", "roundtable"));
+  CHECK_FALSE(words->has("race", "roundtable"));
+  CHECK_FALSE(words->has("creed", "troll"));
+  CHECK(words->words("creed").empty());
+  // Only [tags]' own errors: a type in error elsewhere in the file is TypeTable's to report.
+  CHECK(TagWords::parse(file(with_replaced(shipped, "tags = { race = \"troll\" }", "tags = { race = \"giant\" }")))
+            .has_value());
+  const auto unknown = TagWords::parse(file(with_replaced(shipped, "[tags]\n", "[tags]\ncreed = [\"none\"]\n")));
+  REQUIRE_FALSE(unknown.has_value());
+  CHECK(has_problem(unknown.error(), "tags: has an unknown key \"creed\""));
+  const std::string_view races = "race = [\"human\", \"demi_human\", \"troll\", \"living_jar\", \"half_wolf\", \"misbegotten\"]";
+  const auto twice = TagWords::parse(file(with_replaced(shipped, races, "race = [\"human\", \"human\"]")));
+  REQUIRE_FALSE(twice.has_value());
+  CHECK(has_problem(twice.error(), "tags.race: must be a list of distinct words"));
+  // A file with no [tags]: no words and no error; a file that is no TOML: its error.
+  const auto none = TagWords::parse(file("schema = 1\n"));
+  REQUIRE(none.has_value());
+  CHECK(none->words("race").empty());
+  CHECK_FALSE(TagWords::parse(file("[tags\n")).has_value());
+}

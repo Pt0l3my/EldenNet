@@ -82,7 +82,19 @@ struct ServiceOptions {
   // 0: one more than the providers' total concurrency, from 2 to 8, so that a reply always finds a worker from which
   // to take a provider's connection back from a background job. Fixed for the handle's life.
   int workers = 0;
+  // Keep each attempt's request body as it went out, for drain_bodies() (AI › Payloads, O183). Off, nothing is kept.
+  bool keep_bodies = false;
 };
+
+// An attempt's request body exactly as it went out (AI › Payloads, O183): the client's own serialised JSON, which
+// holds no key (a key goes in a header). Never logged.
+struct SentBody {
+  RequestId id = 0;
+  std::size_t attempt = 0;  // its place among the request's attempts, as the result's attempts list them
+  AttemptInfo info;         // its provider, model and body mode, as sent
+  std::string body;
+};
+inline constexpr std::size_t kSentBodiesKept = 64;  // bodies waiting for drain_bodies(); past it the oldest go
 
 struct ServiceStats {
   std::size_t queued = 0;   // accepted and waiting, those waiting after Busy included
@@ -112,6 +124,11 @@ class Service {
   // once once the handle has shut down and nothing is left.
   std::optional<LlmEvent> poll();
   std::size_t drain(std::vector<LlmEvent>& out);
+  // With keep_bodies, the bodies sent since the last call, oldest first, at most kSentBodiesKept (older ones are gone,
+  // counted in bodies_dropped()). Each body is kept before its attempt's first event is queued, so a reader that drains
+  // the events and then the bodies has every body of the attempts its events name.
+  std::size_t drain_bodies(std::vector<SentBody>& out);
+  [[nodiscard]] std::uint64_t bodies_dropped() const;
   std::optional<LlmEvent> wait(Millis timeout);
   // Called on the handle's own thread, never the caller's, whenever the event queue goes from empty to non-empty: keep
   // it short (set a flag, signal a condition). It may read events; it must not call set_notify. After set_notify

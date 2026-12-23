@@ -297,26 +297,37 @@ TEST_CASE("an answer a check withheld reads not shown, and the persona's own lin
   CHECK(only(calls).text.empty());
 }
 
-TEST_CASE("a reply's Recall line: kept apart for its trace, never its text; the regeneration's own replaces it") {
-  // O181: the conversation's note of the line the sanitizer dropped (an invented one), for the request whose answer
-  // counts; a late one of an earlier request, or one of a request the record does not know, changes nothing.
+TEST_CASE("a reply's Recall line is never kept in its row; requests() joins a row to its requests in order") {
+  // O181, O183: the conversation's note of the line the sanitizer dropped (an invented one) leaves the row as it was;
+  // AI › Payloads shows it in the whole answer, joined to the row by its requests.
   CallRecord calls;
   calls.note(sent_note(7, 1, 1), 1000);
+  const proto::CallRow before = only(calls);
   calls.note(CallNote{CallNote::What::RecallLine, 7, 1, 1, {}, {}, "an invented first check"}, 1100);
-  CHECK(only(calls).recall_line == "an invented first check");
-  CHECK(only(calls).text.empty());
-  calls.note(sent_note(8, 1, 1), 1400);  // the regeneration: its own line, if it writes one
-  CHECK(only(calls).recall_line.empty());
-  calls.note(CallNote{CallNote::What::RecallLine, 7, 1, 1, {}, {}, "late"}, 1450);
-  CHECK(only(calls).recall_line.empty());
-  calls.note(CallNote{CallNote::What::RecallLine, 8, 1, 1, {}, {}, "an invented second check"}, 1500);
-  calls.note(CallNote{CallNote::What::RecallLine, 99, 1, 1, {}, {}, "unknown"}, 1500);
+  CHECK(only(calls) == before);
+  calls.note(sent_note(8, 1, 1), 1400);  // the regeneration joins its reply's row
   calls.event(ended(8, ErrorClass::None, {}, 340, 20), 2400);
   calls.shown(1, 1, "A better answer.", 2500);
   const proto::CallRow& r = only(calls);
-  CHECK(r.recall_line == "an invented second check");
   CHECK(r.text == "A better answer.");  // the displayed text is the pages' alone
   CHECK(r.outcome == CallOutcome::Shown);
+  CHECK(calls.requests(r.id) == std::vector<proto::RequestId>{7, 8});
+  CHECK(calls.requests(r.id + 1).empty());  // a row the record does not hold
+}
+
+TEST_CASE("an NPC's own lines: one row each, an own-initiative line's, never joined to another") {
+  // The core's note of an own line carries no conversation (conv 0, reply 0): each is a call of its own.
+  CallRecord calls;
+  calls.note(CallNote{CallNote::What::Sent, 21, 0, 0, "bark_live", "Old Lamplighter", {}}, 1000);
+  calls.note(CallNote{CallNote::What::Sent, 22, 0, 0, "bark_live", "Old Lamplighter", {}}, 9000);
+  REQUIRE(calls.view().rows.size() == 2);
+  for (const proto::CallRow& r : calls.view().rows) {
+    CHECK(r.purpose == CallPurpose::OwnInitiative);
+    CHECK(r.speaker == "Old Lamplighter");
+    CHECK(calls.requests(r.id).size() == 1);
+  }
+  CHECK(calls.requests(calls.view().rows[0].id) == std::vector<proto::RequestId>{22});  // newest first
+  CHECK(calls.view().usage.own_initiative_hour == 2);
 }
 
 TEST_CASE("the self-test, the model lists and a profile draft: answered, each by its purpose") {

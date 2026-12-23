@@ -1,0 +1,33 @@
+# The library: peoples / sorcerers (proposal 0006 §3; B9, peoples apart and the land at war). Our own words, written
+# from the research note docs/authoring/lore/peoples/sorcerers.md and never from the game's text. The sorcerers as the
+# land sees them are spoiler 0; why the academy shut is spoiler 1 and waits until the journey is under way (one Great
+# Rune held), with no house named. The craft itself is powers/sorcery's, and the academy on its rock is
+# places/liurnia's. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.peoples.sorcerers.academy_folk"
+audience = ["kind:sorcery", "kind:learned", "home:liurnia", "home:raya_lucaria", "kind:folk~rumour"]
+subjects = ["region:raya_lucaria", "region:liurnia", "npc:sellen"]
+when    = ["true"]
+spoiler = 0
+topics  = ["sorcerer", "scholar", "student of the academy"]
+see     = ["lore.powers.sorcery.glintstone", "lore.places.liurnia.lake_country"]
+src     = ["lore-note:peoples.sorcerers.academy_folk"]
+content = "base"
+drafted = "assisted"
+review  = "B9-peoples-apart"
+text    = "The academy trains sorcerers, and its gates are shut to strangers."
+
+  [[entry.part]]
+  id      = "crowns"
+  topics  = ["stone crown", "stone head", "stone mask"]
+  text    = "Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong to."
+
+  # Tells of the lake country's war, so it waits until the journey is under way: one Great Rune held.
+  [[entry.part]]
+  id      = "shut"
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["academy's knights", "royal house of the lake", "why the academy shut"]
+  text    = "The academy shut its gates when the war began, and its own knights fought the royal house of the lake."

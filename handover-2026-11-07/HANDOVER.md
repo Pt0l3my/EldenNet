@@ -158,6 +158,9 @@ copied here. In the Jobrunner documents, the name of the owner's local model-ser
 server aliases were replaced with generic words or placeholders, since the owner's local set-up stays out of the
 repository.
 
+*2026-12-20:* the `jobrunner/` folder is removed at the owner's request: the LLM Jobrunner and its documents live only on
+its own branch in the owner's private repository. Its three files above stay in this repository's history.
+
 **Not here, by design**: the third-party copies read during the design (SkyrimNet's files, the Jobrunner 1.2 bundle,
 Magelight UI and others) and the owner's reference screenshots; the owner can supply them again, and they go in their
 own folders outside the repositories (§5). GraceUI's mock screenshots are not kept either: its `mock/build/shoot.js`

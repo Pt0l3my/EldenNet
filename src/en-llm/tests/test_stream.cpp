@@ -136,6 +136,7 @@ TEST_CASE("assembler: deltas, the finish reason, usage, logprobs and [DONE]") {
   CHECK(r.usage().completion_tokens == 9);
   CHECK(r.usage().cached_tokens == 640);
   CHECK(r.saw_reasoning());
+  CHECK(r.reasoning() == "hidden thoughts");  // kept apart, exactly as it came (AI › Payloads, O183)
   REQUIRE(r.logprobs().size() == 1);
   CHECK(r.logprobs()[0].top.size() == 2);
   CHECK(r.logprobs()[0].top[1].token == "Hail");
@@ -257,4 +258,19 @@ TEST_CASE("credentials: their shapes redacted, every other word, space and line 
   const std::string msg = describe_error_body(R"({"error": {"message": "two\nlines sk-x"}})", 400);
   CHECK(msg.find('\n') == std::string::npos);
   CHECK(msg.find("<redacted>") != std::string::npos);
+}
+
+TEST_CASE("assembler: every reasoning field kept in order, cut at kReasoningMaxBytes at a character's start") {
+  ReplyAssembler r;
+  r.on_event_data(json{{"choices", {{{"delta", {{"reasoning_content", "first, "}}}}}}}.dump());
+  r.on_event_data(json{{"choices", {{{"delta", {{"thinking", "then\nsecond"}, {"content", "Hi."}}}}}}}.dump());
+  CHECK(r.reasoning() == "first, then\nsecond");
+  CHECK(r.text() == "Hi.");
+  ReplyAssembler big;
+  std::string e_acute(en::proto::kReasoningMaxBytes, 'x');
+  e_acute.replace(en::proto::kReasoningMaxBytes - 1, 1, "\xC3\xA9");  // a two-byte character across the cap
+  big.on_event_data(json{{"choices", {{{"delta", {{"reasoning", e_acute}}}}}}}.dump());
+  CHECK(big.reasoning().size() == en::proto::kReasoningMaxBytes - 1);
+  big.on_event_data(json{{"choices", {{{"delta", {{"reasoning", "more"}}}}}}}.dump());
+  CHECK(big.reasoning().size() == en::proto::kReasoningMaxBytes - 1 + 1);  // filled to the cap, never past it
 }

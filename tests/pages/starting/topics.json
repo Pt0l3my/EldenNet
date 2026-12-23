@@ -307,7 +307,7 @@
         "title": "Troubleshooting"
       },
       {
-        "headings": "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · By hand · Turning content off · Writing well · Not in this version · See also",
+        "headings": "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · By hand · Turning content off · What characters know · Writing well · Not in this version · See also",
         "id": "writing-content",
         "title": "Writing content"
       },
@@ -850,6 +850,19 @@
       {
         "id": "disposition",
         "label": "Disposition"
+      }
+    ],
+    "rows": []
+  },
+  "payloads": {
+    "columns": [
+      {
+        "id": "call",
+        "label": "Call"
+      },
+      {
+        "id": "detail",
+        "label": "Speaker, model and outcome"
       }
     ],
     "rows": []

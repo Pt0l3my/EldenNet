@@ -1,0 +1,13 @@
+# Invented fixture lore (tests only, never shipped): a drift that exists in no game. Our own words. A place entry may
+# open on its own region as well as on progress (O198).
+schema = 1
+
+[[entry]]
+id      = "lore.places.snowfield.test_drift"
+when    = ["runes >= 2", "region('snowfield')"]
+spoiler = 1
+topics  = ["drift", "snow"]
+src     = ["lore-note:test.drift"]
+drafted = "hand"
+review  = "fixture"
+text    = "A drift of snow lies across the far field, and nothing crosses it."

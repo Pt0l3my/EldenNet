@@ -166,7 +166,51 @@ constexpr std::uint32_t kCameraMenu = (1u << 1) | (1u << 2) | (1u << 3);
 constexpr std::uint32_t kCameraMounted = (1u << 4) | (1u << 5);
 constexpr std::uint32_t kCameraSummoned = 1u << 11, kCameraInvaded = 1u << 12;
 constexpr std::uint32_t kCameraBefore = 0x3FF;                                   // phases 0 to 9
+// The twenty-sixth round (the sets). Its marks: 1 the load, 2 standing in the open, 3 to 6 the ends of the
+// camera's four steps, 7 the spirit summoned, 8 the end of the stay beside it, 9 rested and stood up (the spirit
+// gone), 10 the end of the stand after it, 11 mounted, 12 and 13 the two talks, 14 the invader met, 15 the end of
+// the stay near it. A phase is its mark less one. The characters manager's whole object is copied as windows,
+// once in each of eight phases: the two stands without a spirit (0, 1), the spirit's (6), the stand after it
+// (8), mounted (10), the two talks (11, 12) and the invader's (13).
+constexpr std::uint32_t kSetsMarks = 15;
+constexpr std::uint32_t kSetsStates = 0x7FFF;                                    // phases 0 to 14
+constexpr std::uint32_t kSetsQuiet = (1u << 0) | (1u << 1) | (1u << 8);          // no spirit, at the grace
+constexpr std::uint32_t kSetsSummoned = 1u << 6, kSetsMounted = 1u << 10, kSetsInvaded = 1u << 13;
+constexpr std::uint32_t kSetsTalk = (1u << 11) | (1u << 12);
+constexpr std::uint32_t kSetsFar = kSetsQuiet | kSetsSummoned | kSetsMounted | kSetsTalk | kSetsInvaded;
+constexpr std::uint32_t kSetsWindows = 4;                                        // the far windows' group
+constexpr std::uint32_t kSetsWindow = 0x2000, kSetsWindowCount = 16;             // 128 KiB of the manager's object
 constexpr std::uint32_t kNoGroup = 99;  // a pattern kept for its place in the report's words, tried on nothing
+// The twenty-seventh round's plan ("the talk", plan 9): twelve marks, a phase each. 0 the stand in the Hold; 1 the
+// talk with the first NPC, 2 the stand after it; 3 the talk with the second, 4 the stand after it; 5 the first NPC
+// again with the subtitles off; 6 the spot where spirits can be called, with none; 7 the spirit there; 8 the same
+// spot once it has gone; 9 outside the church; 10 the invader; 11 after the stay near it (nothing copied). The
+// characters manager's whole object is copied as windows from the spirit's spot on.
+constexpr std::uint32_t kTalkMarks = 12;
+constexpr std::uint32_t kTalkStates = 0x7FF;                                     // phases 0 to 10
+constexpr std::uint32_t kTalkOn = (1u << 1) | (1u << 3) | (1u << 5);
+constexpr std::uint32_t kTalkFirst = (1u << 1) | (1u << 5);                      // the first NPC's two talks
+constexpr std::uint32_t kTalkQuiet = (1u << 0) | (1u << 2) | (1u << 4);          // the stands in the Hold
+constexpr std::uint32_t kTalkSummoned = 1u << 7, kTalkNoSpirit = (1u << 6) | (1u << 8);
+constexpr std::uint32_t kTalkInvaded = 1u << 10, kTalkChurch = 1u << 9;
+constexpr std::uint32_t kTalkFar = kTalkNoSpirit | kTalkSummoned | kTalkChurch | kTalkInvaded;
+// Our own numbers for two places (2.7.2.0, the twenty-sixth round's leads): in the menus' object the number that
+// stood through both talks; and, counted from the characters manager's pointer to the set of players, the two
+// words that differed with a spirit out.
+constexpr std::uint32_t kTalkNumberAt = 0x90;
+// The twenty-eighth round's plan ("the voice", plan 10): fifteen marks. Its spans, by the marks passed: 1 the stand
+// on the tester's spot; 2, 4, 6 the talks with the first NPC, the second and the first again, each between the
+// tester's two marks of it, and 3, 5, 7 the stands after them; 8 and 10 the first NPC and the second with the
+// subtitles off, 9 and 11 the stands after; 12 the spirit's spot with none, 13 with the spirits, 14 without again.
+// The follow's looks run from the first mark to some ten seconds after the eleventh.
+constexpr std::uint32_t kVoiceMarks = 15;
+constexpr std::array<lodestar::FollowSeek::Talk, 5> kVoiceTalks = {{{2, 0}, {4, 1}, {6, 0}, {8, 0}, {10, 1}}};
+constexpr std::uint32_t kVoiceQuiet = (1u << 1) | (1u << 3) | (1u << 5) | (1u << 7) | (1u << 9) | (1u << 11);
+constexpr std::uint32_t kVoiceMuted = (1u << 8) | (1u << 10);  // the talks held with the subtitles off
+constexpr std::uint32_t kVoiceLearnSpan = 8, kVoiceLastSpan = 11;
+// Our own number (2.7.2.0, the twenty-seventh round's lead): what a subtitle's state byte reads while it is shown.
+constexpr std::uint32_t kSubtitleShown = 3;
+constexpr std::uint32_t kListsValueA = 0xD0, kListsValueB = 0xE8;
 constexpr std::size_t kTourSheetNumbers = 512;  // the sheet's numbers told an object: they are not this round's aim
 
 // The DLL's own bytes on its heap (alloc_count.cpp, the probe build's).
@@ -316,6 +360,22 @@ class Body final : public en::gal::TaskBody {
     }
     if (auto* handles = handles_.load(std::memory_order_acquire); handles != nullptr && handles->due(quiet_.now_us())) {
       handles->step(gt, reader_, quiet_.now_us());
+    }
+    // The twenty-sixth round's look at the set of players, once a second, a few copies a step.
+    if (auto* players = players_.load(std::memory_order_acquire); players != nullptr && players->due(quiet_.now_us())) {
+      players->step(gt, reader_, quiet_.now_us());
+    }
+    // The twenty-seventh round's two: the talk (the menus' first bytes four times a second, and the search for the
+    // line's text while a line is spoken and no longer), and the look at the manager's other lists.
+    if (auto* talk = talk_.load(std::memory_order_acquire); talk != nullptr && talk->due(quiet_.now_us())) {
+      talk->step(gt, reader_, quiet_.now_us());
+    }
+    if (auto* lists = lists_.load(std::memory_order_acquire); lists != nullptr && lists->due(quiet_.now_us())) {
+      lists->step(gt, reader_, quiet_.now_us());
+    }
+    // The twenty-eighth round's follow: one look twice a second, whole within this step (some sixty copies).
+    if (auto* follow = follow_.load(std::memory_order_acquire); follow != nullptr && follow->due(quiet_.now_us())) {
+      follow->step(gt, reader_, quiet_.now_us());
     }
     auto* slots = slots_.load(std::memory_order_acquire);
     auto* members = members_.load(std::memory_order_acquire);
@@ -524,6 +584,7 @@ class Body final : public en::gal::TaskBody {
         // layout: one copy of each at the layout's size, every two seconds, as the survey's own passes.
         world_at_us_ = frame.qpc_now_us;
         world_fields_now_ = world_fields_.load(std::memory_order_acquire) && !world_fields_now_;
+        backend->set_summons(world_summons_.load(std::memory_order_acquire));
         world_frame(backend->world_alone(gt, world_fields_now_));
 
       }
@@ -555,6 +616,32 @@ class Body final : public en::gal::TaskBody {
   void set_fields(lodestar::FieldWatch* fields) noexcept { fields_.store(fields, std::memory_order_release); }
   void set_camera(lodestar::CameraSeek* camera) noexcept { camera_.store(camera, std::memory_order_release); }
   void set_handles(lodestar::HandleSeek* handles) noexcept { handles_.store(handles, std::memory_order_release); }
+  void set_camera_watch(lodestar::CameraWatch* watch) noexcept { camera_watch_.store(watch, std::memory_order_release); }
+  void set_players(lodestar::SetSeek* players) noexcept { players_.store(players, std::memory_order_release); }
+  void set_lists(lodestar::ListsSeek* lists) noexcept { lists_.store(lists, std::memory_order_release); }
+  void set_talk(lodestar::TalkSeek* talk) noexcept { talk_.store(talk, std::memory_order_release); }
+  void set_follow(lodestar::FollowSeek* follow) noexcept { follow_.store(follow, std::memory_order_release); }
+  // The summoned spirits through the layout and the subtitles' two states so far, for T1 (copies, under the lock
+  // T2 only ever tries): kinds never seen are left out.
+  [[nodiscard]] lodestar::SummonsFound summons_read() const {
+    const std::lock_guard<std::mutex> lock(world_mutex_);
+    lodestar::SummonsFound out = summons_shared_;
+    for (auto* kinds : {&out.groups, &out.counts, &out.head_kinds, &out.slot_kinds}) {
+      std::erase_if(*kinds, [](const lodestar::KindTold& k) { return k.sightings == 0; });
+    }
+    return out;
+  }
+  [[nodiscard]] std::array<std::vector<lodestar::KindTold>, 2> subtitles_read() const {
+    const std::lock_guard<std::mutex> lock(world_mutex_);
+    std::array<std::vector<lodestar::KindTold>, 2> out = {subtitle_shared_[0], subtitle_shared_[1]};
+    for (auto& kinds : out) std::erase_if(kinds, [](const lodestar::KindTold& k) { return k.sightings == 0; });
+    return out;
+  }
+  // The ride state's values so far, for T1 (a copy, under the lock T2 only ever tries).
+  [[nodiscard]] std::vector<lodestar::KindTold> rides_read() const {
+    const std::lock_guard<std::mutex> lock(world_mutex_);
+    return rides_shared_;
+  }
   // The near characters' types so far, for T1 (a copy, under the lock T2 only ever tries).
   [[nodiscard]] std::vector<lodestar::KindTold> kinds_read() const {
     const std::lock_guard<std::mutex> lock(world_mutex_);
@@ -581,6 +668,8 @@ class Body final : public en::gal::TaskBody {
   void world_mark() noexcept { world_marks_.fetch_add(1, std::memory_order_release); }
   // Whether the world reader's frames also read the list's characters' other fields (the survey's plan).
   void set_world_fields(bool on) noexcept { world_fields_.store(on, std::memory_order_release); }
+  // The summoned spirits' list through the layout: read only in the plan that asks for it.
+  void set_world_summons(bool on) noexcept { world_summons_.store(on, std::memory_order_release); }
   // Whether the scans with a step to themselves leave every other step to the searches that share one.
   void set_fair(bool on) noexcept { fair_.store(on, std::memory_order_release); }
   // What the world reader's frames gave so far, for T1 (a copy, under the lock T2 only ever tries).
@@ -623,6 +712,11 @@ class Body final : public en::gal::TaskBody {
   std::atomic<lodestar::FieldWatch*> fields_{nullptr};
   std::atomic<lodestar::CameraSeek*> camera_{nullptr};
   std::atomic<lodestar::HandleSeek*> handles_{nullptr};
+  std::atomic<lodestar::CameraWatch*> camera_watch_{nullptr};
+  std::atomic<lodestar::SetSeek*> players_{nullptr};
+  std::atomic<lodestar::ListsSeek*> lists_{nullptr};
+  std::atomic<lodestar::TalkSeek*> talk_{nullptr};
+  std::atomic<lodestar::FollowSeek*> follow_{nullptr};
   std::atomic<std::uint64_t> busy_ms_{0};
   std::uint64_t busy_us_ = 0;
   std::atomic<en::gal::ErBackend*> backend_{nullptr};
@@ -673,6 +767,8 @@ class Body final : public en::gal::TaskBody {
         world_level_prev_ = a.level;
       }
       if (a.name_units) {
+        // The talk's search passes over text as long as the name: no place's lengths are to tell it.
+        if (auto* talk = talk_.load(std::memory_order_acquire)) talk->pass_over(*a.name_units);
         ++w.name_frames;
         if (world_name_prev_ && *world_name_prev_ != *a.name_units) ++w.name_changes;
         world_name_prev_ = a.name_units;
@@ -726,9 +822,62 @@ class Body final : public en::gal::TaskBody {
       ++w.open_frames;
       w.open_set_by[span] += *a.open_kinds != 0 ? 1 : 0;
     }
+    // The subtitles' two states through the layout (the twenty-eighth round): states of the game's own, by value.
+    if (a.subtitle_talk) subtitle_[0].note(*a.subtitle_talk, span);
+    if (a.subtitle_event) subtitle_[1].note(*a.subtitle_event, span);
+    // The summoned spirits through the layout (the twenty-eighth round): counts by span. Where each one stands
+    // is compared with the main player's place here and goes no further.
+    if (a.summons) {
+      const en::gal::ErBackend::WorldAlone::SummonsRead& s = *a.summons;
+      lodestar::SummonsFound& f = summons_local_;
+      ++f.frames;
+      ++f.frames_by[span];
+      f.list_by[span] += s.list ? 1 : 0;
+      f.not_chr_by[span] += s.not_chr != 0 ? 1 : 0;
+      f.refused_by[span] += s.failed ? 1 : 0;
+      if (s.groups) summon_kinds_[0].note(*s.groups, span);
+      if (s.count) summon_kinds_[1].note(*s.count, span);
+      std::uint32_t in_slots = 0;
+      bool head = false;
+      for (std::uint32_t i = 0; i < s.n; ++i) {
+        const en::gal::ErBackend::WorldAlone::SummonOne& one = s.ones[i];
+        head = head || one.head;
+        in_slots += one.head ? 0 : 1;
+        if (one.has_type) summon_kinds_[one.head ? 2 : 3].note(one.type, span);
+        if (!one.pos || !a.pos) continue;
+        const float dx = (*one.pos)[0] - (*a.pos)[0], dy = (*one.pos)[1] - (*a.pos)[1], dz = (*one.pos)[2] - (*a.pos)[2];
+        const float d2 = dx * dx + dy * dy + dz * dz;
+        if (one.head) {
+          ++(d2 <= 900.0f ? f.head_near_by : f.head_far_by)[span];
+        } else {
+          ++(d2 <= 900.0f ? f.near_by : f.far_by)[span];
+        }
+      }
+      f.head_by[span] += head ? 1 : 0;
+      f.slots_by[span] += in_slots != 0 ? 1 : 0;
+      f.most_by[span] = std::max(f.most_by[span], in_slots);
+    }
     // The near characters' types, in a frame that read their fields: each value's sightings by span; and the ones
     // whose type is not the commonest so far handed to the search for where the game lists them.
     if (a.fields) {
+      // The near characters' ids and addresses for the follow's comparison (the twenty-eighth round), likewise.
+      if (auto* follow = follow_.load(std::memory_order_acquire)) {
+        std::array<lodestar::FollowSeek::Near, lodestar::FollowSeek::kMaxNear> nears{};
+        std::size_t near_n = 0;
+        for (std::uint32_t i = 0; i < a.near_one_n && near_n < nears.size(); ++i) {
+          nears[near_n++] = {a.near_ones[i].handle, a.near_ones[i].at, a.near_ones[i].entity, a.near_ones[i].param};
+        }
+        follow->nearby(std::span<const lodestar::FollowSeek::Near>(nears.data(), near_n));
+      }
+      // The near characters' ids for the talk's comparison (the twenty-seventh round): they stay in the round.
+      if (auto* talk = talk_.load(std::memory_order_acquire)) {
+        std::array<lodestar::TalkSeek::Near, lodestar::TalkSeek::kMaxNear> nears{};
+        std::size_t near_n = 0;
+        for (std::uint32_t i = 0; i < a.near_one_n && near_n < nears.size(); ++i) {
+          nears[near_n++] = {a.near_ones[i].handle, a.near_ones[i].entity, a.near_ones[i].param};
+        }
+        talk->nearby(std::span<const lodestar::TalkSeek::Near>(nears.data(), near_n), quiet_.now_us());
+      }
       for (std::uint32_t i = 0; i < a.near_one_n; ++i) {
         if (!a.near_ones[i].has_type) continue;
         std::size_t at = 0;
@@ -772,6 +921,14 @@ class Body final : public en::gal::TaskBody {
       if (w.ride_values < world_ride_values_.size() && std::find(world_ride_values_.begin(), end, *a.ride) == end) {
         world_ride_values_[w.ride_values++] = *a.ride;
       }
+      // Its values by span (the twenty-sixth round; the owner allowed the numbers): a state of the game's own.
+      std::size_t at = 0;
+      while (at < ride_n_ && rides_[at].value != *a.ride) ++at;
+      if (at == ride_n_ && ride_n_ < rides_.size()) rides_[ride_n_++].value = *a.ride;
+      if (at < ride_n_) {
+        ++rides_[at].sightings;
+        ++rides_[at].by[span];
+      }
     }
     w.state_frames += a.state ? 1 : 0;
     w.slot_frames += a.save_slot && *a.save_slot >= 0 ? 1 : 0;
@@ -791,6 +948,10 @@ class Body final : public en::gal::TaskBody {
       // up to the eleventh): it reads nothing before or after them.
       if (auto* camera = camera_.load(std::memory_order_acquire); camera != nullptr && span >= 7 && span <= 10) {
         camera->position(*a.pos, quiet_.now_us());
+      }
+      // The camera as the reader read it through the layout (the twenty-sixth round), with this frame's position.
+      if (auto* watch = camera_watch_.load(std::memory_order_acquire); watch != nullptr && a.camera) {
+        watch->look(a.camera->matrix, a.camera->fov, a.camera->aspect, *a.pos);
       }
       ++w.pos_frames;
       if (world_prev_ok_ && world_prev_span_ == span) {
@@ -941,10 +1102,32 @@ class Body final : public en::gal::TaskBody {
     world_shared_.ride_frames = w.ride_frames;
     world_shared_.ride_values = w.ride_values;
     world_shared_.open_frames = w.open_frames;
+    {
+      const lodestar::SummonsFound& f = summons_local_;
+      lodestar::SummonsFound& to = summons_shared_;
+      to.frames = f.frames;
+      for (const auto by : {&lodestar::SummonsFound::frames_by, &lodestar::SummonsFound::list_by,
+                            &lodestar::SummonsFound::head_by, &lodestar::SummonsFound::slots_by,
+                            &lodestar::SummonsFound::most_by, &lodestar::SummonsFound::not_chr_by,
+                            &lodestar::SummonsFound::refused_by,
+                            &lodestar::SummonsFound::near_by, &lodestar::SummonsFound::far_by,
+                            &lodestar::SummonsFound::head_near_by, &lodestar::SummonsFound::head_far_by}) {
+        std::copy((f.*by).begin(), (f.*by).end(), (to.*by).begin());
+      }
+      summon_kinds_[0].copy_to(to.groups);
+      summon_kinds_[1].copy_to(to.counts);
+      summon_kinds_[2].copy_to(to.head_kinds);
+      summon_kinds_[3].copy_to(to.slot_kinds);
+      subtitle_[0].copy_to(subtitle_shared_[0]);
+      subtitle_[1].copy_to(subtitle_shared_[1]);
+    }
     for (std::size_t i = 0; i < kinds_.size(); ++i) {
       kinds_shared_[i].value = kinds_[i].value;
       kinds_shared_[i].sightings = i < kind_n_ ? kinds_[i].sightings : 0;
       std::copy(kinds_[i].by.begin(), kinds_[i].by.end(), kinds_shared_[i].sightings_by.begin());
+      rides_shared_[i].value = rides_[i].value;
+      rides_shared_[i].sightings = i < ride_n_ ? rides_[i].sightings : 0;
+      std::copy(rides_[i].by.begin(), rides_[i].by.end(), rides_shared_[i].sightings_by.begin());
     }
     for (const auto by : {&lodestar::WorldRead::self_frames_by, &lodestar::WorldRead::self_dead_by,
                           &lodestar::WorldRead::self_block_changes_by, &lodestar::WorldRead::calls_by,
@@ -990,6 +1173,7 @@ class Body final : public en::gal::TaskBody {
   }
   std::uint64_t world_at_us_ = 0;
   std::atomic<bool> world_fields_{false};
+  std::atomic<bool> world_summons_{false};
   std::atomic<bool> fair_{false};
   bool yield_turn_ = false;
   std::optional<std::uint32_t> world_level_prev_, world_name_prev_;  // this thread's alone, never told
@@ -1000,8 +1184,52 @@ class Body final : public en::gal::TaskBody {
     std::uint32_t value = 0, sightings = 0;
     std::array<std::uint32_t, lodestar::WorldRead::kSpans> by{};
   };
+  // A few values of a state of the game's own, each with its sightings by span (this thread's), and their copy
+  // into a list sized beforehand (under world_mutex_). A ninth value is not kept.
+  struct KindSet {
+    std::array<KindSlot, 8> slots{};
+    std::size_t n = 0;
+    void note(std::uint32_t value, std::size_t span) noexcept {
+      std::size_t at = 0;
+      while (at < n && slots[at].value != value) ++at;
+      if (at == n) {
+        if (n == slots.size()) return;
+        slots[n++].value = value;
+      }
+      ++slots[at].sightings;
+      ++slots[at].by[span];
+    }
+    void copy_to(std::vector<lodestar::KindTold>& to) const noexcept {
+      for (std::size_t i = 0; i < slots.size() && i < to.size(); ++i) {
+        to[i].value = slots[i].value;
+        to[i].sightings = i < n ? slots[i].sightings : 0;
+        std::copy(slots[i].by.begin(), slots[i].by.end(), to[i].sightings_by.begin());
+      }
+    }
+  };
+  static lodestar::SummonsFound sized_summons() {
+    lodestar::SummonsFound f;
+    for (const auto by : {&lodestar::SummonsFound::frames_by, &lodestar::SummonsFound::list_by,
+                          &lodestar::SummonsFound::head_by, &lodestar::SummonsFound::slots_by,
+                          &lodestar::SummonsFound::most_by, &lodestar::SummonsFound::not_chr_by,
+                            &lodestar::SummonsFound::refused_by,
+                          &lodestar::SummonsFound::near_by, &lodestar::SummonsFound::far_by,
+                          &lodestar::SummonsFound::head_near_by, &lodestar::SummonsFound::head_far_by}) {
+      (f.*by).assign(lodestar::WorldRead::kSpans, 0);
+    }
+    f.groups = f.counts = f.head_kinds = f.slot_kinds = sized_kinds();
+    return f;
+  }
+  std::array<KindSet, 2> subtitle_{};      // the talk's subtitle, the event's
+  std::array<KindSet, 4> summon_kinds_{};  // the two counts, the start's types, the slots' types
+  lodestar::SummonsFound summons_local_ = sized_summons();   // this thread's (its kinds are in summon_kinds_)
+  lodestar::SummonsFound summons_shared_ = sized_summons();  // under world_mutex_
+  std::array<std::vector<lodestar::KindTold>, 2> subtitle_shared_ = {sized_kinds(), sized_kinds()};  // likewise
   std::array<KindSlot, 8> kinds_{};
   std::size_t kind_n_ = 0;
+  std::array<KindSlot, 8> rides_{};
+  std::size_t ride_n_ = 0;
+  std::vector<lodestar::KindTold> rides_shared_ = sized_kinds();  // under world_mutex_
   std::vector<lodestar::KindTold> kinds_shared_ = sized_kinds();  // under world_mutex_
   std::array<std::uint32_t, 8> world_ride_values_{};
   bool world_fields_now_ = false;                     // this thread's: the last frame read the fields
@@ -1102,6 +1330,7 @@ class Round {
     add_named();
     body_ = new Body(*s_.sys, *trial_);
     body_->set_world_fields(plan_ != w::kPlanRounds);
+    body_->set_world_summons(plan_ == w::kPlanVoice);
     body_->set_fair(watch_like());
     began_us_ = s_.sys->now_us();
     own_start_ = own_bytes();
@@ -1513,8 +1742,18 @@ class Round {
                             values, true});
       }
     };
-    const bool camera_plan = plan_ == w::kPlanCamera;
-    if (camera_plan) {
+    const bool voice = plan_ == w::kPlanVoice;
+    const bool camera_plan = plan_ == w::kPlanCamera || plan_ == w::kPlanSets || plan_ == w::kPlanTalk || voice;
+    if (voice) {
+      // The twenty-eighth round: the open kinds and the four bytes of state beside them (the subtitles' two among
+      // them), with the times of their changes; the count of loading screens. Nothing of the main player's.
+      statics_of(roles::Item::Menus, {0x1C, kTalkNumberAt}, true);
+      statics_of(roles::Item::Loading, {0x44}, false);
+    } else if (plan_ == w::kPlanTalk) {
+      // The twenty-seventh round: the talk's number beside the open kinds (the owner allowed its values).
+      statics_of(roles::Item::Menus, {0x1C, kTalkNumberAt, 0xAC}, true);
+      statics_of(roles::Item::Loading, {0x44}, false);
+    } else if (camera_plan) {
       // The twenty-fifth round: the menus' open kinds and the main menu's own state; the count; and the ride
       // state's lead with the two fields that fitted both mounts beside it, and the one that proved wrong.
       statics_of(roles::Item::Menus, {0x1C, 0xAC}, true);
@@ -1523,7 +1762,7 @@ class Round {
       statics_of(roles::Item::Menus, {0x1C, 0xA4, 0xAC}, true);
       statics_of(roles::Item::Loading, {0x44, 0xD0}, false);
     }
-    if (chars && *chars >= base && main != nullptr) {
+    if (!voice && chars && *chars >= base && main != nullptr) {
       o.manager_slot = static_cast<std::uint32_t>(*chars - base);
       o.main_player_word = main->off;
       const std::initializer_list<std::uint32_t> menus_round = {0x790u, 0x7C8u, 0x71Cu, 0x760u, 0x7B8u, 0x88u, 0xC8u};
@@ -1538,7 +1777,88 @@ class Round {
     fields_ = new lodestar::FieldWatch(std::move(o));  // lives for the process
     body_->set_fields(fields_);
     log(Line("read").word("stage", "field_watch").flag("made", true).num("fields", fields)
-            .flag("player", chars && main != nullptr));
+            .flag("player", !voice && chars && main != nullptr));
+  }
+
+  // The twenty-eighth round's two parts (plan 10), made at the first mark. The talk's watch, with its search for
+  // text also through the two talks held with the subtitles off and its longer read at a cut run. And the follow:
+  // the named objects' first 4 KiB, the main player's object (2 KiB) and each of its parts (1 KiB), twice a
+  // second, sorted by the menus' first bytes and by the tester's marks.
+  void make_voice() {
+    if (seeks_tried_ || body_ == nullptr || discovery_ == nullptr) return;
+    seeks_tried_ = true;
+    namespace roles = en::gal::roles;
+    const std::uint64_t base = s_.sys->module_base();
+    const auto menus = discovery_->address(roles::Item::Menus);
+    const auto chars = discovery_->address(roles::Item::Characters);
+    const en::gal::FieldLayout* kinds = discovery_->bound().field(roles::Fld::OpenKinds);
+    const en::gal::FieldLayout* main = discovery_->bound().field(roles::Fld::MainPlayer);
+    const en::gal::FieldLayout* parts = discovery_->bound().field(roles::Fld::ChrParts);
+    if (!menus || *menus < base || kinds == nullptr) {
+      log(Line("read").word("stage", "voice").flag("talk", false).flag("follow", false), LogLevel::Warn);
+      return;
+    }
+    // The open kinds' bits by the layout's own names for them: the subtitle's, and the hold's beside it.
+    std::uint32_t subtitle_bit = 0, held_bit = 0;
+    if (const en::gal::BitsTable* names = discovery_->layout().find_bits(kinds->bits_table)) {
+      for (const auto& [bit, name] : names->values) {
+        if (name == "subtitle") subtitle_bit = bit;
+        if (name == "held") held_bit = bit;
+      }
+    }
+    lodestar::TalkSeek::Options t;
+    t.image = &s_.sys->image();
+    t.image_base = base;
+    t.image_size = s_.sys->image().size();
+    t.menus_slot = static_cast<std::uint32_t>(*menus - base);
+    t.kinds_at = kinds->off;
+    t.number_at = kTalkNumberAt;
+    t.line_bit = subtitle_bit;
+    t.search_spans = kVoiceMuted;
+    t.long_reads = true;
+    talk_ = new lodestar::TalkSeek(t);  // lives for the process
+    body_->set_talk(talk_);
+    std::size_t targets = 0;
+    if (chars && *chars >= base && main != nullptr) {
+      lodestar::FollowSeek::Options o;
+      o.image = &s_.sys->image();
+      o.manager_slot = static_cast<std::uint32_t>(*chars - base);
+      o.main_player_word = main->off;
+      o.parts_at = parts != nullptr ? parts->off : 0;
+      o.menus_slot = t.menus_slot;
+      o.kinds_at = kinds->off;
+      o.sign_bits = subtitle_bit | held_bit;
+      const en::gal::FieldLayout* sub_talk = discovery_->bound().field(roles::Fld::SubtitleTalk);
+      const en::gal::FieldLayout* sub_event = discovery_->bound().field(roles::Fld::SubtitleEvent);
+      o.subtitle_at = {sub_talk != nullptr ? sub_talk->off : 0, sub_event != nullptr ? sub_event->off : 0};
+      o.subtitle_shown = kSubtitleShown;
+      using Follow = lodestar::FollowSeek;
+      for (const lodestar::ManagerFound& m : held_.managers) {
+        if (m.status != en::gal::derive::Status::Derived || o.targets.size() >= Follow::kMaxTargets) continue;
+        o.targets.push_back({Follow::kStatic, m.id, m.rva, 0, 0x1000});
+      }
+      for (const roles::Item item : {roles::Item::WorldClock, roles::Item::SaveData, roles::Item::GameState}) {
+        const auto at = discovery_->address(item);
+        if (!at || o.targets.size() >= Follow::kMaxTargets) continue;
+        const auto rva = static_cast<std::uint32_t>(*at - base);
+        if (named_at(rva)) continue;
+        o.targets.push_back({Follow::kStatic, roles::info(item).id, rva, 0, 0x1000});
+      }
+      if (o.targets.size() < Follow::kMaxTargets) o.targets.push_back({Follow::kPlayer, 0, 0, 0, 0x800});
+      for (std::uint32_t i = 0; parts != nullptr && i < Follow::kMaxParts && o.targets.size() < Follow::kMaxTargets; ++i) {
+        o.targets.push_back({Follow::kPart, 0, 0, i, 0x400});
+      }
+      o.talks.assign(kVoiceTalks.begin(), kVoiceTalks.end());
+      o.quiet_spans = kVoiceQuiet;
+      o.first_span = 1;
+      o.last_span = kVoiceLastSpan;
+      o.learn_span = kVoiceLearnSpan;
+      targets = o.targets.size();
+      follow_ = new lodestar::FollowSeek(std::move(o));  // lives for the process
+      body_->set_follow(follow_);
+    }
+    log(Line("read").word("stage", "voice").flag("talk", true).flag("subtitle_bit", subtitle_bit != 0)
+            .flag("held_bit", held_bit != 0).flag("follow", follow_ != nullptr).num("targets", targets));
   }
 
   // The twenty-fifth round's two searches (plan 7), made at the first mark: for the camera's matrix, in the
@@ -1564,6 +1884,77 @@ class Round {
     log(Line("read").word("stage", "seeks").flag("camera", camera_ != nullptr).flag("handles", handles_ != nullptr));
   }
 
+  // The twenty-sixth round's two parts (plan 8), made at the first mark: the camera as the reader reads it through
+  // the layout, counted as the twenty-fifth round's search counted its candidates (no reads of its own); and the
+  // look at the set of players behind the characters manager's pointer, by the layout's own offsets.
+  void make_sets() {
+    if (seeks_tried_ || body_ == nullptr || discovery_ == nullptr) return;
+    seeks_tried_ = true;
+    namespace roles = en::gal::roles;
+    const std::uint64_t base = s_.sys->module_base();
+    camera_watch_ = new lodestar::CameraWatch();  // lives for the process
+    body_->set_camera_watch(camera_watch_);
+    const auto chars = discovery_->address(roles::Item::Characters);
+    const en::gal::FieldLayout* set = discovery_->bound().field(roles::Fld::PlayerSet);
+    const en::gal::FieldLayout* main = discovery_->bound().field(roles::Fld::MainPlayer);
+    const en::gal::FieldLayout* handle = discovery_->bound().field(roles::Fld::ChrHandle);
+    const en::gal::FieldLayout* type = discovery_->bound().field(roles::Fld::ChrType);
+    if (chars && *chars >= base && set != nullptr && main != nullptr && handle != nullptr && type != nullptr) {
+      lodestar::SetSeek::Options o;
+      o.image = &s_.sys->image();
+      o.image_base = base;
+      o.image_size = s_.sys->image().size();
+      o.manager_slot = static_cast<std::uint32_t>(*chars - base);
+      o.set_word = set->off;
+      o.main_player_word = main->off;
+      o.handle_at = handle->off;
+      o.type_at = type->off;
+      players_ = new lodestar::SetSeek(o);  // lives for the process
+      body_->set_players(players_);
+      if (plan_ == w::kPlanTalk) {
+        // The words after the pointer to the set, up to 256 bytes of them, each looked at as the set is; two of
+        // them told by their values.
+        lodestar::ListsSeek::Options l;
+        l.image = o.image;
+        l.image_base = o.image_base;
+        l.image_size = o.image_size;
+        l.manager_slot = o.manager_slot;
+        l.first_word = set->off + 8;
+        l.main_player_word = main->off;
+        l.handle_at = handle->off;
+        l.type_at = type->off;
+        l.value_words = {set->off + kListsValueA, set->off + kListsValueB};
+        lists_ = new lodestar::ListsSeek(l);  // lives for the process
+        body_->set_lists(lists_);
+      }
+    }
+    if (plan_ == w::kPlanTalk) {
+      // The talk: the menus' open kinds by the layout, their line's bit by the layout's own table of names, and
+      // the talk's number beside them. With no such bit named, no text is searched for.
+      const auto menus = discovery_->address(roles::Item::Menus);
+      const en::gal::FieldLayout* kinds = discovery_->bound().field(roles::Fld::OpenKinds);
+      if (menus && *menus >= base && kinds != nullptr) {
+        lodestar::TalkSeek::Options t;
+        t.image = &s_.sys->image();
+        t.image_base = base;
+        t.image_size = s_.sys->image().size();
+        t.menus_slot = static_cast<std::uint32_t>(*menus - base);
+        t.kinds_at = kinds->off;
+        t.number_at = kTalkNumberAt;
+        if (const en::gal::BitsTable* names = discovery_->layout().find_bits(kinds->bits_table)) {
+          for (const auto& [bit, name] : names->values) {
+            if (name == "subtitle") t.line_bit = bit;
+          }
+        }
+        talk_ = new lodestar::TalkSeek(t);  // lives for the process
+        body_->set_talk(talk_);
+        log(Line("read").word("stage", "talk").flag("made", true).flag("line_bit", t.line_bit != 0));
+      }
+    }
+    log(Line("read").word("stage", "sets").flag("camera", true).flag("players", players_ != nullptr)
+            .flag("lists", lists_ != nullptr).flag("talk", talk_ != nullptr));
+  }
+
   // The scan by phases (plan 4), from the first mark on. Its targets: the named managers' objects and the build's
   // own statics' (their first 4 KiB), the main player's object (2 KiB) and each of its parts (1 KiB), in the
   // phases the states are set in; and every static's object (8 KiB), once in each of the four phases the place is
@@ -1585,9 +1976,16 @@ class Round {
     // their first 4 KiB (8 KiB reached far into their neighbours, and one copy a moment told nothing apart), at
     // the travels' stands and in the menu's phases.
     const bool menus = plan_ == w::kPlanMenus;
-    const bool camera = plan_ == w::kPlanCamera;  // no static's object but the named ones
+    const bool talk = plan_ == w::kPlanTalk;
+    const bool sets = plan_ == w::kPlanSets;
+    const bool camera = plan_ == w::kPlanCamera || sets || talk;  // no static's object but the named ones
     const bool twice = plan_ == w::kPlanTwice || menus;  // the statics' objects in every pass, 4 KiB each
-    const std::uint32_t states = camera ? kCameraStates : menus ? kMenusStates : twice ? kTwiceStates : kTourStates;
+    const std::uint32_t states = talk    ? kTalkStates
+                                 : sets  ? kSetsStates
+                                 : camera ? kCameraStates
+                                 : menus ? kMenusStates
+                                 : twice ? kTwiceStates
+                                         : kTourStates;
     const std::uint32_t places = menus ? kMenusWide : twice ? kTwiceWide : kTourPlaces;
     const std::uint32_t place_span = twice ? 0x1000u : 0x2000u;
     std::uint32_t managers = 0, statics = 0;
@@ -1667,6 +2065,16 @@ class Round {
       loadings.count[12] = 2;
       place = Scan::Pattern{Scan::kLevel, kNoGroup, kMenusThere, kMenusQuiet, {}, true};
     }
+    if ((sets || talk) && chars) {
+      // The characters manager's whole object, as windows, once in each of eight phases (the sets), or of the
+      // five from the spirit's spot on (the talk).
+      for (std::uint32_t i = 0; i < kSetsWindowCount && o.targets.size() < Scan::kMaxTargets; ++i) {
+        Scan::Target t{Scan::kStatic, roles::info(roles::Item::Characters).id, static_cast<std::uint32_t>(*chars - base),
+                       0, kSetsWindows, kSetsWindow, talk ? kTalkFar : kSetsFar, true};
+        t.skip = i * kSetsWindow;
+        o.targets.push_back(t);
+      }
+    }
     if (camera) {
       // A menu up (any of the three) and mounted, each against every other phase before the spirit; the patterns
       // this round has no use for keep their places in the report's words and are tried on nothing.
@@ -1687,8 +2095,37 @@ class Round {
       none.group = kNoGroup;
       o.patterns.push_back(none);  // the menu among the statics
       o.patterns.push_back(none);  // the loading screens among the statics
-      o.patterns.push_back(Scan::Pattern{Scan::kLevel, kTourManagers, kCameraSummoned, kCameraBefore, {}});
-      o.patterns.push_back(Scan::Pattern{Scan::kLevel, kTourManagers, kCameraInvaded, kCameraBefore, {}});
+      if (sets) {
+        // In the manager's whole object: a spirit there against the stands without one at the same grace; the
+        // invader there against every phase copied before it. In the named objects: both talks against the
+        // quiet stands and the mount. Mounted, in the player's object, against every phase but the one in which
+        // the tester gets on.
+        o.patterns[0].group = kNoGroup;
+        o.patterns[1] = Scan::Pattern{Scan::kLevel, kTourPlayer, kSetsMounted, kSetsStates & ~kSetsMounted & ~(1u << 9), {}};
+        o.patterns[5] = o.patterns[1];
+        o.patterns[5].group = kTourManagers;
+        o.patterns.push_back(Scan::Pattern{Scan::kLevel, kSetsWindows, kSetsSummoned, kSetsQuiet, {}});
+        o.patterns.push_back(Scan::Pattern{Scan::kLevel, kSetsWindows, kSetsInvaded, kSetsFar & ~kSetsInvaded, {}});
+        o.patterns.push_back(Scan::Pattern{Scan::kLevel, kTourManagers, kSetsTalk, kSetsQuiet | kSetsMounted, {}});
+      } else if (talk) {
+        // The spirit and the invader, each against the copies taken at its own spot without it: in the manager's
+        // whole object, and in the player's object and its parts. A talk against the stands in the Hold and the
+        // other places' stands: in the named objects, and in the player's object and its parts. And who is
+        // spoken to: the first NPC's two talks against the stands and the talk with the second, as a number.
+        for (Scan::Pattern& p : o.patterns) p.group = kNoGroup;
+        Scan::Pattern summoned{Scan::kLevel, kSetsWindows, kTalkSummoned, kTalkNoSpirit, {}};
+        Scan::Pattern invaded{Scan::kLevel, kSetsWindows, kTalkInvaded, kTalkFar & ~kTalkInvaded, {}};
+        Scan::Pattern talking{Scan::kLevel, kTourManagers, kTalkOn, kTalkQuiet | kTalkNoSpirit | kTalkChurch, {}};
+        Scan::Pattern first{Scan::kLevel, kTourManagers, kTalkFirst, 1u << 3, {}, true};
+        for (Scan::Pattern* p : {&summoned, &invaded, &talking, &first}) p->also = kTourPlayer;
+        o.patterns.push_back(summoned);
+        o.patterns.push_back(invaded);
+        o.patterns.push_back(talking);
+        o.patterns.push_back(first);
+      } else {
+        o.patterns.push_back(Scan::Pattern{Scan::kLevel, kTourManagers, kCameraSummoned, kCameraBefore, {}});
+        o.patterns.push_back(Scan::Pattern{Scan::kLevel, kTourManagers, kCameraInvaded, kCameraBefore, {}});
+      }
     }
     if (twice) {
       // The twenty-second round found neither the menu's state nor a count of loading screens in the named
@@ -1863,6 +2300,89 @@ class Round {
       // The spirit and the invader: a near character of a type that is not the commonest, in a frame after the mark.
       if (m > 12) say(12, by(f.odd_kind_by, 12) != 0);
       if (m >= kCameraMarks && by(f.calls_by, kCameraMarks) >= 12) say(kCameraMarks, by(f.odd_kind_by, kCameraMarks) != 0);
+    }
+    if (plan_ == w::kPlanSets && body_ != nullptr && backend_ != nullptr && marks_seen_ != 0) {
+      // The sets (the twenty-sixth round): fifteen marks. Each verdict is on its own span, which ends with a
+      // mark (Engine, WHY§915): nothing is told of what came after.
+      const lodestar::WorldRead f = body_->world_read();
+      const auto at = [&](std::size_t span) { return span < f.at_marks.size() ? f.at_marks[span] : lodestar::WorldAt{}; };
+      const lodestar::PhaseFound scan = phase_ != nullptr ? phase_->found() : lodestar::PhaseFound{};
+      const lodestar::CameraReadFound cam =
+          camera_watch_ != nullptr ? camera_watch_->found() : lodestar::CameraReadFound{};
+      const lodestar::SetFound set = players_ != nullptr ? players_->found() : lodestar::SetFound{};
+      const std::uint32_t m = marks_seen_;
+      if (m >= 1 && by(f.calls_by, 1) != 0) say(1, at(1).loaded && at(1).player);  // the load
+      if (m >= 2 && by(f.calls_by, 2) != 0) say(2, at(2).player);                 // standing in the open
+      // The camera's four steps, each told at its own end: the reader read the camera in its span.
+      for (std::uint32_t mark = 3; mark <= 6; ++mark) {
+        if (m >= mark) say(mark, by(cam.told.looks_by, mark - 1) != 0);
+      }
+      // The spirit, told at the end of the stay beside it: the scan copied in its phase, the manager's whole
+      // object among it. The stand after the rest, likewise.
+      if (m >= 8) say(7, by(scan.copies_by, 6) != 0);
+      if (m >= 8) say(8, by(scan.once_by, 6) != 0);
+      if (m >= 10) say(9, by(scan.copies_by, 8) != 0);
+      if (m >= 10) say(10, by(scan.once_by, 8) != 0);
+      // The mount: the reader read the ride state as something after the mark. The two talks: the scan copied.
+      if (m >= 12) say(11, f.ride_frames != 0 && by(f.ride_set_by, 11) != 0);
+      if (m >= 13) say(12, by(scan.copies_by, 11) != 0);
+      if (m >= 14) say(13, by(scan.copies_by, 12) != 0);
+      // The invader, told at the end of the stay near it: the manager's whole object copied in its phase, and the
+      // set of players looked at in its span.
+      if (m >= kSetsMarks) say(14, by(scan.once_by, 13) != 0);
+      if (m >= kSetsMarks) say(kSetsMarks, by(set.looks_by, 14) != 0);
+    }
+    if (plan_ == w::kPlanTalk && body_ != nullptr && backend_ != nullptr && marks_seen_ != 0) {
+      // The talk (the twenty-seventh round): twelve marks. Each verdict is on its own span, which ends with a
+      // mark (WHY§915); a state's is given once the next mark has come.
+      const lodestar::WorldRead f = body_->world_read();
+      const auto at = [&](std::size_t span) { return span < f.at_marks.size() ? f.at_marks[span] : lodestar::WorldAt{}; };
+      const lodestar::PhaseFound scan = phase_ != nullptr ? phase_->found() : lodestar::PhaseFound{};
+      const lodestar::TalkFound told = talk_ != nullptr ? talk_->found() : lodestar::TalkFound{};
+      const lodestar::ListsFound lists = lists_ != nullptr ? lists_->found() : lodestar::ListsFound{};
+      const std::uint32_t m = marks_seen_;
+      if (m >= 1 && by(f.calls_by, 1) != 0) say(1, at(1).loaded && at(1).player);  // the load
+      // A talk: the scan copied in its phase, and the talk's watch saw the line's bit or the talk's number in its
+      // span. The stand after a talk: the scan copied in its phase.
+      const auto talked = [&](std::uint32_t phase) {
+        return by(scan.copies_by, phase) != 0 && (by(told.line_by, phase + 1) != 0 || by(told.number_by, phase + 1) != 0);
+      };
+      if (m >= 3) say(2, talked(1));
+      if (m >= 4) say(3, by(scan.copies_by, 2) != 0);
+      if (m >= 5) say(4, talked(3));
+      if (m >= 6) say(5, by(scan.copies_by, 4) != 0);
+      if (m >= 7) say(6, talked(5));
+      // The spirit's spot without it, with it and without it again; outside the church; the invader: the
+      // manager's whole object was copied in the phase.
+      for (std::uint32_t mark = 7; mark <= 11; ++mark) {
+        if (m >= mark + 1) say(mark, by(scan.once_by, mark - 1) != 0);
+      }
+      // The stay near the invader, told at its end: the manager's other lists were looked at in its span.
+      if (m >= kTalkMarks) say(kTalkMarks, by(lists.passes_by, kTalkMarks - 1) != 0);
+    }
+    if (plan_ == w::kPlanVoice && body_ != nullptr && backend_ != nullptr && marks_seen_ != 0) {
+      // The voice (the twenty-eighth round): fifteen marks. Each verdict is on its own span, given once the next
+      // mark has come. A talk (the span between its two marks): the follow took looks in it and the talk's watch
+      // looked. The stand after a talk: a look of the follow's was folded in as a stand. The spirit's spot, three
+      // times: the reader copied the list of the summoned through the layout in the span.
+      const lodestar::WorldRead f = body_->world_read();
+      const auto at = [&](std::size_t span) { return span < f.at_marks.size() ? f.at_marks[span] : lodestar::WorldAt{}; };
+      const lodestar::FollowFound follow = follow_ != nullptr ? follow_->found() : lodestar::FollowFound{};
+      const lodestar::TalkFound told = talk_ != nullptr ? talk_->found() : lodestar::TalkFound{};
+      const lodestar::SummonsFound summons = body_->summons_read();
+      const std::uint32_t m = marks_seen_;
+      if (m >= 1 && by(f.calls_by, 1) != 0) say(1, at(1).loaded && at(1).player);  // the load
+      for (std::uint32_t mark = 2; mark <= 11; ++mark) {
+        if (m < mark + 1) break;
+        const bool talk = ((kVoiceQuiet >> mark) & 1u) == 0;
+        say(mark, talk ? by(follow.looks_by, mark) != 0 && by(told.looks_by, mark) != 0 : by(follow.quiet_by, mark) != 0);
+      }
+      if (m >= 13) say(12, by(summons.list_by, 12) != 0);
+      if (m >= 14) say(13, by(summons.list_by, 13) != 0);
+      if (m >= kVoiceMarks) {
+        say(14, by(summons.list_by, 14) != 0);
+        say(kVoiceMarks, by(summons.frames_by, 14) != 0);
+      }
     }
     if (plan_ == w::kPlanSheet && body_ != nullptr && backend_ != nullptr && marks_seen_ != 0) {
       const lodestar::WorldRead f = body_->world_read();
@@ -2729,7 +3249,9 @@ class Round {
       }
       found_.parts = std::move(f);
     }
-    if (plan_ != w::kPlanRounds && survey_ == nullptr && marks_seen_ >= kSurveyMark) make_survey();
+    if (plan_ != w::kPlanRounds && plan_ != w::kPlanVoice && survey_ == nullptr && marks_seen_ >= kSurveyMark) {
+      make_survey();
+    }
     if (scan_like() && phase_ == nullptr && marks_seen_ >= kSurveyMark) {
       // Discovery was not through at the first mark: the marks gone by are the scan's phases gone by.
       make_phase();
@@ -2742,15 +3264,59 @@ class Round {
     }
     // The camera's plan: the watch from the title screen on, as soon as discovery is through (what the menus'
     // number reads at the title, Engine's question); the two searches from the first mark.
-    if (plan_ == w::kPlanCamera && fields_ == nullptr) {
+    if ((plan_ == w::kPlanCamera || plan_ == w::kPlanSets || plan_ == w::kPlanTalk || plan_ == w::kPlanVoice) &&
+        fields_ == nullptr) {
       make_fields();
       for (std::uint32_t m = 0; fields_ != nullptr && m < marks_seen_; ++m) fields_->mark(marks_kept_[m]);
+    }
+    if (plan_ == w::kPlanVoice && !seeks_tried_ && marks_seen_ >= kSurveyMark) {
+      // Discovery was not through at the first mark: the marks gone by are handed on with their times.
+      make_voice();
+      for (std::uint32_t m = 0; m < marks_seen_; ++m) {
+        if (talk_ != nullptr) talk_->mark();
+        if (follow_ != nullptr) follow_->mark(marks_kept_[m]);
+      }
     }
     if (plan_ == w::kPlanCamera && !seeks_tried_ && marks_seen_ >= kSurveyMark) {
       make_seeks();
       for (std::uint32_t m = 0; m < marks_seen_; ++m) {
         if (camera_ != nullptr) camera_->mark();
         if (handles_ != nullptr) handles_->mark();
+      }
+    }
+    if ((plan_ == w::kPlanSets || plan_ == w::kPlanTalk) && !seeks_tried_ && marks_seen_ >= kSurveyMark) {
+      make_sets();
+      for (std::uint32_t m = 0; m < marks_seen_; ++m) {
+        if (camera_watch_ != nullptr) camera_watch_->mark();
+        if (players_ != nullptr) players_->mark();
+        if (lists_ != nullptr) lists_->mark();
+        if (talk_ != nullptr) talk_->mark();
+      }
+    }
+    if (camera_watch_ != nullptr) found_.camera_read = camera_watch_->found();
+    if (players_ != nullptr) found_.player_set = players_->found();
+    if (lists_ != nullptr) found_.lists = lists_->found();
+    if (talk_ != nullptr) found_.talk = talk_->found();
+    if (follow_ != nullptr) found_.follow = follow_->found();
+    if (plan_ == w::kPlanVoice && body_ != nullptr) {
+      // The summoned spirits and the subtitles' two states, as the reader read them through the layout.
+      lodestar::SummonsFound summons = body_->summons_read();
+      if (summons.frames != 0) found_.summons = std::move(summons);
+      auto states = body_->subtitles_read();
+      found_.subtitle_talk = std::move(states[0]);
+      found_.subtitle_event = std::move(states[1]);
+    }
+    if ((plan_ == w::kPlanSets || plan_ == w::kPlanTalk) && body_ != nullptr) {
+      found_.ride_states.clear();
+      for (lodestar::KindTold& k : body_->rides_read()) {
+        if (k.sightings != 0) found_.ride_states.push_back(std::move(k));
+      }
+    }
+    if ((plan_ == w::kPlanTalk || plan_ == w::kPlanVoice) && body_ != nullptr) {
+      // The near characters' types by value again (the twenty-sixth round's report left them out).
+      found_.kinds.clear();
+      for (lodestar::KindTold& k : body_->kinds_read()) {
+        if (k.sightings != 0) found_.kinds.push_back(std::move(k));
       }
     }
     if (fields_ != nullptr) found_.fields = fields_->found();
@@ -2840,7 +3406,7 @@ class Round {
         }
       }
     }
-    if (scan_like() && body_ != nullptr) {
+    if ((scan_like() || plan_ == w::kPlanVoice) && body_ != nullptr) {
       // What the round itself costs (the engine's question, with the owner's word of 2026-11-28, O151): nothing of
       // it is read from the game's memory. (GraceUI's question of the game's window is the launcher's to answer,
       // from outside the game: its log has the line.)
@@ -3028,7 +3594,7 @@ class Round {
           // phase; each mark after it moves the survey on. The sheet's plan has the survey too, and beside it the
           // sheet scan and the parts watch, from the same mark.
           if (survey_ != nullptr) survey_->mark(marks_kept_.back());
-          if (marks_seen_ == kSurveyMark) make_survey();
+          if (marks_seen_ == kSurveyMark && plan_ != w::kPlanVoice) make_survey();
           if (sheet_like()) {
             if (sheet_ != nullptr) sheet_->mark(marks_kept_.back());
             if (marks_seen_ == kSurveyMark) make_sheet();
@@ -3037,9 +3603,22 @@ class Round {
             if (marks_seen_ == kSurveyMark) make_phase();
             if (phase_ != nullptr) phase_->mark(marks_kept_.back());
           }
-          if (plan_ == w::kPlanMenus || plan_ == w::kPlanCamera) {
+          if (plan_ == w::kPlanMenus || plan_ == w::kPlanCamera || plan_ == w::kPlanSets || plan_ == w::kPlanTalk ||
+              plan_ == w::kPlanVoice) {
             if (marks_seen_ == kSurveyMark) make_fields();
             if (fields_ != nullptr) fields_->mark(marks_kept_.back());
+          }
+          if (plan_ == w::kPlanVoice) {
+            if (marks_seen_ == kSurveyMark) make_voice();
+            if (talk_ != nullptr) talk_->mark();
+            if (follow_ != nullptr) follow_->mark(marks_kept_.back());
+          }
+          if (plan_ == w::kPlanSets || plan_ == w::kPlanTalk) {
+            if (marks_seen_ == kSurveyMark) make_sets();
+            if (camera_watch_ != nullptr) camera_watch_->mark();
+            if (players_ != nullptr) players_->mark();
+            if (lists_ != nullptr) lists_->mark();
+            if (talk_ != nullptr) talk_->mark();
           }
           if (plan_ == w::kPlanCamera) {
             if (marks_seen_ == kSurveyMark) make_seeks();
@@ -3164,8 +3743,14 @@ class Round {
   [[nodiscard]] bool watch_like() const noexcept { return plan_ == w::kPlanStay || scan_like(); }
   // The plans with the scan by phases (the tour, the states twice).
   [[nodiscard]] bool scan_like() const noexcept {
-    return plan_ == w::kPlanTour || plan_ == w::kPlanTwice || plan_ == w::kPlanMenus || plan_ == w::kPlanCamera;
+    return plan_ == w::kPlanTour || plan_ == w::kPlanTwice || plan_ == w::kPlanMenus || plan_ == w::kPlanCamera ||
+           plan_ == w::kPlanSets || plan_ == w::kPlanTalk;
   }
+  lodestar::CameraWatch* camera_watch_ = nullptr;   // the sets' plan: the camera as the reader read it
+  lodestar::SetSeek* players_ = nullptr;            //   and the look at the set of players
+  lodestar::ListsSeek* lists_ = nullptr;            // the talk's plan: the manager's other lists
+  lodestar::TalkSeek* talk_ = nullptr;              //   and the talk's number and the line's text
+  lodestar::FollowSeek* follow_ = nullptr;          // the voice's plan: the follow
   lodestar::CameraSeek* camera_ = nullptr;          // the camera's plan's two searches
   lodestar::HandleSeek* handles_ = nullptr;
   bool seeks_tried_ = false;

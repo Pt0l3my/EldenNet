@@ -88,11 +88,25 @@ std::optional<Beckon> Core::beckon_of(std::size_t persona) const {
     }
     in.talk_end_pt = s->second.talk_end_pt;
   }
-  if (journey_frame_) {
-    in.frame_pt = journey_frame_->pt;
-    in.frame_at_start = journey_frame_->at_start;
+  // The first frame and Forget's time likewise: the file's while it is open (P1; WHY§847), else this session's. A
+  // Forget of the whole journey (an empty persona) counts for every persona.
+  if (store_.mode() == StorePath::Mode::Open) {
+    if (const auto& f = store_.first_frame()) {
+      in.frame_pt = f->pt;
+      in.frame_at_start = f->at_start;
+    }
+    in.forgot_pt = store_.forgot_at(p.id);
+  } else {
+    if (journey_frame_) {
+      in.frame_pt = journey_frame_->pt;
+      in.frame_at_start = journey_frame_->at_start;
+    }
+    for (const std::string_view key : {std::string_view(p.id), std::string_view{}}) {
+      if (const auto f = forgot_.find(key); f != forgot_.end() && (!in.forgot_pt || f->second > *in.forgot_pt)) {
+        in.forgot_pt = f->second;
+      }
+    }
   }
-  if (const auto f = forgot_.find(p.id); f != forgot_.end()) in.forgot_pt = f->second;
   return beckons(in);
 }
 
@@ -165,8 +179,14 @@ std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const Unaske
       }
     }
   }
-  const std::vector<KnowledgeLine> known_lines = knowledge_.knowledge_lines(persona, flags_, known_.world, TurnTalk{},
-                                                                            seen, recall);
+  // The situation as a spoken turn's (proposal 0010 §2.2 point 4): the place, the named ones near and what the persona
+  // perceived lately; v1's own lines (stage talk, a greeting, autonomy) have no prompting event.
+  const TurnSituation situation = situation_of(last_.get(), directory_, persona, &recent_, last_ ? last_->mono_ms : 0);
+  TurnTalk talk;
+  talk.situation = &situation;
+  talk.lines = behaviour_.knowledge.lines;
+  const std::vector<KnowledgeLine> known_lines = knowledge_.knowledge_lines(persona, flags_, known_.world, talk, seen,
+                                                                            recall);
   std::vector<KnowledgeText> known_texts;
   for (const KnowledgeLine& l : known_lines) {
     known_texts.push_back(KnowledgeText{to_string(l.certainty), l.text, l.topic});
@@ -207,6 +227,8 @@ void Core::speak_record(const std::vector<augur::Event>& events) {
       // A new journey (NG+): spoke_pt and the rest start empty, and its first frame is the journey's start.
       speak_seen_.clear();
       journey_frame_ = JourneyFrame{static_cast<proto::Pt>(ev.t_play_ms), true};
+      store_.note_first_frame(static_cast<std::uint16_t>(ev.journey + 1),
+                              proto::FirstFrame{static_cast<proto::Pt>(ev.t_play_ms), true}, true);
     }
   }
 }

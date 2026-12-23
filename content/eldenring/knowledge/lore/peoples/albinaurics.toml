@@ -1,0 +1,41 @@
+# The library: peoples / albinaurics (proposal 0006 §3; B9, peoples apart and the land at war). Our own words, written
+# from the research note docs/authoring/lore/peoples/albinaurics.md and never from the game's text. Everything here is
+# spoiler 1 and waits until the journey is under way (one Great Rune held). What they seek is spoiler 2 and opens on O207's rule (two
+# Great Runes held and the plateau reached; B23). What was done to their village is places/liurnia's. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.peoples.albinaurics.made_folk"
+audience = ["home:liurnia~rumour", "kind:learned~rumour"]
+subjects = ["region:liurnia"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["albinauric", "made by hand", "made folk"]
+see     = ["lore.powers.golden_order.order"]
+src     = ["lore-note:peoples.albinaurics.made_folk"]
+lexicon = ["Albinaurics", "Albinauric"]
+content = "base"
+drafted = "assisted"
+review  = "B9-peoples-apart"
+text    = "Albinaurics are people made by hand, not born. The older kind lose the use of their legs."
+
+  [[entry.part]]
+  id      = "scorned"
+  topics  = ["living rightly", "lifeless", "not truly alive"]
+  text    = "The Golden Order counts no albinauric as living rightly."
+
+  # B23: the second kind, as they are met. Level 1, with the entry.
+  [[entry.part]]
+  id      = "younger"
+  topics  = ["second kind", "younger albinauric", "frog-headed"]
+  text    = "The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep the use of their legs."
+
+  # B23: what they seek (O207: about no one place, so two Great Runes and the plateau reached). Level 2: it names no
+  # tree and no way.
+  [[entry.part]]
+  id      = "haven"
+  audience = ["kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('altus')"]
+  spoiler = 2
+  topics  = ["albinaurics' haven", "promised land", "what albinaurics seek"]
+  text    = "Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it."

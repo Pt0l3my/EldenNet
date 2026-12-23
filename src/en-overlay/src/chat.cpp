@@ -274,6 +274,8 @@ std::unique_ptr<Surfaces> Surfaces::make(const graceui::Api& api, GraceUiConsume
   }
   report.wake = s->wake_ != nullptr;
   s->hotkey_by_ = api.has_cap(GRACEUI_CAP_HOTKEY_BY);  // ABI 1.7 (D243): what pressed a hotkey
+  // ABI 1.15 (D350): one set of panels for the session, moved in place at each display.
+  s->bounds_cap_ = api.has_cap(GRACEUI_CAP_PANEL_BOUNDS) && GRACEUI_API1_COVERS(t, set_panel_bounds);
   if (answer.display_width != 0 && answer.display_height != 0 && answer.ui_scale_default > 0) {
     s->display_.width = static_cast<float>(answer.display_width);
     s->display_.height = static_cast<float>(answer.display_height);
@@ -346,11 +348,19 @@ bool Surfaces::take(const GraceUiEvent& e, std::uint64_t now, std::vector<proto:
     case GRACEUI_EVENT_POINTER:
     case GRACEUI_EVENT_PAD:
     case GRACEUI_EVENT_INPUT_ENDED: {
-      if (choice_holding_) {
+      // For the oldest grant whose end has not come (D176's order), not for whatever holds now: after one holder's
+      // release and the next's grant, the first's `released` end still comes first (Grace's ABI review, point 6).
+      if (grants_count_ == 0) return true;  // no grant of EldenNet's waits for an event: a late one
+      const std::uint32_t grant = grants_[grants_first_];
+      if (e.kind == GRACEUI_EVENT_INPUT_ENDED) {
+        grants_first_ = (grants_first_ + 1) % grants_.size();
+        --grants_count_;
+      }
+      if (choice_holding_ && grant == choice_grant_) {
         take_choice(e, out);
         return true;
       }
-      if (!holding_) return true;  // after the box's own release: GraceUI's `released` end, or a late event
+      if (!holding_ || grant != box_grant_) return true;  // a holder EldenNet let go: its `released` end
       const surfaces::InputMap::Mapped m = input_.map(e, now);
       if (m.swallowed) ++counts_.swallowed;
       using A = surfaces::InputMap::Action;
@@ -402,6 +412,28 @@ void Surfaces::fault() noexcept {
   faulted_ = true;
 }
 
+void Surfaces::lost(std::vector<proto::UiEvent>& out) {
+  if (holding_) out.push_back(close_event(proto::CloseReason::InputLost, editor_.text()));
+  if (choice_holding_ && last_choice_) {
+    out.emplace_back(proto::UiEvent::ChoiceClosed{last_choice_->id, proto::CloseReason::InputLost, std::string()});
+  }
+  holding_ = false;
+  choice_holding_ = false;
+  caret_ = {};
+  grants_count_ = 0;  // no end of theirs will come
+}
+
+std::uint32_t Surfaces::granted() {
+  const std::uint32_t grant = ++next_grant_;
+  if (grants_count_ == grants_.size()) {  // never with one holder at a time and a poll each step; the oldest goes
+    grants_first_ = (grants_first_ + 1) % grants_.size();
+    --grants_count_;
+  }
+  grants_[(grants_first_ + grants_count_) % grants_.size()] = grant;
+  ++grants_count_;
+  return grant;
+}
+
 void Surfaces::release_choice() {
   if (!choice_holding_) return;
   (void)api_.release_input(me_);
@@ -451,6 +483,11 @@ void Surfaces::show_choice(const proto::UiModel& model, std::uint64_t now, std::
     return;
   }
   const proto::ChoicePanel& c = *model.choice;
+  if (choice_.id != 0 && choice_for_ != display_ && bounds_cap_ &&
+      resize(choice_, surfaces::choice_panel(display_))) {
+    choice_for_ = display_;  // the same panel, holding or not (D350)
+    choice_dirty_ = true;
+  }
   if (choice_.id == 0 || (choice_for_ != display_ && !choice_holding_)) {
     Panel made;
     made.desc = surfaces::choice_panel(display_);
@@ -474,7 +511,7 @@ void Surfaces::show_choice(const proto::UiModel& model, std::uint64_t now, std::
     choice_focus_ = 0;  // "Forget what came after" has the focus as it opens
     choice_dirty_ = true;
   }
-  if (fresh || choice_dirty_ || *last_choice_ != c || !choice_.shown) {
+  if (fresh || choice_dirty_ || *last_choice_ != c || !choice_.shown || choice_.resized) {
     choice_.painter.reset(choice_.desc.width, choice_.desc.height, white_, 0.5f, 0.5f);
     surfaces::paint_choice(choice_.painter, faces_, display_, c, choice_focus_);
     if (submit(choice_, now, true)) {
@@ -499,6 +536,7 @@ void Surfaces::show_choice(const proto::UiModel& model, std::uint64_t now, std::
   const GraceUiStatus st = api_.request_input(me_, req, a);
   if (st == GRACEUI_OK && a.answer == GRACEUI_INPUT_GRANTED) {
     choice_holding_ = true;
+    choice_grant_ = granted();
     return;
   }
   hide(choice_);
@@ -540,6 +578,7 @@ bool Surfaces::submit(Panel& p, std::uint64_t now, bool force) {
   }
   ++counts_.submits;
   p.submitted = true;
+  p.resized = false;
   p.last_submit = now;
   if (!p.shown) {
     // Shown once it holds a list, so it never shows empty.
@@ -552,11 +591,38 @@ bool Surfaces::submit(Panel& p, std::uint64_t now, bool force) {
   return true;
 }
 
+// A panel moved or resized in place (ABI 1.15, D350): its id, whether it shows, its holder and its last list kept, and
+// a new list due at once, drawn for its new bounds. A refusal (a defect) is counted, and the panel stays as it was.
+bool Surfaces::resize(Panel& p, const GraceUiPanelDesc& desc) {
+  if (api_.set_panel_bounds(me_, p.id, desc) != GRACEUI_OK) {
+    ++counts_.refused;
+    return false;
+  }
+  p.desc = desc;
+  p.resized = true;
+  p.submitted = false;  // due now, not 100 ms after its last list
+  return true;
+}
+
 bool Surfaces::panels(std::uint64_t) {
   if (!display_.known()) return false;
   if (page_.id != 0 && display_ == made_for_) return true;
+  if (page_.id != 0 && bounds_cap_) {
+    // One set for the session (D350): each moved in place, the box even while it holds input.
+    bool moved = resize(page_, surfaces::page_panel(display_));
+    moved = resize(box_, surfaces::box_panel(display_)) && moved;
+    moved = resize(hint_, surfaces::hint_panel(display_)) && moved;
+    if (moved) {
+      made_for_ = display_;
+      last_box_.reset();
+      last_hint_.reset();
+      return true;
+    }
+    // Refused: a new set as below, as a GraceUI before 0.2.126 would need.
+  }
   if (page_.id != 0 && holding_) return true;  // a new display waits until the box gives input back
-  // GraceUI's panels cannot move or grow: a new set for a new display, while the mod's room lasts (16 panels).
+  // Before ABI 1.15 GraceUI's panels cannot move or grow: a new set for a new display, while the mod's room lasts (16
+  // panels).
   Panel page;
   Panel box;
   Panel hint;
@@ -623,7 +689,12 @@ void Surfaces::caret(const surfaces::Caret& c) {
 
 bool Surfaces::bark_panel() {
   if (barks_.id != 0 && barks_for_ == display_) return true;
-  // GraceUI's panels cannot move or grow: one for the display the lines are drawn on, while the mod's room lasts.
+  if (barks_.id != 0 && bounds_cap_ && resize(barks_, barks::barks_panel(display_))) {
+    barks_for_ = display_;  // the same panel, moved in place (D350)
+    return true;
+  }
+  // Before ABI 1.15 GraceUI's panels cannot move or grow: one for the display the lines are drawn on, while the mod's
+  // room lasts.
   Panel made;
   made.desc = barks::barks_panel(display_);
   if (api_.create_panel(me_, made.desc, made.id) != GRACEUI_OK) {
@@ -646,7 +717,7 @@ void Surfaces::show_barks(const proto::UiModel& model, const barks::Camera& came
     return;
   }
   if (!bark_panel()) return;
-  if ((stage_.moving(now) || !barks_.shown) && due(barks_, now)) {
+  if ((stage_.moving(now) || !barks_.shown || barks_.resized) && due(barks_, now)) {
     barks_.painter.reset(barks_.desc.width, barks_.desc.height, white_, 0.5f, 0.5f);
     stage_.paint(barks_.painter, faces_, display_, now);
     if (submit(barks_, now, false)) stage_.submitted(now, out, &bark_notes_);
@@ -666,10 +737,12 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
     faulted_ = false;
     out.push_back(close_event(proto::CloseReason::Fault, editor_.text()));
   }
-  // The toasts: each id posted once, let go when no longer listed (NPC §10.5's policy is the core's).
+  // The toasts: each id posted once, let go when no longer listed (NPC §10.5's policy is the core's). A toast that
+  // GraceUI answered full was not taken: it is posted again on the next show while it is listed (WHY§900).
   for (const surfaces::ToastBook::Call& c : toasts_.update(model.toasts)) {
     const GraceUiStatus st = api_.notice(me_, c.text, c.tone, c.key, 0);
     if (!c.text.empty() && st == GRACEUI_OK) ++counts_.toasts;
+    if (!c.text.empty() && st == GRACEUI_FULL) toasts_.not_taken(c.key);
   }
   const proto::ChatBox& box = model.chat;
   if (!panels(now) || !faces()) {
@@ -696,7 +769,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
   if (lower_.empty(now)) {
     hide(page_);
     (void)lower_.submitted(now);  // the page that left is let go
-  } else if ((lower_.moving(now) || !page_.shown) && due(page_, now)) {
+  } else if ((lower_.moving(now) || !page_.shown || page_.resized) && due(page_, now)) {
     page_.painter.reset(page_.desc.width, page_.desc.height, white_, 0.5f, 0.5f);
     for (const surfaces::LowerThird::Drawn& d : lower_.frame(now)) {
       surfaces::paint_page(page_.painter, faces_, display_, d.page, d.alpha);
@@ -775,6 +848,7 @@ std::vector<proto::UiEvent> Surfaces::show(const proto::UiModel& model, std::uin
         const GraceUiStatus st = api_.request_input(me_, req, a);
         if (st == GRACEUI_OK && a.answer == GRACEUI_INPUT_GRANTED) {
           holding_ = true;
+          box_grant_ = granted();
           opened_ = Opened{pressed_, box_.last_submit};
           caret(caret_);
         } else {

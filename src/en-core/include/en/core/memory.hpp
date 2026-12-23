@@ -3,16 +3,27 @@
 // JournalVersion), its keepsakes the core's JSON; `journal_of` reads it, `keepsakes_json` writes it. What a dialogue
 // prompt shows of the Tarnished comes from the persona's bundle (the journal, the facts, the previous conversation's
 // tail; MEM §4.1), composed here into block 8's parts in MEM §4.3's order and words, within its 450 tokens (§4.4).
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <map>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "en/proto/store.hpp"
 
 namespace en::core {
+
+// MEM §2.3's closed lists for the fields the model picks: the feeling a keepsake left, and at most two tags.
+inline constexpr std::array<std::string_view, 10> kKeepsakeEmotions = {
+    "calm", "glad", "grateful", "hopeful", "curious", "wary", "afraid", "angry", "hurt", "sad"};
+inline constexpr std::array<std::string_view, 10> kKeepsakeTags = {
+    "name", "boast", "plan", "kindness", "insult", "threat", "harm", "help", "trade", "loss"};
+inline constexpr std::size_t kKeepsakeTagsMax = 2;
+// The kinds code sets from the cited evidence (MEM §2.3 `type`), the strongest last: death over fight over deed.
+inline constexpr std::array<std::string_view, 4> kKeepsakeTypes = {"talk", "deed", "fight", "death"};
 
 struct Keepsake {
   enum class Basis : std::uint8_t { Said, Seen };
@@ -22,7 +33,20 @@ struct Keepsake {
   double weight = 0.5;                   // 0..1 in steps of 0.05
   std::string about = "tarnished";       // tarnished | self | world | npc:<id>
   std::optional<std::string> check_key;  // MEM §2.5; Said only
-  std::vector<std::string> refs;         // supporting event ids or context-line ids
+  // What it cites, by ids that hold across jobs (MEM §2.3): "e:<event id>" for a talk line or a note, "u:<unit>" or
+  // "i:<item>" for a knowledge line or a news item shown, "c:<conversation id>" for a line shown just now. A journal
+  // written before 2026-12-05 holds the job's own "L1", "N2", "C3", which named lines of that job only.
+  std::vector<std::string> refs;
+  // The model's, from the closed lists above (MEM §2.3); empty in a journal written before they were asked.
+  std::string emotion;
+  std::vector<std::string> tags;
+  // Code's, from the evidence its refs cite (MEM §2.3; O202): its kind, who the cited events involve (as the store's
+  // rows write them, its keeper and `mute` left out), where the newest of them happened, and the subject keys of the
+  // cited lines. Never chosen by the model. A rewritten keepsake keeps what it had and adds what it cites now.
+  std::string type = "talk";
+  std::vector<std::string> actors;
+  std::optional<std::int64_t> place;
+  std::vector<std::string> keys;
   proto::Pt since_pt = 0, updated_pt = 0;
   friend bool operator==(const Keepsake&, const Keepsake&) = default;
 };

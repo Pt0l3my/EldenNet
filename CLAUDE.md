@@ -142,7 +142,11 @@ index.
 ## Working rules
 
 - Work on a topic branch (`design/`, `feat/`, `fix/`, `docs/`, `test/`, `chore/`), never directly on `main`
-  unless the owner asks. Open a pull request only when asked.
+  unless the owner asks. Pull requests into main and their merges no longer wait for the owner (owner,
+  2026-12-06: "yeah go for the auto PR and merges, tell the same thing to other agents"): at a verified milestone
+  only (the full check passed, the sweep clean), never per commit, the Engine session opens and merges the pull
+  requests of feat/engine and design/v1-proposal, the only branches that go into main (WHY§1081, WHY§1089); a peer's
+  branch reaches main through those merges and opens no pull request into main of its own.
 - Ask the owner, with a recommendation, about anything the design leaves open. Add each question to
   [docs/DECISIONS.md](docs/DECISIONS.md) as a new entry marked Open, with the next free O-number, its options and
   the recommendation, and to the index in DESIGN.md's "Decisions for the project owner" section (§19). Record the
@@ -150,6 +154,12 @@ index.
   never by rewriting it, and ids are never renumbered.
 - At the start of a session, and after a switch of model, read the newest handover-YYYY-MM-DD/HANDOVER.md first, then
   the index of the reasoning log, [docs/REASONING.md](docs/REASONING.md) (`wp show WHY§n` opens an entry).
+- Peer sessions keep each other current (owner, 2026-12-06: "You need better communication"; WHY§1076). Read the
+  inbox before every message to a peer, every report to the owner and every long check, and again when one ends.
+  Acknowledge each message on reading it, with what you will do and when. When a peer's question goes to the owner,
+  tell the peer at once, and relay the answer in a message of its own. Claim a shared file before editing it, and
+  release it with a pushed commit. Number every message, and name the last one read from the other side and both
+  branch heads.
 - Keep that log as you work, for EldenNet, GraceUI and DataPiler alike: an entry of a few lines for each finding,
   conclusion, rejected path or workaround that DECISIONS.md and the roadmap don't hold, with its date, label (FACT,
   LIKELY, SPECULATION, METHOD, DECIDED), tags and references, added to the index in the same commit. Append only:

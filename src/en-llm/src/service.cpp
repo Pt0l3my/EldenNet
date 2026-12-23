@@ -213,7 +213,8 @@ struct Service::Impl {
         capacity(std::max<std::size_t>(options.queue_capacity, 1)),
         worker_count(pool_size(config, options.workers)),
         client(std::move(config), std::move(factory), with_clock(std::move(options.client), clock)),
-        events(options.event_capacity) {}
+        events(options.event_capacity),
+        keep_bodies(options.keep_bodies) {}
 
   void start_threads();
   void shutdown();
@@ -290,6 +291,13 @@ struct Service::Impl {
   std::mutex notify_mutex;  // held while the callback runs, so that set_notify waits for it
   std::function<void()> notify;
 
+  // AI › Payloads' bodies (O183), with keep_bodies alone; their own lock, never held with `mutex`.
+  bool keep_bodies = false;
+  mutable std::mutex bodies_mutex;
+  std::deque<SentBody> bodies;
+  std::uint64_t bodies_dropped = 0;
+  void keep_body(RequestId id, std::size_t attempt, const AttemptInfo& info, std::string_view body);
+
   std::vector<StackThread> workers;
   StackThread dispatcher;
   std::once_flag shut;
@@ -301,6 +309,10 @@ namespace {
 class JobSink final : public StreamSink {
  public:
   JobSink(Service::Impl& service, Job& job) : s_(service), job_(job) {}
+
+  void on_body(std::size_t attempt, const AttemptInfo& info, std::string_view body) override {
+    s_.keep_body(job_.id, attempt, info, body);
+  }
 
   void on_attempt(const AttemptInfo& attempt) override {
     s_.note_attempt(job_, attempt.provider);
@@ -975,6 +987,31 @@ std::size_t Service::cancel_before_epoch(Epoch epoch) {
 std::optional<LlmEvent> Service::poll() { return impl_->events.poll(); }
 
 std::size_t Service::drain(std::vector<LlmEvent>& out) { return impl_->events.drain(out); }
+
+void Service::Impl::keep_body(RequestId id, std::size_t attempt, const AttemptInfo& info, std::string_view body) {
+  if (!keep_bodies) return;
+  SentBody b{id, attempt, info, std::string(body)};
+  std::lock_guard lock(bodies_mutex);
+  while (bodies.size() >= kSentBodiesKept) {
+    bodies.pop_front();
+    ++bodies_dropped;
+  }
+  bodies.push_back(std::move(b));
+}
+
+std::size_t Service::drain_bodies(std::vector<SentBody>& out) {
+  Impl& s = *impl_;
+  std::lock_guard lock(s.bodies_mutex);
+  const std::size_t n = s.bodies.size();
+  for (SentBody& b : s.bodies) out.push_back(std::move(b));
+  s.bodies.clear();
+  return n;
+}
+
+std::uint64_t Service::bodies_dropped() const {
+  std::lock_guard lock(impl_->bodies_mutex);
+  return impl_->bodies_dropped;
+}
 
 std::optional<LlmEvent> Service::wait(Millis timeout) { return impl_->events.wait(timeout); }
 

@@ -33,6 +33,10 @@ does, that came from the model, not from the character's profile. Pressing Esc c
   at a first meeting, with their general profile: what anyone would see on meeting them. It is the one list that shows
   characters you may not have met, by design.
 - Nothing is counted, greyed or hinted at that you have not reached.
+- **AI › Payloads** is the one exception, by design: it shows each call EldenNet keeps whole, exactly as it was sent to
+  the model and exactly as the model answered. A request can hold what a character keeps from you and what it knows of
+  its own story, so it may tell you more than the game has. It asks nothing before it opens: leave it closed if you
+  would rather not know.
 - Search, page titles and the browser's addresses never carry story or conversation text.
 - The developer views are off unless you turn on Developer views. The F11 view shows EldenNet's own numbers and
   words, never the story. Tools › Workshop, in the browser alone, shows EldenNet's raw workings, spoilers among them,

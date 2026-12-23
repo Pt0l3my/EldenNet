@@ -87,6 +87,7 @@ A line may be chosen when it is open, is a `topic` line and has a certainty. It 
 | What touches the line | Points |
 | --- | --- |
 | A topic word of its own in the Tarnished's newest line | 4 for each word |
+| *Since 2026-12-23 (0015 §6; WHY§1628):* a subject of the Encyclopedia named by its title in the newest line | 4 for the lines of that record, 2 for those of the records it leads to |
 | The same in the two lines before it, or in the NPC's own last line | 2 for each word |
 | It is about someone in the event that prompted the line | 4 |
 | It is about an affair the speaker has newly learned (the since-line's, the cue's) | 3 |

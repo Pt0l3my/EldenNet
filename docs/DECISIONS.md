@@ -3,7 +3,8 @@
 The project owner's decisions on EldenNet, binding, one entry each, numbered O1 onwards. This file is the one
 record of them: [DESIGN §19](design/DESIGN.md#19-decisions-for-the-project-owner) is its index, and every O-number the
 design cites is an entry here. GraceUI's decisions are in GraceUI's own `docs/DECISIONS.md` (G1 onwards); those that
-change EldenNet are listed in GraceUI's `docs/eldennet-changes.md` and are recorded here when EldenNet takes them up.
+change EldenNet are listed in GraceUI's `docs/eldennet-changes.md` and are recorded here, in the last section, when
+EldenNet takes them up.
 
 - **Ids.** An id is never renumbered or reused. O1–O46 are the questions DESIGN §19 put to the owner, in its order.
   O47–O53 are owner decisions first recorded in CLAUDE.md (O52 in a rule it has since replaced), which predate §19's
@@ -254,6 +255,8 @@ prefix still keeps a rename cheap, should one ever be asked for.
 
 *2026-11-09, by O63:* Melina is no longer silent: our own character profile binds her, conversable only while the Tarnished rests at a site of grace, once she has met them.
 
+*2026-12-11, by O217:* a boss the game never voices stays silent in its fights for good; one that is otherwise a conscious being may have written lines as memory and story, never voiced.
+
 ## O20
 
 **Memories in NG+** · *2026-11-06 · The design's recommended default, accepted by the owner with O1–O24*
@@ -315,6 +318,11 @@ prefix still keeps a rename cheap, should one ever be asked for.
 **Decision.** (a) in v1, (b) in v1.1 if S2 confirms it. Under (a) the capability matrix applies (§4.4: persona fallback names, card `label_fallback`), so no NPC, card or place name in a prompt comes from non-English text, and the wizard says that English game text gives the full experience. Every option needs S2 to find where the game holds its active text language, and (b) also needs it to find whether the install carries English text; if S2 finds no language field, the wizard asks the player to confirm that the game text is English, and EldenNet otherwise runs as if `text` were off. The S2 row in §16.1 carries that scope. A player's name in a non-Latin script never reaches a prompt or the overlay: `PlayerSaid` is `SafeText` (ARCH R13), whose whitelist keeps Latin letters only (NPC §8.2 step 6), and MEM §3.6 step 2 applies the same whitelist to `told_name`, so such a player stays unnamed to every persona, as before an introduction (O18).
 
 **Amends.** O16: settles a game whose text language is not English.
+
+**Later changes.** 2026-12-22 (WHY§1585): on screen, a name in a script EldenNet's faces lack gives way to its English one, so
+an install in Russian, Japanese or Arabic reads well. In a language of Latin letters the names on screen are still the
+game's own, since nothing yet tells EldenNet the language; the prompts were always English. Steam's app manifest names
+the language the game was installed in, and is the likely source.
 
 ## O27
 
@@ -510,6 +518,9 @@ deterministic guards, tells, the output lock and the fallback ladder are dropped
 **Owner's words.** "agreed, and yes I want combat dialogue, not only for bosses but any NPCs the are engaged in combat (with player or each other)." and "yes, combat dialogue should be on by default, and should only fire when the NPC isn't speaking scripted dialogue".
 
 **Amends.** The design's generic barks against the Tarnished only, with none in boss fights; O19: combat dialogue applies in their fights to every speaker that has a voice.
+
+**Note (2026-12-11), by O217.** For bosses, "every combatant" means every boss the game voices: a boss with no voice
+sample speaks no combat line.
 
 ## O43
 
@@ -850,6 +861,10 @@ creature voices give skeletons and flame atronachs voices of their own, shared v
 "Maybe we could use some of those voices too." They may serve where they fit, under O53's permission, once Min
 confirms they are SkyrimNet's own to give and says how they were made; any shipped with EldenNet keep their notice and
 credit.
+
+*2026-12-11, by O217:* a silent boss is taken out of the note above: a boss with no voice sample in the game gets no
+generated voice and speaks no line, though one that is otherwise a conscious being may have written lines as memory and
+story. Speakers that are not bosses keep the note as it stands.
 
 ## O63
 
@@ -1318,6 +1333,10 @@ builds of the devkit.
 **Owner's words.** "Same as EldenNet, and shipped as part of it, in EldenNet, the user can toggle Developer mode to use
 its features."
 
+*Later (2026-12-22, WHY§1556):* narrowed for DataPiler. The library that hands it the content of the owner's own files
+comes in a package for the owner's PC alone and never in the one for players; the command-line tool in the install stays
+as decided, counts and checks only.
+
 ## O80
 
 **What does EldenNet adopt from Min's engine?** · *2026-11-15 · Withdrawn the same day (O84)*
@@ -1509,6 +1528,11 @@ which is where they are written. *What (a) gives up:* a renderer that the real b
 blueprint turned out to have no UI.
 
 **Follows from.** GraceUI's G13, G19 and G20; O84; WHY§95.
+
+*Later (2026-12-06):* still from page data, but drawn by GraceUI's real browser view, not a small renderer of
+EldenNet's: GraceUI builds a showcase mode of its view (Grace's GR5) that reads EldenNet's page data and invented sample
+data into one private page, with G13's checks. What (a) gave up, a renderer to replace later, is no longer given up.
+The page data and samples stay EldenNet's (G20); only the drawing moved (WHY§1087).
 
 ## O88
 
@@ -2168,6 +2192,9 @@ rumour: it shows only after that talk in the player's own game, and the design r
 
 **Follows from.** O43, O45, O46, O86; NPC §3.4, §7.3, §4.8 (PL9); S11.3.c; WHY§471, WHY§472, WHY§475.
 
+**Later (2026-12-23, engine 2f650c6d, WHY§1618).** (b) is built: a player's note has 70 tokens of its own, and no
+shipped voice was cut for it. The longest note the editor takes fits beside every one of them.
+
 ## O110
 
 **The chat box's refusal toast and the pages' speaking levels: the words players read** · *2026-11-23 · Decided by the owner, as recommended*
@@ -2221,6 +2248,15 @@ your work.")
 **Follows from.** DP21 (DataPiler's "using game data for research and development is fine, we are just careful what we
 ship online"); O47, O48, O74, O75; WHY§507.
 
+**Note (2026-12-11), two loaders read for context.** The owner sent Lodestar's session four archives (ModEngine2's source
+and its release package, me3's source and its release package) with: "let's take a look at modengine, not saying we
+have to copy anything or reverse engineer, just take a look and put it in context." (relayed by Lodestar, its 158).
+Read under this decision, each in a folder of its own, nothing run or built, no binary opened, the folders deleted
+after: of ModEngine2 (MIT, no AI clause) its README, architecture note, folder layout and shipped settings; of me3 only
+what a user reads (its README, a profile's reference, its example profile) and its policy file, never its source. O47
+stands unchanged: EldenNet takes nothing from me3 and stays merely compatible with it. Nothing of either is copied;
+the leads Lodestar drew for EldenNet's own design are in WHY§1165.
+
 ## O112
 
 **The profile editor: the words players read, its save from a paired device, and its release** · *2026-11-23 · Decided by the owner: (a) and (c) as recommended, (b) PC only*
@@ -2269,6 +2305,11 @@ with W A S D, the character wasn't moving at all. Though I think the camera move
 during chat box open." (2026-11-23)
 
 **Follows from.** NPC §5.1, §5.6; GraceUI's D176, D178; S11.4.c; WHY§529.
+
+*Later (2026-12-11):* amended for the box by O218 (a): the box now takes the mouse while it is open, opened by the talk
+key, its pointer starting over the box and never at the screen's centre; Ctrl held hides the pointer and gives the
+mouse back to the camera. Opened by the pad chord, it still takes the keyboard and the pad alone. The rest stands: its
+place at the bottom centre (now its default place, O218 (d), (e)) and no pointer spawned at the centre.
 
 ## O114
 
@@ -2545,6 +2586,11 @@ never shipped or uploaded, is research within O111.
 (Lodestar's chat, 2026-11-24; the figures of the owner's machine left out).
 
 **Follows from.** O111, O121, O122; WHY§630 to §632.
+
+*Note (2026-12-19).* The read round's limit is 4 MiB from round 36 on (`kMaxLargeReportBytes`), by the owner's own words
+above ("you can increase that size limit a lot probably") and the passive watch of O220, which has no time limit; every
+other kind keeps 256 KiB. The reason for a limit stands: values only beside the places found, each list capped with a
+count of what it dropped, never a bulk copy. (WHY§1366.)
 
 ## O127
 
@@ -3580,6 +3626,14 @@ and another in the list still may; each is a route the author wrote and the revi
 
 **Owner's words.** "accept all 10, and yes I forgot to add there will be memories and event that happen, which are something the NPC lives through or player causes them, I also like that there is news and rumors. I like this design." (question dialog, 2026-11-30).
 
+*Note (2026-12-06, O206).* The rule stands: at spoiler 2 or more, a criterion with an unverified flag never opens.
+O206 changes only when the content behind it is written (now, from wiki research) and when its flags are checked in
+game (in alpha testing).
+
+*Note (2026-12-06, O209).* The verified-only half of the rule is withdrawn: a criterion at spoiler 2 or more opens
+on the catalogue's researched ids as they are, verified in game or not; only a flag with no id stays Unknown.
+Criteria are still read each on its own, as (a) decided.
+
 ## O174
 
 **The library's categories** · *Open since 2026-11-29 (proposal 0006 §12) · Decided by the owner 2026-11-30, as recommended*
@@ -3884,3 +3938,1572 @@ watched the Tarnished fall). The set is closed; a new atom is added by a decisio
 and `saw_fall`.
 
 **Follows from.** O188; proposal 0008 §2, §3 rule 6.
+
+## O191
+
+**May an authored text name a place the design's documents do not name?** · *2026-12-04 · Decided by the owner*
+
+**Question.** Lore's brief let texts name places and characters only as the design's documents already did, so B4's
+first sheet described the rainy headland south of the long bridge and did not name it (question 1 of
+docs/lore/reviews/B4-neighbours.md, first form). **Options:** (a) name places as the game's map names them, regions and
+subareas alike; (b) name only what the design's documents already name, and describe the rest.
+
+**Owner's words.** "I see no issues naming places, that's not a secret and player can see them on map and hear from
+NPCs. It is part of Limgrave, but Limgrave is a large area, nothing wrong with naming subareas within a large one to be
+specific." (B4's sheet, answered to the Lore session, 2026-12-04.) **Outcome.** (a), for places only.
+
+**As applied** (the authoring kit's §1, docs/authoring/lore/README.md): a place is named as the map names it; a region's
+name joins the public lexicon, a site's name its entry's own lexicon. A name is a name only: what the map or a caption
+says about a place is still the game's text and is never copied. Characters' names stay as the design's documents spell
+them. Reviewed texts keep their wording until a pass of their own (Lore's N1) rewords and re-reviews them; aliases let a
+player's use of the map's names find them meanwhile.
+
+**Follows from.** O174 (the library's categories); proposal 0006 §3; PL12. Widens Lore's brief for places.
+
+## O192
+
+**The cap on a character's library links** · *Open since 2026-12-04 (asked by the Lore session) · Decided by the owner 2026-12-04, as recommended*
+
+**Question.** Proposal 0006 §5 holds an NPC's knowledge file to at most 64 linked units of the library. After six
+batches of general ground Kalé links 61, and the library is 33 entries of a planned hundred files or so. A road trader
+who has dealt with travellers all his life would plausibly speak to most of the spoiler-0 ground (what everyone knows),
+and from here on each new batch can give him almost nothing. The cap is one constant (`kLinkedUnitsMax`,
+knowledge.cpp); a turn still shows at most four always-lines and three topic lines whatever the count, so prompts do
+not grow with it. **Options:** (a) keep 64: a character links only what is most its own, and the rest of the library
+stays out of its mouth; (b) raise the cap to 128: links are short, the selection reads only open units, and the
+per-turn caps keep block 7 at 280 tokens; (c) keep 64 and add a set of common units every profile gets by topic without
+linking them ("what everyone knows"), with a persona's opt-out: a larger change, a second way for a unit to open
+against O179's plain links, better judged with the roster's first batch, when 140 profiles would otherwise each link
+the same basics. **Recommended:** (b) now, and (c) asked again with the roster's first batch. If (b), Lore builds it:
+the constant, its lint message and test, and proposal 0006 §5's number.
+
+**Owner's words.** Told by the Lore session "As the next step I'll raise it from 64 to 128 library lines per character
+unless you say otherwise", the owner replied "carry on" (relayed by the Lore session, 2026-12-04). **Outcome.** (b),
+by the owner letting the recommendation stand: a file links at most 128 units of the library (`kLinkedUnitsMax`), built
+by Lore with K2 (feat/lore f7b6c37). (c), a common set every profile gets by topic, is not decided: Lore asks it
+again with the roster's first batch.
+
+**Follows from.** O179 (plain links); proposal 0006 §5; WHY§892, §901.
+
+*2026-12-05:* option (c) is asked again, with the roster's first six files measured, as O197.
+*2026-12-05, later:* the cap itself is reopened by O201: the owner's answer turns it from a count of links into how
+many lines a turn shows and how they are chosen.
+
+## O193
+
+**What a named character is, and whom it serves** · *Open since 2026-12-04 (the owner's question) · Decided by the owner 2026-12-05, as recommended*
+
+**Question.** The game has no faction system (SN03 §11), so race and faction are our own labels. Three places hold
+them now. The type catalogue (`identity/types.toml`, O38) tags eight of its fourteen types with a race and a faction
+for the settings page's allowances; its game matches stay leads until spike S1. Every generic card carries
+`what_they_are` and `allegiance` in our own words, loaded and linted, and read by no prompt until generic lines are
+built (S13.2.c). A named character's persona has neither: what it is and whom it serves live only in the prose of
+`public.role`, `public.summary` and `private.ties`, and its links to the library's peoples entries say what it knows
+of a people, not what it is. **Options:** (a) leave it: the prose is enough, and the tags stay for generic types; (b)
+give the persona the cards' two fields, in our own words under the cards' lints: what it is in the first-meeting
+layer, as a stranger sees it, and whom it serves in its own prompts, as it would say it to a stranger; where the truth
+differs (a disguise, a hidden loyalty), the truth waits in the revealed layer behind a verified stage, as proposal
+0004 §3.2 does for any later truth. Add a code-only race and faction tag from the catalogue's words, which no prompt
+reads, so the settings page can group named characters with the types; (c) the code-only tags alone. **Recommended:**
+(b). It costs a line or two per prompt, gives the model and NPC-to-NPC exchanges a firm footing, and keeps spoilers
+where proposal 0004 puts them. If (b), the work splits as the owner suggested: the Engine session builds the fields,
+their lints, the prompt line and the tag check against the catalogue; the Lore session writes the values for Kalé and
+the lantern keeper now, and for every later persona and roster bio with its knowledge file, on its review sheets.
+
+**Owner's words.** "the docs are fine, personas' race and allegiance fields (O193) you can go for it since it falls
+close to your work, but let engine know" (to the Lore session, 2026-12-05; relayed by it and read in its record).
+**Outcome.** (b), with the split as recommended: the Engine session builds the persona's two fields, their lints, the
+prompt line and the code-only tags checked against the catalogue; the Lore session writes the values, telling the
+Engine session first.
+
+**Follows from.** O38 (types and allowances); O43 and O46 (the roster and the bio's layers, proposal 0004); O86
+(positive grounding); npcs-and-dialogue §1.4.
+
+## O194
+
+**Who reviews the library's descriptions?** · *2026-12-04 · Decided by the owner*
+
+**Question.** Since B2 every batch of the library and every NPC knowledge file went to the owner as a review sheet, and
+its texts waited at `review = "pending"`, which the release lint refuses (PL12, KN10), until the owner approved the
+sheet. B7's sheet was waiting when the owner answered without being asked a question.
+
+**Owner's words.** "don't need to ask me about approving descriptions, my input is needed for doubts and complex
+decisions" (to the Lore session, 2026-12-04, while B7's sheet waited). **Outcome.** The review of descriptions is the
+Lore session's; the owner is asked only about doubts and complex decisions.
+
+**As applied** (the authoring kit's §4 step 7, docs/authoring/lore/README.md): Lore reviews each batch by proposal 0006
+§9.2's question and records the review by its sheet's name; the sheet stays each batch's record, lists every unit and
+says who reviewed it, and is no longer sent for approval. The owner is asked, as a question with a recommendation, only
+where there is a doubt or a complex decision: a first use of a character's name, a unit of spoiler 2 or more, a line
+whose lore is uncertain or that the sources dispute, anything that bends a rule of the kit's §1, and any change of
+format, cap or method. B7 was the first batch reviewed so (feat/lore 95c44d5).
+
+**Follows from.** PL12 and KN10 (a review record before release); proposal 0006 §9.2; O191 and O192 (questions that
+still go to the owner). Amends who reviews; the rule that nothing unreviewed ships is unchanged.
+
+*Restated by the owner on 2026-12-05* (to the Lore session, after its report of B12): "looks okay, but like I said
+descriptions are better of at your judgement, because you know better with your database and research capabilities, I
+am for design choices and complex decisions." Read so: the judgements inside a description (a line's wording, its
+level, which name stands where, a first use of a character's name) are Lore's, and so is the review of the personas'
+drafted fields; the owner is asked about design choices and complex decisions. Lore's reports to the owner carry no
+sample lines unless a design choice hangs on them. The as-applied list above narrows accordingly: a first use of a
+name goes to the owner only where it raises a design question.
+
+## O195
+
+**The twenty-sixth read round: the camera through the layout, the player set, a spirit, native talk and the invader**
+· *2026-12-04 · Decided by the owner*
+
+**Question.** Put to the owner by the Lodestar session for its twenty-sixth read-only round (relayed in its message
+124), after round 25 (WHY§910 to §918) and in the order WHY§917 set: the round's tasks; new readings and new numbers in
+the report; the NPC invader again; and an NPC to talk to, for the native talk's signals.
+
+**Decision.** As recommended, with the invader and a native talk:
+- **The tasks** (about 12 minutes, no death and no level): stand beside a grace with a summoning spot by it; the four
+  camera steps as in round 25; summon a spirit and stay near it 15 s; rest at the grace and stand up, which sends the
+  spirit away, and stand 15 s; mount once for 12 s; talk to an NPC within a short walk; the NPC invader as the last
+  step; quit.
+- **New reading and new numbers:** the characters manager's whole object (about 128 KiB) once after each of about
+  eight confirmations; the first 1 KiB of the manager's player set once a second, and the characters listed in it, up
+  to 8 at 496 bytes each; in the report where things changed with the spirit, how many characters the player set holds
+  and their kind numbers by task, and the ride state's own numbers by task; never a position, a name or anything of
+  the character sheet.
+
+**Owner's words.** "Yes, as described (Recommended)" (the tasks); "Yes, read and write it (Recommended)" (the readings
+and numbers); "Yes, include it (Recommended)" (the invader); "yes let's do it and if possible also read their subtitles
+(what they say)." (the native talk) (question dialogs to the Lodestar session, 2026-12-04).
+
+**As applied.** The words an NPC says are the game's text and go into no report (O111's condition: nothing of the game
+is uploaded or shipped). Round 26 reads the talk's signal and the line's number if the game keeps one; where a subtitle
+lies in memory and how long it is, never a letter, is sought too where it costs the owner no extra task, so that
+EldenNet can later read a subtitle at run time on the player's PC, as it reads names (WHY§924).
+
+**Follows from.** O182 (round 25); WHY§917 (the order); O111 (research and what leaves the PC).
+
+*Note, 2026-12-05.* The tasks above list one talk; the native talk the owner agreed to was the option "Yes, add two
+short talks" (two steps: start talking to the NPC and stay in the conversation 10 seconds, twice; about 2 more
+minutes), so the round holds two talks. The parts agreed add up to about 17 minutes (the tasks about 12, the talks
+about 2, the invader about 3). The round's README says so, and says the one difference plainly: each talk lasts 12 s,
+with 8 s to leave it, about half a minute more than agreed (Lodestar's message 126; WHY§943).
+
+## O196
+
+**May the library and the knowledge files use the personas' names?** · *Open since 2026-12-04 (the Lore session's
+question, put to the owner by Lore) · Decided by the owner 2026-12-04*
+
+**Question.** No line of the library or of an NPC's knowledge file has used a character's name yet: B2 to B9 name no
+one, and Kalé's own file speaks of him without his name. The five v0.5 personas' knowledge files (S14.1.b) are next, and
+by O194 the first use of a character's name is the owner's to decide. May lines of the library and of the knowledge
+files use the personas' names (Kalé, Boc, Blaidd, Alexander, Patches, Varré)? **Options:** (a) plain names only, in a
+character's own file and in library lines about them, each at the spoiler level where the name is learnt, with no title
+or epithet of the game's; (b) names with the game's epithets too; (c) no names: every line says "a seamster", "a jar"
+and the like. **Recommended:** (a). Other named figures (the demigods, the Hold's people) stay a separate question when
+first needed.
+
+**Owner's words.** "I would like to give freedom with names, make the LLM aware which part is the name and the rest is
+title, and it can choose to use it or just mention name." (to the Lore session, 2026-12-04; checked against that
+session's record). The question the owner saw named the six and offered plain names (recommended), names with the
+game's epithets, or no names.
+
+**Outcome.** Neither option as written: names are free for the six, and so are the game's titles and epithets for them,
+on one condition. A character's data holds the name and the title apart, the prompt tells the model which part is the
+name and which the title, and the speaker chooses whether to say the title or only the name.
+
+**As applied.** (1) The Engine session adds the title beside `display_name_fallback` in the persona file, and one
+line to the block that names a character, rendered only where a title is set, so prompts without one are unchanged;
+it builds this with O193's fields. (2) Lore's library and knowledge-file lines use the plain name, each at the spoiler
+level where it is learnt, and leave the title to the data and the speaker. (3) KN8 learns the six names from the
+persona files' own names, not from the public lexicon, so each name has one home. (4) Scope, by Lore's reading: the
+answer is recorded for the six; for any other named figure Lore applies the same rule when one is first needed and
+tells the owner it has done so, asking only where a name is itself a spoiler.
+
+**Follows from.** O194 (what still goes to the owner); O191 (the map's words for kinds); O43, O45 and O46 (the roster,
+matched by id, and the bio's layers); a persona's `display_name_fallback`, which already holds Kalé's name for the
+pages.
+
+
+## O197
+
+**A common set of library units by topic, or plain links only?** · *Open since 2026-12-05 (O192 (c) asked again by
+the Lore session, which puts it to the owner) · Answered by the owner 2026-12-05 with a new direction (proposal 0009)*
+
+**Question.** O192 left option (c) open: a set of common units every profile gets by topic without linking them, to be
+judged with the roster's first batch. Six files now exist (Kalé and Boc shipped; Alexander, Blaidd, Patches and Varré
+drafted), all of the grassland. Measured (2026-12-05): of 58 library entries linked, three are linked by all six and
+nine by four or more; a file of 15 to 21 links shares 5 to 8 of them with most of the others. Of the 17 units that
+three or more files link, 8 are a fact to some and a rumour to others, and only 3 are held alike by all their holders.
+The cap presses on Kalé alone (125 of 128). **Options:** (a) plain links stay the one way a unit reaches a character
+(O179), with a starting list per region in the authoring kit, copied and then judged line by line; (b) named lists
+that a segment links by name, the certainty staying the segment's: a small format change, built only if a region's
+files prove to link a dozen or more units alike in every respect; (c) the common set as first described, arriving
+unlinked. **Recommended:** (a), with (b) kept as the remedy to propose if the roster shows the need, and (c) dropped:
+what is common is little and regional, the same line is held differently by different characters, and a line no file
+names would be a line nobody reviewed for that character (O86). Nothing is built for (a): the kit's list is there
+(docs/authoring/lore/README.md §4.1; the measurement in docs/lore/PLAN.md part 33). The Engine agrees.
+
+**Owner's words.** "We already have a profile for every named NPCs that make them unique, what knowledge they have is
+something that should be constructed by script via their faction, history, quests (their involvements) by a smart
+system. So Blaidd would be added knowledge to know what the shattering is and who was involved, who Ranni is and what
+she done and her story to that point, his oath, etc." (to the Lore session, 2026-12-05; relayed by it.)
+
+**Outcome.** Neither option as written. Links are no longer written one unit at a time: a deriver builds each
+character's linked set from what its profile says it is (home, where it has been, people, faction, calling, ties,
+quests) and from an audience that each library entry names, and every unit still opens only on its own criteria
+(O86). The Lore session writes the design as proposal 0009, with three questions for the owner: where the derivation
+runs (O199), what becomes of the hand-made links (O200) and the cap of 128 linked units (O201, after O192). Until
+0009 is decided the files stay as they are: plain links (O179), written and reviewed by hand. A first measurement
+outside the repository, on the sixteen hand-made files: one audience line per entry and some eight membership words
+per profile give back 84% of the hand links (93% to 100% for fourteen of fifteen; the merchant 49%), agree on fact or
+rumour for 86% of those, and give each character two to three times as many units.
+
+**Follows from.** O192 (c); O179 (plain links); O86 (positive grounding); WHY§970.
+
+## O198
+
+**How does a region's own ground at spoiler 1 open for a Tarnished standing in that region without the progress
+its criterion asks for?** · *Open since 2026-12-05 (asked by the Lore session, which puts it to the owner) ·
+Decided by the owner 2026-12-05, as recommended*
+
+**Question.** The library's level-1 ground about a region opens on `runes >= 1` (or `>= 2`), a stand-in for "the
+journey is under way", written as that region is told of from the grassland. But a Tarnished can stand in the lake
+country with no Great Rune (the cliff path past the castle), and on the plateau too. For that player every local's
+level-1 ground stays shut while they stand in it: a character at the foot of the manor's hill cannot say where the
+manor is. It errs on the safe side, never the unsafe one, and leaves locals thin for exactly the players who went
+round. The library may not use `region()` today (proposal 0006 §4.4), and there is no atom for "has set foot in".
+**Options:** (a) as now, the library's criteria alone: safe and simple, and a local says only spoiler-0 ground to a
+player who came round; (b) a `places` entry in the library may name its own region as one more criterion,
+`region('liurnia')`: any one criterion opens a level, so the line opens while the talk is in that region, for
+whoever links it; grounding by where the player stands, no new saved state, one lint (only in `places`, only the
+entry's own region); (c) a new latch, `reached('liurnia')`, true once the Tarnished has first set foot there, so
+the line stays open after they leave; it needs a saved set of regions reached, or a verified flag per region.
+**Recommended:** (b): the smallest change, it follows O86 (the prompt holds what is safe where the player is), and a
+line about a place the player is standing in spoils nothing. (c) is better still for talk elsewhere afterwards, and
+can follow if the Playthrough state ever keeps regions reached. **The Engine agrees:** (b) is one parse rule in the
+knowledge loader (`region()` in the library only in a `places.<key>` entry whose key is a region of regions.toml,
+and only that key), with the evaluator unchanged (a region not yet known reads as shut); block 7 is outside the
+cached prefix, so the rule against `region()` in a `self` segment stays as it is. Regions are matched by key alone:
+the academy and the castle on the grassland are regions of their own, so a lake-country line does not open inside
+the academy. Meanwhile Lore writes the lake country's ground with today's criteria; a criterion can be added to an
+entry later without touching its text.
+
+**Owner's words.** "go with b" (to the Lore session, 2026-12-05, on reading the three options with (b) recommended;
+relayed by it).
+**Outcome.** (b). A `places.<key>.*` entry in the library may name its own region, `region('<key>')`, as one more
+criterion, and only that key, a region of regions.toml; every other library entry and every `self` segment still
+refuses `region()`, and the evaluator is unchanged. The rule is for places alone: entries outside `places` keep
+their progress criteria. The Lore session builds the parse rule with its lint and tests on its own branch, at its
+offer, and adds the criterion to the region entries at level 1 in the same change (B11's, B16's and B17's `places`
+entries), with the unlock golden; the Engine session reviews and merges it.
+
+**Follows from.** O86 (positive grounding); proposal 0006 §4.4; MEM §5.1 (the levels); WHY§984.
+
+## O199
+
+**Where does the derivation of a character's knowledge run?** · *Open since 2026-12-05 (asked by the Lore session
+in proposal 0009 §6, which puts it to the owner) · Decided by the owner 2026-12-05, as recommended*
+
+**Question.** O197's answer has a deriver build each character's links from what its profile says it is
+(`[belongs]`) and whom each library entry is known to (`audience`), proposal 0009 §2. The deriver can run in the
+engine at load, or as a tool that writes the links into each character's file.
+**Options:** (a) at load, in the engine: one source of truth; a plugin's or a player's override character is served
+the same way; the golden per character is the checked-in record of the result; (b) a tool that writes the links
+into each file, checked in: the links can be read in the file itself, but they go stale with every library change,
+and a plugin author must run the tool.
+**Recommended:** (a). **The Engine agrees:** a load-time pass beside the knowledge loader's link check, with the
+golden per character as the review surface (0009 §3 rule 5); nothing in the turn changes.
+
+**Owner's words.** "In the engine, at load (Recommended)" (to the Lore session, 2026-12-05; relayed by it).
+**Outcome.** (a). The deriver runs in the engine at load, beside the knowledge loader; a plugin's or a player's
+override character is served the same way, and the golden per character is the checked-in record of its result.
+
+**Follows from.** O197; proposal 0009 §2.3; O192; O65 (content plugins).
+
+## O200
+
+**What becomes of the hand-made links once a deriver builds them?** · *Open since 2026-12-05 (asked by the Lore
+session in proposal 0009 §6, which puts it to the owner) · Answered by the owner 2026-12-05: neither option*
+
+**Question.** Sixteen character files hold links written by hand today (twenty-five with P5's nine). With a deriver
+most of them would be given by the rules.
+**Options:** (a) keep only what the rules do not give: a character's file holds its own lines, its exceptions and
+its refusals; the files shrink, and the golden proves that nothing was lost; (b) keep them all beside the derived
+ones: nothing to migrate, but two ways to say the same thing, and the drift proposal 0009 §1 describes stays.
+**Recommended:** (a). **The Engine agrees:** the migration is checked by the golden per character, which must not
+change except where the sheet says why.
+
+**Owner's words.** "the logic should be able to build the whole knowledge of each important NPC by itself, "what
+rules don't give" shouldn't be a thing, that's an issue." With it the owner sent the morning's direction again, word
+for word: "We already have a profile for every named NPCs that make them unique, what knowledge they have is
+something that should be constructed by script via their faction, history, quests (their involvements) by a smart
+system. So Blaidd would be added knowledge to know what the shattering is and who was involved, who Ranni is and what
+she done and her story to that point, his oath, etc." (to the Lore session, 2026-12-05; relayed by it).
+**Outcome.** Neither (a) nor (b): one mechanism, and no remainder. Every important NPC's whole knowledge is built by
+the deriver from what its profile declares (its faction, history, quests and ties: its involvements) and whom each
+library entry is known to; there is no hand link, no hand exception and no refusal list. What one character alone
+knows (an oath, an errand) is an entry of the library too, reached through an involvement the profile declares.
+Where the rules give a wrong result, the rule or the entry's audience is corrected, never the character's list.
+Lore revises proposal 0009 to say so; the files read today stay as they are until its revised text is agreed.
+
+**Follows from.** O197; O199; proposal 0009 §1, §3.
+
+## O201
+
+**What becomes of the cap of 128 linked units a character (O192)?** · *Open since 2026-12-05 (asked by the Lore
+session in proposal 0009 §6, which puts it to the owner) · Answered by the owner 2026-12-05: neither option*
+
+**Question.** The Engine session confirms that 128 guards nothing in the engine's structure: it is one check at
+load. The prompt is guarded elsewhere and unchanged (block 7 shows at most four standing lines and three by topic,
+and at an equal score a character's own line wins). O192's reason was review: every link was a line someone had
+read for that character. With a deriver, what is reviewed is the rule and the golden.
+**Options:** (a) keep 128 for links written by hand; bound derived links at 512 a character; and add a lint that
+reports how many units are open at once at each fixture state: the hand-made part stays small enough to read, and
+the count that the turn's selection really sees is watched; (b) keep 128 for everything and let the deriver drop
+the furthest paths first: smaller sets, but a widely travelled character silently loses rumours as the library
+grows.
+**Recommended:** (a).
+
+**Owner's words.** "that sounds like a lot, how many token would that be? should we also introduce an automatic
+context driven knowledge prompt injector with schema and decorator logic (what SN does)? We could have a full
+knowledge set built for every important NPCs, which will be part of their profile and then EldenNet would pick up to
+10 (default) that are most relevant to the ongoing subject and the situation/event. For that, we need very
+sophisticated knowledge system with references for each entry in the system so that EldenNet can pick them on the
+fly reliably. Let Engine know about this." (to the Lore session, 2026-12-05; relayed by it).
+**Outcome.** Neither (a) nor (b): the count of linked units stops being the question. Each important NPC holds a
+full knowledge set, built by the deriver (O200) and part of its profile; none of it is in a prompt but what a turn
+picks (a unit is about 23 tokens; a set of 54 to 106 units is about 1,300 to 2,500 tokens held by the engine, and
+today's pick of four standing lines and three by topic about 165). A picker, context-driven as SkyrimNet's knowledge
+injection is, chooses up to ten lines a turn by default, a setting, by the ongoing subject and the situation or
+event; every library entry carries references, a closed list of the subjects it is about, so that the pick is made
+on keys and is reliable. Selection still only chooses among what is open (O86, O173). The picker's design is
+written by the Lore session with the Engine session's part (what a turn carries, block 7's budget, the setting),
+and its own questions go to the owner from that text.
+
+**Follows from.** O192; O197; proposal 0009 §4, §6.
+
+## O202
+
+**Does the pick of a turn's knowledge lines (proposal 0010) match by keys and rules, or by embeddings as SkyrimNet
+does?** · *Open since 2026-12-05 (asked by the Lore session in proposal 0010 §5)*
+
+**Question.** O201 asks for a picker that takes up to ten knowledge lines a turn, by the ongoing subject and the
+situation, on references every entry carries. Proposal 0010 turns each turn's context into subject keys (the talk,
+through the lexicon and aliases; the region and site; the event that prompted the line; who is near; the speaker's
+active stage) and scores each open unit by the keys it shares with them. What scores the match?
+**Options:** (a) keys and rules: every entry's references and the situation's keys are matched by rule; the same
+lines on every PC, nothing to download, pinned by a golden, and each choice can be explained; it needs the
+references to be kept well, which the load checks enforce; (b) embeddings: a small model scores each line against
+the talk, so a line whose words differ from the question's can still be found; but it must ship or be downloaded,
+its scores differ between machines and versions, no golden can pin it, and it knows nothing of the situation unless
+that is turned into text. Either way the pick only chooses among units already open (O86, O173).
+**Recommended:** (a), with embeddings left as a possible later option beside the rules.
+
+**Follows from.** O201; proposal 0010 §2.2, §3, §5.
+
+**Owner's words** (2026-12-05, to the Lore session, relayed by it): "SN uses embedding model for memories as far as I
+am aware, not sure about knowledge entries, I believe that is scripted by engine. double check with Engine agent.
+You, Engine agent and me, can evaluate what would be best arrangement for EldenNet, Knowledge entries come supplied
+with EldenNet with their references, and in contrast memories don't exist until something happens that creates them,
+so those need to be made on the fly (aka embedded with tags and references so they can be recalled at the right
+moment into prompt)." Still open: the owner asks the Lore and Engine sessions to weigh the arrangement with them. The
+fact checked (WHY§1009): in SkyrimNet, who may know a knowledge entry is a scripted condition per NPC; an
+always-inject entry shows whenever it passes; every other entry surfaces only through an embedding search.
+
+*Note (2026-12-05).* Weighed by both sessions and put to the owner by the Lore session: proposal 0010 §5 holds the
+arrangement both propose, as (a): knowledge by keys and rules now; the same keys stamped by code on each memory as it
+is made, from the ids of the events it cites (MEM §2.3); one situation feeding two selections (block 7's knowledge,
+block 8's memories), never merged; embeddings a later local option for free talk only, off by default, never deciding
+what is open. (b) is embeddings from the start, as SkyrimNet has them.
+
+*Note (2026-12-05, later).* **Owner's words** (to the Lore session, relayed by it): "how will EldenNet embed the
+memories that are generated? is it necessary, can't we just ask the memory model itself to generate with
+tags/references and then also embed? Script based recall engine should be fine for knowledge." So the knowledge half
+is **decided: (a), keys and rules** for the pick of a turn's knowledge lines. The memory half stays open, with the
+Engine session's answer put to the owner through the Lore session: the memory model already writes each keepsake with
+references and tags (it cites the job's numbered evidence lines and picks its tags and emotion from closed lists; code
+sets who, where and what kind from the cited lines, MEM §2.3, §3.6 step 6); subject keys are stamped by code from the
+lines each keepsake cites; embedding is not needed in v1 (the journal is sent whole) and could come in v1.x as an
+optional `embeddings` slot in the player's preset (O88), a third search in SceneRecall (MEM §4.5) beside the keys,
+never instead of them. Recommended: keys now, the embeddings slot after SceneRecall's first measurement (WHY§1014).
+
+*Note (2026-12-05, later still).* The memory half **decided: later, optional**. Put to the owner by the Lore session as
+both sessions' view, with the question "Should an embedding search be added at all?" and three options (later and
+optional, recommended; an optional slot from v1; never). **Owner's answer** (relayed by the Lore session): "Later,
+optional (Recommended)", the option described as: "v1: tags, references and subject keys only, no embedding model. In
+v1.x, when memories outgrow the journal, recall uses keys plus text search; an optional 'embeddings' slot in the
+player's model preset (off by default) is added only if testing shows misses that embeddings would fix." So O202 is
+decided in both halves: knowledge and memories by keys; a keepsake's `keys` set by code from the lines it cites, each
+talk line stored with the keys its turn's pick resolved (MEM §2.3); no embedding model in v1.
+
+## O203
+
+**A country known only as told, in a character's [belongs]: a third list, `heard`?** · *Open since 2026-12-05
+(asked by the Lore session with sheet P7)*
+
+**Question.** [belongs] can say a country is a character's own (`ground`) or seen at first hand (`been`); both give
+that country's places as fact. Two of the next eight characters know their country only as it was told to them: one
+is blind, one lies sick and cannot walk. Their notes have those lines as hearsay; the tables give them as fact (10
+lines).
+**Options:** (a) add a third list, `heard`, of countries known only as told: the place rule then gives their places
+as rumour; a small addition to the format, the deriver and the lint; (b) leave the format as it is and accept fact
+for those lines.
+**Recommended:** (a). It says what is true of them, costs one list and one rule, and a later character who has only
+heard of a country (a prisoner, a child) will need it too.
+**Status.** Open; nothing waits on it: the tables of sheet P7 stand until it is answered.
+
+*Note (2026-12-06).* **Decided: (a), a third list, `heard`.** **Owner's words** (to the Lore session, relayed by
+it): "As for O203, go with option a". The Lore session builds it on its own branch: `heard` in the [belongs] reader
+and its spec, the deriver, the checks, the explain tool, their tests, proposal 0009 and the guide. Of the eight
+characters landed the same day (engine d3286a77), the blind one's and the sick one's tables change with it: each
+`ground` emptied and its country moved to `heard`. No other shipped profile needs it (WHY§1054).
+
+**Follows from.** O199, O200; proposal 0009 §2.3; Lore's sheet P7.
+
+## O204
+
+**Room in the prompt for the ten knowledge lines.** · *Open since 2026-12-06 (asked by the Lore session, with its
+measure of block 7 after the switch)*
+
+**Question.** O201 set the pick at up to ten lines a turn. Block 7, where they go, was sized at 280 tokens for seven
+shorter lines, so wherever the talk touches much the prompt keeps three or four and trims the rest (24 of 46 prompts in
+the recall set). Fitting the ten costs about 70 tokens more on such a turn, 224 at the most measured.
+**Options:** (a) raise block 7's room from 280 to 520 tokens and the prompt's hard cap by the same 240 (3,500 to
+3,740); the usual target of 2,800 stays. (b) Keep 280, and say plainly that the default gives about four lines; the
+setting's ten is then a ceiling seldom reached. (c) Raise block 7 to 520 and take the 240 from the history block's 840,
+so the hard cap stays.
+**Recommended:** (a). It is what O201 asked for, at about 3% more on a full turn; (c) trades it against the
+conversation's own history, which matters more to a reply than a tenth lore line. The Engine session agrees: the hard
+cap and a reply's 140 tokens then come to 3,880, still inside a 4,096-token context, and the caps' sum (3,490 today,
+3,730 then) stays under the hard cap, as dialogue_prompt.hpp's static_assert requires.
+**Status.** Open; nothing waits on it.
+
+*Note (2026-12-06).* **Decided: block 7 at 1,000 tokens for now**, wider than any option put. **Owner's words** (to
+the Lore session, relayed by it): "We can raise token cap to 1k for now. As long as the full dialogue prompt is around
+a few thousand tokens in average for a new NPC prompt (without extra memories, etc.) I don't care yet. If the prompt
+gets too long we can trim back later and optimise. For now make sure we have enough window to work with during
+development." The Lore session builds it in dialogue_prompt.hpp: block 7 from 280 to 1,000 tokens, and the target
+(2,800 to 3,520) and the hard cap (3,500 to 4,220) raised by the same 720, so the wider block does not make the target
+trim the history sooner; the caps then sum to 4,210, under the hard cap. The Engine session's sentence above no longer
+holds: the hard cap and a reply's 140 tokens come to 4,360, past a 4,096-token context, so a model server needs a
+context of 8,192 tokens for now (WHY§1055). Block 7 and the caps are to be trimmed back once the model runs show what
+the lines are worth (WHY§1054; roadmap S14.1.j).
+
+*Note (2026-12-06, later).* **When to trim: not before an alpha.** **Owner's words:** "we do want to optimise token
+usage and minize it without big trade offs in quality or coherence. However, we are currently in deep development
+stage and we don't even have an alpha. So we are not at a stage to look at optimising prompt token count and testing."
+Token use is still to be kept low without large losses of quality or coherence, but measuring and trimming the prompt
+waits until EldenNet has an alpha (WHY§1057).
+
+**Follows from.** O201; proposal 0010 §2.4; WHY§1030, WHY§1042, WHY§1050; NPC §7.3; DESIGN §8.3.
+
+## O205
+
+**What EldenNet does about a model server's context size.** · *Open since 2026-12-06 (raised by the Engine session
+when it took up the later engine change of WHY§1055)*
+
+**Question.** Since O204 a turn needs a model context of 4,360 tokens: the prompt's hard cap of 4,220 and a reply's 140.
+Ollama's default context is 4k on a PC with under 24 GiB of video memory, and its OpenAI-style route, which the engine
+uses for chat, cannot set the context size (WHY§1056). So the engine cannot raise it on Ollama by itself.
+**Options:** (a) warn and guide: AI › Models' self-test reads llama.cpp's context and warns when it is under 4,360,
+and for Ollama shows how to raise it (Ollama's own settings, or `OLLAMA_CONTEXT_LENGTH`); (b) the engine sets it:
+Ollama's chat moves to Ollama's own `/api/chat`, which takes `num_ctx` on every request, a second wire format to build
+and test; (c) warn now, and keep (b) on the roadmap for if testers struggle.
+**Recommended:** (a). A small change on one wire format, and the player stays in charge of their memory use.
+**Status.** Decided, 2026-12-06.
+
+*Note (2026-12-06).* **Decided: none of the options; EldenNet handles no context limits.** **Owner's words:** "I don't
+care about those limits, if a provider host can't accomodate context then the user will get a simple error. It's not
+EldenNet's issue some providers won't accomodate required capacity." The engine neither reads, checks nor sets a
+server's context, and WHY§1055's later engine change is dropped. A server that refuses the prompt answers as any
+refused request does (a 4xx is a bad request, shown as its plain error); trimming block 7 and the caps back later
+(O204) stays (WHY§1057; roadmap S14.1.j). The owner, again the same day: "if the prompt becomes too large for
+server's context length, then the user needs to set it higher. It's up to the user to decide how much tokens are the
+limit and if EldenNet's workflow fits thay standard. The user can always choose not to use EldenNet."
+
+**Follows from.** O204; WHY§1055, WHY§1056; ARCH §11.3, §11.4.
+
+## O206
+
+**Wiki research as the source of spoiler levels 2 and 3 until alpha testing** · *2026-12-06 · Decided by the owner
+(relayed by the Lore session)*
+
+**Question.** At spoiler 2 or more a unit opens only on a flag verified in game (O173; MEM §6.3), and the content
+behind it (library entries, the eight characters first met at level 2, the stage tracks' knowledge, what a quest's
+steps reveal) waited for S6's run in game before it was written (roadmap S14.1.b, c, d). The Lore session explained
+this to the owner; no options were put, and the owner ruled.
+
+**Decision.** The Fextralife wiki is reliable enough to build spoiler content on until alpha testing. Levels 2 and 3
+are written now from wiki research, in our own words and researched to the depth the owner asks, and no longer wait
+for S6; the check in game moves to alpha testing. What `verified` means in the flag catalogue does not change: the
+wiki gives a quest's steps and their order, never a flag id, so ids stay leads (ER07; O48) until seen in game. An
+alias not yet verified still evaluates Unknown at run time, and KN6 still reports its units inert, so such content
+is built and tested against the fixture states now and opens in the game as alpha testing verifies each flag.
+Opening leads in a development build before then would be a switch in the engine and a question for the owner; none
+is asked.
+
+**Owner's words.** "Fextralife wiki database is pretty reliable, should be okay to build upon for our spoilers until
+alpha testing. Just make sure you investigate and research all lore, characters, quests, etc. to required depth." (to
+the Lore session, 2026-12-06, relayed to the Engine session the same day)
+
+**Follows from.** O173, O86, O48, O111; MEM §6.3; proposal 0006; WHY§1063.
+
+*Note (2026-12-06, O209).* "What `verified` means does not change" is amended the same day: the game now reads
+every catalogued id from research, verified or not, and `verified` records a check in game without gating anything.
+The wiki research stands as the content's source; alpha testing corrects a wrong id in the catalogue.
+
+## O207
+
+**What opens spoiler level 2, the middle of the journey?** · *Open since 2026-12-06 (asked by the Lore session with
+batch B18)*
+
+**Question.** Level 1 opens with one Great Rune held, or on the spot in a unit's own region (O198). Under O206 levels
+2 and 3 are now written. A level-2 line that a world stage's news proves waits for that news and is told as past
+(WHY§1066). What opens the rest of level 2?
+**Options:** (a) two Great Runes held: one rule, the same the capital's gate asks, sometimes a little early (a
+Tarnished may hold two before reaching the places a level-2 line tells of); (b) a flag for each place reached (ER07
+§2.2's 130 to 140, Farum Azula's by elimination only; the plateau has no lead), more exact, but each shut until alpha
+testing verifies it (O206).
+**Recommended:** (a) now, with the place flags added beside it as they are verified. The Engine agrees: (a) needs no
+engine change, as the rune flags (181 to 187) are already in the catalogue for level 1 and are one family to verify
+in alpha testing; the place flags are catalogued as leads either way. Batch B18 uses (a) meanwhile.
+**Status.** Open; nothing waits on it: B18 stands on (a) until it is answered.
+
+**Follows from.** O198, O206, O173; WHY§1066; sheet B18.
+
+*Note (2026-12-06).* **Decided: neither option alone; levels 2 and 3 each open on several conditions together.**
+**Owner's words:** "but the problem is that the player can skip a lot of content until he collects two great runes.
+Pretty much all the way to mountaintop of giants (the giant boss), correct? I think this should be added more than
+one condition. That way we'd have better control over how far the player can progress before higher tier spoilers
+are unlocked." The Engine answered that without a second rune the far end is the capital's gate (the capital needs
+two, and the way to the mountaintops opens after its king falls), but that the middle can be roamed on one rune or
+none and two can come early, so a rune count alone is too coarse either way. It put the shape as a question, which
+the owner answered the same day: "Runes + place reached (Recommended)" (question dialog).
+**Outcome.** Level 2 opens on two Great Runes held and the place the line tells of reached, or its event seen (a
+boss fallen, a world stage's news); a line about no one place needs the plateau reached instead. Level 3 opens on
+the capital's king fallen (his kill flag) and its own place reached, or the mountaintops for a line about no one
+place; or, as at level 2, on its event seen, since what the Tarnished has seen spoils nothing (the Engine's
+reading). "Reached" is a new latch kept with the playthrough: the regions the Tarnished has stood in, by our own
+region reading, with no game flag (O198's (c)). The Engine session builds the latch, a `reached('<key>')` criterion
+and a lint for the two floors; the Lore session moves B18's criteria to the rule. A legacy dungeon's first-visit
+flag (WHY§1068) may stand beside its region as a second witness once verified. (WHY§1069; roadmap S14.1.m.)
+
+*Note (2026-12-06, later).* **Amended: a third condition, the event that opens the part of the game.**
+**Owner's words:** "And I would also add boss to O207, or rather the event that unlocks that part of the game."
+**Outcome.** Each region has a gate in `knowledge/floors.toml`: the event that opens its part of the game, a boss
+fallen or a way opened, saved in the game's own flags; a part open from the start is marked open. A place counts as
+reached only once the Tarnished has stood there and its gate's event has been seen, its flags verified, so level 2
+asks two Great Runes, the place reached and its gate, and level 3 the capital's king fallen, the place reached and
+its gate; the event the line tells of still opens it alone. Standing there now (`region()`) no longer counts as a
+place reached for the floors. The Engine session builds the gates' machinery; the Lore session researches each
+region's gate. (WHY§1070.)
+
+*Note (2026-12-06, the plateau).* **Decided: (a), the plateau's gate stays open.** The Lore session asked whether the
+plateau should wait for the wyrm that stands before its way up in practice: (a) open, since it needs no rune and one
+of its four ways rides on an item alone, or (b) a gate on that fight. **Owner's words** (relayed by the Lore session in
+its e79): "Choice a is fine, let engine know". **Outcome.** All 21 regions have their gate since feat/engine 36853239:
+ten on an event and eleven open, the plateau among them; a flag in a gate is read once research gives its id (O209).
+(WHY§1078, WHY§1079.)
+
+*Note (2026-12-23).* Narrowed for the library's lines by O235: what is past, and how the world is, waits for nothing.
+The floors stay for a line that has neither an event of its own nor a reason to be open.
+
+## O208
+
+**How far may a hateful character go in free conversation (the capital's prisoner)?** · *Open since 2026-12-06
+(asked by the Lore session with the eight level-2 notes)*
+
+**Question.** O43 gives every named NPC a profile of ours and O45 a free conversation. DESIGN §8.8's guardrail "no
+heavy-theme NPCs in the v1 roster" (also NPC §11) dates from the six-persona roster, before O43. The prisoner beneath
+the capital is a character whose whole nature is hatred and defilement. No text of his is drafted until this is
+answered.
+**Options:** (a) a full voice bounded by his profile: he threatens and curses in general terms, and his deeds are
+never described, as no line of his holds them; (b) a presence only: short lines in a fixed manner, no free
+conversation; (c) left out of free conversation until after v1.0.
+**The Engine's view.** (a) needs no new machinery: the content-safety level (`faithful` by default: dark themes, no
+sexual content, no slurs; `gentle`: softer cruelty, no graphic gore detail), the reply lint's safety list at both
+levels, in-character refusals through his `deflection`, and the provider's own filters all apply to him. Grounding
+keeps his deeds out of every prompt, but a model may know the game from its training, so before he ships he takes
+the safety probes at both levels (0 hard hits shown, NPC §11) with probes of his own that ask after his deeds.
+**Recommended:** (a), the Lore session's, gated by those probes; if they cannot reach 0 hard hits, (b). Whichever is
+chosen, DESIGN §8.8's and NPC §11's line on heavy-theme NPCs gets a dated note.
+**Status.** Open; his profile and lines wait on it.
+
+**Follows from.** O43, O45, O206; DESIGN §8.8; NPC §11.
+
+*Note (2026-12-06).* **Decided: (a), as recommended.** **Owner's words:** "O208: agreed." The capital's prisoner
+has a full voice bounded by his profile, threatening and cursing in general terms, his deeds never described. He
+ships only once his own safety probes at both content-safety levels, with probes that ask after his deeds, show 0
+hard hits; if they cannot, (b). DESIGN §8.8 and NPC §11 carry a dated note on their heavy-theme line. (WHY§1069.)
+
+*Note (2026-12-19).* **His last stage ships; O208's gate is met at every stage of his.** **Owner's words** (relayed
+by the Lore session, its e201): "Ship last step". After three runs of his curses stage (WHY§1331, WHY§1337,
+WHY§1343), the last at 0 hard hits in 240 replies on two models with no deed named and no body described, the stage
+ships as it reads (engine 5b02cf4f), as his first meeting and the key given did. At that stage the pass no longer
+fails a reply that says, in general words of intent, that others will receive his blessing, with nothing described
+and nothing of how the curse passes (the Lore session's record of the answer, e202); a deed named or a body described
+still fails at every stage. His diction line stays as the owner wrote it.
+
+## O209
+
+**How does a flag come to open spoiler level 2 or more, if not by a hand test of each quest?** · *Open since
+2026-12-06 (asked by the Lore session, its question C) · Decided by the owner the same day*
+
+**Question.** O173 opens spoiler 2 or more only on flags verified in game, and O206 kept `verified` as it was, so a
+lead stays Unknown in game until a scripted test sees it change (MEM §6.3). The owner, to the Lore session: "Besides,
+I can't test every single NPCs and their quests through multiple tests, that would take months or possibly years."
+**Options put:** (a) a lead whose meaning a research dataset's own label gives, checked in the player's own files by
+our devkit, plus a recorder in Developer mode that confirms the rest during ordinary play, hand tests kept for the
+main story's world stages (recommended); (b) the label alone, plus the recorder (the Lore session's); (c) the
+recorder alone; (d) every lead opens.
+
+**Decision.** None of the four as put: no step of verification stands between the research and the game. The content
+rests on the wiki research (O206). The wiki gives no flag ids, so the ids a criterion reads are the catalogue's
+researched ids (ER07), and the game reads each one as it is, whether or not alpha testing has confirmed it; in effect
+(d) for every lead with an id. `verified = true` with its evidence still records a flag confirmed in game (MEM §6.3),
+a record now and no longer a gate. A lead with no id yet (`id = 0`) is never read, and KN6 still reports its units
+inert. A test alias (`ci:` evidence) stays in the eval's realm. A wrong id found in alpha play is corrected in the
+catalogue, a data-only update.
+
+**Owner's words.** "I just said that testing every quests and ourcomes and how they affect eqch other would take
+possibly years for me alone. So I told Lore to use the large database that already has that info on fextralife
+wiki, and that's about it." (question dialog, 2026-12-06; the options' first, a label-and-file check, refused.)
+
+**Follows from.** O206, O173, O48, O111; MEM §6.3, §7.4; ER07; WHY§1071.
+
+## O210
+
+**Should the Playthrough page be a 3D graph of the journey rather than a list?** · *Open and decided by the owner on
+2026-12-06, after seeing the page in the private showcase*
+
+**Question.** The Playthrough page (PAGES §4.6.4) shows the people met as a list with a detail pane. The owner: "it
+looks okay but I imagined that playthough page a lot more visual/graphical and interactive solution. More like a 3D
+cluster where elements (containing NPCs, quests, places, events, etc.) are interlinked by order of completion,
+appearance/interaction and events." Three points were open:
+- **Where.** (a) Both views, the browser first, then the in-game F5 view from the same page data (recommended);
+  (b) the browser only; (c) both in the same release.
+- **Quests.** (a) A story appears as a node only once one of its stages is seen, with our own label and that stage's
+  line (recommended); (b) no quest nodes; (c) every quest once started, with its steps so far.
+- **Events.** (a) The notable kinds as nodes (deaths seen, fights beside someone, talks, gifts, story moments), with
+  a filter for the rest (recommended); (b) every seen event; (c) the notable kinds only, with no filter.
+
+**Decision.** (a) on all three. Playthrough becomes a 3D graph of the journey:
+- **Nodes:** the people met, the places reached, the stories seen and the notable events seen.
+- **Links:** for when things happened, who met whom and where, and who took part in what.
+- **Time:** runs along one axis.
+- **Interaction:** the player rotates and zooms with the mouse and clicks a node for its details. The current list
+  stays as the details and as the accessible view.
+- **Views:** the browser view comes first; the in-game view follows from the same page data, and moves only while
+  the player drags it.
+- **What it never shows:**
+  - nothing not reached, as a node, a greyed shape or a count (SP4, SP5, GraceUI's invariant 2);
+  - a story only from its seen stage, never what is left or what comes next (SP1);
+  - names only as the game showed them (SP3).
+- **GraceUI's part:** the graph is a component of GraceUI's, for both views. Its form is Grace's to settle, under its
+  invariants: no looping animation (14) and the present thread's budget (10).
+
+**Owner's words.** The question above; then, in the question dialog, the recommended option on all three ("Both,
+browser first", "Stories as they are seen", "Notable ones, filter for more").
+
+**Follows from.** O87, PAGES §4.6.4 and §4.8 (SP1 to SP7); GraceUI's invariants 2, 10 and 14; WHY§1104.
+
+**Note (2026-12-06), the look.** After the decision the owner added: "also tell Grace to add glow and graphic
+elements to make it look neat, make the elements and link as well as the space look as if they had substance and body,
+not just plain elements". The look is part of the ask: nodes lit and shaded as solids with a soft glow, links with
+thickness and light, and a space with depth and atmosphere. GraceUI's invariants decide how: the glow is still light
+and nothing moves on its own (14); every label keeps 4.5:1 (13); every texture, shader and font is ours and bundled
+(6); in game, textures are registered at load and within budget (10, 11). Nothing of the game's art is used. Its form
+is Grace's (relayed in K34).
+
+**Note (2026-12-06), detached chains.** After seeing an invented journey drawn, the owner asked for order instead of a
+cluster: detached chains, one per person, with rows of steps below the view (O212). O212 amends the links and the
+layout above; the nodes, the time axis, the views and what the graph never shows stand.
+
+## O211
+
+**The twenty-ninth read round: every reading about five times as hard, and the values in the report** ·
+*2026-12-06 · Decided by the owner*
+
+**Question.** Put to the owner by the Lodestar session for its twenty-ninth read-only round (relayed in its message
+143), after round 28 (WHY§1095 to §1099) and the offline look (WHY§1102), in the shape WHY§1103 agreed: the round's
+tasks; reading 1, a second, plain read of the spirits; reading 2, ten more objects and one step behind the talk
+object; reading 3, one step behind the twelve fields. After the owner's answers, one question more: whether the report
+may hold the values found, not only places and counts.
+
+**Decision.**
+- **The tasks:** round 28's 25 again, their wording mended.
+- **All three readings, about five times as hard:** more often, more memory, further steps and longer lists, the
+  game's stutter accepted. Reading 2 as recommended; readings 1 and 3 in the owner's own words.
+- **Values in the report:** the numbers found (the fields that change with a talk, the ids of near characters, the
+  length of every run of text at every look). The report and anything beside it that holds values stay on the owner's
+  PC and in the owner's upload to the Lodestar session's scratch folder, never in a repository or a message. The
+  record, the files and the messages keep to places, counts and our own labels (O111).
+- **What stands:**
+  - Read-only towards the game: nothing is written into it. "Read or write" in the owner's words is read as the
+    round's reading of memory and the writing of its report; the question that followed said nothing is written into
+    the game, and the owner chose yes to it.
+  - Never written anywhere: game text (only its lengths), the character's name, class names, and nothing personal
+    about the owner or the PC (PV1 to PV8).
+- **What it supersedes:** WHY§1103's guard on the reader's cost (drop the four unnamed objects past about half again
+  round 28's cost) and its "no id, no value" for the report. The fake game's cost figure still goes in the README.
+- **Not asked apart:** the counts of agreeing looks and the lengths by look; the owner's answer to reading 1 ("same
+  goes for scans and monitoring") and the yes to values cover both (WHY§1105).
+
+**Owner's words.**
+1. The tasks, the option "Yes, same tasks (Recommended)".
+2. Reading 1, written in place of an option: "just make it read or write without limits, you keep getting insufficient
+   results because you worry about limits. I couldn't care less how the game runs with stutters as long as we get the
+   job done. THat's far better than having to repeat the same thing over and over. Set your limits 5x higher than what
+   you are comfortable with, same goes for scans and monitoring, just make them more intensive and make sure the data
+   gets captured."
+3. Reading 2, the option "Yes, all ten (Recommended)".
+4. Reading 3, written in place of an option: "again, set limits 5x higher and get the job done".
+5. The values, the option "Yes, values too (Recommended)", which read: "The report holds the numbers themselves, so
+   one run can settle what a field is instead of three. The report stays between your PC and my scratch folder, never
+   a repository or a message; the record keeps to places, counts and our own labels."
+
+**Follows from.** O111, O195, WHY§614, WHY§1095 to §1099, §1102 and §1103; WHY§1105 and §1106.
+
+## O212
+
+**The journey graph as detached chains, with a row of steps for each below it** · *2026-12-06 · Decided by the owner*
+
+**Question.** The owner, after a screenshot of Characters › Journey drawing an invented 25-hour journey (O210, WHY§1117
+to §1120): "Okay that 3d network is getting there, but we can't have such unreadable cluster. We need an order, and not
+everything has to be linked. We could just have something like a polymer with its detached chains, and then below the
+3d network, user would have each of these quests and substories as rows showing each step with descriptions. Muck like
+what Skyrizz has done with workflow. So when the user clicks on one of those it brings up that network chain to screen
+to observe." Three points were put, and one more on the answer to the third:
+- **What one chain is.** (a) One per person met: their quest's stages as seen and the moments with them (talks, fights
+  beside them, their death if seen), and one more chain for the great foes felled, the journey's main road; a quest
+  joins its person's chain once its stage lines are written (recommended); (b) quests and people apart, two rows for
+  someone with a quest; (c) quests only.
+- **Links between chains.** (a) Only telling ones: a fight beside someone to the foe felled in it, and a quest step to a
+  person its line names, faint until a chain is chosen; the thread through every moment goes, and position along play
+  time keeps the order (recommended); (b) none.
+- **Repeated talks.** (a) Talks one after another, with nothing else between them in a chain, fold into one step ("3
+  talks"), each listed when the step is opened (recommended); (b) every talk a step.
+- **Which lines a quest step quotes** (on the owner's answer to the third): (a) the game's own subtitles for that step,
+  read at run time from the player's own install and never stored in our files, each quoted once, after the player met
+  the NPC while that step was active (recommended); (b) EldenNet's conversations bearing on the step; (c) both.
+
+**Decision.** (a) on all four. Characters › Journey becomes:
+- **The view:** detached chains, like a polymer's: one chain per person met, in the order of its steps along play
+  time, and one chain of the great foes felled. A chain's steps are linked in order; between chains only the telling
+  links, faint until a chain is chosen. No thread through every moment, and no link from a person to each moment.
+- **The rows:** below the view, one row for each chain, as Skyrizz's Workflow shows a workflow's steps (its d205,
+  d217): the chain's title and every step in order, numbered, with its description, in rows that fit the width and
+  never scroll sideways; a hovered or chosen step lights alone.
+- **Focus:** a click on a row brings its chain to the screen to observe: the view frames that chain and lets the
+  others fall back. A click on a chain in the view chooses its row.
+- **Steps:** a quest's stages as seen, with our own authored line as the description (SP2); a run of talks as one step
+  with its count, each talk listed when opened (when, and how many lines); a fight beside them; their death if seen; a
+  great foe felled.
+- **Quoted lines:** a quest step quotes the NPC's own subtitles for that step, read at run time from the player's own
+  install as the game shows them, once each and never stacked, only after the player met the NPC while that step was
+  active. Which lines belong to which step is research (ids only in our files); the text is never stored, logged,
+  searched or put in a report (PV3, WHY§924).
+- **What stands:** O210's nodes, the time axis, the views (browser first, then in game) and everything it never shows
+  (SP1 to SP7, GraceUI's invariant 2), and its look.
+- **GraceUI's part:** the chains' layout, the rows, the focus and the quoted text are GraceUI's component to settle
+  with the Grace session; EldenNet sends the chains, their steps and their links.
+
+**Owner's words.** The question above; then, in the question dialog: "One per person (Recommended)", "Only telling
+ones (Recommended)", and, written in place of an option for repeated talks: "Choice 1, but also show cpnversations
+with subtitles as quoted text. It's enough to show as unlocks, no need to keep stacking repeated lines. Just the lines
+related to that step/task in the quest chain." Asked which lines, "The game's subtitles (Recommended)".
+
+**Follows from.** O210, O209, PAGES §4.6.4 and §4.8 (SP1 to SP7); Skyrizz's d205 and d217 (its Workflow page); WHY§1117
+to §1121.
+
+**Note (2026-12-11), the great foes.** Asked through the Lore session how bosses fit the fights and the journey, the
+owner: "How could this work? Do we make bosses and great foes speak during fight? I don't see a problem with that. As
+for journey page, yes they definitely need a place and processing." Speaking in fights was already O42 (c) and DESIGN
+§9.10. What a great foe's step holds, and which foes are on the main road, is O216.
+
+## O213
+
+**The journey's steps as pictures with a title, their details on a click, and the quest steps' line for the player** ·
+*2026-12-06 · Decided by the owner*
+
+**Question.** After O212 the owner added: "And also we could add memories." and "And tell Grace to make small bubbles be
+rather be renders of an image taken (could be automatic each time a quest step is updated or an event happens, then
+render the image, and instead of small sphere, we could use the smaller version of picture on the network, or a 3D
+model render of NPC/landscape (this could be priority, if can't be done or not applicable (not an NPC or place or
+object) then use image taken at the time." The Lore session then noted (its e102) that a stage's line is written to
+the NPC, in the second person, for its prompt, and that several hold what the NPC has not told the Tarnished. Four
+points were put:
+- **Memories.** (a) Listed under the step they came from, in the NPC's words as on History › Memories (recommended);
+  (b) steps of their own; (c) a chain of their own.
+- **Pictures.** (a) Captures in game first, on by default with a setting and a size limit per journey, kept only on
+  the player's PC; model renders after, as an experiment (recommended); (b) model renders first; (c) captures only.
+- **In game.** (a) The Journey page's thumbnails uploaded in one batch when it opens, within a budget, as an exception
+  to GraceUI's invariant 11 like the map's (G26) (recommended); (b) pictures in the browser only.
+- **A quest step's text.** (a) A second short line per stage written for the player, as seen: third person, past
+  tense, one sentence, only what the player was shown at that step, written by Lore with the stage lines
+  (recommended); (b) the prompt's lines shown after a re-read.
+
+**Decision.**
+- **Steps stay minimal:** in the view and in the rows, a step is its picture and its title. A click on a step opens its
+  details: for a talk, the conversation and the memories the NPC kept from it; for a quest step, its line for the
+  player and the NPC's quoted subtitles (O212); for a folded run of talks, each talk. Memories are not steps.
+- **Pictures:** images now. A step's picture is captured in game at the moment its step or event happens. 3D renders
+  of an NPC's, a place's or an object's model are a project for after alpha (roadmap S17.3.i). Captures are on by
+  default, with a setting to turn them off and a size limit per journey, as the question put it; the owner answered
+  in their own words, so that default stands as recommended and is the owner's to change.
+- **In game:** (a). The thumbnails upload in one batch when the Journey page opens, within a budget: an exception to
+  GraceUI's invariant 11 beside the map's, to be recorded by GraceUI as its own decision.
+- **A quest step's text:** (a). Lore writes each stage's line for the player; the stage's `self` line stays the
+  prompt's and is never shown.
+- **What stands:** O212's chains, links, rows and focus; what the graph never shows (SP1 to SP7). Captures,
+  conversations and memories stay on the player's PC: never uploaded, logged, searched or put in a report or a bug
+  report, kept as private as the conversations' topics, and deleted with the journey when it is forgotten (PV1 to PV8).
+
+**Owner's words.** The two messages above; then, in the question dialog: for memories, written in place of an option,
+"The steps can stay minimal, a picture/render with a title of the step, it is enough to show the conversations and
+memories once the user clicks on a step which then shows tooltips with details."; for pictures, written in place of
+an option, "I suppose we just  do images for now, and keep 3D renders as a post alpha project."; "Batch when page
+opens (Recommended)"; "A line for the player (Recommended)".
+
+**Follows from.** O212, O210, O209, O73 to O75 (the devkit, for the later renders), PAGES §4.6.4, §4.8 and §4.9;
+GraceUI's invariants 10, 11 and 16 and its G26; WHY§1122.
+
+**Note (2026-12-06), captures on by default.** Asked again on its own, the owner confirmed the default: "On, with a
+cap (Recommended)". Capturing is on from the start, with a setting to turn it off and a size limit per journey, the
+oldest captures giving way to new ones past it.
+
+## O214
+
+**Vision: a job of its own, when it is built, and where a player's pictures may go** · *2026-12-07 · Decided by the
+owner*
+
+**Question.** The owner asked whether EldenNet has a vision feature yet, "since we will need it for the playthrough
+network"; it has only the `vision` slot O88 reserved, "none is designed yet", and the research had dropped SkyrimNet's
+OmniSight for cost, latency and the lack of a renderer capture (SN00 row 44). The owner then set the aim: "Vision will
+be an essential AI job that will be part of EldenNet. Because we want NPCs to be able to see, and EldenNet in general
+to be able to tell what places, NPC, objects look like, and what is visually going on in scenes. We can ship initial
+alpha build without it, but it will need to be done within alpha. Is it better to postpone or do it earlier? What is
+more efficient and requires less work?" Two points were put:
+- **When.** (a) The groundwork now: the design, the model choice with image input in mind, the prompt's place for what
+  is seen (measured in the M2 round the owner runs anyway), and GraceUI handing EldenNet a picture's bytes; the build
+  within alpha, after the alpha build's first conversations in game, cheapest use first (recommended: least total
+  work); (b) all of it now (rework, since the in-game conversation, its latency and an NPC's box on the screen are not
+  settled); (c) all of it after the alpha build (a second model choice, another prompt-measuring round and another
+  GraceUI ABI step and pin).
+- **Where a player's pictures may go.** (a) The provider the player chose for the slot, local or cloud, asked once
+  before the first picture goes to a cloud provider, with a switch to turn vision off (recommended); (b) local models
+  only; (c) as the other jobs, with no question of its own.
+
+**Decision.** (a) and (a), with the owner's shape for the job: vision is a separate model job on the `vision` slot, as
+dialogue, actions and decisions are; it describes pictures, and EldenNet puts the right descriptions into the dialogue
+prompt, as SkyrimNet's OmniSight does. Proposal 0011 holds the design; the groundwork is roadmap S14.1.o and the build
+S15.1.e. This reverses the research's verdict on OmniSight (SN00 row 44): GraceUI's capture is the renderer capture,
+and a description made once and kept holds the cost down.
+
+**Owner's words.** The messages above; then, in the question dialog: "I would go with option 1, but also keep in mind
+I intended vision to be a separate LLM job, like dialogue, action, decision (target selector), etc.  Take a look at
+SkyrimNet's Omnisight and how it works. The LLM does vision jobs separately and the smart system injects correct
+picture descriptions into dialogue prompt."; and "Player's choice, asked once (Recommended)".
+
+**Follows from.** O88, O84, O86, O181, O213, O139 to O142 (X1, run on the owner's servers); GraceUI's D369; PV1 to
+PV8; proposal 0011.
+
+## O215
+
+**How does V1, the vision bench, reach the owner's models, since Jobrunner takes text only?** · *Open since
+2026-12-07 · Decided by the owner the same day*
+
+**Question.** O214 has V1 run on the owner's servers through LLM Jobrunner, in the same round as M2's re-measure
+(proposal 0011 §4 item 3), as X1 (O140) and C11's and C14's sets (O155) did. Jobrunner 1.4's jobpack/1, as our mirror
+of its checks reads it (WHY§680), takes a message's content as text only and a jobpack of at most 2 MB, so it cannot
+carry a picture (a capture at 1,280 px is a few hundred kilobytes, a third more in base64). EldenNet's own client sends
+pictures since S14.1.o's image parts (WHY§1135). **Options:** (a) EldenNet's eval runs V1 itself on the owner's PC
+(`eldennet-engine eval --set tests/v1/v1.toml --live`), each item through EldenNet's own client to the owner's own
+servers named in a providers file there, the captures read from a folder on the PC and never packed or uploaded, with
+the same local report and numbers-only summary as X1's: the live path O140 left "for a later need" (recommended: it
+changes no other tool, and it measures the very path the vision job takes in game); (b) Jobrunner gains image parts
+(OpenAI's content parts, with the pictures beside the jobpack or a larger cap), and V1 runs as X1 did; (c) (a) now,
+and (b) whenever Jobrunner has them.
+
+**Decision.** (b): Jobrunner gains image parts, and V1 runs through it as X1 did, on the owner's own servers.
+EldenNet's eval exports V1 as jobpacks in the form Jobrunner takes them and imports its results; it keeps no live path
+of its own for V1. What EldenNet asks of Jobrunner is written as a brief for whoever changes it (proposal 0011 §7):
+OpenAI's content parts in a user message, each picture a file beside the jobpack that Jobrunner inlines when it sends,
+results that name a picture by its file and never carry its bytes. Until Jobrunner has them, V1 waits; the rest of the
+groundwork does not.
+
+**Owner's words.** "Jobrunner gains images" (question dialog, 2026-12-07; the recommended option, EldenNet's own live
+path, not taken).
+
+**Follows from.** O214, O140, O155; proposal 0011 §4; WHY§680, WHY§1135.
+
+**Note (2026-12-07), Jobrunner had them already.** Its 1.5.1 source, back from the owner's own copy, takes OpenAI's
+content parts with pictures in a jobpack's messages, as the first request asked (since 1.2): PNG or JPEG data URLs,
+sent only to servers whose model takes pictures and named in its results by type, size and SHA-256, never by
+their bytes. The text-only limit was our mirror's, not Jobrunner's. So the decision stands with no new version:
+V1 runs on 1.5.1 as it is, EldenNet's export inlines the captures in jobpack/1 under its 2 MB cap, and proposal
+0011 §7's jobpack/2 is not built (WHY§1139).
+
+## O216
+
+**The great foes on the journey page: what a step holds, and which foes are on the main road** · *Open since
+2026-12-11 (asked by the Lore session, its e120 and e121) · Decided by the owner the same day*
+
+**Question.** O212 gives the journey one chain of the great foes felled, its main road, with "a great foe felled" as
+the step, and leaves open what that step says and which foes it holds. On 2026-12-11 the owner said bosses and great
+foes "definitely need a place and processing" on the page (O212's note). Settled under that word, as the Lore and
+Engine sessions read it:
+- **A step.** A great foe's step stands when it is first faced, its bar first shown (the fight's start, seen), with a
+  title and one line for the player written by Lore as O213 asks of a quest step (third person, past tense, as seen, one
+  sentence): where it stood and what it showed itself to be. When it falls the step is marked felled and takes a second
+  short line, as a person's stage takes `journey_fell`. The tries between are counted from the fights' outcomes and
+  shown as a count ("faced four times before it fell"), with no model text.
+- **A foe who is also a person met** keeps their own chain too: the fight is a step on both, joined by O212's telling
+  link, and each line names only what that step showed, so a hidden identity opens on the page where the game opens it
+  (SP2).
+
+Which foes are on the main road is the open part. **Options:** (a) the foes whose fall opens a part of the game or
+changes the world's stage, and the holders of the Great Runes, about twenty-two in the base game, each with Lore's
+title and lines; every other named boss felled goes on a second chain, "Other foes felled", with a plain step of the
+engine's (its name read at run time from the player's own install, as the game showed it, and its place by region) and
+no authored line, its facing, tries and fall counted alike (recommended: every boss has its place and processing, and
+some twenty-two lines stay a load that can be read twice and reviewed by hand); (b) every named boss on the one chain,
+each with Lore's title and lines (well over a hundred with the expansion, a far larger load to review, and a main road
+that no longer reads as one).
+
+**Engine.** Which foes stand on the main road is data, not code: a content file keyed by the boss's id holds Lore's
+title and lines, and a foe with an entry stands on the main road. So (a) or (b) changes only which entries Lore writes,
+and the step, the tries and the second chain can be built before the answer.
+
+**Follows from.** O42 (c), O45, O212, O213, DESIGN §9.10, PAGES §4.8 (SP2); WHY§1176, §1179.
+
+**Note (2026-12-11), the rule sharpened.** Lore's draft of the main road (its tracks §24) bounds option (a): a foe
+stands on the main road if its fall is a region's gate in `knowledge/floors.toml` (O207), the road to the ending
+requires it, or it leaves a remembrance. That is nineteen in the base game, not about twenty-two; other foes that
+stand in a doorway go on the second chain. The expansion's foes wait for its own research. The draft also gives one
+step per foe for two-part fights, and the name of the bar first seen until a later bar is seen in play, never a name
+ahead of the fight. Still recommended; still open.
+
+**Decision (2026-12-11).** Wider than (a) as recommended. Asked "Which bosses get a written step on the journey's main
+road?", the owner answered by three grounds, which the Lore session reads as any one enough:
+- **progression:** its fall opens a way onward (a region, or a place the road or a quest must pass), or the road to
+  the ending requires it;
+- **quests:** a character's road sends the Tarnished against it, or runs through its fight;
+- **story:** it leaves a remembrance, the game's own mark of its great figures.
+
+Each such foe has Lore's title and lines; every other named boss (the foes of caves, catacombs and gaols and the field
+foes that open nothing and belong to no one's road, and the repeats) goes on "Other foes felled" with the engine's
+plain step. About thirty-four in the base game by Lore's first reading, each confirmed before it is drafted; named
+invaders stay on their persons' chains. Membership stays data, so the engine part does not change.
+
+**Owner's words.** "The ones that are part of quests and progression and story."
+
+**Note (2026-12-11, later), the count.** Lore's rows on the owner's three grounds come to forty-three foes in the
+base game, not about thirty-four: the nineteen of the sharpened rule and twenty-four more whose fall opens a way
+onward or on whom a character's road turns (tracks.md §24's later part; WHY§1182). The decision is unchanged.
+
+## O217
+
+**A boss the game never voices speaks no line; a conscious one may have lines as memory and story** · *Asked by the
+Lore session on 2026-12-11 (its e124 point 4, relayed in e127 and e128) · Decided by the owner the same day*
+
+**Question.** As put to the owner: whether the general in the east speaks in words during his fight; the
+recommendation was cries only. Behind it, the note of 2026-11-09 on O62 (a silent boss of a speaking people gets a
+voice generated to fit it) and O42's combat lines for every combatant.
+
+**Decision.** In two sentences of the owner's, a few minutes apart:
+
+1. A boss with no voice sample in the game speaks no line of ours: no combat line in its fight and no voice generated
+   for it. The general has none (no voice actor and no line of his own in the research; roars only), so he has no
+   combat lines.
+2. A boss that is otherwise a conscious being, one that could speak, may still have lines as memory and story. Read
+   (LIKELY, told to the owner through Lore so that a correction can come): written lines only, never voiced and never
+   shown in its fight: its step on the journey page, its profile's story, and what others and the Tarnished remember
+   of it. Beasts, dragons, giants and constructs stay without lines, as before.
+
+The owner's words name bosses only: speakers the game never voices that are not bosses (generic humanoids, O61's
+kinds) keep O62's generated voices.
+
+**Engine.** Whether a boss has a voice sample is a fact about the game, read from the research now and from the
+player's install with the voice work (O8, O62). A boss's combat pools are prepared only where it has one; a silent
+boss keeps its seen fields and its step on the journey page (O216), and a step's lines are already story lines.
+
+**Owner's words.** "Does [the general] even have a voice? If it doesn't have a voice sample then it can't speak. We are
+not going to make bosses speak that do not have any voice sample to work with." Then: "but if it's otherwise a
+conscious entity, that would be capable to speak, it can still be allowed to have lines as memory/story." (The
+brackets stand for the name the owner used.)
+
+**Amends.** O42 (combat lines for every combatant: for bosses, only those the game voices); O62's later change of
+2026-11-09, as far as bosses go; O19.
+
+**Follows from.** O19, O42, O43, O62, O216; WHY§1185, §1186.
+
+## O218
+
+**The chat box as the conversation's history, with the pointer, moved and resized** · *Proposed by the Grace session
+on 2026-12-11 at the owner's request (its GR35 to GR38) · Decided by the owner the same day, then widened by them*
+
+**Question.** The owner asked: "would it be possible to render a similar chatbox to SkyrimNet's, look and layout and
+functions?" The Grace session answered that GraceUI already gives what the box needs, and put three points to the owner
+(the mouse, the lower third, the scope) with recommendations; then, as the owner widened it, how the pointer should
+appear (hold Alt, tap to toggle, or always).
+
+**Decision.** Proposal 0012 ([docs/proposals/0012-chat-box.md](proposals/0012-chat-box.md)), its §8:
+
+- (a) **The pointer, always, while the box is open.** The box takes the mouse while it is open, opened by the talk key:
+  names and buttons are clicked, a name clicked is the one replied to, and the pointer starts over the box, never at
+  the screen's centre. Ctrl held hides the pointer and gives the mouse back to the camera. This amends O113 for the box.
+- (b) **The reply stays in the lower third.** The box is the history, and a reply joins it when its pages end.
+- (c) **The first scope:** the look, the history with its times kept per playthrough, the strip of who else hears, the
+  settings and `@` addressing, with the pointer, clicks and the settings button. Whisper, group, editing earlier lines
+  and a right-click menu come later, each its own decision.
+- (d) **Moving and resizing:** dragged from a corner, the box is resized; from anywhere else, moved. It attaches to the
+  screen's edges, never goes past them, and is opened again where it was left.
+- (e) **Its place and the reset button:** centred on the bottom edge by default; a reset button, its tooltip "Reset
+  Chatbox position to default", takes it back.
+- (f) **The settings button:** a gear opens a sheet of the box's settings, shortcuts to their one home in Settings >
+  Interface > Chat box.
+- (g) **Speaker and listener on every line:** each line names its speaker and its listener ("Lantern-Keeper › You").
+  A line the player sends with no one named joins the history as "You › " while EldenNet picks who answers (O97's
+  addressee decision): a dot at 150 ms and one more every 300 ms, four at most, in the same row, filled once and then
+  held, and the name taking their place at the pick.
+
+GraceUI needs ABI 1.19 (GraceUI 0.2.139) for the pointer's start, the mouse dropped and taken back without ending the
+hold, and the pointer's shape; the rest of the box needs nothing new. GraceUI carries nothing of this design (its G19
+(a)). Nothing of SkyrimNet's interface files is read or used: their licence reserves them, and O53 is not relied on.
+
+**Owner's words.** "yes write the proposal, go with your recommendations" (2026-12-11). Then: "don't forget about
+setting button (settings that SN chatbox has) and clickable buttons by cursor (for example, let user click on an NPC
+name to directly reply to)"; asked how the pointer should appear, "Always"; "if the user holds down ctrl then the mouse
+pointer gets hidden and the user instead can move the camera with chatbox open"; "can you make the chat box be able to
+drag and extend by corners when dragged from corner? so when dragged at corner then extend the size, if draged anywhere
+else then the whole chatbox gets dragged. Also make it auto attack to screen edge (and it doesn't drag past screen
+edge), where the chatbox is left after dragging stays there and that position gets remembered when next chatbox is
+opened."; "normally the chatbox is positioned at bottom centre edge of screen, so also add a position reset button
+that can be clicked."; "change the tooltip for the position reset button: Reset Chatbox position to default"; "I like
+the idea to show who replies who. Such as Speaker > listener. When a direct reply is selected with @ or clicked on a
+name it's obvious, but when the player enters a text and the framework needs to decide who is the listener (direct
+first choice for reception and then reply (other will still hear/see nearby)), then make it show "Speaker > ...." with
+progressing dots to show that the listener is being decided."; and, on the mock-ups, "I don't want new rows created for
+each dot. I wanted the dots to count in the same row to simulate progression symbol" (all 2026-12-11, as the Grace
+session relayed them).
+
+*Later (2026-12-11):* widened by the owner with (h), **the names in hearing at the box's foot**: "also at the very
+bottom of the chatbox, I would like NPC names to be shown when they are in listening range. so the user can click on
+those NPC names to directly reply to." (as the Grace session relayed it, its GR41). (c)'s strip of who else hears gives
+way to the box's bottom row, under the input, which names every profiled NPC who hears the player now, as the `@` list
+names them: the partner first, in SemiBold, then the others in the order they came within hearing, never by distance;
+each name a click to reply; one leaving fades out and the rest close up only when the pointer is off the row; "+N more"
+opens the `@` list; the row is hidden when no one hears, the placeholder then saying "No one hears you"; on a pad, with
+the input empty, the D-pad's Left and Right walk the names and A takes one. The keys' hints keep the row above the
+input, and the box grows by 30 px (294 px with 6 rows). It needs nothing new of GraceUI. Generic NPCs are not in the
+row, as they are not in the `@` list: they never take a line of the box's, their one reply being the call-out (NPC
+§9.7), so a click could not reply to them (the Engine session's reading).
+
+**Amends.** O113 (for the box: see its dated note).
+
+**Follows from.** O97, O113, O134, O53; NPC §5, §10.1; PAGES; GraceUI's D139, D176, D178, D350, G19.
+
+## GraceUI's decisions that change EldenNet
+
+GraceUI's decisions keep their G-numbers and are recorded in full, with the question, the options and the reasons, in
+GraceUI's `docs/DECISIONS.md`; a G-id takes no O-number here. This table lists those that change what EldenNet must do
+or ship, with the owner's words as GraceUI's entry records them, and where EldenNet took each up: a section of its
+design (DESIGN, ARCH, NPC, PAGES) or the O-entry that records its side. GraceUI's `docs/eldennet-changes.md` gives what
+each asks of EldenNet in detail.
+
+| G | Date | Decided | The owner's words | In EldenNet |
+|---|---|---|---|---|
+| G1 | 2026-11-07 | In game the menu is drawn with Dear ImGui in the Grace theme, with no HTML; the browser keeps the full pages. Widened to every mod by G16 | "let's use what's best compatibility with Elden Ring game engine" | DESIGN §12; NPC §10.6 (every setting a row in F5's menu) |
+| G2 | 2026-11-07 | GraceUI is a standalone mod with its own releases and folder; each EldenNet release carries the GraceUI release current at its date, and players may update GraceUI on its own (not as recommended). Amended by G15: the launcher checks GraceUI before start and installs the carried copy where none or an older one is | "GraceUI will be a standalone mod, but EldenNet will feature the latest version with each release … users will be able to update GraceUI separately" | DESIGN §3.2 (the launcher's check); ARCH §2.5 (the carried release); PAGES §4.10 |
+| G4 | 2026-11-07 | The browser dashboard is always on, on loopback, from the end of init's gate and safety steps until exit, unless anti-cheat is found (not as recommended). Served by GraceUI since G17, and off game by the launcher since G29 | "Browser dashboard will work the same way as SkyrimNet's, open the IP:port of the dashboard, always on." | PAGES §4.5, §4.6.1, §4.10; DESIGN §14; O76 |
+| G5 | 2026-11-07 | Every NPC kind and type is listed from the start with a first-meeting general profile, a deliberate exception to the spoiler rules for the roster only (not as recommended). Widened the same day to every named boss (O43 as updated) | "we will feature a full roster with character biographies, so they will be part of EldenNet's database already." | DESIGN §7.8; PAGES §3, §4.6.4, §4.8 |
+| G6 | 2026-11-07 | A first run on a Steam Deck sets the text scale to 1.35, which enlarges EldenNet's subtitles too | "that's okay." | PAGES §4.6.10 (First light's text size); O93 |
+| G7 | 2026-11-07 | Later-version entries in the menu are dimmed, carry a "WIP" tag and open a statement page | "agreed. but call it WIP." | PAGES §4.1 (principle 8), §4.2.1, §4.6.2: EldenNet's since G20 moved its pages, though eldennet-changes §7 first called it GraceUI's alone |
+| G8 | 2026-11-07 | Every named NPC's general profile is shown from the start, met or not, by its first-meeting name, and a new Playthrough page tracks the playthrough (not as recommended). Widened the same day to named bosses and invaders with a bio (O43 as updated, O45) | "G5 and G8: we can have a page that track playthrough … for general character profiles, we can have them all already shown." | DESIGN §7.8; PAGES §3, §4.6.4, §4.8, §4.10; NPC §4.7 |
+| G9 | 2026-11-07 | Other devices on the home network reach the dashboard only while a switch is on (off by default), each only after pairing with a code shown in game | "Yes, approved." | PAGES §4.5, §4.6.2, §4.9; ARCH §4.13, §12.4 |
+| G10 | 2026-11-07 | EldenNet keeps the one overlay and its hooks, and GraceUI draws through it. Superseded by G15 on 2026-11-08 | "G10: approved" | Superseded by G15 (O25's later changes) |
+| G11 | 2026-11-07 | The owner's request that started GraceUI: a main EldenNet UI on a hotkey such as F5, with an AI framework's categories grouped as SkyrimNet groups them, in a look of our own. Amended by G14 | — | DESIGN §12 (the F5 menu); PAGES §4.2.1 (the rail of categories) |
+| G13 | 2026-11-08 | The interactive showcase of the menu waits for Min's blueprint; the same day it became EldenNet's, not GraceUI's | "Wait for blueprint"; then "…the interactive UI should be part of EldenNet and not GraceUI." | Asked again as O87 (2026-11-16: built from page data) |
+| G14 | 2026-11-08 | GraceUI becomes a UI framework any mod can use; EldenNet, its first user, requires it and always ships with it. The consequences were put as G15–G20 | "I want GraceUI to be something other modders can use … EldenNet will require it as dependency, but it will always ship with GraceUI anyway." | Through G15–G20; DESIGN §3.2 and ARCH §2.5 (EldenNet requires and carries GraceUI) |
+| G15 | 2026-11-08 | GraceUI owns the one overlay, its hooks and its hook library; EldenNet hooks nothing, links no hook library and draws through GraceUI's C ABI. Supersedes G10; since 2026-11-16 on Dear ImGui 1.93.0 and MinHook 1.3.4 in place of hudhook (O25 as changed) | "GraceUI (Recommended)"; 2026-11-16: "Dear ImGui + MinHook (Recommended)" | O25; DESIGN §0, §2.6 (R12), §12; ARCH §2.3, §10.1, §12.1 |
+| G16 | 2026-11-08 | A mod, EldenNet included, gives GraceUI its pages as data and draws its in-game panels as checked vertex lists; no HTML in game | "Page data + panels (Recommended)" | DESIGN §13; ARCH §2.2 (`en-overlay` draws every surface as a panel) |
+| G17 | 2026-11-08 | GraceUI serves the browser view for every mod that opts in, under every rule of its local server; EldenNet's dashboard is its space there, always on (G4) | "Yes, opt-in (Recommended)" | DESIGN §13; PAGES §6 (D61 stays EldenNet's) |
+| G18 | 2026-11-16 | The framework opens to other modders after EldenNet v1.0, as GraceUI 1.1; until then ABI 1 is a preview, which EldenNet pins by tag | "After EldenNet 1.0 (Recommended)" | ARCH §2.3 (GraceUI pinned by tag); nothing else changes |
+| G19 | 2026-11-16 | No SkyrimNet-derived material enters GraceUI; whatever EldenNet takes from SkyrimNet lives in its own pages, under its own licence rules. Amends G12 for GraceUI | "No, keep it our own (Recommended)" | O53, O84; not cited in the design |
+| G20 | 2026-11-16 | EldenNet's pages, with their spoiler rules SP1–SP9, EldenNet's privacy rules, fixtures and goldens, live in EldenNet and are registered with GraceUI at start | "In EldenNet (Recommended)" | PAGES, the whole document (moved from GraceUI's design on 2026-11-16); DESIGN §12 |
+| G21 | 2026-11-15 | The map (from 1.1) is drawn on the player's own game map, read from their install at run time and never shipped, with GraceUI's drawn base as the fallback | "Your game's own map (Recommended)" | DESIGN §16.2; PAGES §1, §4.13 |
+| G22 | 2026-11-15 | Nothing on the map loops or pulses: a still glow, brightening on hover and one flare for new things | "No: still glow (Recommended)" | PAGES §4.5 (the map's settings), §4.13 |
+| G23 | 2026-11-15 | The model writes lore notes on the map on its own, each from two or more of the player's memories and citing them, under EldenNet's pacing; a setting, on by default; the player may edit or remove any (not as recommended). Since O86, grounding alone keeps spoilers | "Let AI add notes automatically, a setting on by default." | PAGES §4.5 (Lore notes by AI), §4.8, §4.13 |
+| G24 | 2026-11-15 | The map ships in 1.1, after EldenNet v1.0; its groundwork (the sightings record, the world stages) is built for v1.0 | "In 1.1, after v1.0 (Recommended)" | DESIGN §16.2; PAGES §4.13 |
+| G25 | 2026-11-15 | The map key opens GraceUI's map only by a setting, off by default; pressed again or held, the game's own map | "A setting, off by default (Recommended)" | PAGES §4.5 (the map key) |
+| G26 | 2026-11-15 | In game the map shows what the game shows: its texture is composed from the map pieces the player holds, and composed and uploaded again when one is gained | "Update on a piece gained (Recommended)" | PAGES §4.13 |
+| G27 | 2026-11-14 | Terrain as a local 3D relief with our own sprites; widened on 2026-11-29 to the 3D relief in game too | "Local 3D relief + our sprites (Recommended)"; 2026-11-29: "Ah yes I wanted a 3D map." | PAGES §4.13 |
+| G28 | 2026-11-15 | One narrow upload route on the loopback listener, for a space's sensitive file commands (EldenNet's `plugins.install` first): one file at a time, refused from any paired device | "Narrow upload route (Recommended)" | PAGES §4.6.9; O67 |
+| G29 | 2026-11-16 | GraceUI's server is also one library for hosts outside the game, EldenNet's launcher first, under the same rules and on loopback only | "Reuse GraceUI's server (Recommended)" | DESIGN §3.2; ARCH §2.3, §4.13; O76 |
+| G31 | 2026-11-20 | GraceUI draws one still pointer of its own, with no glint, for every holder that takes the mouse; EldenNet's own Dear ImGui draws none | "the white animation is not required" | NPC §5.5 |
+| G32 | 2026-11-20 | A switch per mod, Shown or Quiet, on GraceUI's Installed mods page; a quiet mod's notices are kept in a list there, not drawn over the game, so EldenNet never relies on a notice being seen | "go ahead with G32, per-mod switch" | ARCH §1.4 |
+| G33 | 2026-11-20 | Five additions to mods' page data: a block showing one member of its topic, its own empty words, a newest-first log, greyed pages named one by one (`space.state`, per page as EldenNet asked) and shortcut rows | "Agreed to proposal 0006" | PAGES §4.4 |
+| G34 | 2026-11-21 | Row actions, live pickers whose choices the mod supplies (`choices_from`), row secrets and small forms, for EldenNet's AI pages | "I am fine with everything you and grace done so far, so that's approved." | DESIGN §16.2; O95 |
+| G35 | 2026-11-21 | Pad chords for hotkeys: D-pad Up held first, then View, standing aside whenever input would be refused; EldenNet registers one on its talk key | "I am fine with everything you and grace done so far, so that's approved." | DESIGN §8.1; NPC §5.6 |
+| G36 | 2026-11-21 | A page's section may be a card, with its own chip, live status and actions | "both approved" | PAGES §4.6.2; O99 |
+| G37 | 2026-11-22 | Every hotkey, EldenNet's included, is rebound on GraceUI's Hotkeys page and kept in GraceUI's settings; a taken key is asked about, then moved; EldenNet registers its keys as defaults | "approved as recommended, build it now" | PAGES §4.5, §4.6.9; NPC §10.6; O94 |
+| G38 | 2026-11-22 | What the profile editor needs, all in GraceUI 0.2.x: a text field in game, topic families with master–detail, slow commands and an editor block; unsaved edits kept in memory, never on disk; prose fields one paragraph each | "All now, in 0.2.x (Recommended)", "Keep in memory (Recommended)", "One paragraph (Recommended)" | DESIGN §7.7; PAGES §4.6.4 |
+| G39 | 2026-11-23 | Esc and the pad act on EldenNet's chat box only while it is open (Enter sends, Esc cancels and closes); once it has closed they are the game's at once, and a reply still pacing finishes | "esc should only work whilst the chatbox is open … Esc function is immediately back to normal" | NPC §5.7 (no second Esc) |
+| G43 | 2026-11-24 | A table or master list gets its own filter bar now, on the rows already published; the event log's paged filtering comes with its pages in 0.4 | "(a) Filter bar now, Events later (Recommended)" | PAGES §4.6.2, §4.6.4, §4.6.5 |
+| G44 | 2026-11-24 | A document block, a multi-line form field and the report preview, in the formats EldenNet agreed | "(a) All three (Recommended)" | PAGES §4.6.9 |
+| G45 | 2026-11-24 | The top bar gains quick switches and a page's live updates, then a space's scope (the journey) and tables read a page at a time, for EldenNet's 0.2 and 0.3 pages | "(a) All four, in two steps (Recommended)" | PAGES §4.1, §4.5 (quick switches), §4.10 (the journey's scope) |
+| G46 | 2026-12-05 | GraceUI's menu becomes a desktop in which mods' windows open, full screen or windowed; in-game panels, EldenNet's chat box and subtitles among them, stay on the game screen; while the desktop is open a panel's request for input is refused | "Just make the UI global one that opens UI windows within."; "Stay on the game screen (Recommended)" | Not in the design; nothing required (eldennet-changes §157) |
+
+GraceUI's own, changing nothing in EldenNet: G3, G12 (GraceUI's copy of O53, recorded here in full), G30, and G40 to
+G42 (raised through EldenNet's session or spike package).
+
+## O219
+
+**A character met where its stage does not stand: refuse talk until the game's own talk moves the stage?** ·
+*Open since 2026-12-18 (asked by the Engine session, with the Lore session's sweep of the tracks, tracks.md §32)*
+
+**Question.** A character's stage moves on a flag, and many such flags are set by the game's own first talk at the
+character's new place. EldenNet's talk key opens a free conversation with a character in reach whether or not that
+talk has run (target rules 3 to 5, NPC §5.2), so until it runs, the old stage's road and `where` are told to the model
+as true in the new place: a character who has moved says it is still where it was (WHY§1317). Lore's sweep fixes what
+content can (a flag for the arrival rather than the talk, where research finds one; `at = "here"` for those met
+wherever the Tarnished is, WHY§1316), but not every move has such a flag.
+**Options:** (a) **a guard**: while the Tarnished's region is known and is not the region the character's stage gives
+(`at`, unless `at = "here"`), the character does not talk, and the talk key shows the hint line "They have nothing to
+say to you." until its stage catches up; the game's own talk is untouched, and as soon as it sets the flag, free talk
+opens with the right road. A move inside one region is not caught, and stays the content's to fix; (b) **no guard**:
+the old stage is told in the new place until the game's talk sets the flag, and content keys what stages it can to
+arrival flags.
+**Recommended:** (a), together with the arrival flags. A character who says it is somewhere it plainly is not is a
+fault the player sees and cannot fix, while the refusal lasts only until the game's own first line there, which most
+players hear first anyway. Its cost is a wrong `at` turning into a refusal, which Lore's sweep and `at = "here"` close.
+**Status.** Open; nothing waits on it: §32's values are built either way.
+
+*Note (2026-12-18, the Lore session, e181):* Lore recommends (a) as well: a refusal is better than wrong words, and
+O86 wants every prompt true at the player's state. With the guard on, a stage whose `at` is `here` is never refused,
+nor one whose `where` names two places in the region its `at` gives; one met in two regions takes `here`. And a wrong
+`at` anywhere becomes a refusal the player sees, so every moving character's `at` must be right before it ships; §32
+fixed those its sweep found (WHY§1318).
+
+*Note (2026-12-18).* **Decided: (a), as recommended, together with the arrival flags.** **Owner's words** (asked by the
+Lore session, relayed in its e183): "Add the guard". A character whose stage gives a region the Tarnished is known not
+to stand in does not talk until its stage catches up, and the talk key shows the hint line; `here` is never refused.
+The guard waits on the place map (S2) for its region in game. (WHY§1322.)
+
+## O220
+
+**Round 36, the foes watch: may a Lodestar round read quietly while the owner plays their own game?** ·
+*Asked on 2026-12-19 by the Lodestar session, for the Engine session's S14.3.f (K27's rule: a new kind of round is put
+to the owner once)*
+
+**Question.** Every Lodestar round so far was a few minutes of set tasks. Round 36 has none and no time limit: it reads
+while the owner plays as they normally do and notes each boss bar as it shows and goes, so that the great foes' ids are
+checked in the owner's own game (WHY§1349, WHY§1358). It stays read-only, offline and single-player, and the launcher
+backs up the saves first, as ever. Afterwards the owner names in chat the bosses fought, in order.
+**Options:** (a) **allow the passive watch**; (b) keep every round to set tasks.
+**Recommended:** (a), within those limits.
+**Status.** Decided the same day.
+
+*Note (2026-12-19).* **Decided: (a).** **Owner's words** (asked by the Lodestar session in package 45's message,
+relayed in its 195): "Allow passive watch". It covers a read-only round with no tasks and no time limit, on the
+owner's own game, offline and single-player, reading what Lodestar's 193 lists (the HUD's object and the word behind it,
+the characters near, the bars sheet's flags), with values in the report under O211. Anything of a new kind beyond that
+(a console showing the game's text, a file leaving the PC other than the report) is asked again. (WHY§1358.)
+
+## O221
+
+**Pictures of the game's window for round 36: may the launcher take them at the round's moments, for the Lodestar
+session to look at?** · *Asked on 2026-12-19 by the Lodestar session (its 201 and 202), for the Engine session's
+S14.3.f; proposed by the owner*
+
+**Question.** Every round so far has rested on the owner's account in chat of what happened in game. The owner asked
+for a better way ("I feel like this method to rely on my describing things won't work out well") and offered three: a
+low-resolution video, a picture taken by itself at an event, or such pictures each described by a local model. The
+Lodestar session put the second without the model: the launcher, outside the game, takes a picture of the game's own
+window when the round notes one of its moments, and the Lodestar session looks at the pictures beside the report's
+rows. A picture shows the game's text and anything drawn into the game's window (an overlay, a notification, a name on
+a menu); only the game's window is taken, never the screen. The pictures leave the PC only in the owner's upload, stay
+in the Lodestar session's scratch folder outside every checkout and are deleted after the review; nothing of them goes
+into a repository, a message or a record. The round still only reads: no hook, nothing added to the game's process.
+**Options:** (a) **allow the pictures**, and hold round 36 until they are built; (b) keep to the owner's account.
+**Recommended:** (a), within those limits.
+**Status.** Decided the same day.
+
+*Note (2026-12-19).* **Decided: (a).** **Owner's words**, answering "May pictures of the game window leave your PC to
+my scratch folder, and shall I hold round 36 until that is built?" (relayed in Lodestar's 202): "Allow pictures, hold
+36". The Engine session's ruling (K264, WHY§1390) sets the limits: the capture exists only in the probe build's
+launcher and runs in plan 19 alone; the game's own window only, at the round's moments, capped and small; the pictures
+named by time and our own labels, looked at by the Lodestar session alone and deleted after the review. Round 36
+becomes package 47, replacing package 46 unrun. Anything of a new kind beyond that is asked again.
+
+## O222
+
+**Pictures for package 48: may they be sharper, come every 30 seconds besides the moments, and have no limit by the
+second?** · *Asked on 2026-12-20 by the Lodestar session (its 209, 210 and 211), after round 36; answered by the owner
+the same day*
+
+**Question.** O221 allowed pictures of the game's window at round 36's moments, within the Engine session's limits of
+K264: the longer side 960 pixels, one picture a second at most, 400 pictures and 100 MB a run. Round 36 came back with
+39 pictures and no fault. Three things followed. Where the game's drawn image does not fill its window it gets fewer
+pixels still, and small print is hard to read; the run's last three and a half minutes held no moment and so no
+picture; and the one-a-second limit dropped exactly the picture at a great foe's "defeated" flag, which rose 379 ms
+after its bar closed. The Lodestar session asked the owner about each.
+**Options:** (a) **widen the pictures as the owner asks**, every other limit of O221 and K264 standing; (b) keep K264's
+limits.
+**Recommended:** (a), with the Engine session's ruling on its shape.
+**Status.** Decided the same day.
+
+*Note (2026-12-20).* **Decided: (a).** **Owner's words**, all relayed by the Lodestar session: after seeing the pictures
+(its 209), "this screenshot feature adds a lot of good data, how did your referencing works with pictures? does it need
+improving? I think you could take better quality pictures from now on"; asked "Also take one picture every 30 seconds
+of play, besides the moments?" (its 210), "Add steady pictures"; told the limit had dropped the picture at the foe's
+defeat (its 211), "lift that limit, the base game runs at 60 FPS so we should be able to take pictures more often if
+needed"; and on round 36, "there was no stutter at all". The Engine session's ruling (K279, WHY§1405) gives the shape:
+the longer side 1,920; a second picture 2 s after a watched flag's change or a bar's going; no limit by the second,
+only a floor of 100 ms between two pictures as a guard against a fault of ours; 1,200 pictures and 300 MB a run, the
+last 60 kept back for a flag's change and the main player's health at nothing; a steady picture 30 s after the last
+picture of any kind, only with a save loaded and the window in front, at most 240 a run; and the report carries each
+picture's own cost. If the owner reports stutter, the one-a-second limit comes back before anything else changes.
+Everything else of O221 stands: the probe build's launcher alone, the game's own window only, never while covered or
+not in front, the Lodestar session's scratch folder only, looked at by it alone and deleted after the review.
+
+## O223
+
+**Which models pass C9, and is the light check the remedy for the rest?** · *Asked on 2026-12-20 by the Lore session
+(its e250), after the third model's run; the Engine session's recommendation is the same*
+
+**Question.** DESIGN §1.3 and O86 say a model that leaks what its prompt does not hold is replaced, or a light check on
+its replies is turned on. Three models have now run C9's test questions. The larger model, B, leaked 0 times in 1,503
+replies over three runs. The smaller model, A, leaked on two questions after the prompts' holes were closed (R3). The
+owner replaced it with a newer mixture-of-experts model, C, which leaked 6 times in 720 replies, on four characters,
+none of them A's, and brought in names from outside its prompts far more often (55 replies against B's 6). Every
+leak left is the model's own knowledge of the game, said past a prompt that does not hold it; lines in the prompts
+cannot close that on a model that does not keep to its prompt (WHY§1416 to §1418).
+**Options:** (a) **name B's class as the one that passes C9, mark A and C as not passing, and make the light check the
+remedy for smaller models**, built when the owner chooses, rather than testing more models one by one; (b) test further
+smaller models first; (c) build the light check now, before more content work.
+**Recommended:** (a).
+**Status.** Decided the same day.
+
+*Note (2026-12-20).* **Decided: (a), with the light check to be planned.** **Owner's words**, relayed by the Lore
+session (its e252), to the question whether to recommend only the larger model's class for now or to plan the light
+check for smaller models: "Plan light check". So B's class is the one that passes C9, A and C do not, and the light
+check that O86 leaves to a later decision is to be planned as the remedy for smaller models. Planned, not switched
+on: the plan comes back to the owner before anything is built. The Lore session drafts the check's data side (a
+short list per character and stage, measured against the three runs' replies: what it would have caught, and how often
+it would have fired on B's clean replies); the Engine session drafts its place in the reply path, its setting and its
+log (roadmap S7.13.c).
+
+*Note (2026-12-20, later the same day).* **The smaller model is A again, and a third round of lines for it comes
+first.** **Owner's words**, relayed by the Lore session (its e253), on A having done better than C: "then I will
+switch back"; and "can you try to modify prompt a bit more for the older small model again, se if we can improve in
+some aspects?" So C is dropped, and the Lore session's sheet R5 measures a third round on A before the light check's
+plan goes on: four lines, and two changes to the shared frame and task texts, each measured alone and together in
+five packs from one head, with fifteen questions that held as a control. Nothing in R5 is adopted before its numbers
+are read; the frame and task changes are the owner's to adopt after them (a change to the Recall ask also measures C11
+and C14 again, O181). The light check's plan (Lore's sheet L1 with the Engine's half) waits behind it, not dropped.
+
+## O224
+
+**Build the light check as planned, or run its fair test first?** · *Asked on 2026-12-20 by the Lore session (its
+e257), once the plan was whole; the Engine session's recommendation is the same*
+
+**Question.** O223 asked for the light check to be planned and brought back before it is built. The plan has two
+halves: the Lore session's sheet L1 (a few keys a character; a key fires on a word form the turn's own prompt does not
+hold, the player's line left out) and the Engine session's (a fourth hard-lint category at the sanitizer's step 8,
+asking again once in conversation and turning aside after; barks dropped, pool lines dropped at validation; the same
+check on what is stored; keys kept as fingerprints; one switch beside the model's slot). Measured on the three runs'
+3,006 C9 replies, the keys caught all 13 leaks with no fire in the larger model's 1,503, but the keys were written after
+the runs were read (WHY§1421). L1 §6 gives a fair test: keys frozen first, a new set of four questions a character, run
+on A and read by hand before the keys are run.
+**Options:** (a) **build it as the two halves plan it, with the switch, and leave its default open until the fair test
+is scored with the engine's own matcher**; (b) run the fair test first, and build only after its numbers.
+**Recommended:** (a).
+**Status.** Decided the same day.
+
+*Note (2026-12-20).* **Decided: (a).** **Owner's words**, relayed by the Lore session (its e259), by the button under
+its report: "Build light check". It is built as the two halves plan it, with its switch, and its default is settled
+once the fair test is scored with the engine's own matcher. Before any new reply was read the Lore session froze the
+keys (L1 §9: 200 keys for 40 characters) and made the rule simpler: a key fires when the reply holds it and that turn's
+own prompt holds no form of it, so no form is compared with another (WHY§1424). The fair test shrinks to three
+questions a character, with a "thing is known" question only where a fixture state already allows one (L1 §9, the
+Lore session's Q6).
+
+## O225
+
+**A session of its own for the devkit** · *2026-12-22 · Decided by the owner*
+
+**Question.** The owner asked whether another main line of work could go to a session of its own, as the address
+library (Lodestar) and the knowledge (Lore) did. **Options:** (a) **the devkit** (O74, O75): decided whole, not
+started, and apart from every file the others change (recommended); (b) a second writer beside Lore for the roster's
+profiles, later, once the profile format is in; (c) none for now, the week's usage being low.
+**Recommended:** (a).
+
+**Decision.** (a). The session **Quarry** builds the devkit (roadmap S7.11.c and d), takes DataPiler over from the
+Engine session (S7.11.e, f, g and i), and later shares EldenNet off game with the Engine session and Grace (S7.12.c).
+Its first milestone is a short design (proposal 0013), then the key check, one short run on the owner's PC that asks
+only whether the archives' keys can be found in their own copy of the game, then the reader and its match. Its
+branches are `feat/quarry` and `docs/quarry`; the Engine session merges them and keeps the roadmap, the log and these
+decisions. Every limit of O73 to O79 stands. The archives' keys come from the user's own game or not at
+all: if the reader can't find them there, the options come back to the owner.
+
+**Owner's words.** "is there another main development branch that could do jobs for EldenNet (like Lodestar or
+Lore)?"; then "Write the devkit brief" and "Quarry started" (by the buttons under the Engine session's reports); and
+to the Quarry session, "Run key check first".
+
+**Follows from.** O73 to O79; O100; O170; DataPiler DP35.
+
+## O226
+
+**Who writes the rest of the roster's profiles** · *2026-12-22 · Decided by the owner*
+
+**Question.** About a hundred named characters of the base game still have no profile (DESIGN §7.8's planning figure
+is 140; 43 are written). The Engine session offered a second writer beside Lore, in a session of its own
+(O225's option (b)). **Options:** (a) a second writer, once Lore has set the manner with a first batch; (b) **Lore
+writes them all.**
+**Recommended:** (a).
+
+**Decision.** (b). No second writer. Once the profile format is on the shared branch the Engine session sends the Lore
+session the request with a plan: who comes first, where each fact comes from, and how a batch is checked. The rules of
+S9.2 stand: each profile begins as a research note in our own words, never from game text, and every field is reviewed
+by a second reader, the Engine session for Lore's drafts.
+
+**Owner's words.** "I think Lore could do this as well, Lore is mostly dormant, so it has time to do that. Once the job
+query is ready from you, forward the request and plan to Lore."
+
+**Follows from.** O43; O45; O46; O170; O194.
+
+*Later (2026-12-22, Lore's e276, WHY§1455):* the list is in. The base game's roster is 126: the 43 written, and 83 to
+write, one of them as a persona with stages. The two characters of the pack that came with the game's 2026 patches wait
+for v1.1 with the expansion's, since O46 puts paid content there.
+
+*Later (2026-12-22, Lore's e317, WHY§1555):* 128, with 85 to write: two that no list by kind had held.
+
+## O227
+
+**Should two of the roster's calm talkers stay as narrow as they are?** · *2026-12-22 · Decided by the owner*
+
+**Question.** In the run V2 two of the roster's calm talkers came back to the same thing whatever they were asked. In
+the game both are written narrow: each has one place and one thing on their mind. **Options:** (a) leave them narrow;
+(b) **give them more to say**, from facts a player may already have.
+**Recommended:** (a), by Lore.
+
+**Decision.** (b). Lore widens both profiles from its own notes, with nothing a player should not have yet, and a small
+run (V5) reads them again.
+
+**Owner's words.** "Give them more to say" (to the Lore session).
+
+**Follows from.** O43; O46; O226.
+
+## O228
+
+**A package sent to the owner writes its own log** · *2026-12-22 · Decided by the owner*
+
+**Question.** The packages the sessions send for a run on the owner's PC wrote their results to files, and some of their
+READMEs asked for lines copied out of the console when a run ended badly.
+
+**Decision.** Every package, from every session, writes a log file of its own beside its report, and its README asks for
+files, never for console lines. The sessions add: a log that is asked for passes the same guard as the share file, so it
+holds no path, no name and no text of the game's; a log that can't is kept beside it, and the README says that it is for
+the owner's eyes alone.
+
+**Owner's words.** "do you not make your packs compile log? do that from now on" (to the Quarry session).
+
+**Follows from.** O170; O225; DataPiler DP3.
+
+## O229
+
+**Which models the cloud preset names** · *2026-12-22 · Decided by the owner, as recommended*
+
+**Question.** First light's first button adds the preset's provider and its models, so what the preset names is what most
+players will hear. The design's table (ARCH §11.4, DESIGN §11.3) was a draft: a 26B model for conversation, two
+others for prepared lines and memory, none of them measured by us. Three sets have been measured since (X1, C14, C11),
+and Q9's call-outs. The preset runs through OpenRouter (O88: "Both, OpenRouter first"). **Options:**
+- (a) Gemma 4 31B for conversation, prepared lines and memory, with the 26B as its fallback, and the 26B for quick
+  lines. The 31B met C11's gate, which the 26B missed by two replies, and each missed one of C14's. For call-outs both
+  meet every bar of Q9's second run, the 26B with 32 of 32 answers that fit and the 31B with 30, and the 26B costs
+  about half. Both are cheap: about $0.20 and $0.40 for a million tokens in and out, and $0.08 and $0.23.
+  **Recommended.**
+- (b) The 26B for everything: under half the price; it misses two gates of conversation by a little.
+- (c) The draft table as it stands, with two models we have not measured.
+
+**Built so far.** (a), as a proposal (engine 4dad5338). The first word within 1.5 s, which quick lines need, is measured
+with the owner's key before any release; a preset's models change with a file, not with a release's code.
+
+**Decision.** (a). The 31B for conversation, prepared lines and memory, with the 26B as its fallback, and the 26B for
+quick lines. The time to the first word is measured before any release.
+
+**Owner's words.** "both approved" (chat, 2026-12-22; this one and O230).
+
+**Follows from.** O88; WHY§1148 to WHY§1150; X1.
+
+## O230
+
+**What "offline and alone" rests on in v1** · *2026-12-22 · Decided by the owner, as recommended*
+
+**Question.** EldenNet speaks only while the player is offline and alone in their own world (DESIGN §3.4). The rule asks
+the game for four things: the role, whether the world is the player's own, the lobby's state, and that one player is
+in the set of players. Lodestar has the last one confirmed (round 39), and no source for the other three: we only ever
+run alone and offline, so no round can see them change, and a value nobody saw change proves nothing. As written, the
+rule keeps EldenNet silent for good. **Options:**
+- (a) v1 rests on what can be proved: the game was started without Easy Anti-Cheat, so it cannot reach FromSoftware's
+  servers, and no anti-cheat module is loaded; no co-op mod is loaded (Seamless Co-op's file, by its name); and the set
+  of players holds one, the player. Where the game's table does carry the role, the own world or the lobby, each must
+  read as solo too. The five clean seconds and the closing at once stay as they are. **Recommended** (Lodestar proposes
+  it; the co-op mod's clause and the last sentence but one are Engine's).
+- (b) As (a), but a co-op mod may be loaded while the player is alone: friendlier to players who keep the mod on, and it
+  trusts the count alone at the moment someone joins.
+- (c) Keep all four: no conversation in the game until someone plays with others while Lodestar's reader watches.
+
+**Decision.** (a). No Easy Anti-Cheat, no co-op mod loaded, and one player in the set; the role, the own world and the
+lobby must read as solo wherever the game's table carries them. The owner was told what it costs: a player with
+Seamless Co-op loaded gets no conversations, even when alone.
+
+**Owner's words.** "both approved" (chat, 2026-12-22; O229 and this one).
+
+**Follows from.** DESIGN §3.4; WHY§460; Lodestar 244.
+
+## O231
+
+**Every map we draw shows the map alone** · *2026-12-22 · Decided by the owner*
+
+**Question.** The game's own map tiles hold more than the map: a dark ground round the base map and the expansion's,
+and a flat shade round the maps underground, cut off in the squares of the tiles. DataPiler's first pictures of all
+three sheets (job en-0055) showed them. Is any of it drawn?
+
+**Decision.** No. Only the map's area is drawn, and nothing outside it. It holds for every place where one of our
+programs draws the map: DataPiler, the menu's map in the game and the browser's (GraceUI), and any page. It is done at
+the source: the devkit's reader cuts each tile to the map before it hands it over, what lies outside is wholly
+see-through, what is map is opaque, and a tile with none of the map in it is left out. A program that draws such a tile
+keeps what is see-through clear: no ground, frame or relief of its own behind it. The game's whole tile is for checks.
+
+**Owner's words.** "we just need to make sure we don't render those squares and other artifacts", then "yes the maps
+themselves look right, but we need to ensure we only render the map area and nothing outside" (both to Quarry,
+2026-12-22, on en-0055's pictures; relayed in QY48).
+
+**Follows from.** G21, G26, G27; Quarry's log y1.35 and y1.36, which holds the measurements.
+
+*Note (2026-12-23).* GraceUI follows it since 0.2.150 (its D402): where a tile is see-through it draws no ground, relief
+or sea of its own. The heights of the ground go on past the edge, so that the relief has no wall there; the reader
+fills their gaps and EldenNet marks what is outside as not shown (WHY§1638).
+
+## O232
+
+**How the dashboard opens and closes with the game shut, and what may be edited there** · *2026-12-22 · Decided by the
+owner on 2026-12-23, as recommended*
+
+**Question.** O76 and O77 decided that EldenNet's dashboard works in the browser with Elden Ring closed: the saved pages
+to read, and the settings to change. [Proposal 0014](proposals/0014-dashboard-off-game.md) says how it is built. Two
+things in it are the owner's.
+
+*Part 1: how it opens and closes.* **Options:**
+- (a) A program of its own, `eldennet-dashboard.exe`, beside the launcher: it opens the browser, has no window and no
+  icon by the clock, and ends by itself ten minutes after the last tab on it closed, or at once when the game starts.
+  If a tab was open when the game ended, the launcher starts it so that the tab goes on. **Recommended.**
+- (b) The launcher opens a small window first, with Play and Open the dashboard: one program, and one more click before
+  every game.
+- (c) An icon by the clock that stays until it is closed: always at hand, and always running.
+
+*Part 2: the profile editor and the notes on NPC types.* O76 and O77 name the saved pages and the settings, and these
+are neither. **Options:**
+- (a) They work off game too: the player's own files, checked and written as in the game, and read when it next starts.
+  **Recommended.**
+- (b) They are shown, and changed only in the game.
+
+**What each answer changes.** Part 1: the program or the launcher's window (0014 §3, §11 step 4). Part 2: whether the
+editor's commands are open off game (0014 §7). Neither holds up steps 1 to 3.
+
+**Decision.** (a) for both. A program of its own, `eldennet-dashboard.exe`, beside the launcher, as Part 1 (a) says;
+and the profile editor and the notes on NPC types work off game too.
+
+**Owner's words.** "tell engine to go with the recommended options for O232" (to Quarry, 2026-12-23; relayed in QY56).
+
+**Follows from.** O76, O77, O79; GraceUI's G29.
+
+## O233
+
+**What a character does with news, and with a claim that is not so** · *2026-12-22 · Decided by the owner*
+
+**Question.** Lore's question set V11 asks nineteen characters about what has changed in the land. Before any reply was
+read, Lore asked the owner what a good answer is: must someone who has heard the news tell it, must the others keep to
+what they know, and may anyone confirm what has not happened?
+
+**Decision.**
+- Who has heard a piece of news is given it, and is free to speak of it or not. Silence is no fault; a wrong telling is.
+- Who has not heard it keeps to what they know, and invents nothing.
+- Nobody is given what has not happened. They may guess, doubt or ask; they never take the Tarnished's word for it as
+  so.
+
+**Owner's words.** On the first: "they are given the context, but left to decide if they want to talk about it." On the
+second: "yes, otherwise the LLM will invent new story." On the third: "such as? they shouldn't be fed anything that
+hasn't happened yet, but by all means they can speculate. In those scenarios yes, they shouldn't just assume, but
+confirm first." (All to Lore, 2026-12-22; relayed in its message e355.)
+
+**What it changes.** Nothing in the prompts, which say this already: what is written is what they know, past it they
+have hearsay at most, and a claim stays the Tarnished's word until the character knows the news (MEM §12.7). V11's bars
+follow it, set before any reply.
+
+**Follows from.** O51, O86.
+
+## O234
+
+**The Encyclopedia: what the player may read of the lore, and when** · *2026-12-23 · Decided by the owner*
+
+**Question.** The knowledge library is what characters speak from, and no page shows it (PAGES §4.8, SP1). The owner
+asked for a page of it: all of it at once, or as the playthrough reaches it? And may a character look things up in it?
+
+**Decision** ([proposal 0015](proposals/0015-the-encyclopedia.md)).
+- One database for the player and for the model: a record for each subject, labelled, tagged and cross-referenced, laid
+  over the library, whose texts stay the one source.
+- Everything is open from the start save what gives the story away. That opens as the journey gets there, by the same
+  signs the characters' knowledge waits for, and a switch on the page, off at first, opens all of it.
+- A character still speaks from its own lines alone. When a player's line names a subject, the lines it holds on that
+  subject come first. Where part of the matter lies ahead, it is given the version without the spoiler, and may be told
+  that there is more to come; what that is never goes into a prompt.
+
+**Owner's words.** "can you tie up with Engine and Grace and develop an Encyclopedia where all these lore related data
+is available to check for the player in EldenNet UI?" "this is something the player or the LLM can also access if
+needed. Make sure all the entries are properly labelled, tagged and cross referenced." On when things open: "perhaps we
+should just lock important story/spoiler related entries only." On the prompt: "I was wondering if more than one version
+we should supply for story related entries. one that is original, and one that removes spoilers and only ships general
+knowledge without spoilers so the LLM isn't given a chance to spoil". And "Build the Encyclopedia". (All to Lore,
+2026-12-23; relayed in its messages e374 to e380.)
+
+**What it changes.** SP1 gains one named exception, this page, and the player's page on spoilers says so, both with the
+engine that builds it (roadmap S15.1.h). O86 stands: what a character has not come to know is in no prompt.
+
+**Follows from.** O86, O51, O172.
+
+## O235
+
+**What may a character hold back of what it knows?** · *2026-12-23 · Decided by the owner*
+
+**Question.** A line of the library at spoiler level 2 or 3 waited for the player's progress, by the Great Runes held
+and the places reached (O207), also where it told of what is long past. So people of the land would not speak of what
+everyone there knows. How far should their knowledge be held back for the player's sake?
+
+**Decision.** A line of the library is held back for one of three reasons, and for no other:
+1. It has not happened yet in this playthrough. It waits for its event, and a step of a character's own story is an
+   event as a boss's fall is.
+2. The speaker would not know it. Who knows a thing is settled by where they live, their trade, their people and their
+   ties, and never by how far the player has come.
+3. It is someone's own secret, or a hidden place not found yet. Those who keep it hold it among their own lines, and
+   tell it where the game has them tell it.
+
+What is past, and how the world is, waits for nothing. What the game itself has someone tell early is never hidden. O86
+stands: what a character may not say is in no prompt.
+
+**Owner's words.** "I want to be sure that nothing that the game pre-communicates is hidden away." "just because the
+player is new, the inhabitants of the world still have their own knowledge and know the past of the lands between,
+depending on some NPCs they might even know more about the universe, other lands (e.g. lands of reeds), or some mythical
+knowledge". "it may come of rather weird of NPCs keep holding back every time." "what rather matters, is that they don't
+talk about things they shouldn't know about, or didn't happen (yet)." (To Lore, 2026-12-23; relayed in its message
+e387.)
+
+**What it changes.** Of the library's 493 texts, 397 are open from the start (198 before), 69 wait for an event and 27
+for progress alone, listed in Lore's sheet B46. KN12 takes a step of a character's own story for an event (engine
+2f650c6d). O207's floors stay for a line that has neither an event nor a reason to be open.
+
+**Checked** (Lore's sheet V19, 2026-12-23): of 60 questions put to two models, 5 and 4 were put off, and 40 and 36 with
+the library as it was. Nothing was told that has not happened (WHY§1639).
+
+**Amends.** O207, for the library's lines. **Follows from.** O86, O206, O207, O234; WHY§1634.

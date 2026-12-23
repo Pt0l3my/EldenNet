@@ -209,6 +209,31 @@ std::uint32_t tokens_of(const std::vector<prompt::Message>& messages) {
   return static_cast<std::uint32_t>(prompt::estimate_tokens(messages));
 }
 
+// Block 2's name (O196): the name as given, less a trailing title. The game's name may carry the title ("Boc the
+// Seamster"), which block 2's clause names apart, so it is dropped when the name ends with it (compared without regard
+// to ASCII case, spaces trimmed) after a space or a comma. A name that is only the title, or one the strip would leave
+// empty, stays whole; so does every name of a persona with no title.
+std::string name_alone(std::string_view name, const json& title) {
+  const auto trimmed = [](std::string_view s) {
+    while (!s.empty() && s.front() == ' ') s.remove_prefix(1);
+    while (!s.empty() && s.back() == ' ') s.remove_suffix(1);
+    return s;
+  };
+  const auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c; };
+  const std::string_view n = trimmed(name);
+  if (!title.is_string()) return std::string(name);
+  const std::string_view t = trimmed(title.get_ref<const std::string&>());
+  if (t.empty() || n.size() <= t.size()) return std::string(name);
+  const std::string_view tail = n.substr(n.size() - t.size());
+  if (!std::equal(tail.begin(), tail.end(), t.begin(), [&](char a, char b) { return lower(a) == lower(b); })) {
+    return std::string(name);
+  }
+  std::string_view rest = n.substr(0, n.size() - t.size());
+  if (rest.back() != ' ' && rest.back() != ',') return std::string(name);  // no separator: part of a word
+  while (!rest.empty() && (rest.back() == ' ' || rest.back() == ',')) rest.remove_suffix(1);
+  return rest.empty() ? std::string(name) : std::string(rest);
+}
+
 }  // namespace
 
 proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context) {
@@ -221,14 +246,17 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   Reader r(*context.record, persona);
   json p;
   p["identity"] = r.text("stage.identity");
+  p["title"] = r.text("title", true);  // O196: block 2 tells the model it is a title, not part of the name
   p["role"] = r.text("public.role", true);
   p["summary"] = r.text("public.summary");
   p["appearance"] = r.text("public.appearance");
+  p["what_they_are"] = r.text("public.what_they_are", true);  // O193: block 2, as a stranger sees it
   p["personality"] = r.text("private.personality");
   p["honesty"] = r.text("private.honesty", true);
   p["claims"] = r.text("private.claims");
   p["seeks"] = r.texts("private.seeks");
   p["ties"] = r.texts("private.ties");
+  p["allegiance"] = r.text("private.allegiance", true);  // O193: block 3, as it would say it to a stranger
   p["cadence"] = r.text("voice.cadence");
   p["diction"] = r.text("voice.diction");
   p["deflection"] = r.text("voice.deflection");
@@ -257,6 +285,7 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   d["persona"] = std::move(p);
   d["stage"] = std::move(stage);
   d["name"] = std::string(context.name);
+  d["name_alone"] = name_alone(context.name, d["persona"]["title"]);  // block 2's: no trailing title (O196)
   std::string reg = register_name.is_null() ? std::string("formal") : register_name.get<std::string>();
   if (std::find(kRegisters.begin(), kRegisters.end(), reg) == kRegisters.end()) {
     return proto::Unexpected{

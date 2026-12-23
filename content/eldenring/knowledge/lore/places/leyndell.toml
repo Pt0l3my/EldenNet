@@ -1,0 +1,77 @@
+# The library: places / leyndell (proposal 0006 §3; B11, the lands further on). Our own words, written from the research
+# note docs/authoring/lore/places/leyndell.md and never from the game's text. Places are named as the map names them
+# (O191). The capital as it is seen from outside its walls. Everything here is spoiler 1 and waits until the journey is
+# under way (one Great Rune held); who keeps it is spoiler 2 and is not here, and what its gates ask is
+# powers/ring_and_runes'. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+# Told once the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.places.leyndell.capital"
+audience = ["home:leyndell", "home:altus~rumour", "kind:folk~rumour", "kind:guide~rumour", "kind:guided~rumour", "kind:learned~rumour"]
+subjects = ["boss:morgott", "w:capital_king_fallen", "w:capital_ashen"]
+when    = ["runes >= 1", "region('leyndell')"]
+spoiler = 1
+topics  = ["leyndell", "royal capital", "the capital"]
+see     = ["lore.places.altus.plateau", "lore.powers.ring_and_runes.ring", "lore.powers.erdtree.tree"]
+src     = ["lore-note:places.leyndell.capital"]
+lexicon = ["Leyndell", "Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B11-the-lands-further-on"
+text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls."
+
+  [[entry.part]]
+  id      = "dragon"
+  topics  = ["stone dragon", "dead dragon"]
+  text    = "A great dead dragon, grey as stone, lies across Leyndell's roofs."
+
+  # B18: the unseen king, told once the journey is well on (O207: two Great Runes held and the capital reached); his
+  # name comes with the news of his fall, which opens it alone. Level 2. What he was is level 3 and is not here.
+  [[entry.part]]
+  id      = "king"
+  when    = ["runes >= 2 && reached('leyndell')", "world('capital_king_fallen')"]
+  spoiler = 2
+  topics  = ["king of leyndell", "king of the capital", "unseen king", "who rules leyndell"]
+    [[entry.part.version]]
+    when    = ["runes >= 2 && reached('leyndell')"]
+    text    = "Leyndell has long been kept by a king no one sees, who held it through the Shattering."
+    [[entry.part.version]]
+    when    = ["world('capital_king_fallen')"]
+    lexicon = ["Morgott"]
+    text    = "Morgott, the king who held Leyndell unseen through the Shattering, is dead."
+
+  # B19: the capital in the Shattering, once the journey is well on; told as past. Level 2.
+  [[entry.part]]
+  id      = "walls"
+  audience = ["home:leyndell", "home:altus~rumour", "kind:soldier~rumour", "kind:noble~rumour", "kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('leyndell')"]
+  spoiler = 2
+  topics  = ["siege of the capital", "inner wall", "wall held"]
+  text    = "The demigods came against Leyndell more than once in the Shattering, and its inner wall held each time."
+
+  # B18: the one the city feared, told once the journey is well on. Level 2: it names no deed, as ER04 has it.
+  [[entry.part]]
+  id      = "feared"
+  audience = ["home:leyndell", "kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('leyndell')"]
+  spoiler = 2
+  topics  = ["prisoner under the capital", "feared prisoner", "whom the capital feared"]
+  text    = "Leyndell once shut away beneath it a man the whole city feared."
+
+  # B18: the city in ash, told once that is news. Level 3: it follows the loosing of what the falling city kept.
+  [[entry.part]]
+  id      = "ash"
+  when    = ["world('capital_ashen')"]
+  spoiler = 3
+  topics  = ["ash", "capital in ash", "buried city", "ashen capital"]
+  text    = "Leyndell lies buried in ash, and little of the royal capital can be walked as it was."
+
+  # B22: what lies under the city (O207: two Great Runes and the capital reached). Level 2: it names no one kept there.
+  [[entry.part]]
+  id      = "below"
+  audience = ["home:leyndell", "kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('leyndell')"]
+  spoiler = 2
+  topics  = ["sewers", "under the capital", "beneath leyndell"]
+  text    = "Beneath Leyndell run old sewers, and omens are met in them."

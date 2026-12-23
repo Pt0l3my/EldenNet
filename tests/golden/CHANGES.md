@@ -7,6 +7,31 @@ The three routes of v0.1 are synthetic, from `tests/scenarios/`: our own routes,
 recording of the owner's game becomes a route of its own the same way (`golden update <file>.ensnap.jsonl`), once a
 redacted recording may be committed (S10.2.d).
 
+Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pages/browser/`) and of the fixture states'
+`tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
+(en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
+
+- 2026-12-04 pages `ai.payloads-1920x1080.txt`, `ai.payloads.world-1920x1080.txt`: first goldens, AI › Payloads (O183
+  to O187), the chosen call as one document (GraceUI D251). At the title the self-test's JSON check is chosen (its
+  settings, a response format among them and no stop words, its two messages, its answer and how it ended); in the
+  world the reply still streaming is chosen (its settings, the invented lamp-mender's system prompt and the
+  Tarnished's line, the Recall line streamed so far, "Ended: Not yet: waiting."). In game a code line wider than the
+  block ends in an ellipsis: the response format's line, 172 characters, shows its first 102.
+- 2026-12-04 pages `ai.providers` (title, starting, world), `ai.models` (title, world), `ai.selftest` (title, banner):
+  the AI rail lists Payloads after Requests, so the rail's items below it move down. Nothing else moved on them.
+- 2026-12-04 pages `ai.requests` (title, world): the rail as above; Requests' description is now "Every model call this
+  session and what it cost. AI › Payloads shows what each one sent and received." (it said that no prompt was ever
+  shown), its section's words "Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows
+  each call whole.", and Payloads is first in its Related. Slice 13's Recall line drawer column (Developer views only)
+  is gone, but the goldens never showed it: the drawer is closed in them.
+- 2026-12-04 pages `home` (title, banner, world), `system.traces` (title, world): Requests' new description, where
+  each lists Requests. Nothing else moved.
+- 2026-12-04 browser `world.txt`, `developer.txt`: the AI rail lists `ai.payloads`; Requests' new words as above; the
+  page `ai.payloads` with the world's chosen call, as the preview shows it.
+- 2026-12-04 fixtures `tests/pages/{starting,title,world,multiplayer,banner}/topics.json`: the topic `payloads` (an
+  empty list while starting and on the banner) and, at the title and in the world, each call's `payload/<row>`, from
+  calls_fixture.hpp's invented payloads. No other topic moved.
+
 - 2026-12-04 `camp-skirmish` fnv1a64:f46acfe282e62804: the header's `rules_hash` alone, for v0.4's own-line edges
   (content/eldenring/augur/persona.toml: `came_near` and `autonomy_tick`). No event changes: the goldens run the core
   with no content loaded, so no character is a persona and neither rule has a subject.

@@ -221,6 +221,40 @@ TEST_CASE("service: a reply's events are its start, its deltas in order, a reset
   CHECK(e.chat->text == "The reply.");
 }
 
+TEST_CASE("service: with keep_bodies, each attempt's body is kept before its first event, for drain_bodies") {
+  // AI › Payloads (O183): the bodies as they went out, the decision call's too; none without keep_bodies.
+  ServiceOptions keep;
+  keep.keep_bodies = true;
+  ServiceRig rig(kCloud, keep);
+  rig.server->script("model-a", sse_reply({"Well met."}));
+  REQUIRE(rig.chat(1, kDialogue, Purpose::Reply) == SubmitResult::Accepted);
+  CHECK(rig.next().kind == EventKind::Started);
+  std::vector<SentBody> bodies;
+  CHECK(rig.service->drain_bodies(bodies) == 1);  // already there when its Started event is read
+  REQUIRE(bodies.size() == 1);
+  CHECK(bodies[0].id == 1);
+  CHECK(bodies[0].attempt == 0);
+  CHECK(bodies[0].info.model == "model-a");
+  CHECK(rig.ended(1).chat->ok());
+  REQUIRE(rig.server->requests().size() == 1);
+  CHECK(json::parse(bodies[0].body) == rig.server->requests()[0].body);
+  rig.server->script("model-a", quick(R"({"answer": "B"})"));
+  REQUIRE(rig.decide(2) == SubmitResult::Accepted);
+  CHECK(rig.ended(2).pick->key == "B");
+  bodies.clear();
+  CHECK(rig.service->drain_bodies(bodies) == rig.server->requests().size() - 1);
+  for (const SentBody& b : bodies) CHECK(b.id == 2);
+  CHECK(rig.service->drain_bodies(bodies) == 0);
+  CHECK(rig.service->bodies_dropped() == 0);
+
+  ServiceRig off;  // the default: nothing kept
+  off.server->script("model-a", sse_reply({"Well met."}));
+  REQUIRE(off.chat(1, kDialogue, Purpose::Reply) == SubmitResult::Accepted);
+  off.ended(1);
+  bodies.clear();
+  CHECK(off.service->drain_bodies(bodies) == 0);
+}
+
 TEST_CASE("service: a decision call has a start and ends with its pick") {
   ServiceRig rig;
   rig.server->script("model-a", quick(R"({"answer": "B"})"));

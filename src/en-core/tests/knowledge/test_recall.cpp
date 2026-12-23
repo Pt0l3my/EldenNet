@@ -284,5 +284,6 @@ TEST_CASE("K7: the unlock golden shows a unit a memory opens under ~, after a st
   CHECK(warden.rfind("\n~ ") == warden.find("\n~ "));
   // The fixture persona's fear needs its stage too: nothing at `fresh`, and under ~ once the castle has fallen.
   CHECK(section("test_stake @ fresh").find("~") == std::string::npos);
-  CHECK(section("test_stake @ after_godrick").find("\n~ self - - s1 text fear\n") != std::string::npos);
+  // (`fresh` stands in full, and the other state lists what differs from it.)
+  CHECK(section("test_stake @ after_godrick").find("\n+ ~ self - - s1 text fear\n") != std::string::npos);
 }

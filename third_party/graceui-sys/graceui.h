@@ -49,7 +49,7 @@ extern "C" {
 
 /* The ABI major this header describes, and its minor: the number of the newest appends (0: the first table). */
 #define GRACEUI_ABI_MAJOR 1u
-#define GRACEUI_ABI1_MINOR 11u /* 1: a holder's events and set_caret (GraceUI 0.2.1, D176); 2: the display and scaled
+#define GRACEUI_ABI1_MINOR 15u /* 1: a holder's events and set_caret (GraceUI 0.2.1, D176); 2: the display and scaled
                                  faces (GraceUI 0.2.2, D180); 3: pad chords (GraceUI 0.2.14, D204); 4: a hotkey's
                                  binding as the player set it (GraceUI 0.2.16, D210); 5: a wait handle for the mod's
                                  events (GraceUI 0.2.17, D212); 6: an uploaded file with its command (GraceUI 0.2.26,
@@ -57,7 +57,10 @@ extern "C" {
                                  panel's drawing each frame, on the present thread (GraceUI 0.2.52, D259); 9: Plain
                                  text, at connect and with the display (GraceUI 0.2.61, D268); 10: Steam's floating
                                  keyboard for the holder's field (GraceUI 0.2.69, D276); 11: a mod's own hotkey paused
-                                 and resumed (GraceUI 0.2.72, D280) */
+                                 and resumed (GraceUI 0.2.72, D280); 12: a map's tiles, asked of the space and answered
+                                 by it (GraceUI 0.2.83, D298); 13: a page key, a hotkey that opens a page of the mod's
+                                 space (GraceUI 0.2.87, D306); 14: a mod's lines in GraceUI's log (GraceUI 0.2.100,
+                                 D323); 15: a panel moved or resized in place (GraceUI 0.2.126, D350) */
 
 /*
  * GraceUI's own version (GRACEUI_VERSION_PACK). Needs no start: callable from any thread, at any time after the DLL is
@@ -170,6 +173,10 @@ typedef uint32_t GraceUiStatus;
                                                (D268) */
 #define GRACEUI_CAP_PAD_KEYBOARD "pad-keyboard" /* pad_keyboard: since 0.2.69, ABI 1.10 (D276) */
 #define GRACEUI_CAP_HOTKEY_PAUSE "hotkey-pause" /* set_hotkey_enabled: since 0.2.72, ABI 1.11 (D280) */
+#define GRACEUI_CAP_TILES "tiles"     /* GRACEUI_EVENT_TILE, answer_tile: since 0.2.83, ABI 1.12 (D298) */
+#define GRACEUI_CAP_PAGE_KEYS "page-keys" /* GraceUiHotkeyDesc.opens: since 0.2.87, ABI 1.13 (D306) */
+#define GRACEUI_CAP_LOG "log"         /* log: since 0.2.100, ABI 1.14 (D323) */
+#define GRACEUI_CAP_PANEL_BOUNDS "panel-bounds" /* set_panel_bounds: since 0.2.126, ABI 1.15 (D350) */
 
 /* A connected mod's handle, which every slot after connect takes; 0 is none. */
 typedef uint64_t GraceUiConsumer;
@@ -555,6 +562,15 @@ typedef struct GraceUiHotkeyDesc {
   uint64_t action_length;
   const char* name;      /* what the Hotkeys page calls it: 1 to 64 bytes of UTF-8 */
   uint64_t name_length;
+  /* ABI 1.13 (D306): a page key. With `opens`, a page id of the mod's own space (1 to 64 bytes), the hotkey's press
+   * opens GraceUI's menu on that page instead of sending the mod an event, its focus on the page's first map; pressed
+   * again while the menu shows that page, the menu closes and the press reaches the game (the one exception to the
+   * closing press's mask, G25 (a)). Where the menu cannot open (danger, loading, a game menu, another holder, the page
+   * absent), the press is the game's. Pause it with set_hotkey_enabled as any hotkey. Keyboard only for now: a page key
+   * with a pad_chord is refused. A GraceUI before 1.13 reads the struct only to name_length and takes an ordinary
+   * hotkey, so check has_cap(GRACEUI_CAP_PAGE_KEYS) first. 0 and null: an ordinary hotkey. */
+  const char* opens;
+  uint64_t opens_length;
 } GraceUiHotkeyDesc;
 
 /* ---- poll's events (D155): what GraceUI has for a mod, one at a time, on the mod's own thread. GraceUI 0.1 gives
@@ -581,6 +597,10 @@ typedef struct GraceUiHotkeyDesc {
 /* From ABI 1.4 (D210), to a mod connected with ABI minor 4 or more: */
 #define GRACEUI_EVENT_HOTKEY_CHANGED 11u /* the player changed a hotkey's key or pad chord (hotkey_id): describe_hotkey
                                             gives it as it is now */
+/* From ABI 1.12 (D298), to a mod connected with ABI minor 12 or more whose space declares maps: */
+#define GRACEUI_EVENT_TILE 12u /* a view wants one of the space's map tiles: `frame` holds {"v":1,"t":"tile","space",
+                                  "map","kind":"image" or "height","rev","level","x","y"}, `reply` the handle
+                                  answer_tile takes (below) */
 
 /* Why a holder ended (GRACEUI_EVENT_INPUT_ENDED's `why`). */
 #define GRACEUI_CLOSED_RELEASED 1u   /* release_input, the holding panel hidden, or its mod gone */
@@ -680,6 +700,39 @@ typedef struct GraceUiSpaceDesc {
   uint64_t increment_length;
 } GraceUiSpaceDesc;
 
+/* ---- A map's tiles (ABI 1.12, D295 to D299; proposal 0016). A space whose page data declares maps draws each on a
+ * page's map block; the view asks for the tiles it shows, and GraceUI asks the space for each one it does not hold, as
+ * a GRACEUI_EVENT_TILE, which the mod answers with answer_tile from any of its threads, once. GraceUI has already held
+ * the request to what the map declares (its levels and their grids), so the space answers only for its own revision:
+ * the tile's bytes; none (nothing of it is shown, or the space has nothing yet: answer none at once, then publish a new
+ * revision when it has); or stale, for a revision no longer current. Unanswered after GRACEUI_TILE_DEADLINE_MS the view
+ * has none for now, and a late answer is GRACEUI_TOO_LATE; at most GRACEUI_TILES_WAITING requests of a space's wait at
+ * once (the next view's request is told to come back). GraceUI keeps answered tiles in memory, never on disk, until the
+ * map's revision topic is published with a new rev.
+ *
+ * The formats (D297): an image tile is GRACEUI_TILE_PIXELS square, RGBA8, rows top first, no padding; a height tile is
+ * GRACEUI_TILE_SAMPLES square, int16 little-endian, rows top first, each the height in decimetres, its edges shared with
+ * the tiles beside it, GRACEUI_HEIGHT_NOT_SHOWN where nothing is shown (never drawn) and GRACEUI_HEIGHT_NO_GROUND where
+ * the space has no ground read (drawn level with the ground around it). */
+#define GRACEUI_TILE_BYTES 1u /* answer_tile: the tile's bytes, `length` its kind's */
+#define GRACEUI_TILE_NONE 2u  /* nothing to draw: no bytes */
+#define GRACEUI_TILE_STALE 3u /* the request's revision is no longer the map's: no bytes */
+#define GRACEUI_TILE_PIXELS 256u
+#define GRACEUI_TILE_SAMPLES 65u
+#define GRACEUI_TILE_IMAGE_LENGTH 262144u /* 256 × 256 × 4 */
+#define GRACEUI_TILE_HEIGHT_LENGTH 8450u  /* 65 × 65 × 2 */
+#define GRACEUI_HEIGHT_NOT_SHOWN (-32768)
+#define GRACEUI_HEIGHT_NO_GROUND (-32767)
+#define GRACEUI_TILE_DEADLINE_MS 10000u
+#define GRACEUI_TILES_WAITING 8u
+
+typedef struct GraceUiTile {
+  uint32_t size;        /* set by the caller to sizeof(GraceUiTile) */
+  uint32_t status;      /* GRACEUI_TILE_* */
+  const uint8_t* bytes; /* with GRACEUI_TILE_BYTES: the tile, copied before answer_tile returns; else null */
+  uint64_t length;      /* its length: GRACEUI_TILE_IMAGE_LENGTH or _HEIGHT_LENGTH as the request's kind; else 0 */
+} GraceUiTile;
+
 /* ---- World-state providers (D78): every claim of every provider is combined. */
 
 #define GRACEUI_WORLD_DANGER 1u
@@ -694,7 +747,16 @@ typedef struct GraceUiWorldState {
   uint32_t flags;  /* GRACEUI_WORLD_* */
 } GraceUiWorldState;
 
-/* ---- log. */
+/* ---- log (cap "log", ABI 1.14, D323). One line in GraceUI's log, "<the mod's id> <info|warning|error>: <text>": the
+ * debugger's output and GraceUI\user\graceui.log, which a player may send with a report, so a text holds nothing
+ * personal (PV3); a line that seems to name a place on the player's PC, a network address other than loopback's, an
+ * e-mail address, a SteamID or a key (D348) is left out of the file and the Log page, as GraceUI's own are.
+ * The text is UTF-8 of 1 to 4096 bytes, its control characters made spaces, cut with an ellipsis to fit one of
+ * GraceUI's lines (160 bytes with its id and level); copied before the call returns. Any thread of the mod's but the
+ * present thread's callbacks; it never waits. GRACEUI_OK; _REFUSED for a level not below, or a text empty, longer or
+ * not UTF-8; _FULL past the mod's budget, 32 lines at once and then 8 a second (EST): the line is dropped, and the
+ * mod's next line that is taken is preceded by one saying how many were. GRACEUI_INACTIVE while GraceUI is, the
+ * notice-only mode included, where notice alone is callable (D88). */
 
 #define GRACEUI_LOG_INFO 0u
 #define GRACEUI_LOG_WARNING 1u
@@ -710,8 +772,8 @@ typedef GraceUiStatus (*GraceUiReservedSlot)(GraceUiConsumer consumer, const voi
  * GRACEUI_NOT_YET where this GraceUI does not provide it. GraceUI 0.1 provides every slot but three of the bridge
  * protocol's four (register_pages, publish, answer) and log, and its poll gives hotkey events alone (D155); GraceUI 0.2
  * provides the protocol's three and poll's protocol events (D169), and log is declared for the increment that builds
- * it; GraceUI 0.2.1 (ABI 1.1) adds set_caret and poll's holder events (D176); GraceUI 0.2.2 (ABI 1.2) connect's display
- * fields, poll's display event and scaled faces (D180), with no new slot.
+ * it (GraceUI 0.2.100, ABI 1.14, D323); GraceUI 0.2.1 (ABI 1.1) adds set_caret and poll's holder events (D176);
+ * GraceUI 0.2.2 (ABI 1.2) connect's display fields, poll's display event and scaled faces (D180), with no new slot.
  */
 typedef struct GraceUiApi1 {
   uint32_t size;             /* the table's size in this GraceUI: a slot exists only if it ends within it */
@@ -758,7 +820,8 @@ typedef struct GraceUiApi1 {
   GraceUiStatus (*register_face)(GraceUiConsumer consumer, const GraceUiFaceDesc* face, uint32_t* face_id);
   /* A face's glyphs in the shared atlas: GRACEUI_OK, _NOT_READY before warm-up, or _REFUSED for an unknown face. */
   GraceUiStatus (*glyph_table)(GraceUiConsumer consumer, uint32_t face_id, GraceUiGlyphTable* table);
-  /* A panel, hidden: GRACEUI_OK with its id, _REFUSED or _FULL (GRACEUI_PANELS_PER_MOD). */
+  /* A panel, hidden: GRACEUI_OK with its id, _REFUSED or _FULL (GRACEUI_PANELS_PER_MOD). A panel is never freed while
+   * its mod is connected: move or resize it with set_panel_bounds (ABI 1.15) rather than make another. */
   GraceUiStatus (*create_panel)(GraceUiConsumer consumer, const GraceUiPanelDesc* panel, uint64_t* panel_id);
   /* The panel's next draw list (above): GRACEUI_OK or _REFUSED. The mod's first submit closes its registration
    * window. */
@@ -847,6 +910,28 @@ typedef struct GraceUiApi1 {
    * hotkey live. It never waits on the game: call it from any of the mod's threads. Since GraceUI 0.2.72
    * (GRACEUI_CAP_HOTKEY_PAUSE). */
   GraceUiStatus (*set_hotkey_enabled)(GraceUiConsumer consumer, uint32_t hotkey_id, uint32_t enabled);
+
+  /* ---- ABI 1.12 (GraceUI 0.2.83, D298). */
+
+  /* The answer to a GRACEUI_EVENT_TILE (above), from any of the mod's threads, its bytes copied before it returns:
+   * GRACEUI_OK; _REFUSED (a reply that names no tile request of the mod's waiting, answered already, a status not
+   * above, or bytes that are null or not the request's kind's length, or any with none or stale: the request still
+   * waits for a right answer within its time; or called from inside a callback); _TOO_LATE (the request was not
+   * answered within GRACEUI_TILE_DEADLINE_MS, and its view had none for now). Since GraceUI 0.2.83
+   * (GRACEUI_CAP_TILES). */
+  GraceUiStatus (*answer_tile)(GraceUiConsumer consumer, uint64_t reply, const GraceUiTile* tile);
+
+  /* ---- ABI 1.15 (GraceUI 0.2.126, D350). */
+
+  /* Moves or resizes the mod's panel in place: `bounds`'s anchor, x, y, width and height, as create_panel takes them;
+   * its layer and flags must be the panel's own, which a panel keeps for its life. Its id, whether it is shown, its
+   * newest list and any holder it has all stay; from GraceUI's next frame the panel is drawn there, a list made for the
+   * old size clipped to the new, until the mod submits one for it (a list is checked against the panel's size when it
+   * is submitted). It takes none of the mod's room, so a mod follows each GRACEUI_EVENT_DISPLAY with its panels' new
+   * bounds rather than new panels. From any of the mod's threads, never from a present callback; it never waits on the
+   * game. GRACEUI_OK; _REFUSED (a panel that is not the mod's, bounds create_panel would refuse, or another layer or
+   * flags). Since GraceUI 0.2.126 (GRACEUI_CAP_PANEL_BOUNDS). */
+  GraceUiStatus (*set_panel_bounds)(GraceUiConsumer consumer, uint64_t panel_id, const GraceUiPanelDesc* bounds);
 } GraceUiApi1;
 
 /* Whether `api`'s size covers `slot` (a member of GraceUiApi1): call a slot only then. */

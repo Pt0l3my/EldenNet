@@ -78,6 +78,7 @@ ChatResult sample_result() {
   r.message = "cut at max_tokens (140) before a full sentence";
   r.text = "The lantern swings. And then";
   r.raw_text = "<think>a plan</think>The lantern swings. And then";
+  r.reasoning = "An invented line of reasoning,\nsent beside the content.";
   r.finish_reason = "length";
   r.provider = "invented-cloud-1";
   r.model = "invented-model";

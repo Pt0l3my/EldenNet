@@ -1,7 +1,7 @@
 # eldennet: the browser view at increment 0.3, by GraceUI's space check (D265)
 == this PC's browser
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Voice: absent
 rail: Characters (icon people): characters.playthrough, characters.named
 rail: Map: absent
@@ -56,7 +56,7 @@ page home:
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
   Requests
-  Every model call this session and what it cost, without the prompts EldenNet sent.
+  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
   Logs
   EldenNet's own log of this session, with nothing personal in it.
 page ai.providers:
@@ -357,7 +357,7 @@ page ai.selftest:
   How long each line took, from its request to the screen.
 page ai.requests:
   Requests
-  Every model call this session and what it cost, without the prompts EldenNet sent.
+  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
   NOW
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   THIS SESSION
@@ -375,7 +375,7 @@ page ai.requests:
   0.0187 by 19 calls
   In the last hour: no own-initiative calls, and 24 of the 600 requests EldenNet may send in an hour.
   CALLS
-  Newest first. No prompt is ever shown, and a reply's text only once it reached the screen.
+  Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
   Job
   All
   Conversation
@@ -410,12 +410,54 @@ page ai.requests:
   0:58:20 Conversation reply Old Bram talker-small on openrouter 2.20 s failed
   0:58:00 Conversation reply Old Bram talker-small on openrouter 0.61 s 1.54 s 740 shown
   RELATED
+  Payloads
+  What each model call sent and what came back, word for word.
   Models
   Which model does each job, and the preset that sets them all.
   Traces
   How long each line took, from its request to the screen.
   Logs
   EldenNet's own log of this session, with nothing personal in it.
+page ai.payloads:
+  Payloads
+  What each model call sent and what came back, word for word.
+  CALLS
+  1:05:05 · reply
+  Ysolde · talker-small · waiting
+  1:00:55 · reply
+  Old Bram · talker-small · shown
+  1:00:42 · reply
+  Old Bram · talker-large · fallback model
+  0:59:20 · profile draft
+  talker-small · answered
+  SENT AND RECEIVED
+  The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything.
+  1:05:05 · reply
+  Sent
+  Settings
+  Provider: openrouter.
+  max_tokens: 180
+  model: talker-small
+  reasoning: {"enabled":false}
+  stop: ["\n\n","Tarnished:"]
+  stream: true
+  stream_options: {"include_usage":true}
+  temperature: 0.8
+  1. System
+  You are Ysolde, a lamp-mender who travels from camp to camp and listens more than she talks.
+  Speak in one or two short sentences, in your own voice. Never describe what you do.
+  2. User
+  The Tarnished: "Is the old road safe at night?"
+  Received
+  Answer
+  Recall: the Tarnished asks about the
+  Time: first words after 0.70 s
+  Ended: Not yet: waiting.
+  RELATED
+  Requests
+  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
+  Workshop
+  EldenNet's raw workings, for testers: the last prompt and reply, every event, the world view and more.
 page characters.playthrough:
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
@@ -691,7 +733,7 @@ page docs: present
 page content: present
 == a paired device
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Voice: absent
 rail: Characters (icon people): characters.playthrough, characters.named
 rail: Map: absent
@@ -746,7 +788,7 @@ page home:
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
   Requests
-  Every model call this session and what it cost, without the prompts EldenNet sent.
+  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
   Logs
   EldenNet's own log of this session, with nothing personal in it.
 page ai.providers:
@@ -1047,7 +1089,7 @@ page ai.selftest:
   How long each line took, from its request to the screen.
 page ai.requests:
   Requests
-  Every model call this session and what it cost, without the prompts EldenNet sent.
+  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
   NOW
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   THIS SESSION
@@ -1065,7 +1107,7 @@ page ai.requests:
   0.0187 by 19 calls
   In the last hour: no own-initiative calls, and 24 of the 600 requests EldenNet may send in an hour.
   CALLS
-  Newest first. No prompt is ever shown, and a reply's text only once it reached the screen.
+  Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
   Job
   All
   Conversation
@@ -1100,12 +1142,52 @@ page ai.requests:
   0:58:20 Conversation reply Old Bram talker-small on openrouter 2.20 s failed
   0:58:00 Conversation reply Old Bram talker-small on openrouter 0.61 s 1.54 s 740 shown
   RELATED
+  Payloads
+  What each model call sent and what came back, word for word.
   Models
   Which model does each job, and the preset that sets them all.
   Traces
   How long each line took, from its request to the screen.
   Logs
   EldenNet's own log of this session, with nothing personal in it.
+page ai.payloads:
+  Payloads
+  What each model call sent and what came back, word for word.
+  CALLS
+  1:05:05 · reply
+  Ysolde · talker-small · waiting
+  1:00:55 · reply
+  Old Bram · talker-small · shown
+  1:00:42 · reply
+  Old Bram · talker-large · fallback model
+  0:59:20 · profile draft
+  talker-small · answered
+  SENT AND RECEIVED
+  The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything.
+  1:05:05 · reply
+  Sent
+  Settings
+  Provider: openrouter.
+  max_tokens: 180
+  model: talker-small
+  reasoning: {"enabled":false}
+  stop: ["\n\n","Tarnished:"]
+  stream: true
+  stream_options: {"include_usage":true}
+  temperature: 0.8
+  1. System
+  You are Ysolde, a lamp-mender who travels from camp to camp and listens more than she talks.
+  Speak in one or two short sentences, in your own voice. Never describe what you do.
+  2. User
+  The Tarnished: "Is the old road safe at night?"
+  Received
+  Answer
+  Recall: the Tarnished asks about the
+  Time: first words after 0.70 s
+  Ended: Not yet: waiting.
+  RELATED
+  Requests
+  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
 page characters.playthrough:
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
@@ -1220,7 +1302,7 @@ page docs: present
 page content: present
 == this PC's browser, debug.panel off
 rail: Home (icon home): home
-rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Voice: absent
 rail: Characters (icon people): characters.playthrough, characters.named
 rail: Map: absent
@@ -1275,7 +1357,7 @@ page home:
   Status
   Whether EldenNet is healthy on this PC and game build, and if not, why.
   Requests
-  Every model call this session and what it cost, without the prompts EldenNet sent.
+  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
   Logs
   EldenNet's own log of this session, with nothing personal in it.
 page ai.providers:
@@ -1576,7 +1658,7 @@ page ai.selftest:
   How long each line took, from its request to the screen.
 page ai.requests:
   Requests
-  Every model call this session and what it cost, without the prompts EldenNet sent.
+  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
   NOW
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   THIS SESSION
@@ -1594,7 +1676,7 @@ page ai.requests:
   0.0187 by 19 calls
   In the last hour: no own-initiative calls, and 24 of the 600 requests EldenNet may send in an hour.
   CALLS
-  Newest first. No prompt is ever shown, and a reply's text only once it reached the screen.
+  Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
   Job
   All
   Conversation
@@ -1629,12 +1711,52 @@ page ai.requests:
   0:58:20 Conversation reply Old Bram talker-small on openrouter 2.20 s failed
   0:58:00 Conversation reply Old Bram talker-small on openrouter 0.61 s 1.54 s 740 shown
   RELATED
+  Payloads
+  What each model call sent and what came back, word for word.
   Models
   Which model does each job, and the preset that sets them all.
   Traces
   How long each line took, from its request to the screen.
   Logs
   EldenNet's own log of this session, with nothing personal in it.
+page ai.payloads:
+  Payloads
+  What each model call sent and what came back, word for word.
+  CALLS
+  1:05:05 · reply
+  Ysolde · talker-small · waiting
+  1:00:55 · reply
+  Old Bram · talker-small · shown
+  1:00:42 · reply
+  Old Bram · talker-large · fallback model
+  0:59:20 · profile draft
+  talker-small · answered
+  SENT AND RECEIVED
+  The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything.
+  1:05:05 · reply
+  Sent
+  Settings
+  Provider: openrouter.
+  max_tokens: 180
+  model: talker-small
+  reasoning: {"enabled":false}
+  stop: ["\n\n","Tarnished:"]
+  stream: true
+  stream_options: {"include_usage":true}
+  temperature: 0.8
+  1. System
+  You are Ysolde, a lamp-mender who travels from camp to camp and listens more than she talks.
+  Speak in one or two short sentences, in your own voice. Never describe what you do.
+  2. User
+  The Tarnished: "Is the old road safe at night?"
+  Received
+  Answer
+  Recall: the Tarnished asks about the
+  Time: first words after 0.70 s
+  Ended: Not yet: waiting.
+  RELATED
+  Requests
+  Every model call this session and what it cost. AI › Payloads shows what each one sent and received.
 page characters.playthrough:
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.

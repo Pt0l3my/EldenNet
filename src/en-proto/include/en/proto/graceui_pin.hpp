@@ -2,8 +2,8 @@
 // The GraceUI release EldenNet is built against (part 12; GraceUI D74, D83, D88): the ABI major it speaks and the
 // oldest GraceUI it works with, which eldennet.dll names in `connect` and the launcher checks before it starts the game
 // (ARCH §4.3). graceui-sys's headers are vendored from GraceUI (third_party/graceui-sys) at the same commit, or at the
-// one before where it changed them only for what EldenNet does not take (0.2.82's graceui.h and graceui_sys.hpp, under
-// 0.2.93's ABI 1.13; graceui_test.h, the fake game's alone, at the pin).
+// one before where it changed them only for what EldenNet does not take (0.2.126's graceui.h and graceui_sys.hpp, ABI
+// 1.15, at the pin; graceui_test.h, the fake game's alone, at the pin).
 #include <array>
 #include <cstdint>
 #include <string_view>
@@ -28,8 +28,8 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // the profile editor's (S7.2.b) topic families and master-detail (0.2.19, D215), slow commands (0.2.20, D216), the
 // editor block (0.2.21, D217) and a save's chosen row (0.2.22, D218), on 0.2.17's wait handle (ABI 1.5, D212), which
 // the chat box's opening within 50 ms needs (NPC §5.1); Docs' search, the filter bar (0.2.43, D250), and the rail's
-// foot (0.2.42, D248); and 0.2.45's quick switches and live pages (D252, protocol 1.13). The headers are GraceUI
-// 0.2.82's (ABI 1.11, protocol 1.23; EldenNet uses neither 1.6's uploads, D226, nor 1.8's on_present, D259, nor 1.10's
+// foot (0.2.42, D248); and 0.2.45's quick switches and live pages (D252, protocol 1.13). The headers were GraceUI
+// 0.2.82's until 0.2.126 (ABI 1.11, protocol 1.23; EldenNet uses neither 1.6's uploads, D226, nor 1.8's on_present, D259, nor 1.10's
 // pad_keyboard, D276, until S4, nor 1.11's set_hotkey_enabled, D280, until S11.2.cf, nor 1.23's flows, D278, until
 // First light), pinned at 0.2.62 for 1.9's Plain text (D268), read behind its has_cap, and for the tests' space check
 // (D265, D269) and page presence (D269), at 0.2.68 for the menu's fades (D271, D272) and Steam's keyboard (D275), which
@@ -46,12 +46,25 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // (D301 to D305), the faster wrap (0.2.86, the same breaks) and page keys (D306, ABI 1.13), which EldenNet takes when
 // it registers its map key, and at 0.2.93 for a map's layers (D307 to D312, protocol 1.25), its marks in the atlas
 // (D313), its glow's level (D314, protocol 1.26), long trails in game (D316) and areas tessellated once (D317), which
-// EldenNet takes with its map, and the test build's sized structs (D315), which an older graceui_test.h reads too: none
-// of it needs anything of EldenNet's yet; what came after 0.2.22 but the pages is used only behind its has_cap, or,
-// for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines are
-// drawn upright.
+// EldenNet takes with its map, and the test build's sized structs (D315), which an older graceui_test.h reads too, and
+// at 0.2.111 for every area outlined in game (D318), long lines in the browser (D319) and the map route's review
+// (D320), which EldenNet takes with its map too, the menu and panels in HDR (D321, D322, D324), a mod's lines in
+// GraceUI's log (D323, ABI 1.14), which EldenNet does not write yet, the fades and a live feed's tint (D325), a
+// slider's value typed from a pad (D326), a narrow table's drawers (D327), GraceUI › Log (D328), the ABI's review
+// (D329: a mod's notices at most 4 of the mods' 16, and disconnect waiting for a mod's calls, which EldenNet never
+// makes: its overlay lives for the process, R14), the page lint's minors (D331) and
+// code wrapped to its block (D332): none of it needs anything of EldenNet's yet; and at 0.2.126 (main 31c74ab) for
+// the structure goldens and their check over a space folder (D333, D334, D336), GraceUI's folder checked in the
+// process (D335), the spike's report and runs (D337 to D340, D342, D346), the browser view's own faces (D341), the
+// cursor read at the grant (D343), the idle server's sleep (D345), the browser view's fourth security review (D348),
+// the release tool's list (D349) and a panel moved or resized in place (D350, ABI 1.15): the headers are 0.2.126's
+// from here, so EldenNet connects at ABI 1.15, and calls set_panel_bounds behind has_cap("panel-bounds"), keeping
+// its earlier path (a new set of panels for a new display) with a GraceUI before 0.2.126, so the floor does not move
+// for it; the rest needs nothing of EldenNet's. What came after 0.2.22 but the pages is used only behind its has_cap,
+// or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
+// are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 70};
-inline constexpr std::string_view kCommit = "f172c13";  // GraceUI's main (D169 to D317), GraceUI 0.2.93
+inline constexpr std::string_view kCommit = "31c74ab";  // GraceUI's main (D169 to D350), GraceUI 0.2.126
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

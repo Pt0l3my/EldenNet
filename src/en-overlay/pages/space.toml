@@ -138,6 +138,20 @@ shape = "state"
 id = "usage"
 shape = "state"
 
+# AI › Payloads' (PAGES §4.6.2; O183 to O187): `payloads`, the calls kept as the page's master list (GraceUI D215), and
+# the family `payload`, each call's prompt as sent and whole answer as received, keyed by the record's row id: private
+# (GraceUI D274), since it holds the player's and the model's words (invariant 1's one exception, PAGES §3).
+
+[[topic]]
+id = "payloads"
+shape = "state"
+
+[[topic]]
+id = "payload"
+shape = "state"
+family = true
+private = true
+
 # Each job's model picker's choices (GraceUI D193): what the job's provider listed last, as {"choices": [...]}; each
 # job's fallback picker's, what its fallback's provider listed; and every provider picker's: the providers of
 # providers.toml whose key was not refused.
@@ -343,7 +357,7 @@ pages = ["home"]
 id = "ai"
 name = "AI"
 icon = "spark"
-pages = ["ai.providers", "ai.models", "ai.selftest", "ai.requests"]
+pages = ["ai.providers", "ai.models", "ai.selftest", "ai.requests", "ai.payloads"]
 
 [[category]]
 id = "voice"
@@ -1127,9 +1141,9 @@ id = "ai.requests"
 live = true  # its topics move by themselves: Live updates holds them (GraceUI D252)
 category = "ai"
 name = "Requests"
-description = "Every model call this session and what it cost, without the prompts EldenNet sent."
+description = "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
 increment = "0.2"
-related = ["ai.models", "system.traces", "system.logs"]
+related = ["ai.payloads", "ai.models", "system.traces", "system.logs"]
 help.purpose = "See every call EldenNet made to a model this session: what it was for, how long it took, how it ended."
 help.steps = [
   "Read the tiles: this session's calls, the tokens they used, the failures, and the last hour's own-initiative calls.",
@@ -1160,7 +1174,7 @@ topic = "usage"
 [[page.sections]]
 id = "calls"
 title = "Calls"
-description = "Newest first. No prompt is ever shown, and a reply's text only once it reached the screen."
+description = "Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole."
 
 [[page.sections.blocks]]
 kind = "component"
@@ -1173,6 +1187,41 @@ filters = [{ column = "slot", label = "Job" }, { column = "purpose", label = "Pu
            { column = "outcome", label = "Outcome" }]
 sort = [{ key = "at_ms", label = "Time", direction = "descending" }, { key = "first_token_ms", label = "First token" },
         { key = "total_ms", label = "Total" }, { key = "tokens", label = "Tokens", direction = "descending" }]
+
+# AI › Payloads (PAGES §4.6.2; O183 to O187; proposal 0007 §9; roadmap S13.2.k): each call the record keeps (20, or 200
+# with Developer views) as the master list (GraceUI D215, as History › Conversations), and the chosen call's payload as
+# the detail: its requests exactly as they were sent and its answers exactly as they came, the reasoning and all the
+# speech pipeline removed included, a regeneration as a request of its own. Both views, no gate and no ribbon (O185 b,
+# the owner's word: payloads are seen whole, and the player may choose not to look). Never a key, a base URL, a
+# server's message or a path-shaped model id (PV5); the topic `payload` is private (GraceUI D274). Its name, its
+# description, its help, its section's words, the document's headings and lines (payloads.cpp) and its empty words are
+# drafts for the owner's review.
+[[page]]
+id = "ai.payloads"
+live = true  # its topics move by themselves: Live updates holds them (GraceUI D252)
+category = "ai"
+name = "Payloads"
+description = "What each model call sent and what came back, word for word."
+increment = "0.2"
+related = ["ai.requests", "tools.workshop"]
+help.purpose = "Read exactly what EldenNet sent to a model, and exactly what the model answered, for each call kept."
+help.steps = [
+  "Choose a call in the list: the newest is first, with who spoke, the model and how it ended.",
+  "Read Sent: the request's settings, then each message in order, as the model read it.",
+  "Read Received: the whole answer as it came, with any reasoning, before EldenNet cut or checked anything.",
+  "A reply EldenNet asked for again shows two requests: the first one, then the regeneration.",
+  "The last 20 calls are kept, 200 from the next start with Developer views on. Nothing is kept once the game closes.",
+]
+master = { topic = "payloads", key = "id", detail = "payload", label = "Calls", empty = "No model call yet this session.", none = "Choose a call to see what it sent and received." }
+
+# The chosen call as one document (GraceUI D251; a document block takes no props, so one section): Sent, its settings
+# and its messages, then Received, the answer, the reasoning and how it ended; each text in code blocks, line breaks
+# kept, within the document's caps (payloads.hpp).
+[[page.sections]]
+id = "payload"
+title = "Sent and received"
+description = "The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything."
+blocks = [{ kind = "document", topic = "payload" }]
 
 # ---- Characters › Named NPCs (PAGES §4.6.4; NPC §4.7; S7.2.b): the roster as the master list (D215), the chosen row's
 # general profile and the player's own notes on it in an editor (D217). PAGES ships the page in 0.3 for the pilot; it

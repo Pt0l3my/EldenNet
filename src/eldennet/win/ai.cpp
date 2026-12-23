@@ -412,6 +412,7 @@ bool ensure_service(Shell& s, AiState& st) {
   if (st.service) return true;
   if (!st.config || !st.files->transport) return false;
   llm::ServiceOptions options;  // no log: en-llm's lines are its own words, and a server's message could reach them
+  options.keep_bodies = true;   // AI › Payloads (O183): each attempt's body as it went out, for ai_pump
   try {
     st.service = std::make_unique<llm::Service>(*st.config, st.files->transport, options);
   } catch (const std::exception&) {
@@ -632,6 +633,7 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
     std::vector<llm::LlmEvent> events;
     st->service->drain(events);
     for (llm::LlmEvent& e : events) {
+      s.payloads.event(e);  // AI › Payloads: what streams and what came, every call's (O183)
       // Each event into the calls' record first (it keeps no text but the pages shown, PV4): the runs' requests and
       // lists are made rows at their first event, the rest were made when sent.
       if (st->selftest && st->selftest->take(e)) {
@@ -658,6 +660,12 @@ void ai_pump(Shell& s, bool allowed, std::vector<en::proto::LlmEvent>& conversat
         conversation.push_back(std::move(e));
       }
     }
+    // AI › Payloads: the bodies of the attempts these events name (each kept before its first event), then the join
+    // to the record's rows, which took the same events above.
+    std::vector<llm::SentBody> bodies;
+    st->service->drain_bodies(bodies);
+    for (const llm::SentBody& b : bodies) s.payloads.body(b.id, b.attempt, b.info, b.body);
+    s.payloads.sync(s.calls);
     if (st->selftest && !st->selftest->done()) st->selftest->step(*st->service);
     if (st->listing && !st->listing->done()) st->listing->step(*st->service);
     if (st->selftest && st->selftest->done() && !st->selftest_logged) {
@@ -744,6 +752,26 @@ std::string ai_redact(Shell& s, std::string_view text) noexcept {
       }
     }
     return llm::redact_credentials(out);
+  });
+}
+
+std::string ai_mask_keys(Shell& s, std::string_view text) noexcept {
+  return en::proto::ffi_guard(en::proto::Component::DllMain, std::string(en::proto::kKeyMask), [&] {
+    std::string out(text);
+    const auto replace = [&out](const std::string& value) {
+      if (value.size() < 4) return;  // too short to be a key, and would match ordinary words
+      for (std::size_t at = out.find(value); at != std::string::npos; at = out.find(value, at)) {
+        out.replace(at, value.size(), en::proto::kKeyMask);
+        at += en::proto::kKeyMask.size();
+      }
+    };
+    if (const AiState* st = state(s); st != nullptr && st->config) {
+      for (const llm::ProviderConfig& p : st->config->providers) {
+        if (p.key) replace(p.key->reveal());
+        for (const auto& [name, value] : p.secret_headers) replace(value.reveal());
+      }
+    }
+    return out;
   });
 }
 
@@ -1006,6 +1034,11 @@ bool ai_paused(const Shell& s) noexcept { return s.ai_paused; }
 const en::proto::CallsView& ai_calls(const Shell& s) noexcept { return s.calls.view(); }
 
 const en::proto::TracesView& ai_traces(const Shell& s) noexcept { return s.calls.traces(); }
+
+const en::proto::PayloadsView& ai_payloads(Shell& s) noexcept {
+  en::proto::ffi_guard(en::proto::Component::DllMain, [&] { s.payloads.sync(s.calls); });
+  return s.payloads.view();
+}
 
 void ai_pause_taken(Shell& s, bool on) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {

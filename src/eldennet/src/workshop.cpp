@@ -268,7 +268,7 @@ proto::WorkshopWorld Workshop::world_of(const core::Core& core) {
     row.id = f.id;
     row.block = f.block;
     row.offset = f.offset;
-    row.watched = std::find(watch.flags.begin(), watch.flags.end(), i) != watch.flags.end();
+    row.watched = f.id != 0 && std::binary_search(watch.ids.begin(), watch.ids.end(), f.id);  // every alias of an id
     row.bit = i < fs.bits.size() && fs.bits[i] != 0;
     row.valid = i < fs.valid.size() && fs.valid[i] != 0;
     row.verified_file = f.verified;

@@ -238,6 +238,17 @@ void read_pools(Reader& r, const toml::table& t, Settings& s) {
   }
 }
 
+void read_knowledge(Reader& r, const toml::table& t, Settings& s) {
+  for (const auto& [k, v] : t) {
+    const std::string where = "knowledge." + std::string(k.str());
+    if (k.str() == "lines") {
+      if (const auto n = r.count(v, where, core::KnowledgeLimits::kLines)) s.behaviour.knowledge.lines = *n;
+    } else {
+      r.problem(where, "is not a key of settings.toml");
+    }
+  }
+}
+
 // [allow."<kind|type|slot>"] (NPC §1.4): each allowance key a boolean, `reactions` a boolean or a table of catalogue
 // ids; `actions` and `gestures` cannot be turned on. A key of the right form that names nothing of the content changes
 // nothing (the core's to see); one of the wrong form is refused, worded without itself.
@@ -367,6 +378,8 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
           if (const toml::table* t = r.table(v, key)) read_autonomy(r, *t, s);
         } else if (key == "pools") {
           if (const toml::table* t = r.table(v, key)) read_pools(r, *t, s);
+        } else if (key == "knowledge") {
+          if (const toml::table* t = r.table(v, key)) read_knowledge(r, *t, s);
         } else if (key == "allow") {
           if (const toml::table* t = r.table(v, key)) read_allow(r, *t, s);
         } else if (key == "probe" && probe_build) {

@@ -40,6 +40,7 @@
 #include "en/proto/workshop.hpp"
 #include "en/shell/c4.hpp"
 #include "en/shell/logline.hpp"
+#include "en/shell/payloads.hpp"
 #include "en/shell/rings.hpp"
 #include "en/shell/settings.hpp"
 #include "en/shell/spikerun.hpp"
@@ -227,6 +228,9 @@ struct Shell {
   // 200 with debug.panel; and Pause AI for this session (D15): what was asked, for the core's next step, and what the
   // core holds, for the DLL's own refusals. Never stored: every start has it off.
   en::core::CallRecord calls;
+  // T6's: AI › Payloads (en-shell's payloads.hpp; O183 to O187): each kept row's requests as sent and answers as they
+  // came, always, in memory alone; fed by ai_pump, emptied at a forget (shell.cpp), gone when the game closes.
+  en::shell::Payloads payloads;
   std::optional<bool> pause_asked;
   bool ai_paused = false;
   // T6's: each step of the core, timed in µs (System › Performance's; en-gal's C13 histogram), T6 alone writing it.
@@ -316,6 +320,9 @@ void ai_request(Shell& s, en::overlay::Space& space, en::overlay::AiRequest& req
 // T6: a text for Tools › Workshop with each configured key's value (a provider's key, a secret header's value) and
 // anything shaped like a key (en-llm's redact_credentials) replaced; its spaces and line breaks kept.
 [[nodiscard]] std::string ai_redact(Shell& s, std::string_view text) noexcept;
+// T6: a text for AI › Payloads with each configured key's value replaced by en-proto's kKeyMask, and nothing else
+// changed: a payload is shown as it was sent and as it came (O183), the Tarnished's name included.
+[[nodiscard]] std::string ai_mask_keys(Shell& s, std::string_view text) noexcept;
 
 // ---- Pause AI and the model calls' record (ai.cpp; PAGES §4.6.1, §4.6.2; D15, D18): what the pages bind ----
 // T6: Pause AI for this session, as the space's `ai.pause` with {"on": bool} asks: the core takes it in the same wake
@@ -327,6 +334,9 @@ void ai_pause(Shell& s, bool on) noexcept;
 [[nodiscard]] bool ai_paused(const Shell& s) noexcept;
 // T6: the model calls' record and the session's usage (en-proto's calls.hpp): the space's `calls` and `usage`.
 [[nodiscard]] const en::proto::CallsView& ai_calls(const Shell& s) noexcept;
+// T6: the kept rows' payloads (en-proto's payloads.hpp), joined to the record as it stands now: the space's
+// `payloads` and `payload/<row>`.
+[[nodiscard]] const en::proto::PayloadsView& ai_payloads(Shell& s) noexcept;
 // T6: the lines among the record's rows and the session's lines summed up (en-proto's traces.hpp): `traces`.
 [[nodiscard]] const en::proto::TracesView& ai_traces(const Shell& s) noexcept;
 // T6, once the core took a pause: the flag kept for the refusals, the self-test and the model list stopped when it

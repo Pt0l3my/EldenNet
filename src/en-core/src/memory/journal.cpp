@@ -128,11 +128,19 @@ std::optional<Journal> journal_of(const proto::JournalVersion& v) {
     s.weight = rounded(k.value("weight", 0.5));
     s.about = k.value("about", std::string("tarnished"));
     if (k.contains("check_key") && k["check_key"].is_string()) s.check_key = k["check_key"].get<std::string>();
-    if (k.contains("refs") && k["refs"].is_array()) {
-      for (const json& r : k["refs"]) {
-        if (r.is_string()) s.refs.push_back(r.get<std::string>());
+    const auto strings = [&](const char* key, std::vector<std::string>& out) {
+      if (!k.contains(key) || !k[key].is_array()) return;
+      for (const json& r : k[key]) {
+        if (r.is_string()) out.push_back(r.get<std::string>());
       }
-    }
+    };
+    strings("refs", s.refs);
+    s.emotion = k.value("emotion", std::string());
+    strings("tags", s.tags);
+    s.type = k.value("type", std::string("talk"));
+    strings("actors", s.actors);
+    if (k.contains("place") && k["place"].is_number_integer()) s.place = k["place"].get<std::int64_t>();
+    strings("keys", s.keys);
     s.since_pt = k.value("since_pt", std::int64_t{0});
     s.updated_pt = k.value("updated_pt", std::int64_t{0});
     j.keepsakes.push_back(std::move(s));
@@ -149,9 +157,15 @@ std::string keepsakes_json(const std::vector<Keepsake>& keepsakes) {
               {"weight", rounded(k.weight)},
               {"about", k.about},
               {"refs", k.refs},
+              {"emotion", k.emotion},
+              {"tags", k.tags},
+              {"type", k.type},
+              {"actors", k.actors},
+              {"keys", k.keys},
               {"since_pt", k.since_pt},
               {"updated_pt", k.updated_pt}};
     o["check_key"] = k.check_key ? json(*k.check_key) : json(nullptr);
+    o["place"] = k.place ? json(*k.place) : json(nullptr);
     a.push_back(std::move(o));
   }
   return a.dump();

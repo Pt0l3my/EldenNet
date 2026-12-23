@@ -140,6 +140,13 @@ class Overlay {
   GraceUiStatus badge(std::string_view text) noexcept;
   // EldenNet's claims as a world-state provider (world.hpp), sent when they change.
   GraceUiStatus world(std::uint32_t flags) noexcept;
+  // One line of EldenNet's in GraceUI's log, beside GraceUI's own (D323; ABI 1.14, cap "log"): GraceUI writes it as
+  // `eldennet <level>: <text>`, cut to one 160-byte line, scrubbed as its own lines are, on its Log page (D328). Fixed
+  // words and numbers only: never a path, a name, a key or model text (PV3). GRACEUI_NOT_YET from a GraceUI without
+  // the cap, and in the notice-only mode, where GraceUI answers inactive (D88); GRACEUI_FULL past GraceUI's budget, 32
+  // lines at once and 8 a second, the line dropped. On T1 or T6, never from a present callback.
+  GraceUiStatus grace_log(std::uint32_t level, std::string_view text) noexcept;
+  [[nodiscard]] bool grace_logs() const noexcept { return caps_log_; }
   // A notice of its own under `key` (not the banner's, the badge's or the toasts'), shown for `duration_ms`: the
   // content's problems (NPC §4.7). Works in the notice-only mode too.
   GraceUiStatus note(std::uint32_t key, std::string_view text, std::uint32_t duration_ms) noexcept;
@@ -152,7 +159,8 @@ class Overlay {
   struct Step {
     std::uint32_t marks = 0;          // Mark presses taken from poll
     std::uint32_t view_presses = 0;   // F11 presses taken
-    bool lost = false;                // GraceUI answered not connected or inactive: nothing more is shown
+    bool lost = false;                // GraceUI answered not connected or inactive: nothing more is shown (a box or
+                                      // choice that held input closed in `ui`, with InputLost)
     GraceUiStatus refused = GRACEUI_OK;  // a submit's or a panel call's answer other than ok, if any
     // The space's (D169).
     std::uint32_t commands = 0;              // taken, each answered once: at once, or later (answer_later)
@@ -162,7 +170,8 @@ class Overlay {
     std::vector<proto::UiEvent> ui;
   };
   // Polls every event waiting, passing over any kind it does not use: hotkeys (an odd count of F11 presses toggles the
-  // view; the Mark's are counted) and, with the space registered, its events, each handed to `space` (a command is
+  // view; the Mark's are counted; a change of either on GraceUI's Hotkeys page, D210, read again, bound or not) and,
+  // with the space registered, its events, each handed to `space` (a command is
   // answered at once with what the space's one command path answers, given `facts`); then publishes the frames the
   // space has for its watched topics at `now_ms`, and, while the view is open, builds a frame of `status` and submits
   // it. A frame past ABI 1's bounds is not submitted: the view keeps its last list.
@@ -183,9 +192,19 @@ class Overlay {
  private:
   Overlay(const graceui::Api& api, GraceUiConsumer me, bool notices_only, std::uint32_t version);
   bool make_view(const char*& why);
+  void rebound(std::uint32_t hotkey) noexcept;  // the view's or the Mark's hotkey changed: bound or not, as GraceUI says
   bool build(const ViewStatus& status);
   GraceUiStatus notice(std::uint32_t key, std::string_view text, std::uint32_t tone,
                        std::array<char, GRACEUI_NOTICE_TEXT_MAX>& shown, std::uint32_t& shown_length) noexcept;
+  // GraceUI's log at connect: the outcome, a hotkey left unbound, the faces' state (S13.2.l).
+  void log_connect(const Options& options, const Report& report);
+  // On T6, at the start of each step: GraceUI's refusals of the view's and the surfaces' submits and panel calls since
+  // the last line, one line at the first and at most one a minute after it.
+  void log_refused(std::uint64_t now_ms);
+  void refused(Step& out, GraceUiStatus status) noexcept {
+    out.refused = status;
+    ++view_refused_;
+  }
 
   graceui::Api api_;
   GraceUiConsumer me_ = 0;
@@ -193,7 +212,13 @@ class Overlay {
   std::uint32_t graceui_version_ = 0;
   bool caps_world_ = false;
   bool caps_hotkeys_ = false;
+  bool caps_log_ = false;  // has_cap("log") and the table covers it (D323)
   bool lost_ = false;
+  // GraceUI's refusals, as last written to its log.
+  std::uint64_t view_refused_ = 0;
+  std::uint64_t refused_logged_ = 0;
+  std::uint64_t refused_logged_at_ = 0;
+  bool refused_logged_once_ = false;
   // The notices as shown (key 1 the banner, key 2 the badge), to call nothing when the text is the same.
   std::array<char, GRACEUI_NOTICE_TEXT_MAX> banner_{};
   std::uint32_t banner_length_ = 0;

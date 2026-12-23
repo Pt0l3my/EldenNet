@@ -88,6 +88,12 @@ what is past, or how the world is, is no longer locked for anyone who would know
   on, every line that is still to come stands under a heading of its own, "Later in the story", and never as true today.
 - **A link can tell a secret too.** It shows only when the line it comes from is open and the record it leads to is
   open. What is shut leaves no trace: no grey row, no count, no "not yet" (SP5).
+- *As built (2026-12-23, engine 2f650c6d, WHY§1627):* a record's own account (a note, a person's profile) stays open for
+  the journey once it was, even where the game takes its sign back, so it is written in the past tense; a line of the
+  library goes with its time. The switch asks each time it is turned on, and not once for good. An account has room for
+  700 characters, about 120 words, since only the page reads it. It may name whoever a record is titled by: anyone with
+  something open from the start, and the others in a locked note alone (KN8, whose finding says which word it stopped
+  at).
 
 ## 5. For the player: the page
 
@@ -119,6 +125,8 @@ what is past, or how the world is, is no longer locked for anyone who would know
 - **When the character holds nothing on it,** the prompt can say so: "You have heard nothing of ...". Today it says
   only that a question past what one knows is met in one's own way, which leaves a model room to make something up.
   This is a change to a prompt, so it is measured first.
+  *As built (2026-12-23, WHY§1628):* the templates can read both lists (`asked.unknown`, `asked.ahead`), and no shipped
+  one does until they are measured. A subject on which the character holds nothing today and would later is in both.
 - **Later, a question put to the book itself.** The player asks in free words, and a model answers from the open records
   alone and names them. It costs a model call, so it is a decision of its own.
 

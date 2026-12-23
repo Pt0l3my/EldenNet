@@ -68,6 +68,7 @@ struct FieldLayout {
   std::uint8_t width = 0;                                      // a bits field's number of bits, 1 to 32
   std::string to;                                              // a pointer's class
   std::string enum_table;                                      // a whole-number field's enum table
+  std::string bits_table;                                      // or, for a set of bits, its table of bits' names
   std::string elem;                                            // an array's element class
   std::uint32_t len = 0;                                       // an array's length, utf16[n]'s n
   std::uint32_t stride = 0;                                    // an array's stride
@@ -110,6 +111,20 @@ struct EnumTable {
 
   // The name a raw value maps to, or nothing (an implausible value).
   [[nodiscard]] std::optional<std::string_view> name_of(std::int64_t raw) const noexcept;
+};
+
+// The names of a field's bits (the twenty-sixth round; Engine's ruling, WHY§833): a field that is a set of bits, a
+// kind a bit, has no enum table (those cover a field's whole range) but one of these: a bit to our own name for
+// it. A bit with no name is told by its number, never refused.
+struct BitsTable {
+  std::string name;
+  std::vector<std::pair<std::uint32_t, std::string>> values;  // one bit (a power of two) to its name, by bit
+
+  struct Told {
+    std::vector<std::string_view> names;  // of the bits set that have a name, lowest bit first
+    std::uint32_t unnamed = 0;            // the bits set that have none
+  };
+  [[nodiscard]] Told tell(std::uint32_t raw) const;
 };
 
 struct ParamLayout {
@@ -253,6 +268,13 @@ enum class LayoutMode : std::uint8_t { Release, Dev };
 [[nodiscard]] SchemaErrors check_layout(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
                                         LayoutMode mode, std::string_view file = "layout.toml");
 
+// What a layout that passes is still worth a word on, for the same off-game lint: each note a line of its own,
+// named by the file. So far: a bits table that no field names. Empty when the file does not pass (its errors are
+// check_layout's to tell) or has nothing to note. No Layout is made here either.
+[[nodiscard]] std::vector<std::string> note_layout(const BuildEntry& entry, std::string_view text,
+                                                   const LayoutNeeds& needs, LayoutMode mode,
+                                                   std::string_view file = "layout.toml");
+
 class Layout {
  public:
   [[nodiscard]] const std::string& build() const noexcept { return build_; }
@@ -275,6 +297,10 @@ class Layout {
 
   [[nodiscard]] const ClassLayout* find_class(std::string_view name) const noexcept;
   [[nodiscard]] const EnumTable* find_enum(std::string_view name) const noexcept;
+  [[nodiscard]] const std::vector<BitsTable>& bits() const noexcept { return bits_; }
+  [[nodiscard]] const BitsTable* find_bits(std::string_view name) const noexcept;
+  // The bits tables no field of the file names: not an error, and worth a note from a lint.
+  [[nodiscard]] std::vector<std::string_view> unused_bits() const;
   [[nodiscard]] const ParamLayout* find_param(std::string_view name) const noexcept;
   // Whether any entry is still a lead (a dev build shows a banner then).
   [[nodiscard]] bool has_leads() const noexcept;
@@ -293,6 +319,8 @@ class Layout {
                                                            std::string_view file);
   friend SchemaErrors check_layout(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
                                    LayoutMode mode, std::string_view file);
+  friend std::vector<std::string> note_layout(const BuildEntry& entry, std::string_view text, const LayoutNeeds& needs,
+                                              LayoutMode mode, std::string_view file);
 
   std::string build_;
   proto::BuildKey build_key_;
@@ -301,6 +329,7 @@ class Layout {
   std::optional<TaskLayout> task_;
   std::vector<ClassLayout> classes_;
   std::vector<EnumTable> enums_;
+  std::vector<BitsTable> bits_;
   std::vector<ParamLayout> params_;
   std::optional<FmgLayout> fmg_;
   std::optional<DlrfLayout> dlrf_;

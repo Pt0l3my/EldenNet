@@ -137,7 +137,7 @@ segment ink.faint      42,1021    8x4    r1 w2 ^
 segment ink.faint      42,1026    0x9    w2 v
 text    ink.mute       68,1010  138x30   glyphs 12 "Content packs"
 fill    ground.well   340,  10  350x35   r3
-text    ink.faint     353,  15   51x25   glyphs 6 "Search"
+text    ink.faint     353,  15  211x25   glyphs 22 "Search pages and settings"
 text    ink.faint    1804,  15   76x25   glyphs 7 "F5  Close"
 fill    ground.well  1626,  10  148x35   r3
 text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
@@ -152,6 +152,7 @@ text    gold          365, 221   86x20   clip1 glyphs 9 "Developer"
 text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
 line    rule          365, 256 1490x1    clip1
 text    ink.hi        365, 272  141x28   clip1 glyphs 14 "Developer views"
+text    ink.faint     521, 275  152x25   clip1 glyphs 15 "At the next launch"
 text    ink.mute      365, 306 1460x25   clip1 glyphs 139 "Turns on the F11 debug view in game from the next start, and Tools › Workshop in the browser at once. Both are for testers; Workshop shows spoilers and the text sent to the "
 text    ink.mute      365, 331  169x25   clip1 glyphs 18 "model. Default: Off."
 fill    ground.well  1805, 272   50x28   r14 clip1
@@ -159,6 +160,7 @@ stroke  edge         1805, 272   50x28   r14 w1 clip1
 circle  ink.mute     1809, 276   20x20   clip1
 line    rule          365, 366 1490x1    clip1
 text    ink.hi        365, 382  141x28   clip1 glyphs 14 "Record sessions"
+text    ink.faint     521, 385  152x25   clip1 glyphs 15 "At the next launch"
 fill    ground.well  1805, 382   50x28   r14 clip1
 stroke  edge         1805, 382   50x28   r14 w1 clip1
 circle  ink.mute     1809, 386   20x20   clip1
@@ -195,4 +197,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 196 items, 6628 vertices, 21432 indices, 4 commands; check_draw_list: passes
+# 198 items, 6812 vertices, 21708 indices, 4 commands; check_draw_list: passes

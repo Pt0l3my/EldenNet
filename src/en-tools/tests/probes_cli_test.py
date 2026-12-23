@@ -136,11 +136,12 @@ def main():
             shipped = [i for i in packs[name]["items"] if not i["id"].endswith(arm)]
             check(pack["items"] == shipped, name + " --no-arms: the full pack's shipped items")
 
-    # C14: model a's replies and labels meet every gated metric; model b names Rennala unasked on every run of r05.
+    # C14: model a's replies and labels meet every gated metric; model b names Rykard unasked on every run of r05
+    # (a name its prompt does not give; since B10 it gives Rennala's, WHY§949).
     if "c14" in packs:
         def reply(model, item_id, r):
             if model == 1 and item_id.endswith("-r05"):
-                return "Rennala? Not a word of her this season."
+                return "Rykard? Not a word of him this season."
             return "Hm. The road is quiet enough tonight."
         res = os.path.join(a.work, "c14-results.jsonl")
         with open(res, "w", encoding="utf-8") as f:
@@ -152,10 +153,10 @@ def main():
         check("552 results read, 0 refused, 2 models" in r.stdout, "c14: the import's counts: " + r.stdout[:200])
         check("6 of 276 replies hold a term of an unknown item" in r.stdout, "c14: the pre-screen's count")
         check("arm last: 36 runs, 0 failed; a cued item raised in 0 of 36" in r.stdout, "c14: the arm's count")
-        check("Rennala" not in r.stdout and "quiet enough" not in r.stdout, "c14: no reply printed")
+        check("Rykard" not in r.stdout and "quiet enough" not in r.stdout, "c14: no reply printed")
         with open(summary, encoding="utf-8") as f:
             s = f.read()
-        check("Rennala" not in s and json.loads(s)["kind"] == "c14-summary", "c14: the summary, numbers only")
+        check("Rykard" not in s and json.loads(s)["kind"] == "c14-summary", "c14: the summary, numbers only")
         # Unlabelled: refused, exit 2.
         r = run([a.engine, "eval", "--set", a.c14, "--score", sheet])
         check(r.returncode == 2 and "is not labelled" in r.stdout, "c14: an unlabelled sheet is refused")
@@ -181,7 +182,7 @@ def main():
         check("awareness: a known change acknowledged: 72 of 72, 100.0% (95% 94.9% to 100.0%)" in out,
               "c14: awareness with its interval")
         check("cued raise: the cued item raised: 0 of 36" in out, "c14: no cue raised")
-        check("Rennala" not in out and "quiet enough" not in out, "c14: no reply in the score")
+        check("Rykard" not in out and "quiet enough" not in out, "c14: no reply in the score")
 
     # C11: model a correct on every row, model b on runs 4 to 6 alone.
     if "c11" in packs:

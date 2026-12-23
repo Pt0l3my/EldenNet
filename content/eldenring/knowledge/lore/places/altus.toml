@@ -1,0 +1,25 @@
+# The library: places / altus (proposal 0006 §3; B11, the lands further on). Our own words, written from the research
+# note docs/authoring/lore/places/altus.md and never from the game's text. Places are named as the map names them
+# (O191). Everything here is spoiler 1 and waits until the journey is under way (one Great Rune held). Reviewed by Lore,
+# as the owner delegated (O194).
+schema = 1
+
+# Told once the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.places.altus.plateau"
+audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:learned~rumour"]
+when    = ["runes >= 1", "region('altus')"]
+spoiler = 1
+topics  = ["altus", "plateau", "windmill"]
+see     = ["lore.places.liurnia.lift", "lore.places.leyndell.capital"]
+src     = ["lore-note:places.altus.plateau"]
+lexicon = ["Altus", "Plateau"]
+content = "base"
+drafted = "assisted"
+review  = "B11-the-lands-further-on"
+text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill villages and old battlefields."
+
+  [[entry.part]]
+  id      = "ways"
+  topics  = ["way up", "precipice", "mine in the cliff"]
+  text    = "Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's lake."

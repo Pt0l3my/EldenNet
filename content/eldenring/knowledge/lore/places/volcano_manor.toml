@@ -1,0 +1,35 @@
+# The library: places / volcano_manor (proposal 0006 §3; B18, the middle of the journey). Our own words, written from
+# the research note docs/authoring/lore/places/volcano_manor.md and never from the game's text. Places are named as the
+# map names them (O191). The house is spoiler 1 and opens once the journey is under way, or where the Tarnished stands
+# (O198); its lord by name is spoiler 2, and what he became is spoiler 3 and is not here. Reviewed by Lore, as the
+# owner delegated (O194).
+schema = 1
+
+[[entry]]
+id      = "lore.places.volcano_manor.house"
+subjects = ["boss:rykard", "w:manor_lord_fallen", "region:gelmir"]
+when    = ["runes >= 1", "region('volcano_manor')"]
+spoiler = 1
+topics  = ["volcano manor", "the manor", "house on the mountain"]
+see     = ["lore.places.gelmir.mountain", "lore.peoples.recusants.hunters_of_kin"]
+src     = ["lore-note:places.volcano_manor.house"]
+lexicon = ["Volcano", "Manor", "Mount", "Gelmir"]
+content = "base"
+drafted = "assisted"
+review  = "B18-the-middle-of-the-journey"
+text    = "Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests."
+
+  # Its lord by name, told once the journey is well on (O207: two Great Runes held and the Manor reached); the later
+  # version on the news of his fall, which opens it alone. Level 2: what he became is not here.
+  [[entry.part]]
+  id      = "lord"
+  when    = ["runes >= 2 && reached('volcano_manor')", "world('manor_lord_fallen')"]
+  spoiler = 2
+  topics  = ["lord of the manor", "rykard", "who rules the manor"]
+  lexicon = ["Rykard"]
+    [[entry.part.version]]
+    when    = ["runes >= 2 && reached('volcano_manor')"]
+    text    = "The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree."
+    [[entry.part.version]]
+    when    = ["world('manor_lord_fallen')"]
+    text    = "Rykard, the demigod who was lord of Volcano Manor, is dead."

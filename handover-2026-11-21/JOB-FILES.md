@@ -1,0 +1,235 @@
+# Job files: a focused job as data (accepted by Engine, 2026-12-22)
+
+Status: Engine accepted the form with four additions (K315), which are written in below and marked, and the details of
+section 3a (K336). Built on `feat/lodestar` on 2026-12-22; section 7 says what of its proof has passed. It asks for no
+new kind of reading.
+
+Where it lies: the files in `tools/spikepkg/jobs/`, the reader in `en-gal` (`job_file.hpp`), the launcher's side in
+`job_run.hpp`, the answers to `expect` in `en-shell` (`jobcheck.hpp`), the package in `tools/spikepkg/build.py`.
+
+## 1. Why
+
+The owner wants less time between packages without weaker data (2026-12-22: "proper data gathering and research is
+still priority, so don't do anything that deteriorates the packs and the chance of getting the data we need"). A full
+verification takes about five hours. A focused job made of readings the program already has differs from another job
+in a few tables only, so it need not be new code. K303 (8) already says it: a change to one start file is a dry run
+of that job. This draft makes a whole job such a file.
+
+## 2. What differed between the four jobs of package 50
+
+| What | Where it lay, compiled | In a job file |
+|---|---|---|
+| The steps on the panel, their waits and presses | `en-launcher/src/tasks.cpp`, a function a job | `[[step]]` |
+| The number of marks | `en-proto`'s `job_marks` | counted from the steps, never written |
+| The output folder | `en-proto`'s `job_folder` | made from the job's id: `job-<id>` |
+| The tape's own roots | `probe_read.cpp`'s `job_roots` | `[[watch]]` |
+| The two readers that begin at the title (tables, small numbers) | `make_job_seeks` | `[seek]` |
+| What the panel says of a step ("gathered" or not) | the job part of the gather verdict | `expect` on a step |
+
+Everything else is the same for every job and stays code: the foes watch, the shared roots of the narrow tape, the
+name guard, the tape's scrub, the pictures and their rules, the report's checker, the backup, the offline start.
+
+## 3. The form
+
+TOML, read by en-gal's reader, which the launcher and the DLL both link already. One reader for both, so that they
+cannot understand a file differently. An invented example:
+
+```toml
+schema = 1
+id = "place-2"                 # a-z, 0-9 and "-", at most 24; the folder is job-place-2
+what = "the place, again"      # our own words, for JOBS.json and the start file
+
+[seek]
+small = ["menus", "hud"]       # the watch of small numbers, from the title on
+tables = false                 # the walk of the two stores of tables
+
+[[watch]]                      # read at every look, beside the shared roots
+object = "menus"
+from = 0x0
+span = 0x1000
+
+[[step]]
+do = "Load your usual character"
+detail = "When you can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 15
+title = "Stand still"
+```
+
+- `do` is a step the tester confirms with a mark; `wait` is a timed one, with a mark only where it says `mark = true`.
+  The title wait before the first step and the closing step after the last are put there by the program.
+- `object` is a label of a closed list: the objects the round names or the layout places today (`menus`, `hud`,
+  `loading`, `game_state`, `world_clock`, `talk_record`, `save_data`, `sheet`, `player`, `parts`,
+  `near_parts`). A label that is on
+  the list but not placed in this build is a line in the log and a "not gathered", as now.
+- Each label carries in code its own greatest extent (K315, a): `from` + `span` lies inside it, or the file is
+  refused. The limits of section 4 are totals, and without one for each label a file could walk past its object.
+- Each label carries in code the ranges that are never written (K315, b), since an object may hold a name (the
+  player's, a save slot's). A watch across such a range is cut there, and the report counts the cuts. This stands
+  beside the name guard and the scrub, which work as before.
+- `expect` is a closed list of questions the round can answer while the tester still plays:
+  - `looks`: the tape read this step's span.
+  - `changed`: a `[[watch]]` of the job, named by its place in the file, read differently after this step than before.
+  - `line`: a line's number was met.
+  - `bar`: a foe's bar came up.
+
+`expect` is the part that helps the data and not only the pace: a step that gathered nothing says so on the panel at
+once, so it can be done again in the same sitting. A "not gathered" never stops the job and never takes a mark away:
+it only offers the step again (K315). As built, the offer is the row's "Not gathered" while the job goes on, and at its
+end the steps that were not gathered by number, with a second run of the job, which costs the first nothing (section
+5). Repeating one step inside a run is not built.
+
+## 3a. What the reader does beyond the above
+
+- `[end]`, optional: `title` and `detail` for the closing step, where the program's own words do not fit.
+- `changed:N`: N counts the file's `[[watch]]` from 1. A step with a mark and no `expect` is asked `looks`.
+- A step's question stays open after its press for the timed waits that follow it, and two seconds more: what a step
+  causes may come a moment after the press.
+- `names`, in `[seek]` with `tables = true`: one to eight entries of the text's store, in the order EldenNet would
+  search them (Engine's K336). The round then reads the sheets of rows that hold the kinds near, and counts for each
+  field how many rows hold nothing, a number one of those tables has a string for, or another number. A field is taken
+  for the name's only where it stands out: at least eight different numbers, three quarters of its numbers names, and
+  twice as many different ones as the next field of any sheet. Where two are close, or none will do, the report gives
+  the counts and no value (Engine's K345). By the field taken, each kind near is answered with the number of its name,
+  the table that has it, its string's length, and whether the string holds a "<" or a line's end. A foe's bar is
+  answered the same way by its own number, with the kind it stands for: a second reading of the same name that shares
+  nothing with the first. A bar's number is looked for in every table besides. Never the string, and no other value of
+  a row. A new kind of reading, so it is in the program and verified whole; which entries are searched is data.
+- With `tables = true`, EldenNet's own reader tries the two stores too (since package 52), through the build's table
+  alone and with no code of the survey's: it proves each store as it does in play, a stretch at a time, then looks up
+  the name of each kind near (by the kind's row, where the table places the field `name_id`) and of each foe's bar (by
+  its own number). The report's `store_reads` hold how far each proof came, what refused it and at which table; and for
+  a name its number, the table that has it and its string's length in UTF-16 units. The string is copied in memory, as
+  in play, and let go; it is written nowhere. At most 128 names, and what is over is counted.
+- The survey tells for each table of numbers a mark of its own name: 32 bits of FNV-1a over the name's letters. A
+  build's table may keep the mark (`type_mark`) and hold a table to it (Engine's K351, K358). The name is written
+  nowhere.
+- `ranges`, in `[seek]` with `tables = true` (since package 51): one to eight entries of the text's store whose groups
+  are told as entry, first id and last id: which ids a table has, and nothing of what they say. For the tables that hold
+  the names of places and of people. At most 16,384 groups in the report, and what is over is counted.
+- `fields`, in `[seek]` (since package 51): one to sixty-four fields of the build's table, by class and name, with an
+  element for an array (`"menus.screen_state"`, `"boss_bar.name_id[0]"`). EldenNet's own reader reads each twenty times
+  a second through the table, as the game will read it. The report gives each field's looks (read, nothing there,
+  failed, no place in this build), its changes, and up to 512 stands: from when to when it held one value, by the job's
+  own clock and step. A number is told as it is; a handle only by whom it names (no one, the main player himself, one
+  who stood near, by the number of their kind, another), and a pointer only as there or not. The character's name can't
+  be asked for. The fields of the character's sheet, their things and the save need the owner's word (`--allow-sheet`).
+- `character.felled_by` among the `fields` asks two things: the player's own, as any field, and the same field of every
+  character near, five times a second. The report's `felled_rows` then hold a row for each state of each character:
+  alive or dead, whom the field names (no one, the player, one near by its kind's number, another), and from when to
+  when. A character that lives again has a new row. Their handles are compared in memory and written nowhere.
+- `sheets`, in `[seek]` with `tables = true` (since package 53): one to eight of the game's param tables, by their
+  numbers in its list, searched row by row at the end of each walk. The report's `sheets_search` says of each: which
+  fields (by four bytes) hold ids of which text tables, and which hold numbers of event flags, with how many rows; at
+  each press the player's map and place there, and the rows within three hundred metres along each axis, the nearest
+  first, with their distance and the fields that told it (in the open country also the rows of the squares beside the
+  player's own, each 256 metres wide); the text's table and length and the flag's state of the four nearest; and each
+  spoken line's row, or the nearest row below. Places, counts, row ids and lengths: no other value of a field, and no
+  text.
+- `near_parts` (since package 53): one part, by its place (`part` is needed), of each of the four characters nearest to
+  the player, with what stands a step behind it where `behind = true`; read at every look, like one part of the player.
+- A step that loads a save asks for `looks` and nothing else. Round 40 showed why: the field that package 52's step
+  waited for does not change there, and a step that was done was told "not gathered".
+- `field:N` in `expect`: the job's N-th field changed in this step's span. `looks` asks for looks at the fields too,
+  where the job has some.
+- `behind = true` on a watch of `player` or `parts` (since package 51): what stands a step further, behind each word
+  that leads to an object, in turn (512 objects behind the player's, 128 behind each part), with the watched object
+  itself at every look. `part = N` on `parts`: that part alone, with 64 objects behind it at every look; a watch of all
+  parts leaves out one that is named alone.
+- A picture is taken only where the build's table names both pages of the main menu that show the character's name, the
+  system page and the status page, and neither is up (since package 51).
+- `from` must be 0 for `talk_record`, `save_data`, `sheet`, `player`, `parts` and `near_parts`: they are reached by a
+  pointer and read from their beginning.
+- A wait with no `detail` has the program's own words for standing still.
+- The character's name is cut out of every copy by its field's place, before the scrub looks for its letters; both are
+  counted in the report (`name_cuts`, `name_hits`). How many letters stand in that place is told as `name_letters`
+  (since package 53), for the tester to say in chat whether it is so; never a letter.
+
+## 4. What a job file can never ask for
+
+- An address, an offset into code, a pattern, a class name or a process. Objects are labels; `from` and `span` count
+  inside a labelled object.
+- A write, a call, a hook, a key press, a network use, another program. There is no operation for any of these.
+- A path. The folder comes from the id.
+- Text of the game. The readers behind the labels keep the rules they have (no string byte, no byte of a row).
+- Anything about safety: the name guard, the scrub, the pictures' rules (K264, K268, K279), the offline start. They
+  have no key, so a file cannot even name them.
+- More than the program's limits. A file may ask for less. The limits stay in code: roots, bytes a look, the tape's
+  512 MB, 15 marks, the pictures' caps.
+
+## 5. Refusal
+
+The whole file is refused, before the game is started, for: a schema other than 1; a key, a label or an `expect` that
+is not on its list; a value outside its limits or its label's extent; `sheet` or `save_data` where the start file
+does not carry `--allow-sheet` (section 9); two `[[watch]]` of one object that overlap; more than 15 marks; a
+step's text over its length; bytes that are not printable ASCII; a file over 32 KiB. The message gives the line and
+the rule. The DLL reads the file again by itself and refuses by the same reader: then the round does not start.
+
+The start file passes the file's SHA-256, `JOBS.json` carries the same, and the launcher compares. The run's folder
+holds the job's file itself (`job.toml`) beside the data, and `job-runs.json` names its hash and that of every file of
+each run, so that the data can always be laid beside the exact job it came from. The DLL holds its copy to a sum the
+launcher gives it, and its log has the first eight digits of the hash (its own rule takes longer ones out).
+
+One id, one file (K315, c): where `job-<id>` already holds data of a file with another SHA-256, the launcher refuses
+and says so. A rerun of the same file adds to the folder: the first run's files stay as they are and each rerun writes
+into a folder of its own inside (`again-1`, `again-2`), so that a second try never costs the first; the summary sent
+back names which run each file came from (K326). (Package 50 still writes over a job's files on a rerun.)
+
+## 6. How the dry run proves a new file
+
+1. `eldennet-launcher.exe --check-job FILE`: the reader alone, in the package's own launcher.
+2. One case of the fake game that takes any job file. It runs the package's own programs through the start file's own
+   line, with the steps paced, and requires:
+   - every step done, and as many marks in the report as the file has;
+   - the tape's own roots equal to the file's `[[watch]]` and the shared ones: none missing and none more;
+   - looks in every span; every `expect` answered, and answered yes where the fake game plays that event;
+   - the tape's checker, the scrub's counts and the report's checker clean;
+   - files in the job's folder and nowhere else, and none of the fake game's planted text or names in them. The fake
+     game plants a name in every range that is never written (section 3), and no tape may hold it.
+3. The package's hashes and the privacy sweep. The step texts are read by the owner, so they pass the sweep and
+   Engine's reading as the README does (K315, d): the check of printable ASCII is not enough for that.
+
+The lists prove that the file is understood; the case proves that the job does what the file says. A job that needs
+the fake game to play something new (an event it does not have) changes the harness only.
+
+## 7. How the reader itself is proved, once, by a full verification
+
+- The four jobs of package 50 written as files must give the same steps, marks, folders apart, and roots as the
+  compiled ones, compared field by field in a test. Only then are the compiled ones removed.
+- Each rule of section 5 has a file that breaks it, and each is refused by the launcher and by the DLL.
+- A run of cut and changed files (every length, every byte changed) never crashes the reader and never passes with
+  more than the limits, under ASan and UBSan.
+
+What has passed (2026-12-22, on the fake game, clang-cl Release; commit 255bfe19 of `feat/lodestar` holds both the
+files and the compiled jobs):
+
+- Job 2, 3 and 4 from their files read the very roots the compiled ones read (75, 107 and 71; none missing, none more);
+  job 1, which has no tape, walked the same tables. Steps and marks are equal word for word by a unit test. Every other
+  check of the compiled jobs' cases passed on the files too.
+- A second run of a file goes into `again-1` and leaves the first run's files byte for byte; a changed file under the
+  same id is refused with nothing written; a file that is not the one named, that lacks the word or that breaks a rule
+  starts nothing; a copy changed between the launcher and the DLL is not read.
+- Each kind of `expect` answered yes and no.
+- Still to pass: the ASan and UBSan run, with the full verification of the head that holds this.
+
+## 8. What still needs a full verification
+
+A new kind of reading, a new label or a new `expect`; a higher limit; any change to the DLL, the launcher or the tool.
+
+A change to `gal/` alone does not, where all of this holds (Engine's K345): the diff only adds, with no line moved,
+retyped or removed; an added field lies inside an extent the verified program already reads for that class; an added
+table of names is one the survey walked, with the reader's bounds and counts agreeing with the walker's; `lint --gal`
+and a dry run of each job pass; and `JOBS.json` carries `gal/`'s hash beside the jobs'. Anything that moves or retypes a
+field, changes a size or a stride, or adds a class, is a new verification.
+
+## 9. Engine's rulings on the three questions (K315)
+
+1. The reader lies in en-gal, beside the layout's reader. en-proto keeps the plan number (one new plan, "a job file"),
+   and the DLL gets the file's path the way it gets `gal/` now.
+2. `expect` is in the first version, with the four above.
+3. `sheet` and `save_data` hold the owner's numbers (level, runes, what they carry). A file naming either is refused
+   unless its start file also carries `--allow-sheet`, which Lodestar writes only after the owner's word for that
+   package.

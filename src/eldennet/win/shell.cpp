@@ -236,6 +236,8 @@ DWORD WINAPI core_main(void* param) noexcept {
     // The model calls' record keeps 20 rows, 200 in developer mode (PAGES §4.6.2); Pause AI starts off, but for the
     // tests' switch in a probe build (ai.cpp).
     s.calls.set_kept(s.settings.debug_panel ? en::proto::kCallsKeptDeveloper : en::proto::kCallsKept);
+    // AI › Payloads keeps what the record keeps, each text with the configured keys' values masked (ai.cpp).
+    s.payloads.set_scrub([&s](std::string_view text) { return ai_mask_keys(s, text); });
     ai_test_pause(s);
     const auto step = [&](en::core::CoreInput in, std::uint64_t now) {
       // The core's step alone is timed (System › Performance): what the shell then does with its outputs is not.
@@ -401,8 +403,12 @@ DWORD WINAPI core_main(void* param) noexcept {
       memory_tick(s, *core, now);  // the memory pages' facts, and the store read again when due (memory.cpp)
       overlay_tick(s, *core, cs.snapshots > 0 ? latest.get() : nullptr, tripped, now, ui_in);
       // The memory pages' forgets, through the core alone (MEM §9.5).
+      const std::uint64_t forgets = core->forgets();
       for (en::core::CoreInput::Forget& f : s.forgets_asked) step(en::core::CoreInput{std::move(f)}, now);
       s.forgets_asked.clear();
+      // A forget the store took (this NPC's, or the journey's) takes every payload kept with it: the record's rows
+      // name speakers as shown, never a persona, so no payload can be told to be another's (AI › Payloads, PV4).
+      if (core->forgets() != forgets) s.payloads.clear(s.calls);
       // The pages' behaviour changes, each on the behaviour the core holds now, from the next step (ARCH §11.6).
       for (const en::shell::SettingsEdit& e : s.behaviour_edits) {
         en::core::Behaviour b = core->behaviour();

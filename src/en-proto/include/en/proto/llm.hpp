@@ -4,6 +4,7 @@
 // has a JSON form (to_json and from_json, below; json.cpp) for recordings and replays. Everything that acts on them
 // is en-llm's: slots, budgets, retries, health, how a decision's answer is read.
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -158,6 +159,8 @@ struct AttemptInfo {
   bool operator==(const AttemptInfo&) const = default;
 };
 
+inline constexpr std::size_t kReasoningMaxBytes = 64 * 1024;  // ChatResult::reasoning, cut at a character's start
+
 struct ChatResult {
   ErrorClass error = ErrorClass::None;
   // What went wrong: the client's own words and, for an HTTP error, the server's message cut to 200 bytes with
@@ -165,6 +168,9 @@ struct ChatResult {
   std::string message;
   std::string text;          // the reply, <think> stripped; what streamed so far when it broke after starting
   std::string raw_text;      // the content exactly as sent, which the decision reader maps logprobs onto
+  // The reasoning the provider streamed beside the content (its `reasoning`, `reasoning_content` or `thinking`
+  // fields), exactly as sent and cut at kReasoningMaxBytes; never part of the text. AI › Payloads shows it (O183).
+  std::string reasoning;
   std::string finish_reason;
   std::string provider;      // the attempt that answered, or that failed last
   std::string model;

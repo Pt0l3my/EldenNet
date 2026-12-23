@@ -561,7 +561,7 @@ class Runner {
       switch (c.kind) {
         case core::Commit::Kind::PlayerSaid:
           run_.turns.push_back(
-              EvalTurn{c.text, "", 0, false, false, false, 0, 0, std::nullopt, {}, {}, flags_name_, {}});
+              EvalTurn{c.text, "", 0, false, false, false, 0, 0, std::nullopt, {}, {}, flags_name_, {}, std::nullopt});
           said_at_.push_back(c.at);
           break;
         case core::Commit::Kind::NpcSaid:
@@ -600,7 +600,10 @@ class Runner {
       if (chat != nullptr) {
         last_prompt_.clear();
         for (const proto::Message& m : chat->messages) last_prompt_ += m.joined() + "\n";
-        if (!run_.turns.empty() && run_.turns.back().prompt.empty()) run_.turns.back().prompt = chat->messages;
+        if (!run_.turns.empty() && run_.turns.back().prompt.empty()) {
+          run_.turns.back().prompt = chat->messages;
+          if (!tap_->renders().empty()) run_.turns.back().render = tap_->renders().back();
+        }
       }
       with_model([&](auto& m) { m.submit(r, t_); });
       ++run_.requests;

@@ -1,0 +1,22 @@
+{"format": "jobpack/1", "name": "sample-mixed", "server": "*",
+ "description": "Chat and decision tasks in one file: three lines in a pedlar's voice for the text models, and two judgements of a customer's message for the decision models (System One).",
+ "defaults": {"max_tokens": 80, "temperature": 0.8, "thinking": false},
+ "items": [
+  {"id": "voice-1", "system": "You are a weary travelling pedlar in an old, broken land. One sentence, spoken.", "prompt": "A stranger asks how the road has been."},
+  {"id": "voice-2", "system": "You are a weary travelling pedlar in an old, broken land. One sentence, spoken.", "prompt": "A child asks what is in your cart."},
+  {"id": "voice-3", "system": "You are a weary travelling pedlar in an old, broken land. One sentence, spoken.", "prompt": "A guard asks where you are going."},
+  {"id": "judge-1", "kind": "systemone",
+   "state": {"message": "The parcel came today, but the jar inside was broken. Could you send a new one?", "order": {"id": "A-17", "items": 1}},
+   "questions": {
+    "replacement": {"type": "noul", "instructions": "Does `message` ask for a replacement?"},
+    "team": {"type": "choice", "instructions": "Which team should answer `message`?",
+             "criteria": {"shipping": "Lost, late or broken parcels.", "billing": "Charges and refunds.", "accounts": "Sign-in and profiles."}},
+    "mood": {"type": "score", "instructions": "How upset is the writer of `message`?", "criteria": ["Calm.", "Disappointed but polite.", "Angry."]}}},
+  {"id": "judge-2", "kind": "systemone",
+   "state": "I was charged twice for the same order last week, and nobody has answered my two emails.",
+   "questions": {
+    "refund": {"type": "noul", "instructions": "Does the message ask for money back?", "criteria": {"true": "It asks, plainly or not, for a charge to be returned.", "false": "It asks for nothing to be returned."}},
+    "team": {"type": "choice", "instructions": "Which team should answer the message?",
+             "criteria": {"shipping": "Lost, late or broken parcels.", "billing": "Charges and refunds.", "accounts": "Sign-in and profiles."}},
+    "mood": {"type": "score", "instructions": "How upset is the writer?", "criteria": ["Calm.", "Disappointed but polite.", "Angry."]}}}
+ ]}

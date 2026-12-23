@@ -22,6 +22,14 @@
 //   own (the whole display, the hud layer, made at the first line and again for a new display), laid out from the
 //   model's barks and the newest render feed, submitted at most every 100 ms like the others; BarkShown on a line's
 //   first submitted frame and BarkDropped for a line it never drew.
+// - Panels: one set for the session where GraceUI moves a panel in place (has_cap("panel-bounds"), ABI 1.15, D350):
+//   at each display or Menu size, each panel is given its new bounds with set_panel_bounds, keeping its id, its holder
+//   and its last list, and drawn again at once. A GraceUI before 0.2.126 cannot move a panel: a new set is made for the
+//   new display, while the mod's 16 panels last, the box's waiting until it gives input back (as before D350).
+// - The holders, the box's and the choice's: GraceUI gives each granted holder's events and then its end, one holder
+//   after another (holder mail, D176), so an event belongs to the oldest grant whose end has not come, whatever is
+//   held now; one for a holder EldenNet has already let go is passed over. If GraceUI goes away or inactive while a
+//   holder of EldenNet's holds, no end can be polled: `lost` tells the core that the box or the choice closed.
 #include <array>
 #include <cstdint>
 #include <functional>
@@ -124,6 +132,9 @@ class Surfaces {
                                                  const barks::Camera& camera = {});
   // A fault in the overlay's own code (ffi_guard tripped): input given back at once; the next show reports it.
   void fault() noexcept;
+  // GraceUI went away or inactive (poll answered not connected or inactive): a box or choice holding input is closed
+  // for the core with InputLost, its draft kept, since GraceUI's end can no longer be polled. Once; nothing after.
+  void lost(std::vector<proto::UiEvent>& out);
 
   [[nodiscard]] void* wake() const noexcept { return wake_; }  // GraceUI's wait handle, or null
   // The faces' type chosen at connect, and GraceUI's Plain text as its display events have said it since, with how
@@ -165,9 +176,12 @@ class Surfaces {
     bool shown = false;
     std::uint64_t last_submit = 0;
     bool submitted = false;
+    bool resized = false;  // moved in place (D350) since its last list: drawn again at once
     surfaces::Painter painter;
   };
   bool panels(std::uint64_t now);
+  bool resize(Panel& p, const GraceUiPanelDesc& desc);
+  std::uint32_t granted();  // a holder of EldenNet's granted: its serial, at the back of grants_
   bool bark_panel();
   void show_barks(const proto::UiModel& model, const barks::Camera& camera, std::uint64_t now,
                   std::vector<proto::UiEvent>& out);
@@ -203,6 +217,7 @@ class Surfaces {
   void* wake_ = nullptr;
   surfaces::Display display_;
   surfaces::Display made_for_;
+  bool bounds_cap_ = false;  // GraceUI moves a panel in place (has_cap("panel-bounds"), ABI 1.15, D350)
   Panel page_;
   Panel box_;
   Panel hint_;
@@ -213,6 +228,13 @@ class Surfaces {
   Editor editor_;
   // The box.
   bool holding_ = false;
+  std::uint32_t box_grant_ = 0;  // the box's grant (granted()'s serial) while it holds
+  // The holders GraceUI granted EldenNet whose end has not been polled, oldest first, by serial: the first is the one
+  // a holder's event is for (D176). At most one holds at a time, so a few at most wait for their ends.
+  std::array<std::uint32_t, 8> grants_{};
+  std::size_t grants_first_ = 0;
+  std::size_t grants_count_ = 0;
+  std::uint32_t next_grant_ = 0;
   bool asked_ = false;          // input asked for since the model last opened the box
   bool faulted_ = false;
   proto::ConvId box_conv_ = 0;  // the conversation whose draft the editor took
@@ -236,6 +258,7 @@ class Surfaces {
   Panel choice_;
   surfaces::Display choice_for_;    // the display its panel was made for
   bool choice_holding_ = false;
+  std::uint32_t choice_grant_ = 0;  // its grant while it holds
   std::uint32_t choice_asked_ = 0;  // the panel id input was last asked for
   std::size_t choice_focus_ = 0;
   bool choice_dirty_ = false;       // the focus moved: drawn again

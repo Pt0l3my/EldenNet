@@ -82,6 +82,24 @@ TEST_CASE("a test_only persona never resolves in the game's realm, an override's
   CHECK(b->verified);
 }
 
+TEST_CASE("Boc, an unbound draft (S14.1.b), is in the shipped pack and no NpcParam row resolves him, in either realm") {
+  const ContentPack shipped = pack_from(builtin_content());
+  const PersonaRow* row = shipped.row("boc");
+  REQUIRE(row != nullptr);
+  CHECK(row->npc_params.empty());
+  CHECK(row->entity_ids.empty());
+  REQUIRE(shipped.persona("boc") != nullptr);
+  for (const Realm realm : {Realm::Game, Realm::Eval}) {
+    const IdentityIndex ix = IdentityIndex::build(shipped, realm);
+    CHECK(ix.rows() == 1);  // the pilot's lead row alone: Boc adds none
+    const auto kale = ix.resolve(chr(32000000));
+    REQUIRE(kale.has_value());
+    CHECK(shipped.personas[kale->persona].id == "kale");
+    CHECK_FALSE(ix.resolve(chr(223)).has_value());  // his talk code is metadata, never a row (ER04 §1)
+    CHECK_FALSE(ix.resolve(chr(223, 223)).has_value());
+  }
+}
+
 TEST_CASE("a character binds by its row, else by a non-zero entity id; nothing else binds") {
   const ContentPack pack = pack_from({ContentFile{"identity/personas.toml", kIndex, ContentOrigin::Shipped},
                                       ContentFile{"personas/wren.toml", kWren, ContentOrigin::Shipped}});

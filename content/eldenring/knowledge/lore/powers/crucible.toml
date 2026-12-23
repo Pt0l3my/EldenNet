@@ -1,0 +1,31 @@
+# The library: powers / crucible (proposal 0006 §3; B13, things by the wayside). Our own words, written from the
+# research note docs/authoring/lore/powers/crucible.md and never from the game's text. The knights who bear its
+# name, as they are met, are spoiler 1 and wait until the journey is under way (one Great Rune held). What the Crucible
+# is held to be is spoiler 2 and opens on O207's rule (two Great Runes held and the plateau reached; B23). Whose
+# knights they were is not here. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+# Told once the journey is under way: one Great Rune held.
+[[entry]]
+id      = "lore.powers.crucible.knights"
+audience = ["kind:learned~rumour", "kind:warrior~rumour"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["crucible", "crucible knight", "knight with a tail"]
+see     = ["lore.peoples.soldiery.hosts"]
+src     = ["lore-note:powers.crucible.knights"]
+lexicon = ["Crucible"]
+content = "base"
+drafted = "assisted"
+review  = "B13-things-by-the-wayside"
+text    = "Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight."
+
+  # B23: what the Crucible is held to be (O207: about no one place, so two Great Runes and the plateau reached).
+  # Level 2: it ties the horned and the beast-featured to an older holiness, which no early line may do.
+  [[entry.part]]
+  id      = "source"
+  audience = ["kind:learned~rumour"]
+  when    = ["runes >= 2 && reached('altus')"]
+  spoiler = 2
+  topics  = ["what the crucible is", "first life", "mark of the crucible"]
+  text    = "The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held to come of it, and the Golden Order came to count them a taint."

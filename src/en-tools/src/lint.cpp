@@ -113,6 +113,10 @@ int lint_gal(const std::filesystem::path& dir) {
       }
       ++layouts;
       errors(gal::check_layout(e, *text, needs, gal::LayoutMode::Dev, e.layout));
+      // A note is no problem: the lint says it and stays clean.
+      for (const std::string& note : gal::note_layout(e, *text, needs, gal::LayoutMode::Dev, e.layout)) {
+        std::printf("lint: note: %s\n", note.c_str());
+      }
     }
   }
   std::size_t patterns = 0;

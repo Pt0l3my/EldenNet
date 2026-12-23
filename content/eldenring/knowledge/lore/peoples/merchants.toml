@@ -6,26 +6,53 @@ schema = 1
 
 [[entry]]
 id      = "lore.peoples.merchants.road_traders"
+audience = ["faction:merchants", "kind:trader", "kind:folk~rumour"]
+subjects = ["npc:kale"]
 when    = ["true"]
 spoiler = 0
 topics  = ["merchant", "merchants", "trader", "traders", "nomad", "nomads"]
 src     = ["lore-note:peoples.merchants.road_traders"]
 content = "base"
 drafted = "assisted"
-review  = "B2-grassland"
+review  = "I1-the-first-inside-texts"
 text    = "Nomadic merchants camp by the roads, each alone with a fire and a pack beast, and sell to anyone who comes."
+inside  = "You are of the nomadic merchants, who camp by the roads, each alone with a fire and a pack beast, and sell to anyone who comes."
 
   [[entry.part]]
   id      = "people"
   topics  = ["dress", "music", "kin"]
   text    = "The road traders are one people, alike in dress and in their music, and they say little of themselves."
+  inside  = "Your people are one people, alike in dress and in music, and say little of themselves to others."
 
   [[entry.part]]
   id      = "routes"
   topics  = ["routes", "regions"]
   text    = "The road traders are found wherever a road reaches, and seem to know each other's routes."
+  inside  = "Your people trade wherever a road reaches."
 
   [[entry.part]]
   id      = "welcome"
   topics  = ["welcome", "distrust", "settled"]
   text    = "Settled folk do not welcome the road traders, and the traders do not ask to be welcomed."
+  inside  = "Settled folk do not welcome your people, and your people do not ask to be welcomed."
+
+  # B26: the great caravan (O207: the capital's king fallen and the depths reached; the caravan's dead are met on the
+  # way down under the capital, though the line names no place). Level 3. The traders from inside; the learned as
+  # rumour. Its guilt is left open: "charged with", "the tale is".
+  [[entry.part]]
+  id      = "buried"
+  audience = ["faction:merchants", "kind:learned~rumour"]
+  when    = ["flag('boss.morgott') && reached('depths')"]
+  spoiler = 3
+  topics  = ["great caravan", "what befell the merchants", "buried alive"]
+  text    = "The road traders are what is left of one great caravan. It was charged with heresy, and its people were put under the ground living."
+  inside  = "Your people are what is left of one great caravan. It was charged with heresy, and its people were put under the ground living."
+
+  [[entry.part]]
+  id      = "curse"
+  audience = ["faction:merchants", "kind:learned~rumour"]
+  when    = ["flag('boss.morgott') && reached('depths')"]
+  spoiler = 3
+  topics  = ["what the buried did", "the caravan and the yellow flame"]
+  text    = "The tale is that the caravan's people cried out from the dark for the yellow flame, and it came."
+  inside  = "The tale is that those of your people who were buried cried out from the dark for the yellow flame, and it came."

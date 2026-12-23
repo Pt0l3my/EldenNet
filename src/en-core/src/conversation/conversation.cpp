@@ -190,7 +190,9 @@ struct Active {
   // the persona was shown (world items by id, "just now" lines by text) for the memory job; whether a frame was there.
   bool since_done = false;
   std::string since;
+  std::vector<std::string> since_items;  // the affairs the since-line tells: newly learned, for the pick (0010 §2.2)
   std::map<proto::ReplyId, std::string> reply_cue;
+  std::map<proto::ReplyId, std::vector<std::string>> reply_keys;  // each reply's turn keys (O202), for its NpcSaid
   std::vector<std::pair<std::string, std::string>> shown_items;  // item, certainty word ("cue" marks a cued item)
   std::vector<std::string> cued_items;
   std::vector<std::string> shown_lines;
@@ -216,7 +218,8 @@ struct Grace {
   std::uint8_t index = 0;
   std::string text;
   Mono until = 0;
-  std::string cue;  // the reply's cued item, carried by its NpcSaid
+  std::string cue;                // the reply's cued item, carried by its NpcSaid
+  std::vector<std::string> keys;  // the reply's turn keys, carried by its NpcSaid (O202)
 };
 
 struct KeptDraft {
@@ -481,7 +484,8 @@ struct Conversation::Impl {
       conv->since_done = true;
       conv->since = model->since_line(conv->persona, *fs, k->world, rec);
       if (!conv->since.empty()) {
-        for (const std::string& item : model->since_items(conv->persona, *fs, k->world, rec)) note_item(item, "rumour");
+        conv->since_items = model->since_items(conv->persona, *fs, k->world, rec);
+        for (const std::string& item : conv->since_items) note_item(item, "rumour");
       }
     }
     ctx.since_line = conv->since;
@@ -528,6 +532,7 @@ struct Conversation::Impl {
     std::vector<KnowledgeLine> lines;
     std::vector<KnowledgeText> texts;
     std::vector<std::string> self;
+    std::vector<std::string> keys;  // the turn's resolved subject keys (O202), when the world gives them
   };
   [[nodiscard]] KnowledgeTurn knowledge(const DialogueContext& ctx, const ReplyRun& r) const {
     KnowledgeTurn t;
@@ -546,16 +551,25 @@ struct Conversation::Impl {
         npc_last = turn.text;
       }
     }
+    // The situation in the game's ids (proposal 0010 §2.3): where the two stand, the named ones near, and what the
+    // speaker perceived lately; a spoken turn has no prompting event.
+    const TurnSituation situation =
+        cast() != nullptr ? situation_of(snap(), *cast(), conv->persona, in->world.recent, now) : TurnSituation{};
     TurnTalk talk;
+    talk.situation = &situation;
+    talk.lines = in->world.knowledge_lines;
     talk.player = player;
     talk.npc_last = npc_last;
     talk.shown_last = conv->knowledge_last;
     talk.offered = k->personas[conv->persona].offered;
+    // The affairs the since-line tells, on every turn it is shown (all of the conversation's, once it is fixed).
+    if (!ctx.since_line.empty()) talk.since = conv->since_items;
     if (const auto cue = conv->reply_cue.find(r.id); cue != conv->reply_cue.end() && !ctx.cue_line.empty()) {
       talk.cued = cue->second;
       talk.topic_slots = kTopicLinesMax - 1;
     }
     t.lines = model->knowledge_lines(conv->persona, fs, k->world, talk, seen, conv->recall);
+    if (in->world.turn_keys) t.keys = in->world.turn_keys(conv->persona, fs, k->world, talk, seen, conv->recall);
     for (const KnowledgeLine& l : t.lines) t.texts.push_back(KnowledgeText{to_string(l.certainty), l.text, l.topic});
     t.self = model->self_lines(conv->persona, fs, k->world, seen, conv->recall);
     return t;
@@ -1001,6 +1015,7 @@ struct Conversation::Impl {
     auto rendered = parts.prompt.render(ctx);
     if (!rendered) return false;
     note_knowledge(known, rendered->topics_trimmed);
+    if (!known.keys.empty()) conv->reply_keys[r.id] = known.keys;
     r.request = next_request++;
     r.live = true;
     proto::ChatRequest request = dialogue_request(std::move(*rendered));
@@ -1253,7 +1268,10 @@ struct Conversation::Impl {
         c.page = it->index;
         c.persona = it->persona;
         c.text = it->text;
-        if (c.kind == Commit::Kind::NpcSaid) c.cue = it->cue;
+        if (c.kind == Commit::Kind::NpcSaid) {
+          c.cue = it->cue;
+          c.keys = it->keys;
+        }
         commit(std::move(c));
         grace.erase(it);
         return;
@@ -1270,6 +1288,7 @@ struct Conversation::Impl {
     c.text = text;
     if (index == 0) {
       if (const auto cue = conv->reply_cue.find(reply); cue != conv->reply_cue.end()) c.cue = cue->second;
+      if (const auto keys = conv->reply_keys.find(reply); keys != conv->reply_keys.end()) c.keys = keys->second;
     }
     commit(std::move(c));
     if (index == 0) {
@@ -1380,19 +1399,25 @@ struct Conversation::Impl {
       cancel_request(r);
       if (r.on_screen && !r.shown_at) {
         const auto cue = conv->reply_cue.find(r.id);
+        const auto keys = conv->reply_keys.find(r.id);
+        const bool first = *r.on_screen == 0;
         grace.push_back(Grace{conv->id, r.id, conv->persona_id, *r.on_screen, r.pages[*r.on_screen].text,
-                              now + T::kGraceMs,
-                              cue != conv->reply_cue.end() && *r.on_screen == 0 ? cue->second : std::string()});
+                              now + T::kGraceMs, cue != conv->reply_cue.end() && first ? cue->second : std::string(),
+                              keys != conv->reply_keys.end() && first ? keys->second : std::vector<std::string>()});
       }
     }
     if (conv->tail && !conv->tail->shown_at) {
       const proto::PageId id = conv->tail->view.id;
       std::string cue;
+      std::vector<std::string> keys;
       if (const auto it = conv->reply_cue.find(id.reply); it != conv->reply_cue.end() && id.index == 0) {
         cue = it->second;
       }
-      grace.push_back(
-          Grace{id.conv, id.reply, conv->persona_id, id.index, conv->tail->view.text, now + T::kGraceMs, cue});
+      if (const auto it = conv->reply_keys.find(id.reply); it != conv->reply_keys.end() && id.index == 0) {
+        keys = it->second;
+      }
+      grace.push_back(Grace{id.conv, id.reply, conv->persona_id, id.index, conv->tail->view.text, now + T::kGraceMs,
+                            std::move(cue), std::move(keys)});
     }
     finish(why);
   }

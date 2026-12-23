@@ -1,0 +1,3 @@
+{"format": "jobpack/1", "name": "ferries", "server": "*"}
+{"id": "ferry-1", "prompt": "Describe a ferry that crosses a frozen lake, in one sentence."}
+{"id": "ferry-2", "prompt": "Give a ferry's bell a name."}

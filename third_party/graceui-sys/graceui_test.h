@@ -50,6 +50,14 @@ enum {
   GRACEUI_TEST_QUEUE_ONLY_DIRECT = 4  /* the swap chain's device's only direct queue seen executing */
 };
 
+/* GraceUiTestState.hdr_path and .display_space (D321). */
+#define GRACEUI_TEST_HDR_DIRECT 0u   /* drawn into the back buffer as it is: SDR */
+#define GRACEUI_TEST_HDR_SCRGB 1u    /* composited in linear light: a 16-bit float buffer */
+#define GRACEUI_TEST_HDR_HDR10 2u    /* composited in BT.2020 with PQ: a 10-bit buffer in HDR */
+#define GRACEUI_TEST_DISPLAY_SDR 0u
+#define GRACEUI_TEST_DISPLAY_HDR10 1u
+#define GRACEUI_TEST_DISPLAY_UNKNOWN 2u
+
 typedef struct GraceUiTestState {
   uint32_t size;                  /* set by the caller to sizeof(GraceUiTestState) */
   uint32_t host;                  /* GRACEUI_TEST_HOST_* */
@@ -106,7 +114,24 @@ typedef struct GraceUiTestState {
   /* Appended for the in-game map (D301): */
   uint32_t map_uploads;           /* map textures recorded for the GPU (G26's upload counter) */
   uint32_t maps_drawn;            /* map texture slots drawable now */
+  /* Appended for the HDR path (D321): */
+  uint32_t hdr_path;              /* GRACEUI_TEST_HDR_*: how GraceUI's frame reaches the back buffer now */
+  uint32_t display_space;         /* GRACEUI_TEST_DISPLAY_*: the colour space of the display the swap chain is on */
+  uint32_t paper_white_nits;      /* the nits sRGB white is composited at: 80 outside HDR */
+  uint32_t buffer_format;         /* the bound swap chain's DXGI_FORMAT, 0 before a bind (0.2.99; reserved in 0.2.97) */
+  uint64_t hdr_composites;        /* frames composited from GraceUI's own frame into the back buffer */
+  /* Appended for U4's budget in game (D338): */
+  uint32_t buffer_width;          /* the bound swap chain's back buffer, 0 before a bind */
+  uint32_t buffer_height;
+  uint32_t steam_deck;            /* GRACEUI_TEST_DECK_*: whether Steam (or its SteamDeck variable) says so */
+  uint32_t reserved3;
+  /* Appended for §8's first frames after F5 (D342), since the counters' reset: */
+  uint32_t menu_openings;         /* times the menu began to be drawn (a frame drawing it after one that did not) */
+  uint32_t menu_opening_max_us;   /* GraceUI's own work at its worst over the first five frames of each opening */
 } GraceUiTestState;
+
+/* Whether GraceUI runs on a Steam Deck (D338), as GraceUI's Steam check answers: unknown while it cannot ask. */
+enum { GRACEUI_TEST_DECK_UNKNOWN = 0, GRACEUI_TEST_DECK_NO = 1, GRACEUI_TEST_DECK_YES = 2 };
 
 /* What Present's first bytes held when GraceUI installed its hook (D86's cue that another hook was there first). */
 enum { GRACEUI_TEST_PROLOGUE_UNKNOWN = 0, GRACEUI_TEST_PROLOGUE_PLAIN = 1, GRACEUI_TEST_PROLOGUE_JUMP = 2 };
@@ -130,6 +155,12 @@ typedef struct GraceUiTestFrameCost {
 
 /* Copies up to `capacity` of the newest frames' costs, oldest first; answers how many. */
 GRACEUI_API uint32_t GraceUI_Test_GetFrameCosts(GraceUiTestFrameCost* out, uint32_t capacity);
+/* The same, of the frames that drew the menu, open or fading (D338): U4's menu-open budget, apart from closed frames.
+ * GraceUI_Test_ResetCounters resets these too. */
+GRACEUI_API uint32_t GraceUI_Test_GetMenuFrameCosts(GraceUiTestFrameCost* out, uint32_t capacity);
+/* The same, of the frames that drew at least one mod's panel (any layer) with the menu not drawn (D340): U4's
+ * menu-closed budget, all panels together. GraceUI_Test_ResetCounters resets these too. */
+GRACEUI_API uint32_t GraceUI_Test_GetPanelFrameCosts(GraceUiTestFrameCost* out, uint32_t capacity);
 /* Copies log line `index` (0 the oldest kept) into `out`, NUL-terminated; answers its length, or 0 past the last. */
 GRACEUI_API uint32_t GraceUI_Test_GetLogLine(uint32_t index, char* out, uint32_t capacity);
 /* Copies installed hook `index` (install order) into `out` as D102's list names it, with " in <DLL>" for one of
@@ -158,7 +189,8 @@ enum {
   GRACEUI_TEST_CLOSED_FOCUS_LOST = 5,
   GRACEUI_TEST_CLOSED_NO_RENDER = 6,
   GRACEUI_TEST_CLOSED_FAULT = 7,
-  GRACEUI_TEST_CLOSED_PLAYER = 8
+  GRACEUI_TEST_CLOSED_PLAYER = 8,
+  GRACEUI_TEST_CLOSED_PAGE_KEY = 9  /* a page key pressed on its own page (D306) */
 };
 enum { GRACEUI_TEST_WORLD_DANGER = 1, GRACEUI_TEST_WORLD_LOADING = 2, GRACEUI_TEST_WORLD_GAME_MENU = 4 };
 enum { GRACEUI_TEST_COST_WINDOW = 0, GRACEUI_TEST_COST_DINPUT = 1, GRACEUI_TEST_COST_XINPUT = 2 };
@@ -245,6 +277,11 @@ typedef struct GraceUiTestInput {
   uint32_t keyboard_gaps_over_100ms;
   uint32_t mouse_gaps_over_100ms;
   uint32_t guard_in_detour_max_us; /* the heap guard's longest time inside a detour, its lock included (0: never) */
+  /* Appended for the close matrix in game (U3, D339): how many holders of each kind each way out has ended, indexed by
+   * GRACEUI_TEST_CLOSED_* (0 unused). */
+  uint32_t menu_closes[10];
+  uint32_t panel_closes[10];
+  uint32_t modal_closes[10];
 } GraceUiTestInput;
 
 /* request_input (D77): fills *out; answers 1, or 0 if `out` is null. */
@@ -387,6 +424,10 @@ typedef struct GraceUiTestMenu {
   /* Appended for the map's marks baked into the atlas (D313): */
   uint32_t map_sprites;      /* 1 if the map's marks were baked into the atlas at warm-up; 0: drawn as shapes */
   uint32_t sprites_drawn;    /* items of the last list drawn from those sprites (a mark is four or five) */
+  /* Appended for what opens and a live feed's new rows (D325): */
+  uint32_t reveal_fade_frames; /* frames the present thread drew with something just opened fading in */
+  uint32_t tint_fade_frames;   /* and with a live feed's new rows' tint fading out after its hold */
+  uint32_t tints;              /* new rows' tints in the menu's last list (one an arrival of rows, at most 8) */
 } GraceUiTestMenu;
 
 /* Fills *out as far as out->size reaches (a caller built against an older header gets the fields it knows); answers 1,

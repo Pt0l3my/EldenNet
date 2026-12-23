@@ -57,9 +57,12 @@ bool parse_hex(std::string_view s, std::array<std::uint8_t, 32>& out) {
 }
 
 // A name inside GraceUI's folder: relative, '/' between its parts, no empty part, no "." or "..", no ':' or '\', and
-// printable ASCII (GraceUI's own file names).
+// printable ASCII (GraceUI's own file names), at most 255 bytes, as GraceUI's release tool allows (manifest.py's
+// MAX_NAME).
+constexpr std::size_t kNameMaxBytes = 255;
+
 bool inside_folder(std::string_view name) {
-  if (name.empty() || name.size() > 240 || name.front() == '/' || name.back() == '/') return false;
+  if (name.empty() || name.size() > kNameMaxBytes || name.front() == '/' || name.back() == '/') return false;
   std::size_t start = 0;
   for (std::size_t i = 0; i <= name.size(); ++i) {
     if (i < name.size()) {
@@ -75,6 +78,31 @@ bool inside_folder(std::string_view name) {
     start = i + 1;
   }
   return true;
+}
+
+// Every file of GraceUI's folder as manifest.py lists it (D165, D349): its name relative to the folder with '/' between
+// its parts, in byte order, leaving out the top-level `user/` (D84) and graceui.toml itself. Links and other kinds
+// count as files, which a release never holds; a directory is walked, a link to one is not. Unreadable parts are passed
+// over.
+std::vector<std::string> present_files(const std::filesystem::path& folder) {
+  namespace fs = std::filesystem;
+  std::vector<std::string> out;
+  std::error_code ec;
+  fs::recursive_directory_iterator it(folder, fs::directory_options::skip_permission_denied, ec);
+  for (const fs::recursive_directory_iterator end; !ec && it != end; it.increment(ec)) {
+    const fs::path relative = it->path().lexically_relative(folder);
+    const std::u8string generic = relative.generic_u8string();
+    std::string name(generic.begin(), generic.end());
+    std::error_code kind_ec;
+    if (it->symlink_status(kind_ec).type() == fs::file_type::directory) {
+      if (it.depth() == 0 && name == "user") it.disable_recursion_pending();
+      continue;
+    }
+    if (name == "graceui.toml") continue;
+    out.push_back(std::move(name));
+  }
+  std::sort(out.begin(), out.end());
+  return out;
 }
 
 std::optional<std::string> read_file(const std::filesystem::path& p, std::size_t max_bytes) {
@@ -139,6 +167,7 @@ const char* to_string(GraceCheck c) noexcept {
     case GraceCheck::NoManifest: return "no_manifest";
     case GraceCheck::Unreadable: return "unreadable";
     case GraceCheck::FileMissing: return "file_missing";
+    case GraceCheck::NotListed: return "not_listed";
     case GraceCheck::SizeDiffers: return "size_differs";
     case GraceCheck::HashDiffers: return "hash_differs";
     case GraceCheck::AbiMajor: return "abi_major";
@@ -177,7 +206,9 @@ GraceReport check_graceui(const std::filesystem::path& folder) {
     r.result = GraceCheck::TooOld;
     return r;
   }
-  for (const GraceFile& f : m->files) {
+  // As manifest.py's check reports them (D349): every listed file missing first, then every file not listed, then every
+  // listed file of another size or hash, each kind in the order of the names (the manifest's are in it already).
+  const auto path_of = [&](const GraceFile& f) {
     std::filesystem::path p = folder;
     std::size_t start = 0;
     for (std::size_t i = 0; i <= f.name.size(); ++i) {
@@ -186,11 +217,29 @@ GraceReport check_graceui(const std::filesystem::path& folder) {
         start = i + 1;
       }
     }
-    r.file = f.name;
-    if (!std::filesystem::is_regular_file(p, ec)) {
+    return p;
+  };
+  std::vector<std::string> listed;
+  listed.reserve(m->files.size());
+  for (const GraceFile& f : m->files) {
+    listed.push_back(f.name);
+    if (!std::filesystem::is_regular_file(path_of(f), ec)) {
+      r.file = f.name;
       r.result = GraceCheck::FileMissing;
       return r;
     }
+  }
+  std::sort(listed.begin(), listed.end());
+  for (const std::string& name : present_files(folder)) {
+    if (!std::binary_search(listed.begin(), listed.end(), name)) {
+      r.file = name;
+      r.result = GraceCheck::NotListed;
+      return r;
+    }
+  }
+  for (const GraceFile& f : m->files) {
+    const std::filesystem::path p = path_of(f);
+    r.file = f.name;
     if (std::filesystem::file_size(p, ec) != f.size || ec) {
       r.result = GraceCheck::SizeDiffers;
       return r;
@@ -257,6 +306,7 @@ std::string graceui_problem(const GraceReport& r) {
     case GraceCheck::NoManifest: return "GraceUI's folder has no readable graceui.toml";
     case GraceCheck::Unreadable: return r.problem.empty() ? "graceui.toml could not be read" : r.problem;
     case GraceCheck::FileMissing: return r.file + " is missing from GraceUI's folder";
+    case GraceCheck::NotListed: return r.file + " is in GraceUI's folder, but graceui.toml does not list it";
     case GraceCheck::SizeDiffers:
     case GraceCheck::HashDiffers: return r.file + " does not match graceui.toml";
     case GraceCheck::AbiMajor:

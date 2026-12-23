@@ -4,7 +4,10 @@
 schema = 1
 state = "after_godrick"
 journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "roundtable"]    # the regions stood in so far (O207)
 
 [flags]
+"boss.margit" = true                 # the castle's gate (O207)
+"story.hub_open" = true              # the Hold's gate (O207)
 "boss.godrick" = true
 "runes.ge1" = true

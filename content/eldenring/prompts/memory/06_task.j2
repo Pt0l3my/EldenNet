@@ -1,11 +1,15 @@
 {# Part 6: the task and the answer's shape (MEM §3.5): rewrite, keep by id, at most 3 new keepsakes, the feeling by
-   one step at most; and, on a retry, one line naming what went wrong before (MEM §3.7). #}
+   one step at most; each keepsake's own feeling and at most two tags from MEM §2.3's closed lists (code sets the
+   rest from what it cites); and, on a retry, one line naming what went wrong before (MEM §3.7). #}
 [ user ]
 TASK
 Rewrite the journal. List in "keep" the ids of keepsakes that stay exactly as they are.
 Put changed keepsakes (with their id) and at most 3 new ones (id null) in "keepsakes", each citing evidence ids in
-"refs". Leave out what no longer matters. Change the feeling by one step at most, or not at all.
+"refs". Give each the feeling it left in "emotion" and at most 2 "tags", from the lists below. Leave out what no
+longer matters. Change the feeling by one step at most, or not at all.
+Feelings: calm, glad, grateful, hopeful, curious, wary, afraid, angry, hurt, sad
+Tags: name, boast, plan, kindness, insult, threat, harm, help, trade, loss
 {"summary": "...", "keep": ["k1"], "keepsakes": [{"id": null, "text": "...", "basis": "said",
- "weight": 0.5, "about": "tarnished", "refs": ["L3"], "check_key": null}], "told_name": null,
- "disposition_delta": 0}
+ "weight": 0.5, "about": "tarnished", "emotion": "wary", "tags": ["boast"], "refs": ["L3"],
+ "check_key": null}], "told_name": null, "disposition_delta": 0}
 {% if not empty(reminder) %}{{ reminder }}{% endif %}

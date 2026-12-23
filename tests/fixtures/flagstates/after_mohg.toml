@@ -4,8 +4,13 @@
 schema = 1
 state = "after_mohg"
 journey = 1
+# The regions stood in so far (O207).
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_lucaria", "caelid",
+           "dragonbarrow", "altus", "gelmir", "volcano_manor", "leyndell", "underground", "depths"]
 
 [flags]
+"boss.margit" = true                 # the castle's gate (O207)
+"story.hub_open" = true              # the Hold's gate (O207)
 "boss.godrick" = true
 "boss.rennala" = true
 "boss.radahn" = true

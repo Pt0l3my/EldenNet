@@ -83,6 +83,6 @@ sky = false
 key = "underground"
 sky = false
 
-[[region]]
-key = "depths"
+[[region]]                            # with the capital's sewers above the roots (the Lore session's e81: the gate's
+key = "depths"                        # row counts them as one region)
 sky = false

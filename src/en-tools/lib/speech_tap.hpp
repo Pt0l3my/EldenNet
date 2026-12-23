@@ -94,6 +94,16 @@ struct TapAttempt {
   std::string raw;  // the stream as it came, withdrawn text dropped: model text
 };
 
+// One dialogue prompt the conversation rendered: the estimate (§7.1) of the whole and of block 7, after the trim, and
+// block 7's lines given and the topic lines the trim left out, for the eval's measure of block 7's budget (MEM §5.4).
+struct TapRender {
+  std::uint32_t tokens = 0;
+  std::uint32_t knowledge_tokens = 0;
+  std::uint32_t knowledge_lines = 0;   // block 7's knowledge lines the context gave, before the trim
+  std::uint32_t topics_trimmed = 0;
+  friend bool operator==(const TapRender&, const TapRender&) = default;
+};
+
 class SpeechTap {
  public:
   SpeechTap(std::shared_ptr<const core::SpeechLint> lint, std::shared_ptr<const core::DialoguePrompt> prompt);
@@ -105,6 +115,8 @@ class SpeechTap {
   [[nodiscard]] core::SpeechParts parts() const noexcept;
   // Every attempt opened so far, in order.
   [[nodiscard]] const std::deque<TapAttempt>& attempts() const noexcept;
+  // Every dialogue prompt rendered so far, in order.
+  [[nodiscard]] const std::deque<TapRender>& renders() const noexcept;
 
   // The plain parts, for run_speech.
   [[nodiscard]] const core::Sanitizer& sanitizer() const noexcept;

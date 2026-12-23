@@ -77,6 +77,7 @@ std::optional<std::string> check_behaviour(const Behaviour& b) {
   }
   if (whole_out(b.autonomy.period_s, Autonomy::kPeriod)) return std::string("autonomy.period_s");
   if (whole_out(b.pools.max_jobs_per_session, Pools::kMaxJobs)) return std::string("pools.max_jobs_per_session");
+  if (whole_out(b.knowledge.lines, KnowledgeLimits::kLines)) return std::string("knowledge.lines");
   for (const auto& [key, set] : b.allow) {
     if (!allow_key_form(key)) return std::string("allow.(a key of the wrong form)");
     for (const Allow seam : {Allow::Actions, Allow::Gestures}) {

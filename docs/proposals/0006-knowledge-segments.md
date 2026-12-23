@@ -367,7 +367,7 @@ every unit of spoiler 2 or more.
 | KN5 Spoiler | Each level at least its parent's and its criteria's flags and world stages (W2); §4.4's chain rule |
 | KN6 Verified (release) | A route at spoiler 2 or more on an unverified flag is reported inert, as W8 reports ties |
 | KN7 Caps | The caps of §3.2, §4.1 and §5; at most 4 `always` open per fixture state; block 5b within W5 |
-| KN8 Wording | W6 and W7 on every text; library texts impersonal; no "quest"; `about` never linked by its NPC |
+| KN8 Wording | W6 and W7 on every text (W6 knowing the enabled personas' names since O196); library texts impersonal; no "quest"; `about` never linked by its NPC |
 | KN9 Coverage (report) | Census ids with no entry; profiles with no knowledge file |
 
 KN4 in full: at each fixture state (and with each world stage its versions name turned off, as W10 does), the version
@@ -380,7 +380,7 @@ slip in their order).
 
 - **Unlock goldens:** per NPC and fixture state, the open units with their block, certainty and version, made by
   `eldennet-engine golden update`, read by the reviewer and committed (MEM §7.8); a later change shows as a diff.
-  As built (2026-12-05): one file per character under `tests/knowledge/golden/unlock/`, listed by the index
+  As built (WHY§981, 2026-12-05): one file per character under `tests/knowledge/golden/unlock/`, listed by the index
   `tests/knowledge/golden/unlock.txt`, which is still the file the check names; a character's file lands or
   changes alone, and no one file grows with the roster.
 - **T2 stays** as the hand-written oracle of `known(P)`'s rule on Kalé, the Lantern-Keeper and the CI fixtures, apart

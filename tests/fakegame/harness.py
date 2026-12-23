@@ -1215,7 +1215,7 @@ def check_spike_recording(word):
 # The tester's panel in the observer's runs (the owner's request, 2026-11-23; observer_tasks.hpp): the run's tasks,
 # each line on the console under its own prefix, every task of the tester's confirmed (paced here) and stamped as a
 # Mark while the launcher holds the ring, and the run's folder saying that the panel was shown.
-OBSERVER_TASKS = {"s0e": (7, 5), "s0e_alone": (6, 4), "s4": (6, 5)}  # tasks, and those of the tester's
+OBSERVER_TASKS = {"s0e": (7, 5), "s0e_alone": (6, 4), "s4": (8, 7)}  # tasks, and those of the tester's
 OBSERVER_WHO = {"s0e": "Spike S0-E: ", "s0e_alone": "Spike S0-E (GraceUI alone): ", "s4": "Spike S4: "}
 
 
@@ -1721,7 +1721,7 @@ def check_graceui_events(r):
 
 # EldenNet's pages (S11.4.a; GraceUI D169, D171), at the title screen (in the world the fake game's player reads as in
 # danger, which keeps GraceUI's menu shut, invariant 9): F5 opens GraceUI's menu on EldenNet's Home; Page Down past AI's
-# four pages, Characters › Playthrough and Named NPCs (S7.2.b, S12.2.a) and History's two pages (S12.2.b, greyed at the
+# five pages, Characters › Playthrough and Named NPCs (S7.2.b, S12.2.a) and History's two pages (S12.2.b, greyed at the
 # title: "Load a character to see this.") to System › Status, then Performance and Traces (PAGES §4.6.7), and
 # once more to Logs, drawn in game since GraceUI 0.2.50 (D257: its rows, as the browser's are, and its filter bar),
 # where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes before its rows,
@@ -1735,7 +1735,8 @@ def check_graceui_events(r):
 # commands, and gives Bug report words of the case's own, which reach no other topic, no log line, no recording and no
 # file. The overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past
 # the four levels the DLL reads, which it leaves out.
-PAGES_KEYS = ("600:f5,700:next,725:next,750:next,775:next,800:next,825:next,850:next,875:next,900:next,990:next,"
+PAGES_KEYS = ("600:f5,700:next,725:next,750:next,775:next,800:next,825:next,850:next,875:next,900:next,925:next,"
+              "990:next,"
               "1050:next,1140:next,1160:down,"
               "1180:down,1200:down,1260:return,1380:right,1500:prior,1620:next,1680:next,1800:next,1920:f5")
 PAGES_REPORTS = "360,660,960,1020,1080,1230,1320,1440,1560,1650,1740,1860,1980"
@@ -2013,15 +2014,15 @@ case("launcher-eldennet-graceui-pages", LGAME + ["--dll", "{eldennetdll}", "--co
 # after Bug report; then Workshop's topics, which EldenNet fills while the switch is on: the recorder's state, every
 # event of the start in the golden form, the shipped catalogue's flags, the kinds and the rules loaded. Record this
 # session off, then on again: a second recording file of the session, its header first. Meanwhile F5's menu in game:
-# Page Down ten times to Tools › Bug report, where Tools' rail holds no Workshop, once more to Settings › Developer,
+# Page Down 14 times to Tools › Bug report, where Tools' rail holds no Workshop, once more to Settings › Developer,
 # whose Related leaves it out, F5 closes; Workshop's own words are drawn at no report. Once the menu has closed, the
 # browser turns Developer views off: each watched Workshop state topic is published empty, the events stream cleared
 # by an empty batch past its rows, recording.set is refused, and settings.toml says the switch is off. The page and its
 # topics are pc_only (D264), and the unknown characters' TOML has Copy alone (D263); the editor case's paired device
 # checks that the device sees none of it. The gate drawn before the page and the ribbon at
 # its top are GraceUI's web view's, checked by GraceUI's own DOM case for D258: here, the page data that drives them.
-# Thirteen Page Downs from Home to Tools › Bug report: AI's four, Characters' two, History's two and System's four.
-WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (700 + 35 * i) for i in range(13)) + ",1200:next,1320:f5"
+# Fourteen Page Downs from Home to Tools › Bug report: AI's five, Characters' two, History's two and System's four.
+WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (700 + 30 * i) for i in range(14)) + ",1200:next,1320:f5"
 WORKSHOP_REPORTS = "360,660,1160,1260,1380"
 WORKSHOP_FRAMES = 1800
 # What the menu draws, looked for at each report (MenuShows, at most four texts): Workshop's name (in Tools' rail and
@@ -3046,7 +3047,7 @@ def check_graceui_pause(r):
                                  "state": {"topic": "status", "field": "ai_paused"}, "home": "home"}],
          "the quick switches: %s" % pages.get("quick"), failures)
     need([pg.get("id") for pg in pages.get("pages", []) if pg.get("live")] ==
-         ["home", "system.performance", "system.traces", "ai.requests", "characters.playthrough",
+         ["home", "system.performance", "system.traces", "ai.requests", "ai.payloads", "characters.playthrough",
           "history.conversations", "history.memories", "tools.workshop"],
          "the live pages: %s" % [pg.get("id") for pg in pages.get("pages", []) if pg.get("live")], failures)
     need("ai.pause" not in pages.get("sensitive_commands", []), "ai.pause is sensitive", failures)
@@ -3979,7 +3980,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",),
      env=dict(GRACE_ENV, FAKEGAME_SHOWS="{text_ai_shows}"), timeout=300,
      prepare=install_eldennet(AI_SETTINGS, then=install_ai), during=browse_ai, check=check_graceui_ai,
-     what="EldenNet's AI pages through GraceUI 0.2.93 against a fake model server on loopback: AI › Models as one "
+     what="EldenNet's AI pages through GraceUI 0.2.126 against a fake model server on loopback: AI › Models as one "
           "card per job with its chip and live status, a provider added from its preset (No key yet), a wrong key on "
           "its row refused (Refused; the cards Failing) and the right one set (Ready), a server of the case's own "
           "on this PC from the form (Not needed, no key), the self-test and the model lists, a job given that server "
@@ -3988,7 +3989,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
           "the self-test; then the picks reset (a fallback by its picker's Default), no row changed, a new preset, and "
           "the unused providers removed; either key in no topic, log line, recording, report or file, and drawn "
           "nowhere in the menu")
-# The profile editor (S7.2.b) and the sensitive marks (S11.4.e), through GraceUI 0.2.93 with its listener at home on
+# The profile editor (S7.2.b) and the sensitive marks (S11.4.e), through GraceUI 0.2.126 with its listener at home on
 # 127.0.0.2 alone (the fake game's --grace-lan, GraceUI loaded first with the launcher's --also, Other devices on in its
 # own settings). A browser of the tests' own on this PC reads Characters › Named NPCs (the shipped pilot's row, its
 # general profile and the editor's document at revision 0), checks notes holding a banned word (a warning), saves them
@@ -4001,7 +4002,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # commands and settings ("Only on the PC the game runs on.") but may read the pages and check a profile; Tools › Workshop
 # is not in its page data and its watch of a Workshop topic is refused (pc_only, GraceUI 0.2.57's D264), while this PC's
 # page data holds the page. No player's text, notes or draft in the log.
-# The menu's presses, by the stops GraceUI 0.2.93 gives: F5 on Home; Page Down past AI's four pages and Playthrough to
+# The menu's presses, by the stops GraceUI 0.2.126 gives: F5 on Home; Page Down past AI's five pages and Playthrough to
 # Named NPCs, its
 # list's row (the pilot's) chosen; → into the detail, on the Profile tab; nine ↓ past the General profile and Your notes
 # sections and the editor's Save, Check, Restore, Reset, notes and Draft to the notes' field; Enter edits it, the typing
@@ -4011,7 +4012,8 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # a ↓ a row of the rail), Enter, two Page Down to Browser view, → into the page, on its first control (Browser view's
 # switch, since GraceUI 0.2.55's D262, never its header action), three ↓ to Pair a device, Enter: the sheet shows the
 # code.
-EDITOR_KEYS = ("600:f5,700:next,740:next,780:next,820:next,860:next,900:next,1020:right,1080:down,1110:down,1140:down,"
+EDITOR_KEYS = ("600:f5,700:next,740:next,780:next,820:next,860:next,900:next,940:next,1020:right,1080:down,1110:down,"
+               "1140:down,"
                "1170:down,1200:down,1230:down,1260:down,1290:down,1320:down,1440:return,1800:return,1920:up,1950:up,"
                "1980:up,2010:up,2040:up,2070:up,2160:return,2340:next,2370:next,2400:next,"
                "2460:left,2520:down,2550:down,2580:down,"
@@ -4237,7 +4239,7 @@ case("launcher-eldennet-graceui-editor", LGAME + ["--also", "{gracedll}", "--dll
      program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",),
      env=dict(GRACE_ENV, FAKEGAME_SHOWS="{text_editor_shows}"), timeout=300,
      prepare=install_eldennet(EDITOR_SETTINGS, then=install_editor), during=browse_editor, check=check_graceui_editor,
-     what="EldenNet's profile editor through GraceUI 0.2.93: Characters › Named NPCs read and the pilot's notes "
+     what="EldenNet's profile editor through GraceUI 0.2.126: Characters › Named NPCs read and the pilot's notes "
           "checked, saved as a layer of the player's own, a stale save and an out-of-range length refused, and a draft "
           "from a local model server; in game, the notes typed and saved from F5's menu; a device paired at home "
           "refused EldenNet's sensitive commands and settings")
@@ -4904,7 +4906,7 @@ def check_read(result, by_flag=False, events=False, marks=False):
     with open(table) as f:
         draft = f.read()
     d = json.loads(text)
-    need(d["report"] == "lodestar" and d["schema"] == 26, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
+    need(d["report"] == "lodestar" and d["schema"] == 29, "the report's kind: %s %s" % (d.get("report"), d.get("schema")),
          failures)
     # Numbers and the catalogue's labels: no name of the fake game's, in either file.
     for name in list(READ_SINGLETONS) + list(READ_SEARCHED.values()) + ["SaveLedger", "FG::", "Imp", "task_loom", "Fg_"]:
@@ -5468,7 +5470,7 @@ def check_read_survey(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 26,
+    need(d["report"] == "lodestar" and d["schema"] == 29,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     need(all(k not in d for k in ("state", "pair", "chars", "parts")),
          "the survey's report holds an earlier round's section: %s" % sorted(d.keys()), failures)
@@ -5595,7 +5597,7 @@ def check_read_sheet(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 26,
+    need(d["report"] == "lodestar" and d["schema"] == 29,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The sheet scan. The ledger: the count of deaths rose by one, once, in the death's phase (the third); the play
     # time never keeps still and is left out; its two words to objects are addresses, and left out.
@@ -5733,7 +5735,7 @@ def check_read_stay(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 26,
+    need(d["report"] == "lodestar" and d["schema"] == 29,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # EldenNet's own reader. The sheet through the layout in nearly every frame with a player: a level in its range
     # that never changes, a name that is there and keeps its length; neither is told. By the marks (1 the stand, 2
@@ -5867,7 +5869,7 @@ def check_read_tour(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 26,
+    need(d["report"] == "lodestar" and d["schema"] == 29,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The scan by phases: each state where the fake game keeps it. The menu desk's screen state (0xC of the
     # catalogue's 1010); the player's mount state (0x68 of its object) and its lock (the handle's two halves from
@@ -6018,7 +6020,7 @@ def check_read_twice(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 26,
+    need(d["report"] == "lodestar" and d["schema"] == 29,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": []}
     targets = scan["phase_targets"]
@@ -6157,7 +6159,7 @@ def check_read_menus(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 26,
+    need(d["report"] == "lodestar" and d["schema"] == 29,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     # The watch of listed fields.
     watch = d.get("field_watch") or {"watch_fields": [], "mark_ms": []}
@@ -6341,7 +6343,7 @@ def check_read_camera(result):
     need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
     with open(report) as f:
         d = json.load(f)
-    need(d["report"] == "lodestar" and d["schema"] == 26,
+    need(d["report"] == "lodestar" and d["schema"] == 29,
          "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
     world = d.get("world") or {}
     spans = {k: world.get(k) or [0] * 16 for k in ("open_set_by", "ride_set_by", "odd_kind_by")}
@@ -6473,6 +6475,580 @@ case("launcher-eldennet-read-camera", LBASE + ["--no-steam-check", "--game", "{g
           "forty characters near. The reader tells the open kinds and the ride state through the layout; the search "
           "finds the camera's matrix and counts its turn, its look and its walk; the near characters' types are "
           "counted by value, and the spirit's handle is found in the roster's list")
+
+
+def check_read_sets(result):
+    """The sets (--read-plan 8; the twenty-sixth read-only round): twenty-four tasks and fifteen marks, with forty
+    characters near. The camera's four steps, read through the layout; a summon for a while, counted in the
+    roster; the player mounted once; two talks; an invader that stands in the roster's set of players. The reader
+    tells the camera's frame and the ride state's values; the look at the set of players counts its characters
+    and their types; the scan by phases copies the roster's whole object as windows and tells what the summon,
+    the talks and the invader change."""
+    failures = any_line(result, "LAUNCHER", "tasks", count=24, plan=8)
+    failures += any_line(result, "ELDENNET", "read", stage="plan", plan=8, known=1)
+    failures += any_line(result, "ELDENNET", "read", stage="phase_scan", made=1, player=1, statics=0)
+    failures += any_line(result, "ELDENNET", "read", stage="field_watch", made=1, fields=8)
+    failures += any_line(result, "ELDENNET", "read", stage="sets", camera=1, players=1)
+    failures += any_line(result, "ELDENNET", "read", stage="gathered", word=0x15555555, mark=15)
+    failures += any_line(result, "LAUNCHER", "gathered", word=0x15555555)
+    failures += any_line(result, "LAUNCHER", "gathered", line=1, usable=1, report_failed=0)
+    said = {}
+    for e in result.events("ELDENNET", "read"):
+        if e.get("stage") != "gathered":
+            continue
+        word = int(e.get("word", "0"))
+        for mark in range(1, 16):
+            verdict = (word >> (2 * (mark - 1))) & 3
+            if verdict != 0:
+                need(said.setdefault(mark, verdict) == verdict,
+                     "the verdict on mark %d changed from %d to %d" % (mark, said.get(mark), verdict), failures)
+    folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
+    report = os.path.join(folder, "lodestar-found.json")
+    if not os.path.exists(report):
+        return failures + ["no lodestar-found.json in the probe folder"]
+    code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
+    need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
+    with open(report) as f:
+        d = json.load(f)
+    need(d["report"] == "lodestar" and d["schema"] == 29,
+         "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
+    # The camera through the layout: looked at all the run long; it turns in the third span, looks up and down in
+    # the fourth and follows the walk in the fifth; the field of view and the aspect keep still.
+    cam = d.get("camera_read") or {}
+    by = {k: cam.get(k) or [0] * 16 for k in ("seek_looks_by", "turn_plus_by", "turn_minus_by", "round_plus_by",
+                                               "rose_by", "fell_by", "swung_by", "moved_by", "follows_by")}
+    looks = cam.get("seek_looks", 0)
+    need(looks >= 140 and cam.get("shaped") == looks and cam.get("near_player") == looks and
+         cam.get("towards") == looks and cam.get("away") == 0 and cam.get("cross_plus") == looks and
+         cam.get("fov_in_range") == looks and cam.get("fov_changes") == 0 and cam.get("aspect_in_range") == looks and
+         cam.get("aspect_changes") == 0,
+         "the camera through the layout: %s" % {k: cam.get(k) for k in (
+             "seek_looks", "shaped", "near_player", "towards", "away", "cross_plus", "fov_in_range", "fov_changes",
+             "aspect_in_range", "aspect_changes")}, failures)
+    need(by["turn_plus_by"][3] >= 3 and by["turn_minus_by"][3] == 0 and by["round_plus_by"][3] == 1 and
+         sum(by["round_plus_by"]) == 1 and by["turn_plus_by"][2] == 0 and by["rose_by"][4] >= 1 and
+         by["fell_by"][4] >= 1 and by["swung_by"][4] == 1 and sum(by["swung_by"]) == 1 and by["moved_by"][5] >= 3 and
+         by["follows_by"][5] == by["moved_by"][5] and by["moved_by"][2] == 0 and by["moved_by"][4] == 0,
+         "the camera's steps: turn %s round %s rose %s fell %s swung %s moved %s follows %s" % (
+             by["turn_plus_by"], by["round_plus_by"], by["rose_by"], by["fell_by"], by["swung_by"], by["moved_by"],
+             by["follows_by"]), failures)
+    # The set of players: the main player alone, and the invader with it over its span; a type of its own.
+    players = d.get("player_set") or {}
+    pby = {k: players.get(k) or [0] * 16 for k in ("listed_looks_by", "entries_by", "most_by", "self_by", "others_by",
+                                                   "same_class_by")}
+    kinds = {k["kind_value"]: k for k in players.get("set_kinds") or []}
+    need(players.get("listed_looks", 0) >= 140 and all(pby["most_by"][k] == 1 for k in range(1, 13)) and
+         pby["most_by"][14] == 2 and pby["others_by"][14] >= 5 and sum(pby["others_by"][:13]) == 0 and
+         pby["self_by"][14] == pby["listed_looks_by"][14] and sum(pby["same_class_by"]) == 0 and
+         sorted(kinds) == [8] and kinds[8]["sightings_by"][14] >= 5 and players.get("set_places") == [0, 16],
+         "the set of players: looks %s most %s others %s self %s kinds %s places %s" % (
+             players.get("listed_looks"), pby["most_by"], pby["others_by"], pby["self_by"],
+             {v: k["sightings_by"] for v, k in kinds.items()}, players.get("set_places")), failures)
+    # The reader: the ride state's two values, the mounted one in the mount's spans alone; the open kinds something
+    # in the talks' spans.
+    world = d.get("world") or {}
+    rides = {k["kind_value"]: k for k in d.get("ride_states") or []}
+    need(sorted(rides) == [0, 3] and sum(rides[3]["sightings_by"][:10]) == 0 and rides[3]["sightings_by"][11] >= 5 and
+         sum(rides[3]["sightings_by"][12:]) == 0 and (world.get("ride_set_by") or [0] * 16)[11] >= 5,
+         "the ride state's values: %s" % {v: k["sightings_by"] for v, k in rides.items()}, failures)
+    opened = world.get("open_set_by") or [0] * 16
+    need(opened[12] >= 8 and opened[13] >= 8 and sum(opened[:11]) == 0,
+         "the reader on the open kinds through the talks: %s" % opened, failures)
+    # The scan by phases: the roster's whole object as windows, copied once in each of eight phases; the summon's
+    # count, the players' count with the invader, and the talk's number and id in the menu desk.
+    scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": [], "phase_once": []}
+    targets = scan["phase_targets"]
+    patterns = {p["phase_pattern"]: p for p in scan["patterns"]}
+
+    def fits(word, **want):
+        out = []
+        for r in (patterns.get(word) or {}).get("fit_rows", []):
+            t = targets[r >> 26] if (r >> 26) < len(targets) else {}
+            row = {"target_is": t.get("target_is"), "id": t.get("id"), "window_at": t.get("window_at"),
+                   "group": t.get("group"), "offset": (r >> 9) & 0x1FFFF, "whole_field": bool(r & 1),
+                   "off_zero": bool(r & 4)}
+            if all(row.get(k) == v for k, v in want.items()):
+                out.append(row)
+        return out
+    copies = scan.get("phase_copies") or [0] * 16
+    once = scan.get("phase_once") or [0] * 16
+    far = [0, 1, 6, 8, 10, 11, 12, 13]
+    need(all(c >= 30 for c in copies[:14]) and all(once[k] >= 1 for k in far) and
+         all(once[k] == 0 for k in range(15) if k not in far) and scan.get("phase_late") == [0] * 16,
+         "the scan's copies by phase: %s once %s late %s" % (copies, once, scan.get("phase_late")), failures)
+    # (The fake game's roster is a small object: its later windows hold whatever lies after it, and are not asked
+    # about. In the roster's own bytes one field fits each.)
+    need(fits("summoned", id=1006, group=4, window_at=0, offset=0x50, whole_field=True, off_zero=True) and
+         len([r for r in fits("summoned", window_at=0, whole_field=True) if r["offset"] < 0x58]) == 1,
+         "the summon in the roster: %s" % fits("summoned", window_at=0)[:6], failures)
+    need(fits("invaded", id=1006, group=4, window_at=0, offset=0x38, whole_field=True) and
+         len([r for r in fits("invaded", window_at=0, whole_field=True) if r["offset"] < 0x58]) == 1,
+         "the invader in the roster: %s" % fits("invaded", window_at=0)[:6], failures)
+    need(fits("talking", id=1010, offset=0x1C, whole_field=True, off_zero=True) and
+         fits("talking", id=1010, offset=0x30, whole_field=True, off_zero=True) and
+         patterns["talking"]["whole_fits"] <= 4,
+         "the talk in the menu desk: %s" % fits("talking")[:6], failures)
+    need(fits("mounted", target_is="player", offset=0x68, whole_field=True, off_zero=True),
+         "the mount's state: %s" % fits("mounted")[:6], failures)
+    text = open(report).read()
+    need("4242" not in text, "the talk's id is written in the report", failures)
+    size = os.path.getsize(report)
+    need(size < 1024 * 1024, "the report: %d bytes" % size, failures)
+    failures += any_line(result, "LAUNCHER", "read", report="lodestar-found.json", lint="clean")
+    need(not [e for e in result.events("ELDENNET", "read") if e.get("report") in ("refused", "lost")],
+         "the round could not write its report at some time", failures)
+    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round") + no_store(result)
+    failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
+    return failures + ready_no_call(result) + en_log_is_clean(result)
+
+
+case("launcher-eldennet-read-sets", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
+                                             "--read", "--read-plan", "8", "--read-pace-s", "8"] +
+     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
+          "--wide-leads", "--camera-follow", "--cam-turn", "32,37", "--cam-look", "41,45",
+          "--walk-from-s", "49", "--walk-to-s", "53", "--summon-span", "58,75", "--mount-spans", "91,106",
+          "--talk-spans", "115,131,139,155", "--invader-span", "164,182",
+          "--retitle-at-s", "196", "--retitle-for-s", "100", frames=13000),
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=540,
+     # A task of eight seconds takes the launcher some 8.1, so the fifteen marks come, in the fake game's seconds
+     # of the world, at about 5.6, 21.8, 29.9, 38.0, 46.2, 54.3, 62.4, 70.5, 78.6, 86.7, 94.8, 119.1, 143.5, 167.8
+     # and 175.9, and up to a second and a half later. The camera turns from 32 to 37, looks up and down from 41
+     # to 45, and the player walks from 49 to 53: each well inside its span. The sixth character is a summon from
+     # 58 to 75 (through the seventh phase's copies, gone before the ninth's); the player is mounted from 91 to
+     # 106; the talks run from 115 to 131 and from 139 to 155; the seventh character is an invader, and stands in
+     # the set of players, from 164 to 182.
+     prepare=install_eldennet(None, probe=True, gal_change=read_state_gal, then=with_saves),
+     check=check_read_sets,
+     what="the twenty-sixth round: the camera read through the layout over its four steps, a summon and an invader "
+          "told by the roster's whole object copied as windows, the set of players looked at, two talks, with "
+          "forty characters near")
+
+
+def read_talk_gal(gal):
+    """The talk's gal/: the read round's, with a table of names for the bits of the menus' open kinds, as the game's
+    layout has one. The fake game's bit for a spoken line is another than the game's: the round is to take it from
+    the table."""
+    read_state_gal(gal)
+    layout = os.path.join(gal, "layouts", "fakegame.toml")
+    with open(layout) as f:
+        text = f.read()
+    kinds = 'open_kinds = { off = 0x1C, ty = "u32", group = "ui" }'
+    assert kinds in text, "the layout's open_kinds was not found"
+    text = text.replace(kinds, kinds.replace(' }', ', bits = "open_kinds" }'))
+    with open(layout, "w") as f:
+        f.write(text + '\n[bits.open_kinds.values]\n64 = "talk"\n512 = "subtitle"\n')
+
+
+def check_read_talk(result):
+    """The talk (--read-plan 9; the twenty-seventh read-only round): twenty-five tasks and twelve marks, with forty
+    characters near. Three talks, the first and the third with one NPC and the second with another, the third with
+    no text on screen; a summon for a while, listed behind a word of the roster; an invader. The talk's watch tells
+    the number at the talk's place, matches it with a near character's entity id, and finds where the line's text
+    lies and how long it is; the look at the roster's other lists finds the summon and the invader, and tells two
+    words by their values; the scan by phases sets each state against the stands at its own spot."""
+    failures = any_line(result, "LAUNCHER", "tasks", count=25, plan=9)
+    failures += any_line(result, "ELDENNET", "read", stage="plan", plan=9, known=1)
+    failures += any_line(result, "ELDENNET", "read", stage="phase_scan", made=1, player=1, statics=0)
+    failures += any_line(result, "ELDENNET", "read", stage="field_watch", made=1, fields=9)
+    failures += any_line(result, "ELDENNET", "read", stage="talk", made=1, line_bit=1)
+    failures += any_line(result, "ELDENNET", "read", stage="sets", camera=1, players=1, lists=1, talk=1)
+    failures += any_line(result, "ELDENNET", "read", stage="gathered", word=0x555555, mark=12)
+    need(not [e for e in result.events("ELDENNET", "read") if e.get("stage") == "voice"],
+         "the voice's parts were made in the talk's plan", failures)
+    failures += any_line(result, "LAUNCHER", "gathered", word=0x555555)
+    failures += any_line(result, "LAUNCHER", "gathered", line=1, usable=1, report_failed=0)
+    said = {}
+    for e in result.events("ELDENNET", "read"):
+        if e.get("stage") != "gathered":
+            continue
+        word = int(e.get("word", "0"))
+        for mark in range(1, 13):
+            verdict = (word >> (2 * (mark - 1))) & 3
+            if verdict != 0:
+                need(said.setdefault(mark, verdict) == verdict,
+                     "the verdict on mark %d changed from %d to %d" % (mark, said.get(mark), verdict), failures)
+    folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
+    report = os.path.join(folder, "lodestar-found.json")
+    if not os.path.exists(report):
+        return failures + ["no lodestar-found.json in the probe folder"]
+    code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
+    need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
+    with open(report) as f:
+        d = json.load(f)
+    need(d["report"] == "lodestar" and d["schema"] == 29,
+         "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
+    zero = [0] * 16
+    # The talk's number: two values, entity ids of near characters; the first in the first talk and the third,
+    # the second in the second talk; nothing between the talks.
+    talk = d.get("talk") or {}
+    tby = {k: talk.get(k) or zero for k in ("talk_looks_by", "subtitle_by", "number_by", "near_known_by",
+                                             "as_handle_by", "as_handle_half_by", "as_entity_by", "as_param_by",
+                                             "text_searches_by")}
+    numbers = talk.get("talk_numbers") or []
+    need(len(numbers) == 2 and all(20000 < n["kind_value"] < 20100 for n in numbers) and
+         numbers[0]["kind_value"] != numbers[1]["kind_value"] and talk.get("numbers_more") == 0,
+         "the talk's numbers: %s" % [(n["kind_value"], n["sightings_by"]) for n in numbers], failures)
+    if len(numbers) == 2:
+        a, b = numbers[0]["sightings_by"], numbers[1]["sightings_by"]
+        need(a[2] >= 30 and a[6] >= 30 and sum(a[3:5]) == 0 and b[4] >= 30 and b[2] == 0 and b[6] == 0 and
+             sum(a[7:]) + sum(b[7:]) == 0 and a[0] + b[0] == 0,
+             "the talk's numbers by span: %s, %s" % (a, b), failures)
+    need(all(tby["as_entity_by"][k] == tby["near_known_by"][k] and tby["near_known_by"][k] >= 20 for k in (2, 4, 6)) and
+         sum(tby["as_param_by"]) == 0 and sum(tby["as_handle_by"]) == 0 and sum(tby["as_handle_half_by"]) == 0,
+         "the number against the near characters' ids: known %s entity %s param %s handle %s" % (
+             tby["near_known_by"], tby["as_entity_by"], tby["as_param_by"], tby["as_handle_by"]), failures)
+    # The line's bit, by the layout's own name for it: in the three talks' spans and never outside a talk; the
+    # search for the text ran only then.
+    need(tby["subtitle_by"][2] >= 25 and tby["subtitle_by"][4] >= 25 and tby["subtitle_by"][6] >= 25 and
+         tby["subtitle_by"][0] == 0 and sum(tby["subtitle_by"][7:]) == 0 and tby["text_searches_by"][2] >= 4 and
+         tby["text_searches_by"][4] >= 4 and tby["text_searches_by"][6] >= 4 and tby["text_searches_by"][0] == 0 and
+         sum(tby["text_searches_by"][7:]) == 0 and sum(talk.get("text_searches_marked_by") or [1]) == 0 and
+         talk.get("long_reads") == 0 and talk.get("objects_copied", 0) >= 1 and talk.get("deep_objects", 0) >= 1,
+         "the line's bit %s and the searches %s (objects %s, deep %s)" % (
+             tby["subtitle_by"], tby["text_searches_by"], talk.get("objects_copied"), talk.get("deep_objects")), failures)
+    # The line's place: behind the pane's pointer, four lengths over the two talks with text, nothing in the third.
+    need(talk.get("text_searches_held") == 0 and sum(talk.get("text_searches_held_by") or [1]) == 0,
+         "the searches held back before the name's length was known: %s" % talk.get("text_searches_held"), failures)
+    places = talk.get("text_places") or []
+    spoken = [t for t in places if t["depth"] == 2 and t["via_word"] == 0xA0 and t["inner"] == 0x20 and t["offset"] == 0]
+    need(len(spoken) == 1 and places and places[0] is spoken[0] and
+         set(spoken[0]["lengths"]) >= {28, 27, 25, 16} and len(spoken[0]["lengths"]) <= 6 and
+         spoken[0]["length_changes"] >= 3 and spoken[0]["sightings_by"][2] >= 3 and
+         spoken[0]["sightings_by"][4] >= 3 and spoken[0]["sightings_by"][5] == 0 and
+         spoken[0]["sightings_by"][6] == 0 and spoken[0]["length_by"][2] == 27 and spoken[0]["length_by"][4] == 16,
+         "the line's place: %s" % (spoken or places[:3]), failures)
+    label = [t for t in places if t["depth"] == 1 and t["via_word"] == 0xA0 and t["offset"] == 0x40]
+    need(len(label) == 1 and label[0]["lengths"] == [] and sum(label[0]["length_by"]) == 0 and
+         label[0]["length_changes"] == 0 and label[0]["sightings_by"][6] >= 4,
+         "the pane's label: %s" % label, failures)
+    # The roster's other lists: the list behind 0x58 holds the summon over its span and the invader over its own;
+    # the main player's own word leads straight to a character; the two words by their values.
+    lists = d.get("lists_seek") or {}
+    by_word = {t["word"]: t for t in lists.get("other_lists") or []}
+    held = by_word.get(0x58) or {}
+    kinds = {k["kind_value"]: k["sightings_by"] for k in held.get("list_kinds") or []}
+    need(lists.get("passes", 0) >= 60 and lists.get("absent") == 0 and sorted(kinds) == [8, 19] and
+         kinds[19][8] >= 3 and sum(kinds[19][:7]) + sum(kinds[19][9:]) == 0 and
+         kinds[8][11] >= 2 and sum(kinds[8][:10]) == 0 and held.get("list_places") == [0, 16] and
+         sum(held.get("self_by") or zero) == 0 and sum(held.get("direct_by") or zero) == 0,
+         "the list behind 0x58: kinds %s places %s" % (kinds, held.get("list_places")), failures)
+    own = by_word.get(0x40) or {}
+    need(own and own.get("direct_by") == own.get("listed_looks_by") and sum(own.get("entries_by") or zero) == 0 and
+         (own.get("direct_by") or zero)[8] >= 3,
+         "the main player's own word: %s" % own, failures)
+    values = {v["word"]: {k["kind_value"]: k["sightings_by"] for k in v["value_kinds"]}
+              for v in lists.get("word_values") or []}
+    va, vb = values.get(0x100) or {}, values.get(0x118) or {}
+    need(sorted(va) == [2, 64] and sorted(vb) == [4, 5] and va[2][8] >= 3 and vb[5][8] >= 3 and
+         sum(va[2][:7]) + sum(va[2][9:]) == 0 and va[64][6] >= 2 and va[64][9] >= 2 and vb[4][9] >= 2,
+         "the two words by their values: %s" % values, failures)
+    # The reader: the camera's counts by span beside the totals; the near characters' types by value.
+    cam = d.get("camera_read") or {}
+    need(cam.get("seek_looks", 0) >= 140 and sum(cam.get("shaped_by") or zero) == cam.get("shaped") and
+         sum(cam.get("near_player_by") or zero) == cam.get("near_player") and
+         sum(cam.get("towards_by") or zero) == cam.get("towards") and sum(cam.get("fov_changes_by") or [1]) == 0,
+         "the camera's counts by span: %s" % {k: cam.get(k) for k in (
+             "seek_looks", "shaped", "shaped_by", "near_player_by", "towards_by", "fov_changes_by")}, failures)
+    near = {k["kind_value"]: k["sightings_by"] for k in d.get("near_kinds") or []}
+    need(sorted(near) == [5, 8, 19] and near[19][8] >= 2 and near[8][11] >= 1 and "handle_seek" not in d,
+         "the near characters' types: %s" % near, failures)
+    # The scan by phases: the named objects and the player in every phase; the roster's whole object as windows
+    # from the spirit's spot on; each state against the stands at its own spot.
+    scan = d.get("phase_scan") or {"patterns": [], "phase_targets": [], "phase_copies": [], "phase_once": []}
+    targets = scan["phase_targets"]
+    patterns = {p["phase_pattern"]: p for p in scan["patterns"]}
+
+    def fits(word, **want):
+        out = []
+        for r in (patterns.get(word) or {}).get("fit_rows", []):
+            t = targets[r >> 26] if (r >> 26) < len(targets) else {}
+            row = {"target_is": t.get("target_is"), "id": t.get("id"), "window_at": t.get("window_at"),
+                   "group": t.get("group"), "offset": (r >> 9) & 0x1FFFF, "whole_field": bool(r & 1),
+                   "off_zero": bool(r & 4)}
+            if all(row.get(k) == v for k, v in want.items()):
+                out.append(row)
+        return out
+    copies = scan.get("phase_copies") or zero
+    once = scan.get("phase_once") or zero
+    far = [6, 7, 8, 9, 10]
+    need(all(c >= 30 for c in copies[:11]) and all(once[k] >= 1 for k in far) and
+         all(once[k] == 0 for k in range(16) if k not in far) and scan.get("phase_late") == zero,
+         "the scan's copies by phase: %s once %s late %s" % (copies, once, scan.get("phase_late")), failures)
+    need(all(fits("summoned", id=1006, group=4, window_at=0, offset=o, whole_field=True) for o in (0x50, 0x100, 0x118)),
+         "the summon in the roster: %s" % fits("summoned", window_at=0)[:8], failures)
+    need(fits("invaded", id=1006, group=4, window_at=0, offset=0x38, whole_field=True),
+         "the invader in the roster: %s" % fits("invaded", window_at=0)[:8], failures)
+    need(fits("talking", id=1010, offset=0x30, whole_field=True, off_zero=True) and fits("talking", id=1010, offset=0x1C),
+         "the talk in the menu desk: %s" % fits("talking")[:8], failures)
+    first = fits("talking_to_first", id=1010)
+    need([r for r in first if r["offset"] == 0x90 and r["whole_field"]] and all(r["whole_field"] for r in first),
+         "who is spoken to, in the menu desk: %s" % first[:8], failures)
+    text = open(report).read()
+    need("4242" not in text, "the talk's id is written in the report", failures)
+    # No word of the fake game's spoken lines, of its label or of its player's name: in the report, in the table,
+    # or in anything the launcher, the DLL or the fake game's status said.
+    said = text + "\n".join(result.lines)
+    table = os.path.join(os.path.dirname(report), "lodestar-table.toml")
+    if os.path.exists(table):
+        said += open(table).read()
+    for word in ("keeps well", "tonight", "excuses", "is it not", "stairs", "Wanderer"):
+        need(word.lower() not in said.lower(), "a word of the game's text is written: %s" % word, failures)
+    size = os.path.getsize(report)
+    need(size < 1024 * 1024, "the report: %d bytes" % size, failures)
+    failures += any_line(result, "LAUNCHER", "read", report="lodestar-found.json", lint="clean")
+    need(not [e for e in result.events("ELDENNET", "read") if e.get("report") in ("refused", "lost")],
+         "the round could not write its report at some time", failures)
+    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round") + no_store(result)
+    failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
+    return failures + ready_no_call(result) + en_log_is_clean(result)
+
+
+case("launcher-eldennet-read-talk", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
+                                             "--read", "--read-plan", "9", "--read-pace-s", "8"] +
+     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
+          "--wide-leads", "--camera-follow", "--talk-spans", "19,36,51,68,83,100", "--talk-lines", "--talk-mute", "3",
+          "--far-lists", "--summon-span", "124,140", "--invader-span", "173,194",
+          "--retitle-at-s", "204", "--retitle-for-s", "100", frames=13500),
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=560,
+     # A task of eight seconds takes the launcher some 8.1, so the twelve marks come, in the fake game's seconds of
+     # the world, at about 5.6, 21.8, 38.0, 54.2, 70.4, 86.6, 110.9, 127.1, 143.3, 159.5, 175.7 and 183.8, and up to
+     # a second and a half later. The talks run from 19 to 36, from 51 to 68 and from 83 to 100, a line spoken up
+     # to two seconds before each one's end: each is on at its mark and through its phase's copies, and over
+     # before the stand after it is copied. The sixth character is a summon from 124 to 140 (not yet at the sixth
+     # phase's copies, through the seventh's, gone before the eighth's); the seventh is an invader from 173 to 194
+     # (after the ninth phase's copies).
+     prepare=install_eldennet(None, probe=True, gal_change=read_talk_gal, then=with_saves),
+     check=check_read_talk,
+     what="the twenty-seventh round: three talks with two NPCs, the talk's number told and matched with a near "
+          "character's id, the spoken line's place and length found with no word of it kept, a summon and an "
+          "invader found in the roster's other lists, each state set against the stands at its own spot")
+
+
+def read_voice_gal(gal):
+    """The voice's gal/: the talk's, with the hold's bit named beside the subtitle's, the subtitle's state placed in
+    the menus' object, and the list of the summoned bound as the game's layout binds it, all at the fake game's own
+    places (other ones than the game's: the round is to take them from the layout)."""
+    read_talk_gal(gal)
+    layout = os.path.join(gal, "layouts", "fakegame.toml")
+    with open(layout) as f:
+        text = f.read()
+
+    def change(old, new):
+        assert text.count(old) == 1, "the layout's %r was not found once" % old[:40]
+        return text.replace(old, new)
+    text = change('512 = "subtitle"\n', '512 = "subtitle"\n2048 = "held"\n')
+    kinds = 'open_kinds = { off = 0x1C, ty = "u32", group = "ui", bits = "open_kinds" }'
+    text = change(kinds, kinds + ', subtitle_talk = { off = 0x94, ty = "u8", group = "ui" }, '
+                  'subtitle_event = { off = 0x95, ty = "u8", group = "ui" }')
+    text = change('singleton = "MenuDesk"\ncopy_size = 0x20\n', 'singleton = "MenuDesk"\ncopy_size = 0x100\n')
+    main = 'main_player = { off = 0x40, ty = "ptr", group = "world" }\n'
+    text = change(main, main + 'summon_list = { off = 0x58, ty = "ptr", far = true, group = "world" }\n'
+                  'summon_groups = { off = 0x100, ty = "u32", far = true, group = "world" }\n'
+                  'summon_count = { off = 0x118, ty = "u32", far = true, group = "world" }\n')
+    with open(layout, "w") as f:
+        f.write(text + '\n[class.summons]\ncopy_size = 0x40\nstatus = "lead"\n[class.summons.fields]\n'
+                'head = { off = 0x0, ty = "ptr", group = "world" }\n'
+                'slots = { off = 0x10, ty = "array", elem = "summon_slot", len = 3, stride = 0x10, group = "world" }\n'
+                '\n[class.summon_slot]\nstride = 0x10\n[class.summon_slot.fields]\n'
+                'chr = { off = 0x0, ty = "ptr", group = "world" }\n')
+
+
+VOICE_LONG = 159  # the fake game's long line, in characters (world.cpp)
+
+
+def check_read_voice(result):
+    """The voice (--read-plan 10; the twenty-eighth read-only round): twenty-five tasks and fifteen marks, with forty
+    characters near. Five talks, each between the tester's two marks: with one NPC, with another, with the first
+    again, and then one with each with the subtitles off. The follow sorts its looks by the subtitle's state and by
+    the marks: it finds the bit that stands while a line is spoken and counts it through the talks without
+    subtitles, and finds who is spoken to as a near character's id. The talk's watch searches for text through the
+    talks without subtitles too, and reads a text that ran past its copy once more. Then two spirits, read through
+    the layout by EldenNet's reader. No survey, no scan by phases, no sheet scan."""
+    failures = any_line(result, "LAUNCHER", "tasks", count=25, plan=10)
+    failures += any_line(result, "ELDENNET", "read", stage="plan", plan=10, known=1)
+    failures += any_line(result, "ELDENNET", "read", stage="field_watch", made=1, fields=3, player=0)
+    failures += any_line(result, "ELDENNET", "read", stage="voice", talk=1, subtitle_bit=1, held_bit=1, follow=1)
+    failures += any_line(result, "ELDENNET", "read", stage="gathered", word=0x15555555, mark=15)
+    failures += any_line(result, "LAUNCHER", "gathered", word=0x15555555)
+    failures += any_line(result, "LAUNCHER", "gathered", line=1, usable=1, report_failed=0)
+    stages = {e.get("stage") for e in result.events("ELDENNET", "read")}
+    need(not stages & {"phase_scan", "sets", "talk", "survey", "sheet", "seeks", "stay_ways"},
+         "parts of other plans were made: %s" % sorted(stages), failures)
+    said = {}
+    for e in result.events("ELDENNET", "read"):
+        if e.get("stage") != "gathered":
+            continue
+        word = int(e.get("word", "0"))
+        for mark in range(1, 16):
+            verdict = (word >> (2 * (mark - 1))) & 3
+            if verdict != 0:
+                need(said.setdefault(mark, verdict) == verdict,
+                     "the verdict on mark %d changed from %d to %d" % (mark, said.get(mark), verdict), failures)
+    folder = os.path.join(result.paths["appdata"], "EldenNet", "probe")
+    report = os.path.join(folder, "lodestar-found.json")
+    if not os.path.exists(report):
+        return failures + ["no lodestar-found.json in the probe folder"]
+    code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
+    need(code == 0, "lint --report lodestar-found.json: exit %s %s" % (code, out[-400:]), failures)
+    with open(report) as f:
+        d = json.load(f)
+    need(d["report"] == "lodestar" and d["schema"] == 29,
+         "the report's kind: %s %s" % (d.get("report"), d.get("schema")), failures)
+    need(not [k for k in ("phase_scan", "survey", "sheet", "lists_seek", "player_set", "camera_read", "ride_states")
+              if k in d], "the report holds parts of other plans: %s" % sorted(d), failures)
+    cost = d.get("cost") or {}
+    need(cost.get("reader_busy_ms", 0) > 0 and cost.get("session_s", 0) >= 150, "the round's cost: %s" % cost, failures)
+    zero = [0] * 16
+    talks, stands, muted = (2, 4, 6, 8, 10), (3, 5, 7, 9, 11), (8, 10)
+    # The talk's watch: the subtitle's bit in the three talks with subtitles and never in the two without; a search
+    # for text in every talk, in the two without by the tester's marks alone.
+    talk = d.get("talk") or {}
+    tby = {k: talk.get(k) or zero for k in ("talk_looks_by", "subtitle_by", "text_searches_by",
+                                             "text_searches_marked_by")}
+    need(all(tby["subtitle_by"][k] >= 12 for k in (2, 4, 6)) and sum(tby["subtitle_by"][7:]) == 0 and
+         tby["subtitle_by"][0] == 0, "the subtitle's bit by span: %s" % tby["subtitle_by"], failures)
+    need(all(tby["text_searches_by"][k] >= 2 for k in talks) and
+         all(tby["text_searches_marked_by"][k] >= 2 for k in muted) and
+         sum(tby["text_searches_marked_by"][:8]) == 0 and sum(tby["text_searches_by"][11:]) == 0 and
+         tby["text_searches_by"][0] == 0 and talk.get("text_searches_held") == 0,
+         "the searches by span: %s, by the marks alone %s" % (tby["text_searches_by"], tby["text_searches_marked_by"]),
+         failures)
+    # The line's place, with the long line's length by the longer read; the words as spoken, behind the pane's second
+    # pointer, in the talks without subtitles too.
+    places = talk.get("text_places") or []
+
+    def place(inner):
+        found = [t for t in places if t["depth"] == 2 and t["via_word"] == 0xA0 and t["inner"] == inner and
+                 t["offset"] == 0]
+        return found[0] if len(found) == 1 else None
+    shown, voiced = place(0x20), place(0x28)
+    need(shown is not None and set(shown["lengths"]) >= {28, 27, VOICE_LONG} and shown["long_reads"] >= 1 and
+         shown["long_cut"] == 0 and sum(shown["sightings_by"][7:]) == 0 and
+         128 not in shown["lengths"] and shown["to_end"] >= 1,
+         "the line's place: %s" % (shown or places[:3]), failures)
+    need(voiced is not None and set(voiced["lengths"]) >= {28, 27, VOICE_LONG} and
+         voiced["sightings_by"][8] >= 2 and voiced["sightings_by"][10] >= 2 and voiced["long_reads"] >= 1,
+         "the words as spoken: %s" % (voiced or places[:3]), failures)
+    need(talk.get("long_reads", 0) >= 2 and talk.get("long_cut") == 0 and talk.get("long_more") == 0,
+         "the longer reads: %s cut %s more %s" % (talk.get("long_reads"), talk.get("long_cut"), talk.get("long_more")),
+         failures)
+    # The follow: its looks in every span from the first to the last stand; each talk's looks marked, each stand's
+    # quiet ones; the subtitle's sides only before the first talk without subtitles.
+    follow = d.get("follow") or {}
+    fby = {k: follow.get(k) or zero for k in ("follow_looks_by", "subtitle_by", "talk_sign_by", "marked_by", "quiet_by")}
+    need(follow.get("follow_looks", 0) >= 220 and all(fby["follow_looks_by"][k] >= 10 for k in range(1, 12)) and
+         sum(fby["follow_looks_by"][12:]) == 0 and fby["follow_looks_by"][0] == 0 and
+         follow.get("mixed", 99) <= 12 and follow.get("absent") == 0,
+         "the follow's looks: %s mixed %s absent %s" % (fby["follow_looks_by"], follow.get("mixed"),
+                                                         follow.get("absent")), failures)
+    need(all(fby["marked_by"][k] >= 8 for k in talks) and sum(fby["marked_by"][k] for k in range(16) if k not in talks) == 0
+         and all(fby["quiet_by"][k] >= 8 for k in stands) and sum(fby["quiet_by"][k] for k in talks) == 0 and
+         sum(fby["subtitle_by"][8:]) == 0 and fby["subtitle_by"][2] >= 8 and
+         all(fby["talk_sign_by"][k] >= 8 for k in talks),
+         "the follow's sides: %s" % fby, failures)
+    targets = follow.get("follow_targets") or []
+    patterns = {p["follow_pattern"]: p for p in follow.get("follow_patterns") or []}
+
+    def fits(word, **want):
+        out = []
+        for r in (patterns.get(word) or {}).get("fit_rows", []):
+            t = targets[r >> 26] if (r >> 26) < len(targets) else {}
+            row = {"target_is": t.get("target_is"), "id": t.get("id"), "offset": (r >> 9) & 0x1FFFF,
+                   "bit": (r >> 4) & 31, "whole_field": bool(r & 1), "later": bool(r & 8)}
+            if all(row.get(k) == v for k, v in want.items()):
+                out.append(row)
+        return out
+    need(fits("subtitle", id=1010, offset=0x1C, bit=9, whole_field=False) and
+         fits("subtitle", id=1010, offset=0x98, whole_field=True) and not fits("subtitle", id=1010, offset=0x90),
+         "what goes with the subtitle, in the menu desk: %s" % fits("subtitle", id=1010)[:8], failures)
+    need(fits("talk_sign", id=1010, offset=0x30, whole_field=True) and fits("marked", id=1010, offset=0x30),
+         "what goes with the talk, in the menu desk: sign %s marked %s" % (
+             fits("talk_sign", id=1010)[:8], fits("marked", id=1010)[:8]), failures)
+    # Who is spoken to: the desk's number as a near character's entity id, the player's as half a handle, each with
+    # the two talks without subtitles agreeing.
+    partner = fits("partner")
+    need([r for r in partner if r["id"] == 1010 and r["offset"] == 0x90 and r["bit"] == 2 and r["later"]] and
+         [r for r in partner if r["target_is"] == "player" and r["offset"] == 0x7A0 and r["bit"] == 1 and r["later"]] and
+         len(partner) <= 6 and follow.get("near_kept", 0) >= 4,
+         "who is spoken to: %s (near kept %s)" % (partner[:8], follow.get("near_kept")), failures)
+    # What went with the subtitle, counted through the talks without: the bit that stands while a line is spoken was
+    # on in both; the subtitle's own bit never.
+    cands = follow.get("follow_candidates") or []
+
+    def cand(offset, bit):
+        found = [c for c in cands if c["target"] < len(targets) and targets[c["target"]].get("id") == 1010 and
+                 c["offset"] == offset and c["bit_of"] == bit]
+        return found[0] if found else None
+    spoken, own = cand(0x98, 32), cand(0x1C, 9)
+    need(follow.get("learned") is True and spoken is not None and own is not None and
+         all(spoken["on_by"][k] >= 6 for k in muted) and all(own["on_by"][k] == 0 and own["off_by"][k] >= 10 for k in muted)
+         and follow.get("candidates_more") == 0,
+         "the candidates through the talks without subtitles: spoken %s, the subtitle's bit %s (%d in all)" % (
+             spoken, own, len(cands)), failures)
+    # The summoned through the layout: the list in every look once the reader has it, a character at its start,
+    # two in its slots over the summon's span and none after, the two counts by their values, the types.
+    summons = d.get("summons") or {}
+    sby = {k: summons.get(k) or zero for k in ("frames_by", "list_by", "head_by", "slots_by", "most_by", "not_chr_by",
+                                                "refused_by", "near_by", "far_by")}
+    # (Before the first mark and after the last the fake game is not in its world for a while: left out.)
+    need(summons.get("frames", 0) >= 150 and sby["list_by"] == sby["frames_by"] and
+         sby["head_by"][1:15] == sby["frames_by"][1:15] and
+         sby["slots_by"][13] >= 8 and sby["most_by"][13] == 2 and sby["slots_by"][14] == 0 and sby["frames_by"][14] >= 5 and
+         sum(sby["slots_by"][:12]) == 0 and sum(sby["not_chr_by"][:15]) == 0 and sum(sby["refused_by"]) == 0 and
+         sby["near_by"][13] + sby["far_by"][13] >= 2 * sby["slots_by"][13] and "head_at_player_by" not in summons,
+         "the summoned by span: %s" % sby, failures)
+    groups = {k["kind_value"]: k["sightings_by"] for k in summons.get("summon_groups") or []}
+    counts = {k["kind_value"]: k["sightings_by"] for k in summons.get("summon_counts") or []}
+    heads = {k["kind_value"]: k["sightings_by"] for k in summons.get("head_kinds") or []}
+    slots = {k["kind_value"]: k["sightings_by"] for k in summons.get("slot_kinds") or []}
+    need(sorted(groups) == [0, 1, 2] and sorted(counts) == [0, 1, 3] and groups[2][13] >= 8 and counts[3][13] >= 8 and
+         groups[2][14] == 0 and counts[1][14] >= 5 and sum(groups[0][1:15]) + sum(counts[0][1:15]) == 0 and
+         sorted(heads) == [5] and sorted(slots) == [19] and slots[19][13] >= 16,
+         "the summoned by value: groups %s counts %s heads %s slots %s" % (groups, counts, heads, slots), failures)
+    # The subtitle's state through the layout: nothing, shown, shown before.
+    states = {k["kind_value"]: k["sightings_by"] for k in d.get("subtitle_talk_states") or []}
+    need(sorted(states) == [0, 1, 3] and states[3][2] >= 3 and sum(states[3][7:]) == 0 and states[1][8] >= 5 and
+         states[0][1] >= 5 and sum(states[0][3:]) == 0,
+         "the subtitle's states: %s" % states, failures)
+    text = open(report).read()
+    need("4242" not in text, "the talk's id is written in the report", failures)
+    said = text + "\n".join(result.lines)
+    table = os.path.join(os.path.dirname(report), "lodestar-table.toml")
+    if os.path.exists(table):
+        said += open(table).read()
+    for word in ("keeps well", "tonight", "excuses", "is it not", "stairs", "Wanderer", "lamp", "clerk", "dusk",
+                 "squint"):
+        need(word.lower() not in said.lower(), "a word of the game's text is written: %s" % word, failures)
+    size = os.path.getsize(report)
+    need(size < 1024 * 1024, "the report: %d bytes" % size, failures)
+    failures += any_line(result, "LAUNCHER", "read", report="lodestar-found.json", lint="clean")
+    need(not [e for e in result.events("ELDENNET", "read") if e.get("report") in ("refused", "lost")],
+         "the round could not write its report at some time", failures)
+    failures += any_line(result, "ELDENNET", "connect", skipped=1, why="read_round") + no_store(result)
+    failures += check_lines(("ELDENNET", "init", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(result)
+    return failures + ready_no_call(result) + en_log_is_clean(result)
+
+
+case("launcher-eldennet-read-voice", LBASE + ["--no-steam-check", "--game", "{game}", "--dll", "{eldennetdll}",
+                                              "--read", "--read-plan", "10", "--read-pace-s", "8"] +
+     game("--field-mirror", "--title-frames", "720", "--wide-sheet", "--big-tree", "30000", "--actors", "40",
+          "--wide-leads", "--camera-follow", "--talk-spans", "18,31,42,55,66,79,91,104,115,128", "--talk-lines",
+          "--talk-who", "0,1,0,0,1", "--talk-mutes", "4,5", "--voice", "--summon-span", "155,172",
+          "--retitle-at-s", "204", "--retitle-for-s", "100", frames=13500),
+     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=560,
+     # A task of eight seconds takes the launcher some 8.1, so the fifteen marks come, in the fake game's seconds of
+     # the world, at about 5.6, 21.8, 29.9, 46.1, 54.2, 70.4, 78.5, 94.7, 102.8, 119.0, 127.1, 143.3, 159.5, 175.7
+     # and 183.8, and up to a second and a half later. Each talk begins some four seconds before its first mark and
+     # ends within the two seconds either side of its second: on through every look the follow counts as the
+     # talk's, and over before the stand's looks begin, two seconds after that mark. The sixth and the eighth
+     # characters are summons from 155 to 172: in the last seconds before the thirteenth mark, as the tester's
+     # are, through most of its span, and gone before the fourteenth.
+     prepare=install_eldennet(None, probe=True, gal_change=read_voice_gal, then=with_saves),
+     check=check_read_voice,
+     what="the twenty-eighth round: five talks between the tester's own marks, two of them without subtitles; what "
+          "stands while a line is spoken found and counted through those two, who is spoken to found as a near "
+          "character's id, a long line's length by a longer read with no word of it kept, and two spirits read "
+          "through the layout")
 
 
 def report_in_the_way(paths):

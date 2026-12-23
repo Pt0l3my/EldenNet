@@ -1,0 +1,90 @@
+{
+  "format": "datapiler-job/1",
+  "id": "en-0056-map-alone",
+  "title": "The three maps, and nothing outside them",
+  "about": "Draws your game's three maps again from your game's own files, this time the map alone: no border, no stray squares, no shade round the underground maps. The underground is drawn at two more zoom levels, to see that its edge is clean there too. Before that it reads the characters of every map once more, as the reader is new, and measures where the edges of two of the maps lie, at every zoom level; both go into the job's log as numbers. The pictures stay on your PC. Nothing is read from Smithbox, and the game may be open or closed.",
+  "needs": "0.2.51",
+  "ops": [
+    {
+      "op": "index_places",
+      "as": "placed",
+      "maps": "all"
+    },
+    {
+      "op": "check_game_tiles",
+      "as": "s0_l2",
+      "sheet": 0,
+      "level": 2
+    },
+    {
+      "op": "check_game_tiles",
+      "as": "s0_l1",
+      "sheet": 0,
+      "level": 1
+    },
+    {
+      "op": "check_game_tiles",
+      "as": "s0_l0",
+      "sheet": 0,
+      "level": 0
+    },
+    {
+      "op": "check_game_tiles",
+      "as": "s10_l2",
+      "sheet": 10,
+      "level": 2
+    },
+    {
+      "op": "check_game_tiles",
+      "as": "s10_l1",
+      "sheet": 10,
+      "level": 1
+    },
+    {
+      "op": "check_game_tiles",
+      "as": "s10_l0",
+      "sheet": 10,
+      "level": 0
+    },
+    {
+      "op": "make_map_overview",
+      "name": "base-map",
+      "sheet": 0,
+      "level": 1,
+      "from": "game",
+      "shrink": 2
+    },
+    {
+      "op": "make_map_overview",
+      "name": "underground",
+      "sheet": 1,
+      "level": 1,
+      "from": "game",
+      "shrink": 2
+    },
+    {
+      "op": "make_map_overview",
+      "name": "expansion",
+      "sheet": 10,
+      "level": 1,
+      "from": "game",
+      "shrink": 2
+    },
+    {
+      "op": "make_map_overview",
+      "name": "underground-far",
+      "sheet": 1,
+      "level": 2,
+      "from": "game",
+      "shrink": 1
+    },
+    {
+      "op": "make_map_overview",
+      "name": "underground-near",
+      "sheet": 1,
+      "level": 0,
+      "from": "game",
+      "shrink": 4
+    }
+  ]
+}

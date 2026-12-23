@@ -44,6 +44,9 @@ import browser  # noqa: E402
 # AI › Requests (PAGES §4.6.2) over the title (the self-test's run and a model list: no cost reported) and over the
 # world (a conversation's replies before AI was paused: shown, by the fallback, not shown, timed out, failed, waiting,
 # a cost reported); Home over the world too (its Model calls card with the replies' text, and Pause AI on).
+# AI › Payloads (PAGES §4.6.2; O183) over the title (the self-test's two requests, the first row chosen: its JSON check,
+# a response format among its fields) and over the world (the first row chosen: a reply still streaming, its prompt
+# whole and its answer so far).
 # System › Performance (PAGES §4.6.7) over the title (every kind of step within C3's limits, the log empty) and over the
 # world (the reader's p99 over its limit: a warning; the log's entries); System › Traces over the title (no line yet:
 # the lines' tile alone and each section's own words) and over the world (a conversation's lines, the 90th percentile
@@ -59,6 +62,7 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
          ("characters.named", "title"), ("characters.named", "world"), ("characters.named", "starting"),
          ("content", "title"), ("content", "world"), ("content", "starting"), ("docs", "title"),
          ("tools.report", "title"), ("tools.report", "world"), ("ai.requests", "title"), ("ai.requests", "world"),
+         ("ai.payloads", "title"), ("ai.payloads", "world"),
          ("home", "world"), ("system.performance", "title"), ("system.performance", "world"),
          ("system.traces", "title"), ("system.traces", "world"), ("characters.playthrough", "title"),
          ("characters.playthrough", "world"), ("history.conversations", "title"), ("history.conversations", "world"),

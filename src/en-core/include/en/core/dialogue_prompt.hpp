@@ -16,11 +16,12 @@
 // (DESIGN §8.8; the told-name line of block 8 comes with memory, v0.3).
 //
 // Budgets (§7.3): each block's estimate against its cap; blocks 6 and 9 are trimmed to their caps (840 and 210), and
-// then, while the whole is over the 2,800 target: block 6's oldest first (the previous conversation's lines, then this
+// then, while the whole is over the 3,520 target: block 6's oldest first (the previous conversation's lines, then this
 // conversation's oldest exchanges, always keeping the last two), then block 9's nearby others (the last listed first).
 // Keepsakes (block 8) and block 7's topic lines sit between them (the lightest keepsake, then the last topic line;
-// block 7 is first trimmed to its own cap of 280, and its since-line, cue and `always` lines never are). Past the hard cap of 3,500 after
-// every trim the render is refused (OverCap). The other blocks are never trimmed; one over its cap is reported, not
+// block 7 is first trimmed to its own cap of 1,000, and its since-line, cue and `always` lines never are). Past the
+// hard cap of 4,220 after every trim the render is refused (OverCap). The other blocks are never trimmed; one over
+// its cap is reported, not
 // refused. Block 2 is checked whole when the pack loads instead (WHY§388; speech_content.hpp): past its 120 an error for
 // shipped and test content, a warning for the player's own files. Block 11 carries one tic note at most, the newest.
 // An own-initiative line (DialogueContext::unasked, v0.4) renders nothing for block 10 and the optional part
@@ -69,21 +70,22 @@ inline constexpr std::array<BlockSpec, kBlockCount> kBlocks = {{
     {Block::Contract, "05", 110},
     {Block::Standing, "05b", 200},
     {Block::History, "06", 840},  // 900 in NPC §7.3 until O181: block 11's Recall ask took 60 of it
-    {Block::Knowledge, "07", 280},
+    {Block::Knowledge, "07", 1000},  // 280 until O204 (2026-12-06): room for the pick's ten lines, to trim back later
     {Block::Tarnished, "08", 450},
     {Block::Scene, "09", 210},
     {Block::Recap, "10", 120},
     {Block::Task, "11", 130},  // 40, then 70 (WHY§388): the Recall ask (O181), the ask, one tic note and a reminder
 }};
-inline constexpr std::uint32_t kPromptTarget = 2800;
-inline constexpr std::uint32_t kPromptHardCap = 3500;
-// The caps' sum stays within the hard cap (NPC §4.5; 3,490 since WHY§388, and still since O181).
+// 2,800 and 3,500 until O204: each rose by block 7's 720, so the wider block trims no history sooner.
+inline constexpr std::uint32_t kPromptTarget = 3520;
+inline constexpr std::uint32_t kPromptHardCap = 4220;
+// The caps' sum stays within the hard cap (NPC §4.5; 3,490 since WHY§388 and O181, 4,210 since O204).
 inline constexpr std::uint32_t kBlockCapsSum = [] {
   std::uint32_t sum = 0;
   for (const BlockSpec& b : kBlocks) sum += b.cap;
   return sum;
 }();
-static_assert(kBlockCapsSum == 3490 && kBlockCapsSum <= kPromptHardCap);
+static_assert(kBlockCapsSum == 4210 && kBlockCapsSum <= kPromptHardCap);
 inline constexpr std::size_t kKeptExchanges = 2;
 inline constexpr std::array<std::string_view, 5> kRegisters = {"archaic-regal", "formal", "colloquial", "broken",
                                                                "chant"};

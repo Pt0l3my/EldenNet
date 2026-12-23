@@ -105,6 +105,44 @@ TEST_CASE("dialogue: a first-token timeout goes to the fallback model once") {
   CHECK(r2.total == Millis(12000));
 }
 
+TEST_CASE("each attempt's body reaches the sink exactly as it went out, before the attempt; the reasoning is kept") {
+  // AI › Payloads (O183): the client's own serialised body, told with the attempt's place, and no key in it.
+  class BodySink final : public StreamSink {
+   public:
+    void on_delta(std::string_view) override {}
+    void on_attempt(const AttemptInfo& a) override { order.push_back("attempt " + a.model); }
+    void on_body(std::size_t attempt, const AttemptInfo& a, std::string_view body) override {
+      order.push_back("body " + a.model);
+      places.push_back(attempt);
+      bodies.emplace_back(body);
+    }
+    std::vector<std::string> order;
+    std::vector<std::size_t> places;
+    std::vector<std::string> bodies;
+  };
+  Rig rig;
+  rig.server->script("model-a", hang());
+  const json plan{{"choices", {{{"delta", {{"reasoning", "an invented plan"}}}}}}};
+  rig.server->script("model-b", sse_raw({{Millis(100), sse_data(plan)},
+                                         {Millis(120), sse_data(delta_chunk("Late, but here."))},
+                                         {Millis(140), "data: [DONE]\n\n"}},
+                                        Millis(160)));
+  BodySink sink;
+  const ChatResult r = rig.chat("dialogue", Purpose::OwnInitiative, &sink);
+  REQUIRE(r.ok());
+  CHECK(r.reasoning == "an invented plan");
+  CHECK(r.raw_text == "Late, but here.");
+  CHECK(sink.order == std::vector<std::string>{"body model-a", "attempt model-a", "body model-b", "attempt model-b"});
+  CHECK(sink.places == std::vector<std::size_t>{0, 1});
+  const auto requests = rig.server->requests();
+  REQUIRE(requests.size() == 2);
+  REQUIRE(sink.bodies.size() == 2);
+  for (std::size_t i = 0; i < 2; ++i) {
+    CHECK(json::parse(sink.bodies[i]) == requests[i].body);  // the very body the server received
+    CHECK(sink.bodies[i].find("invented-test-key") == std::string::npos);
+  }
+}
+
 TEST_CASE("a late cloud reply gets a backup at 2.5 s, and the first to stream is kept") {
   Rig rig;
   rig.server->script("model-a", hang());

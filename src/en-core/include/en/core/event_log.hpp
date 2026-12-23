@@ -59,6 +59,9 @@ struct Commit {
   // end's `shown_context` (the world items and lines shown, as JSON) and `known` (the persona's known items with their
   // certainties, as JSON pairs, when the conversation had a flag frame).
   std::string cue;
+  // An NpcSaid's turn keys (O202; MEM §2.3): the subject keys its reply's knowledge pick resolved, stored as the
+  // payload's `keys`; the memory job gives them to the reply's line and to the Tarnished's line it answers.
+  std::vector<std::string> keys;
   std::string shown_context;
   std::optional<std::string> known;
   // An NpcSaid with no conversation (a persona's own line or bark; v0.4 slice 4): its spoken key ("greet_player",

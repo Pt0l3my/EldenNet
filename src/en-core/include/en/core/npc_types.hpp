@@ -49,7 +49,7 @@ struct NpcType {
   std::string id;     // "creature:troll", "card:godrick_soldier", "boss", "mount", ...
   std::string label;  // our own words
   NpcKind kind = NpcKind::Unknown;
-  std::map<std::string, std::string, std::less<>> tags;  // race, faction, ... (leads)
+  std::map<std::string, std::string, std::less<>> tags;  // race, faction: words of the file's [tags] (leads)
   TypeMatch match;
   std::size_t line = 0;
 
@@ -74,6 +74,30 @@ struct AllowSlots {
   NpcKind kind = NpcKind::Unknown;
 
   friend bool operator==(const AllowSlots&, const AllowSlots&) = default;
+};
+
+// identity/types.toml's `[tags]` (O193): the words a `race` or a `faction` tag may take, each a list of distinct words.
+// The one reader of that table: TypeTable reads its own through it, and the knowledge model reads it alone (proposal
+// 0009: its `race:` and `faction:` selectors and [[belongs.also]] rows), so both check against the same words.
+class TagWords {
+ public:
+  TagWords() = default;
+  // Moves that never throw, as TypeTable's (MSVC's map).
+  TagWords(const TagWords&) = default;
+  TagWords& operator=(const TagWords&) = default;
+  TagWords(TagWords&&) noexcept = default;
+  TagWords& operator=(TagWords&&) noexcept = default;
+  ~TagWords() = default;
+  // The catalogue file's [tags] alone: its errors are the file's TOML and [tags]' own, never the rest's (TypeTable
+  // reports those). A file with no [tags] gives no words.
+  [[nodiscard]] static proto::Expected<TagWords, std::vector<ContentError>> parse(const ContentFile& file);
+
+  [[nodiscard]] bool has(std::string_view key, std::string_view word) const noexcept;
+  [[nodiscard]] std::span<const std::string> words(std::string_view key) const noexcept;  // empty when none
+
+ private:
+  friend class TypeTable;
+  std::map<std::string, std::vector<std::string>, std::less<>> words_;
 };
 
 class TypeTable {
@@ -107,9 +131,14 @@ class TypeTable {
   // row, or its own when no record covers it.
   [[nodiscard]] std::uint32_t boss_family(std::uint32_t param) const noexcept;
   [[nodiscard]] std::uint32_t named_family(std::uint32_t param) const noexcept;
+  // The catalogue's words for tags (its `[tags]`: `race` and `faction`, each a list of words; O193). A type's tags and
+  // a persona's are among them, so the settings page can group named characters with the types.
+  [[nodiscard]] bool tag_word(std::string_view key, std::string_view word) const noexcept;
+  [[nodiscard]] const TagWords& tag_words() const noexcept { return tag_words_; }
 
  private:
   std::vector<NpcType> types_;
+  TagWords tag_words_;
   std::map<std::string, AllowSet, std::less<>> shipped_;
   std::vector<ScriptedRecord> bosses_;
   std::vector<ScriptedRecord> named_;

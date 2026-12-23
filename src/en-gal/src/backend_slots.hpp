@@ -36,6 +36,7 @@ enum : std::size_t {
   kRenderChr,
   kRenderParts,
   kRenderMotion,
+  kSummons,
   kCount
 };
 

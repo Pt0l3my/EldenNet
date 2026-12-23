@@ -142,7 +142,67 @@ std::optional<bool> level(const AllowSet& set, Allow key, std::optional<Reaction
   return set.keys[static_cast<std::size_t>(key)];
 }
 
+// The catalogue's [tags] (O193): `race` and `faction`, each a list of distinct words. A key or a list in error is
+// reported and left out; the rest are kept.
+std::map<std::string, std::vector<std::string>, std::less<>> read_tags(const toml::node& v, Checker& check) {
+  std::map<std::string, std::vector<std::string>, std::less<>> out;
+  const auto* tw = v.as_table();
+  if (tw == nullptr) {
+    check.error(v, "tags", "must be a table of word lists");
+    return out;
+  }
+  for (auto&& [wk, wv] : *tw) {
+    const std::string name(wk.str());
+    if (name != "race" && name != "faction") {
+      check.error(wv, "tags", "has an unknown key " + shown(name));
+      continue;
+    }
+    const auto* list = wv.as_array();
+    std::vector<std::string> words;
+    bool ok = list != nullptr;
+    if (ok) {
+      for (const toml::node& n : *list) {
+        const auto* w = n.as_string();
+        if (w == nullptr || !is_slug(w->get(), 32) || std::find(words.begin(), words.end(), w->get()) != words.end()) {
+          ok = false;
+          break;
+        }
+        words.push_back(w->get());
+      }
+    }
+    if (!ok) {
+      check.error(wv, "tags." + name, "must be a list of distinct words: lower-case letters, digits and '_'");
+      continue;
+    }
+    out[name] = std::move(words);
+  }
+  return out;
+}
+
 }  // namespace
+
+proto::Expected<TagWords, std::vector<ContentError>> TagWords::parse(const ContentFile& file) {
+  std::vector<ContentError> problems;
+  Errors errors(problems);
+  TagWords out;
+  if (const std::optional<toml::table> t = schema::parse(file, kContentFileMaxBytes, errors)) {
+    Checker check(file.path, errors);
+    if (const toml::node* v = t->get("tags")) out.words_ = read_tags(*v, check);
+  }
+  errors.finish();
+  if (!problems.empty()) return proto::Unexpected{std::move(problems)};
+  return out;
+}
+
+bool TagWords::has(std::string_view key, std::string_view word) const noexcept {
+  const std::span<const std::string> w = words(key);
+  return std::find(w.begin(), w.end(), word) != w.end();
+}
+
+std::span<const std::string> TagWords::words(std::string_view key) const noexcept {
+  const auto it = words_.find(key);
+  return it != words_.end() ? std::span<const std::string>(it->second) : std::span<const std::string>();
+}
 
 proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const ContentFile& file, const CardSet& cards) {
   std::vector<ContentError> problems;
@@ -278,6 +338,9 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
         if (ty.match.kind == TypeMatch::Kind::Card && cards.find(ty.match.name) == nullptr) continue;  // turned off
         out.types_.push_back(std::move(ty));
       }
+    } else if (key == "tags") {
+      // O193: the words a tag may take, per key; a type's tags and a persona's are checked against them.
+      out.tag_words_.words_ = read_tags(v, check);
     } else if (key == "default") {
       defaults = &v;
     } else if (key == "boss" || key == "named") {
@@ -295,6 +358,15 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
     }
   }
   if (!has_schema) errors.add(file.path, 0, "schema: is missing");
+  // Each type's tags are words of [tags] (O193).
+  for (std::size_t i = 0; i < out.types_.size(); ++i) {
+    for (const auto& [k, w] : out.types_[i].tags) {
+      if (!out.tag_word(k, w)) {
+        errors.add(file.path, out.types_[i].line,
+                   "type " + shown(out.types_[i].id) + ".tags." + k + ": is no word of [tags]." + k);
+      }
+    }
+  }
   // The shipped allowances, by a kind's name or a type of this file.
   if (defaults != nullptr) {
     if (const auto* dt = defaults->as_table()) {
@@ -317,6 +389,10 @@ proto::Expected<TypeTable, std::vector<ContentError>> TypeTable::parse(const Con
   errors.finish();
   if (!problems.empty()) return proto::Unexpected{std::move(problems)};
   return out;
+}
+
+bool TypeTable::tag_word(std::string_view key, std::string_view word) const noexcept {
+  return tag_words_.has(key, word);
 }
 
 const NpcType* TypeTable::type(std::string_view id) const noexcept {

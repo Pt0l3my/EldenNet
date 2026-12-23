@@ -58,6 +58,7 @@ TEST_CASE("settings: v0.4's pacing, reactions, autonomy, pools and allow are rea
 autonomy = { enabled = false, period_s = 300 }
 pacing   = { gap_s = 4, group_gap_s = 12.5, window_s = 90, fight_max = 4, idle_max = 0, talk_max = 2 }
 pools = { max_jobs_per_session = 0 }
+knowledge = { lines = 6 }
 [reactions]
 engaged      = { on = true, cooldown_s = 25 }
 player_fell  = { on = false, cooldown_s = 0 }
@@ -83,6 +84,7 @@ reactions = false
   CHECK(b.pacing.idle_max == 0);
   CHECK(b.pacing.talk_max == 2);
   CHECK(b.pools.max_jobs_per_session == 0);
+  CHECK(b.knowledge.lines == 6);
   CHECK(b.reactions.at(Reaction::Engaged).cooldown_s == 25);
   CHECK_FALSE(b.reactions.at(Reaction::PlayerFell).on);
   CHECK(b.reactions.at(Reaction::News).cooldown_s == 120);
@@ -102,6 +104,9 @@ reactions = false
       {"pacing = { ambient = 2 }\n", "pacing.ambient"},
       {"autonomy = { period_s = 10 }\n", "autonomy.period_s"},
       {"pools = { max_jobs_per_session = -1 }\n", "pools.max_jobs_per_session"},
+      {"knowledge = { lines = 17 }\n", "knowledge.lines"},
+      {"knowledge = { lines = 3 }\n", "knowledge.lines"},
+      {"knowledge = { topics = 3 }\n", "knowledge.topics"},
       {"[reactions]\nautonomy = { on = false }\n", "reactions.autonomy"},
       {"[reactions]\nidle = { cooldown_s = 99999 }\n", "reactions.idle.cooldown_s"},
       {"[reactions]\nidle = { on = 1 }\n", "reactions.idle.on"},

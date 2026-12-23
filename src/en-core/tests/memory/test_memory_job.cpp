@@ -281,7 +281,7 @@ TEST_CASE("memory job: step 6, keepsakes: refs, basis, pronouns, the world model
       keepsake("They said he was a friend.", "said", {"L1"}),    // a gendered pronoun: dropped
       keepsake("They came in at dusk.", "said", json::array()),  // no ref: dropped
       keepsake("The Tarnished struck me in my own shop.", "seen", {"N1"}, "tarnished", nullptr, 0.95),
-      keepsake("They say they saw the castle burn.", "seen", {"L3"}),   // seen citing a player line: said
+      keepsake("They say they saw the castle burn.", "seen", {"L1", "L3"}),  // seen citing a player line: said
       keepsake("The castle's lord is dead.", "said", {"C1"}, "world"),  // the world model's: dropped
   });
   const auto v = validate_reply(reply(ks), "stop", in, ctx);
@@ -327,4 +327,104 @@ TEST_CASE("memory job: steps 8 and 9, the told name and the feeling; the charact
   CHECK_FALSE(unsaid->journal.told_name.has_value());
   CHECK(unsaid->journal.summary == "It rained.");
   CHECK(unsaid->journal.disposition == 0);  // a delta outside −1..1 is read as 0
+}
+
+TEST_CASE("memory job: the lines carry MEM §2.3's fields: stable refs, kinds, actors, places and the turn's keys") {
+  const Shipped s;
+  proto::db::JobInputResult r = evidence();
+  for (proto::StoredEvent& e : r.evidence) e.place_id = 6100 + e.id;
+  r.evidence[3].payload = R"({"cue":null,"keys":["q:castle","npc:wren"]})";  // the reply to L3 holds its turn's keys
+  InputCtx ctx;
+  ctx.persona = s.kale();
+  ctx.knowledge = &s.knowledge;
+  ctx.now = 30 * kMin;
+  ctx.event_keys = [](const proto::StoredEvent& e) { return std::vector<std::string>{"r:" + std::to_string(e.id)}; };
+  std::vector<std::string> asked;
+  ctx.context_keys = [&](std::string_view persona, std::string_view ref) {
+    asked.push_back(std::string(persona) + " " + std::string(ref));
+    return std::vector<std::string>{"w:castle_fallen"};
+  };
+  const JobInput in = assemble_input(r, ctx);
+  REQUIRE(in.lines.size() == 4);
+  CHECK(in.lines[0].ref == "e:1");
+  CHECK(in.lines[0].keys.empty());  // its reply's turn resolved none
+  CHECK(in.lines[2].keys == std::vector<std::string>{"q:castle", "npc:wren"});  // the Tarnished's line takes its reply's
+  CHECK(in.lines[3].keys == in.lines[2].keys);
+  CHECK(in.lines[2].actors == std::vector<std::string>{"player"});  // the keeper is left out
+  CHECK(in.lines[2].place == std::optional<std::int64_t>(6103));
+  CHECK(in.lines[2].type == "talk");
+  REQUIRE(in.notes.size() == 1);
+  CHECK(in.notes[0].ref == "e:5");
+  CHECK(in.notes[0].type == "deed");
+  CHECK(in.notes[0].actors == std::vector<std::string>{"player"});
+  CHECK(in.notes[0].keys == std::vector<std::string>{"r:5"});
+  REQUIRE(in.context.size() == 2);
+  CHECK(in.context[0].ref == "i:w:castle_fallen");
+  CHECK(in.context[0].keys == std::vector<std::string>{"w:castle_fallen"});
+  CHECK(in.context[1].ref == "c:7");
+  CHECK(in.context[1].keys.empty());  // a just-now line is not the knowledge model's
+  CHECK(asked == std::vector<std::string>{"kale i:w:castle_fallen"});
+  // Without the knowledge model's functions, nothing is guessed.
+  const JobInput bare = s.input(r);
+  CHECK(bare.notes[0].keys.empty());
+  CHECK(bare.context[0].keys.empty());
+}
+
+TEST_CASE("memory job: step 6, MEM §2.3's fields: the feeling and tags from their lists, code's four from what is cited") {
+  const Shipped s;
+  proto::db::JobInputResult r = evidence();
+  for (proto::StoredEvent& e : r.evidence) e.place_id = 6100 + e.id;
+  r.evidence[3].payload = R"({"keys":["q:castle"]})";
+  JobInput in = s.input(r);
+  const ValidateCtx ctx;
+  const auto with = [](json k, json emotion, json tags) {
+    k["emotion"] = std::move(emotion);
+    k["tags"] = std::move(tags);
+    return k;
+  };
+  const json ks = json::array({
+      with(keepsake("They boasted of the castle, then struck me.", "seen", {"L3", "N1"}), "wary",
+           {"boast", "harm", "threat"}),
+      with(keepsake("They struck me after their boast.", "seen", {"N1", "L3"}), "angry", json::array()),  // the same moment
+      with(keepsake("They gave a name.", "said", {"L1"}), "ecstatic", {"name", "riddle", "name"}),
+  });
+  const auto v = validate_reply(reply(ks), "stop", in, ctx);
+  REQUIRE(v.has_value());
+  const auto& k = v->journal.keepsakes;
+  REQUIRE(k.size() == 2);
+  CHECK(v->same_moment == 1);
+  CHECK(k[0].refs == std::vector<std::string>{"e:3", "e:5"});  // the ids that hold across jobs, not L3 and N1
+  CHECK(k[0].emotion == "wary");
+  CHECK(k[0].tags == std::vector<std::string>{"boast", "harm"});  // two at most
+  CHECK(k[0].type == "deed");                                     // the strongest kind it cites
+  CHECK(k[0].actors == std::vector<std::string>{"player"});
+  CHECK(k[0].place == std::optional<std::int64_t>(6105));  // the newest cited event's
+  CHECK(k[0].keys == std::vector<std::string>{"q:castle"});
+  CHECK(k[1].emotion == "calm");                         // a feeling off the list becomes calm (MEM §3.6 step 6)
+  CHECK(k[1].tags == std::vector<std::string>{"name"});  // off the list, past two or twice: left out
+  CHECK(v->off_list == 3);                               // "ecstatic", "threat" past two, "riddle"
+  CHECK(k[1].type == "talk");
+  CHECK(k[1].keys.empty());
+  // A rewrite keeps what the earlier evidence gave and adds this job's; a journal's old job-local refs are dropped.
+  Journal before = v->journal;
+  before.keepsakes[1].refs.push_back("L2");
+  in.journal = before;
+  const json again = json::array({keepsake("They gave a name, and boasted.", "said", {"L4"}, "tarnished", "k2")});
+  const auto w = validate_reply(reply(again, "Wren came by.", nullptr, 0, json::array({"k1"})), "stop", in, ctx);
+  REQUIRE(w.has_value());
+  const auto k2 = std::find_if(w->journal.keepsakes.begin(), w->journal.keepsakes.end(),
+                               [](const Keepsake& x) { return x.id == "k2"; });
+  REQUIRE(k2 != w->journal.keepsakes.end());
+  CHECK(k2->refs == std::vector<std::string>{"e:4", "e:1"});
+  CHECK(k2->emotion == "calm");                         // no feeling given: the earlier one stays
+  CHECK(k2->tags == std::vector<std::string>{"name"});  // no tags given: the earlier ones stay
+  CHECK(w->off_list == 0);
+  CHECK(k2->keys == std::vector<std::string>{"q:castle"});
+  CHECK(k2->place == std::optional<std::int64_t>(6104));
+  // The journal's JSON carries every field and reads back the same.
+  proto::JournalVersion jv;
+  jv.keepsakes = keepsakes_json(w->journal.keepsakes);
+  const std::optional<Journal> back = journal_of(jv);
+  REQUIRE(back.has_value());
+  CHECK(back->keepsakes == w->journal.keepsakes);
 }

@@ -1,31 +1,47 @@
 # The library: peoples / demi_humans (proposal 0006 §3; B3). Our own words, written from the research note
 # docs/authoring/lore/peoples/demi_humans.md and never from the game's text: demi-humans as other folk know them. A
-# demi-human's own account of his kind is his own file's, and he links none of this. Everything here is spoiler 0.
+# demi-human's own account of his kind is his own file's, and he links none of this. Everything here is spoiler 0, but the
+# peace gift, which is spoiler 1 and waits until the journey is under way (B23).
 # Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B3-first-meetings.md; PL12).
 schema = 1
 
 [[entry]]
 id      = "lore.peoples.demi_humans.packs"
+audience = ["race:demi_human", "kind:folk"]
+subjects = ["npc:boc"]
 when    = ["true"]
 spoiler = 0
 topics  = ["demi-human", "tailed folk"]
 src     = ["lore-note:peoples.demi_humans.packs"]
 content = "base"
 drafted = "assisted"
-review  = "B3-first-meetings"
+review  = "I1-the-first-inside-texts"
 text    = "Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller."
+inside  = "You are a demi-human: small and tailed, of a folk that lives in packs in caves and woods. Most of them will set on a traveller."
 
   [[entry.part]]
   id      = "chiefs"
   topics  = ["chief", "pack leader", "tall queen"]
   text    = "A demi-human pack follows its biggest: a chief, or in some places a tall queen."
+  inside  = "A pack of your kind follows its biggest: a chief, or in some places a tall queen."
 
   [[entry.part]]
   id      = "dark"
   topics  = ["den", "after dark", "by day"]
   text    = "Demi-humans keep to their dens by day and are bolder after dark."
+  inside  = "Your kind keeps to its dens by day and is bolder after dark."
 
   [[entry.part]]
   id      = "speakers"
   topics  = ["speech", "tailor", "seamster"]
   text    = "A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike."
+  inside  = "Few of your kind learn speech and a trade, and you are mocked for it by your own kind and by men alike."
+
+  # B23: the peace gift, as sorcerers tell it. Level 1: it waits until the journey is under way (one Great Rune held).
+  [[entry.part]]
+  id      = "staff"
+  audience = ["kind:sorcery", "kind:learned~rumour"]
+  when    = ["runes >= 1"]
+  spoiler = 1
+  topics  = ["demi-human staff", "peace gift", "queen's staff"]
+  text    = "The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago."

@@ -4,6 +4,8 @@
 // written by hand from the proposal's rules and the fixtures, apart from the code. Invented data.
 #include <doctest.h>
 
+#include <algorithm>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -138,6 +140,94 @@ TEST_CASE("K2: the atoms of a personal file, in three values") {
   CHECK(value(w, "test_stake", 9, here) == T);
   here.region = "liurnia";
   CHECK(value(w, "test_stake", 9, here) == F);
+}
+
+TEST_CASE("O198: a place entry of the library opens where the Tarnished stands in its region, whatever the progress") {
+  const UnitsWorld w = units_world();
+  const auto& entries = w.knowledge.knowledge_files().entries;
+  const auto drift = std::find_if(entries.begin(), entries.end(),
+                                  [](const LoreEntry& e) { return e.id == "lore.places.snowfield.test_drift"; });
+  REQUIRE(drift != entries.end());
+  const auto open = [&](const FlagState& fs) {
+    return w.knowledge.criteria(drift->when, Knowledge::kLand, fs, w.knowledge.derive(fs), drift->spoiler).open;
+  };
+  FlagState fresh = units_state(w, "fresh");
+  CHECK_FALSE(open(fresh));  // no region known: Unknown, so shut
+  fresh.region = "snowfield";
+  CHECK(open(fresh));
+  fresh.region = "liurnia";
+  CHECK_FALSE(open(fresh));
+  CHECK(open(units_state(w, "two_runes")));  // progress alone still opens it
+  // A fixture state says where the Tarnished stands, by a region key of regions.toml.
+  CHECK(units_state(w, "lake_no_rune").region == std::optional<std::string>("liurnia"));
+  const auto nowhere = w.knowledge.fixture("schema = 1\nstate = \"x\"\nregion = \"nowhere\"\n");
+  REQUIRE_FALSE(nowhere.has_value());
+  CHECK(nowhere.error() == "region: names no region of regions.toml");
+}
+
+TEST_CASE("O207: reached() reads the playthrough's latch of the regions stood in, a self segment's too") {
+  const UnitsWorld w = probe_world("test_stake", {
+      "[\"reached('caelid')\"]",                   // 0
+      "[\"runes >= 2 && reached('altus')\"]",      // 1
+  });
+  const auto state = [&](const std::string& toml) {
+    auto fs = w.knowledge.fixture("schema = 1\nstate = \"x\"\n" + toml);
+    REQUIRE_MESSAGE(fs.has_value(), toml);
+    return *fs;
+  };
+  CHECK(value(w, "test_stake", 0, state("")) == U);  // nothing read of where the Tarnished went
+  CHECK(value(w, "test_stake", 0, state("reached = [\"limgrave\"]\n")) == F);
+  CHECK(value(w, "test_stake", 0, state("reached = [\"limgrave\", \"caelid\"]\n")) == T);
+  CHECK(value(w, "test_stake", 0, state("region = \"caelid\"\n")) == T);  // standing there is reaching it
+  const FlagState two = units_state(w, "two_runes");  // two Great Runes held, and the plateau not among its regions
+  CHECK(value(w, "test_stake", 1, two) == F);
+  FlagState far = two;
+  far.reached = state("").reached;
+  CHECK(value(w, "test_stake", 1, far) == U);
+  far.reached = state("reached = [\"altus\"]\n").reached;
+  CHECK(value(w, "test_stake", 1, far) == T);
+  far.reached = state("reached = [\"liurnia\"]\n").reached;
+  CHECK(value(w, "test_stake", 1, far) == F);
+  // It only grows, so a self segment in the cached prefix may read it; a key regions.toml lacks is refused.
+  CHECK(probe_errors("test_stake", {"[\"reached('caelid')\"]"}, "self").empty());
+  const auto bad = probe_errors("test_stake", {"[\"reached('nowhere')\"]"});
+  REQUIRE(bad.size() == 1);
+  CHECK(bad[0].find("reached() names no region of regions.toml") != std::string::npos);
+  const auto listed = w.knowledge.fixture("schema = 1\nstate = \"x\"\nreached = [\"nowhere\"]\n");
+  REQUIRE_FALSE(listed.has_value());
+  CHECK(listed.error() == "reached: names no region of regions.toml");
+  CHECK_FALSE(w.knowledge.fixture("schema = 1\nstate = \"x\"\nreached = \"caelid\"\n").has_value());
+}
+
+TEST_CASE("O207: reached() asks its region's gate, the event that opens that part of the game, verified") {
+  const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+    replace_file(files, "knowledge/npcs/test_stake.toml",
+                 probe_file("test_stake", {"[\"reached('altus')\"]", "[\"reached('caelid')\"]", "[\"reached('liurnia')\"]"}));
+    for (ContentFile& f : files) {
+      if (f.path == std::string(kFloorsFile)) {
+        const std::string gates = shipped_gates();
+        REQUIRE(f.text.ends_with(gates));
+        f.text = f.text.substr(0, f.text.size() - gates.size()) +
+                 "\n[[gate]]\nregion = \"altus\"\nwhen   = \"boss('godrick')\"\n\n[[gate]]\nregion = \"caelid\"\nopen   = true\n";
+      }
+    }
+  });
+  const auto at = [&](const std::string& name, const std::vector<std::string>& stood) {
+    FlagState fs = units_state(w, name);
+    auto latch = w.knowledge.fixture("schema = 1\nstate = \"x\"\nreached = [\"" + stood.front() + "\"" +
+                                     (stood.size() > 1 ? ", \"" + stood[1] + "\"" : std::string()) + "]\n");
+    REQUIRE(latch.has_value());
+    fs.reached = latch->reached;
+    return fs;
+  };
+  // Stood on the plateau: its gate's event seen opens it, not yet seen shuts it, and unverified it holds nothing.
+  CHECK(value(w, "test_stake", 0, at("after_godrick", {"altus"})) == T);
+  CHECK(value(w, "test_stake", 0, at("fresh", {"altus"})) == F);
+  CHECK(value(w, "test_stake", 0, unverified(w, at("after_godrick", {"altus"}), "boss.godrick")) == U);
+  CHECK(value(w, "test_stake", 0, at("after_godrick", {"limgrave"})) == F);  // not stood there: no gate makes it so
+  // An open part asks the latch alone; so does a region whose gate is not set yet (the lint reports it).
+  CHECK(value(w, "test_stake", 1, at("fresh", {"caelid"})) == T);
+  CHECK(value(w, "test_stake", 2, at("fresh", {"liurnia"})) == T);
 }
 
 TEST_CASE("K2: knows() holds only for the NPC that has the news, and no more surely than it holds it") {
@@ -365,12 +455,13 @@ TEST_CASE("K2: each kind of file takes its own atoms, and the rest are refused i
   CHECK(probe_errors("test_stake", {"[\"knows('castle_fallen') && since('castle_news')\"]"}, "self").empty());
   CHECK(probe_errors("test_stake", {"[\"since('castle_news') && region('limgrave')\"]"}, "news").empty());
 
-  // The library: flags, stages and the land's news; no NPC, no region, and never world() under `!`.
+  // The library: flags, stages and the land's news; no NPC, and never world() under `!`. region() only in a place
+  // entry, for the region it is filed under (O198).
   const std::string ford = "knowledge/lore/things/test_bridge.toml";
   const std::string from = "when    = [\"world('castle_fallen')\", \"runes >= 2\"]";
   const std::vector<std::pair<const char*, const char*>> library = {
       {"[\"knows('castle_fallen')\"]", "the library knows no NPC: its world() reads as knows() for each NPC that links it"},
-      {"[\"region('limgrave')\"]", "the library reads no region()"},
+      {"[\"region('limgrave')\"]", "the library reads region() only in a places entry, and only for that entry's own region"},
       {"[\"!world('castle_fallen')\"]", "world() reads as knows() in the library, and never stands under ! (W11)"},
       {"[\"during('waiting')\"]", "an unknown call"},
       {"[\"world('castle_risen')\"]", "world() names no world stage"},
@@ -382,6 +473,33 @@ TEST_CASE("K2: each kind of file takes its own atoms, and the rest are refused i
     CHECK_MESSAGE(any_has(errors, "entry[1].when[0]"), joined(errors));
   }
   CHECK(units_errors_with(ford, from, "when    = [\"stage('test_stake', 'castle_news') && !boss('morgott')\", \"journey >= 2\"]").empty());
+
+  // O198: a place entry reads its own region and no other; the fixtures' drift does, and loads.
+  const std::string drift = "knowledge/lore/places/snowfield.toml";
+  const std::string own = "when    = [\"runes >= 2\", \"region('snowfield')\"]";
+  const char* refusal = "the library reads region() only in a places entry, and only for that entry's own region";
+  CHECK(units_errors([](std::vector<ContentFile>&) {}).empty());
+  for (const char* when : {"[\"region('caelid')\"]", "[\"runes >= 2\", \"region('liurnia')\"]", "[\"region('nowhere')\"]",
+                           "[\"region('snowfield') || region('caelid')\"]"}) {
+    CAPTURE(when);
+    const auto errors = units_errors_with(drift, own, std::string("when    = ") + when);
+    CHECK_MESSAGE(any_has(errors, refusal), joined(errors));
+  }
+  CHECK(units_errors_with(drift, own, "when    = [\"region('snowfield') && journey >= 2\"]").empty());
+  // The same atom in an entry of another category, whatever region it names.
+  for (const char* path : {"knowledge/lore/peoples/tollfolk.toml", "knowledge/lore/history/test_age.toml"}) {
+    CAPTURE(path);
+    const auto errors = units_errors([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path != path) continue;
+        const auto at = f.text.find("when");
+        REQUIRE(at != std::string::npos);
+        const auto end = f.text.find('\n', at);
+        f.text.replace(at, end - at, "when    = [\"region('snowfield')\"]");
+      }
+    });
+    CHECK_MESSAGE(any_has(errors, refusal), joined(errors));
+  }
 
   // The old files keep their own atoms: a persona stage reads no knows(), during() or since().
   const auto stage_errors = [&](const std::string& when) {

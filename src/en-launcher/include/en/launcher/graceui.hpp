@@ -47,6 +47,7 @@ enum class GraceCheck : std::uint8_t {
   NoManifest,   // the folder holds no graceui.toml, or it cannot be read
   Unreadable,   // graceui.toml is not one GraceUI writes
   FileMissing,  // a listed file is missing
+  NotListed,    // a file in the folder that graceui.toml does not list (GraceUI's manifest.py check, D349)
   SizeDiffers,  // a listed file's size differs
   HashDiffers,  // a listed file's SHA-256 differs
   AbiMajor,     // its ABI major is not the one EldenNet speaks
@@ -61,12 +62,15 @@ struct GraceReport {
   std::uint32_t abi_minor = 0;
   std::size_t files = 0;    // listed
   std::size_t checked = 0;  // matched, before the first that did not
-  std::string file;         // the first listed file that did not match (its relative name, never a path)
+  std::string file;         // the first file that did not match (its relative name, never a path)
   std::string problem;      // with Unreadable: what read_graceui_toml said
 };
 
-// The check on `folder`, the game's `GraceUI` folder: the ABI and the version first, then every listed file, in the
-// order of their names, each read in full (a few MB in all).
+// The check on `folder`, the game's `GraceUI` folder: the ABI and the version first, then the files as GraceUI's own
+// `manifest.py check` reports them (D349), the first one it would name: a listed file missing, then a file present but
+// not listed (its top-level `user/`, which GraceUI writes at run time, D84, and graceui.toml itself left out), then a
+// listed file of another size or hash, each kind in the order of the names; every listed file read in full (a few MB in
+// all).
 [[nodiscard]] GraceReport check_graceui(const std::filesystem::path& folder);
 
 // What E12's text names, in plain words: "graceui.dll does not match graceui.toml", and the like.

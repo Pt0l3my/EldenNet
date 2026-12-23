@@ -8,6 +8,7 @@
 #include "en/augur/audience.hpp"
 #include "en/augur/words.hpp"
 #include "en/core/facts.hpp"
+#include "en/core/situation.hpp"  // actor_key
 #include "en/proto/blake3.hpp"
 
 namespace en::core {
@@ -77,20 +78,6 @@ std::vector<std::uint8_t> utf16le(std::string_view s) {
     i += n;
   }
   return out;
-}
-
-std::string actor_key(const augur::ActorRef& a, const Directory& cast) {
-  switch (a.kind) {
-    case augur::ActorRef::Kind::Player:
-      return "player";
-    case augur::ActorRef::Kind::Persona:
-      return a.id < cast.size() ? "persona:" + cast.persona(a.id).id : "mute";
-    case augur::ActorRef::Kind::Card:
-      return "card:" + std::to_string(a.id) + "/" + std::to_string(a.variant);
-    case augur::ActorRef::Kind::Mute:
-      return "mute";
-  }
-  return "mute";
 }
 
 std::string stage_id(const Directory& cast, std::uint32_t persona, std::size_t stage) {
@@ -248,6 +235,12 @@ void StorePath::close() {
   key_.reset();
   choice_.reset();
   facts_.clear();
+  first_frame_.reset();
+  forgotten_.clear();
+  noted_frame_.reset();
+  reached_.clear();
+  reached_journey_ = 0;
+  unsent_reached_.clear();
   convs_.clear();
   replies_.clear();
   bundles_.clear();
@@ -275,6 +268,8 @@ void StorePath::resolve(db::Choice choice) {
 bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto::Pt at_pt) {
   if (mode_ != Mode::Open || journey != journey_) return false;
   send(db::Forget{journey, persona, at_pt}, true);  // at once: a forget's backup and its rows go before later writes
+  proto::Pt& latest = forgotten_[persona];
+  latest = std::max(latest, at_pt);
   const auto gone = [&](const std::string& p) { return persona.empty() || p == persona; };
   std::erase_if(facts_, [&](const auto& kv) { return gone(kv.first); });
   std::erase_if(bundles_, [&](const auto& kv) { return gone(kv.first); });
@@ -282,6 +277,52 @@ bool StorePath::forget(std::uint16_t journey, const std::string& persona, proto:
   std::erase_if(news_, [&](const auto& kv) { return gone(kv.first); });
   std::erase_if(merge_after_, [&](const auto& kv) { return gone(kv.first); });
   return true;
+}
+
+void StorePath::note_first_frame(std::uint16_t journey, proto::FirstFrame frame, bool replace) {
+  noted_frame_ = NotedFrame{journey, frame, replace};
+  if (mode_ == Mode::Open) take_frame();
+}
+
+void StorePath::take_frame() {
+  if (!noted_frame_ || noted_frame_->journey != journey_) return;
+  if (!first_frame_ || noted_frame_->replace) {
+    first_frame_ = noted_frame_->frame;
+    send(db::PutFirstFrame{journey_, noted_frame_->frame, noted_frame_->replace}, false);
+  }
+  noted_frame_.reset();
+}
+
+void StorePath::note_reached(std::uint16_t journey, std::string_view region, proto::Pt pt) {
+  if (region.empty()) return;
+  if (journey != reached_journey_) {
+    reached_.clear();
+    unsent_reached_.clear();
+    reached_journey_ = journey;
+  }
+  const auto at = std::lower_bound(reached_.begin(), reached_.end(), region);
+  if (at != reached_.end() && *at == region) return;
+  reached_.insert(at, std::string(region));
+  if (mode_ == Mode::Open && journey == journey_) {
+    send(db::PutReached{journey, std::string(region), pt}, false);
+  } else if (mode_ == Mode::Opening || mode_ == Mode::Choice) {
+    unsent_reached_.emplace_back(std::string(region), pt);
+  }
+}
+
+void StorePath::take_reached() {
+  if (reached_journey_ == journey_) {
+    for (auto& [region, pt] : unsent_reached_) send(db::PutReached{journey_, std::move(region), pt}, false);
+  }
+  unsent_reached_.clear();
+}
+
+std::optional<proto::Pt> StorePath::forgot_at(std::string_view persona) const {
+  std::optional<proto::Pt> at;
+  for (const std::string_view key : {persona, std::string_view{}}) {
+    if (const auto f = forgotten_.find(key); f != forgotten_.end() && (!at || f->second > *at)) at = f->second;
+  }
+  return at;
 }
 
 void StorePath::fail(db::Fault cause, Effect& e) {
@@ -325,6 +366,20 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
       }
     }
     facts_stale_ = o->facts_stale;
+    first_frame_ = o->first_frame;
+    forgotten_.clear();
+    for (const proto::ForgotRow& f : o->forgotten) forgotten_[f.persona] = f.at_pt;
+    // O207's latch: the file's, and what was noted while it opened, if of its journey.
+    if (reached_journey_ != journey_) {
+      reached_.clear();
+      unsent_reached_.clear();
+      reached_journey_ = journey_;
+    }
+    for (const std::string& r : o->reached) {
+      const auto at = std::lower_bound(reached_.begin(), reached_.end(), r);
+      if (at == reached_.end() || *at != r) reached_.insert(at, r);
+      std::erase_if(unsent_reached_, [&](const auto& u) { return u.first == r; });  // the file's own stands
+    }
     if (o->restored_backup) {
       e.notices.push_back(StoreNotice{ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kBackupRestored)});
     }
@@ -360,6 +415,8 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
     }
     mode_ = Mode::Open;
     lift();
+    take_frame();
+    take_reached();
     return e;
   }
   if (const auto j = job_seqs_.find(r.seq); j != job_seqs_.end()) {
@@ -611,10 +668,16 @@ void StorePath::emit(Op& op) {
   }
   if (ev.kind == "NpcSaid" && op.conv != 0) replies_[{op.conv, op.reply}] = ev.id;
   // A later journey (NG+) starts a new partition of facts (MEM §9.4); the store starts its epoch.
-  if (ev.kind == "JourneyChanged" && ev.journey > journey_) {
+  const bool next_journey = ev.kind == "JourneyChanged" && ev.journey > journey_;
+  if (next_journey) {
     journey_ = ev.journey;
     facts_.clear();
     bundles_.clear();
+    first_frame_.reset();  // speaking up's inputs are the journey's own
+    forgotten_.clear();
+    reached_.clear();  // and so is O207's latch
+    unsent_reached_.clear();
+    reached_journey_ = journey_;
   }
   db::Append a;
   for (const auto& [persona, how] : augur::perceivers(ev, augur::VisCtx{ev.journey})) {
@@ -632,6 +695,7 @@ void StorePath::emit(Op& op) {
   }
   a.event = std::move(ev);
   send(std::move(a), op.speech);
+  if (next_journey) take_frame();  // the core noted the JourneyChanged's frame as it saw it
 }
 
 // The stored form of one P event: actors by profile id, its payload, its frozen audience.
@@ -728,6 +792,7 @@ void StorePath::commit(const Commit& c, const augur::Event* ev, const Directory&
       // it whole: MEM §9.6's T1, which the core-level oracle found at 0).
       if (p["pages"].is_array() && !p["pages"].empty()) p["pages"][0]["end"] = sql_length(c.text);
       if (!c.cue.empty()) p["cue"] = c.cue;
+      if (!c.keys.empty()) p["keys"] = c.keys;  // the turn's subject keys (O202; MEM §2.3)
       if (!c.scope.empty()) p["scope"] = c.scope;  // an own line's spoken key (spoke_pt)
       op.event.payload = p.dump();
     }

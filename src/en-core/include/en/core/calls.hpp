@@ -20,8 +20,8 @@
 // - **PV4.** The only text kept is a reply's displayed pages (the core's commits on display), never a page of an answer
 //   a check withheld; nothing is ever taken from a request (its prompt) or a result (its text, its message), so no
 //   prompt, unshown answer, key, base URL or server's words can reach a row. A model id that looks like a path is
-//   left out (PV5). The one exception is a reply's Recall line (O181), the conversation's note of what the sanitizer
-//   dropped, kept apart (CallRow::recall_line) for the reply's trace and published with Developer views alone.
+//   left out (PV5). A call's payload (its prompts as sent, its answers as they came, a reply's Recall line among them)
+//   is the DLL's to keep apart (en-shell's payloads.hpp), joined to the rows by requests(): the record holds none.
 // - **The traces** (System › Traces; en-proto's traces.hpp): the same rows' lines (a reply, an own-initiative line, a
 //   call-out reply), each with its queue (from the row's send to its first request's first attempt, as the client's
 //   result gives it) and its first page shown (the commit of its first page, whatever the page said), its verdict by
@@ -62,7 +62,9 @@ class CallRecord {
   // A request handed to the model client at `at_ms` (the DLL's: a profile draft): its row, waiting.
   void sent(proto::RequestId id, CallStart start, std::uint64_t at_ms);
   // One of the conversation's notes (core.hpp's Outputs::calls): a reply's request, whose first makes the reply's row
-  // and a regeneration's joins it, or a reply whose answer a check withheld.
+  // and a regeneration's joins it, or a reply whose answer a check withheld. A request of no conversation (conv 0: an
+  // NPC's own line) makes a row of its own, an own-initiative line's. A Recall line's note is the trace's: the record
+  // keeps nothing of it.
   void note(const CallNote& n, std::uint64_t at_ms);
   // A page of a reply shown at `at_ms` (a commit NpcSaid or NpcPage): its row reads shown, and its text grows by the
   // page's, cut at kCallTextMaxBytes; the first one is its first page shown (the traces'). For a reply whose answer was
@@ -84,6 +86,9 @@ class CallRecord {
   void hour(std::uint32_t requests, std::uint32_t bound, std::uint64_t at_ms);
 
   [[nodiscard]] const proto::CallsView& view() const noexcept { return view_; }
+  // The requests of a row the record still holds, in order (a regeneration's after its reply's first): AI › Payloads'
+  // join (en-shell's payloads.hpp). Empty for a model list, which has none, and for a row the record no longer holds.
+  [[nodiscard]] std::vector<proto::RequestId> requests(std::uint64_t row) const;
   // System › Traces: the lines among the rows, as many as the view keeps, and the session's lines summed up.
   [[nodiscard]] const proto::TracesView& traces() const noexcept { return traces_; }
 

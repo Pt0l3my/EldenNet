@@ -24,10 +24,12 @@
 
 #include "en/overlay/characters.hpp"
 #include "en/overlay/memory.hpp"
+#include "en/overlay/payloads.hpp"
 #include "en/overlay/workshop.hpp"
 #include "en/proto/calls.hpp"
 #include "en/proto/content_view.hpp"
 #include "en/proto/llm.hpp"
+#include "en/proto/payloads.hpp"
 #include "en/proto/perf.hpp"
 #include "en/proto/snapshot.hpp"
 #include "en/proto/traces.hpp"
@@ -245,6 +247,9 @@ struct SpaceFacts {
   // The model calls' record and the session's usage (en-proto's calls.hpp, kept by the DLL on T6): AI › Requests and
   // Home's Model calls card, the topics `calls` and `usage`; null before the DLL keeps one (they publish nothing).
   const proto::CallsView* calls = nullptr;
+  // AI › Payloads' (en-proto's payloads.hpp; payloads.hpp): the kept rows' requests as sent and answers as they came,
+  // kept by the DLL on T6 with the record, always; null before it keeps them (the master's list is empty).
+  const proto::PayloadsView* payloads = nullptr;
   // Pause AI for this session (D15), as the core holds it: `status.ai_paused`, the quick switch's state (GraceUI D252).
   bool ai_paused = false;
   // System › Traces' (en-proto's traces.hpp): the lines among the calls' record's rows and the session's lines summed
@@ -265,14 +270,12 @@ struct SpaceFacts {
 // GraceUI D250); `home`, the newest 20. Every row has its call's id as words, which its drawer follows (GraceUI D256:
 // Why and Text shown are drawer columns, shown under an opened row). A row's text is the displayed text of a reply
 // whose pages reached the screen, and nothing else of the model's or the player's (PV4): never a prompt, an unshown
-// answer, a key, a base URL or a server's message; a failure is its error class in words. The one exception is a
-// reply's Recall line (O181), the model's own check that the sanitizer dropped: with Developer views alone
-// (debug.panel, as Workshop's prompts), Requests' rows carry it and a third drawer column, Recall line, appears while
-// one does; never Home's card. The topic `usage`: Requests'
-// tiles and the hour's line, own-initiative calls and every request sent against the bound, which Home's card shows
-// too; cost only where a provider reported one (D18). The body stays within GraceUI's frame to a page (256 KiB): past
-// kCallsBodyMax, the oldest rows of `requests` give up their text and Recall line, then go (a session's rows as they
-// come are far below it).
+// answer, a key, a base URL or a server's message; a failure is its error class in words. A call's prompt and whole
+// answer, a reply's Recall line (O181) among it, are AI › Payloads' alone (payloads.hpp; O183). The topic `usage`:
+// Requests' tiles and the hour's line, own-initiative calls and every request sent against the bound, which Home's card
+// shows too; cost only where a provider reported one (D18). The body stays within GraceUI's frame to a page (256 KiB):
+// past kCallsBodyMax, the oldest rows of `requests` give up their text, then go (a session's rows as they come are far
+// below it).
 inline constexpr std::string_view kCallsTopic = "calls";
 inline constexpr std::string_view kUsageTopic = "usage";
 inline constexpr std::size_t kCallsHomeRows = 20;          // Home's card: the last 20 (PAGES §4.6.1)
@@ -463,6 +466,9 @@ class Space {
   // Tools › Workshop: recording.set, and its topics' frames (cleared the moment Developer views go off).
   std::string workshop_command(const nlohmann::json& id, const nlohmann::json& args);
   void collect_workshop(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames);
+  // AI › Payloads' members (payloads.hpp): each watched one when its call changed, at most every 250 ms; for a call
+  // the record does not keep, payload_gone() once ("This call is no longer kept.").
+  void collect_payloads(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<std::string>& frames);
   nlohmann::json report_body(const SpaceFacts& facts) const;
 
   const Setting* find(std::string_view key) const;
@@ -503,6 +509,9 @@ class Space {
   std::set<std::string, std::less<>> report_off_;  // the optional parts of the bug report left out
   Workshop workshop_;           // Tools › Workshop's events stream (workshop.hpp)
   bool workshop_was_on_ = false;  // Developer views at the last collect: going off clears what was published
+  // Each watched payload member's call revision when it was last published; a member's entry, and the body its Topic
+  // last published, go when it is no longer watched (PV4: nothing of a payload is kept past its use).
+  std::map<std::string, std::uint64_t> payload_revs_;
   std::vector<RecordingRequest> recording_requests_;
   bool valid_ = false;
 };

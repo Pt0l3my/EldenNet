@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <limits>
+#include <utility>
 
 namespace en::core {
 
@@ -109,15 +110,47 @@ proto::Expected<Identity, std::vector<ContentError>> Identity::build(const Conte
       take(errors, std::move(cards.error()));
     }
   }
+  bool types_read = false;
   if (const ContentFile* f = other(pack, kTypesPath)) {
     auto types = TypeTable::parse(*f, id.cards_);
     if (types) {
       id.types_ = std::move(*types);
+      types_read = true;
     } else {
       take(errors, std::move(types.error()));
     }
   } else if (!id.cards_.cards.empty()) {
     errors.push_back(ContentError{std::string(kTypesPath), 0, "is missing"});
+  }
+  // A persona's two fields from the cards (O193) are held to the cards' seed rule 5, as the cards' own are: no coinage
+  // of the signature list. Rule 1 (no gendered word) is the cards' alone: a persona has its pronouns.
+  if (!id.cards_.words.signature.empty()) {
+    for (const Persona& p : pack.personas) {
+      for (const auto& [table, key] : {std::pair{"public", "what_they_are"}, std::pair{"private", "allegiance"}}) {
+        const auto t = p.record.find(table);
+        if (t == p.record.end() || !t->is_object()) continue;
+        const auto f = t->find(key);
+        if (f == t->end() || !f->is_string()) continue;
+        if (has_signature_word(f->get_ref<const std::string&>(), id.cards_.words.signature)) {
+          errors.push_back(ContentError{p.file, 0,
+                                        std::string(table) + "." + key +
+                                            ": uses a coined word of the signature list (seed rule 5; O193)"});
+        }
+      }
+    }
+  }
+  // A persona's tags are words of the catalogue's [tags] (O193); a pack with no catalogue has no words to give, and
+  // one whose catalogue failed has its own errors already.
+  for (const Persona& p : pack.personas) {
+    for (const auto& [k, w] : p.tags) {
+      if (other(pack, kTypesPath) == nullptr) {
+        errors.push_back(ContentError{p.file, 0, "tags." + k + ": " + std::string(kTypesPath) +
+                                                     " is missing, so no tag can be checked (O193)"});
+      } else if (types_read && !id.types_.tag_word(k, w)) {
+        errors.push_back(ContentError{p.file, 0, "tags." + k + ": is no word of " + std::string(kTypesPath) +
+                                                     "'s [tags]." + k + " (O193)"});
+      }
+    }
   }
   auto checks = Checks::parse(pack.others);
   if (checks) {

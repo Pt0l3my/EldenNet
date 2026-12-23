@@ -19,7 +19,7 @@ In this version EldenNet's own content is built into `eldennet.dll`.
 | What | Limit |
 |---|---|
 | Files read | .toml, .md and .j2 files; others are passed over |
-| Size of a file | 64 KB; a character's profile 16 KB; your notes on a character 8 KB |
+| Size of a file | 64 KB; a character's profile or knowledge file 16 KB; your notes on a character 8 KB |
 | Number of files | 256; any more are not read |
 | Folders | Up to four levels inside the overrides folder |
 | Links to other folders or files | Never followed |
@@ -102,6 +102,21 @@ An id that names no character draws a warning, and nothing else. The file also a
 `characters`, `kb`, `triggers` and `rules`, each of ids of at most 64 characters, but in this version they turn
 nothing off and draw a warning. Content packs lists what the file turned off under **Turned off**.
 
+## What characters know
+
+What a character knows beyond their profile is in knowledge files: a file of their own, `knowledge/npcs/<id>.toml`,
+and the library, `knowledge/lore/<category>/<subcategory>.toml`, whose entries reach a character only where their own
+file links to them. The library's categories are `places`, `peoples`, `figures`, `history`, `powers`, `beasts`,
+`things` and `customs`. A knowledge file in your overrides folder is read like any other file of yours:
+
+- it replaces EldenNet's file of the same path whole, or is added beside EldenNet's;
+- it is checked as strictly as EldenNet's own files are when they load, and an error in it refuses the whole load;
+- a character's own file is not read if EldenNet has no profile of the character, or if `disable.toml` turned them
+  off, and nothing says so.
+
+Before a release, EldenNet's own knowledge files also pass checks of their wording and their spoilers, and each is
+reviewed. Yours are not put through those checks and need no review. This page does not describe the files' keys.
+
 ## Writing well
 
 - Write in your own words, never the game's text.
@@ -116,7 +131,6 @@ nothing off and draw a warning. Content packs lists what the file turned off und
 - **Cards** for generic characters, such as soldiers and passers-by: EldenNet ships none and reads none.
 - **Event rules**: EldenNet's rules for what happens in the game are built in, and none is read from your overrides
   folder.
-- **Knowledge entries** for a profile's `knowledge` keys: none is read yet.
 - **Profiles of your own** for characters EldenNet does not voice, and a profile of the character you play.
 
 ## See also

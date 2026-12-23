@@ -213,7 +213,12 @@ ReplyAssembler::Step ReplyAssembler::on_chunk(const json& chunk, bool whole) {
   if (auto body = choice.find(whole ? "message" : "delta"); body != choice.end() && body->is_object()) {
     for (const char* field : {"reasoning", "reasoning_content", "thinking"}) {
       auto it = body->find(field);
-      if (it != body->end() && it->is_string()) reasoning_chars_ += static_cast<long>(it->get_ref<const std::string&>().size());
+      if (it == body->end() || !it->is_string()) continue;
+      const std::string& r = it->get_ref<const std::string&>();
+      reasoning_chars_ += static_cast<long>(r.size());
+      if (reasoning_.size() < en::proto::kReasoningMaxBytes) {
+        reasoning_.append(r, 0, utf8_prefix(r, en::proto::kReasoningMaxBytes - reasoning_.size()));
+      }
     }
     if (auto content = body->find("content"); content != body->end() && content->is_string()) {
       step = add_content(content->get_ref<const std::string&>());

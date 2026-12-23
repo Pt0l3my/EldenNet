@@ -1,0 +1,31 @@
+# The library: peoples / ancients (proposal 0006 §3; B23, the peoples told late). Our own words, written from the
+# research note docs/authoring/lore/peoples/ancients.md and never from the game's text. The people of the cities under
+# the earth, as sorcerers tell of them. Everything is spoiler 2 and opens on O207's rule (two Great Runes held and
+# the underground reached). The cities as places are places/underground's. What their offence was, and what came out
+# of the stars against them, are not here. Reviewed by Lore, as the owner delegated (O194).
+schema = 1
+
+# O207: two Great Runes and the underground reached. Level 2.
+[[entry]]
+id      = "lore.peoples.ancients.night_folk"
+audience = ["kind:sorcery~rumour"]
+when    = ["runes >= 2 && reached('underground')"]
+spoiler = 2
+topics  = ["people of the night", "who built the cities below", "cities under the earth"]
+see     = ["lore.places.underground.rivers", "lore.powers.fingers.two_fingers"]
+src     = ["lore-note:peoples.ancients.night_folk"]
+lexicon = ["Greater", "Will"]
+content = "base"
+drafted = "assisted"
+review  = "B23-the-peoples-told-late"
+text    = "A people of the night built the cities under the earth and hung a sky of their own over them. The tale is that they had angered the Greater Will and were driven below for it."
+
+  [[entry.part]]
+  id      = "lord"
+  topics  = ["ruler of the night people", "living silver", "what the night people wait for"]
+  text    = "The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver that takes shapes."
+
+  [[entry.part]]
+  id      = "dragonkin"
+  topics  = ["dragon soldiers", "dragons born underground", "false dragons"]
+  text    = "Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser things than true dragons."

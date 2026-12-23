@@ -138,13 +138,22 @@ TEST_CASE("the shipped world: nine world stages, Tanith's track, the regions' sk
   CHECK(sky("limgrave"));
   CHECK_FALSE(sky("roundtable"));
   CHECK_FALSE(sky("underground"));
+  // Nothing is verified in game yet; since O209 the game reads every alias with an id from research all the same, and
+  // one with no id never (MEM §6.2).
+  std::vector<std::uint32_t> ids;
   for (std::size_t i = 0; i < w.knowledge.catalogue().flags.size(); ++i) {
+    const CatalogueFlag& f = w.knowledge.catalogue().flags[i];
     CHECK_FALSE(w.knowledge.catalogue().verified(i, Realm::Game));
     CHECK_FALSE(w.knowledge.catalogue().verified(i, Realm::Eval));
+    CHECK(w.knowledge.catalogue().read(i, Realm::Game) == (f.id != 0));
+    CHECK(w.knowledge.catalogue().read(i, Realm::Eval) == (f.id != 0));
+    if (f.id != 0) ids.push_back(f.id);
   }
-  // Nothing is verified before S6, so the core asks the game to read nothing (MEM §6.2).
-  CHECK(w.knowledge.watch(Realm::Game, 1).ids.empty());
-  CHECK(w.knowledge.watch(Realm::Eval, 1).ids.empty());
+  std::sort(ids.begin(), ids.end());
+  ids.erase(std::unique(ids.begin(), ids.end()), ids.end());
+  CHECK_FALSE(ids.empty());
+  CHECK(w.knowledge.watch(Realm::Game, 1).ids == ids);
+  CHECK(w.knowledge.watch(Realm::Eval, 1).ids == ids);
   REQUIRE(w.knowledge.catalogue().find("kale.howl_told").has_value());
   CHECK(w.knowledge.catalogue().flags[*w.knowledge.catalogue().find("kale.howl_told")].id == 0);  // unresolved
   // Every stage with a boss names the one who fell, for block 8's template (WHY 802); a stage without one, none.
@@ -196,13 +205,23 @@ TEST_CASE("before a frame nothing holds: the pilot at his base stage, and block 
   CHECK(g.known.empty());
   CHECK(g.tied == Standing{});
   CHECK(g.land == Standing{});
-  // In game today: the same, since no alias is verified (a frame's bits are Unknown unverified).
+  // In game since O209: a frame reads every alias with an id from research, verified or not, set or clear; one with no
+  // id stays Unknown.
   proto::FlagFrame frame;
   frame.watch_version = 1;
   frame.bits.set();
   frame.valid.set();
   const WatchList list = w.knowledge.watch(Realm::Game, 1);
-  CHECK(w.knowledge.view(w.knowledge.from_frame(list, frame, Realm::Game, 1)).personas[w.kale].known.empty());
+  const FlagState all = w.knowledge.from_frame(list, frame, Realm::Game, 1);
+  for (std::size_t i = 0; i < w.knowledge.catalogue().flags.size(); ++i) {
+    CAPTURE(w.knowledge.catalogue().flags[i].alias);
+    CHECK(all.flag(i) == (w.knowledge.catalogue().flags[i].id != 0 ? Tri::T : Tri::U));
+  }
+  frame.bits.reset();
+  const FlagState none = w.knowledge.from_frame(list, frame, Realm::Game, 1);
+  for (std::size_t i = 0; i < w.knowledge.catalogue().flags.size(); ++i) {
+    CHECK(none.flag(i) == (w.knowledge.catalogue().flags[i].id != 0 ? Tri::F : Tri::U));
+  }
 }
 
 TEST_CASE("the pilot at after_radahn: block 5b as NPC §3.6 renders it, his tie lines first") {
@@ -384,10 +403,28 @@ TEST_CASE("the watch list and a frame: a ci: record verifies in the eval's realm
   const FlagState fs = w.knowledge.from_frame(eval, frame, Realm::Eval, 1);
   CHECK(fs.have_frame);
   CHECK(w.knowledge.view(fs) == w.knowledge.view(state(w, "after_radahn")));
+  // Where the Tarnished stands (O198): a key of regions.toml is kept, and is a state of its own; any other is no place.
+  CHECK_FALSE(fs.region.has_value());
+  const FlagState lake = w.knowledge.from_frame(eval, frame, Realm::Eval, 1, "liurnia");
+  CHECK(lake.region == std::optional<std::string>("liurnia"));
+  CHECK(lake != fs);
+  CHECK_FALSE(w.knowledge.from_frame(eval, frame, Realm::Eval, 1, "no_such_land").region.has_value());
+  // Where the Tarnished has stood this journey (O207): the latch, and where they stand; any other key is left out.
+  CHECK(std::none_of(fs.reached.begin(), fs.reached.end(), [](std::uint8_t b) { return b != 0; }));
+  const std::vector<std::string> stood = {"caelid", "no_such_land"};
+  const FlagState far = w.knowledge.from_frame(eval, frame, Realm::Eval, 1, "liurnia", stood);
+  const auto regions = w.knowledge.regions();
+  for (std::size_t r = 0; r < regions.size(); ++r) {
+    CAPTURE(regions[r].key);
+    CHECK((far.reached[r] != 0) == (regions[r].key == "caelid" || regions[r].key == "liurnia"));
+  }
+  CHECK(far != lake);
   // In the game's realm the same frame verifies nothing; a frame of an older list reads nothing.
   CHECK(w.knowledge.view(w.knowledge.from_frame(eval, frame, Realm::Game, 1)).personas[w.kale].known.empty());
   frame.watch_version = 2;
   CHECK_FALSE(w.knowledge.from_frame(eval, frame, Realm::Eval, 1).have_frame);
+  // A frame of an older list reads no flag, but the place still holds.
+  CHECK(w.knowledge.from_frame(eval, frame, Realm::Eval, 1, "liurnia").region == std::optional<std::string>("liurnia"));
 }
 
 TEST_CASE("T5: blocks 1 to 5 never change with the world; block 5b only with what the pilot knows") {
@@ -491,6 +528,7 @@ TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their
   CHECK(d.autonomy.enabled);
   CHECK(d.autonomy.period_s == 120);
   CHECK(d.pools.max_jobs_per_session == 60);
+  CHECK(d.knowledge.lines == 10);  // proposal 0010 §2.2 point 3
   CHECK(d.allow.empty());
   // NPC §9.1's catalogue: every id but autonomy, on, with its cooldown.
   CHECK(kReactionIds.size() == 20);
@@ -517,6 +555,9 @@ TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their
   CHECK(out([](Behaviour& b) { b.reactions.at(Reaction::Idle).cooldown_s = 21601; }) == "reactions.idle.cooldown_s");
   CHECK(out([](Behaviour& b) { b.autonomy.period_s = 29; }) == "autonomy.period_s");
   CHECK(out([](Behaviour& b) { b.pools.max_jobs_per_session = 601; }) == "pools.max_jobs_per_session");
+  CHECK(out([](Behaviour& b) { b.knowledge.lines = 3; }) == "knowledge.lines");
+  CHECK(out([](Behaviour& b) { b.knowledge.lines = 17; }) == "knowledge.lines");
+  CHECK(out([](Behaviour& b) { b.knowledge.lines = 4; }).empty());
   CHECK(out([](Behaviour& b) { b.allow["kind:unknown"] = AllowSet{}; }) == "allow.(a key of the wrong form)");
   CHECK(out([](Behaviour& b) { b.pacing.idle_max = 0; b.pools.max_jobs_per_session = 0; }).empty());
   // The forms an allow table's key takes.
@@ -543,6 +584,7 @@ struct PilotSession {
   std::optional<proto::GameCommand::SetWatchFlags> watch;
   std::map<std::string, bool> flags;  // the fixture's aliases, read by the watch list's ids
   proto::Meter hp{100, 100};
+  std::optional<std::string> region;  // the snapshot's place, by its region key (O198); none: no place block
 
   Outputs feed(CoreInput in) {
     last = core.step(std::move(in), t);
@@ -563,6 +605,11 @@ struct PilotSession {
     c.bearing_deg = 3.0f;
     c.hp = hp;
     (void)s.chars.try_push_back(c);
+    if (region) {
+      proto::Place p;
+      p.region = proto::RegionKey::from(*region).value();
+      s.place = p;
+    }
     if (watch && watch->ids) {
       proto::FlagFrame f;
       f.watch_version = watch->version;
@@ -626,6 +673,29 @@ TEST_CASE("through the core: the watch list goes out once, a frame of it grounds
   CHECK(std::none_of(o.game.begin(), o.game.end(), [](const proto::GameCommand& c) {
     return std::holds_alternative<proto::GameCommand::SetWatchFlags>(c.payload);
   }));
+}
+
+TEST_CASE("through the core: the flag state stands in the snapshot's region (O198), kept while no place is read") {
+  PilotSession s;
+  REQUIRE(s.core.load_content(with_pilot_overrides(), Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  REQUIRE(s.watch.has_value());
+  (void)s.feed(in(playthrough_ready()));
+  s.world(4);
+  REQUIRE(s.core.state().phase == Phase::InWorld);
+  REQUIRE(s.core.flags().have_frame);
+  CHECK_FALSE(s.core.flags().region.has_value());  // no place block: region() reads Unknown, as before
+  s.region = "liurnia";
+  s.world(1);
+  CHECK(s.core.flags().region == std::optional<std::string>("liurnia"));
+  const Knowledge& k = s.core.knowledge();
+  CHECK(k.eval("region('liurnia')", s.core.flags(), k.derive(s.core.flags())) == Tri::T);
+  s.region.reset();  // a snapshot with no place block (a load screen): the last region stays
+  s.world(1);
+  CHECK(s.core.flags().region == std::optional<std::string>("liurnia"));
+  s.region = "limgrave";
+  s.world(1);
+  CHECK(s.core.flags().region == std::optional<std::string>("limgrave"));
 }
 
 TEST_CASE("through the core: a bloodied pilot says so in block 9, unless self-awareness is off; chat off opens nothing") {

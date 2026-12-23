@@ -78,6 +78,20 @@ struct PersonaFacts {
   friend bool operator==(const PersonaFacts&, const PersonaFacts&) = default;
 };
 
+// The two inputs of speaking up's fold the playthrough keeps besides the facts (MEM §12.14; WHY§847): the journey's
+// first flag frame, at its start when under 60 s of play or the NG+ transition, so the base stage's record covers every
+// talk since; and the latest "Forget this NPC" of each persona, from `forgotten` (an empty persona: the whole journey).
+struct FirstFrame {
+  Pt pt = 0;
+  bool at_start = false;
+  friend bool operator==(const FirstFrame&, const FirstFrame&) = default;
+};
+struct ForgotRow {
+  std::string persona;  // empty: the whole journey
+  Pt at_pt = 0;         // the latest
+  friend bool operator==(const ForgotRow&, const ForgotRow&) = default;
+};
+
 // A conversation's row (MEM §8.7's `conversations`).
 struct ConversationRow {
   RowId id = 0;  // the core's ConvId, unique in the file
@@ -232,6 +246,20 @@ struct Forget {
   std::string persona;
   Pt at_pt = 0;
 };
+// The journey's first flag frame (speaking up's fold, MEM §12.14; WHY§847): kept in `meta` as `first_frame.<journey>`.
+// The first one written stands; `replace` is for a JourneyChanged's frame, which is that journey's start by definition.
+struct PutFirstFrame {
+  std::uint16_t journey = 1;
+  FirstFrame frame;
+  bool replace = false;
+};
+// A region the Tarnished stood in (O207's latch for spoiler levels 2 and 3): kept in `meta` as
+// `reached.<journey>.<region>` with the play time it was first stood in. The first one written stands.
+struct PutReached {
+  std::uint16_t journey = 1;
+  std::string region;  // a key of regions.toml
+  Pt pt = 0;
+};
 struct Checkpoint {};  // a passive checkpoint: at rest and on loading screens (MEM §8.5)
 
 // Queries.
@@ -263,8 +291,9 @@ struct PageQuery {
 
 struct DbRequest {
   using Op = std::variant<db::Open, db::Resolve, db::Close, db::Append, db::AppendPage, db::ConvOpen, db::ConvClose,
-                          db::UpsertJob, db::CommitJournal, db::CommitLived, db::PutFacts, db::Forget, db::Checkpoint,
-                          db::Bundle, db::JobInput, db::LivedInput, db::EventsForFold, db::PageQuery>;
+                          db::UpsertJob, db::CommitJournal, db::CommitLived, db::PutFacts, db::Forget,
+                          db::PutFirstFrame, db::Checkpoint, db::Bundle, db::JobInput, db::LivedInput,
+                          db::EventsForFold, db::PageQuery, db::PutReached>;
   std::uint64_t seq = 0;
   Op op;
   // Speech (a PlayerSaid, or an NpcSaid page) takes the speech reserve of the spill ring (MEM §8.6).
@@ -358,6 +387,9 @@ struct Opened {
   bool migrated = false;
   bool low_disk = false;          // under 200 MB free
   bool facts_stale = false;       // the core refolds and sends PutFacts
+  std::optional<FirstFrame> first_frame;    // the current journey's, as kept (PutFirstFrame)
+  std::vector<ForgotRow> forgotten;         // the current journey's, the latest per persona, in persona order
+  std::vector<std::string> reached;         // the current journey's regions stood in, sorted (PutReached)
   std::vector<RowId> closed_conversations;  // closed by crash recovery (MEM §3.8)
   std::vector<MemoryJob> open_jobs;         // queued, running (now queued again), deferred or parked
 };

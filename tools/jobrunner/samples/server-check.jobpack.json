@@ -1,0 +1,57 @@
+{
+ "format": "jobpack/1",
+ "name": "server-check",
+ "server": "*",
+ "description": "LLM Jobrunner's check of every server that is up: a greeting (time to first token), a short JSON answer, a reasoning question with thinking on, a longer answer of about 300 tokens (tokens per second) and, for a server with vision, a picture the tool draws itself.",
+ "defaults": {
+  "temperature": 0,
+  "thinking": false
+ },
+ "items": [
+  {
+   "id": "greeting",
+   "prompt": "Say hello in one short sentence.",
+   "max_tokens": 48
+  },
+  {
+   "id": "json",
+   "prompt": "Reply with a JSON object only, with two keys: \"colour\", a colour's name, and \"number\", a whole number from 1 to 10.",
+   "response_format": {
+    "type": "json_object"
+   },
+   "max_tokens": 64
+  },
+  {
+   "id": "reasoning",
+   "prompt": "A shepherd has 17 sheep. All but 9 run away. How many sheep are left? Think it through, then give the number alone on the last line.",
+   "thinking": true,
+   "max_tokens": 1536
+  },
+  {
+   "id": "long",
+   "prompt": "Write about 300 words describing a quiet harbour town at dawn: its boats, its sounds and its people. Plain prose, no title.",
+   "max_tokens": 480
+  },
+  {
+   "id": "vision",
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "Describe this picture in one sentence: its colours and the shape in it."
+      },
+      {
+       "type": "image_url",
+       "image_url": {
+        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAABEElEQVR42u3csRXDIAwFQI3j/YfJOqRN5QYQErn/PABcB+g7hrwmEAACBAgQIECAAAkgQIAAAQIECJBUAvo8z8v3p0DvKKWwor7LWanoRZPPFB1pMpmitU6CUbSmSWCKO3T2GcU1OpuM4iadHUZxmc5yo7hPZ60RoBSgajoLjeJWnVVGgDYDVdZZYgRoJ1B9nXkjQIBOAXXRmTQCBAhQRaBeOjNGgAABAgQIECBAgAA5agACBOgiIFeugAB5OPSyWh7I8AIgA1RG8AB1ABrGgLsYrd2RKkI60FBmqWm0aSMKdUeBhkrmQaaclauFVwKalDqyVL+mKA9UPIAAAQIECBAgQIAEECBAgAABAgRIfvIF/D5GBva7xyQAAAAASUVORK5CYII="
+       }
+      }
+     ]
+    }
+   ],
+   "max_tokens": 80
+  }
+ ]
+}

@@ -55,6 +55,12 @@ With Developer views on, Tools › Workshop, in the browser, also shows the newe
 as the model wrote it, with your keys and your character's name left out. It keeps them in memory alone, until the
 next request or until the game closes, and writes them nowhere.
 
+AI › Payloads, in game and in the browser, shows each model call EldenNet keeps: the request exactly as it was sent,
+your own words in it, and the model's whole answer as it came back, its reasoning and what EldenNet removed before a
+line was shown included. It keeps the last 20 calls, or 200 with Developer views on, in memory alone: a forget on
+History › Memories clears them, nothing is written anywhere, and nothing is left once the game closes. A key never
+shows there: a mark stands in for its value, and for anything shaped like a file path, a local address or a SteamID.
+
 ## Your characters' memories
 
 Each character's file in saves holds what the people you met remember of you, on this PC alone. History › Memories
