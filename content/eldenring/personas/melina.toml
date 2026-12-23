@@ -134,7 +134,7 @@ greet  = ["I am here, Tarnished.", "Tarnished. You are back at grace.", "Stay a 
 
 [[stages]]
 id = "hold_shown"
-when = "flag('melina.hold_shown')"    # no lead yet (id 0; tracks.md §18): she has brought them to the Hold
+when = "flag('melina.hold_shown') || (passed('melina.accord') && reached('roundtable'))" # or the Hold stood in
 mood = "calm, guarded"
 road = "You travel with this Tarnished towards the Erdtree, and come to them when they rest at grace. You have brought them to the Roundtable Hold."
 where = "beside this Tarnished, at grace"
@@ -161,7 +161,7 @@ journey = "In the capital she took her leave of the Tarnished's company, leaving
 
 [[stages]]
 id = "door_refused"
-when = "flag('melina.token_given')"   # no lead yet (id 0; tracks.md §18): the king fallen, the door tried, the token given
+when = "flag('melina.token_given')"   # by its item (B59; tracks.md §18): the king fallen, the token given
 road = "The Erdtree has refused this Tarnished. You came back with the token for the second great lift, and ask to be brought to the giants' fire: the Erdtree must burn."
 at = "here"                         # O242: near any grace
 where = "beside this Tarnished, at grace"

@@ -235,7 +235,7 @@ greet  = ["I have no word for thee.", "Thou art not welcome here.", "Leave my to
 
 [[stages]]
 id = "gone_ahead"
-when = "flag('ranni.blade_given')"    # no lead yet (id 0; tracks.md §26): the treasure handed over
+when = "flag('ranni.blade_given')"    # by its item (B59; tracks.md §26): the treasure handed over
 identity = "You are Ranni."
 road = "This Tarnished brought you the hidden city's treasure. You have left your tower, and gone on alone."
 mood = "regal, aloof"
@@ -288,7 +288,7 @@ journey_on = "event"                  # the shadow falls; she is not the one met
 
 [[stages]]
 id = "pledged"
-when = "flag('ranni.pledged')"        # no lead yet (id 0; tracks.md §18): the ring put on her finger
+when = "flag('ranni.pledged')"        # by its item (B59; tracks.md §18): the ring put on her finger
 identity = "You are Ranni."
 at = "here"                           # O242: through the doll, wherever the Tarnished is
 road = "This Tarnished came to you on the moonlit height and put the ring on your finger. You have taken them as your consort, and promised to meet them again."

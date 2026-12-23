@@ -106,7 +106,7 @@ journey = "He was met as one of his lady's three, a preceptor with a tower of hi
 
 [[stages]]
 id = "potion_given"
-when = "flag('seluvis.potion_given')"        # no lead yet (id 0; tracks.md §29): he has handed over the potion
+when = "flag('seluvis.potion_given')"        # by its item (B59; tracks.md §29): he has handed over the potion
 road = "You have set this Tarnished an errand: a potion of yours is to reach a woman named Nepheli and be drunk by her. You have not said what it does."
 where = "in your tower among the Three Sisters"
 mood = "sly, expectant"
@@ -143,7 +143,7 @@ journey = "He let the Tarnished into a scheme to deceive his own lady, a draught
 
 [[stages]]
 id = "draught_made"
-when = "flag('seluvis.draught_made')"        # no lead yet (id 0; tracks.md §29): the draught handed over
+when = "flag('seluvis.draught_made')"        # by its item (B59; tracks.md §29): the draught handed over
 where = "in your tower among the Three Sisters"
 mood = "eager, triumphant"
 journey_title = "The second draught"
