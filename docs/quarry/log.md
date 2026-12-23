@@ -930,3 +930,24 @@ DP43, S118 (DataPiler 0.2.59); en-0067; Engine's K496, K499
   one, with its kind, and a kind has to set a flag with the fallen character's own number at least once.
 - **The numbers bear themselves out.** At least half of the bars' name numbers have to be the game's names, or nothing is
   handed on; how many of the characters stand on that map, and how many fall in the same script, goes into the log.
+
+### y1.55 The areas are the regions a player knows by name, and all but five of the bars' numbers have a name
+
+`2026-12-23` · FACT (game 2.7.2.0, the owner's own copy), LIKELY where it says so · `#datapiler` `#map` `#roster` · refs: y1.50,
+y1.51, y1.53, y1.54; S7.12.c, O59; DataPiler DP38, DP42; en-0065, en-0066; Engine's K484, K496
+
+- **The areas' names are among the menus' own texts,** as y1.53 took for likelier: 37 of the 55 numbers in the base game's
+  table and the other 18 in the expansion's. So the areas are what a player reads on the map's list of graces.
+- **33 of the base game's 36 areas hold a word of Engine's.** That settles which is which where two lie on the same maps: area
+  12020 is Nokron and 12070 the Siofra River, though both have graces on `m12_02` and `m12_07`.
+- **Three hold none, and one is the other way round.** 12011 isn't Ainsel and 12012 isn't Rot, so LIKELY the two are swapped:
+  12011 has two graces, 12012 five, one of them on `m12_04`. 15001 holds "haligtree" and not "elphael", so LIKELY 15000 is
+  Elphael, whose own name has both words. 19000 has one grace, on `m19_00`, and isn't called after the throne.
+- **22 of the 26 bar names asked about hold Lore's words.** With y1.50's 81 that is 103 of 108. The 36 questions had 22 yes and
+  14 no, and no number was without a name.
+- **903460310 is the crusader, 903460300 and 903460501 the warrior;** 904770600 and 904770601 are the kindred and not the
+  gargoyles; 900000521 is Vyke.
+- **Five are left.** 903664300 to 903664302 are the names for the model 3664, which stands for a boss in `m30_00`, `m30_05`
+  and `m30_15`: SPECULATION, the shade of the catacombs. 900000601 is any human's; en-0067 will say on which map it shows.
+  160700 wasn't asked about again.
+- `foe:silver_double`, `foe:root_champions`, `tricia` and `hugues` are still without a number.
