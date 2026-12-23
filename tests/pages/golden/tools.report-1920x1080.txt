@@ -193,8 +193,8 @@ fill    ground.well   365, 329 1490x81   r3 clip1
 stroke  edge          365, 329 1490x81   r3 w1 clip1
 fill    gold         1656, 438  199x40   r3 clip1
 text    on.gold      1676, 444  159x28   clip1 glyphs 14 "Add to the report"
-fill    ground.2      340, 525 1540x3964 r5 clip1
-stroke  rule          340, 525 1540x3964 r5 w1 clip1
+fill    ground.2      340, 525 1540x3974 r5 clip1
+stroke  rule          340, 525 1540x3974 r5 w1 clip1
 text    gold          365, 545   96x20   clip1 glyphs 9 "The report"
 segment ink.mute     1843, 553    4x4    w2 clip1 ^
 segment ink.mute     1847, 553    4x4    r1 w2 clip1 v
@@ -369,33 +369,35 @@ text    ink.body      812,4280  245x25   clip1 glyphs 25 "0:00:00  init state=se
 text    ink.body      812,4305  814x25   clip1 glyphs 84 "0:00:01  connect ok=1 outcome=connected path=main how=path looks=1 installed=1 graceui=0.2.12"
 text    ink.body      812,4330  219x25   clip1 glyphs 22 "0:00:06  init state=ready"
 text    ink.body      812,4355  306x25   clip1 glyphs 31 "0:00:06  change what=phase to=title"
-stroke  rule          365,4396   64x35   r3 w1 clip1
-text    ink.mute      380,4401   34x25   clip1 glyphs 4 "Copy"
-stroke  rule          444,4396   64x35   r3 w1 clip1
-text    ink.mute      459,4401   34x25   clip1 glyphs 4 "Save"
-text    ink.mute      365,4441  591x25   clip1 glyphs 58 "Say what happened first: write it above, then press Add to the report."
-fill    ground.2      340,4509 1540x120  r5 clip1
-stroke  rule          340,4509 1540x120  r5 w1 clip1
-text    gold          365,4529  163x20   clip1 glyphs 15 "GraceUI's own log"
-segment ink.mute     1843,4537    4x4    w2 clip1 ^
-segment ink.mute     1847,4537    4x4    r1 w2 clip1 v
-text    ink.mute      365,4554 1477x25   clip1 glyphs 147 "GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, "
-text    ink.mute      365,4579  228x25   clip1 glyphs 22 "in game or in your browser."
-fill    ground.2      340,4649 1540x175  r5 clip1
-stroke  rule          340,4649 1540x175  r5 w1 clip1
-text    gold          365,4669   67x20   clip1 glyphs 7 "Related"
-line    rule          365,4699 1490x1    clip1
-text    ink.hi        380,4713   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      862,4714  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-segment gold         1823,4726   14x0    w2 clip1 v
-segment gold         1832,4722    5x5    w2 clip1 v
-segment gold         1832,4726    5x5    r1 w2 clip1 ^
-line    rule          365,4754 1490x1    clip1
-text    ink.hi        380,4768   38x28   clip1 glyphs 4 "Docs"
-text    ink.mute      862,4769  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
-segment gold         1823,4782   14x0    w2 clip1 v
-segment gold         1832,4776    5x5    w2 clip1 v
-segment gold         1832,4782    5x5    r1 w2 clip1 ^
+fill    ground.2      341, 947 1538x88   clip1
+line    rule          365, 947 1490x1    clip1
+stroke  rule          365, 957   64x35   r3 w1 clip1
+text    ink.mute      380, 962   34x25   clip1 glyphs 4 "Copy"
+stroke  rule          444, 957   64x35   r3 w1 clip1
+text    ink.mute      459, 962   34x25   clip1 glyphs 4 "Save"
+text    ink.mute      365,1002  591x25   clip1 glyphs 58 "Say what happened first: write it above, then press Add to the report."
+fill    ground.2      340,4519 1540x120  r5 clip1
+stroke  rule          340,4519 1540x120  r5 w1 clip1
+text    gold          365,4539  163x20   clip1 glyphs 15 "GraceUI's own log"
+segment ink.mute     1843,4547    4x4    w2 clip1 ^
+segment ink.mute     1847,4547    4x4    r1 w2 clip1 v
+text    ink.mute      365,4564 1477x25   clip1 glyphs 147 "GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, "
+text    ink.mute      365,4589  228x25   clip1 glyphs 22 "in game or in your browser."
+fill    ground.2      340,4659 1540x175  r5 clip1
+stroke  rule          340,4659 1540x175  r5 w1 clip1
+text    gold          365,4679   67x20   clip1 glyphs 7 "Related"
+line    rule          365,4709 1490x1    clip1
+text    ink.hi        380,4723   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute      862,4724  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+segment gold         1823,4736   14x0    w2 clip1 v
+segment gold         1832,4732    5x5    w2 clip1 v
+segment gold         1832,4736    5x5    r1 w2 clip1 ^
+line    rule          365,4764 1490x1    clip1
+text    ink.hi        380,4778   38x28   clip1 glyphs 4 "Docs"
+text    ink.mute      862,4779  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
+segment gold         1823,4792   14x0    w2 clip1 v
+segment gold         1832,4786    5x5    w2 clip1 v
+segment gold         1832,4792    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -406,4 +408,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       362, 326 1496x87   r5 w3 clip1
-# 230 items, 7540 vertices, 24138 indices, 4 commands; check_draw_list: passes
+# 237 items, 7908 vertices, 24978 indices, 4 commands; check_draw_list: passes
