@@ -4,16 +4,16 @@ EldenNet, the read-only round (package @LABEL@)
 RUN THIS ONE. It replaces every older package: delete their folders.
 
 TWO SHORT JOBS, each with its own start file, its own list of steps and its own folder for its files. Each starts the
-game, asks a few things of you, and ends when you quit the game. EldenNet only reads. In package 51 the steps at the
-NPCs and several in the fight said "Not gathered": that was my program's fault and not yours. It waited for the game's
-tables of text, which it could not read. Both are mended, and this package goes back for those tables.
+game, asks a few things of you, and ends when you quit the game. EldenNet only reads. In package 52 the step "Load your
+usual character" of job 2 said "Not gathered": that was my file's fault and not yours. It waited for a menu's number
+that does not change there. No step of this package asks for it.
 
 
 The two jobs, in this order
 ---------------------------
 
-  1-names.cmd   the names and the places          about 10 minutes
-  2-fight.cmd   the hands, and a great foe        about 15 minutes, by how long the fight takes
+  1-places.cmd  the names, the places and a talk  about 15 minutes
+  2-holds.cmd   hits and holds                    about 15 minutes, by how soon you find the enemies
 
 You can stop after the first and do the second another day: neither needs the other's files, and a job that goes wrong
 does not spoil the other. Use your usual character in both.
@@ -56,15 +56,16 @@ The steps
    After a press, count to three before you change the next thing: a change within two seconds of a press still counts
    for the step before.
 
-     The names         a minute at the title; load and go to the smith in the Roundtable Hold; stand a minute and a
-                       half; talk to him to the end, leave his menu open for one press, close it; stand by someone
-                       else there, whoever you like, without talking; then travel to a site of grace under the open
-                       sky, and from there to one in another region.
-     The fight         a minute at the title; load with no enemy near and stand a minute; with no menu open, switch
-                       the right hand's weapon once and press, then the left hand's, then both back; let one enemy
-                       hit you, then one of another kind; go to any great foe, stop before its health bar shows,
-                       press; fight it, let it hit you at least once, win or lose, and press when it is over.
-                       Nothing is to be pressed in a fight.
+     The places        a minute at the title; load and stand still for two minutes; travel to a site of grace under
+                       the open sky; ride on until the game writes a place's name across the screen, and press while it
+                       stands there; travel to a grace in a cave or a catacomb, to one inside a castle, and to one deep
+                       under the ground; then the smith in the Roundtable Hold, and one talk with him to its end.
+                       At each grace press where you arrive, before you walk away.
+     The holds         a minute at the title; load with no enemy near and stand a minute; strike one enemy from behind;
+                       land one critical hit from the front; then take a blow from a weapon, something shot or thrown,
+                       and one hit of fire, magic, lightning or holy; block a blow; and let one enemy take hold of you.
+                       Nothing is to be pressed in a fight: press when you are safe again. If a thing will not come
+                       after a few tries, press all the same and tell me which.
 
    Some rows may say "Not gathered" after a press. It is a hint and nothing more: go on with the next row.
 
@@ -82,10 +83,10 @@ The steps
 
    (type %APPDATA%\EldenNet into Explorer's address bar) with the two folders of this package in it:
 
-     job-p52-names     job-p52-fight
+     job-p53-places     job-p53-holds
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from), lodestar-found.json (the
-   report), lodestar-table.toml, the two logs, the shots folder with the pictures and, in job 1,
+   report), lodestar-table.toml, the two logs, the shots folder with the pictures and, in job 2,
    lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks
    nothing. You can leave out foes-sheet.html and the older jobs' folders. Of the files that lie in the probe folder
    itself, send start-files.log and launcher-last.log; the others are older rounds'. Pack with 7-Zip. If the pack is too
@@ -95,9 +96,10 @@ The steps
    Doing a job a second time is safe: the second run's files go into a folder of their own inside the job's (again-1,
    then again-2), and the first run's stay as they are. Send both.
 
-7. TELL ME IN THE CHAT, in a line or two: whether the game stuttered, which press went wrong if one did, whom you stood
-   by in job 1 and which two graces you travelled to, what hit you in job 2 and in what order, and how the fight ended.
-   The names of places, people and foes stay in the chat.
+7. TELL ME IN THE CHAT, in a line or two: whether the game stuttered, which press went wrong if one did, in job 1 which
+   graces you travelled to and which name you saw on the screen, and in job 2 what hit you, what took hold of you, and
+   whether each critical hit landed. The names of places, people and foes stay in the chat. When I have read the files I
+   shall ask you one thing more: whether your character's name has as many letters as they say.
 
 If anything else happens (the console says the build is not supported, or that the round stopped, or the game closes),
 do not try that job again: go on with the next one, and send that job's folder as it is. You never need to copy a line
@@ -109,11 +111,13 @@ that has a path, an address, or the name your PC knows you or itself by.
 What each job is after
 ----------------------
 
-  THE NAMES. The game keeps its text in one store of tables and its numbers in another. This job finds the tables
-  with the names of people and of places, and the number in a character's own row that leads to their name, so that
-  EldenNet can know who stands before you without a list of ours. EldenNet's own reader then tries the same by itself,
-  as it will in play. The two journeys are for the number of the place you are in.
-  THE FIGHT. Which weapon is in each hand; who hit you last; and the bar of a great foe, with the number of its name.
+  THE PLACES. Where you are, by the game's own tables: which grace or place of the map is nearest to you, how far it is,
+  the number of its name, and the number that says whether a grace has been lit, so that EldenNet never speaks of one
+  you have not found. EldenNet's own reader looks up the names of the people near you once more: the last time it gave
+  up at a table that holds no text yet, and now it passes such a table by. And the smith's lines, each by its number in
+  the game's table of lines.
+  THE HOLDS. The last two things a fight is read by: the state of a hold, when you land a critical hit or an enemy takes
+  hold of you, on your side and on theirs; and what a hit leaves behind, by hits of different kinds.
 
 
 What it reads, and what goes into the files
@@ -121,7 +125,7 @@ What it reads, and what goes into the files
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on").
+data on 22 December ("Allow from now on"). These two jobs ask for nothing of the sheet or the save data.
 
 In every job, as in the rounds before: which of the 217 places in the game's memory holds which of its main objects;
 your character and the characters near you, five times a second (health, distance, and the game's own two numbers for
@@ -138,19 +142,23 @@ numbers that say which menu is up.
   number of our own (a mark) from the table's own name. It reads the ROWS of the characters' kinds, and counts for each
   number in them how often it is the number of a name. Of those rows the report holds counts and one number, the
   name's: with its table, its length, and whether the text has a "<" or a line's end in it. Never the name.
-  New in this package: EldenNet's own reader looks the same names up by itself. For that it copies a name into its own
-  memory, as it will in play, counts its letters and lets it go; the report has the count. Job 1 also notes which
-  ids the tables of place names have.
-  Job 1 adds: A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
-  thirty times a second, from the moment your save is loaded until two seconds after the last press: your character's
-  own object, the display, the game's state and its clock. The tape also has the camera, the four characters nearest
-  to you and the objects of the older tapes.
+  EldenNet's own reader looks the same names up by itself. For that it copies a name into its own memory, as it will in
+  play, counts its letters and lets it go; the report has the count.
+  New in this package: THE NUMBER OF LETTERS OF YOUR CHARACTER'S NAME. The program has always read the name's place, to
+  take the name out of every file. The report now says how many letters stand there, and no letter, so that you can tell
+  me whether it is the right place.
+  Job 1 adds: FOUR OF THE GAME'S TABLES OF ROWS (the lines, the graces, the places of the map and their names), searched
+  row by row. Of each the report says which of its columns hold the number of a text or of an event flag, and how many
+  rows do. At each press it notes where you stood in the map, which rows lie within three hundred metres, how far off
+  they are, how long the text of the nearest is, and whether its flag is set. Of a spoken line it notes the row and the
+  text's length. No other number of a row is kept, and no text.
+  Job 2 adds: A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
+  thirty times a second, from the moment your save is loaded until two seconds after the last press: two parts of your
+  character's own object and of the four characters nearest to you, and what one of the two leads to. The tape also has
+  the camera and the objects of the older tapes.
   Before anything reaches a tape, text is blanked, and so are your character's name and your account's number. The
   name is read for that at every look; where it cannot be read, that look is not kept. A tape is 512 MB at the very
   most.
-  Job 2 has no tape. It reads nine numbers of your character's sheet and the save data: which slot each hand uses, what
-  lies in the hands' six slots, and whether a great foe's fight is on. So THE REPORT OF JOB 2 HOLDS THE NUMBERS OF THE
-  WEAPONS YOU CARRY. It also asks of every character near you who felled them.
 
   The pictures: at each press while a save is loaded, when a watched flag or a menu changes, when a bar comes or
   goes, every ten seconds of a fight, two seconds after some of these, and one each half minute otherwise. At most
@@ -187,7 +195,7 @@ alone, labelled @LABEL@.
 What is in it
 -------------
 
-  1-names.cmd, 2-fight.cmd
+  1-places.cmd, 2-holds.cmd
                           The two jobs' start files. JOBS.json lists them, each with its SHA-256 and its folder.
   jobs\                   The two jobs' own files: what each job reads and what it asks of you, as plain text.
   eldennet-launcher.exe   EldenNet's launcher: backs up your saves, starts the game offline without Easy Anti-Cheat,
