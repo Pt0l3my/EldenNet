@@ -304,6 +304,14 @@ branch does not have the line until whoever keeps it takes it.
    50: the cause of `en_tools_tests`' half hour in the slow trees (figures to Engine first), the verification
    script under `tools/`, and a job as a data file, whose form Engine accepted with four additions (K315):
    [JOB-FILES.md](JOB-FILES.md).
+   **Packages 50 to 52 came back, and package 53 is with the owner** (2026-12-22 and 23): what the thirty-eighth,
+   thirty-ninth and fortieth rounds showed is in the record (`docs/ops/probes/2026-11-22-l5.md`), and the places are in
+   the layout with a word on each. Package 53 is built from 862d1459 (label lodestar.53): the names by EldenNet's own
+   reader, the place by the tables' rows near the player, the smith's lines by the talk's rows; and a hold and hits of
+   several kinds on tape. When its files come back: the distance to the nearest row of each kind at every press goes to
+   Engine, who sets the reach by it (K439); `NpcParam.name_id`, the text store and `reaction.reels` may turn from leads
+   to confirmed. The numbers of the smith's lines and of the Tarnished's letters stay on the owner's PC and in my
+   scratch folder: in no commit and no message (K397, K446).
    **Package 49, written; its whole verification under way when this was written** (`feat/lodestar` at
    2606dd7e, 2026-12-20): the contact sheet as below (`eldennet-engine foes-sheet`, compiled only where the probe
    option is on; the pictures' name rule now en-proto's `shot_parts`, one function for the launcher and the
