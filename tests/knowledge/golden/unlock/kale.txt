@@ -129,6 +129,9 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
 known topic fact s0 text lore.peoples.homelands.land_of_reeds
     The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its
     neighbours know little of it.
+known topic fact s0 text lore.peoples.homelands.land_of_reeds#fighters
+    Fighters from the Land of Reeds wear plates of iron laced together, often under a cloak of straw. Their curved
+    blades leave wounds that bleed and bleed.
 known topic fact s0 text lore.peoples.homelands.this_land
     The whole of this land, from sea to sea, is called the Lands Between.
 known topic fact s0 text lore.peoples.homelands.this_land#lie
@@ -522,6 +525,8 @@ known topic rumour s0 text lore.peoples.giants.trolls#bound
     No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good.
 known topic rumour s0 text lore.peoples.giants.trolls#god
     The giants are said to have had their fire from a dark god, and the tale puts that god in the last of them.
+known topic rumour s0 text lore.peoples.homelands.land_of_reeds#blood
+    Some say that the war in the Land of Reeds has gone on so long that the whole country is mad with blood.
 known topic rumour s0 text lore.peoples.homelands.badlands
     The badlands are hard country, outside this land. Chieftains lead its people, and its bravest are those who have
     killed the most.

@@ -17,6 +17,20 @@ drafted = "assisted"
 review  = "B39-what-walks-by-night"
 text    = "The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its neighbours know little of it."
 
+  # B50, later: its fighters, as anyone who has met one tells of them.
+  [[entry.part]]
+  id       = "fighters"
+  audience = ["kind:far", "kind:warrior~rumour", "kind:learned~rumour", "kind:traveller~rumour", "kind:trader~rumour"]
+  topics   = ["land of reeds", "reedland", "samurai", "curved sword", "wear in the land of reeds"]
+  text     = "Fighters from the Land of Reeds wear plates of iron laced together, often under a cloak of straw. Their curved blades leave wounds that bleed and bleed."
+
+  # B50, later: hearsay for all, for the reference too has it so.
+  [[entry.part]]
+  id       = "blood"
+  audience = ["kind:far~rumour", "kind:learned~rumour", "kind:traveller~rumour", "kind:trader~rumour"]
+  topics   = ["land of reeds", "reedland", "war in the land of reeds"]
+  text     = "Some say that the war in the Land of Reeds has gone on so long that the whole country is mad with blood."
+
 # B41: whose country it was is told nowhere here (level 3).
 [[entry]]
 id      = "lore.peoples.homelands.badlands"
