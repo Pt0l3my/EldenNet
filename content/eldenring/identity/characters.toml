@@ -1,7 +1,8 @@
 # The character index (NPC §4.5): every named character of the base game who has a profile and no persona, by id and
-# never by name (O45). Our own file, written by Lore (O226) in batches from docs/authoring/lore/roster.md. Every
-# `bindings` is empty until an id has been read in game (O48). `boss` is the Named NPCs page's tag and nothing else, and
-# follows the first form met.
+# never by name (O45). Our own file, written by Lore (O226) in batches from docs/authoring/lore/roster.md. A row or a
+# bar goes in once the game's own text has answered that its number is this one's name (O48; DataPiler's DP38), or once
+# it has been seen in game; with `bindings = []` nothing in the game reaches the profile yet, and the release lint names
+# it (PL10). `boss` is the Named NPCs page's tag and nothing else, and follows the first form met.
 schema = 1
 
 # The first batch (docs/authoring/lore/npcs/roster-batch-01.md). The tenth of it, D's twin, is a persona.

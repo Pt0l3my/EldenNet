@@ -75,6 +75,11 @@ struct UnitLintOptions {
 // both, and a test's profile needs none.
 [[nodiscard]] std::vector<UnitFinding> lint_reviews(std::span<const ContentFile> files);
 
+// PL10 (release, report): who of the shipped cast nothing in the game reaches yet, one finding for the profiles with no
+// verified row, placement or bar, and one for the great foes of the journey (knowledge/foes.toml) no bar of ours
+// names. Each names them all: a profile without a number is written in vain until it has one.
+[[nodiscard]] std::vector<UnitFinding> lint_reach(std::span<const ContentFile> files, const KnowledgeFiles& k);
+
 // The unlock golden (0006 §9.4; MEM §7.8): per NPC with a knowledge file and fixture state, the open units with their
 // block, mode, certainty, effective spoiler, the version given, their id and their text. A character's first section
 // is the state at which the fewest units are open, in full; each other state lists what differs from it (`+` open

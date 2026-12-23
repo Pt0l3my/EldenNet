@@ -302,6 +302,38 @@ TEST_CASE("KN10: a release refuses a profile and a card whose review is still to
                });
 }
 
+TEST_CASE("PL10: a release names the profiles and the great foes that nothing in the game reaches") {
+  const auto file = [](const char* path, const char* text) { return ContentFile{path, text, ContentOrigin::Shipped}; };
+  const std::vector<ContentFile> files{
+      file("identity/personas.toml",
+           "schema = 1\n"
+           "[[persona]]\nid = \"sure\"\nfile = \"personas/sure.toml\"\nenabled = true\n"
+           "npc_params = [{ param = 11, form = \"default\", verified = true }]\n"
+           "[[persona]]\nid = \"lead\"\nfile = \"personas/lead.toml\"\nenabled = true\n"
+           "npc_params = [{ param = 12, form = \"default\", verified = false }]\n"
+           "[[persona]]\nid = \"lamp\"\nfile = \"personas/lamp.toml\"\nenabled = true\ntest_only = true\n"),
+      file("identity/characters.toml",
+           "schema = 1\n"
+           "[[character]]\nid = \"barred\"\nfile = \"characters/barred.toml\"\n"
+           "bindings = [{ bar = 900000001, verified = true }]\n"
+           "[[character]]\nid = \"nobody\"\nfile = \"characters/nobody.toml\"\nbindings = []\n"),
+  };
+  KnowledgeFiles k;
+  k.bars = {{900000001, "reed"}};
+  k.foes.resize(3);
+  k.foes[0].key = "by_boss", k.foes[0].boss = "reed";
+  k.foes[1].key = "by_bar", k.foes[1].bars = {900000002};
+  k.foes[2].key = "unknown", k.foes[2].boss = "other";
+  std::vector<std::string> out;
+  for (const UnitFinding& f : lint_reach(files, k)) out.push_back(describe(f));
+  CHECK(out == std::vector<std::string>{
+                   "PL10 report identity:0: 2 of 4 profiles have no verified row, placement or bar: lead, nobody",
+                   "PL10 report knowledge/foes.toml:0: 1 of 3 great foes have no verified bar: unknown",
+               });
+  k.foes.pop_back();
+  CHECK(lint_reach({}, k).empty());
+}
+
 TEST_CASE("KN10: a release refuses a review that is still to come, in the library and in an NPC's file") {
   UnitLintOptions release;
   release.release = true;

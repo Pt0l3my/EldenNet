@@ -648,6 +648,36 @@ std::vector<UnitFinding> lint_reviews(std::span<const ContentFile> files) {
   return out;
 }
 
+std::vector<UnitFinding> lint_reach(std::span<const ContentFile> files, const KnowledgeFiles& k) {
+  std::vector<UnitFinding> out;
+  const auto tell = [&](const char* file, std::size_t of, const char* what, const std::vector<std::string>& who) {
+    if (who.empty()) return;
+    std::string words = std::to_string(who.size()) + " of " + std::to_string(of) + what;
+    for (std::size_t i = 0; i < who.size(); ++i) words += (i == 0 ? " " : ", ") + who[i];
+    out.push_back({"PL10", LintLevel::Report, file, 0, std::move(words)});
+  };
+  const auto sure = [](const auto& rows) {
+    return std::any_of(rows.begin(), rows.end(), [](const auto& r) { return r.verified; });
+  };
+  std::vector<std::string> lost;
+  std::size_t cast = 0;
+  for (const PersonaRow& r : shipped_index(files)) {
+    if (!r.enabled || r.test_only) continue;
+    ++cast;
+    if (!sure(r.npc_params) && !sure(r.entity_ids) && !sure(r.bars)) lost.push_back(r.id);
+  }
+  tell("identity", cast, " profiles have no verified row, placement or bar:", lost);
+  lost.clear();
+  for (const KnowledgeFiles::Foe& f : k.foes) {
+    const bool named = !f.bars.empty() || (!f.boss.empty() && std::any_of(k.bars.begin(), k.bars.end(), [&](const auto& b) {
+      return b.second == f.boss;
+    }));
+    if (!named) lost.push_back(f.key);
+  }
+  tell("knowledge/foes.toml", k.foes.size(), " great foes have no verified bar:", lost);
+  return out;
+}
+
 std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintState> states, const UnitLintOptions& options) {
   UnitLint lint{k, states, options, {}, {}, {}};
   for (const std::string& name : k.persona_names()) {
