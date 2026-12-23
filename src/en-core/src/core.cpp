@@ -951,7 +951,7 @@ BarkWorld Core::bark_world(Mono at) const {
   const augur::WorldModel& wm = augur_.world();
   w.native_talk = wm.world().native_talk_since.has_value();
   w.journey = s->player->ng_lvl;
-  w.player_engaged = !engaged_.empty();
+  w.player_engaged = fighting();
   if (s->place) w.region = s->place->region;
   w.clock = s->clock;
   const TypeTable& types = identity_.types();
@@ -1175,26 +1175,16 @@ void Core::climb(Mono at, Outputs& out) {
   set_level(to, at, out);
 }
 
+// Augur's engagements as they stand, and never a count of Engaged against Disengaged: a foe who falls, turns friend or
+// is gone from the world ends its engagement with no Disengaged (world.cpp).
+bool Core::fighting() const noexcept {
+  return state_.phase == Phase::InWorld &&
+         std::ranges::any_of(augur_.world().trackers(), augur::WorldModel::combatant);
+}
+
 void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out) {
-  // The Tarnished's engagements and death, from Augur's events of this step.
-  bool died = false;
-  for (const augur::Event& e : out.events) {
-    if (std::holds_alternative<augur::PlayerDied>(e.kind)) died = true;
-    const auto other = [](const augur::ActorRef& a, const augur::ActorRef& b) -> std::optional<std::uint64_t> {
-      if (a.kind == augur::ActorRef::Kind::Player) return b.handle.raw;
-      if (b.kind == augur::ActorRef::Kind::Player) return a.handle.raw;
-      return std::nullopt;
-    };
-    if (const auto* en = std::get_if<augur::Engaged>(&e.kind)) {
-      if (const auto h = other(en->subject, en->opponent);
-          h && std::find(engaged_.begin(), engaged_.end(), *h) == engaged_.end()) {
-        engaged_.push_back(*h);
-      }
-    } else if (const auto* dis = std::get_if<augur::Disengaged>(&e.kind)) {
-      if (const auto h = other(dis->subject, dis->opponent)) std::erase(engaged_, *h);
-    }
-  }
-  if (state_.phase != Phase::InWorld) engaged_.clear();
+  const bool died = std::ranges::any_of(
+      out.events, [](const augur::Event& e) { return std::holds_alternative<augur::PlayerDied>(e.kind); });
   ConversationInput in;
   in.now = at;
   in.ui = ui;
@@ -1207,7 +1197,7 @@ void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const
   w.dormant = state_.dormant;
   w.gap_hold = state_.dormant && w.in_world && gate_.gap_alone();
   w.speech = state_.level >= Level::L3 && out.ai_allowed;
-  w.combat = !engaged_.empty();
+  w.combat = fighting();
   w.player_died = died;
   w.cast = content_loaded_ ? &directory_ : nullptr;
   w.predicates = &predicates_;
@@ -1581,7 +1571,7 @@ bool Core::claim_holds(std::size_t persona, std::string_view key) const {
 // ends is let finish.
 void Core::run_memory(Mono at, Outputs& out) {
   const bool calm = state_.phase == Phase::InWorld && out.ai_allowed && !state_.ai_paused &&
-                    store_.mode() == StorePath::Mode::Open && engaged_.empty() &&
+                    store_.mode() == StorePath::Mode::Open && !fighting() &&
                     !(last_ && !last_->boss.bars.empty());
   if (!calm) {
     calm_since_.reset();
@@ -1668,7 +1658,7 @@ void Core::run_pools(Mono at, Outputs& out) {
   const bool local_talk = net_.dialogue_local && conversation_.state() != proto::ConvState::Closed;
   if (local_talk) pools_.yield(out.cancels);
   const bool allowed = out.ai_allowed && !state_.ai_paused;
-  const bool fight = !engaged_.empty() || (last_ && !last_->boss.bars.empty());
+  const bool fight = fighting() || (last_ && !last_->boss.bars.empty());
   const bool calm = state_.phase == Phase::InWorld && allowed && !fight && !local_talk;
   if (!calm) {
     pool_calm_since_.reset();

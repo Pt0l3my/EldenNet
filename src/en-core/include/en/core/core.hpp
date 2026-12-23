@@ -567,6 +567,7 @@ class Core {
   // The lived layer's due counts, last updates and failed attempts, per persona (MEM §13.2), in RAM.
   std::map<std::string, LivedDue> lived_due_;
   std::map<std::string, proto::Pt> lived_next_;  // the earliest play time of its next update
+  [[nodiscard]] bool fighting() const noexcept;  // the Tarnished is engaged with somebody, by Augur's world
   [[nodiscard]] bool lived_may(const std::string& persona) const noexcept;  // whether that time has come
   std::map<std::string, int> lived_attempts_;
   std::optional<MemoryRun> memory_run_;
@@ -585,7 +586,6 @@ class Core {
   proto::NetHealth net_;
   bool optional_tripped_ = false;   // an optional group tripped: L3 at most (ARCH §6.8)
   std::unique_ptr<proto::WorldSnapshot> last_;  // the newest snapshot, for the conversation
-  std::vector<std::uint64_t> engaged_;          // the opponents the Tarnished is engaged with (Augur's events)
   RecentEvents recent_;                         // what each persona perceived lately (situation.hpp)
   SeenLog seen_log_;                            // what the Tarnished perceived lately (seen.hpp)
   FateLog fates_;                               // what became of each line lately (fates.hpp)
