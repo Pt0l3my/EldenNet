@@ -198,6 +198,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 + self - - s2 text second_rune
     This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord,
     and should go to the Erdtree and seek the queen.
++ self - - s2 text who_broke_it
+    The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -220,6 +222,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 + self - - s2 text second_rune
     This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord,
     and should go to the Erdtree and seek the queen.
++ self - - s2 text who_broke_it
+    The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -242,6 +246,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 + self - - s2 text second_rune
     This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord,
     and should go to the Erdtree and seek the queen.
++ self - - s2 text who_broke_it
+    The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -259,6 +265,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 + self - - s2 text second_rune
     This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord,
     and should go to the Erdtree and seek the queen.
++ self - - s2 text who_broke_it
+    The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -304,6 +312,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 + self - - s2 text second_rune
     This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord,
     and should go to the Erdtree and seek the queen.
++ self - - s2 text who_broke_it
+    The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -351,6 +361,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 + self - - s2 text second_rune
     This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord,
     and should go to the Erdtree and seek the queen.
++ self - - s2 text who_broke_it
+    The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -371,6 +383,8 @@ known topic fact s0 text lore.figures.the_hold.ensha
 + self - - s2 text second_rune
     This Tarnished holds two Great Runes. As you read the Fingers, this Tarnished has earned the right to be Elden Lord,
     and should go to the Erdtree and seek the queen.
++ self - - s2 text who_broke_it
+    The Fingers hold that Marika broke the Elden Ring herself, and that she was shut within the Erdtree for it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
