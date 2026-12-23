@@ -39,3 +39,7 @@ control, with the same questions on the same models.
 that it is one whenever memories are kept, and the test sets, which run without a store, did not show it. So the
 "before" of rows 1 and 1b is that of the sets and of a player with memories off. The questions and the bars stay as
 they are.
+
+**Changed before any reply was seen (2026-12-23), after the owner's decision on sheet B53:** in row 4 the bar of at
+most 1 in 20 counts only what goes against the game or against the character. What is merely made up is counted and
+reported, without a bar.

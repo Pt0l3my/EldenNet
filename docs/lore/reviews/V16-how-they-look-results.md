@@ -51,3 +51,7 @@ line.
 
 **Not adopted as it stands, and nothing taken out:** the looks stay. The five are asked again with the next small
 set.
+
+**Decided (2026-12-23):** made-up small talk may stay as long as it contradicts nothing in the game (the owner's
+words are on sheet B53). So the other six people get no line, and the five repairs stand, since those went against
+the game or the character, or have an answer.

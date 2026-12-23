@@ -54,3 +54,6 @@ inventions too, only fixed ones. The owner decides.
 
 Two seeds a question, one reader. The difference between B's 4 and the bar's 3 is a single mark, and a milder reader
 might have let it pass. It was not marked again: the bar was set before.
+
+**Decided (2026-12-23):** the rule stays, and no fixed lines are written. Theories and small talk are allowed as
+long as they contradict nothing in the game. The owner's words, and what follows from them, are on sheet B53.
