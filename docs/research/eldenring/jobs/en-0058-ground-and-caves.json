@@ -1,0 +1,91 @@
+{
+  "format": "datapiler-job/1",
+  "id": "en-0058-ground-and-caves",
+  "title": "The ground again, where it belongs, and the caves",
+  "about": "Draws how high the ground lies once more, with the map where it belongs on it and without the squares of sea that nobody sees. New are the underground's map, with its caves put where the game's own table has them, and the two maps above the ground once more with the game's castles on them. That table comes from Smithbox: open it with its server on, and close the game. The characters of every map are read once more first, as the reader is new. The pictures and the places stay on your PC; the log has counts alone.",
+  "needs": "0.2.54",
+  "ops": [
+    {
+      "op": "fetch_rows",
+      "as": "t_conv",
+      "param": "WorldMapLegacyConvParam",
+      "fields": [
+        "id",
+        "srcAreaNo",
+        "srcGridXNo",
+        "srcGridZNo",
+        "srcPosX",
+        "srcPosY",
+        "srcPosZ",
+        "dstAreaNo",
+        "dstGridXNo",
+        "dstGridZNo",
+        "dstPosX",
+        "dstPosY",
+        "dstPosZ"
+      ]
+    },
+    {
+      "op": "index_places",
+      "as": "placed",
+      "maps": "all"
+    },
+    {
+      "op": "draw_heights",
+      "name": "base-heights",
+      "sheet": 0
+    },
+    {
+      "op": "draw_heights",
+      "name": "expansion-heights",
+      "sheet": 10
+    },
+    {
+      "op": "draw_heights",
+      "name": "underground-heights",
+      "sheet": 1,
+      "rows": "t_conv",
+      "maps": [
+        "m12_01_00_00",
+        "m12_02_00_00",
+        "m12_03_00_00",
+        "m12_04_00_00",
+        "m12_05_00_00",
+        "m12_07_00_00",
+        "m12_08_00_00",
+        "m12_09_00_00"
+      ]
+    },
+    {
+      "op": "draw_heights",
+      "name": "base-castles",
+      "sheet": 0,
+      "rows": "t_conv",
+      "maps": [
+        "m10_00_00_00",
+        "m10_01_00_00",
+        "m11_00_00_00",
+        "m13_00_00_00",
+        "m14_00_00_00",
+        "m15_00_00_00",
+        "m16_00_00_00",
+        "m18_00_00_00"
+      ]
+    },
+    {
+      "op": "draw_heights",
+      "name": "expansion-castles",
+      "sheet": 10,
+      "rows": "t_conv",
+      "maps": [
+        "m20_00_00_00",
+        "m20_01_00_00",
+        "m21_00_00_00",
+        "m21_01_00_00",
+        "m22_00_00_00",
+        "m25_00_00_00",
+        "m28_00_00_00"
+      ]
+    }
+  ]
+}

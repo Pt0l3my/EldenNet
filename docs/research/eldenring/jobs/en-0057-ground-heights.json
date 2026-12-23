@@ -1,0 +1,64 @@
+{
+  "format": "datapiler-job/1",
+  "id": "en-0057-ground-heights",
+  "title": "How high the ground lies",
+  "about": "Works out how high the ground lies, from your game's own models of its land, for EldenNet's map in relief. It draws the ground under the base map and under the expansion's, and the floors of eight maps under the ground. Before that it reads the characters of every map once more, as the reader is new; they are the check, since each of them stands on the ground. The log says how many do, how long each reading took and how much memory it needed. The pictures stay on your PC. Nothing is read from Smithbox, and the game may be open or closed.",
+  "needs": "0.2.52",
+  "ops": [
+    {
+      "op": "index_places",
+      "as": "placed",
+      "maps": "all"
+    },
+    {
+      "op": "draw_heights",
+      "name": "base-heights",
+      "sheet": 0
+    },
+    {
+      "op": "draw_heights",
+      "name": "expansion-heights",
+      "sheet": 10
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m12-01",
+      "map": "m12_01_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m12-02",
+      "map": "m12_02_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m12-03",
+      "map": "m12_03_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m12-04",
+      "map": "m12_04_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m12-05",
+      "map": "m12_05_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m12-07",
+      "map": "m12_07_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m12-08",
+      "map": "m12_08_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m12-09",
+      "map": "m12_09_00_00"
+    }
+  ]
+}

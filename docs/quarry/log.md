@@ -634,3 +634,104 @@ WHY§24, WHY§1265, y1.20, y1.22; Lodestar's message 5
   a message's number (WHY§24). The field that holds it can be found without anybody's layout: it is the one whose
   values are ids of the talk table (number 1, 59,587 numbers) in all rows but one.
 - The devkit can't do that step from the files: it doesn't read the data tables (0013 §12.1).
+
+### y1.40 The table of 35 ids is there: the game loads the files' text tables and one more
+
+`2026-12-23` · FACT (the counts), LIKELY (that the ids themselves are the same) · `#devkit` `#lodestar` `#talk` · refs:
+y1.39; Lodestar's message 6
+
+- y1.39 left it open whether the 129 tables in the game's memory are the 128 of the files and one more. Lodestar looked
+  for a table with the 35 ids between: exactly one of the 129 has 35, number 300 of the game's list. The talk table is
+  number 1 in both, with 59,587 numbers, 51,300 of them without a text, in both.
+- 130,957 and 35 make 130,992. The ids themselves were not compared, only counted.
+- So a text that a tool reads from the files is the text that the game has loaded, for this version of the game.
+
+### y1.41 The devkit's reader runs in a process of its own for the dashboard
+
+`2026-12-23` · FACT (what the tests show), LIKELY (Windows' own part, until the owner's PC has shown it) · `#devkit`
+`#dashboard` · refs: O73, O75, O78, 0013§13, proposal 0014; Engine's K437, K440, K443; d44871dd
+
+- **Built:** `eldennet-devkit.exe` (1.0 MB) and `en_dk_messages`, the messages for both sides. It answers a self-test, which
+  maps there are, one tile, a binder's text tables and one text, on invented games on Linux and with both Windows
+  compilers under Wine.
+- **A closed pipe is told in two ways.** Windows fails the read (`ERROR_BROKEN_PIPE`); Wine lets it succeed with 0 bytes,
+  which on Windows means that the other side wrote nothing in one call. A loop that goes on after 0 bytes never ends
+  under Wine. So 0 bytes count as closed on both, and whoever writes to the child must not make an empty write.
+- **Setting the rights lower and having them lower are two things.** Wine answers "done" to the call and changes nothing.
+  So the child reads its level back from the system and says in `ready` what it found.
+- **A child that waits must go on reading.** It learns that its input closed only by reading, so it can't stop at 16
+  waiting questions: the 17th breaks the rules and ends it.
+- **One way to write a head** (the alphabet's order, no spaces) makes "a field given twice" and "a number written
+  otherwise" one check: the head is written again and compared. The fuzz target holds the same for whole messages.
+- **Left for the owner's PC,** with the first page: whether the archives and Oodle open with the lowered rights.
+
+### y1.42 The ground's heights are worked out by the reader, and two checks owe nothing to how
+
+`2026-12-23` · FACT (what is built and tested), LIKELY (all of it on the real files, until the run) · `#devkit` `#map`
+`#graceui` `#datapiler` · refs: WHY§78, WHY§90 to §94, WHY§734; 0013§14; Engine's K452; DataPiler S111
+
+- **Built:** the open worlds' ground as tiles of 65 × 65 heights, from the 1 km squares' models and, where those have none,
+  from the far view, with a count for each tile of which it was; and the floor of a map under the ground by WHY§94's rule.
+- **The checks are the game's own map and its own characters.** The map lit by the ground shows a shift at once; the
+  characters say whether a height is right. Neither has a part in the reading. A picture of the heights alone would look
+  convincing with a wrong scale or a mirrored axis.
+- **Which way a floor faces is asked, not assumed:** the way of the corners that most characters stand on. A wrong
+  assumption would have drawn ceilings, and drawn them well.
+- **A wrong guess about a slow fuzzer, measured afterwards.** It made 23 to 34 runs a second. The guess was thin triangles,
+  tried over every sample of their box; going row by row instead costs what a triangle covers and was kept, but the fuzzer
+  stayed as slow. The time went into the test itself, which filled and counted whole sheets of 6.9 million samples. Without
+  the count, and optimised, it makes 80 to 150.
+- **A range check has to come before the arithmetic it guards.** Looking up a cell 2^40 rows away overflowed before the
+  check refused it. The answer was right all the same; only the sanitizer said so.
+
+### y1.43 The map lies on the edges of the world's own tiles; the formula in use was some 175 m off
+
+`2026-12-23` · FACT (the measurement, and what the first run counted), LIKELY (why the banners misled; the rules made
+since, until the second run) · `#devkit` `#map` `#graceui` `#datapiler` · refs: WHY§78, WHY§59, WHY§62, WHY§94, y1.36,
+y1.42; 0013§14; en-0056, en-0057; DataPiler S111, S112
+
+- **What was seen.** en-0057 lit the game's map by the ground that the reader found. By eye it fitted. Measured, the
+  drawing lay beside its ground, by the same way everywhere.
+- **How it was measured.** The edges of the drawn land, from en-0056's clean pictures, against the edges of the ground,
+  moved over each other until they agreed best. Base map: 1.3 m east and 171.3 m north, a correlation of 0.228 against
+  0.112 where it was; 33 windows apart from each other gave a median of 1.2 and 173.3, the middle half of them within 7 m.
+  Expansion: 82.0 m east and 169.5 m north, 0.168 against 0.054, nine windows with a median of 81.1 and 168.5.
+- **The formula: map x = X − 7,040 and map y = 16,512 − Z,** on both sheets: the two corrected fits fall within 5 m of it,
+  and it needs no fitting. 7,040 is 27.5 × 256 and 16,512 is 64.5 × 256, the edges of the world's tiles of 256 m, which
+  are centred on their numbers. So a tile of the sheet is a tile of the world: column c and row r from the north-west are
+  28 + c and 64 − r. Drawn again with it, each coast lies on its own ground, on both sheets.
+- **It takes the place of WHY§78's numbers** (7,041 and 16,688; 7,120 and 16,684). They stood in no code but the devkit's
+  and DataPiler's, both corrected; EldenNet's projection and GraceUI's map page are to use the new ones. The rest of
+  WHY§78 stands: the units, and the rule for the conversion rows.
+- **Why its checks passed.** It was fitted on place names, taken to lie in the middle of their banners. LIKELY a banner is
+  drawn some 175 units below its point, and the expansion's one banner to the side as well. All banners agreed with each
+  other, which showed that they are drawn alike and not where. The other check, that every resting place lands on drawn
+  land, could hardly fail: the land is kilometres wide.
+- **The underground is not measured yet.** Its sheet is taken to share the frame, as its names lay as far from their
+  banners as the base map's. en-0058 puts its eight caves there by the game's rows and shows it.
+- **The heights are right where they can be checked:** 73% of the base map's characters stand within 2 m of the ground and
+  22% above it, on what is built there. All eight caves have their floors' corners against the clock.
+- **Counts had missed what a picture shows.** Squares of flat sea far below a mountain; a level plane some 3 km long that
+  passed for a cave's floor; castles, whose ground is in maps of their own. The first rule for the squares, by how much of
+  a piece's border meets ground, would have taken real lakes. The rule that was kept asks for the tiles' own straight
+  edges, and was tried on the returned pictures before it was built.
+- **For the map page:** the castles and the caves are put on a sheet by one call, with the places from the conversion rows.
+  What is left without ground is mostly mountains that nobody reaches. How GraceUI draws a gap several tiles wide is open.
+- **For WHY§78, when this is merged** (Engine's K460 asks for the line; that file is Engine's to write): "Later
+  (2026-12-23): both transforms were off, by 176 m north and south and on the expansion by 80 m across as well. Map x =
+  X − 7,040 and map y = 16,512 − Z on sheets 0, 1 and 10 (y1.43, measured on en-0056 against en-0057; the underground is
+  shown by en-0058). The units and the conversion's rule stand."
+
+### y1.44 A stand-in more lenient than the real thing hides the faults at the border
+
+`2026-12-23` · FACT, METHOD · `#devkit` `#datapiler` · refs: y1.42, y1.43; DataPiler S111, S112, S113; en-0057, en-0058
+
+- **Two jobs in a row failed on the owner's PC with every test green.** en-0057: the pictures of a real sheet end short of
+  its frame, those of the stand-in did not. en-0058: DataPiler's helper declared a call of the reader in its old form;
+  ctypes refuses that, and the stand-in, plain Python, took it.
+- **Both sides had been tested, each against its own idea of the other:** the reader by its own tests from C++ and Python,
+  DataPiler against the stand-in. Nothing ran the two together.
+- **Now they run together before a release.** DataPiler's `tools/realcheck.py` puts the job that goes to the owner through
+  its runner, its helper and the reader as compiled for Linux, on an invented game made with the writers of the reader's
+  own test. Run on 0.2.54's call, it gives the owner's error. The stand-in also checks each argument as ctypes does.
+- **What it can't show:** Windows itself, and what only the real files hold.
