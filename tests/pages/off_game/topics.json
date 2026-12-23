@@ -793,6 +793,159 @@
       }
     ]
   },
+  "devkit": {
+    "agreed": true,
+    "checks": [
+      {
+        "detail": "All 9 opened.",
+        "label": "The game's archives",
+        "state": "pass"
+      },
+      {
+        "detail": "Found in the game's folder.",
+        "label": "The game's own unpacker",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "How the map grows as you explore",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "The list of map pictures",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "A map picture",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "Item texts",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "Menu texts and spoken lines",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "Who and what stands on a map",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "A model",
+        "state": "pass"
+      }
+    ],
+    "items": [
+      {
+        "label": "Elden Ring",
+        "value": "3.14.15.0"
+      },
+      {
+        "label": "Checked in",
+        "value": "0.4 s"
+      },
+      {
+        "label": "Can the devkit change a file?",
+        "value": "No: it gave up the right to before it read anything."
+      }
+    ],
+    "sentence": "The devkit can read your copy of the game."
+  },
+  "devkit.map": {
+    "agreed": true,
+    "items": [
+      {
+        "label": "Above ground",
+        "value": "700 pictures at the finest size."
+      },
+      {
+        "label": "Below ground",
+        "value": "300 pictures at the finest size."
+      },
+      {
+        "label": "The expansion",
+        "value": "1 picture at the finest size."
+      }
+    ],
+    "sentence": "The map as your copy of the game has it, with every map fragment found."
+  },
+  "devkit.texts": {
+    "agreed": true,
+    "columns": [
+      {
+        "id": "table",
+        "label": "Table"
+      },
+      {
+        "id": "kind",
+        "label": "Texts of"
+      },
+      {
+        "id": "numbers",
+        "label": "Numbers"
+      },
+      {
+        "id": "texts",
+        "label": "With a text"
+      }
+    ],
+    "items": [
+      {
+        "label": "Text before",
+        "value": "None"
+      },
+      {
+        "label": "Text after",
+        "value": "1010"
+      }
+    ],
+    "parts": [
+      {
+        "fields": [
+          {
+            "code": true,
+            "label": "As your game has it",
+            "value": "An invented text,\nin two lines."
+          }
+        ],
+        "id": "text",
+        "included": true,
+        "label": "The text",
+        "optional": false
+      }
+    ],
+    "rows": [
+      {
+        "id": "items/10",
+        "kind": "Items",
+        "numbers": "40",
+        "table": "10",
+        "texts": "30"
+      },
+      {
+        "id": "items/11",
+        "kind": "Items",
+        "numbers": "5",
+        "table": "11",
+        "texts": "0"
+      },
+      {
+        "id": "menus/10",
+        "kind": "Menus and spoken lines",
+        "numbers": "3",
+        "table": "10",
+        "texts": "3"
+      }
+    ],
+    "sentence": "Number 1000 in table 10 of the item texts."
+  },
   "docs.list": {
     "columns": [
       {

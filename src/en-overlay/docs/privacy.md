@@ -71,6 +71,10 @@ With Developer views on, Tools › Workshop, in the browser, also shows the newe
 as the model wrote it, with your keys and your character's name left out. It keeps them in memory alone, until the
 next request or until the game closes, and writes them nowhere.
 
+Tools › Devkit, Tools › Game texts and Tools › Game map, in the browser while the game is closed and with Developer
+views on, read your own game's files on this PC, once you have agreed to it there. What they read is shown to you alone
+and sent to nobody. It is in this PC's memory while you look at it, and EldenNet and GraceUI write it to no file.
+
 AI › Payloads, in game and in the browser, shows each model call EldenNet keeps: the request exactly as it was sent,
 your own words in it, and the model's whole answer as it came back, its reasoning and what EldenNet removed before a
 line was shown included. It keeps the last 20 calls, or 200 with Developer views on, in memory alone: a forget on

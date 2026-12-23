@@ -14,7 +14,7 @@ later, plugin authors. The decisions are O73 to O75, O79 and O102; the plan is
 | `en_devkit_library` | `library` | `eldennet-devkit.dll`, the reader behind a plain C interface, for DataPiler's own helper process on the player's PC (DataPiler DP39). It opens an install and hands over texts, each with its table and number, the characters a map places, each with its numbers and its place, the places on the map's sheets with their masks, and one tile's pixels at a time, the map alone unless the whole tile is asked for, and the heights of a sheet's ground or of a cave's floor; it has no call that gives a file, takes a path within the archives or lists one. `eldennet_devkit.h` is the interface. The default build leaves it out, and no other package may hold it |
 
 | `en_dk_messages` | `messages` | What EldenNet's dashboard and the program below say to each other, written, read and checked by one text of the rules for both sides (0013 §13.3, §13.4). It holds nothing of the reader, and it is all of the devkit that `eldennet.dll` may link: the configuration stops otherwise |
-| `eldennet-devkit-child` | `child` | `eldennet-devkit.exe`, the reader in a process of its own, for the dashboard's tools while the game is closed (0013 §13; proposal 0014). It answers through its two pipes: a self-test, which maps there are, one tile of a map, a binder's text tables, one text. It has no command line, writes no file and no log, gives up the right to write before it reads its first message, and ends when its input closes |
+| `eldennet-devkit-child` | `child` | `eldennet-devkit.exe`, the reader in a process of its own, for the dashboard's tools while the game is closed (0013 §13; proposal 0014). It answers through its two pipes: a self-test, which maps there are, one tile of a map, a binder's text tables, one text. It has no command line, writes no file and no log, gives up the right to write before it reads its first message, and ends when its input closes. `eldennet.dll` starts it for the pages Tools › Devkit and Tools › Game texts, never in the game, and only once the player has agreed to Safe use there (`src/eldennet`: `devkit.hpp`, `win/reader_process.hpp`) |
 
 The key check and the match passed on the owner's PC on 2026-12-22, on game 2.7.2.0: the keys, the indexes, the paths,
 the encryption, the digests, the packing and the binders are facts for that version (0013 §9). So are the map's models,
@@ -61,9 +61,10 @@ The package for the owner's PC is `python3 -I tools/spikepkg/build.py devkit`, f
 ## Safe use
 
 The EldenNet devkit reads your own copy of the game on your own PC, so that you can make and check mods and study your
-own install. It never changes the game's files, keeps no keys and shares nothing.
+own install. It never changes the game's files, keeps no keys and shares nothing. The viewers are for looking at your own
+copy.
 
 What we condemn: sharing the game's files, models, textures, text, sounds or keys; using the game's content
 commercially; leaking unreleased content; cheating, or any use online or against other players; getting round
-anti-cheat; using a copy of the game you do not own. The devkit is not built for any of these, and we will not help
-with them.
+anti-cheat; using a copy of the game you do not own; using the viewers to pass the game's assets on, as images, captures
+or copies. The devkit is not built for any of these, and we will not help with them.

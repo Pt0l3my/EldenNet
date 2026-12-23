@@ -271,6 +271,8 @@ TEST_CASE("saved: the pages with the game closed leave out what the game alone h
     CAPTURE(gone);
     CHECK_FALSE(ids.contains(gone));
   }
+  // Only here (test_devkit.cpp).
+  for (const char* here : {"tools.devkit", "tools.texts", "tools.map"}) CHECK(ids.erase(here) == 1);
   CHECK(ids.size() + 5 == game["pages"].size());
   for (const char* never : {"memory.forget_npc", "memory.forget_journey", "pools.prebake", "ai.pause", "recording.set"}) {
     CAPTURE(never);

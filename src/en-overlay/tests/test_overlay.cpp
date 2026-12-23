@@ -14,6 +14,7 @@
 #include "en/overlay/overlay.hpp"
 #include "en/overlay/setup.hpp"
 #include "en/overlay/surfaces.hpp"
+#include "devkit_fixture.hpp"
 #include "fake_grace.hpp"
 
 using namespace en::overlay;
@@ -646,6 +647,60 @@ TEST_CASE("overlay: watched topics published, each command answered once at once
   CHECK(parsed(g.answers[orphan])["error"] == "internal");
 }
 
+TEST_CASE("overlay: a map's tile answered once: now with none or as a stale one, or later with its pixels (D298)") {
+  fake::Grace g;
+  g.serve_only = true;
+  Report r;
+  Options closed;
+  closed.space_views = GRACEUI_VIEW_BROWSER;
+  closed.closed = true;
+  auto o = connect(g, closed, r);
+  REQUIRE(o != nullptr);
+  Space space;
+  space.set_value("debug.panel", true);
+  const DevkitFacts devkit = test::devkit_fixture();
+  SpaceFacts facts;
+  facts.devkit = &devkit;
+  const std::string map(kDevkitSheets[0]);
+  const std::uint64_t early = g.tile(map, 0, 0, 1, 2);
+  (void)g.command(std::string(kDevkitAgree), R"({"on":true})");
+  g.watch(map);
+  Overlay::Step s = o->step(status(), &space, &facts, 1000);
+  CHECK(s.page_refused == GRACEUI_OK);
+  CHECK(g.tiles.at(early).status == GRACEUI_TILE_NONE);
+  REQUIRE(g.published_of(map).size() == 1);
+  CHECK(parsed(g.published_of(map)[0])["body"]["rev"] == 1);
+
+  const std::uint64_t a = g.tile(map, 1, 0, 1, 2), b = g.tile(map, 1, 2, 8, 8), old = g.tile(map, 7, 0, 1, 2);
+  s = o->step(status(), &space, &facts, 1100);
+  CHECK(g.tiles.size() == 2);
+  CHECK(g.tiles.at(old).status == GRACEUI_TILE_STALE);
+  const auto tiles = space.take_devkit_tiles();
+  REQUIRE(tiles.size() == 2);
+  CHECK(tiles[0].reply == a);
+  CHECK(tiles[1].tile == DevkitTile{DevkitSheet::Base, 2, 8, 8});
+  const std::vector<std::uint8_t> pixels(GRACEUI_TILE_IMAGE_LENGTH, 0x7f), few(11, 0x7f);
+  CHECK(o->answer_tile(a, pixels));
+  CHECK(g.tiles.at(a).status == GRACEUI_TILE_BYTES);
+  CHECK(g.tiles.at(a).bytes == std::string(pixels.begin(), pixels.end()));
+  CHECK(o->answer_tile(b, {}));
+  CHECK(g.tiles.at(b).status == GRACEUI_TILE_NONE);
+  CHECK_FALSE(o->answer_tile(a, pixels));  // answered already
+
+  const std::uint64_t late = g.tile(map, 1, 0, 3, 3), odd = g.tile(map, 1, 0, 3, 4);
+  (void)o->step(status(), &space, &facts, 1200);
+  CHECK(o->answer_tile(odd, few));  // no tile's length: none
+  CHECK(g.tiles.at(odd).status == GRACEUI_TILE_NONE);
+  g.advance(GRACEUI_TILE_DEADLINE_MS + 1);
+  CHECK_FALSE(o->answer_tile(late, pixels));
+  CHECK(g.tiles_late == 1);
+
+  // With no space to ask (a defect), none.
+  const std::uint64_t orphan = g.tile(map, 1, 0, 1, 2);
+  (void)o->step(status());
+  CHECK(g.tiles.at(orphan).status == GRACEUI_TILE_NONE);
+}
+
 TEST_CASE("overlay: the profile editor's commands answered later, once each, with their reply handles (S7.2.b)") {
   fake::Grace g;
   Report r;
@@ -988,7 +1043,7 @@ TEST_CASE("overlay: the dashboard with the game closed: a space's events with no
   CHECK(r.pages == GRACEUI_OK);
   CHECK_FALSE(r.hotkeys);
   CHECK(r.world);
-  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log pages browser-view wake");
+  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log pages browser-view wake tiles");
   CHECK(o->wake() != nullptr);  // T6 waits for a view's press as in the game
   CHECK(g.woken());             // set once as it is asked for
   CHECK_FALSE(g.woken());

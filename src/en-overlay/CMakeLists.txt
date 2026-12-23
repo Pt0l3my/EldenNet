@@ -5,7 +5,7 @@
 #   its pages, generated from pages/space.toml into src/space_data.cpp by tools/pages/build.py, its topics and its one
 #   command path; characters.hpp, the Characters pages and the profile editor; docs.hpp, Docs' documents, converted from
 #   docs/ into src/docs_data.cpp by tools/docs/build.py; workshop.hpp, Tools › Workshop; payloads.hpp, AI ›
-#   Payloads; pictures.hpp, the journey's pictures' rules), on en-proto, nlohmann/json
+#   Payloads; pictures.hpp, the journey's pictures' rules; devkit.hpp, Tools › Devkit), on en-proto, nlohmann/json
 #   and graceui.h, plain C;
 # - in the Windows builds: the connection (overlay.hpp), through graceui-sys alone, and the view drawn on Dear ImGui
 #   1.93.0's core with no backend, as GraceUI's gu_imgui_core compiles it. No hook library, no renderer backend, no
@@ -17,6 +17,7 @@ set(EN_OVERLAY_SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/src/view.cpp ${CMAKE_CURRENT_
   ${CMAKE_CURRENT_SOURCE_DIR}/src/characters.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/types_page.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/encyclopedia.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/memory.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/saved.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/devkit.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/monitor.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/docs_data.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/workshop.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/payloads.cpp ${CMAKE_CURRENT_SOURCE_DIR}/src/pictures.cpp)
@@ -73,7 +74,7 @@ if(EN_BUILD_TESTS)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_memory.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_monitor.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_workshop.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_barks.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_payloads.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pictures.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_saved.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_saved.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_devkit.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/alloc_count.cpp)
   if(WIN32)
     list(APPEND EN_OVERLAY_TESTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/fake_grace.cpp

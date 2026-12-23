@@ -69,6 +69,7 @@ constexpr std::uint32_t kConnectRequest10 = 64;
 constexpr std::uint32_t kConnectAnswer10 = 32;
 constexpr std::uint32_t kNotice10 = 32;
 constexpr std::uint32_t kTexture10 = 32;
+constexpr std::uint32_t kTile12 = 24;
 constexpr std::uint32_t kFace10 = 40;
 constexpr std::uint32_t kGlyphTable10 = 48;
 constexpr std::uint32_t kPanel10 = 32;
@@ -274,7 +275,8 @@ GraceUiStatus give(GraceUiEvent* to, std::uint32_t size, GraceUiEvent out, Grace
 }
 
 bool space_kind(std::uint32_t kind) {
-  return kind == GRACEUI_EVENT_WATCHED || kind == GRACEUI_EVENT_UNWATCHED || kind == GRACEUI_EVENT_COMMAND;
+  return kind == GRACEUI_EVENT_WATCHED || kind == GRACEUI_EVENT_UNWATCHED || kind == GRACEUI_EVENT_COMMAND ||
+         kind == GRACEUI_EVENT_TILE;
 }
 
 // grace-host's poll (surfaces.cpp): a holder's events first, then the display's newest, then a hotkey, then a hotkey
@@ -844,6 +846,29 @@ GraceUiStatus answer(GraceUiConsumer me, uint64_t reply, const char* frame, uint
   g.answers[reply] = text_of(frame, length);
   return GRACEUI_OK;
 }
+// A tile's answer (D298): of a request of the mod's still waiting, once, its bytes an image tile's with BYTES and none
+// otherwise; past its ten seconds too late.
+GraceUiStatus answer_tile(GraceUiConsumer me, uint64_t reply, const GraceUiTile* tile_in) {
+  Grace& g = *g_fake;
+  if (has_cap(GRACEUI_CAP_TILES, std::strlen(GRACEUI_CAP_TILES)) == 0) return GRACEUI_NOT_YET;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  GraceUiTile in{};
+  const auto waiting = g.tiles_waiting.find(reply);
+  const bool bytes = read_in(tile_in, kTile12, in) && in.status == GRACEUI_TILE_BYTES;
+  if (in.status < GRACEUI_TILE_BYTES || in.status > GRACEUI_TILE_STALE || waiting == g.tiles_waiting.end() ||
+      (bytes ? in.bytes == nullptr || in.length != GRACEUI_TILE_IMAGE_LENGTH : in.bytes != nullptr || in.length != 0)) {
+    ++g.tiles_refused;
+    return GRACEUI_REFUSED;
+  }
+  const bool late = waiting->second < g.now_ms;
+  g.tiles_waiting.erase(waiting);
+  if (late) {
+    ++g.tiles_late;
+    return GRACEUI_TOO_LATE;
+  }
+  g.tiles[reply] = {in.status, bytes ? std::string(reinterpret_cast<const char*>(in.bytes), in.length) : std::string()};
+  return GRACEUI_OK;
+}
 // The caret, while its mod holds input and for the holding panel; one set otherwise is ignored (D176).
 GraceUiStatus set_caret(GraceUiConsumer me, const GraceUiCaret* caret_in) {
   Grace& g = *g_fake;
@@ -992,6 +1017,7 @@ Grace::Grace() {
   table.set_world_state = &set_world_state;
   table.log = &log_line;
   table.set_caret = &set_caret;
+  table.answer_tile = &answer_tile;
   table.describe_hotkey = &describe_hotkey;
   table.wake_event = &wake_event;
   table.set_on_present = &set_on_present;
@@ -1141,6 +1167,19 @@ std::uint64_t Grace::command(const std::string& name, const std::string& args_js
   queue(*this, e);
   frames.push_back(R"({"v":1,"t":"cmd","space":"eldennet","id":)" + std::to_string(e.reply) + R"(,"name":")" + name +
                    R"(","args":)" + args_json + "}");
+  return e.reply;
+}
+
+std::uint64_t Grace::tile(const std::string& map, std::uint64_t rev, std::uint32_t level, std::uint32_t x,
+                          std::uint32_t y, const std::string& kind) {
+  GraceUiEvent e{};
+  e.size = sizeof e;
+  e.kind = GRACEUI_EVENT_TILE;
+  e.reply = next_reply++;
+  queue(*this, e);
+  frames.push_back(nlohmann::json{{"v", 1}, {"t", "tile"}, {"space", "eldennet"}, {"map", map}, {"kind", kind},
+                                  {"rev", rev}, {"level", level}, {"x", x}, {"y", y}}.dump());
+  tiles_waiting[e.reply] = now_ms + GRACEUI_TILE_DEADLINE_MS;
   return e.reply;
 }
 

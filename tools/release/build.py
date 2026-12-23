@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds EldenNet's own package, the one a player unpacks (DESIGN §3.2; ARCH §2.5, §12.1; the in-game page Installing):
-eldennet-launcher.exe, eldennet-dashboard.exe, eldennet.dll, gal/, the GraceUI folder this EldenNet is pinned to, the
-licences, README.txt and SHA256SUMS, zipped. Run it with `python3 -I`, from anywhere:
+eldennet-launcher.exe, eldennet-dashboard.exe, eldennet-devkit.exe, eldennet.dll, gal/, the GraceUI folder this EldenNet
+is pinned to, the licences, README.txt and SHA256SUMS, zipped. Run it with `python3 -I`, from anywhere:
 
     build.py player --build build-cl-rel --graceui <graceui>/build-cl-rel --engine build/src/en-tools/eldennet-engine
                     --out EldenNet-0.1.0.zip
@@ -210,6 +210,7 @@ def package(kind, build, graceui, engine, out):
     programs = os.path.join(build, "src", "en-launcher")
     for name, path in (("eldennet-launcher.exe", os.path.join(programs, "eldennet-launcher.exe")),
                        ("eldennet-dashboard.exe", os.path.join(programs, "eldennet-dashboard.exe")),
+                       ("eldennet-devkit.exe", os.path.join(build, "devkit", "eldennet-devkit.exe")),
                        ("eldennet.dll", os.path.join(build, "src", "eldennet", *dll))):
         with open(path, "rb") as f:
             data = f.read()

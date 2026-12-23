@@ -84,6 +84,31 @@ class OffGame(unittest.TestCase):
         self.assertEqual(out["scope"], {"label": "Keeper", "topic": "nights"})
         self.assertEqual(out["topics"][-1], {"id": "keepers"})
 
+    def test_a_page_that_is_only_here(self):
+        page = ('[[page]]\nafter = "tower.lamp"\nid = "tower.well"\ncategory = "tower"\nname = "Well"\n'
+                'description = "The well."\nsections = [{ id = "well", blocks = [{ topic = "well" }], '
+                'actions = [{ id = "d", command = "well.draw" }] }]\n[[topic]]\nid = "well"\n')
+        out = closed(page + '[commands]\nnames = ["well.draw"]\nsensitive = ["well.draw"]\n')
+        self.assertEqual([p["id"] for p in out["pages"]], ["home", "shed.oil", "tower.lamp", "tower.well", "tower.stairs"])
+        self.assertEqual(out["categories"][2]["pages"], ["tower.lamp", "tower.well", "tower.stairs"])
+        self.assertNotIn("after", out["pages"][3])
+        self.assertEqual(out["topics"][-1], {"id": "well"})
+        self.assertEqual(out["commands"], PAGES["commands"] + ["well.draw"])
+        self.assertEqual(out["sensitive_commands"], ["well.draw"])
+        for text, words in (
+                (page.replace('after = "tower.lamp"', 'after = "home"'), "tower has no page home to stand after"),
+                (page.replace('category = "tower"', 'category = "cellar"'), "cellar has no page tower.lamp"),
+                (page.replace("tower.well", "shed.oil"), "page shed.oil is there already"),
+                (LEAVE + page.replace("tower.well", "shed.oil"), "page shed.oil is there already"),
+                (page.replace("The well.", "x" * 161), "page tower.well's description is over 160"),
+                (page.replace('name = "Well"', 'title = "Well"'), "title"),
+                (page + '[commands]\nnames = ["well.fill"]\n', "the command well.fill is the game's own, or nothing"),
+                (page + '[commands]\nnames = ["lamp.light"]\n', "the command lamp.light is the game's own"),
+                (page + '[commands]\nnames = ["well.draw"]\nsensitive = ["lamp.trim"]\n', "lamp.trim is no command of")):
+            with self.subTest(words), self.assertRaises(build.SourceError) as e:
+                closed(text)
+            self.assertIn(words, str(e.exception))
+
     def test_a_line_that_no_longer_fits_fails(self):
         for text, words in (
                 ('[leave]\npages = ["cellar"]\n', "the space has no cellar"),

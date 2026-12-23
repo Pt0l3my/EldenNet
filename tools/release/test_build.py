@@ -65,6 +65,7 @@ class Package(unittest.TestCase):
             manifest = f.read()
         for name in ("eldennet-launcher.exe", "eldennet-dashboard.exe"):
             write(os.path.join(self.tree, "src", "en-launcher", name), b"MZ" + label.encode() + manifest)
+        write(os.path.join(self.tree, "devkit", "eldennet-devkit.exe"), b"MZ" + label.encode())
         body = b"MZ" + label.encode() + b" cloud-budget " + dll
         write(os.path.join(self.tree, "src", "eldennet", "eldennet.dll"), body)
         write(os.path.join(self.tree, "src", "eldennet", "probe", "eldennet.dll"), body + build.SPECIAL_BUILD)
@@ -105,8 +106,8 @@ class Package(unittest.TestCase):
                                        r"lint --knowledge \S+eldenring --states \S+flagstates --release\n$")
         with zipfile.ZipFile(self.out) as z:
             files = {n[len("EldenNet/"):]: z.read(n) for n in z.namelist()}
-        self.assertTrue({"eldennet-launcher.exe", "eldennet-dashboard.exe", "eldennet.dll", "gal/builds.toml",
-                         "GraceUI/graceui.dll", "GraceUI/graceui.toml", "README.txt", "LICENSE.txt", "THIRD_PARTY.md",
+        self.assertTrue({"eldennet-launcher.exe", "eldennet-dashboard.exe", "eldennet-devkit.exe", "eldennet.dll",
+                         "gal/builds.toml", "GraceUI/graceui.dll", "GraceUI/graceui.toml", "README.txt", "LICENSE.txt", "THIRD_PARTY.md",
                          "THIRD-PARTY-NOTICES.txt", "SHA256SUMS"} <= set(files))
         # Every file but the sums themselves is in them, at its own hash.
         sums = dict(reversed(line.split("  ", 1)) for line in files["SHA256SUMS"].decode().splitlines())
@@ -122,7 +123,8 @@ class Package(unittest.TestCase):
         with open(os.path.join(build.REPO, "src", "en-overlay", "docs", "installing.md"), encoding="utf-8") as f:
             page = f.read().split("## What is in the download", 1)[1].split("\n## ", 1)[0]
         named = re.findall(r"^- (?:The )?`([^`]+)`", page, re.M)
-        self.assertEqual(named, ["eldennet-launcher.exe", "eldennet-dashboard.exe", "eldennet.dll", "gal", "GraceUI"])
+        self.assertEqual(named, ["eldennet-launcher.exe", "eldennet-dashboard.exe", "eldennet-devkit.exe",
+                                 "eldennet.dll", "gal", "GraceUI"])
         for name in named:
             self.assertTrue(any(f == name or f.startswith(name + "/") for f in files), name)
         with open(self.out, "rb") as f:

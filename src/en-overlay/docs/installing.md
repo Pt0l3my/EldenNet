@@ -7,6 +7,7 @@ GraceUI, the menu and on-screen layer it draws through.
 
 - `eldennet-launcher.exe`: the launcher, which starts the game offline and loads EldenNet into it.
 - `eldennet-dashboard.exe`: the menu in your browser while the game is closed.
+- `eldennet-devkit.exe`: the devkit's reader of your own game's files, which that menu's Devkit page starts.
 - `eldennet.dll`: EldenNet itself.
 - The `gal` folder: the game builds EldenNet knows, and how it reads each.
 - The `GraceUI` folder: the GraceUI release this version of EldenNet was built with.
@@ -56,6 +57,10 @@ settings and these guides. On Journey, Playthrough and the pages of History, cho
   working.
 - It answers on this PC only, and calls a model only when you ask for it: a self-test, a list of models or a profile
   draft.
+
+With Developer views on (Settings › Developer), it also has EldenNet's tools for making and checking mods: Tools ›
+Devkit checks that they can read your copy of the game, Tools › Game texts shows what it says under a number, and
+Tools › Game map shows its whole map. They never change the game, and start only once you have agreed to their safe use.
 
 It uses the GraceUI in the game's folder, so start the game with the launcher once before you use it.
 
