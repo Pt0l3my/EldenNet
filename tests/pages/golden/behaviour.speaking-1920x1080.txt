@@ -284,9 +284,9 @@ line    rule          365,1301 1490x1    clip1
 text    ink.hi        365,1317  150x28   clip1 glyphs 15 "Hearing distance"
 text    gold         1348,1319  127x25   clip1 glyphs 13 "Lives in Pacing"
 text    ink.body     1805,1319   35x25   clip1 glyphs 3 "20 m"
-fill    ground.well  1520,1329  240x5    r2 clip1
-fill    gold         1520,1329  131x5    r2 clip1
-circle  gold.hi      1642,1322   18x18   clip1
+fill    ground.well  1520,1329  213x5    r2 clip1
+fill    gold         1520,1329  116x5    r2 clip1
+circle  gold.hi      1627,1322   18x18   clip1
 fill    ground.2      340,1396 1540x190  r5 clip1
 stroke  rule          340,1396 1540x190  r5 w1 clip1
 text    gold          365,1416  173x20   clip1 glyphs 16 "Their own thoughts"
@@ -325,9 +325,9 @@ line    rule          365,1781 1490x1    clip1
 text    ink.hi        365,1797  234x28   clip1 glyphs 21 "Remarks at rest, a minute"
 text    gold         1348,1799  127x25   clip1 glyphs 13 "Lives in Pacing"
 text    ink.body     1831,1799    9x25   clip1 glyphs 1 "2"
-fill    ground.well  1520,1809  240x5    r2 clip1
-fill    gold         1520,1809   60x5    r2 clip1
-circle  gold.hi      1571,1802   18x18   clip1
+fill    ground.well  1520,1809  213x5    r2 clip1
+fill    gold         1520,1809   53x5    r2 clip1
+circle  gold.hi      1564,1802   18x18   clip1
 fill    ground.2      340,1876 1540x188  r5 clip1
 stroke  rule          340,1876 1540x188  r5 w1 clip1
 text    gold          365,1896   67x20   clip1 glyphs 7 "Related"

@@ -39,7 +39,8 @@ SETTINGS_JSON = ROOT / "src" / "en-overlay" / "pages" / "settings.json"
 OFF_GAME_JSON = ROOT / "src" / "en-overlay" / "pages" / "off_game" / "pages.json"
 SPACE_CPP = ROOT / "src" / "en-overlay" / "src" / "space_data.cpp"
 
-PROTOCOL_MINOR = 35  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.34's list with headings, filter
+PROTOCOL_MINOR = 35  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.35's setting
+#                     beside its switch, two columns and transcript (D425 to D427; GraceUI 0.2.158); 1.34's list with headings, filter
 #                     over several values and header switch that asks (D409, D410; GraceUI 0.2.153, the Encyclopedia); 1.33's row that opens a
 #                     document (D400; GraceUI 0.2.149, AI › Payloads as a list); 1.32's 128 topics a space (D379); 1.31's node image (D370), a
 #                     step's picture (S14.3.e); 1.30's chains and private detail

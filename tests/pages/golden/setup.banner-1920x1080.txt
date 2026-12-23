@@ -198,8 +198,8 @@ stroke  edge         1296, 198   28x28   r14 w2 clip1
 text    ink.faint    1306, 200    8x25   clip1 glyphs 1 "6"
 text    ink.faint    1334, 201   48x22   clip1 glyphs 5 "Ready"
 line    rule          340, 235 1540x1    clip1
-fill    ground.2      340, 260 1540x160  r5 clip1
-stroke  rule          340, 260 1540x160  r5 w1 clip1
+fill    ground.2      340, 260 1540x185  r5 clip1
+stroke  rule          340, 260 1540x185  r5 w1 clip1
 text    gold          365, 280  182x20   clip1 glyphs 17 "How EldenNet stands"
 line    rule          365, 315 1490x1    clip1
 text    rot           365, 323   51x25   clip1 glyphs 6 "Failed"
@@ -208,11 +208,11 @@ text    ink.mute     1057, 323  793x25   clip1 glyphs 77 "An update of EldenNet 
 line    rule          365, 355 1490x1    clip1
 text    ember         365, 363   59x25   clip1 glyphs 7 "Warning"
 text    ink.body      503, 361  600x28   clip1 glyphs 54 "Your settings file has a problem, so EldenNet uses its defaults."
-text    ink.mute     1123, 363  726x25   clip1 glyphs 72 "System › Logs names the setting. Correct it in settings.toml, then start the game again."
-stroke  edge          340, 440   78x45   r3 w1 clip1
-text    ink.hi        360, 449   38x28   clip1 glyphs 4 "Back"
-fill    gold         1802, 440   78x45   r3 clip1
-text    on.gold      1822, 449   38x28   clip1 glyphs 4 "Next"
+text    ink.mute      503, 389  742x25   clip1 glyphs 74 "System › Logs names the setting. Correct it in settings.toml, then start the game again."
+stroke  edge          340, 465   78x45   r3 w1 clip1
+text    ink.hi        360, 474   38x28   clip1 glyphs 4 "Back"
+fill    gold         1802, 465   78x45   r3 clip1
+text    on.gold      1822, 474   38x28   clip1 glyphs 4 "Next"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -222,5 +222,5 @@ fill    ground.well   474,1044   42x28   r3
 stroke  edge          474,1044   42x28   r3 w1
 text    ink.body      482,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     523,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi      1800, 437   84x51   r5 w3 clip1
-# 224 items, 7808 vertices, 25872 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi      1800, 462   84x51   r5 w3 clip1
+# 224 items, 7816 vertices, 25884 indices, 4 commands; check_draw_list: passes
