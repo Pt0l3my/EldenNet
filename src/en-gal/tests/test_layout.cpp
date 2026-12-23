@@ -442,6 +442,34 @@ TEST_CASE("the param tables' list keeps to its form, and a table to its place in
   CHECK(flat->param_list()->hops.empty());
 }
 
+TEST_CASE("the two tables of places keep to their form: both of them, each with its four fields") {
+  const std::string fields = "fields = { map = { off = 0x8, ty = \"u32\" }, pos = { off = 0xC, ty = \"vec3f\" }, "
+                             "name = { off = 0x18, ty = \"i32\" }, flag = { off = 0x4, ty = \"u32\" } }\n";
+  const auto table = [&](const std::string& key, const std::string& slot, const std::string& with) {
+    return "[place_rows." + key + "]\nslot = " + slot + "\nrows = 9\nrow_size = 0x20\nstatus = \"confirmed\"\n" + with;
+  };
+  const auto with = [](const std::string& rows) { return changed("[param_list]\n", rows + "[param_list]\n"); };
+  const auto both = load_layout(gated(), with(table("points", "2", fields) + table("graces", "3", fields)), kNeeds,
+                                LayoutMode::Release);
+  REQUIRE(both.has_value());
+  REQUIRE(both->place_rows().has_value());
+  CHECK(both->place_rows()->points.slot == 2);
+  CHECK(both->place_rows()->graces.slot == 3);
+  CHECK(both->place_rows()->graces.fields.size() == 4);
+  CHECK_FALSE(both->has_leads());
+  CHECK(has_error(refusal(with(table("points", "2", fields))), "layout.toml: place_rows.graces", "is missing"));
+  CHECK(has_error(refusal(with(table("points", "2", fields) + table("graces", "5", fields))),
+                  "layout.toml: place_rows.graces.slot", "is past the end of param_list"));
+  std::string other = fields;
+  other.replace(other.find("vec3f"), 5, "f32");
+  CHECK(has_error(refusal(with(table("points", "2", other) + table("graces", "3", fields))),
+                  "layout.toml: place_rows.points.fields", "must be map (u32), pos (vec3f), name (i32) and flag (u32)"));
+  std::string lead = table("graces", "3", fields);
+  lead.replace(lead.find("confirmed"), 9, "lead");
+  CHECK(has_error(refusal(with(table("points", "2", fields) + lead)), "layout.toml: place_rows.graces",
+                  "is a lead, which a release build refuses"));
+}
+
 TEST_CASE("the task, the provenance and the self-test ids keep to their forms") {
   CHECK(has_error(refusal(changed("run_slot = 2", "run_slot = 4")), "layout.toml: task.run_slot",
                   "must be below vtable_slots"));

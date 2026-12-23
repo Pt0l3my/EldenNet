@@ -85,6 +85,17 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
   for (const ParamLayout& p : discovery.layout().params()) {
     params_.push_back(ParamProof{&p, 0, 0, std::vector<std::uint32_t>(p.rows), 0});
   }
+  if (const auto& rows = discovery.layout().place_rows(); rows && discovery.layout().param_list()) {
+    for (const ParamLayout* const p : {&rows->points, &rows->graces}) {
+      const auto field = [p](std::string_view name) {
+        const auto f = std::find_if(p->fields.begin(), p->fields.end(), [&](const FieldLayout& x) { return x.name == name; });
+        return f == p->fields.end() ? nullptr : &*f;  // (the layout's reader has made sure of the four)
+      };
+      places_.push_back(PlaceTable{ParamProof{p, 0, 0, std::vector<std::uint32_t>(p->rows), 0}, field("map"), field("pos"),
+                                   field("name"), field("flag"), {}, false});
+      places_.back().rows.reserve(p->rows);
+    }
+  }
   if (const auto& fmg = discovery.layout().fmg()) {
     for (const auto* tables : {&fmg->npc_names, &fmg->place_names}) {
       for (const std::uint32_t t : *tables) {
@@ -862,7 +873,9 @@ void ErBackend::read_ui(const GameThread& gt, proto::WorldSnapshot& out) {
 }
 
 void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {
-  const bool numbered = b_.carries(Fld::PlaceId);  // the area's object is read for that number alone
+  // The area's object is read for its number alone, and only where the build has no tables of places: with them, no found
+  // place near is no place, whatever that number says.
+  const bool numbered = places_.empty() && b_.carries(Fld::PlaceId);
   const auto area = numbered ? item_object(gt, Group::Place, Item::FieldArea) : std::nullopt;
   const auto clock = item_object(gt, Group::Place, Item::WorldClock);
   if ((numbered && !area) || !clock) return;
@@ -876,6 +889,10 @@ void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {
   proto::Place place;
   if (const auto id = area ? area->integer(b_.field(Fld::PlaceId)) : std::nullopt; id && *id > 0 && *id <= 0xFFFF'FFFF) {
     place.place_id = static_cast<std::uint32_t>(*id);
+  }
+  if (!places_.empty()) {
+    find_place(gt);
+    if (near_place_) place.place_id = static_cast<std::uint32_t>(near_place_->name);
   }
   out.place = place;  // the region, legacy and overworld are the core's, from the block (regions.toml)
   if (book_.state(Group::Place) == proto::GroupState::Untested) book_.set_ok(Group::Place);

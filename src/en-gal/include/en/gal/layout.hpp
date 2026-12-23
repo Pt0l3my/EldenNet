@@ -140,6 +140,14 @@ struct ParamLayout {
   std::vector<FieldLayout> fields;
 };
 
+// The two tables of rows by which the reader names the place the player stands at (Engine's K439; place_rows.hpp): the
+// map's points and the graces. `[place_rows.points]` and `[place_rows.graces]`, each as a `[param.*]` with these four
+// fields: map, the row's square, byte by byte; pos, its place in it; name, its name's number; flag, the event flag set
+// once it is found. They are proved apart from the tables of `[param.*]`: one that fails costs the place's number alone.
+struct PlaceRowsLayout {
+  ParamLayout points, graces;
+};
+
 // The registers of register_task's arguments (ARCH §6.4): Windows x64 passes the first four in rcx, rdx, r8 and r9.
 enum class ArgRegister : std::uint8_t { Rcx, Rdx, R8, R9 };
 [[nodiscard]] const char* to_string(ArgRegister r) noexcept;  // "rcx", "rdx", "r8", "r9"
@@ -328,6 +336,7 @@ class Layout {
   [[nodiscard]] const std::vector<ParamLayout>& params() const noexcept { return params_; }
   [[nodiscard]] const std::optional<FmgLayout>& fmg() const noexcept { return fmg_; }
   [[nodiscard]] const std::optional<ParamList>& param_list() const noexcept { return param_list_; }
+  [[nodiscard]] const std::optional<PlaceRowsLayout>& place_rows() const noexcept { return place_rows_; }
   [[nodiscard]] const std::optional<DlrfLayout>& dlrf() const noexcept { return dlrf_; }
   [[nodiscard]] const SelfTestIds& selftest() const noexcept { return selftest_; }
   // Schema 2: the build's table and where it came from. A schema 1 file has neither.
@@ -377,6 +386,7 @@ class Layout {
   std::vector<ParamLayout> params_;
   std::optional<FmgLayout> fmg_;
   std::optional<ParamList> param_list_;
+  std::optional<PlaceRowsLayout> place_rows_;
   std::optional<DlrfLayout> dlrf_;
   SelfTestIds selftest_;
   std::uint32_t schema_ = 1;

@@ -437,7 +437,7 @@ npc_param_ids = [4100]
 )";
 
 // Object sizes, as the layout gives them.
-constexpr std::size_t kChr = 0x80, kHero = 0x98;
+constexpr std::size_t kChr = 0x80, kHero = 0xA8;
 
 std::uint64_t handle_of(std::uint32_t index, std::uint32_t generation) {
   return (std::uint64_t{0xFB} << 56) | (std::uint64_t{generation} << 24) | index;
@@ -463,6 +463,39 @@ std::uint64_t FakeWorld::make_params(std::uint32_t rows) {
   mem.put<std::uint32_t>(block + 0x14, data);
   mem.put<std::uint64_t>(block + 0x18, end);
   return block;
+}
+
+std::uint64_t FakeWorld::make_spots(std::span<const Spot> rows, std::string_view name) {
+  const auto n = static_cast<std::uint32_t>(rows.size());
+  const std::uint32_t refs = 0x28, data = refs + n * 0x18, end = data + n * 0x20;
+  const std::uint64_t block = mem.alloc(end + 0x50);
+  mem.write(block + end, std::as_bytes(std::span<const char>(name.data(), name.size())));
+  mem.put<std::uint64_t>(block + 0x8, end);
+  for (std::uint32_t i = 0; i < n; ++i) {
+    const std::uint64_t at = block + data + 0x20 * i;
+    mem.put<std::uint32_t>(block + refs + 0x18 * i, 100 + i);
+    mem.put<std::uint64_t>(block + refs + 0x18 * i + 0x8, data + 0x20 * i);
+    mem.put<std::uint32_t>(at + 0x4, rows[i].flag);
+    for (std::uint32_t b = 0; b < 4; ++b) mem.put<std::uint8_t>(at + 0x8 + b, static_cast<std::uint8_t>(rows[i].map >> (24 - 8 * b)));
+    for (std::uint32_t c = 0; c < 3; ++c) mem.put<float>(at + 0xC + 4 * c, rows[i].pos[c]);
+    mem.put<std::int32_t>(at + 0x18, rows[i].name);
+  }
+  mem.put<std::uint16_t>(block + 0x6, static_cast<std::uint16_t>(n));
+  mem.put<std::uint32_t>(block + 0x14, data);
+  mem.put<std::uint64_t>(block + 0x18, end);
+  return block;
+}
+
+void FakeWorld::put_table(std::uint32_t entry, std::uint64_t block) {
+  const std::uint64_t inner = mem.alloc(0x18), outer = mem.alloc(0x18);
+  mem.put<std::uint64_t>(inner + 0x8, block);
+  mem.put<std::uint64_t>(outer + 0x10, inner);
+  mem.put<std::uint64_t>(vault + 0x20 + entry * 0x18, outer);
+}
+
+void FakeWorld::stand(std::uint32_t map, const std::array<float, 3>& pos) {
+  for (std::uint32_t c = 0; c < 3; ++c) mem.put<float>(player + 0x98 + 4 * c, pos[c]);
+  mem.put<std::uint32_t>(player + 0xA4, map);
 }
 
 FakeWorld::FakeWorld(const WorldOptions& options) {
@@ -605,6 +638,20 @@ void FakeWorld::build_image(const WorldOptions& options) {
   if (!options.place_id) {
     const std::size_t from = layout.find("[class.field_area]\n");
     layout.erase(from, layout.find("[class.session]\n") - from);
+  }
+  if (options.place_rows) {
+    const auto put = [&](std::string_view old, std::string_view with) { layout.replace(layout.find(old), old.size(), with); };
+    put("copy_size = 0x98\n", "copy_size = 0xA8\n");
+    put("ride_state = { off = 0x88, ty = \"u8\", group = \"player\", enum = \"ride\" }\n",
+        "ride_state = { off = 0x88, ty = \"u8\", group = \"player\", enum = \"ride\" }\n"
+        "map_pos = { off = 0x98, ty = \"vec3f\", group = \"player\" }\n"
+        "map_id = { off = 0xA4, ty = \"u32\", group = \"player\" }\n");
+    constexpr std::string_view kFields =
+        "row_size = 0x20\nstatus = \"confirmed\"\nfields = { flag = { off = 0x4, ty = \"u32\" }, "
+        "map = { off = 0x8, ty = \"u32\" }, pos = { off = 0xC, ty = \"vec3f\" }, name = { off = 0x18, ty = \"i32\" } }\n\n";
+    const std::string rows = "[place_rows.points]\nslot = 5\nrows = 3\ntype_mark = 0xB2C7A60B\n" + std::string(kFields) +
+                             "[place_rows.graces]\nslot = 6\nrows = 2\ntype_mark = 0xE5551AE1\n" + std::string(kFields);
+    layout.insert(layout.find("[fmg]\n"), rows);
   }
   if (options.param_rows != 3) {
     constexpr std::string_view rows = "rows = 3\n";

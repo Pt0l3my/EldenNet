@@ -764,6 +764,83 @@ TEST_CASE("backend: a param table that moves is proved again; another in its pla
   CHECK(r.task.backend().param_miss() == ParamMiss::Count);
 }
 
+namespace {
+// The two tables of places (WorldOptions::place_rows): a square of the open country, and the flags of group 1234.
+constexpr std::uint32_t kSquareHere = 0x3C2A2400, kSquareEast = 0x3C2B2400;
+void put_places(FakeWorld& w) {
+  const std::array<FakeWorld::Spot, 3> points{{{1234010, kSquareHere, {30, 0, 0}, 501},
+                                               {1234011, kSquareEast, {-126, 0, 0}, 502},
+                                               {1234012, kSquareHere, {0, 0, 200}, 503}}};
+  const std::array<FakeWorld::Spot, 2> graces{{{1234020, kSquareHere, {5, 0, 0}, 601}, {5000020, kSquareHere, {8, 0, 0}, 602}}};
+  w.put_table(5, w.make_spots(points, "SPOT_ROWS_ST"));
+  w.put_table(6, w.make_spots(graces, "REST_ROWS_ST"));
+}
+}  // namespace
+
+TEST_CASE("backend: the place is the nearest found point's, else the nearest lit grace's, by the two tables (K439)") {
+  WorldOptions o;
+  o.place_rows = true;
+  Running r(o);
+  put_places(r.w);
+  r.start();
+  r.w.world();
+  r.w.stand(kSquareHere, {0, 0, 0});
+  const auto place = [&]() -> std::optional<std::uint32_t> {
+    r.run(1.5, 60);
+    REQUIRE(r.io.last().place.has_value());
+    CHECK(state_of(r, Group::Params) == GroupState::Ok);
+    CHECK(state_of(r, Group::Flags) == GroupState::Ok);
+    CHECK(state_of(r, Group::Place) == GroupState::Ok);
+    return r.io.last().place->place_id;
+  };
+  // Nothing found: nothing told, though five rows lie near, and though the area's own number is there to read.
+  CHECK_FALSE(place().has_value());
+  // A lit grace; then a found point, which comes first though it lies farther off.
+  r.w.set_flag(5000020, true);
+  CHECK(place() == std::optional(602u));
+  CHECK(r.task.backend().near_place()->kind == PlaceKind::Grace);
+  CHECK(r.task.backend().near_place()->metres == 8.0f);
+  r.w.set_flag(1234010, true);
+  CHECK(place() == std::optional(501u));
+  CHECK(r.task.backend().near_place()->kind == PlaceKind::Point);
+  // Over the border's other side: the point of the next square is the nearest there, once found.
+  r.w.stand(kSquareHere, {120, 0, 0});
+  CHECK(place() == std::optional(501u));
+  r.w.set_flag(1234011, true);
+  CHECK(place() == std::optional(502u));
+  CHECK(r.task.backend().near_place()->metres == 10.0f);
+  // Out of reach of all, and on a map of its own.
+  r.w.stand(kSquareHere, {0, 0, -110});
+  CHECK_FALSE(place().has_value());
+  r.w.stand(0x1F050000, {0, 0, 0});
+  CHECK_FALSE(place().has_value());
+}
+
+TEST_CASE("backend: a table of places that fails its proof is let be, and the other, the names and the clock go on") {
+  for (const bool points : {true, false}) {
+    CAPTURE(points);
+    WorldOptions o;
+    o.place_rows = true;
+    Running r(o);
+    put_places(r.w);
+    const std::array<FakeWorld::Spot, 3> odd{{{1, 0, {}, 1}, {2, 0, {}, 2}, {3, 0, {}, 3}}};
+    // Another table in its place, by its name's mark; or by its count of rows.
+    r.w.put_table(points ? 5 : 6, r.w.make_spots(odd, points ? "REST_ROWS_ST" : "SPOT_ROWS_ST"));
+    r.w.set_flag(1234010, true);
+    r.w.set_flag(1234020, true);
+    r.start();
+    r.w.world();
+    r.w.stand(kSquareHere, {0, 0, 0});
+    r.run(1.5, 60);
+    REQUIRE(r.io.last().place.has_value());
+    CHECK(r.io.last().place->place_id == std::optional(points ? 601u : 501u));
+    CHECK(r.io.last().clock.has_value());
+    CHECK(rows_of(r, {4100}).size() == 1);
+    CHECK(state_of(r, Group::Params) == GroupState::Ok);
+    CHECK(state_of(r, Group::Place) == GroupState::Ok);
+  }
+}
+
 TEST_CASE("backend: while loading only the lifecycle subset is read (R11)") {
   Running r;
   r.start();

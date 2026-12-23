@@ -23,6 +23,7 @@
 #include "en/gal/layout_look.hpp"
 #include "en/gal/guarded.hpp"
 #include "en/gal/health.hpp"
+#include "en/gal/place_rows.hpp"
 #include "en/gal/roles.hpp"
 #include "en/gal/sys.hpp"
 #include "en/proto/backend.hpp"
@@ -423,6 +424,8 @@ class ErBackend final : public proto::GameBackend {
   [[nodiscard]] std::uint64_t vtable_skips() const noexcept { return vtable_skips_; }
   // Where the params are off with GroupWhy::Proof: in what, and at which table (its place among the layout's params).
   // (Set once, on the game thread; any thread may read them.)
+  // The place as the last snapshot in the world found it by [place_rows]: its name's number, its kind and how far off.
+  [[nodiscard]] const std::optional<NearPlace>& near_place() const noexcept { return near_place_; }
   [[nodiscard]] ParamMiss param_miss() const noexcept {
     return static_cast<ParamMiss>(param_miss_.load(std::memory_order_relaxed) & 0xFF);
   }
@@ -494,6 +497,12 @@ class ErBackend final : public proto::GameBackend {
   // The proof of every table the layout names, some of it a tick, and again where a table's block has moved: Failed
   // sets param_miss_. Nothing is looked up before it has passed.
   PhaseA prove_params(const proto::GameThread& gt);
+  struct ParamProof;
+  // One table's proof: Failed says why in `miss`. `read` counts the tick's bytes of proofs.
+  PhaseA prove_rows(const proto::GameThread& gt, ParamProof& p, std::uint32_t& read, ParamMiss& miss);
+  // The place by the rows of [place_rows] (place_rows.hpp): the tables' own proofs, then the nearest found, once a second.
+  bool place_rows_ready(const proto::GameThread& gt);
+  void find_place(const proto::GameThread& gt);
   // A table's block, down the layout's path: nothing on a fault of the read, 0 where it is not there (yet).
   std::optional<std::uint64_t> param_block(const proto::GameThread& gt, const ParamLayout& pl);
   bool text_phase_b(const proto::GameThread& gt);
@@ -597,6 +606,17 @@ class ErBackend final : public proto::GameBackend {
     std::uint32_t done = 0;          // the rows proved so far
   };
   std::vector<ParamProof> params_;  // one a table, in the layout's order
+  struct PlaceTable {
+    ParamProof proof;
+    const FieldLayout *map = nullptr, *pos = nullptr, *name = nullptr, *flag = nullptr;
+    std::vector<PlaceRow> rows;  // what the place needs of each, once the table is proved
+    bool refused = false;        // it failed its proof: let be
+  };
+  std::vector<PlaceTable> places_;  // the points, then the graces; empty: the layout has no [place_rows]
+  std::optional<NearPlace> near_place_;
+  bool place_known_ = false;  // near_place_ holds for place_map_ as of place_ms_, none included
+  std::uint32_t place_map_ = 0;
+  std::uint64_t place_ms_ = 0;
   PhaseA miss_param(std::size_t table, ParamMiss miss) noexcept;  // Failed, with the reason kept
   std::atomic<std::uint32_t> param_miss_{0};                      // the ParamMiss, and the table's place above it
   // A text table's proof.
