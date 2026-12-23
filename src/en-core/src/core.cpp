@@ -515,6 +515,10 @@ void Core::on_flags(const proto::WorldSnapshot& s) {
   flags_read_ = true;
   known_ = std::move(view);
   ++world_rev_;
+  // What the journey has opened of the encyclopedia (O234), kept with it.
+  if (state_.phase == Phase::InWorld && s.player && flags_.have_frame) {
+    store_.note_book(journey, knowledge_.book_open(flags_, known_.world), static_cast<proto::Pt>(s.player->play_time_ms));
+  }
 }
 
 std::vector<augur::RuleError> Core::load_rules(std::span<const augur::RuleFile> files) {
@@ -1326,6 +1330,11 @@ std::vector<std::pair<std::string, bool>> Core::present() const {
 
 std::vector<proto::LineFate> Core::fates() const {
   return state_.phase == Phase::InWorld ? fates_.view() : std::vector<proto::LineFate>{};
+}
+
+proto::Book Core::book(std::uint16_t journey, bool whole) const {
+  if (!content_loaded_ || store_.mode() != StorePath::Mode::Open) return {};
+  return knowledge_.book(store_.book_open(journey), whole);
 }
 
 proto::WorldNews Core::world_news(std::span<const std::string> people) const {

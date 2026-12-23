@@ -56,6 +56,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "en/proto/book.hpp"
 #include "en/proto/fates.hpp"
 #include "en/proto/seen.hpp"
 #include "en/proto/store.hpp"
@@ -296,6 +297,7 @@ struct JourneyFacts {
   bool moments_read = false;
   std::vector<PastEvent> past;  // newest first: History › Events, read while a view watches it
   bool past_read = false;
+  std::optional<proto::Book> book;  // the encyclopedia on it (encyclopedia.hpp), made while a view watches it
   bool operator==(const JourneyFacts&) const = default;
 };
 
@@ -319,9 +321,9 @@ struct MemoryFacts {
 
 // What a command or a watch asks the DLL for.
 struct MemoryRequest {
-  enum class Kind : std::uint8_t { ForgetNpc, ForgetJourney, Transcript, Graph, Seen };
+  enum class Kind : std::uint8_t { ForgetNpc, ForgetJourney, Transcript, Graph, Seen, Book };
   Kind kind = Kind::Transcript;
-  std::uint16_t journey = 1;  // and Graph's or Seen's journey
+  std::uint16_t journey = 1;  // and Graph's, Seen's or Book's journey
   std::string persona;    // ForgetNpc
   std::uint64_t conv = 0;  // Transcript
   bool operator==(const MemoryRequest&) const = default;
@@ -348,8 +350,9 @@ class MemoryPages {
   // One of the two forget commands: its error code and words, or "" with the request queued.
   std::string command(std::string_view name, const nlohmann::json& args, const MemoryFacts* facts);
   // Each collect: a watched `conversation/<id>` the facts lack is asked of the DLL, once, as are the transcripts an
-  // opened `journey.step/<journey>.e.<id>` shows; and a watched `journey.graph/<journey>` or `events/<journey>`, once
-  // while the file stays open (the DLL then reads it again at each refresh).
+  // opened `journey.step/<journey>.e.<id>` shows; and a watched `journey.graph/<journey>`, `events/<journey>` or
+  // `encyclopedia/<journey>` (or a record of it), once while the file stays open (the DLL then reads it again at each
+  // refresh, and the book whenever it changes).
   void want(const std::set<std::string>& watched, const MemoryFacts* facts);
   [[nodiscard]] std::vector<MemoryRequest> take_requests();
 
@@ -358,6 +361,7 @@ class MemoryPages {
   std::set<std::uint64_t> asked_;
   std::set<std::uint16_t> graphs_;
   std::set<std::uint16_t> past_;
+  std::set<std::uint16_t> books_;
 };
 
 }  // namespace en::overlay

@@ -11,6 +11,7 @@
 
 #include "call_tones.hpp"
 #include "en/overlay/docs.hpp"
+#include "en/overlay/encyclopedia.hpp"
 #include "en/proto/base_url.hpp"
 #include "graceui.h"
 
@@ -1739,7 +1740,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 33> kStates = {
+constexpr std::array<std::string_view, 34> kStates = {
     "settings",
     "status",
     "errors",
@@ -1752,6 +1753,7 @@ constexpr std::array<std::string_view, 33> kStates = {
     kPoolsTopic,
     kPacingWords,
     kSetupTopic,
+    kBookStateTopic,
     "selftest",
     "space.state",
     "ai.choices.dialogue",
@@ -2584,6 +2586,18 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       notes_.back().result = "ok";
       return answer(id, "", "");
     }
+    if (name == kBookWhole) {  // the Encyclopedia's whole book: shown at once, and kept in settings.toml
+      const auto on = args.is_object() ? args.find("on") : args.end();
+      if (!args.is_object() || on == args.end() || !on->is_boolean()) {
+        notes_.back().result = "invalid_value";
+        return answer(id, "invalid_value", "");
+      }
+      book_whole_ = on->get<bool>();
+      if (!facts.settings_refused) changes_.push_back(Change{std::string(kBookWhole), json(book_whole_), {}});
+      notes_.back().key = book_whole_ ? "on" : "off";
+      notes_.back().result = "ok";
+      return answer(id, "", "");
+    }
     if (Workshop::owns_command(name)) return workshop_command(id, args);
     if (types_owns_command(name)) {  // Characters › NPC types': answered now, its change the DLL's as a setting's is
       TypesResult made = types_command(name, args, facts.types);
@@ -2759,6 +2773,23 @@ json Space::log_rows() const {
   return rows;
 }
 
+// The Encyclopedia's list of a journey, or a record's document (encyclopedia.hpp), while its book is made.
+json Space::book_body(std::string_view topic, const SpaceFacts& facts) const {
+  const std::size_t slash = topic.find('/');
+  if (slash == topic.npos || facts.memory == nullptr || !facts.memory->loaded) return json::object();
+  const std::string_view member = topic.substr(slash + 1);
+  const std::string_view number = member.substr(0, member.find('.'));
+  for (const JourneyFacts& j : facts.memory->journeys) {
+    if (!j.book || std::to_string(j.journey) != number) continue;
+    if (topic.substr(0, slash) == kBookFamily) {
+      return number.size() == member.size() ? book_list_body(*j.book, j.journey, book_whole_) : json::object();
+    }
+    if (topic.substr(0, slash) != kBookRecordFamily || number.size() == member.size()) break;
+    return book_record_body(*j.book, j.journey, member.substr(number.size() + 1), book_whole_, facts.characters);
+  }
+  return json::object();
+}
+
 json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == "settings") return settings_body();
   if (topic == "status") return status_body(facts);
@@ -2772,6 +2803,7 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kPoolsTopic) return pools_body(facts);
   if (topic == kPacingWords) return pacing_body();
   if (topic == kSetupTopic) return setup_.body(setup_facts(facts));
+  if (topic == kBookStateTopic) return json{{"whole", book_whole_}};
   if (topic == "selftest") return selftest_body(facts);
   if (topic == "space.state") {
     const json& all = values();
@@ -2796,6 +2828,7 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kProviderChoices) return provider_choices_body(facts);
   if (Workshop::owns_topic(topic)) return Workshop::body(topic, workshop_on() ? facts.workshop : nullptr);
   if (topic == kJourneysTopic && facts.saved != nullptr) return saved_scope(*facts.saved, facts.memory);
+  if (topic.rfind(kBookFamily, 0) == 0) return book_body(topic, facts);
   if (MemoryPages::owns(topic)) return MemoryPages::body(topic, facts.memory);
   if (topic == kTypesList) return types_list_body(facts.types);
   if (types_owns_topic(topic)) {
@@ -3161,7 +3194,11 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
       continue;
     }
     json b = body(topic, facts);
-    if (b.empty()) continue;
+    // The Encyclopedia's switch takes back what it had shown (a record that waits whole), and GraceUI's server holds a
+    // topic's newest body: once published, such a topic is emptied, not left.
+    const auto sent = topics_.find(topic);
+    const bool emptied = topic.rfind(kBookFamily, 0) == 0 && sent != topics_.end() && sent->second.rev != 0;
+    if (b.empty() && !emptied) continue;
     Topic& t = topics_[topic];
     std::string text = text_of(b);
     if (!t.fresh && text == t.last) continue;

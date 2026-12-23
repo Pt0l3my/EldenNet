@@ -372,6 +372,10 @@ class Core {
   // world. `world_rev` moves whenever the flags' reading does, so that a caller asks again only then.
   [[nodiscard]] proto::WorldNews world_news(std::span<const std::string> people) const;
   [[nodiscard]] std::uint64_t world_rev() const noexcept { return world_rev_; }
+  // The encyclopedia of a journey of the open file (proposal 0015; O234; book.hpp): what is open from the start and what
+  // the journey has opened, or every record with `whole`. Its revision moves whenever a journey's may have changed.
+  [[nodiscard]] proto::Book book(std::uint16_t journey, bool whole) const;
+  [[nodiscard]] std::uint64_t book_rev() const noexcept { return store_.book_rev() + watch_version_; }
   // What a crop of the journey's pictures frames a persona by (S14.3.e; WHY§1164): its position in the newest snapshot
   // (the nearest character bound to it, at its feet) and that snapshot's camera; none outside a world, before the
   // content, without the camera, or with no character of it there.

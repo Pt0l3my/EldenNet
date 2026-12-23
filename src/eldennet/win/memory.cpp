@@ -41,6 +41,9 @@ struct MemoryLink {
   std::map<std::uint16_t, ov::JourneyFacts> journeys;  // being gathered
   std::set<std::uint16_t> graphs;                      // the journeys whose graph a view has watched since it opened
   std::set<std::uint16_t> past;                        // and those whose events (History › Events)
+  std::set<std::uint16_t> books;                       // and those whose encyclopedia, made by `whole`
+  bool whole = false;                                  // the player's switch, as the space holds it
+  std::pair<std::uint64_t, bool> book_of{};            // the core's revision and the switch the books were made at
   std::uint64_t read = 0;                          // answers taken, for the log
   std::uint64_t world_rev = 0;                     // the core's reading of the flags the land's news was taken at
   std::vector<std::string> news_of;                // and the people it was asked for
@@ -59,6 +62,7 @@ struct MemoryLink {
     pending.clear();
     graphs.clear();
     past.clear();
+    books.clear();
     world_rev = 0;
     news_of.clear();
     open = false;
@@ -296,6 +300,15 @@ void memory_tick(Shell& s, en::core::Core& core, std::uint64_t now) noexcept {
         changed = true;
       }
     }
+    // The encyclopedia of each journey a view watched: made again when a line opened, new content came or the player's
+    // switch moved.
+    const std::pair book_now{core.book_rev(), m.whole};
+    for (ov::JourneyFacts& j : f.journeys) {
+      if (m.books.count(j.journey) == 0 || (j.book && book_now == m.book_of)) continue;
+      j.book = core.book(j.journey, m.whole);
+      changed = true;
+    }
+    m.book_of = book_now;
     if (changed) ++f.revision;
   });
 }
@@ -539,6 +552,9 @@ bool memory_result(Shell& s, const en::core::Core& core, en::proto::DbResult& r)
           }
         }
       }
+      for (ov::JourneyFacts& old : f.journeys) {  // its book is the core's, and stays until that moves
+        if (old.journey == n) j.book = std::move(old.book);
+      }
       js.push_back(j);
     }
     f.journeys = std::move(js);
@@ -554,6 +570,7 @@ void memory_requests(Shell& s, en::overlay::Space& space) noexcept {
       (void)space.take_memory_requests();
       return;
     }
+    if (g_memory != nullptr) g_memory->whole = space.book_whole();
     for (const ov::MemoryRequest& r : space.take_memory_requests()) {
       switch (r.kind) {
         case ov::MemoryRequest::Kind::ForgetNpc:
@@ -573,6 +590,9 @@ void memory_requests(Shell& s, en::overlay::Space& space) noexcept {
             g_memory->past.insert(r.journey);
             ask(s, *g_memory, db::PageQuery{db::PageQuery::What::Seen, r.journey});
           }
+          break;
+        case ov::MemoryRequest::Kind::Book:
+          if (g_memory != nullptr && g_memory->open) g_memory->books.insert(r.journey);
           break;
         case ov::MemoryRequest::Kind::Graph:
           if (g_memory != nullptr && g_memory->open) {

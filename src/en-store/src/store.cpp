@@ -311,6 +311,9 @@ Result<db::Opened> StoreCore::gather(db::Opened opened) {
   auto stood = reached(pt_->db, pt_->journey);
   if (!stood) return Unexpected{stood.error()};
   opened.reached = std::move(*stood);
+  auto kept = books(pt_->db);
+  if (!kept) return Unexpected{kept.error()};
+  opened.books = std::move(*kept);
   auto met = sightings(pt_->db, pt_->journey);
   if (!met) return Unexpected{met.error()};
   opened.sightings = std::move(*met);
@@ -595,6 +598,7 @@ proto::DbResult StoreCore::run(const proto::DbRequest& req) {
                         [&](const db::PutFacts& f) { return write([&] { return put_facts(*pt_, f); }); },
                         [&](const db::PutFirstFrame& f) { return write([&] { return put_first_frame(*pt_, f); }); },
                         [&](const db::PutReached& r) { return write([&] { return put_reached(*pt_, r); }); },
+                        [&](const db::PutBook& b) { return write([&] { return put_book(*pt_, b); }); },
                         [&](const db::PutSighting& p) { return write([&] { return put_sighting(*pt_, p); }); },
                         [&](const db::PutPicture& p) { return write([&] { return put_picture(*pt_, p); }); },
                         [&](const db::PutDecision& d) { return write([&] { return put_decision(*pt_, d); }); },

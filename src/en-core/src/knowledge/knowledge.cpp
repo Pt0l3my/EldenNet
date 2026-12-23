@@ -11,6 +11,7 @@
 #include <iterator>
 #include <set>
 #include <tuple>
+#include <utility>
 
 #include <toml.hpp>
 
@@ -61,7 +62,7 @@ constexpr std::array<Field, 3> kCatalogue = {required(integer("schema", 1, 1)), 
                                              tables("flag", 0, 0, &kFlagSpec)};
 constexpr Spec kCatalogueSpec{kCatalogue};
 
-constexpr std::array<Field, 2> kRegion = {required(text("key", 0, 32)), required(boolean("sky"))};
+constexpr std::array<Field, 3> kRegion = {required(text("key", 0, 32)), text("name", 0, 40), required(boolean("sky"))};
 constexpr Spec kRegionSpec{kRegion};
 constexpr std::array<Field, 2> kRegions = {required(integer("schema", 1, 1)), tables("region", 0, 64, &kRegionSpec)};
 constexpr Spec kRegionsSpec{kRegions};
@@ -591,18 +592,17 @@ struct KnowledgeEval {
   // O207's latch: True once the region is reached; False for another while some region is, since then where the
   // Tarnished has gone is being read; Unknown while none is. And the region's gate, the event that opens its part of
   // the game, beside it: a gate whose flags are not all verified holds nothing yet (MEM §7.4).
+  Tri stood(std::uint32_t r) const {
+    if (r < fs.reached.size() && fs.reached[r] != 0) return Tri::T;
+    return std::any_of(fs.reached.begin(), fs.reached.end(), [](std::uint8_t b) { return b != 0; }) ? Tri::F : Tri::U;
+  }
   Tri reached(std::uint32_t r) {
-    Tri stood = Tri::U;
-    if (r < fs.reached.size() && fs.reached[r] != 0) {
-      stood = Tri::T;
-    } else if (std::any_of(fs.reached.begin(), fs.reached.end(), [](std::uint8_t b) { return b != 0; })) {
-      stood = Tri::F;
-    }
-    if (stood == Tri::F || r >= regions.size() || !regions[r].gate) return stood;
+    const Tri was = stood(r);
+    if (was == Tri::F || r >= regions.size() || !regions[r].gate) return was;
     const std::size_t gate = *regions[r].gate;
     Tri open = run(gate);
     if (open == Tri::T && !atoms_ok(gate)) open = Tri::U;
-    return kleene_and(stood, open);
+    return kleene_and(was, open);
   }
 
   Tri runes(std::uint32_t n) const {
@@ -679,6 +679,62 @@ struct KnowledgeEval {
       }
     }
     return st.size() == 1 ? st.back() : Tri::U;
+  }
+
+  // The encyclopedia's reading (O234; Knowledge::book_open), for a text a place or an event opens: a place holds once
+  // the Tarnished has stood in it, whatever its gate, and what a character would have to have heard holds as the world
+  // does. The Great Runes are not asked of the reader: they have no word in the criterion, wherever they stand in it,
+  // and a criterion of nothing else has none (nullopt).
+  std::optional<Tri> read(std::size_t slot) {
+    std::vector<std::optional<Tri>> st;
+    for (const KnowledgeOp& op : programs[slot]) {
+      switch (op.code) {
+        case KnowledgeOp::Code::Const:
+          st.push_back(op.a != 0 ? Tri::T : Tri::F);
+          break;
+        case KnowledgeOp::Code::Flag:
+          st.push_back(flag(op.a));
+          break;
+        case KnowledgeOp::Code::Runes:
+          st.push_back(std::nullopt);
+          break;
+        case KnowledgeOp::Code::Journey:
+          st.push_back(fs.journey >= op.a ? Tri::T : Tri::F);
+          break;
+        case KnowledgeOp::Code::Region:
+        case KnowledgeOp::Code::Reached:
+          st.push_back(stood(op.a));
+          break;
+        case KnowledgeOp::Code::Stage:
+          st.push_back(read(op.a));
+          break;
+        case KnowledgeOp::Code::World:
+        case KnowledgeOp::Code::Knows:
+          st.push_back(world_stage(op.a));
+          break;
+        case KnowledgeOp::Code::During:
+        case KnowledgeOp::Code::Since:
+        case KnowledgeOp::Code::Recall:
+          st.push_back(Tri::F);  // no text of the library asks one, and the reader is no character
+          break;
+        case KnowledgeOp::Code::Not:
+          if (!st.empty() && st.back()) st.back() = kleene_not(*st.back());
+          break;
+        case KnowledgeOp::Code::And:
+        case KnowledgeOp::Code::Or: {
+          if (st.size() < 2) return Tri::U;
+          const std::optional<Tri> b = st.back();
+          st.pop_back();
+          if (!st.back()) {
+            st.back() = b;
+          } else if (b) {
+            st.back() = op.code == KnowledgeOp::Code::And ? kleene_and(*st.back(), *b) : kleene_or(*st.back(), *b);
+          }
+          break;
+        }
+      }
+    }
+    return st.size() == 1 ? st.back() : std::optional<Tri>(Tri::U);
   }
 
   // Every flag atom of the program, through stage() and world(), verified and valid (MEM §7.4).
@@ -894,6 +950,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             const toml::table& rt = *rs->get(i)->as_table();
             Region r;
             r.key = rt["key"].value_or(std::string());
+            r.name = rt["name"].value_or(std::string());
             r.sky = rt["sky"].value_or(false);
             if (!is_region(r.key)) errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) + ".key: must be a region key");
             if (b.region_index(r.key)) errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) + ".key: is not unique");
@@ -1493,6 +1550,11 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     parts(e.parts, Use::Library, e.file);
   }
   b.place = {};
+  // The encyclopedia's own notes, for the reader alone: what the library's texts may ask.
+  for (KnowledgeFiles::BookRecord& r : k.files_.records) {
+    for (KnowledgeFiles::BookProfile& p : r.profiles) criteria(p.when, Use::Library, r.file, p.at);
+    for (KnowledgeFiles::BookNote& note : r.notes) criteria(note.when, Use::Library, r.file, note.at);
+  }
   for (NpcKnowledge& n : k.files_.npcs) {
     const auto own = std::find_if(k.personas_.begin(), k.personas_.end(), [&](const KnowledgePersona& p) { return p.id == n.npc; });
     b.subject = own != k.personas_.end() ? &*own : nullptr;
@@ -1667,6 +1729,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   }
   errors.finish();
   if (!problems.empty()) return proto::Unexpected{std::move(problems)};
+  k.list_book();
   return k;
 }
 
@@ -2449,6 +2512,152 @@ struct KnowledgeUnits {
     return out;
   }
 };
+
+// ---- The encyclopedia (proposal 0015 §4; O234) ----
+
+void Knowledge::list_book() {
+  // What a program names where it stands positively, never under `!`: an event of the story, a place.
+  struct Names {
+    bool event = false, place = false;
+  };
+  const auto names = [&](std::size_t slot) {
+    std::vector<std::pair<Names, Names>> st;  // positively, and under `!`
+    for (const KnowledgeOp& op : programs_[slot]) {
+      switch (op.code) {
+        case KnowledgeOp::Code::Not:
+          if (!st.empty()) std::swap(st.back().first, st.back().second);
+          break;
+        case KnowledgeOp::Code::And:
+        case KnowledgeOp::Code::Or: {
+          if (st.size() < 2) return Names{true, false};
+          const auto top = st.back();
+          st.pop_back();
+          st.back().first = Names{st.back().first.event || top.first.event, st.back().first.place || top.first.place};
+          st.back().second = Names{st.back().second.event || top.second.event, st.back().second.place || top.second.place};
+          break;
+        }
+        case KnowledgeOp::Code::Flag:
+        case KnowledgeOp::Code::World:
+        case KnowledgeOp::Code::Knows:
+        case KnowledgeOp::Code::Stage:
+          st.push_back({Names{true, false}, Names{}});
+          break;
+        case KnowledgeOp::Code::Reached:
+        case KnowledgeOp::Code::Region:
+          st.push_back({Names{false, true}, Names{}});
+          break;
+        default:
+          st.push_back({Names{}, Names{}});
+          break;
+      }
+    }
+    return st.size() == 1 ? st.back().first : Names{true, false};
+  };
+  const auto chain = [&](std::initializer_list<const Criteria*> levels) {
+    Names out;
+    for (const Criteria* c : levels) {
+      for (const std::size_t slot : c->programs) {
+        const Names n = names(slot);
+        out.event = out.event || n.event;
+        out.place = out.place || n.place;
+      }
+    }
+    return out;
+  };
+  const auto lock = [](BookText& t, std::uint8_t spoiler, const Names& n) {
+    t.locked = spoiler >= 2 || n.event;
+    t.by_event = t.locked && n.event;
+    t.opener = !t.locked || n.event || n.place;
+  };
+  std::size_t unit = 0;
+  book_of_.assign(files_.entries.size(), kNoPart);
+  for (std::size_t r = 0; r < files_.records.size(); ++r) {
+    const KnowledgeFiles::BookRecord& record = files_.records[r];
+    // The look-up's name for it: the title without its article, and of a place's "X, what it is" the name alone.
+    std::string_view name = record.title;
+    if (record.kind == "place") name = name.substr(0, name.find(','));
+    std::vector<std::string> words = topic_words(name);
+    if (words.size() > 1 && words.front() == "the") words.erase(words.begin());
+    book_names_.push_back(std::move(words));
+    for (const std::size_t e : record.entries) book_of_[e] = r;
+    for (std::size_t n = 0; n < record.profiles.size(); ++n) {
+      const KnowledgeFiles::BookProfile& p = record.profiles[n];
+      if (p.text.empty()) continue;  // no such profile here: KN15's, and nothing to show
+      BookText t;
+      t.id = record.id + "@" + p.id;
+      t.record = r;
+      t.unit = unit++;
+      t.version = n;
+      t.profile = true;
+      lock(t, p.spoiler, chain({&p.when}));
+      book_texts_.push_back(std::move(t));
+    }
+    for (const std::size_t ei : record.entries) {
+      const LoreEntry& e = files_.entries[ei];
+      for (std::size_t p = 0; p < e.parts.size(); ++p) {
+        const KnPart& part = e.parts[p];
+        const std::vector<Audience>& known = part.known_to.empty() ? e.known_to : part.known_to;
+        const bool told = !known.empty() && std::none_of(known.begin(), known.end(), [](const Audience& a) {
+          return a.certainty == Certainty::Fact;
+        });
+        for (std::size_t v = 0; v < part.versions.size(); ++v) {
+          if (part.versions[v].text.empty()) continue;
+          BookText t;
+          t.id = e.id + (part.id == "base" ? std::string() : "#" + part.id) + (part.versioned ? "~" + std::to_string(v) : std::string());
+          t.record = r;
+          t.unit = unit;
+          t.entry = ei;
+          t.part = p;
+          t.version = v;
+          t.told = told;
+          lock(t, part.versions[v].spoiler, chain({&e.when, &part.when, &part.versions[v].when}));
+          book_texts_.push_back(std::move(t));
+        }
+        ++unit;
+      }
+    }
+    for (std::size_t n = 0; n < record.notes.size(); ++n) {
+      BookText t;
+      t.id = record.id + "#" + record.notes[n].id;
+      t.record = r;
+      t.unit = unit++;
+      t.version = n;
+      lock(t, record.notes[n].spoiler, chain({&record.notes[n].when}));
+      book_texts_.push_back(std::move(t));
+    }
+  }
+}
+
+std::vector<std::string> Knowledge::book_open(const FlagState& fs, const WorldView& view) const {
+  std::vector<std::string> out;
+  KnowledgeEval e{programs_, stage_when_, stages_, regions_, catalogue_, fs, std::vector<std::optional<Tri>>(stages_.size())};
+  for (std::size_t x = 0; x < stages_.size() && x < view.stages.size(); ++x) e.world[x] = view.stages[x];
+  // Any criterion of a level, as everywhere; one that has no word counts only where no other has one.
+  const auto holds = [&](const Criteria& c) {
+    bool said = c.programs.empty();
+    for (const std::size_t slot : c.programs) {
+      const std::optional<Tri> v = e.read(slot);
+      if (v == Tri::T) return true;
+      said = said || v.has_value();
+    }
+    return !said;
+  };
+  for (const BookText& t : book_texts_) {
+    if (!t.locked || !t.opener) continue;  // locked, and nothing opens it: it stays so
+    bool open = false;
+    if (t.profile) {
+      open = holds(files_.records[t.record].profiles[t.version].when);
+    } else if (t.entry == kNoPart) {
+      open = holds(files_.records[t.record].notes[t.version].when);
+    } else {
+      const LoreEntry& entry = files_.entries[t.entry];
+      const KnPart& part = entry.parts[t.part];
+      open = holds(entry.when) && holds(part.when) && holds(part.versions[t.version].when);
+    }
+    if (open) out.push_back(t.id);
+  }
+  return out;
+}
 
 CriteriaView Knowledge::criteria(const Criteria& c, std::size_t subject, const FlagState& fs, const WorldView& view,
                                  std::uint8_t spoiler, std::span<const Seen> seen, const Recall& recall) const {

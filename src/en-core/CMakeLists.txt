@@ -28,7 +28,7 @@ file(GLOB EN_CONTENT_FILES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/content/elden
   ${PROJECT_SOURCE_DIR}/content/eldenring/*.toml ${PROJECT_SOURCE_DIR}/content/eldenring/flags/*.toml
   ${PROJECT_SOURCE_DIR}/content/eldenring/world/*.toml
   ${PROJECT_SOURCE_DIR}/content/eldenring/knowledge/lore/*/*.toml ${PROJECT_SOURCE_DIR}/content/eldenring/knowledge/npcs/*.toml
-  ${PROJECT_SOURCE_DIR}/content/eldenring/knowledge/*.toml
+  ${PROJECT_SOURCE_DIR}/content/eldenring/knowledge/*.toml ${PROJECT_SOURCE_DIR}/content/eldenring/encyclopedia/*.toml
   ${PROJECT_SOURCE_DIR}/content/eldenring/prompts/*/*.md ${PROJECT_SOURCE_DIR}/content/eldenring/prompts/*/*.j2)
 list(REMOVE_ITEM EN_CONTENT_FILES ${PROJECT_SOURCE_DIR}/content/eldenring/models.toml)  # the presets are en-llm's
 list(SORT EN_CONTENT_FILES)

@@ -42,6 +42,7 @@
 #include "en/core/identity.hpp"  // Realm
 #include "en/core/prompt.hpp"    // Standing
 #include "en/core/units.hpp"
+#include "en/proto/book.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/snapshot.hpp"
 #include "en/proto/world_news.hpp"
@@ -99,6 +100,7 @@ struct Catalogue {
 
 struct Region {
   std::string key;
+  std::string name;  // what the encyclopedia's page calls it (proposal 0015 §5); empty when no record names it
   bool sky = false;
   // O207's gate (knowledge/floors.toml): the program of the event that opens this part of the game, which reached()
   // asks beside the latch. None when the gate is `open` (the part is open from the start) or not set; `gated` tells
@@ -391,6 +393,17 @@ struct KnowledgeLine {
   friend bool operator==(const KnowledgeLine&, const KnowledgeLine&) = default;
 };
 
+// What the newest line asks for by a name of the encyclopedia's (proposal 0015 §6, §6.1), for the turn's prompt: the
+// titles of the records it names, a leading "The" in lower case, at most kAskedMax of each. Facts about what the speaker
+// holds, and nothing of what it doesn't: a title is the Tarnished's own word.
+struct TurnAsked {
+  std::vector<std::string> unknown;  // the speaker holds no line on it
+  std::vector<std::string> ahead;    // it would hold more once the story gets there
+
+  friend bool operator==(const TurnAsked&, const TurnAsked&) = default;
+};
+
+inline constexpr std::size_t kAskedMax = 2;
 inline constexpr std::size_t kAlwaysLinesMax = 4;  // MEM §5.4
 inline constexpr std::size_t kKnowsWhenMax = 4;    // NPC §4.5: of a character's later truths, the last that hold
 inline constexpr std::size_t kTopicLinesMax = 3;   // shared by the units and the world topic offers
@@ -585,6 +598,31 @@ class Knowledge {
                                             std::span<const std::string> people,
                                             const std::function<std::vector<Seen>(std::string_view)>& seen) const;
 
+  // The encyclopedia (proposal 0015 §3, §4; O234). A text of the book is one the page may show: a library part's text or
+  // each of its versions, a profile's public summary, or a record's own note. It is locked at spoiler level 2 or more, or when its chain names an
+  // event of the story (a flag, a boss, a world stage); every other text is open from the start, whatever else it asks.
+  struct BookText {
+    std::string id;           // "<entry>", "<entry>#<part>", "<record>@<who>" or "<record>#<note>"; "~<n>", a version
+    std::size_t record = 0;   // in KnowledgeFiles::records
+    std::size_t unit = 0;     // the texts of one part, one profile or one note: of them one is true at a time
+    std::size_t entry = kNoPart, part = 0, version = 0;  // the library's; kNoPart: the record's profile or note `version`
+    bool profile = false;
+    bool locked = false;
+    bool told = false;        // its whole audience is rumour or belief
+    bool by_event = false;    // locked, and an event is among what opens it; else a place alone does
+    bool opener = true;       // locked, and something can open it: false is KN15's
+  };
+  [[nodiscard]] std::span<const BookText> book_texts() const noexcept { return book_texts_; }
+  // The locked texts that hold on the journey `fs` reads, by id, in the book's order. A sign counts as everywhere
+  // (O209), and a place counts once the Tarnished has stood in it: the Great Runes and the gate that a character's
+  // knowledge of it also asks for are left out, since the reader has seen the place. The runes neither open a text nor
+  // hold it back, wherever they stand: a line that waits for an event or for two runes waits for the event. Kept with
+  // the playthrough (PutBook), so that a journey reads as it stood.
+  [[nodiscard]] std::vector<std::string> book_open(const FlagState& fs, const WorldView& view) const;
+  // The book with those open: of a part's texts, the last that is open. With `whole`, the player's switch, every
+  // record, and the lines still to come in `later`.
+  [[nodiscard]] proto::Book book(std::span<const std::string> open, bool whole) const;
+
   // One level's criteria (a `when` of the knowledge files, compiled by build) for a subject at a state, at the
   // unit's effective spoiler: the highest along its chain.
   [[nodiscard]] CriteriaView criteria(const Criteria& c, std::size_t subject, const FlagState& fs, const WorldView& view,
@@ -621,6 +659,12 @@ class Knowledge {
                                                            const WorldView& view, const TurnTalk& talk,
                                                            std::span<const Seen> seen = {},
                                                            const Recall& recall = {}) const;
+  // What the newest line asks for by name and the speaker holds nothing of, or not yet all of (TurnAsked). A record
+  // about the speaker itself is left out, and one is held when any open unit is of its entries, stands in for one, or
+  // has a topic that is the title or part of it.
+  [[nodiscard]] TurnAsked turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view,
+                                     std::string_view newest, std::span<const Seen> seen = {},
+                                     const Recall& recall = {}) const;
   // A turn's subject keys (proposal 0010 §2.3; O202's memory half, MEM §2.3 `keys`), from the talk and the situation
   // the pick reads: the situation's keys in the pick's order (the event that prompted the line, what was lately
   // perceived, those near, the region, the affairs newly learned), then what each open line the talk touches is about
@@ -687,6 +731,7 @@ class Knowledge {
  private:
   friend struct KnowledgeBuilder;
   friend struct KnowledgeUnits;
+  void list_book();  // build's last step: book_texts_
   [[nodiscard]] const KnowledgePersona* subject_at(std::size_t subject) const noexcept;
   [[nodiscard]] std::optional<std::size_t> step_of(std::string_view track, std::string_view step) const;
   // The pick (knowledge_lines), and with `keys` the turn's keys beside it (turn_keys).
@@ -709,6 +754,9 @@ class Knowledge {
   std::vector<std::vector<std::string>> here_;
   std::vector<std::string> public_lexicon_;
   std::vector<std::string> persona_names_;
+  std::vector<BookText> book_texts_;  // by record, by its entries' order, then its notes
+  std::vector<std::vector<std::string>> book_names_;  // by record: its title's words, as the look-up asks for them
+  std::vector<std::size_t> book_of_;                  // by library entry: its record; kNoPart when it stands in none
 };
 
 // MEM §5.4's matching, for the selection and its tests: a text's words (accents folded, lower case, punctuation as

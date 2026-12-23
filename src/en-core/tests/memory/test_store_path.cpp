@@ -1015,6 +1015,65 @@ TEST_CASE("store path (O207): a region stood in is kept for the journey, held wh
   CHECK(p.reached().empty());
 }
 
+TEST_CASE("store path (O234): the encyclopedia's open texts are written when they change, and each journey keeps its own") {
+  StorePath p;
+  p.attach(kAccount);
+  p.note_book(1, {"a"}, 1000);  // no file: nothing is kept
+  CHECK(p.book_open(1).empty());
+  p.open(the_key(), 600000, 2, 0);
+  std::vector<proto::DbRequest> out;
+  p.pump(0, out);
+  REQUIRE(out.size() == 1);
+  p.note_book(2, {"x"}, 610000);  // while the file opens: the newest is held
+  p.note_book(2, {"x", "y"}, 620000);
+  CHECK(p.book_open(2).empty());
+  db::Opened opened;
+  opened.journey = 2;
+  opened.books = {{1, {"a", "b"}}, {2, {"x"}}};
+  (void)p.on_result(proto::DbResult{out[0].seq, opened});
+  out.clear();
+  p.pump(1, out);
+  REQUIRE(out.size() == 1);  // the refold
+  (void)p.on_result(proto::DbResult{out[0].seq, db::FoldEvents{2, {}}});
+  REQUIRE(p.mode() == StorePath::Mode::Open);
+  const auto written = [&](std::uint64_t now) {
+    out.clear();
+    p.pump(now, out);
+    std::vector<db::PutBook> puts;
+    for (const proto::DbRequest& r : out) {
+      if (const auto* w = std::get_if<db::PutBook>(&r.op)) puts.push_back(*w);
+    }
+    return puts;
+  };
+  const auto kept = [&](std::uint16_t j) {
+    const auto s = p.book_open(j);
+    return std::vector<std::string>(s.begin(), s.end());
+  };
+  std::vector<db::PutBook> puts = written(300);
+  REQUIRE(puts.size() == 1);
+  CHECK(puts[0].journey == 2);
+  CHECK(puts[0].open == std::vector<std::string>{"x", "y"});
+  CHECK(kept(1) == std::vector<std::string>{"a", "b"});  // an earlier journey reads as it stood
+  CHECK(kept(2) == std::vector<std::string>{"x", "y"});
+  const std::uint64_t rev = p.book_rev();
+  p.note_book(2, {"x", "y"}, 700000);  // the same list: neither written nor a change
+  CHECK(written(600).empty());
+  CHECK(p.book_rev() == rev);
+  p.note_book(1, {"z"}, 700000);  // never another journey's than the open one
+  CHECK(kept(1) == std::vector<std::string>{"a", "b"});
+  // A line of the library goes with its time; what a record itself tells stays, since it has happened.
+  p.note_book(2, {"lore.a.b", "person.x#gone", "person.x@x", "x", "y"}, 710000);
+  CHECK(p.book_rev() > rev);
+  CHECK(written(900).size() == 1);
+  p.note_book(2, {"lore.a.c"}, 720000);
+  puts = written(1200);
+  REQUIRE(puts.size() == 1);
+  CHECK(puts[0].open == std::vector<std::string>{"lore.a.c", "person.x#gone", "person.x@x", "x", "y"});
+  CHECK(kept(2) == puts[0].open);
+  p.close();
+  CHECK(p.book_open(1).empty());
+}
+
 TEST_CASE("store path (S15.1.c): whom the Tarnished meets is kept for the journey, held while the file opens, written once") {
   const auto met = [](std::uint32_t param, std::uint32_t bar, proto::Pt at) {
     return proto::SightingRow{param, 0, param == 0 ? 0 : param + 1, bar, at, bar != 0};

@@ -132,6 +132,12 @@ class StorePath {
   void note_reached(std::uint16_t journey, std::string_view region, proto::Pt pt);
   // The regions stood in this journey, sorted: the file's and this session's.
   [[nodiscard]] const std::vector<std::string>& reached() const noexcept { return reached_; }
+  // The encyclopedia's locked texts open on a journey now (O234), whole each time: written when they differ from the
+  // ones kept, to the file open on that journey (held while it opens). A record's own text that was open on it stays
+  // (proto::book_note). And each journey's, as kept, sorted; the revision moves whenever any does.
+  void note_book(std::uint16_t journey, std::vector<std::string> open, proto::Pt pt);
+  [[nodiscard]] std::span<const std::string> book_open(std::uint16_t journey) const noexcept;
+  [[nodiscard]] std::uint64_t book_rev() const noexcept { return book_rev_; }
   // Someone the Tarnished meets (met.hpp; S15.1.c), kept and written by the same rules, once per journey and
   // SightingRow::same(); at most proto::kMaxSightings of them.
   void note_sighting(std::uint16_t journey, const proto::SightingRow& seen);
@@ -257,6 +263,9 @@ class StorePath {
   std::uint16_t reached_journey_ = 0;                               // the journey they are of; 0: none yet
   std::vector<std::pair<std::string, proto::Pt>> unsent_reached_;  // noted while the file opens
   void take_reached();                                              // writes them once the file is open
+  std::map<std::uint16_t, std::vector<std::string>> books_;         // O234: each journey's open texts
+  std::optional<proto::db::PutBook> unsent_book_;                   // noted while no file is open
+  std::uint64_t book_rev_ = 0;
   std::vector<proto::SightingRow> sightings_;        // S15.1.c: whom the Tarnished met on sightings_journey_
   std::uint16_t sightings_journey_ = 0;              // 0: none yet
   std::vector<proto::SightingRow> unsent_sightings_;  // noted while the file opens

@@ -120,6 +120,10 @@ struct DialogueContext {
   // lines chosen by topic, the best first. They render grouped by certainty. The trim takes the topic lines, the last
   // first, and never an `always` line.
   std::span<const KnowledgeText> knowledge;
+  // What the newest line names that the speaker holds nothing of, or will know more of later (knowledge.hpp's TurnAsked;
+  // proposal 0015 §6): the templates' `asked.unknown` and `asked.ahead`.
+  std::span<const std::string> asked_unknown;
+  std::span<const std::string> asked_ahead;
   // Block 3's later truths (0006 §5): the open `self` units' texts, after the first-meeting self. Part of cache B.
   std::span<const std::string> self_lines;
   // An own-initiative line (unasked.hpp; NPC §7.8, v0.4): its task block renders in place of blocks 10 and 11, from

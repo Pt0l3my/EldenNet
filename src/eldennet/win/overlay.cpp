@@ -28,6 +28,7 @@
 #include "en/augur/words.hpp"
 #include "en/gal/guarded.hpp"
 #include "en/gal/sys_boot.hpp"
+#include "en/overlay/encyclopedia.hpp"
 #include "en/overlay/overlay.hpp"
 #include "en/overlay/space.hpp"
 #include "en/overlay/world.hpp"
@@ -287,6 +288,7 @@ SpaceState& space_state(const Shell& s) {
     g_space->file = s.settings;
     g_space->file_read = !s.settings_refused;
     sp.set_setup_done(s.settings.setup_done);
+    sp.set_book_whole(s.settings.book_whole);
     g_space->chat = s.settings.chat;
   }
   return *g_space;
@@ -603,7 +605,8 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
     }
     s.pictures.set_limit(static_cast<std::uint32_t>(e.number));
   }
-  const bool now_key = e.key == "debug.log_level" || e.key == "journey.pictures" || e.key == en::overlay::kSetupDone;
+  const bool now_key = e.key == "debug.log_level" || e.key == "journey.pictures" ||
+                       e.key == en::overlay::kSetupDone || e.key == en::overlay::kBookWhole;
   said(now_key ? "now" : "next_launch");
   return true;
 }
@@ -684,6 +687,7 @@ void take_config(Shell& s, SpaceState& st) {
     }
     st.file = now.settings;
     st.file_read = true;
+    if (!st.edits.count(std::string(en::overlay::kBookWhole))) st.space.set_book_whole(now.settings.book_whole);
   }
   if (taken != 0 || now.refused || was_refused) {
     log(Line("settings_again").flag("refused", now.refused).num("taken", taken),

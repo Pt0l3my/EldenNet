@@ -348,6 +348,12 @@ Result<std::uint64_t> trim(Playthrough& pt, const CutPlan& plan) {
       !r) {
     return Unexpected{r.error()};
   }
+  // The encyclopedia's open texts (PutBook), by the same rule: the game's own flags give again what still holds.
+  if (auto r = run_counting(pt.db, "DELETE FROM meta WHERE k GLOB 'book.*' AND (CAST(v AS INTEGER) > " + cut +
+                                       " OR CAST(substr(k, 6) AS INTEGER) NOT IN (SELECT journey FROM epochs))");
+      !r) {
+    return Unexpected{r.error()};
+  }
   // Whom the Tarnished had met (S15.1.c), by the same rule. Not counted either: numbers alone, met again in play.
   if (auto r = run_counting(pt.db, "DELETE FROM sightings WHERE first_pt > " + cut +
                                        " OR journey NOT IN (SELECT journey FROM epochs)");

@@ -689,6 +689,39 @@ TEST_CASE("store (O207): the regions stood in come back at open, each journey it
   CHECK(rig.value("SELECT count(*) FROM meta WHERE k GLOB 'reached.2.*'") == "0");  // the journey taken back whole
 }
 
+TEST_CASE("store (O234): each journey's open texts of the encyclopedia come back at open, and a cut takes back later ones") {
+  Rig rig;
+  CHECK(rig.open_at(kHour).books.empty());
+  rig.ok(rig.send(db::PutBook{1, {"lore.a.b#part~1"}, kHour + kMin}));
+  rig.put("PlaceEntered", kHour + 2 * kMin);
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened again = rig.open_at(kHour + 3 * kMin);
+  CHECK(again.books == std::vector<proto::BookHeld>{{1, {"lore.a.b#part~1"}}});
+  // The next list replaces it, each text keeping the time it was first open at; an id of any other form is not written.
+  rig.ok(rig.send(db::PutBook{1, {"lore.a.b#part~1", "lore.a.c", "not an id", "person.x@x", "place.x#note"}, kHour + 5 * kMin}));
+  rig.put("PlaceEntered", kHour + 6 * kMin);
+  CHECK(rig.value("SELECT v FROM meta WHERE k = 'book.1.lore.a.b#part~1'") == std::to_string(kHour + kMin));
+  CHECK(rig.value("SELECT v FROM meta WHERE k = 'book.1.person.x@x'") == std::to_string(kHour + 5 * kMin));
+  rig.ok(rig.send(db::PutBook{1, {"lore.a.b#part~1", "person.x@x", "place.x#note"}, kHour + 7 * kMin}));
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened ng = rig.open_at(40 * kHour, 2);  // an earlier journey still reads as it stood
+  CHECK(ng.books == std::vector<proto::BookHeld>{{1, {"lore.a.b#part~1", "person.x@x", "place.x#note"}}});
+  rig.ok(rig.send(db::PutBook{2, {"lore.a.c"}, 40 * kHour + kMin}));
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened both = rig.open_at(40 * kHour + 2 * kMin, 2);
+  REQUIRE(both.books.size() == 2);
+  CHECK(both.books[1] == proto::BookHeld{2, {"lore.a.c"}});
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened back = rig.open_at(41 * kHour, 1);
+  REQUIRE(back.rollback.kind == db::Rollback::Kind::Choice);
+  const db::Opened forgot = opened_of(rig.send(db::Resolve{db::Choice::Forget}));
+  CHECK(forgot.books.size() == 1);
+  rig.ok(rig.send(db::Close{}));
+  const db::Opened cut = rig.open_at(kHour + 4 * kMin);  // what was open by then stays, and what came later goes
+  REQUIRE(cut.rollback.kind == db::Rollback::Kind::Trimmed);
+  CHECK(cut.books == std::vector<proto::BookHeld>{{1, {"lore.a.b#part~1"}}});
+}
+
 TEST_CASE("store (S15.1.c): whom the Tarnished met comes back at open, each journey its own; a cut and a forget clear it") {
   Rig rig;
   const auto met = [](std::uint32_t param, std::uint32_t entity, std::uint32_t name, std::uint32_t bar,

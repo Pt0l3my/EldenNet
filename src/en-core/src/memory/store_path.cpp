@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <iterator>
 #include <nlohmann/json.hpp>
 
 #include "en/augur/audience.hpp"
@@ -278,6 +279,9 @@ void StorePath::close() {
   reached_.clear();
   reached_journey_ = 0;
   unsent_reached_.clear();
+  books_.clear();
+  unsent_book_.reset();
+  ++book_rev_;
   sightings_of(0);
   convs_.clear();
   replies_.clear();
@@ -385,6 +389,26 @@ void StorePath::take_reached() {
   unsent_reached_.clear();
 }
 
+void StorePath::note_book(std::uint16_t journey, std::vector<std::string> open, proto::Pt pt) {
+  if (mode_ != Mode::Open || journey != journey_) {
+    if (mode_ == Mode::Opening || mode_ == Mode::Choice) unsent_book_ = db::PutBook{journey, std::move(open), pt};
+    return;
+  }
+  const std::span<const std::string> kept = book_open(journey);
+  std::copy_if(kept.begin(), kept.end(), std::back_inserter(open), [](const std::string& id) { return proto::book_note(id); });
+  std::sort(open.begin(), open.end());
+  open.erase(std::unique(open.begin(), open.end()), open.end());
+  if (std::equal(kept.begin(), kept.end(), open.begin(), open.end())) return;
+  books_[journey] = open;
+  ++book_rev_;
+  send(db::PutBook{journey, std::move(open), pt}, false);
+}
+
+std::span<const std::string> StorePath::book_open(std::uint16_t journey) const noexcept {
+  const auto at = books_.find(journey);
+  return at == books_.end() ? std::span<const std::string>() : std::span<const std::string>(at->second);
+}
+
 void StorePath::sightings_of(std::uint16_t journey) {
   if (journey != 0 && journey == sightings_journey_) return;
   sightings_.clear();
@@ -476,6 +500,9 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
       if (at == reached_.end() || *at != r) reached_.insert(at, r);
       std::erase_if(unsent_reached_, [&](const auto& u) { return u.first == r; });  // the file's own stands
     }
+    books_.clear();
+    for (const proto::BookHeld& b : o->books) books_[b.journey] = b.open;
+    ++book_rev_;
     // Whom the Tarnished met, likewise: the file's own first, then those met while it opened.
     sightings_of(journey_);
     std::vector<proto::SightingRow> met = o->sightings;
@@ -528,6 +555,7 @@ StorePath::Effect StorePath::on_result(const proto::DbResult& r) {
     take_frame();
     take_reached();
     take_sightings();
+    if (auto noted = std::exchange(unsent_book_, std::nullopt)) note_book(noted->journey, std::move(noted->open), noted->pt);
     return e;
   }
   if (const auto j = job_seqs_.find(r.seq); j != job_seqs_.end()) {

@@ -296,6 +296,27 @@ def main():
                          "--golden", pick_golden)
     need(code == 2 and "usage:" in err, "golden --unlock with cases: exit %d" % code)
 
+    # The book golden (proposal 0015, 9): what is open of the encyclopedia at each state agrees; a record whose `opens`
+    # says something else than its lines is KN15's error, and one that opens sooner shows in the golden.
+    book_golden = os.path.join(a.root, "tests", "knowledge", "golden", "book.txt")
+    code, out, err = run(a.engine, "golden", "check", "--book", content, "--states", states, "--golden", book_golden)
+    need(code == 0 and "agrees" in out, "golden check --book, the shipped content: exit %d (%s)" % (code, err.strip()))
+    with open(book_golden, encoding="utf-8") as f:
+        need(all(len(line.rstrip("\n")) <= 120 for line in f), "the book golden: a line passes 120 columns")
+    book = os.path.join(a.work, "book")
+    shutil.copytree(content, book)
+    events = os.path.join(book, "encyclopedia", "event.toml")
+    with open(events, encoding="utf-8") as f:
+        events_text = f.read()
+    need('opens = "start"' in events_text, "the events' records: none that is open from the start")
+    with open(events, "w", encoding="utf-8", newline="\n") as f:
+        f.write(events_text.replace('opens = "start"', 'opens = "shut"', 1))
+    code, out, err = run(a.engine, "lint", "--knowledge", book, "--states", states)
+    need(code == 1 and "KN15" in out and "encyclopedia/event.toml" in out,
+         "lint --knowledge, a record's opens: exit %d (%s)" % (code, err.strip()))
+    code, out, err = run(a.engine, "golden", "check", "--book", content, "--states", states)
+    need(code == 2 and "usage:" in err, "golden --book with no golden: exit %d" % code)
+
     # Usage.
     code, out, err = run(a.engine, "lint", "--knowledge", content)
     need(code == 2 and "usage:" in err, "lint --knowledge with no states: exit %d" % code)

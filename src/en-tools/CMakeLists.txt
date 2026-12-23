@@ -155,6 +155,12 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     # Its package for the owner's PC (tools/speedpkg): an invented build tree and a stand-in engine.
     add_test(NAME en_tools_speed_package
       COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/speedpkg/test_build.py)
+    # The encyclopedia's labels (proposal 0015 §3), read apart from the engine: the shipped records, and the checker's own
+    # tests. What the engine's KN15 says of them must be the same.
+    add_test(NAME en_tools_encyclopedia
+      COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/encyclopedia/check.py)
+    add_test(NAME en_tools_encyclopedia_check
+      COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/encyclopedia/test_check.py)
     # The knowledge files (proposal 0006): the fixtures' lints and unlock golden, the shipped content's lints, a slip
     # and a changed criterion on copies of the fixtures.
     add_test(NAME en_tools_knowledge

@@ -454,6 +454,34 @@ Result<void> put_reached(Playthrough& pt, const proto::db::PutReached& r) {
   return meta_set(pt.db, key, number_text(r.pt));
 }
 
+// O234: `book.<journey>.<id>` = the play time the text was first open at, for each text of the list; the journey's
+// others go. An id with any other character than the content's own is never written (the core sends none).
+Result<void> put_book(Playthrough& pt, const proto::db::PutBook& b) {
+  auto all = books(pt.db);
+  if (!all) return Unexpected{all.error()};
+  std::vector<std::string> kept;
+  for (proto::BookHeld& h : *all) {
+    if (h.journey == b.journey) kept = std::move(h.open);
+  }
+  const std::string prefix = "book." + number_text(b.journey) + ".";
+  for (const std::string& id : b.open) {
+    const bool plain = !id.empty() && std::all_of(id.begin(), id.end(), [](char c) {
+      return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '#' || c == '~' || c == '@';
+    });
+    if (!plain || std::find(kept.begin(), kept.end(), id) != kept.end()) continue;
+    if (auto w = meta_set(pt.db, prefix + id, number_text(b.pt)); !w) return w;
+  }
+  for (const std::string& id : kept) {
+    if (std::find(b.open.begin(), b.open.end(), id) != b.open.end()) continue;
+    auto s = Stmt::prepare(pt.db, "DELETE FROM meta WHERE k = ?1");
+    if (!s) return Unexpected{s.error()};
+    const std::string key = prefix + id;
+    s->bind(1, std::string_view(key));
+    if (auto w = s->run(); !w) return w;
+  }
+  return {};
+}
+
 Result<void> put_sighting(Playthrough& pt, const proto::db::PutSighting& p) {
   const proto::SightingRow& w = p.seen;
   if (w.param == 0 && w.bar == 0) return {};
@@ -795,6 +823,24 @@ Result<std::vector<proto::MemoryJob>> open_jobs(const Db& db) {
     if (!r) return Unexpected{r.error()};
     if (!*r) break;
     out.push_back(read_job(*s));
+  }
+  return out;
+}
+
+Result<std::vector<proto::BookHeld>> books(const Db& db) {
+  auto s = Stmt::prepare(db, "SELECT CAST(substr(k, 6) AS INTEGER) AS j, k FROM meta WHERE k GLOB 'book.*' ORDER BY j, k");
+  if (!s) return Unexpected{s.error()};
+  std::vector<proto::BookHeld> out;
+  for (;;) {
+    auto r = s->step();
+    if (!r) return Unexpected{r.error()};
+    if (!*r) break;
+    const auto journey = static_cast<std::uint16_t>(s->i64(0));
+    const std::string key(s->text(1));
+    const std::size_t dot = key.find('.', 5);  // after "book." and the journey
+    if (dot == std::string::npos) continue;
+    if (out.empty() || out.back().journey != journey) out.push_back(proto::BookHeld{journey, {}});
+    out.back().open.push_back(key.substr(dot + 1));
   }
   return out;
 }

@@ -623,6 +623,7 @@ struct Conversation::Impl {
     // The NPCs the moment is about, by profile id: those near, then those the turn's keys name. What the speaker
     // remembers of them is block 8's last part (add_others).
     std::vector<std::string> people;
+    TurnAsked asked;  // what the newest line names (proposal 0015 §6)
   };
   [[nodiscard]] KnowledgeTurn knowledge(const DialogueContext& ctx, const ReplyRun& r) const {
     KnowledgeTurn t;
@@ -660,6 +661,7 @@ struct Conversation::Impl {
     }
     t.lines = model->knowledge_lines(conv->persona, fs, k->world, talk, seen, conv->recall);
     if (in->world.turn_keys) t.keys = in->world.turn_keys(conv->persona, fs, k->world, talk, seen, conv->recall);
+    if (!player.empty()) t.asked = model->turn_asked(conv->persona, fs, k->world, player.back(), seen, conv->recall);
     t.people = situation.nearby;
     for (const std::string_view key : t.keys) {
       constexpr std::string_view kNpc = "npc:";
@@ -1193,6 +1195,8 @@ struct Conversation::Impl {
     // Block 7's knowledge lines and block 3's later truths (MEM §5.4; proposal 0006 §5).
     const KnowledgeTurn known = knowledge(ctx, r);
     ctx.knowledge = known.texts;
+    ctx.asked_unknown = known.asked.unknown;
+    ctx.asked_ahead = known.asked.ahead;
     ctx.self_lines = known.self;
     if (tarnished && bundle != nullptr && bundle->journal) {  // what it remembers of the others (MEM §4.3)
       std::vector<std::string> towards;

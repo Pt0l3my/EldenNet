@@ -96,6 +96,13 @@ struct ForgotRow {
   friend bool operator==(const ForgotRow&, const ForgotRow&) = default;
 };
 
+// A journey's open texts of the encyclopedia, as kept (db::PutBook), sorted by id; a journey with none has no entry.
+struct BookHeld {
+  std::uint16_t journey = 1;
+  std::vector<std::string> open;
+  bool operator==(const BookHeld&) const = default;
+};
+
 // Someone the Tarnished has met (NPC §4.7; MEM §8.7's `sightings`): the character's NpcParam row, its row's name id, its
 // event entity and the name id of the boss bar it held (0: none), and the play time of the first meeting in the journey.
 // Numbers only, never a name.
@@ -291,6 +298,14 @@ struct PutReached {
   std::string region;  // a key of regions.toml
   Pt pt = 0;
 };
+// The encyclopedia's locked texts that are open on a journey, by id (O234; book.hpp), whole each time: kept in `meta` as
+// `book.<journey>.<id>`, the play time each was first open at; one no longer in the list goes. An earlier journey, and
+// one looked at with the game closed, so reads as it stood.
+struct PutBook {
+  std::uint16_t journey = 1;
+  std::vector<std::string> open;
+  Pt pt = 0;
+};
 // Someone met for the first time in the journey (S15.1.c), into `sightings`. The first one written stands; one with
 // neither a row nor a bar, and one past kMaxSightings, is never written.
 struct PutSighting {
@@ -394,7 +409,7 @@ struct DbRequest {
   using Op = std::variant<db::Open, db::Resolve, db::Close, db::Characters, db::Browse, db::Append, db::AppendPage, db::ConvOpen, db::ConvClose,
                           db::UpsertJob, db::CommitJournal, db::CommitLived, db::PutFacts, db::Forget,
                           db::PutFirstFrame, db::Checkpoint, db::Bundle, db::JobInput, db::LivedInput,
-                          db::EventsForFold, db::PageQuery, db::PutReached, db::PutSighting, db::PutPicture,
+                          db::EventsForFold, db::PageQuery, db::PutReached, db::PutBook, db::PutSighting, db::PutPicture,
                           db::PutDecision, db::PoolPut, db::PoolKeyState, db::PoolRetire, db::PoolQuery>;
   std::uint64_t seq = 0;
   Op op;
@@ -516,6 +531,7 @@ struct Opened {
   std::optional<FirstFrame> first_frame;    // the current journey's, as kept (PutFirstFrame)
   std::vector<ForgotRow> forgotten;         // the current journey's, the latest per persona, in persona order
   std::vector<std::string> reached;         // the current journey's regions stood in, sorted (PutReached)
+  std::vector<BookHeld> books;              // every journey's open texts of the encyclopedia, in order (PutBook)
   std::vector<SightingRow> sightings;       // whom the Tarnished has met on it, the first met first (PutSighting)
   // The chat box's history (proposal 0012 §3.3): the current journey's newest 200 conversation lines, oldest first,
   // without audiences; once the timeline is settled (none while a Choice waits).

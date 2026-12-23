@@ -469,6 +469,9 @@ class Space {
   // ---- First light, the first-run setup (setup.hpp): whether settings.toml says it was done (set at the start), and
   // true once, when the setup first asks to be shown, for the DLL's invitation.
   void set_setup_done(bool done) noexcept { setup_.set_kept(done); }
+  // The Encyclopedia's whole book (encyclopedia.hpp), as settings.toml keeps it; the DLL makes the book by it.
+  void set_book_whole(bool whole) noexcept { book_whole_ = whole; }
+  [[nodiscard]] bool book_whole() const noexcept { return book_whole_; }
   [[nodiscard]] bool take_setup_invite() noexcept { return std::exchange(setup_invite_, false); }
 
   // ---- Tools › Workshop (workshop.hpp): whether Developer views are on, as the space publishes `debug.panel` (the page
@@ -490,6 +493,7 @@ class Space {
 
   // ---- The bodies, as collect publishes them (the tests and the fixtures read them).
   [[nodiscard]] nlohmann::json body(std::string_view topic, const SpaceFacts& facts) const;
+  [[nodiscard]] nlohmann::json book_body(std::string_view topic, const SpaceFacts& facts) const;
   [[nodiscard]] nlohmann::json settings_body() const;
   [[nodiscard]] nlohmann::json log_rows() const;  // every row held, oldest first
 
@@ -580,6 +584,7 @@ class Space {
   std::vector<RecordingRequest> recording_requests_;
   Setup setup_;                // First light: where the player is among its steps (setup.hpp)
   bool setup_invite_ = false;  // it has just asked to be shown
+  bool book_whole_ = false;    // the Encyclopedia shows the whole book (encyclopedia.hpp)
   bool lines_asked_ = false;   // "Prepare lines now" was taken this session
   std::optional<std::size_t> pick_;  // the saved character asked for
   bool valid_ = false;

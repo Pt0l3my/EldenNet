@@ -1,5 +1,6 @@
 #pragma once
-// The knowledge fixtures' world (tests/fixtures/knowledge/; proposal 0006): the shipped content and the pilot's
+// The knowledge fixtures' world (tests/fixtures/knowledge/; proposal 0006): the shipped content, without the encyclopedia
+// laid over the shipped library alone (test_book.cpp has one of its own), and the pilot's
 // overrides, the CI fixture persona test_stake bound beside him, the invented library and the two NPCs' files, and the
 // toll-warden named as a character. Invented data throughout.
 #include <doctest.h>
@@ -17,6 +18,7 @@ inline constexpr std::string_view kKnowledgeFixtures = "tests/fixtures/knowledge
 
 inline std::vector<ContentFile> units_files() {
   std::vector<ContentFile> files = builtin_content();
+  std::erase_if(files, [](const ContentFile& f) { return f.path.rfind(kBookDir, 0) == 0; });
   for (ContentFile& f : files_under("tests/scenarios/talk/pilot-overrides/", ContentOrigin::Override)) {
     if (f.path == "identity/personas.toml") {
       f.text +=
