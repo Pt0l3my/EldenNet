@@ -578,10 +578,12 @@ chr_type = { off = 0x68, ty = "i32", group = "world", status = "confirmed" }
 team = { off = 0x6C, ty = "u8", group = "world", status = "confirmed" }
 parts = { off = 0x190, ty = "ptr", group = "world", status = "confirmed" }
 on_screen = { off = 0x1C4, ty = "bit", bit = 4, group = "world", status = "confirmed" }
-# LEAD. In rounds 40 and 41 it stood on every foe that fell, from the look in which its health reached nothing; but
-# in three looks of round 41 it stood on a foe far off with most of its health left, which fought on. So the reader
-# takes a character for dead by both, and the next report counts the two beside each other.
-dead = { off = 0x1C6, ty = "bit", bit = 0, group = "world" }
+# The game's mark for the dead, CONFIRMED by round 42 for what it is, which is NOT a death by itself. In rounds 40 to 42
+# it stood on every foe that fell, from the look in which its health reached nothing (round 42: 10,519 characters' looks
+# with both, none with the health alone). But in rounds 41 and 42 it also stood for two seconds at a time on living foes
+# of one kind, with their health left (32 looks in three stretches of round 42). So the reader takes a character for dead
+# by both together, and never by this alone.
+dead = { off = 0x1C6, ty = "bit", bit = 0, group = "world", status = "confirmed" }
 # Who felled the character, its killer's handle (Engine's K351: a field of its own). CONFIRMED by round 39: none while
 # it lived, the player on all twelve foes the player felled, the great foe on the player, and none again when the same
 # characters came back after a rest. A body that lay dead from the first look may say none: that is "not known".
@@ -593,10 +595,11 @@ copy_size = 0x800
 status = "lead"
 [class.player_character.fields]
 locked_on = { off = 0x6B0, ty = "handle", group = "combat", status = "confirmed" }
-# LEADS of the tapes of rounds 38 and 40: the place in the player's own map (motion.pos less the shift of the world's
-# origin, in every look at rest), and beside it the map's number, the block's in every look.
-map_pos = { off = 0x6C0, ty = "vec3f", group = "player" }
-map_id = { off = 0x6D0, ty = "u32", group = "player" }
+# The place in the player's own map (motion.pos less the shift of the world's origin, in every look at rest of the tapes
+# of rounds 38 and 40), and beside it the map's number, the block's in every look. CONFIRMED by round 42: by the two,
+# EldenNet's own reader found itself within ten metres of the right row at each of three places the owner stood in.
+map_pos = { off = 0x6C0, ty = "vec3f", group = "player", status = "confirmed" }
+map_id = { off = 0x6D0, ty = "u32", group = "player", status = "confirmed" }
 ride_state = { off = 0x7C8, ty = "u32", group = "player", status = "confirmed", enum = "ride" }
 
 [class.character_parts]
@@ -934,8 +937,8 @@ spoken_to = { off = 0x28, ty = "handle", group = "world", status = "confirmed" }
 # kinds of character are the seventh entry: its count of rows, their size and the mark of its own name are its proof
 # (Engine's K351, K358). `type`: where that name stands, right behind the rows, by 181 of the 192 tables; the mark is
 # 32 bits of FNV-1a over its letters, alike in both of round 40's surveys. name_id: the number of the kind's name, 0 or
-# less for none; a LEAD from round 40's search (of 7,045 rows, 6,326 with none and 699 with one that has a text), which
-# package 53 has EldenNet's own reader read.
+# less for none, from round 40's search (of 7,045 rows, 6,326 with none and 699 with one that has a text). CONFIRMED by
+# round 42: of 128 kinds that stood near, EldenNet's own reader gave 15 a name and 113 none, all 128 as the survey did.
 [class.param_store]
 copy_size = 0x90
 status = "lead"
@@ -948,7 +951,7 @@ status = "lead"
 row_count = { off = 0xA, ty = "u16", group = "params", status = "confirmed" }
 data_off = { off = 0x30, ty = "u32", group = "params", status = "confirmed" }
 data_end = { off = 0x0, ty = "u32", group = "params", status = "confirmed" }
-type = { off = 0x10, ty = "u32", group = "params" }
+type = { off = 0x10, ty = "u32", group = "params", status = "confirmed" }
 
 [class.param_row]
 stride = 0x18
@@ -985,19 +988,22 @@ slot = 6
 rows = 7045
 row_size = 736
 type_mark = 0xF6DAC4C0
-status = "lead"
+status = "confirmed"
 fields = { name_id = { off = 0xC, ty = "i32" } }
 
 # THE PLACES (Engine's K439): two more tables of the same list, the map's points and the graces, each row with its square
-# (the map's number byte by byte), its place in it, the number of its name and an event flag's number. LEADS of round 41:
-# the point's name was the one on the screen, 2 of 2 by its length; the graces' flags were set at the graces the
-# character had lit, 4 of 4; a grace's area is the number of the large title that a new part of the land shows. What the points' flag means on a place not yet found is still to be seen.
+# (the map's number byte by byte), its place in it, the number of its name and an event flag's number. A grace's area is
+# the number of the large title that a new part of the land shows. CONFIRMED by round 42, where EldenNet's own reader
+# told the place at each press and twice a second, beside the survey: at three places the row was within ten metres, and
+# the name as long as the title on the screen (two) or the name the owner gave (one). THE FLAG IS "FOUND": on the way to a place the character had never
+# been to, the reader said none for 49 seconds, and gave the point in the look in which the game wrote its name; the
+# grace beside it, not lit, was never given.
 [place_rows.points]
 slot = 87
 rows = 472
 row_size = 256
 type_mark = 0x8E8068A5
-status = "lead"
+status = "confirmed"
 [place_rows.points.fields]
 flag = { off = 0x4, ty = "u32" }
 map = { off = 0x20, ty = "u32" }
@@ -1009,7 +1015,7 @@ slot = 43
 rows = 422
 row_size = 236
 type_mark = 0x1A55C8D9
-status = "lead"
+status = "confirmed"
 [place_rows.graces.fields]
 flag = { off = 0x4, ty = "u32" }
 map = { off = 0x20, ty = "u32" }
@@ -1020,30 +1026,31 @@ area = { off = 0x14, ty = "i32" }
 # THE TABLES OF TEXT (Engine's K387): the store's word leads to a list of one, whose
 # entry is the list of 512 tables. A table's word for its strings' entries is an address, and each entry is the string's
 # place in its table: so in 127 of the 129 tables of rounds 40 and 41, all that hold a string; the table's own length
-# stands beside. A lead until EldenNet's own reader has read a name by it, which it proves table by table first.
+# stands beside. CONFIRMED by round 42: EldenNet's own reader proved the store and read 15 kinds' names by it, each with
+# the number, the table and the length that the survey found with no code in common, and the names of nine places.
 # Three tables of characters' names and three of places', in the order EldenNet looks (Engine's K345).
 [class.messages]
 copy_size = 0x18
 status = "lead"
 [class.messages.fields]
-tables = { off = 0x8, ty = "ptr", group = "text" }
-count = { off = 0x14, ty = "u32", group = "text" }
+tables = { off = 0x8, ty = "ptr", group = "text", status = "confirmed" }
+count = { off = 0x14, ty = "u32", group = "text", status = "confirmed" }
 
 [class.fmg]
 copy_size = 0x28
 status = "lead"
 [class.fmg.fields]
-size = { off = 0x4, ty = "u32", group = "text" }
-group_count = { off = 0xC, ty = "u32", group = "text" }
-offsets_off = { off = 0x18, ty = "u64", group = "text" }
+size = { off = 0x4, ty = "u32", group = "text", status = "confirmed" }
+group_count = { off = 0xC, ty = "u32", group = "text", status = "confirmed" }
+offsets_off = { off = 0x18, ty = "u64", group = "text", status = "confirmed" }
 
 [class.fmg_group]
 stride = 0x10
 status = "lead"
 [class.fmg_group.fields]
-offset_index = { off = 0x0, ty = "i32", group = "text" }
-first_id = { off = 0x4, ty = "i32", group = "text" }
-last_id = { off = 0x8, ty = "i32", group = "text" }
+offset_index = { off = 0x0, ty = "i32", group = "text", status = "confirmed" }
+first_id = { off = 0x4, ty = "i32", group = "text", status = "confirmed" }
+last_id = { off = 0x8, ty = "i32", group = "text", status = "confirmed" }
 
 [fmg]
 indexing = "loaded"
@@ -1052,4 +1059,4 @@ groups_at = 0x28
 group_stride = 0x10
 npc_names = [428, 328, 18]
 place_names = [429, 329, 19]
-status = "lead"
+status = "confirmed"
