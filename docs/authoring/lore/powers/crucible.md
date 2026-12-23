@@ -25,3 +25,6 @@ the line keeps to what is seen of the knights who bear the name. Ids are `lore-n
   person.
 - **Test questions:** who else bears its mark; whose the knights were.
 - **Lexicon:** Crucible (as the entry has it).
+
+- **Later (2026-12-23, library batch B38):** `knights#lord` [W, the page on the Crucible Knights]: they served
+  Godfrey.

@@ -52,3 +52,6 @@ Tarnished is in her service, so that none of them is named to someone who has no
 - **Held to be so:** Keeps a tower of his own among the Three Sisters and thinks little of the others [wiki/A,
   seluvis].
 - **Leaves out:** his cellar and his scheme: none of them is seen to know of it.
+
+- **Later (2026-12-23, library batch B38):** `rennala#children` [W, the page on Rennala]: she bore the champion
+  children, Radahn among them. The others are not named: one is first met under another name. Level 2.

@@ -2723,7 +2723,7 @@ to hold against the place map when it exists, not a ruling on any value:
 
 | Character, stage | `at` as built | The place, by the wiki |
 |---|---|---|
-| Alexander, `stuck` | `limgrave` | the north of Stormhill, above the lake |
+| Alexander, `stuck` | `stormhill` (`limgrave` until 2026-12-23, K448) | the north of Stormhill, above the lake |
 | Alexander, `tunnel` | `caelid` | a tunnel on the border of Limgrave and Caelid, listed under Caelid; he is by its rear door, the Limgrave side |
 | Blaidd, `after_darriwil`, `imprisoned` | `limgrave` | the gaol's own page says Stormhill, though it lies in the grassland's south (in doubt) |
 | Boggart, `at_moat` | `leyndell` | the capital's outer moat, in the outskirts, which the wiki counts under the Altus Plateau |
