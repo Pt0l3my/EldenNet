@@ -6,8 +6,10 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <iterator>
 #include <map>
 #include <set>
+#include <utility>
 
 #include "en/core/speech_lint.hpp"  // lint_words: accents folded, lower case, cut at anything but letters and digits
 
@@ -312,6 +314,8 @@ TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const 
 
 void Knowledge::index_texts() {
   if (described_ == 0) return;
+  std::map<std::string, std::vector<std::size_t>> with;
+  std::map<std::string, std::size_t> first;
   std::size_t unit = 0;
   for (const LoreEntry& e : files_.entries) {
     for (const KnPart& p : e.parts) {
@@ -332,18 +336,31 @@ void Knowledge::index_texts() {
           words.insert(words.end(), topical.begin(), topical.end());
           for (const std::string& w : words) {
             for (std::string& s : stems(w)) {
-              std::vector<std::size_t>& in = texts_with_[std::move(s)];
+              std::vector<std::size_t>& in = with[std::move(s)];
               if (in.empty() || in.back() != texts_.size()) in.push_back(texts_.size());
             }
           }
-          text_of_.try_emplace(id, texts_.size());
+          first.try_emplace(id, texts_.size());
           texts_.push_back(LibraryText{unit, p.versioned ? static_cast<int>(v) : -1, inside});
         }
       }
       ++unit;
     }
   }
+  texts_with_.assign(std::make_move_iterator(with.begin()), std::make_move_iterator(with.end()));
+  text_of_.assign(first.begin(), first.end());
 }
+
+namespace {
+
+// The value a sorted list of pairs holds under `key`; null without one.
+template <typename T>
+const T* under(const std::vector<std::pair<std::string, T>>& list, std::string_view key) {
+  const auto at = std::lower_bound(list.begin(), list.end(), key, [](const auto& p, std::string_view k) { return p.first < k; });
+  return at != list.end() && at->first == key ? &at->second : nullptr;
+}
+
+}  // namespace
 
 std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagState& fs, const WorldView& view,
                                                 const TurnTalk& talk, std::span<const Seen> seen, const Recall& recall,
@@ -594,7 +611,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     for (const std::vector<std::string>& stems_of : words) {
       in.clear();
       for (const std::string& s : stems_of) {
-        if (const auto at = texts_with_.find(s); at != texts_with_.end()) in.insert(in.end(), at->second.begin(), at->second.end());
+        if (const std::vector<std::size_t>* at = under(texts_with_, s)) in.insert(in.end(), at->begin(), at->end());
       }
       std::sort(in.begin(), in.end());
       in.erase(std::unique(in.begin(), in.end()), in.end());
@@ -609,9 +626,9 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     for (const Scored& s : among_these) {
       const OpenUnit& u = *s.unit;
       if (!u.library || s.talk > 0) continue;
-      const auto first = text_of_.find(u.id);
-      if (first == text_of_.end()) continue;
-      for (std::size_t t = first->second; t < texts_.size() && texts_[t].unit == texts_[first->second].unit; ++t) {
+      const std::size_t* const first = under(text_of_, u.id);
+      if (first == nullptr) continue;
+      for (std::size_t t = *first; t < texts_.size() && texts_[t].unit == texts_[*first].unit; ++t) {
         if (texts_[t].version != u.version || texts_[t].inside != u.inside) continue;
         if (shared[t] >= kDescribedWords && sums[t] >= kDescribedSum) by_sum.emplace_back(sums[t], &s);
       }

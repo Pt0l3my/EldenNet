@@ -33,11 +33,11 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
-#include <map>
 #include <optional>
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "en/core/content.hpp"
@@ -822,8 +822,9 @@ class Knowledge {
     bool inside = false;
   };
   std::vector<LibraryText> texts_;
-  std::map<std::string, std::vector<std::size_t>, std::less<>> texts_with_;  // by stem: into texts_, ascending
-  std::map<std::string, std::size_t, std::less<>> text_of_;                   // by unit id: its first text
+  // Sorted lists and no maps: Windows' library moves a map with an allocation, and an Expected's value may not throw.
+  std::vector<std::pair<std::string, std::vector<std::size_t>>> texts_with_;  // by stem: into texts_, ascending
+  std::vector<std::pair<std::string, std::size_t>> text_of_;                   // by unit id: its first text
   void index_texts();
   std::vector<std::string> public_lexicon_;
   std::vector<std::string> persona_names_;
