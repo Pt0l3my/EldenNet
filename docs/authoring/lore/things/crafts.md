@@ -30,3 +30,14 @@ smith is named or placed here.
   is needed to set one; any art by name; who teaches where (questlines: bernahl, rogier).
 - **Test questions:** none that spoil.
 - **Lexicon:** none.
+
+### poison_cure: what drives out poison (B40)
+- **Held to be so:**
+  - [W, the pages on the remedy and on the moss] A moss that gives a pale light in dark caves is made into small
+    balls, and these cure poison.
+- **Who would know it, and from when:** kind:traveller, kind:trader, kind:crafter, kind:tarnished, kind:folk~rumour;
+  from the start.
+- **Versions:** none.
+- **Leaves out:** the remedy by name; what helps against the rot, which is another sickness.
+- **Test questions:** how poison is cured.
+- **Lexicon:** none.

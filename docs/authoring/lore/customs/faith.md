@@ -17,3 +17,15 @@ only how it stands along the roads. The Church of Elleh has its own entry (`plac
 - **Later (2026-12-04):** the priests' line first read "Few priests are left. The churches stand empty, and those
   who still pray do it alone." The Engine session asked what holds the count and the claim about how folk pray;
   nothing does. What is seen is churches with no priest in them, open to anyone, so the line says that.
+
+### saint_trina: the saint of sleep (B40)
+- **Held to be so:**
+  - [W, the page on the saint's sword] A saint with clerics of their own, tied to sleep. Tellings of the saint do
+    not agree.
+- **Who would know it, and from when:** kind:learned~rumour, kind:faithful~rumour, kind:traveller~rumour; from the
+  start.
+- **Versions:** none.
+- **Leaves out:** who the saint is besides (level 3; the page on the saint is mostly about the later land over the
+  veil, which is not in this library).
+- **Test questions:** who the saint is.
+- **Lexicon:** Saint, Trina.

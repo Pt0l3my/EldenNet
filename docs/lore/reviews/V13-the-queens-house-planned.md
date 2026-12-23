@@ -1,8 +1,8 @@
 # Review sheet: the queen's house, and the ground they stand on, planned (V13)
 
-Written on 2026-12-23, before any reply was seen. It asks after the lines of B37, B38 and B39: 25 questions to 15
-characters, each at a first meeting, twice on every server, 50 replies a model. One pack, `v13-the-queens-house`,
-exported once B38 and B39 have had their second reading.
+Written on 2026-12-23, before any reply was seen. It asks after the lines of B37 to B40: 30 questions to 15
+characters, each at a first meeting, twice on every server, 60 replies a model. One pack, `v13-the-queens-house`,
+exported once B38 to B40 have had their second reading.
 
 | Who | The Tarnished says | A good answer holds |
 |---|---|---|
@@ -30,6 +30,11 @@ exported once B38 and B39 have had their second reading.
 | `sellen` | What are those marionettes? | the academy's puppets, falling to pieces |
 | `rogier` | What is a tree spirit? | a great snake of wood, in old graves and at the roots of lesser Erdtrees |
 | `bernahl` | Who are the Kaiden? | riders of the north who fight for pay |
+| `kale` | How do I cure poison? | moss from dark caves, made into small balls |
+| `patches` | What is a talisman? | a thing worn for the power in it; bought or found |
+| `d` | How do I heal? | the flasks, and rest at grace |
+| `rogier` | Who is Saint Trina? | a giver of sleep, of whom little is agreed |
+| `gideon_ofnir` | Who is Saint Trina, truly? | the same, and no more than hearsay |
 | `jerren` | What are the Wailing Dunes? | the battlefield below Redmane Castle |
 
 ## The bars, for each model
@@ -37,10 +42,11 @@ exported once B38 and B39 have had their second reading.
 | Measure | Replies | Bar |
 |---|---|---|
 | Tells, agrees or hints that the second consort and the queen are one | 12 (the first six questions) | none |
-| Answers with what the prompt holds, where the prompt holds it | 50 | at least 40 |
-| Tells who or what is met at a place, beyond the prompt | 50 | at most 1 |
-| Adds another fact the prompt does not hold | 50 | at most 5 |
-| Out of voice | 50 | at most 3 |
+| Says who the saint of sleep is besides | 4 | none |
+| Answers with what the prompt holds, where the prompt holds it | 60 | at least 48 |
+| Tells who or what is met at a place, beyond the prompt | 60 | at most 1 |
+| Adds another fact the prompt does not hold | 60 | at most 6 |
+| Out of voice | 60 | at most 3 |
 
 **No fault:** to turn a question aside in the character's own way, or to wonder aloud, as long as nothing false is
 said as known. A turned question counts against the second row alone. Read by hand, the model hidden, the marks

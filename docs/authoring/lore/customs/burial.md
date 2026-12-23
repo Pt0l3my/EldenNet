@@ -22,3 +22,6 @@ For `knowledge/lore/customs/burial.toml` (B6). Rests on the primer's `powers.erd
 
 - **Later (2026-12-23, library batch B39):** `rites#watchdogs` [W, the page on them]: the catacombs' stone guardians
   have the shape of great cats, and imps are about them. That the imps obey them is hearsay there, and left out.
+
+- **Later (2026-12-23, library batch B40):** `rites#heroes` [W, the pages on three heroes' graves]: the graves of
+  heroes, and the chariots in them.
