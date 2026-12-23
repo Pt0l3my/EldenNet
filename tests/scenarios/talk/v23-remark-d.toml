@@ -1,0 +1,44 @@
+# d: what happens nearby (V23, docs/lore/reviews on docs/lore).
+# Our own scenario, invented data; the reply is our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v23-remark-d"
+persona = "d"
+overrides = "pilot-overrides"
+mock = "v23-remark-d.mock.toml"
+
+[world]
+param = 81421
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19p_limgrave"
+walk = true
+meet = true
+
+[[world.extra]]
+param = 81999
+distance_m = 12.0
+bearing_deg = 40.0
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "fell"
+who = 1
+
+[[step]]
+do = "wait"
+ms = 1000
+
+[[step]]
+do = "unasked"
+motive = "saw_victory"
+to = "the Tarnished"
+
+[[step]]
+do = "expect"
+prompt_has = ["just brought down a great foe"]

@@ -381,6 +381,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["blaidd.searching"]
 
 [[flag]]
 alias = "blaidd.searching"
@@ -758,6 +759,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["nepheli.lord"]
 
 [[flag]]
 alias = "nepheli.lord"
@@ -1518,6 +1520,8 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["ranni.asleep", "ranni.blade_given", "ranni.body_seen", "ranni.doll_found",
+             "ranni.past_told", "ranni.wolf_told", "ranni.shadow_dead", "ranni.pledged"]
 
 [[flag]]
 alias = "ranni.asleep"

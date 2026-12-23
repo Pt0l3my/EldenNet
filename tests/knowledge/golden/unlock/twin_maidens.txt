@@ -208,6 +208,8 @@ known topic rumour s0 text lore.figures.as_found.gostoc
 known topic rumour s0 text lore.figures.as_found.iji
     An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
     courteously told strangers to keep away from the manor.
+known topic rumour s0 text lore.figures.road.alexander_jarburg
+    Alexander is a great living jar and a warrior, who went out into the world to test himself.
 known topic rumour s0 text lore.peoples.homelands.land_of_reeds
     The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its
     neighbours know little of it.
