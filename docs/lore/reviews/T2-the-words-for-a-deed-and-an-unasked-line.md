@@ -1,4 +1,4 @@
-# Review sheet: the words for a deed, and for a line no one asked for (W1)
+# Review sheet: the words for a deed, and for a line no one asked for (T2)
 
 Written on 2026-12-23, at the Engine session's request (K451.6b and 6e). Old and new words only. Every string here
 is the Engine's to change, and a change to a shared prompt is measured with controls first.
