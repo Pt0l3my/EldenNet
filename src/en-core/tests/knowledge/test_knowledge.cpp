@@ -582,7 +582,14 @@ TEST_CASE("behaviour: v0.4's pacing, reactions, autonomy, pools and allow, their
   CHECK(out([](Behaviour& b) { b.pacing.fight_max = 21; }) == "pacing.fight_max");
   CHECK(out([](Behaviour& b) { b.pacing.idle_max = 9; }) == "pacing.idle_max");
   CHECK(out([](Behaviour& b) { b.pacing.talk_max = 13; }) == "pacing.talk_max");
-  CHECK(out([](Behaviour& b) { b.reactions.at(Reaction::Idle).cooldown_s = 21601; }) == "reactions.idle.cooldown_s");
+  CHECK(out([](Behaviour& b) { b.reactions.at(Reaction::Idle).cooldown_s = 1801; }) == "reactions.idle.cooldown_s");
+  // What a fight or a status brings waits 300 s at most, the last of them status_foe; the others 1,800 s.
+  CHECK(out([](Behaviour& b) { b.reactions.at(Reaction::LowHp).cooldown_s = 301; }) == "reactions.low_hp.cooldown_s");
+  CHECK(out([](Behaviour& b) { b.reactions.at(Reaction::StatusFoe).cooldown_s = 301; }) ==
+        "reactions.status_foe.cooldown_s");
+  Behaviour most;
+  for (std::size_t i = 0; i < kReactionCount; ++i) most.reactions.by_id[i].cooldown_s = i < 12 ? 300 : 1800;
+  CHECK_FALSE(check_behaviour(most));
   CHECK(out([](Behaviour& b) { b.autonomy.period_s = 29; }) == "autonomy.period_s");
   CHECK(out([](Behaviour& b) { b.pools.max_jobs_per_session = 601; }) == "pools.max_jobs_per_session");
   CHECK(out([](Behaviour& b) { b.knowledge.lines = 3; }) == "knowledge.lines");

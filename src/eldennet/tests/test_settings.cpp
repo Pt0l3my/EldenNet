@@ -313,8 +313,6 @@ TEST_CASE("settings: Speaking up's and Reactions' keys from a page, two tables d
   CHECK_FALSE(edit_behaviour(b, number("reactions.idle.on", 0.0)));
   CHECK_FALSE(edit_behaviour(b, flag("reactions.idle.cooldown_s", true)));
   CHECK_FALSE(edit_behaviour(b, number("reactions.idle.cooldown_s", 1.5)));
-  CHECK_FALSE(edit_behaviour(b, number("reactions.idle.cooldown_s", 1801.0)));
-  CHECK_FALSE(edit_behaviour(b, number("reactions.low_hp.cooldown_s", 301.0)));
   CHECK_FALSE(edit_behaviour(b, number("autonomy.enabled", 1.0)));
   CHECK(b == before);
   // The file: tables made as needed, what it held kept, and the whole read back.
