@@ -26,7 +26,7 @@ title = "The Shaded Castle"
 themes = ["rule", "danger"]
 regions = ["altus"]
 entries = ["lore.places.altus.shaded_castle"]
-see = ["place.altus_plateau", "person.elemer", "person.maleigh_marais"]
+see = ["place.altus_plateau", "person.elemer", "person.maleigh_marais", "thing.storied_arms"]
 opens = "start"
 
 [[record]]
@@ -603,6 +603,7 @@ entries = ["lore.places.underground.rivers"]
 see = [
   "people.people_of_the_night", "place.murkwater_gorge", "power.erdtree", "material.healing_herbs",
   "material.mushrooms", "material.stones_of_gas_and_acid", "person.devin", "beast.astel", "beast.regal_ancestor",
+  "people.clay_priests",
 ]
 opens = "start"
 
@@ -646,5 +647,5 @@ kind = "place"
 title = "The Lands Between"
 themes = ["travel"]
 entries = ["lore.peoples.homelands.this_land"]
-see = ["people.land_of_reeds", "people.badlands"]
+see = ["people.land_of_reeds", "people.badlands", "people.eochaid"]
 opens = "start"

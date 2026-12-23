@@ -57,6 +57,9 @@ known topic fact s0 text lore.customs.burial.rites#unrest
 known topic fact s0 text lore.customs.burial.rites#watchdogs
     The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
     them.
+known topic fact s0 text lore.customs.daily.food
+    Food is what the land still gives: prawns and crabs boiled by the water, hunted meat, a turtle's neck. The poor
+    pickle birds' feet and pick them clean.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#priests
@@ -353,6 +356,9 @@ known topic rumour s0 text lore.customs.burial.rites#old_rites
 known topic rumour s0 text lore.customs.burial.rites#heroes
     Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
     comes in.
+known topic rumour s0 text lore.customs.daily.painters
+    Painters once went about the land and set down what they saw. A few of their pictures still hang, in a shack here
+    and a castle there.
 known topic rumour s0 text lore.customs.faith.saint_trina
     Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on
     little else.
@@ -470,6 +476,9 @@ known topic rumour s0 text lore.peoples.ancients.night_folk#dragonkin
 known topic rumour s0 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
+known topic rumour s0 text lore.peoples.ancients.clay_priests
+    There was a dynasty here once, so old that little is told of it. Its priests went looking for a revelation, and walk
+    by the rivers underground still, slow and grown like clay.
 known topic rumour s0 text lore.peoples.clergy.fire_monks
     The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
     wilds.
@@ -519,6 +528,9 @@ known topic rumour s0 text lore.peoples.homelands.badlands
 known topic rumour s0 text lore.peoples.homelands.numen
     The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
     of them.
+known topic rumour s0 text lore.peoples.homelands.eochaid
+    Eochaid was a small realm that is long gone. Its swords are told of still: they left the hand, and fought by their
+    owner's will alone.
 known topic rumour s0 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 known topic rumour s0 text lore.peoples.invaders.bloody_fingers#hunters
@@ -920,6 +932,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Lucaria.
 known topic rumour s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic rumour s0 text lore.powers.sorcery.glintstone#beginning
+    Sorcery is held to have begun with an astrologer, long ago, who caught sight of a current running behind the stars.
 known topic rumour s0 text lore.powers.sorcery.teachers
     Sorceries and incantations are learned from those who teach them, for a price in runes.
 known topic rumour s0 text lore.powers.sorcery.teachers#scrolls
@@ -933,6 +947,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s0 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic rumour s0 text lore.things.arms.storied
+    A few arms have a tale of their own: the sword of Castle Morne, made of a whole clan's blades; the headsman's sword
+    of House Marais; one hewn from a ruin that fell out of the sky.
 known topic rumour s0 text lore.things.flasks.tears
     A Tarnished carries flasks of red and blue tears, to close wounds and to restore spent strength, and resting at
     grace refills them.

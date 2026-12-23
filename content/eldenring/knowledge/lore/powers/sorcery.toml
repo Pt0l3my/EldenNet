@@ -26,6 +26,13 @@ text    = "Sorcery is the study of glintstone, a blue stone said to come from th
   topics  = ["incantation", "sacred seal", "miracle"]
   text    = "Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff."
 
+  # B50: how the art is held to have begun; what the old masters found in it is `first_masters`.
+  [[entry.part]]
+  id       = "beginning"
+  audience = ["kind:sorcery", "home:raya_lucaria", "kind:learned~rumour"]
+  topics   = ["how sorcery began", "first sorcery", "first sorcerer", "primeval current", "astrologer", "old tale"]
+  text     = "Sorcery is held to have begun with an astrologer, long ago, who caught sight of a current running behind the stars."
+
 # B15 (teachers and tokens): how the two arts are come by. Reviewed by Lore, as the owner delegated (O194).
 [[entry]]
 id      = "lore.powers.sorcery.teachers"

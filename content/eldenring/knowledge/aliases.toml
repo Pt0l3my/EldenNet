@@ -213,3 +213,36 @@ topic = "undead"
 [[alias]]
 says  = ["mends the ring", "mends the elden ring"]
 topic = "mended"
+
+# B50: the wider world and the daily one.
+[[alias]]
+says  = ["people eat", "you eat", "they eat", "eat here", "to eat", "food here"]
+topic = "what people eat"
+
+[[alias]]
+says  = ["sing"]
+topic = "song"
+
+[[alias]]
+says  = ["first thing alive", "how life began", "how was the world made", "beginning of the world"]
+topic = "beginning of life"
+
+[[alias]]
+says  = ["primordial current"]
+topic = "primeval current"
+
+[[alias]]
+says  = ["crossed the sea", "sail away", "sailed"]
+topic = "cross the sea"
+
+[[alias]]
+says  = ["holiday"]
+topic = "feast day"
+
+[[alias]]
+says  = ["criminal"]
+topic = "crime"
+
+[[alias]]
+says  = ["legendary weapons", "best sword ever", "best blade"]
+topic = "legendary weapon"

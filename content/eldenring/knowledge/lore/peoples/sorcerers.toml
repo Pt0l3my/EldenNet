@@ -33,7 +33,7 @@ text    = "The academy trains sorcerers, and its gates are shut to strangers."
   [[entry.part]]
   id      = "jointed_guards"
   audience = ["kind:sorcery", "kind:learned", "home:liurnia", "home:raya_lucaria"]
-  topics  = ["marionette", "puppet soldier", "jointed puppet", "jointed soldier", "puppet"]
+  topics  = ["marionette", "puppet soldier", "jointed puppet", "jointed soldier", "academy's puppet"]
   text    = "The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes at anything."
 
   # B49: the academy's soldiers by the name the land gives them.

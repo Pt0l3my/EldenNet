@@ -20,7 +20,7 @@ inside  = "You are of the nomadic merchants, who camp by the roads, each alone w
 
   [[entry.part]]
   id      = "people"
-  topics  = ["dress", "music", "kin"]
+  topics  = ["dress", "music", "kin", "song"]
   text    = "The road traders are one people, alike in dress and in their music, and they say little of themselves."
   inside  = "Your people are one people, alike in dress and in music, and say little of themselves to others."
 

@@ -55,6 +55,9 @@ known topic fact s0 text lore.customs.burial.rites#unrest
 known topic fact s0 text lore.customs.burial.rites#watchdogs
     The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
     them.
+known topic fact s0 text lore.customs.daily.food
+    Food is what the land still gives: prawns and crabs boiled by the water, hunted meat, a turtle's neck. The poor
+    pickle birds' feet and pick them clean.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#priests
@@ -333,6 +336,9 @@ known topic rumour s0 text lore.beasts.the_dead.risen#boatmen
 known topic rumour s0 text lore.customs.burial.rites#heroes
     Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
     comes in.
+known topic rumour s0 text lore.customs.daily.painters
+    Painters once went about the land and set down what they saw. A few of their pictures still hang, in a shack here
+    and a castle there.
 known topic rumour s0 text lore.customs.faith.saint_trina
     Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on
     little else.

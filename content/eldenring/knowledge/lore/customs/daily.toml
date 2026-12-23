@@ -1,0 +1,28 @@
+# Customs: the daily life of the land, as far as anything is told of it (research note: docs/authoring/lore/customs/daily.md).
+schema = 1
+
+# B50: what people live on.
+[[entry]]
+id      = "lore.customs.daily.food"
+audience = ["kind:folk", "kind:traveller", "kind:trader", "kind:hunter", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["food", "hungry", "what people eat", "meal", "cook", "supper"]
+src     = ["lore-note:customs.daily.food"]
+content = "base"
+drafted = "assisted"
+review  = "B50-the-wider-world"
+text    = "Food is what the land still gives: prawns and crabs boiled by the water, hunted meat, a turtle's neck. The poor pickle birds' feet and pick them clean."
+
+# B50: the pictures alone; what one finds by them is left to the finder.
+[[entry]]
+id      = "lore.customs.daily.painters"
+audience = ["kind:learned", "kind:noble", "kind:traveller~rumour", "kind:trader~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["painter", "painting", "picture", "artist"]
+src     = ["lore-note:customs.daily.painters"]
+content = "base"
+drafted = "assisted"
+review  = "B50-the-wider-world"
+text    = "Painters once went about the land and set down what they saw. A few of their pictures still hang, in a shack here and a castle there."

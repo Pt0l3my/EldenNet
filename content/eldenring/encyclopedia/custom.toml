@@ -89,7 +89,7 @@ themes = ["trade", "travel"]
 entries = ["lore.customs.trade.wayside"]
 see = [
   "custom.runes_as_coin", "people.nomadic_merchants", "thing.talismans", "material.roadside_berries", "person.kale",
-  "person.pidia",
+  "person.pidia", "custom.food", "custom.painters",
 ]
 opens = "start"
 
@@ -109,4 +109,22 @@ title = "The great arenas"
 themes = ["war", "faith"]
 entries = ["lore.customs.war.arenas"]
 see = ["place.arena_of_caelid", "place.roads_of_limgrave"]
+opens = "start"
+
+[[record]]
+id = "custom.food"
+kind = "custom"
+title = "What people eat"
+themes = ["nature", "trade"]
+entries = ["lore.customs.daily.food"]
+see = ["custom.wayside_trade", "thing.smithing_and_the_mines"]
+opens = "start"
+
+[[record]]
+id = "custom.painters"
+kind = "custom"
+title = "Painters and their pictures"
+themes = ["craft"]
+entries = ["lore.customs.daily.painters"]
+see = ["custom.wayside_trade"]
 opens = "start"
