@@ -1,6 +1,6 @@
 {
  "format": "datapiler-job/1",
- "id": "en-0075-steps",
+ "id": "en-0075-dp47",
  "title": "The last weapon of the quests' steps, and their flags in the scripts (DP47, DP48)",
  "about": "Looks for one weapon that en-0073 couldn't find, since a weapon that is handed over already improved has no name of its own, and looks through the event scripts for places that set one of 33 flags of the quests' steps or take it back. The answers are numbers, and yes, no or no text; no name leaves your PC (DP47, DP48). It needs Smithbox open, with the game closed, and takes about two minutes.",
  "needs": "0.2.64",
