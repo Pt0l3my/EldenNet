@@ -1063,3 +1063,20 @@ Ranni's nine steps of progress in their order (items received, bosses, stages): 
 - **What a run could add:** which item each of the 52 flags belongs to (the item lots' rows, numbers only), and where scripts set
   and take back those that the catalogue takes up. The second is within DP44 once a flag is in the catalogue. Asking for every
   number of a character's block isn't, and would be the owner's decision.
+
+### y1.61 Which item a flag belongs to, asked by the flag, and the range that a step is taken back with
+
+`2026-12-23` · METHOD · `#devkit` `#datapiler` `#quests` · refs: y1.60; DP38, DP44, DP47, DP48; 0013§15.9; B59; K538
+
+- **A question by the flag needs one run, by the item two.** The names check of DP38 asks about a number that the job knows. For an
+  item handed over only the flag is known. So `check_items` goes from the flag to the item lot, from there to the item and its
+  kind, and from there to its name, all on the owner's PC.
+- **Lore asked for every number against every set of words, and that is more than the owner allowed.** A number may be asked about
+  twice in a job (DP38, DP47). Spreading the rest over several jobs would keep to the words of that bound and not to its sense. Each
+  of the 38 flags gets the likeliest set and the next one. The item's kind and number come back too, and tell more.
+- **What DP47 lists is all that the table holds.** The first draft also gave an item's place within its lot. That was left out: the
+  owner had not been asked about it.
+- **Two asks of a peer went past DP44's bounds** (flags that EldenNet doesn't use yet, and a range's two ends). They were put to the
+  owner as DP48 instead of being read as covered.
+- **The lots' fields and the kinds' numbers are leads** (the paramdefs'). The job checks the fields first. A kind's names count only
+  once half of all the lots' items of that kind have one.

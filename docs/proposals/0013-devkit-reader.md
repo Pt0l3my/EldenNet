@@ -821,7 +821,7 @@ back, they don't. `find_flag_places` answers that for the flags its caller names
   The reader counts the events whose number is asked about and says nothing more of them.
 - **What it can't see:** a flag set by the game's own program or by a character's talk script. "No script sets it" is therefore a
   reason to look closer, never a proof that nothing does.
-- **The library** hands it over with `en_dk_flags` (interface 10), at most 1,024 flags a call; DataPiler asks for at most 200 a
+- **The library** hands it over with `en_dk_flags` (interface 10; the range's two ends since 11, §15.9), at most 1,024 flags a call; DataPiler asks for at most 200 a
   job (`read_flags`, its S119).
 
 en-0070 asks for 179 flags: the 62 of the catalogue that have a number, the 35 that Lore's text rests on, and the 130 that a
@@ -854,3 +854,18 @@ in, as `reader/EldenNet-Devkit-Library`:
 
 A change of the reader now always goes out as a DataPiler update, with a new version of DataPiler. The devkit's own commands
 (`devkit check`, `map`, `text`) stay a package of their own, for EldenNet alone.
+
+### 15.9 The range a flag is taken back with, and items by their flags (devkit.16, DataPiler 0.2.63, DP47 and DP48)
+
+EldenNet's quest steps rest on leads for 49 flags (Lore's B59). Two questions about them were left: which steps can no longer be
+read once a later one takes a whole range back, and which item each flag of an item belongs to. On 2026-12-23 the owner allowed
+both checks.
+
+- **The range (interface 11).** `en_dk_flag` has two more numbers, `first` and `last`: the range that the step takes, or the flag
+  itself, twice, for a step that takes it alone. They are the only numbers of flags that nobody asked about, and they come only
+  with a range that holds one that was. Two ranges in one event are two places.
+- **The items need no change of the reader.** DataPiler's `check_items` reads the game's item lots through Smithbox and answers
+  for the flags, or the items' numbers, that a job names: the lot's row, the item's number and kind, and whether its name holds
+  the job's own words.
+- **Two jobs,** so that one can't cost the other its result: en-0071 looks for the 49 flags in the event scripts, and en-0072
+  asks about the 38 flags of Lore's rows and about 20 item numbers, one of them LIKELY the medallion's.
