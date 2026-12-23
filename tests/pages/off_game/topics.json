@@ -576,11 +576,6 @@
         "label": "Play time"
       },
       {
-        "drawer": true,
-        "id": "with",
-        "label": "With"
-      },
-      {
         "id": "lines",
         "label": "Lines"
       },
@@ -604,11 +599,6 @@
       {
         "id": "when",
         "label": "Play time"
-      },
-      {
-        "drawer": true,
-        "id": "with",
-        "label": "With"
       },
       {
         "id": "lines",
@@ -2118,16 +2108,8 @@
     "card": {
       "items": [
         {
-          "label": "Last met",
-          "value": "After 50 min of play"
-        },
-        {
-          "label": "First met",
-          "value": "After 50 min of play"
-        },
-        {
-          "label": "Times met",
-          "value": "1"
+          "label": "Met",
+          "value": "Once, after 50 min of play"
         }
       ]
     },
@@ -2180,24 +2162,16 @@
     "card": {
       "items": [
         {
-          "label": "Disposition",
+          "label": "How they feel",
           "value": "Warm"
         },
         {
-          "label": "Written",
+          "label": "Journal written",
           "value": "After 2 h 31 of play"
         },
         {
-          "label": "Last met",
-          "value": "After 2 h 30 of play"
-        },
-        {
-          "label": "First met",
-          "value": "After 10 min of play"
-        },
-        {
-          "label": "Times met",
-          "value": "4"
+          "label": "Met",
+          "value": "4 times, first after 10 min of play and last after 2 h 30"
         },
         {
           "label": "Seen you pass by",
@@ -2264,16 +2238,8 @@
     "card": {
       "items": [
         {
-          "label": "Last met",
-          "value": "After 12 min of play"
-        },
-        {
-          "label": "First met",
-          "value": "After 12 min of play"
-        },
-        {
-          "label": "Times met",
-          "value": "1"
+          "label": "Met",
+          "value": "Once, after 12 min of play"
         },
         {
           "label": "Memory work",
@@ -2534,16 +2500,8 @@
           "value": "Alive when last met"
         },
         {
-          "label": "Last met",
-          "value": "After 50 min of play"
-        },
-        {
-          "label": "First met",
-          "value": "After 50 min of play"
-        },
-        {
-          "label": "Times met",
-          "value": "1"
+          "label": "Met",
+          "value": "Once, after 50 min of play"
         }
       ]
     }

@@ -188,19 +188,21 @@ json Characters::list_body(const CharacterFacts* facts, const MemoryFacts* memor
   };
   if (facts != nullptr) {
     for (const ProfileRow& r : facts->rows) {
-      json row{{"id", r.key},
-               {"name", r.name},
-               {"role", r.tarnished ? "What any stranger sees of you" : r.own ? std::string(own_role(r)) : r.role}};
-      if (r.own) {
-        row["tag"] = written(r) ? "Yours" : "Met";
-        tagged = true;
+      const std::size_t group = r.tarnished ? 0 : met(r) ? 1 : r.own ? 2 : 3;
+      json row{{"id", r.key}, {"name", r.name}, {"role", r.tarnished ? "What any stranger sees of you" : r.role}};
+      // One of the player's own, by what its heading does not say already.
+      if (r.own && group == 1) {
+        row["role"] = written(r) ? std::string(own_role(r)) : std::string("Not written yet");
+        if (written(r)) {
+          row["tag"] = "Yours";
+          tagged = true;
+        }
       }
       // A boss the game never shows calm before its fight (D67), by its name as the rows give it (SP3).
       if (r.boss) {
         row["tag"] = "Boss";
         tagged = true;
       }
-      const std::size_t group = r.tarnished ? 0 : met(r) ? 1 : r.own ? 2 : 3;
       row["group"] = kGroups[group];
       groups[group].push_back(std::move(row));
     }

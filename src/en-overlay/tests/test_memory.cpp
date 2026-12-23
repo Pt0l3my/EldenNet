@@ -1102,6 +1102,7 @@ TEST_CASE("memory pages: a step's details: a person's card, a step's card, its t
   const json card = MemoryPages::body("journey.step/1.p.ferry_warden", world());
   REQUIRE(card["card"]["items"].size() >= 2);
   CHECK(card["card"]["items"][0]["label"] == "Status");
+  CHECK(card["card"]["items"][1]["label"] == "Met");  // the meetings in one row
   CHECK(MemoryPages::body("journey.step/2.p.ferry_warden", world()) == json::object());
   // A step that is no talk: its card alone.
   CHECK(MemoryPages::body("journey.step/1.e.102", world()) ==

@@ -264,10 +264,10 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   const SpaceFacts f = facts_with(test::characters_fixture("world"));
   const json list = Characters::list_body(f.characters);
   REQUIRE(list["rows"].size() == 5);
-  CHECK(list["rows"][2] == json{{"id", "mine.p70100"}, {"name", "Reed Cutter"}, {"role", "A character of your own"},
-                                {"tag", "Yours"}, {"group", "Your own characters"}});
-  CHECK(list["rows"][1] == json{{"id", "mine.p70200"}, {"name", "Tollhouse Maud"}, {"role", "Someone you have met"},
-                                {"tag", "Met"}, {"group", "People you have met"}});
+  CHECK(list["rows"][2] == json{{"id", "mine.p70100"}, {"name", "Reed Cutter"}, {"role", ""},
+                                {"group", "Your own characters"}});  // the heading says whose
+  CHECK(list["rows"][1] == json{{"id", "mine.p70200"}, {"name", "Tollhouse Maud"}, {"role", "Not written yet"},
+                                {"group", "People you have met"}});
   // Only met: that alone, never a word of theirs or ours on who they are.
   CHECK(Characters::general_body(f.characters, "mine.p70200")["items"] ==
         json::array({json{{"label", "Profile"}, {"value", "Someone you have met"}}}));
@@ -298,7 +298,23 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   odd.rows[2].refused = true;
   CHECK(Characters::document_body(&odd, "mine.p70100")["state"]["line"] ==
         "Your file holds a problem, so they have no profile for now. Check shows what to fix.");
-  CHECK(Characters::list_body(&odd)["rows"][2]["tag"] == "Yours");
+  CHECK_FALSE(Characters::list_body(&odd)["rows"][2].contains("tag"));
+  // One of theirs met on this journey stands among the people met, and says there whose it is.
+  JourneyFacts journey;
+  MemberFacts met;
+  met.persona = "p70100";
+  met.name = "Reed Cutter";
+  met.met = 1;
+  journey.members.push_back(met);
+  MemoryFacts lived;
+  lived.loaded = true;
+  lived.journeys.push_back(journey);
+  const json among = Characters::list_body(f.characters, &lived)["rows"];
+  const auto cutter = std::find_if(among.begin(), among.end(), [](const json& r) { return r["id"] == "mine.p70100"; });
+  REQUIRE(cutter != among.end());
+  CHECK((*cutter)["group"] == "People you have met");
+  CHECK((*cutter)["tag"] == "Yours");
+  CHECK((*cutter)["role"] == "A character of your own");
   CHECK(Characters::list_body(&odd)["rows"][2]["id"] == "mine.p70100");  // refused, and still theirs
   // The commands take all of its fields, each of its kind, and nothing else; there is nothing to reset before a save.
   const auto error_of = [&](std::string_view name, json args) {

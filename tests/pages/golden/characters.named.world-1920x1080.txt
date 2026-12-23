@@ -196,10 +196,9 @@ text    gold.hi       365, 348  169x28   clip1 glyphs 16 "You, the Tarnished"
 text    ink.mute      365, 376  245x25   clip1 glyphs 24 "What any stranger sees of you"
 text    ink.faint     365, 424  182x20   clip1 glyphs 16 "People you have met"
 text    ink.hi        365, 461  131x28   clip1 glyphs 13 "Tollhouse Maud"
-text    ink.mute      365, 488  169x25   clip1 glyphs 17 "Someone you have met"
+text    ink.mute      365, 488  127x25   clip1 glyphs 13 "Not written yet"
 text    ink.faint     365, 537  182x20   clip1 glyphs 17 "Your own characters"
 text    ink.hi        365, 574  103x28   clip1 glyphs 10 "Reed Cutter"
-text    ink.mute      365, 602  194x25   clip1 glyphs 19 "A character of your own"
 text    ink.faint     365, 650  182x20   clip1 glyphs 16 "Others who can talk"
 text    ink.hi        365, 687   75x28   clip1 glyphs 7 "Old Bram"
 text    ink.mute      365, 714  236x25   clip1 glyphs 23 "a ferryman on the grey river"
@@ -300,4 +299,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 336  510x76   r5 w3 clip1
-# 273 items, 10214 vertices, 29871 indices, 4 commands; check_draw_list: passes
+# 272 items, 10122 vertices, 29733 indices, 4 commands; check_draw_list: passes
