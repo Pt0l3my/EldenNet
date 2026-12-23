@@ -408,17 +408,6 @@ bool Overlay::build(const ViewStatus& status) {
   return list_.build(*ImGui::GetDrawData(), kViewWidth, kViewHeight);
 }
 
-// graceui-sys's poll asks for the hotkeys' cap, which a GraceUI that serves with no game does not name; a space's events
-// belong to the pages' cap (graceui.h), so there the table is asked itself, in the wrapper's own way.
-GraceUiStatus Overlay::poll(GraceUiEvent& event) noexcept {
-  if (caps_hotkeys_) return api_.poll(me_, event, frame_.data(), frame_.size());
-  event = GraceUiEvent{};
-  event.size = sizeof event;
-  event.frame = frame_.data();
-  event.frame_capacity = frame_.size();
-  return GRACEUI_API1_COVERS(api_.table(), poll) ? api_.table()->poll(me_, &event) : GRACEUI_NOT_YET;
-}
-
 Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceFacts* facts, std::uint64_t now_ms) {
   Step out;
   if (lost_) {
@@ -434,7 +423,7 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
   bool toggle = false;
   const bool serving = pages_ && space != nullptr && facts != nullptr;
   // With a buffer for a space's event's frame (§23 item 2): GRACEUI_FRAME_FROM_PAGE_MAX bytes always suffice.
-  while ((polled = poll(event)) == GRACEUI_OK && event.kind != GRACEUI_EVENT_NONE) {
+  while ((polled = api_.poll(me_, event, frame_.data(), frame_.size())) == GRACEUI_OK && event.kind != GRACEUI_EVENT_NONE) {
     // The surfaces' first: their hotkeys (talk, skip), the box's holder events, the display, a hotkey changed.
     if (surfaces_ && surfaces_->take(event, now_ms, out.ui)) continue;
     const std::string_view frame(frame_.data(), event.frame_length <= frame_.size() ? event.frame_length : 0);

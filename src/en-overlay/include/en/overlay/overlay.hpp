@@ -237,7 +237,6 @@ class Overlay {
   // On T6, at the start of each step: GraceUI's refusals of the view's and the surfaces' submits and panel calls since
   // the last line, one line at the first and at most one a minute after it.
   void log_refused(std::uint64_t now_ms);
-  GraceUiStatus poll(GraceUiEvent& event) noexcept;  // the next event, its frame in frame_
   void refused(Step& out, GraceUiStatus status) noexcept {
     out.refused = status;
     ++view_refused_;

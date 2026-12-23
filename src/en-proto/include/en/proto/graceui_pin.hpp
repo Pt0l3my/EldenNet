@@ -11,9 +11,10 @@
 namespace en::proto::graceui_pin {
 
 inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR, which `connect` asks
-// GraceUI 0.2.153 (D409, D410, protocol 1.34), since the Encyclopedia's list stands under headings and its switch asks
-// first: register_pages refuses page data of a newer minor (EldenNet's is its floor's, 34). It holds what the floor held
-// before: 0.2.149's rows that open a call (D400, protocol 1.33), with AI › Payloads as a list; 0.2.141's
+// GraceUI 0.2.154 (D413), since the program that shows the pages with the game closed (O232) runs beside the game for a
+// moment, and an older GraceUI there could write its own hotkeys over a key changed in the game. It holds what the floor
+// held before: 0.2.153's list under headings and switch that asks first (D409, D410, protocol 1.34), the Encyclopedia's:
+// register_pages refuses page data of a newer minor (EldenNet's is its floor's, 34); 0.2.149's rows that open a call (D400, protocol 1.33), with AI › Payloads as a list; 0.2.141's
 // 128 topics a space (D379, protocol 1.32), with History › Events (S13.3.a); 0.2.137's pictures (D370, protocol 1.31), a graph's node
 // naming its picture's key as its `image` (S14.3.e); 0.2.135's chains (D368, protocol 1.30), a
 // graph's chains and their rows and the steps' details in a private detail family; 0.2.133's journey graph
@@ -104,13 +105,15 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // held port and 0.2.151's open row and pad's rail (D402 to D407); and at 0.2.153 (main e63d945) for protocol 1.34's
 // list under headings, its filters over lists of words, a document's link to a row of another page and a switch that
 // asks before it is turned on (D409, D410), the Encyclopedia's page: the floor moves with the page data's minor, and the
-// ABI and the headers stay;
+// ABI and the headers stay; and at 0.2.154 (main db0459f) for the settings file that the game and the dashboard's program
+// take turns at (D413) and the wrapper's poll where there are pages and no hotkeys (D411): the floor moves, the protocol
+// and the ABI stay;
 // GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
-inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 153};
-inline constexpr std::string_view kCommit = "e63d945";  // GraceUI's main (D169 to D410), GraceUI 0.2.153
+inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 154};
+inline constexpr std::string_view kCommit = "db0459f";  // GraceUI's main (D169 to D413), GraceUI 0.2.154
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

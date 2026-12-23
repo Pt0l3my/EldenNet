@@ -114,7 +114,7 @@ if(EN_BUILD_TESTS)
     endif()
   endif()
   # tests/graceui-manifest.toml: the graceui.toml GraceUI's tools/release/manifest.py wrote (GraceUI D165; at 3d474fb,
-  # GraceUI 0.2.153) for an invented GraceUI folder of ours, compiled into the tests byte for byte, so that every build
+  # GraceUI 0.2.154) for an invented GraceUI folder of ours, compiled into the tests byte for byte, so that every build
   # reads the committed file itself, under Wine too, with no path to it.
   set(_en_fixture ${CMAKE_CURRENT_SOURCE_DIR}/tests/graceui-manifest.toml)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${_en_fixture})
