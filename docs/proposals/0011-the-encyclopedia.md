@@ -39,7 +39,7 @@ source: a line corrected there is corrected everywhere.
 
 | Field | What it holds |
 |---|---|
-| `id`, `kind` | One of eight kinds: place, person, people, beast, power, custom, thing, event |
+| `id`, `kind` | One of nine kinds: place, person, people, beast, power, custom, thing, event, material |
 | `title` | The name the player sees and searches |
 | `themes` | One to three of 17 fixed words, such as war, faith, death, sorcery, trade, travel |
 | `regions` | The regions it belongs to, where it has one |
@@ -47,11 +47,11 @@ source: a line corrected there is corrected everywhere.
 | `see` | Its cross-references, always both ways |
 | `opens` | From the start, in part, or shut until the story gets there (§4) |
 
-**The labels are written**: `content/eldenring/encyclopedia/records.toml` holds 183 records and 350 links.
-`tools/encyclopedia/check.py` checks that every entry is in exactly one record, that every title and id is used once,
-that every theme and region is known, that every link runs both ways, that no record is without one, and that `opens`
-says what the library's own conditions say. What is written for the reader alone is a `note` of the record, with an id,
-a text, a spoiler level and conditions, in the grammar of a library part.
+**The labels are written**: `content/eldenring/encyclopedia/` holds 216 records and 421 links, in
+one file for each kind. `tools/encyclopedia/check.py` checks that every entry is in exactly one record, that every
+title and id is used once, that every theme and region is known, that every link runs both ways, that no record is
+without one, and that `opens` says what the library's own conditions say. What is written for the reader alone is a
+`note` of the record, with an id, a text, a spoiler level and conditions, in the grammar of a library part.
 
 ## 4. What is locked, and what opens it
 
@@ -59,10 +59,10 @@ A text is locked when it is of spoiler level 2 or 3, or when it hangs on an even
 
 | | Texts | Records |
 |---|---|---|
-| Open from the start | 356 | 113 wholly, 64 with some lines still to come |
+| Open from the start | 416 | 146 wholly, 64 with some lines still to come |
 | Locked | 126 | 6 wholly |
 
-Counted on 2026-12-23 with batch B42 in (§6.1), over the library's 206 entries and four notes.
+Counted on 2026-12-23 with batches B42 (§6.1) and B43 (§7) in, over the library's 216 entries and 54 notes.
 
 - **50 of the 126 open by place.** The journey already keeps which of the 21 regions the Tarnished has stood in. For
   the page, having been there is enough: the Great Runes that the characters' condition also asks for are left out.
@@ -83,7 +83,7 @@ Counted on 2026-12-23 with batch B42 in (§6.1), over the library's 206 entries 
 
 ## 5. For the player: the page
 
-- **A list** with the eight kinds as groups, a search over titles, and a filter by theme and by region. The page format
+- **A list** with the nine kinds as groups, a search over titles, and a filter by theme and by region. The page format
   already has a list with a search and a chosen text beside it, with links (Docs; GraceUI D250, D251).
 - **A record** shows its title, its open lines as one short text, its themes, and See also. A person whom the player can
   find under Characters links there.
@@ -139,14 +139,15 @@ character is given nothing, and the tag alone where it applies.
 
 ## 7. What goes in, and in what order
 
-1. **The library as it stands**: 182 records.
+1. **The library as it stood**: 182 records. Done.
 2. **What is written but lies elsewhere**: the characters' public profiles, the great foes, the regions.
-3. **What the research holds and no line tells yet**, written for the reader in our own words: ingredients and other
-   small things first, since nothing there is locked, then the longer accounts of the story, which are.
+3. **What the research holds and no line tells yet**, written for the reader in our own words: ingredients first,
+   since nothing there is locked (B43, done: 33 records), then the longer accounts of the story, which are.
 
 A text written for the reader alone gets a field of its own. What the characters are given is never changed for the
 page's sake. An item's name comes from the player's own game at run time, and never from our files. Its record holds a
-title of our own as a stand-in, and `item = { list = "goods", id = N }` once the number is proved.
+title of our own. A note in it can carry `item = { list = "goods", id = N }` once the number is proved, and the page
+then heads the note with the game's own name.
 
 ## 8. Who builds what
 
