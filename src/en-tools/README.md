@@ -386,7 +386,8 @@ and `home`) until the content has its index of characters.
   finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry, an NPC's
   knowledge file or a profile whose `review` is empty or `pending`, or a card whose lines the owner has not read
   (`reviewed`, O166), is refused for a release (PL12), so text nobody has reviewed never ships. `tools/release` asks
-  this before it makes a player's package. KN8 allows the words of `lexicon/public.toml` beside a text's own
+  this before it makes a player's package. It also names, in two PL10 reports, every profile no verified row,
+  placement or bar of the game reaches, and every great foe of the journey whose bar we do not know. KN8 allows the words of `lexicon/public.toml` beside a text's own
   lexicon. Every rule reads a memory term in the unit's favour (proposal 0008 §3 rule 2), so KN5 takes a chain of
   memory terms alone for no criterion. KN15 is the encyclopedia's (`encyclopedia/`, proposal 0015): every entry of the
   shipped library stands in one record, a link has its way back, `opens` says what the texts do, a region has a name
