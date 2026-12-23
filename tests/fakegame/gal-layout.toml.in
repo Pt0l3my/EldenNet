@@ -69,9 +69,9 @@ parts = { off = 0x30, ty = "ptr", group = "world" }
 
 [class.player_character]
 rtti = "FG::PlayerActor"
-copy_size = 0x70
+copy_size = 0x80
 status = "confirmed"
-fields = { locked_on = { off = 0x60, ty = "handle", group = "combat" }, ride_state = { off = 0x68, ty = "u8", group = "player", enum = "ride" } }
+fields = { locked_on = { off = 0x60, ty = "handle", group = "combat" }, ride_state = { off = 0x68, ty = "u8", group = "player", enum = "ride" }, map_pos = { off = 0x70, ty = "vec3f", group = "player" }, map_id = { off = 0x7C, ty = "u32", group = "player" } }
 
 [class.character_parts]
 copy_size = 0x28
@@ -101,9 +101,14 @@ fields = { pos = { off = 0x20, ty = "vec3f", group = "world" } }
 [class.reaction]
 copy_size = 0x8
 status = "confirmed"
-fields = { recv_dmg_type = { off = 0x4, ty = "i32", group = "combat" } }
+fields = { recv_dmg_type = { off = 0x4, ty = "i32", group = "combat" }, reels = { off = 0x4, ty = "i32", group = "combat" } }
 
 [class.grip]
+copy_size = 0x10
+status = "confirmed"
+fields = { node = { off = 0x8, ty = "ptr", group = "combat" } }
+
+[class.grip_node]
 copy_size = 0x4
 status = "confirmed"
 fields = { throw_state = { off = 0x3, ty = "u8", group = "combat" } }

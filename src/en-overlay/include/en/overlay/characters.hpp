@@ -123,9 +123,9 @@ struct ProfileAnswer {
 };
 
 // The fields of the document of one of the player's own, in its order: en-core's kOwnFields, each once.
-inline constexpr std::array<std::string_view, 11> kOwnDocFields = {
-    "identity", "summary",      "brief", "pronouns", "personality",    "cadence",
-    "register", "instructions", "knows", "subjects", "reply_words_max"};
+inline constexpr std::array<std::string_view, 12> kOwnDocFields = {
+    "identity", "summary",  "brief",        "pronouns", "personality", "cadence",
+    "diction",  "register", "instructions", "knows",    "subjects",    "reply_words_max"};
 
 // The same of the Tarnished's own bio: en-core's kTarnishedFields.
 inline constexpr std::array<std::string_view, 2> kTarnishedDocFields = {"summary", "appearance"};

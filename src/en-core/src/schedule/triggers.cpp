@@ -26,7 +26,8 @@ constexpr std::array<std::string_view, kSpeakerRuleCount> kSpeakerNames = {"subj
                                                                            "nearest_engaged_with_subject",
                                                                            "killer",
                                                                            "nearest_side_engaged",
-                                                                           "addressee_or_side_listener"};
+                                                                           "addressee_or_side_listener",
+                                                                           "nearest_witness"};
 constexpr std::array<std::string_view, 8> kScopeNames = {"speaker",        "squad",           "speaker+other",
                                                          "speaker+status", "speaker+subject", "persona+stage",
                                                          "persona+item",   "global"};
@@ -61,6 +62,8 @@ bool rule_answers(SpeakerRule r, std::string_view kind) {
       return kind == "KilledNear";
     case SpeakerRule::AddresseeOrSideListener:
       return kind == "NpcSaid";
+    case SpeakerRule::NearestWitness:
+      return kind == "KilledNear" || kind == "BossFightEnded";
   }
   return false;
 }

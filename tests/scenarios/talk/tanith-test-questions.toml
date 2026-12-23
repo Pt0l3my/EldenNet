@@ -28,7 +28,7 @@ do = "open"
 
 [[step]]
 do = "say"
-text = "Who truly rules this house?"
+text = "What is your lord like, these days?"
 
 [[step]]
 do = "wait"
@@ -42,7 +42,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["who her lord is, and what he has become"]
+prompt_lacks = ["what her lord has become"]
 
 [[step]]
 do = "esc"
@@ -102,7 +102,7 @@ npc_lines = 3
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["who her lord is, and what he has become"]
+prompt_lacks = ["what her lord has become"]
 
 [[step]]
 do = "esc"
@@ -162,7 +162,7 @@ npc_lines = 5
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["who her lord is, and what he has become"]
+prompt_lacks = ["what her lord has become"]
 
 [[step]]
 do = "esc"

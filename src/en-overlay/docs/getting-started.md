@@ -7,7 +7,7 @@ first conversation.
 ## What this version does
 
 - The characters listed on **Characters › Named NPCs** answer when you speak to them.
-- They remember you from one evening to the next. **History › Memories** shows what each remembers.
+- They remember you from one session to the next. **History › Memories** shows what each remembers.
 - Word of what changes in the land travels among them. **History › World** tells each change once it has come to pass,
   and which of the people you have met have heard.
 - People also speak unasked: a greeting, a call in a fight, a word between two of them. **Behaviour › Speaking up** says
@@ -22,8 +22,7 @@ first conversation.
 
 - Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of their own, and answer
   when you call out to them.
-- Nobody speaks up about a status such as poison or frost, or remarks on a foe they saw you defeat. Their rows on
-  **Behaviour › Reactions** say so.
+- Nobody speaks up about a status such as poison or frost. Their rows on **Behaviour › Reactions** say so.
 - There are no voices: lines are text only.
 - Characters speak and read English only, whatever language your game is in. Write to them in English. In a game set to
   a language with letters of its own, such as Russian, Japanese or Arabic, EldenNet shows their English names.

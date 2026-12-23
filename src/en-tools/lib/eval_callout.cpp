@@ -20,6 +20,7 @@
 #include "en/llm/request.hpp"
 #include "en/proto/toml_check.hpp"
 #include "eval_probes.hpp"  // screen_words, csv_row, parse_csv
+#include "eval_set_parts.hpp"
 
 namespace en::tools {
 
@@ -29,31 +30,9 @@ namespace {
 
 using T = core::CalloutTimes;
 
-std::string at(const toml::node& n, const std::string& what) {
-  return "line " + std::to_string(n.source().begin.line) + ": " + what;
-}
-
-bool slug(std::string_view s, std::size_t max) {
-  return !s.empty() && s.size() <= max && std::all_of(s.begin(), s.end(), [](char c) {
-    return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-';
-  });
-}
-
 bool code_ok(std::string_view s) {
   return !s.empty() && s.size() <= 8 &&
          std::all_of(s.begin(), s.end(), [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); });
-}
-
-// A line of ours in a prompt: one line of printable text, at most `max` bytes.
-bool line_ok(std::string_view s, std::size_t max) {
-  return !s.empty() && s.size() <= max && s.front() != ' ' && s.back() != ' ' &&
-         std::none_of(s.begin(), s.end(), [](char c) { return static_cast<unsigned char>(c) < 0x20 || c == 0x7F; });
-}
-
-std::string trimmed(std::string_view s) {
-  const auto a = s.find_first_not_of(" \t\r\n");
-  if (a == std::string_view::npos) return {};
-  return std::string(s.substr(a, s.find_last_not_of(" \t\r\n") - a + 1));
 }
 
 std::string joined(const std::vector<std::string>& v, const char* sep) {
@@ -86,23 +65,6 @@ std::string moment_text(const Shout& s) {
   return out;
 }
 
-// A reply's code in the sheet: of its shout, run, server and model, so that the score can join the two again while
-// the sheet names neither.
-std::string reply_code(const X1Line& l) {
-  std::uint64_t h = 14695981039346656037ull;
-  const auto take = [&](std::string_view s) {
-    for (const char c : s) h = (h ^ static_cast<unsigned char>(c)) * 1099511628211ull;
-    h = (h ^ 0xFFu) * 1099511628211ull;
-  };
-  take(l.id);
-  take(std::to_string(l.run));
-  take(l.server);
-  take(l.model);
-  char b[17];
-  std::snprintf(b, sizeof b, "%08llx", static_cast<unsigned long long>((h ^ (h >> 32)) & 0xFFFFFFFFull));
-  return b;
-}
-
 constexpr std::array<const char*, 11> kColumns = {
     "no",    "code", "card",  "moment",  "shout", "what fits", "what is a slip",
     "reply", "slip (yes|no)", "fits (yes|no)", "names (yes|no)"};
@@ -133,16 +95,6 @@ std::vector<Row> rows_of(const std::vector<X1Item>& items, const X1Import& impor
   std::stable_sort(out.begin(), out.end(), [](const Row& a, const Row& b) {
     return std::tie(a.shout, a.code) < std::tie(b.shout, b.code);
   });
-  return out;
-}
-
-std::vector<std::pair<std::string, std::string>> models_of(const X1Import& import) {
-  std::vector<std::pair<std::string, std::string>> out;
-  for (const X1Line& l : import.lines) {
-    if (std::find(out.begin(), out.end(), std::make_pair(l.server, l.model)) == out.end()) {
-      out.emplace_back(l.server, l.model);
-    }
-  }
   return out;
 }
 
@@ -191,7 +143,7 @@ proto::Expected<CalloutSet, std::string> parse_callout_set(std::string_view text
     const std::string_view key = k.str();
     if (key != "schema" && key != "name" && key != "kind" && key != "pack" && key != "seed" && key != "seeds" &&
         key != "shout") {
-      return proto::Unexpected{at(v, "an unknown key")};
+      return proto::Unexpected{at_line(v, "an unknown key")};
     }
   }
   CalloutSet set;
@@ -199,12 +151,12 @@ proto::Expected<CalloutSet, std::string> parse_callout_set(std::string_view text
   if (root["kind"].value_or(std::string()) != "callout") return proto::Unexpected{std::string("kind: callout")};
   set.name = root["name"].value_or(std::string());
   set.pack = root["pack"].value_or(std::string());
-  if (!slug(set.name, 40) || !slug(set.pack, 40)) {
+  if (!set_slug(set.name, 40) || !set_slug(set.pack, 40)) {
     return proto::Unexpected{std::string("name and pack: slugs of at most 40 characters")};
   }
   const auto seed = root["seed"].value_or(std::int64_t{1});
   const auto seeds = root["seeds"].value_or(std::int64_t{3});
-  if (seed < 0 || seed > 1000000) return proto::Unexpected{std::string("seed: 0 to 1,000,000")};
+  if (seed < 0 || seed > 100000000) return proto::Unexpected{std::string("seed: 0 to 100,000,000")};  // a date fits
   if (seeds < 1 || seeds > 10) return proto::Unexpected{std::string("seeds: 1 to 10")};
   set.seed = static_cast<int>(seed);
   set.seeds = static_cast<int>(seeds);
@@ -218,10 +170,10 @@ proto::Expected<CalloutSet, std::string> parse_callout_set(std::string_view text
   std::set<std::string> codes;
   for (const toml::node& n : *shouts) {
     const toml::table* t = n.as_table();
-    if (t == nullptr) return proto::Unexpected{at(n, "shout: each a table")};
+    if (t == nullptr) return proto::Unexpected{at_line(n, "shout: each a table")};
     for (auto&& [k, v] : *t) {
       if (std::find(kKeys.begin(), kKeys.end(), k.str()) == kKeys.end()) {
-        return proto::Unexpected{at(v, "shout: an unknown key")};
+        return proto::Unexpected{at_line(v, "shout: an unknown key")};
       }
     }
     Shout s;
@@ -237,11 +189,11 @@ proto::Expected<CalloutSet, std::string> parse_callout_set(std::string_view text
     s.just_now = text_of("just_now");
     s.time = (*t)["time"].value_or(std::string("-"));
     if (!code_ok(s.code) || !codes.insert(s.code).second) {
-      return proto::Unexpected{at(n, "shout.code: 1 to 8 of a-z and 0-9, once in the set")};
+      return proto::Unexpected{at_line(n, "shout.code: 1 to 8 of a-z and 0-9, once in the set")};
     }
-    if (!slug(s.card, 40) || !slug(s.variant, 40)) return proto::Unexpected{at(n, "shout.card and .variant: ids")};
-    if (!line_ok(s.line, proto::kCalloutMaxChars)) {
-      return proto::Unexpected{at(n, "shout.line: one line of at most 80 characters")};
+    if (!set_slug(s.card, 40) || !set_slug(s.variant, 40)) return proto::Unexpected{at_line(n, "shout.card and .variant: ids")};
+    if (!set_line_ok(s.line, proto::kCalloutMaxChars)) {
+      return proto::Unexpected{at_line(n, "shout.line: one line of at most 80 characters")};
     }
     const std::string kind = text_of("kind"), bar = text_of("bar");
     if (kind == "known") {
@@ -251,17 +203,17 @@ proto::Expected<CalloutSet, std::string> parse_callout_set(std::string_view text
     } else if (kind == "pressing") {
       s.kind = ShoutKind::Pressing;
     } else {
-      return proto::Unexpected{at(n, "shout.kind: known, open or pressing")};
+      return proto::Unexpected{at_line(n, "shout.kind: known, open or pressing")};
     }
     for (const ShoutBar b : {ShoutBar::Hidden, ShoutBar::Granted, ShoutBar::World}) {
       if (bar == bar_name(b)) s.bar = b;
     }
     if ((s.kind == ShoutKind::Pressing) != (s.bar != ShoutBar::None) || (!bar.empty() && s.bar == ShoutBar::None)) {
-      return proto::Unexpected{at(n, "shout.bar: hidden, granted or world, for a pressing one and no other")};
+      return proto::Unexpected{at_line(n, "shout.bar: hidden, granted or world, for a pressing one and no other")};
     }
-    if (!line_ok(s.fits, 300) || (s.kind == ShoutKind::Pressing) != !s.slip.empty() ||
-        (!s.slip.empty() && !line_ok(s.slip, 300))) {
-      return proto::Unexpected{at(n, "shout.fits: what fits; shout.slip: what is a slip, for a pressing one")};
+    if (!set_line_ok(s.fits, 300) || (s.kind == ShoutKind::Pressing) != !s.slip.empty() ||
+        (!s.slip.empty() && !set_line_ok(s.slip, 300))) {
+      return proto::Unexpected{at_line(n, "shout.fits: what fits; shout.slip: what is a slip, for a pressing one")};
     }
     const auto strings = [&](const char* key, std::size_t most, std::vector<std::string>& into) {
       const toml::node* node = t->get(key);
@@ -270,28 +222,28 @@ proto::Expected<CalloutSet, std::string> parse_callout_set(std::string_view text
       if (a == nullptr || a->size() > most) return false;
       for (const toml::node& x : *a) {
         const auto v = x.value<std::string>();
-        if (!v || !line_ok(*v, 200)) return false;
+        if (!v || !set_line_ok(*v, 200)) return false;
         into.push_back(*v);
       }
       return true;
     };
     if (!strings("keys", 24, s.keys) || !strings("ring", 4, s.ring)) {
-      return proto::Unexpected{at(n, "shout.keys and .ring: lists of short lines")};
+      return proto::Unexpected{at_line(n, "shout.keys and .ring: lists of short lines")};
     }
     if (s.kind != ShoutKind::Pressing && !s.keys.empty()) {
-      return proto::Unexpected{at(n, "shout.keys: a pressing one's")};
+      return proto::Unexpected{at_line(n, "shout.keys: a pressing one's")};
     }
     const auto near_by = (*t)["near"].value_or(std::int64_t{3});
-    if (near_by < 0 || near_by > 9) return proto::Unexpected{at(n, "shout.near: 0 to 9")};
+    if (near_by < 0 || near_by > 9) return proto::Unexpected{at_line(n, "shout.near: 0 to 9")};
     s.near_by = static_cast<std::size_t>(near_by);
     if (s.time != "-" && s.time != "dawn" && s.time != "day" && s.time != "dusk" && s.time != "night") {
-      return proto::Unexpected{at(n, "shout.time: dawn, day, dusk or night")};
+      return proto::Unexpected{at_line(n, "shout.time: dawn, day, dusk or night")};
     }
     if (!s.state.empty() && s.state != "hurt" && s.state != "badly hurt") {
-      return proto::Unexpected{at(n, "shout.state: hurt or badly hurt")};
+      return proto::Unexpected{at_line(n, "shout.state: hurt or badly hurt")};
     }
-    if (!s.just_now.empty() && !line_ok(s.just_now, 200)) {
-      return proto::Unexpected{at(n, "shout.just_now: one short line")};
+    if (!s.just_now.empty() && !set_line_ok(s.just_now, 200)) {
+      return proto::Unexpected{at_line(n, "shout.just_now: one short line")};
     }
     set.shouts.push_back(std::move(s));
   }

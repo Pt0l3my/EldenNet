@@ -4,6 +4,7 @@
 #include "en/core/knowledge.hpp"
 
 #include <algorithm>
+#include <array>
 #include <map>
 #include <set>
 
@@ -76,6 +77,22 @@ struct Spoken {
            });
   }
 };
+
+// The words of a question that say what it asks: those of four letters and more, without the ones any question has.
+std::vector<std::string> asking_words(std::span<const std::string> words) {
+  static constexpr std::array<std::string_view, 61> kAny = {
+      "what", "when", "where", "which", "whom", "whose", "that", "this", "these", "those", "there", "here", "them",
+      "they", "their", "your", "yours", "with", "from", "about", "have", "does", "been", "were", "will", "would",
+      "could", "should", "know", "tell", "think", "hear", "heard", "said", "just", "than", "then", "some", "more",
+      "most", "much", "many", "such", "very", "like", "want", "ever", "even", "also", "only", "still", "into",
+      "over", "please", "anything", "something", "anyone", "someone", "really", "going", "mean"};
+  std::vector<std::string> out;
+  for (const std::string& w : words) {
+    if (w.size() < 4 || std::find(kAny.begin(), kAny.end(), w) != kAny.end()) continue;
+    if (std::none_of(out.begin(), out.end(), [&](const std::string& have) { return same_word(have, w); })) out.push_back(w);
+  }
+  return out;
+}
 
 std::size_t words_in(std::string_view text) {
   std::size_t n = 0;
@@ -208,6 +225,61 @@ std::vector<std::string> Knowledge::context_keys(std::string_view npc, std::stri
         if (std::find(out.begin(), out.end(), key) == out.end()) out.push_back(std::move(key));
       }
     }
+  }
+  return out;
+}
+
+TurnAsked Knowledge::turn_asked(std::size_t subject, const FlagState& fs, const WorldView& view, std::string_view newest,
+                                std::span<const Seen> seen, const Recall& recall) const {
+  TurnAsked out;
+  const KnowledgePersona* who = subject_at(subject);
+  const NpcKnowledge* file = who != nullptr ? files_.npc(who->id) : nullptr;
+  if (file == nullptr || files_.records.empty()) return out;
+  const Spoken line(newest, aliases_);
+  std::optional<std::vector<OpenUnit>> open;  // worked out only when a record is named, which few lines do
+  std::vector<std::string> happened;          // the locked texts whose time has come
+  for (std::size_t r = 0; r < files_.records.size(); ++r) {
+    const std::vector<std::string>& name = book_names_[r];
+    if (name.empty() || !line.holds(name)) continue;
+    const KnowledgeFiles::BookRecord& record = files_.records[r];
+    const auto of = [&](std::size_t entry) { return entry != kNoPart && book_of_[entry] == r; };
+    if (std::any_of(record.entries.begin(), record.entries.end(),
+                    [&](std::size_t e) { return files_.entries[e].about == who->id; })) {
+      continue;
+    }
+    if (!open) {
+      open = open_units(subject, fs, view, seen, recall);
+      happened = book_open(fs, view);
+    }
+    const bool held = std::any_of(open->begin(), open->end(), [&](const OpenUnit& u) {
+      for (const std::size_t e : record.entries) {
+        const std::string& id = files_.entries[e].id;
+        if (u.library && std::string_view(u.id).substr(0, u.id.find('#')) == id) return true;
+        if (std::find(u.subjects.begin(), u.subjects.end(), id) != u.subjects.end()) return true;
+      }
+      return std::any_of(u.topics.begin(), u.topics.end(), [&](const std::string& topic) {
+        const std::vector<std::string> words = topic_words(topic);
+        return phrase_in(words, name) || phrase_in(name, words);
+      });
+    });
+    // More to come: a locked text of a part it is linked to, past the version it holds now. One whose time has come and
+    // that this character has not heard is not ahead of anybody.
+    const bool more = std::any_of(book_texts_.begin(), book_texts_.end(), [&](const BookText& t) {
+      if (t.record != r || !t.locked || !of(t.entry)) return false;
+      if (std::find(happened.begin(), happened.end(), t.id) != happened.end()) return false;
+      if (std::none_of(file->linked.begin(), file->linked.end(),
+                       [&](const LinkedUnit& l) { return l.entry == t.entry && l.lore_part == t.part; })) {
+        return false;
+      }
+      const LoreEntry& entry = files_.entries[t.entry];
+      const std::string id = entry.parts[t.part].id == "base" ? entry.id : entry.id + "#" + entry.parts[t.part].id;
+      const auto now = std::find_if(open->begin(), open->end(), [&](const OpenUnit& u) { return u.library && u.id == id; });
+      return now == open->end() || (now->version >= 0 && static_cast<std::size_t>(now->version) < t.version);
+    });
+    std::string title = record.title;
+    if (title.rfind("The ", 0) == 0) title[0] = 't';
+    if (!held && out.unknown.size() < kAskedMax) out.unknown.push_back(title);
+    if (more && out.ahead.size() < kAskedMax) out.ahead.push_back(std::move(title));
   }
   return out;
 }
@@ -386,6 +458,23 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     return m;
   };
 
+  // The look-up (proposal 0015 §6): a record of the encyclopedia the newest line names by its title gives the lines of
+  // its entries what a named search word gives, and those of the records it leads to what a related line has. Of the
+  // speaker's own lines alone, as all the rest of the pick: nobody is given more to know.
+  std::vector<char> named(files_.records.size(), 0), led(files_.records.size(), 0);
+  for (std::size_t r = 0; r < named.size(); ++r) {
+    if (book_names_[r].empty() || !newest.holds(book_names_[r])) continue;
+    named[r] = 1;
+    for (const std::size_t to : files_.records[r].see) led[to] = 1;
+  }
+  const auto in_book = [&](const OpenUnit& u, const std::vector<char>& which) {
+    if (!u.library || files_.records.empty()) return false;
+    const LoreEntry* e = files_.entry(std::string_view(u.id).substr(0, u.id.find('#')));
+    if (e == nullptr) return false;
+    const std::size_t r = book_of_[static_cast<std::size_t>(e - files_.entries.data())];
+    return r != kNoPart && which[r] != 0;
+  };
+
   // The units the pick may choose, each with what the talk and the situation give it; then the entries of those the
   // moment itself is about (kPickStrong by the talk, the prompting event and what was newly learned: what merely
   // stands around brings no neighbours), whose neighbours take kPickRelated.
@@ -402,6 +491,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
   for (const OpenUnit& u : open) {
     if (u.block != UnitBlock::Known || u.mode != UnitMode::Topic || !u.certainty) continue;
     Scored s{&u, said(u.topics), meets(u)};
+    if (in_book(u, named)) s.talk = std::max(s.talk, kPickNewest);
     s.met.around += of_here(u);
     scored.push_back(s);
     if (s.talk > 0) {
@@ -418,7 +508,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     const OpenUnit& u = *s.unit;
     if (!u.library || s.strong()) return false;
     const std::string_view entry = entry_of(u.id);
-    if (among(strong, entry) || among(beside, entry)) return true;
+    if (among(strong, entry) || among(beside, entry) || in_book(u, led)) return true;
     return std::any_of(u.related.begin(), u.related.end(),
                        [&](const std::string& r) { return among(strong, entry_of(r)); });
   };
@@ -427,6 +517,19 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     KnowledgeLine line;
     bool own = false;  // the NPC's own text: before the library's and the land's at an equal score
     int priority = 0;
+    int asked = 0;     // how many of the question's own words the line or its topics hold
+  };
+  const std::vector<std::string> asking = asking_words(newest.words);
+  const auto asked = [&](std::string_view text, std::span<const std::string> topics) {
+    if (asking.empty()) return 0;
+    std::vector<std::string> words = topic_words(text);
+    for (const std::string& t : topics) {
+      const Term& term = term_of(t);
+      words.insert(words.end(), term.words.begin(), term.words.end());
+    }
+    return static_cast<int>(std::count_if(asking.begin(), asking.end(), [&](const std::string& w) {
+      return std::any_of(words.begin(), words.end(), [&](const std::string& have) { return same_word(have, w); });
+    }));
   };
   std::vector<Candidate> topic;
   for (const Scored& s : scored) {
@@ -436,7 +539,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     const int sum = s.talk + beyond + (shown(u.id) ? kPickShown : 0);
     // The NPC's own text, and a library text told from inside, go before the library's and the land's.
     topic.push_back(
-        Candidate{KnowledgeLine{u.id, *u.certainty, u.text, true, false, u.version, sum}, !u.library || u.inside, u.priority});
+        Candidate{KnowledgeLine{u.id, *u.certainty, u.text, true, false, u.version, sum}, !u.library || u.inside, u.priority,
+                  asked(u.text, u.topics)});
   }
   // The world topic offers (MEM §12.6): known items block 5b does not show, each with its own line; by the talk alone.
   if (!talk.offered.empty()) {
@@ -447,13 +551,17 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       if (s <= 0) continue;
       keep(affair_of(l.known.item));
       const int sum = s + (shown(l.known.item) ? kPickShown : 0);
-      topic.push_back(Candidate{KnowledgeLine{l.known.item, l.known.certainty, l.line, true, true, -1, sum}, false, l.rank});
+      topic.push_back(Candidate{KnowledgeLine{l.known.item, l.known.certainty, l.line, true, true, -1, sum}, false, l.rank,
+                                asked(l.line, topics_of(l.known.item))});
     }
   }
+  // At an equal score, the line that holds more of the question's own words: a name brings every line that leads to it
+  // alike, and "What was stolen on that night?" asks for the one on the theft.
   std::stable_sort(topic.begin(), topic.end(), [](const Candidate& a, const Candidate& b) {
     if (a.line.score != b.line.score) return a.line.score > b.line.score;
     if (a.own != b.own) return a.own;
     if (a.priority != b.priority) return a.priority > b.priority;
+    if (a.asked != b.asked) return a.asked > b.asked;
     return a.line.id < b.line.id;
   });
   // The setting `knowledge.lines` holds the whole turn, the standing lines within it (proposal 0010 §2.2 point 3); a

@@ -9,6 +9,7 @@
 #include "en/launcher/graceui.hpp"
 #include "en/launcher/sha256.hpp"
 #include "en/launcher/texts.hpp"
+#include "en/proto/graceui_pin.hpp"
 #include "support.hpp"
 
 using namespace en::launcher;
@@ -91,11 +92,11 @@ TEST_CASE("GraceUI's pre-flight: every listed file matches, the ABI and the floo
   f.put("graceui.dll", kDll);
   f.put("fonts/NotoSans-Regular.ttf", kFont);
   f.put("user/settings.toml", "not listed: GraceUI's own, at run time (D84)");
-  f.manifest("0.2.141", "[1, 10]",
+  f.manifest("0.2.154", "[1, 10]",
              Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont));
   const GraceReport r = check_graceui(f.grace);
   CHECK(r.result == GraceCheck::Ok);
-  CHECK(r.version == std::array<std::uint16_t, 3>{0, 2, 141});
+  CHECK(r.version == en::proto::graceui_pin::kFloor);
   CHECK(r.abi_major == 1);
   CHECK(r.files == 2);
   CHECK(r.checked == 2);
@@ -121,7 +122,7 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
   SUBCASE("a file missing, of another size, or another hash") {
     Folder f;
     f.put("graceui.dll", kDll);
-    f.manifest("0.2.141", "[1, 10]",
+    f.manifest("0.2.154", "[1, 10]",
                Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont));
     GraceReport r = check_graceui(f.grace);
     CHECK(r.result == GraceCheck::FileMissing);
@@ -146,7 +147,7 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
     f.put("user/settings.toml", "GraceUI's own, at run time (D84): never listed, never reported");
     f.put("web/user/extra.js", "not listed: only the top-level user/ is GraceUI's");
     f.put("fonts/Extra.ttf", "not listed either");
-    f.manifest("0.2.141", "[1, 10]",
+    f.manifest("0.2.154", "[1, 10]",
                Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont) +
                    Folder::entry("NOTICE.txt", "a notice"));
     // Missing first, whatever else differs.
@@ -182,10 +183,10 @@ TEST_CASE("GraceUI's pre-flight: each way it fails, named without a path") {
     GraceReport r = check_graceui(f.grace);
     CHECK(r.result == GraceCheck::AbiMajor);
     CHECK(graceui_problem(r) == "this GraceUI speaks ABI 2, and EldenNet needs ABI 1");
-    f.manifest("0.2.140", "[1, 10]", Folder::entry("graceui.dll", kDll));
+    f.manifest("0.2.153", "[1, 10]", Folder::entry("graceui.dll", kDll));
     r = check_graceui(f.grace);
     CHECK(r.result == GraceCheck::TooOld);
-    CHECK(graceui_problem(r) == "this GraceUI is version 0.2.140, and EldenNet needs 0.2.141 or newer");
+    CHECK(graceui_problem(r) == "this GraceUI is version 0.2.153, and EldenNet needs 0.2.154 or newer");
   }
 }
 
@@ -258,7 +259,7 @@ TEST_CASE("GraceUI's pre-flight: a graceui.toml written by GraceUI's own manifes
   REQUIRE(text.find("released = \"") != std::string::npos);
   auto m = read_graceui_toml(text);
   REQUIRE(m);
-  CHECK(m->version == std::array<std::uint16_t, 3>{0, 2, 141});  // GraceUI 3d474fb's manifest.py, at EldenNet's floor
+  CHECK(m->version == en::proto::graceui_pin::kFloor);  // GraceUI 3d474fb's manifest.py, at EldenNet's floor
   CHECK(m->abi_major == 1);
   CHECK(m->abi_minor == 20);  // the floor's own minor (D74), which the headers, at the pin, connect at too
   REQUIRE(m->files.size() == 3);

@@ -71,55 +71,78 @@ segment ink.faint      36, 266    2x1    r1 w2 v
 segment ink.faint      34, 265    1x2    r1 w2 v
 text    ink.mute       68, 245   74x30   glyphs 7 "History"
 line    rule           30, 285  240x1   
-segment gold.hi        33, 305    3x0    w2 v
-segment gold.hi        40, 305   10x0    w2 v
-segment gold.hi        33, 310   10x0    w2 v
-segment gold.hi        48, 310    3x0    w2 v
-segment gold.hi        33, 316    5x0    w2 v
-segment gold.hi        43, 316    8x0    w2 v
-stroke  gold.hi        34, 302    7x7    r3 w2
-stroke  gold.hi        42, 307    7x7    r3 w2
-stroke  gold.hi        37, 312    7x7    r3 w2
-text    ink.hi         68, 295   96x30   glyphs 9 "Behaviour"
-fill    tint.select     0, 335  300x40  
-fill    gold            0, 335    3x40  
-text    gold.hi        68, 343  101x25   glyphs 12 "Conversation"
-text    ink.mute       68, 383   93x25   glyphs 10 "Speaking up"
-text    ink.mute       68, 423   51x25   glyphs 6 "Combat"
-text    ink.mute       68, 463   76x25   glyphs 9 "Awareness"
-text    ink.mute       68, 503   76x25   glyphs 9 "Reactions"
-text    ink.mute       68, 543   51x25   glyphs 6 "Pacing"
-line    rule           30, 575  240x1   
-segment ink.faint      33, 600    4x0    w2 v
-segment ink.faint      37, 594    3x6    r1 w2 ^
-segment ink.faint      40, 594    4x13   r1 w2 v
-segment ink.faint      43, 600    3x6    r1 w2 ^
-segment ink.faint      46, 600    4x0    r1 w2 v
-text    ink.mute       68, 585   64x30   glyphs 6 "System"
+segment ink.faint      38, 305    8x0    w2 v
+segment ink.faint      37, 305    1x12   w2 ^
+segment ink.faint      45, 305    1x12   w2 v
+segment ink.faint      36, 317   10x0    w2 v
+segment ink.faint      38, 319    6x0    w2 v
+segment ink.faint      42, 309    1x3    w2 v
+segment ink.faint      42, 312    1x3    r1 w2 ^
+segment ink.faint      40, 312    1x3    r1 w2 v
+segment ink.faint      40, 309    1x3    r1 w2 ^
+segment ink.faint      39, 303    0x1    w2 ^
+segment ink.faint      39, 303    0x1    r1 w2 ^
+segment ink.faint      39, 302    0x1    r1 w2 ^
+segment ink.faint      40, 302    1x0    r1 w2 ^
+segment ink.faint      40, 302    1x0    r1 w2 ^
+segment ink.faint      41, 302    1x0    r1 w2 ^
+segment ink.faint      42, 302    1x0    r1 w2 v
+segment ink.faint      42, 302    1x0    r1 w2 v
+segment ink.faint      43, 302    1x0    r1 w2 v
+segment ink.faint      43, 302    0x1    r1 w2 v
+segment ink.faint      44, 303    0x1    r1 w2 v
+segment ink.faint      44, 303    0x1    r1 w2 v
+text    ink.mute       68, 295  128x30   glyphs 12 "Encyclopedia"
+line    rule           30, 335  240x1   
+segment gold.hi        33, 355    3x0    w2 v
+segment gold.hi        40, 355   10x0    w2 v
+segment gold.hi        33, 360   10x0    w2 v
+segment gold.hi        48, 360    3x0    w2 v
+segment gold.hi        33, 366    5x0    w2 v
+segment gold.hi        43, 366    8x0    w2 v
+stroke  gold.hi        34, 352    7x7    r3 w2
+stroke  gold.hi        42, 357    7x7    r3 w2
+stroke  gold.hi        37, 362    7x7    r3 w2
+text    ink.hi         68, 345   96x30   glyphs 9 "Behaviour"
+fill    tint.select     0, 385  300x40  
+fill    gold            0, 385    3x40  
+text    gold.hi        68, 393  101x25   glyphs 12 "Conversation"
+text    ink.mute       68, 433   93x25   glyphs 10 "Speaking up"
+text    ink.mute       68, 473   51x25   glyphs 6 "Combat"
+text    ink.mute       68, 513   76x25   glyphs 9 "Awareness"
+text    ink.mute       68, 553   76x25   glyphs 9 "Reactions"
+text    ink.mute       68, 593   51x25   glyphs 6 "Pacing"
 line    rule           30, 625  240x1   
-segment ink.faint      34, 650    8x8    w2 ^
-segment ink.faint      47, 647    3x0    w2 v
-segment ink.faint      45, 645    1x1    r1 w2 v
-segment ink.faint      45, 642    0x3    r1 w2 ^
-segment ink.faint      50, 647    0x1    w2 ^
-segment ink.faint      49, 648    0x1    r1 w2 ^
-segment ink.faint      48, 649    1x1    r1 w2 ^
-segment ink.faint      48, 650    1x1    r1 w2 ^
-segment ink.faint      46, 651    1x0    r1 w2 ^
-segment ink.faint      45, 651    1x0    r1 w2 ^
-segment ink.faint      44, 651    1x0    r1 w2 v
-segment ink.faint      43, 651    1x0    r1 w2 v
-segment ink.faint      42, 650    1x1    r1 w2 v
-segment ink.faint      41, 649    1x1    r1 w2 v
-segment ink.faint      41, 648    0x1    r1 w2 v
-segment ink.faint      41, 647    0x1    r1 w2 v
-segment ink.faint      41, 646    0x1    r1 w2 ^
-segment ink.faint      41, 644    0x1    r1 w2 ^
-segment ink.faint      41, 644    1x1    r1 w2 ^
-segment ink.faint      42, 643    1x1    r1 w2 ^
-segment ink.faint      43, 642    1x0    r1 w2 ^
-segment ink.faint      44, 642    1x0    r1 w2 ^
-text    ink.mute       68, 635   53x30   glyphs 5 "Tools"
+segment ink.faint      33, 650    4x0    w2 v
+segment ink.faint      37, 644    3x6    r1 w2 ^
+segment ink.faint      40, 644    4x13   r1 w2 v
+segment ink.faint      43, 650    3x6    r1 w2 ^
+segment ink.faint      46, 650    4x0    r1 w2 v
+text    ink.mute       68, 635   64x30   glyphs 6 "System"
+line    rule           30, 675  240x1   
+segment ink.faint      34, 700    8x8    w2 ^
+segment ink.faint      47, 697    3x0    w2 v
+segment ink.faint      45, 695    1x1    r1 w2 v
+segment ink.faint      45, 692    0x3    r1 w2 ^
+segment ink.faint      50, 697    0x1    w2 ^
+segment ink.faint      49, 698    0x1    r1 w2 ^
+segment ink.faint      48, 699    1x1    r1 w2 ^
+segment ink.faint      48, 700    1x1    r1 w2 ^
+segment ink.faint      46, 701    1x0    r1 w2 ^
+segment ink.faint      45, 701    1x0    r1 w2 ^
+segment ink.faint      44, 701    1x0    r1 w2 v
+segment ink.faint      43, 701    1x0    r1 w2 v
+segment ink.faint      42, 700    1x1    r1 w2 v
+segment ink.faint      41, 699    1x1    r1 w2 v
+segment ink.faint      41, 698    0x1    r1 w2 v
+segment ink.faint      41, 697    0x1    r1 w2 v
+segment ink.faint      41, 696    0x1    r1 w2 ^
+segment ink.faint      41, 694    0x1    r1 w2 ^
+segment ink.faint      41, 694    1x1    r1 w2 ^
+segment ink.faint      42, 693    1x1    r1 w2 ^
+segment ink.faint      43, 692    1x0    r1 w2 ^
+segment ink.faint      44, 692    1x0    r1 w2 ^
+text    ink.mute       68, 685   53x30   glyphs 5 "Tools"
 line    rule           30, 900  240x1   
 segment ink.faint      49, 926    3x0    w2 v
 segment ink.faint      46, 930    2x2    w2 v
@@ -165,7 +188,8 @@ diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201 1540x215  r5 clip1
 stroke  rule          340, 201 1540x215  r5 w1 clip1
 text    gold          365, 221   67x20   clip1 glyphs 7 "Talking"
-text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 229    4x4    w2 clip1 ^
+segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 line    rule          365, 256 1490x1    clip1
 text    ink.hi        365, 272  244x28   clip1 glyphs 23 "Talk with named characters"
 text    ink.faint     624, 275  169x25   clip1 glyphs 17 "From the next moment"
@@ -182,7 +206,8 @@ circle  gold.hi      1603, 362   18x18   clip1
 fill    ground.2      340, 436 1540x130  r5 clip1
 stroke  rule          340, 436 1540x130  r5 w1 clip1
 text    gold          365, 456   77x20   clip1 glyphs 8 "Call-out"
-text    ink.faint    1842, 456    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 464    4x4    w2 clip1 ^
+segment ink.mute     1847, 464    4x4    r1 w2 clip1 v
 line    rule          365, 491 1490x1    clip1
 text    ink.hi        365, 507  253x28   clip1 glyphs 23 "Call out to common fighters"
 text    ink.faint     633, 510  169x25   clip1 glyphs 17 "From the next moment"
@@ -191,7 +216,8 @@ circle  on.gold      1831, 511   20x20   clip1
 fill    ground.2      340, 586 1540x190  r5 clip1
 stroke  rule          340, 586 1540x190  r5 w1 clip1
 text    gold          365, 606  125x20   clip1 glyphs 12 "Their replies"
-text    ink.faint    1842, 606    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 614    4x4    w2 clip1 ^
+segment ink.mute     1847, 614    4x4    r1 w2 clip1 v
 line    rule          365, 641 1490x1    clip1
 text    ink.hi        365, 657  169x28   clip1 glyphs 15 "What comes to mind"
 text    ink.faint     549, 660  177x25   clip1 glyphs 18 "From the next request"
@@ -206,22 +232,27 @@ stroke  edge         1505, 712  350x38   r3 w1 clip1
 fill    ground.3     1506, 713  173x36   r3 clip1
 text    gold.hi      1559, 719   68x25   clip1 glyphs 8 "Faithful"
 text    ink.mute     1742, 719   51x25   clip1 glyphs 6 "Gentle"
-fill    ground.2      340, 796 1540x245  r5 clip1
-stroke  rule          340, 796 1540x245  r5 w1 clip1
+fill    ground.2      340, 796 1540x230  r5 clip1
+stroke  rule          340, 796 1540x230  r5 w1 clip1
 text    gold          365, 816   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 846 1490x1    clip1
 text    ink.hi        380, 860  103x28   clip1 glyphs 10 "Speaking up"
 text    ink.mute      862, 861  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
-text    gold         1820, 860    9x28   clip1 glyphs 1 "→"
+segment gold         1823, 874   14x0    w2 clip1 v
+segment gold         1832, 868    5x5    w2 clip1 v
+segment gold         1832, 874    5x5    r1 w2 clip1 ^
 line    rule          365, 901 1490x1    clip1
-text    ink.hi        380, 922   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      862, 911  937x25   clip1 glyphs 92 "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what "
-text    ink.mute      862, 936  152x25   clip1 glyphs 15 "you write of them."
-text    gold         1820, 922    9x28   clip1 glyphs 1 "→"
-line    rule          365, 971 1490x1    clip1
-text    ink.hi        380, 985   56x28   clip1 glyphs 6 "Models"
-text    ink.mute      862, 986  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
-text    gold         1820, 985    9x28   clip1 glyphs 1 "→"
+text    ink.hi        380, 915   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      862, 916  937x25   clip1 glyphs 91 "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each."
+segment gold         1823, 928   14x0    w2 clip1 v
+segment gold         1832, 924    5x5    w2 clip1 v
+segment gold         1832, 928    5x5    r1 w2 clip1 ^
+line    rule          365, 956 1490x1    clip1
+text    ink.hi        380, 970   56x28   clip1 glyphs 6 "Models"
+text    ink.mute      862, 971  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
+segment gold         1823, 984   14x0    w2 clip1 v
+segment gold         1832, 978    5x5    w2 clip1 v
+segment gold         1832, 984    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -236,4 +267,4 @@ stroke  edge          581,1044   42x28   r3 w1
 text    ink.body      589,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     631,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1802, 269   56x34   r5 w3 clip1
-# 237 items, 8220 vertices, 24984 indices, 4 commands; check_draw_list: passes
+# 268 items, 9304 vertices, 29442 indices, 4 commands; check_draw_list: passes

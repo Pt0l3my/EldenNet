@@ -135,7 +135,18 @@ class Overlay {
   // The conversation's surfaces, or null (not asked for, or a cap missing).
   [[nodiscard]] Surfaces* surfaces() noexcept { return surfaces_.get(); }
   // GraceUI's wait handle for EldenNet's events (a Win32 HANDLE, ABI 1.5's wake_event, D212), or null: T6 waits on it.
-  [[nodiscard]] void* wake() const noexcept { return surfaces_ ? surfaces_->wake() : nullptr; }
+  // The surfaces', and with the game closed, where there are none, the connection's own.
+  [[nodiscard]] void* wake() const noexcept { return surfaces_ ? surfaces_->wake() : wake_; }
+  // The browser view as GraceUI serves it (D408, ABI 1.22; cap "browser-view"): the port, 0 while it is not served, and
+  // this PC's browser tabs on it, at most a second old. Zeros from a GraceUI without it, and once GraceUI has gone.
+  struct Served {
+    std::uint32_t port = 0;
+    std::uint32_t tabs = 0;
+  };
+  [[nodiscard]] Served served() noexcept;
+  // The end with the game closed (D408): GraceUI's settings written, its server closed and the port free as it answers
+  // GRACEUI_OK; nothing of this connection works after it. In the game GraceUI refuses. T6 alone calls it.
+  GraceUiStatus stop_serving() noexcept;
 
   // The banner: one notice under EldenNet's key, shown until replaced (duration 0); a new text replaces it in place and
   // an empty one withdraws it. The same text again calls nothing. Works in the notice-only mode too.
@@ -239,6 +250,8 @@ class Overlay {
   bool caps_hotkeys_ = false;
   bool caps_log_ = false;  // has_cap("log") and the table covers it (D323)
   bool caps_menu_key_ = false;  // has_cap("notice-keys") (D393)
+  bool caps_served_ = false;  // has_cap("browser-view") and the table covers browser_view and stop_serving (D408)
+  void* wake_ = nullptr;      // GraceUI's wait handle without the surfaces (the game closed)
   bool caps_pictures_ = false;  // has_cap("pictures") and the table covers capture and forget_pictures (D369)
   bool lost_ = false;
   // GraceUI's refusals, as last written to its log.

@@ -15,6 +15,7 @@
 #include "en/core/lived.hpp"
 #include "en/core/speech_lint.hpp"  // DeflectionRing
 #include "en/core/toasts.hpp"
+#include "en/core/witnessed.hpp"  // aged_line
 
 namespace en::core {
 
@@ -622,6 +623,7 @@ struct Conversation::Impl {
     // The NPCs the moment is about, by profile id: those near, then those the turn's keys name. What the speaker
     // remembers of them is block 8's last part (add_others).
     std::vector<std::string> people;
+    TurnAsked asked;  // what the newest line names (proposal 0015 §6)
   };
   [[nodiscard]] KnowledgeTurn knowledge(const DialogueContext& ctx, const ReplyRun& r) const {
     KnowledgeTurn t;
@@ -659,6 +661,7 @@ struct Conversation::Impl {
     }
     t.lines = model->knowledge_lines(conv->persona, fs, k->world, talk, seen, conv->recall);
     if (in->world.turn_keys) t.keys = in->world.turn_keys(conv->persona, fs, k->world, talk, seen, conv->recall);
+    if (!player.empty()) t.asked = model->turn_asked(conv->persona, fs, k->world, player.back(), seen, conv->recall);
     t.people = situation.nearby;
     for (const std::string_view key : t.keys) {
       constexpr std::string_view kNpc = "npc:";
@@ -696,9 +699,14 @@ struct Conversation::Impl {
     }
     conv->shown_items.emplace_back(item, std::move(certainty));
   }
+  // A deed told again once it is "a moment ago" is the one already noted, never a second of its kind.
   void note_line(const std::string& line) {
     const auto& lines = conv->shown_lines;
-    if (line.empty() || std::find(lines.begin(), lines.end(), line) != lines.end()) return;
+    if (line.empty() || std::any_of(lines.begin(), lines.end(), [&](const std::string& l) {
+          return l == line || aged_line(l) == aged_line(line);
+        })) {
+      return;
+    }
     conv->shown_lines.push_back(line);
   }
 
@@ -1103,7 +1111,9 @@ struct Conversation::Impl {
     // ended conversation, across sessions; without the store, block 8 holds the player's own words of them alone, and
     // the tail is this session's.
     std::optional<TarnishedBlock> tarnished;
-    const std::string looks = in->world.cast != nullptr ? in->world.cast->pack().tarnished_seen : std::string();
+    // One who cannot see is never told how the Tarnished looks.
+    const std::string looks =
+        in->world.cast != nullptr && p.sees() ? in->world.cast->pack().tarnished_seen : std::string();
     bool moved_on = false;
     const MemoryBundle* bundle = nullptr;
     if (const StorePath* st = in->world.store) {
@@ -1185,6 +1195,8 @@ struct Conversation::Impl {
     // Block 7's knowledge lines and block 3's later truths (MEM §5.4; proposal 0006 §5).
     const KnowledgeTurn known = knowledge(ctx, r);
     ctx.knowledge = known.texts;
+    ctx.asked_unknown = known.asked.unknown;
+    ctx.asked_ahead = known.asked.ahead;
     ctx.self_lines = known.self;
     if (tarnished && bundle != nullptr && bundle->journal) {  // what it remembers of the others (MEM §4.3)
       std::vector<std::string> towards;

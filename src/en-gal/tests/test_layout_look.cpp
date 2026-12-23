@@ -417,6 +417,15 @@ TEST_CASE("stores: a store that is not as the layout says is refused with its re
     CHECK(proved(r) == StoreProofs{{StoreProofs::kFailed, static_cast<std::uint8_t>(TextMiss::Head), 5}, {StoreProofs::kPassed, 0, 0}});
   }
   {
+    // An expansion's table alone: left out and told, and the names of the game's own are found.
+    Rig r;
+    const std::uint64_t other = r.w.mem.get<std::uint64_t>(r.w.mem.get<std::uint64_t>(r.w.text_list + 0x8) + 8 * 1);
+    r.w.mem.put<std::uint64_t>(other + 0x38, r.w.text_block);
+    CHECK(proved(r) == StoreProofs{{StoreProofs::kPassed, static_cast<std::uint8_t>(TextMiss::Strings), 1}, {StoreProofs::kPassed, 0, 0}});
+    CHECK(r.backend->number_name(r.gt, 7001).state == StoreName::kFound);
+    CHECK(r.backend->number_name(r.gt, 7101).state == StoreName::kNoText);
+  }
+  {
     Rig r;
     r.w.mem.put<std::uint64_t>(r.w.param_block + 0x8, 0);
     CHECK(proved(r) == StoreProofs{{StoreProofs::kPassed, 0, 0}, {StoreProofs::kFailed, static_cast<std::uint8_t>(ParamMiss::Type), 0}});

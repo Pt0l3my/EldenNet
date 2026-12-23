@@ -4,6 +4,7 @@ rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
+rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.logs
 rail: Tools (icon tools): tools.report
@@ -83,7 +84,7 @@ page ai.providers:
   Models
   Which model does each job, and the preset that sets them all.
   Self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
 page ai.models:
   Models
   Which model does each job, and the preset that sets them all.
@@ -298,11 +299,11 @@ page ai.models:
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
   Self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
 page ai.selftest:
   Self-test
   Run self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
   NOW
   Conversation is ready for when you play. The self-test checks your provider now.
   VERDICT
@@ -393,34 +394,22 @@ page ai.payloads:
   Payloads
   What each model call sent and what came back, word for word.
   CALLS
-  0:11:30 · self-test
-  talker-small · answered
-  0:11:30 · self-test
-  talker-small · answered
-  SENT AND RECEIVED
-  The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything.
-  0:11:30 · self-test
-  Sent
-  Settings
-  Provider: openrouter.
-  max_tokens: 120
-  model: talker-small
-  reasoning: {"enabled":false}
-  response_format: {"json_schema":{"name":"lamp","schema":{"properties":{"bright":{"type":"integer"},"colour":{"type":"string"}},"type":"object"}},"type":"json_schema"}
-  stream: true
-  stream_options: {"include_usage":true}
-  temperature: 0.2
-  1. System
-  Answer with JSON alone, as the schema asks.
-  2. User
-  Give the colour of a lamp's flame and how bright it burns, from 1 to 5.
-  Received
-  Answer
-  {"colour": "amber", "bright": 3}
-  Finish reason: stop
-  Tokens: 96 in, 24 out
-  Time: first words after 0.38 s; 1.02 s in all
-  Ended: Answered.
+  Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
+  Job
+  All
+  Self-test
+  How it ended
+  All
+  answered
+  Sort
+  Time
+  In all
+  First words
+  ↓
+  DETAILS
+  CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
+  self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
   RELATED
   Requests
   The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
@@ -469,9 +458,9 @@ page characters.journey:
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
 page characters.playthrough:
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
@@ -489,11 +478,11 @@ page characters.playthrough:
   1
   RELATED
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
   Memories
-  What each NPC with a profile remembers of this journey.
+  What each character remembered of this journey when you last played.
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
 page characters.named: present
 page characters.types: present
 page history.events:
@@ -522,12 +511,12 @@ page history.events:
   You Rested at a grace 0:10 Journey Certain
   RELATED
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   Reactions
   The moments people react to, and how long each waits before the next. Changes apply the next time you play.
 page history.conversations:
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   CONVERSATIONS
   Oswin the Lamplighter
   At 0:11 of play
@@ -537,13 +526,13 @@ page history.conversations:
   Oswin the Lamplighter It keeps me as I keep it. 0:11
   RELATED
   Memories
-  What each NPC with a profile remembers of this journey.
+  What each character remembered of this journey when you last played.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
 page history.memories:
   Memories
-  What each NPC with a profile remembers of this journey.
-  NPCS
+  What each character remembered of this journey when you last played.
+  CHARACTERS
   Oswin the Lamplighter
   No keepsakes
   THEIR JOURNAL
@@ -562,7 +551,7 @@ page history.memories:
   Memory work
   One waiting
   BACKUPS
-  Diaries: later version.
+  Characters keep no diaries in this version.
   Backups
   3
   Newest
@@ -575,13 +564,63 @@ page history.memories:
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   RELATED
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
   Awareness
   What people know of their own state, of you, and of the statuses they and others suffer. Changes apply the next time you play.
+page encyclopedia:
+  Encyclopedia
+  Show the whole book
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
+  SUBJECTS
+  Theme
+  All
+  Travel
+  Danger
+  Power
+  War
+  Trade
+  Faith
+  Region
+  All
+  The low marsh
+  The far hills
+  PLACES
+  The marsh road
+  Travel, Danger · The low marsh
+  The old tower
+  Power, War · The low marsh, The far hills
+  PEOPLE
+  The lamplighter
+  Travel · The low marsh
+  PEOPLES AND ORDERS
+  The ferry folk
+  Trade, Faith
+  THINGS
+  The brass tally
+  Trade · The low marsh
+  EVENTS
+  The fall of the tower's keeper
+  Power · The far hills
+  WHAT IS KNOWN
+  The marsh road
+  A causeway of old stones crosses the marsh, and the lamps along it are lit every evening.
+  What people say
+  Whoever strays from it after dark is not seen again.
+  Later in the story
+  The road has gone under, and nobody walks it.
+  Travel, Danger · The low marsh
+  See also
+  The lamplighter
+  The brass tally
+  RELATED
+  Named NPCs
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
 page behaviour.combat: present
@@ -764,7 +803,7 @@ page tools.report:
   0:01:01 change what=phase to=in_world
   0:20:00 tripped group=camera
   GRACEUI'S OWN LOG
-  GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong.
+  GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
   RELATED
   Logs
   The dashboard's own log, with nothing personal in it.
@@ -798,6 +837,7 @@ rail: Home (icon home): home
 rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
 rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
 rail: History (icon history): history.events, history.conversations, history.memories
+rail: Encyclopedia (icon lamp): encyclopedia
 rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
 rail: System (icon pulse): system.status, system.logs
 rail: Tools (icon tools): tools.report
@@ -877,7 +917,7 @@ page ai.providers:
   Models
   Which model does each job, and the preset that sets them all.
   Self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
 page ai.models:
   Models
   Which model does each job, and the preset that sets them all.
@@ -1092,11 +1132,11 @@ page ai.models:
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
   Self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
 page ai.selftest:
   Self-test
   Run self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
   NOW
   Conversation is ready for when you play. The self-test checks your provider now.
   VERDICT
@@ -1187,34 +1227,22 @@ page ai.payloads:
   Payloads
   What each model call sent and what came back, word for word.
   CALLS
-  0:11:30 · self-test
-  talker-small · answered
-  0:11:30 · self-test
-  talker-small · answered
-  SENT AND RECEIVED
-  The request as EldenNet sent it, with keys hidden, then the answer as it came back, before EldenNet cut or checked anything.
-  0:11:30 · self-test
-  Sent
-  Settings
-  Provider: openrouter.
-  max_tokens: 120
-  model: talker-small
-  reasoning: {"enabled":false}
-  response_format: {"json_schema":{"name":"lamp","schema":{"properties":{"bright":{"type":"integer"},"colour":{"type":"string"}},"type":"object"}},"type":"json_schema"}
-  stream: true
-  stream_options: {"include_usage":true}
-  temperature: 0.2
-  1. System
-  Answer with JSON alone, as the schema asks.
-  2. User
-  Give the colour of a lamp's flame and how bright it burns, from 1 to 5.
-  Received
-  Answer
-  {"colour": "amber", "bright": 3}
-  Finish reason: stop
-  Tokens: 96 in, 24 out
-  Time: first words after 0.38 s; 1.02 s in all
-  Ended: Answered.
+  Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
+  Job
+  All
+  Self-test
+  How it ended
+  All
+  answered
+  Sort
+  Time
+  In all
+  First words
+  ↓
+  DETAILS
+  CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
+  self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
   RELATED
   Requests
   The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
@@ -1263,9 +1291,9 @@ page characters.journey:
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
 page characters.playthrough:
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
@@ -1283,11 +1311,11 @@ page characters.playthrough:
   1
   RELATED
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
   Memories
-  What each NPC with a profile remembers of this journey.
+  What each character remembered of this journey when you last played.
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
 page characters.named: present
 page characters.types: present
 page history.events:
@@ -1316,12 +1344,12 @@ page history.events:
   You Rested at a grace 0:10 Journey Certain
   RELATED
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   Reactions
   The moments people react to, and how long each waits before the next. Changes apply the next time you play.
 page history.conversations:
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   CONVERSATIONS
   Oswin the Lamplighter
   At 0:11 of play
@@ -1331,13 +1359,13 @@ page history.conversations:
   Oswin the Lamplighter It keeps me as I keep it. 0:11
   RELATED
   Memories
-  What each NPC with a profile remembers of this journey.
+  What each character remembered of this journey when you last played.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
 page history.memories:
   Memories
-  What each NPC with a profile remembers of this journey.
-  NPCS
+  What each character remembered of this journey when you last played.
+  CHARACTERS
   Oswin the Lamplighter
   No keepsakes
   THEIR JOURNAL
@@ -1356,7 +1384,7 @@ page history.memories:
   Memory work
   One waiting
   BACKUPS
-  Diaries: later version.
+  Characters keep no diaries in this version.
   Backups
   3
   Newest
@@ -1369,13 +1397,63 @@ page history.memories:
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   RELATED
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
   Awareness
   What people know of their own state, of you, and of the statuses they and others suffer. Changes apply the next time you play.
+page encyclopedia:
+  Encyclopedia
+  Show the whole book
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
+  SUBJECTS
+  Theme
+  All
+  Travel
+  Danger
+  Power
+  War
+  Trade
+  Faith
+  Region
+  All
+  The low marsh
+  The far hills
+  PLACES
+  The marsh road
+  Travel, Danger · The low marsh
+  The old tower
+  Power, War · The low marsh, The far hills
+  PEOPLE
+  The lamplighter
+  Travel · The low marsh
+  PEOPLES AND ORDERS
+  The ferry folk
+  Trade, Faith
+  THINGS
+  The brass tally
+  Trade · The low marsh
+  EVENTS
+  The fall of the tower's keeper
+  Power · The far hills
+  WHAT IS KNOWN
+  The marsh road
+  A causeway of old stones crosses the marsh, and the lamps along it are lit every evening.
+  What people say
+  Whoever strays from it after dark is not seen again.
+  Later in the story
+  The road has gone under, and nobody walks it.
+  Travel, Danger · The low marsh
+  See also
+  The lamplighter
+  The brass tally
+  RELATED
+  Named NPCs
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
 page behaviour.conversation: present
 page behaviour.speaking: present
 page behaviour.combat: present
@@ -1558,7 +1636,7 @@ page tools.report:
   0:01:01 change what=phase to=in_world
   0:20:00 tripped group=camera
   GRACEUI'S OWN LOG
-  GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong.
+  GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
   RELATED
   Logs
   The dashboard's own log, with nothing personal in it.

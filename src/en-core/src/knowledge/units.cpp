@@ -367,6 +367,7 @@ void read_lore_file(const ContentFile& f, const LorePath& at, Errors& errors, Kn
     e.review = et["review"].value_or(std::string());
     e.line = line_of(et);
     e.at = where;
+    e.shipped = f.origin == ContentOrigin::Shipped;
     const std::string prefix = "lore." + at.category + "." + at.subcategory + ".";
     if (e.id.rfind(prefix, 0) != 0 || !is_slug(std::string_view(e.id).substr(prefix.size()), 32)) {
       r.error(e.line, where + ".id", "must be lore.<category>.<subcategory>.<slug>, as its file is named");
@@ -949,6 +950,8 @@ KnowledgeFiles read_knowledge_files(const ContentPack& pack, std::span<const std
     n.belongs = p.belongs;
     no_hand_links(n, errors);
   }
+
+  read_book_files(pack, regions, errors, out);
 
   // References, once every file is read: an entry or a part, never a version (a `#` names a part).
   const char* const kNames = "]: names no entry or part of the library";

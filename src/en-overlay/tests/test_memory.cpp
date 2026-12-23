@@ -429,7 +429,7 @@ TEST_CASE("memory pages: through the space: greyed at the title, and the forget 
   CHECK(off["greyed"]["history.memories"] ==
         "They remember you is off, on Behaviour › Awareness. Turn it on, then load your character.");
   // Each page so greyed links to the setting's row, and no other does.
-  CHECK(off["settings"].size() == 5);
+  CHECK(off["settings"].size() == 6);
   for (const auto& [page, key] : off["settings"].items()) {
     CHECK(key == "features.memory");
     CHECK(off["greyed"][page] == off["greyed"]["history.memories"]);

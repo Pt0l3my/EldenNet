@@ -34,6 +34,11 @@ bool visible_to(const Event& ev, PersonaId persona) noexcept {
                      [&](const AudienceEntry& a) { return a.persona == persona; });
 }
 
+bool seen_by(const Event& ev, PersonaId persona) noexcept {
+  return std::any_of(ev.audience.begin(), ev.audience.end(),
+                     [&](const AudienceEntry& a) { return a.persona == persona && a.how != How::Overheard; });
+}
+
 InterruptSet kind_interrupts(const Event& ev) noexcept {
   if (std::holds_alternative<Engaged>(ev.kind)) {
     return ev.confidence >= 0.6f && ev.distance_m <= kInterruptEngagedM

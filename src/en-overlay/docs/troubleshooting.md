@@ -14,7 +14,8 @@ value that changes, such as the game's build, it is written ‹build› here.
    for a bug report.
 4. Without the menu, the log files are in `%APPDATA%\EldenNet\logs`: `eldennet.log` and `launcher.log`.
    GraceUI keeps its own log in the game's `GraceUI\user` folder: `graceui.log` for this session and
-   `graceui-previous.log` for the one before. Send them too when the menu or the dashboard went wrong.
+   `graceui-previous.log` for the one before. Send them too when the menu went wrong, in game or in your
+   browser.
 
 ## The banner in game
 
@@ -83,11 +84,11 @@ The State row, and the lamp at the top of the menu, read one of these words; the
 - **Inactive**: EldenNet stopped for this session. Why gives the banner's words: see
   [The banner in game](doc:troubleshooting#The banner in game).
 - **Observing**: EldenNet reads the game, but no model answers Conversation yet. Why reads "EldenNet reads the game.
-  NPCs speak once a model answers Conversation: AI › Providers says what is missing." Open AI › Providers: its Now
-  line says what is missing.
-- **Speaking, in part**: "NPCs speak, but part of the game EldenNet reads has stopped: System › Status says which."
-  Characters still talk. Restarting the game tries the stopped part again.
-- **Speaking**: "EldenNet reads the game, and NPCs speak." All is well.
+  Characters speak once a model answers Conversation: AI › Providers says what is missing." Open AI › Providers: its
+  Now line says what is missing.
+- **Speaking, in part**: "Characters speak, but part of the game EldenNet reads has stopped: System › Status says
+  which." Characters still talk. Restarting the game tries the stopped part again.
+- **Speaking**: "EldenNet reads the game, and characters speak." All is well.
 - **Dormant**: EldenNet waits, and Why says what for: "EldenNet pauses while you play with others online.", "At the
   title screen: EldenNet waits until a character is loaded.", "Loading: EldenNet waits for the world.", "EldenNet
   checks that this session is offline and solo." or "EldenNet missed a reading of the game and waits for the next."
@@ -134,8 +135,8 @@ Each AI page starts with a line that says what the AI can do now, and why.
 - **"Model calls wait while a co-op mod is loaded."**
 - **"Model calls wait until EldenNet has confirmed that this session is offline and solo."**
 - **"Your providers file has a problem, so EldenNet calls no model: System › Status says what."**
-- **"Conversation is ready: NPCs answer when you speak to them."** All is well.
-- **"NPCs speak once a model answers Conversation. The self-test checks your provider meanwhile."** None of the
+- **"Conversation is ready: characters answer when you speak to them."** All is well.
+- **"Characters speak once a model answers Conversation. The self-test checks your provider meanwhile."** None of the
   above, but no model has answered Conversation yet. Run the self-test on AI › Self-test.
 
 Each job's card on AI › Models shows its state: Ready, No model, No key yet, Failing (its provider refused its key, or
@@ -163,7 +164,7 @@ the model lists say what went wrong with a provider:
 
 ## Messages in a conversation
 
-- **"They have nothing to say to you."** This character is not one EldenNet voices. If you have met them,
+- **"They have nothing to say to you."** This is not a character who can talk with you yet. If you have met them,
   you can write who they are, on **Characters › Named NPCs**.
 - **"(‹name› will not speak with you)"**, **"(‹name› is asleep.)"** or **"(‹name› does not stir.)"** The character
   cannot talk to you just now.
@@ -186,15 +187,15 @@ the model lists say what went wrong with a provider:
 - **"Conversation paused: part of the game EldenNet reads stopped working."** See System › Status.
 - **"Conversation closed after a fault in EldenNet."** Keep the log for a bug report.
 
-When a reply cannot be had, the character's page shows "…" instead.
+When there is no reply to show, "…" stands in its place.
 
 ## When a character does not answer
 
 - The character must be one of those on Characters › Named NPCs.
-- You must be close: within 8 metres unless you changed `range.talk_m` in your settings file.
+- You must be close: within 8 metres, unless you changed **Talking distance** on Behaviour › Pacing.
 - Nothing dangerous may be near, and no game menu may be open.
 - Home's state must read Speaking, or Speaking, in part.
-- `features.chat` must not be false in your settings file.
+- **Talk with named characters** must be on, on Behaviour › Conversation.
 - Content packs must show your files as loaded: a refused file of yours can stop all of EldenNet's content loading.
 
 ## When somebody stays quiet
@@ -272,7 +273,7 @@ until an update arrives." **Launch anyway (EldenNet stays inactive)** starts the
 ### E06: the appid file could not be written
 
 "The launcher could not write steam_appid.txt into the game folder (‹reason›). Move the game to a folder you can write
-to, or see the install guide." The game's folder must be one your Windows user may write to.
+to." The game's folder must be one your Windows user may write to.
 
 ### E07: your save could not be backed up
 
@@ -292,14 +293,12 @@ the launcher again.
 ### E10: EldenNet could not be loaded
 
 "EldenNet could not be loaded into the game: the ‹step› step failed (code ‹code›). The game was closed again.
-Antivirus software sometimes blocks this step; see the install guide. Start the game without EldenNet instead?"
-**Start without EldenNet** starts the game with nothing loaded. If your antivirus software blocked the launcher, allow
-it in that software.
+Antivirus software sometimes blocks this step: allow the launcher in that software, then try again. Start the game
+without EldenNet instead?" **Start without EldenNet** starts the game with nothing loaded.
 
 ### E11: Proton
 
-"This launcher must run inside the game's Proton prefix. See the Proton notes in the install guide." This version does
-not cover Proton.
+"EldenNet does not run under Proton yet." It runs on Windows only in this version.
 
 ### E12: GraceUI is missing or damaged
 

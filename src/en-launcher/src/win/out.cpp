@@ -19,6 +19,8 @@ HANDLE g_out = nullptr;
 HANDLE g_log = INVALID_HANDLE_VALUE;
 SRWLOCK g_lock = SRWLOCK_INIT;
 std::uint64_t g_start_ms = 0;
+const char* g_who = "LAUNCHER";
+const char* g_file = "launcher";
 // The console's writer (WHY§290): its queue, the test hook, and the console input's mode as it was found.
 LineQueue* g_queue = nullptr;  // made once, never freed: the writer may still hold it at the process's end
 ConsoleHook g_hook;
@@ -33,7 +35,7 @@ void write_all(HANDLE h, const char* data, DWORD n) {
 
 std::string stamp_line(const char* text) {
   char line[256];
-  const int n = std::snprintf(line, sizeof line, "LAUNCHER %s t=%llu\n", text,
+  const int n = std::snprintf(line, sizeof line, "%s %s t=%llu\n", g_who, text,
                               static_cast<unsigned long long>(mono_ms() - g_start_ms));
   return std::string(line, n > 0 ? static_cast<std::size_t>(n) : 0);
 }
@@ -153,12 +155,17 @@ void close_output() {
   g_mode_saved = false;
 }
 
+void name_lines(const char* who, const char* file) {
+  g_who = who;
+  g_file = file;
+}
+
 void open_log(const fs::path& logs_dir) {
   std::error_code ec;
   fs::create_directories(logs_dir, ec);
-  const fs::path log = logs_dir / "launcher.log";
+  const fs::path log = logs_dir / (std::string(g_file) + ".log");
   if (fs::exists(log, ec) && fs::file_size(log, ec) > (1u << 20)) {
-    fs::rename(log, logs_dir / "launcher.1.log", ec);  // one older log is kept
+    fs::rename(log, logs_dir / (std::string(g_file) + ".1.log"), ec);  // one older log is kept
   }
   g_log = CreateFileW(log.c_str(), FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_ALWAYS,
                       FILE_ATTRIBUTE_NORMAL, nullptr);
@@ -166,7 +173,7 @@ void open_log(const fs::path& logs_dir) {
 
 void say(const char* fmt, ...) {
   char line[1536];
-  int n = std::snprintf(line, sizeof line, "LAUNCHER ");
+  int n = std::snprintf(line, sizeof line, "%s ", g_who);
   va_list args;
   va_start(args, fmt);
   const int m = std::vsnprintf(line + n, sizeof line - static_cast<std::size_t>(n) - 40, fmt, args);

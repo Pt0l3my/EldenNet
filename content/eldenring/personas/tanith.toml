@@ -87,7 +87,7 @@ spoiler = 2
 id = "in_the_hall"
 when = "true"
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q5), never rendered
-forbid = ["who her lord is, and what he has become", "what she does when he falls"]
+forbid = ["what her lord has become", "what she does when he falls"]
 at = "volcano_manor"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You sit in the manor's hall, a silent knight at your side, and receive newcomers, offering them a place in your house."

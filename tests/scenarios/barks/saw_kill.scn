@@ -1,0 +1,34 @@
+# A remark on a kill (NPC §9.2's saw_kill; §9.6), in the core mode, with the test persona bound by the talk scenarios'
+# overrides (row 81100, the eval's realm alone), S3's observer passed and the soldiers' own voice lines readable (a
+# living soldier near the keeper would hold its line else). The Tarnished fells a soldier 13 m from the keeper, who was
+# in no fight: once the fight is over the keeper says one line of its own, to no one. A kill 30 s later falls in its
+# 60 s, and a kill it does not see gives none. Our own positions and numbers.
+route saw-kill
+mode core
+seeds 3
+step 250
+end 140000
+content ../talk/overrides
+card godrick_soldier verified
+check s3.observer
+check s3.detector.card:godrick_soldier
+off idle
+model echo
+
+at 0      spawn player hp=1000/1000 pos=0,0,0
+at 0      place 61001
+at 0      spawn keeper param=81100 team=1 pos=0,0,6 hp=100/100 asleep=false
+at 0      spawn a card=godrick_soldier team=6 pos=8,0,-4 hp=300/300
+at 0      spawn b card=godrick_soldier team=6 pos=-12,0,10 hp=300/300
+at 0      spawn c card=godrick_soldier team=6 pos=0,0,-60 hp=300/300
+at 20000  hit player -> a dmg=100
+at 21000  kill a by=player
+at 50000  hit player -> b dmg=100
+at 51000  kill b by=player
+at 100000 hit player -> c dmg=100
+at 101000 kill c by=player
+
+expect count 2 KilledNear
+expect line trigger=saw_kill speaker=keeper has=just_killed_a_castle_soldier count 1
+expect no line trigger=saw_victory
+expect lines gap 2500

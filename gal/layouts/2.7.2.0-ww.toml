@@ -590,6 +590,10 @@ copy_size = 0x800
 status = "lead"
 [class.player_character.fields]
 locked_on = { off = 0x6B0, ty = "handle", group = "combat", status = "confirmed" }
+# LEADS of the tapes of rounds 38 and 40: the place in the player's own map (motion.pos less the shift of the world's
+# origin, in every look at rest), and beside it the map's number, the block's in every look.
+map_pos = { off = 0x6C0, ty = "vec3f", group = "player" }
+map_id = { off = 0x6D0, ty = "u32", group = "player" }
 ride_state = { off = 0x7C8, ty = "u32", group = "player", status = "confirmed" }
 
 [class.character_parts]
@@ -602,17 +606,30 @@ motion = { off = 0x68, ty = "ptr", group = "world", status = "confirmed" }
 # part, as the tape numbers the parts, which names whom the character speaks to (the class `speech`, below).
 speech = { off = 0x50, ty = "ptr", group = "world", status = "confirmed" }
 # LEADS from package 50's third job (a hit taken, a backstab): the second part, where a number went from nothing to
-# one at each hit taken, and the eighteenth, which named the victim while a backstab ran. The combat group stays
-# off: what it needs besides is not in this table.
+# one at each hit taken, and the eighteenth, which named the victim while a backstab ran.
 reaction = { off = 0x8, ty = "ptr", group = "combat" }
 grip = { off = 0x88, ty = "ptr", group = "combat" }
 
-# LEAD, as above: the kind of the hit taken, by the look of it.
+# LEAD, as above. By the tapes of rounds 38 and 39 the number is one for as long as the player reels from a hit (each
+# of eleven hits, half a second to four seconds long, whoever struck), and nothing otherwise: no kind of a hit, so it
+# has a name of its own (Engine's K446), and the older name, recv_dmg_type, has no place.
 [class.reaction]
 copy_size = 0x40
 status = "lead"
 [class.reaction.fields]
-recv_dmg_type = { off = 0x30, ty = "i32", group = "combat" }
+reels = { off = 0x30, ty = "i32", group = "combat" }
+
+# LEADS of round 39's tape: the part leads to an object that holds the throw's state: 1, 3 and 5 in turn while the
+# player's backstab ran, nothing in every other look of ten minutes.
+[class.grip]
+copy_size = 0x40
+status = "lead"
+fields = { node = { off = 0x10, ty = "ptr", group = "combat" } }
+
+[class.grip_node]
+copy_size = 0x80
+status = "lead"
+fields = { throw_state = { off = 0x68, ty = "i32", group = "combat" } }
 
 [class.vitals]
 copy_size = 0x160
@@ -744,7 +761,9 @@ copy_size = 0x58
 status = "lead"
 [class.view.fields]
 matrix = { off = 0x10, ty = "mat4f", group = "camera", status = "confirmed" }
-fov = { off = 0x50, ty = "f32", group = "camera" }
+# CONFIRMED by the tapes of rounds 38 and 40 against who was on the screen (7,200 places of characters near): the
+# whole angle from the lower edge to the upper, in radians, followed as it changed in a fight; and no width's angle.
+fov = { off = 0x50, ty = "f32", group = "camera", status = "confirmed" }
 
 # The open kinds' bits (menus.open_kinds), by our own names, as the twenty-fourth to twenty-sixth rounds saw them:
 # modal 0x4 (something over the menus takes the input: a prompt, or with held), main 0x10 (the game's own menu in
@@ -810,9 +829,10 @@ name = { off = 0x9C, ty = "utf16[16]", group = "player" }
 body = { off = 0xBE, ty = "u8", group = "player", status = "confirmed" }
 archetype = { off = 0xBF, ty = "u8", group = "player", status = "confirmed" }
 keepsake = { off = 0xC3, ty = "u8", group = "player", status = "confirmed" }
-# LEADS from round 39: which of its three slots each hand uses (0 to 2). Each changed at the owner's two presses alone.
-left_slot = { off = 0x328, ty = "u32", far = true, group = "player" }
-right_slot = { off = 0x32C, ty = "u32", far = true, group = "player" }
+# Which of its three slots each hand uses (0 to 2): each changed at the owner's two presses alone (round 39), and
+# EldenNet's own reader saw it change with its own hand's switch and back (round 40): CONFIRMED.
+left_slot = { off = 0x328, ty = "u32", far = true, group = "player", status = "confirmed" }
+right_slot = { off = 0x32C, ty = "u32", far = true, group = "player", status = "confirmed" }
 gear = { off = 0x398, ty = "array", far = true, elem = "item_id", len = 22, stride = 4, group = "player", status = "confirmed" }
 
 [class.item_id]
@@ -861,9 +881,10 @@ record = { off = 0x40, ty = "ptr", group = "ui", status = "confirmed" }
 # within a talk (WHY§1307). line: an id of the line while it is spoken, else all ones; not a count: within one
 # conversation the ids go by one from a round number, and the same character's other conversation starts from
 # another round number of the same family (WHY§1306); round 39 read the two through four more lines of one talk. fade: one to nothing in about a second after a talk.
-# player_struck_by, a LEAD from round 39 and package 50's tape: who struck the player last, a handle. It changed at the
-# moment of the hit whenever another foe struck (nine of nine, six loads), held until the next load, and read all ones
-# or nothing before. A second hit by the same foe does not show in it.
+# player_struck_by: who struck the player last, a handle. It changed at the moment of the hit whenever another foe
+# struck (nine of nine, six loads), held until the next load, and read all ones or nothing before. A second hit by the
+# same foe does not show in it: it says who, never when. CONFIRMED by round 40, where EldenNet's own reader saw it name
+# the striker in the look in which the health fell, and the great foe at its first hit.
 [class.talk_record]
 copy_size = 0
 status = "lead"
@@ -872,7 +893,7 @@ speaker = { off = 0x4C0, ty = "handle", far = true, group = "ui", status = "conf
 last_speaker = { off = 0x4C8, ty = "handle", far = true, group = "ui", status = "confirmed" }
 line = { off = 0x4D0, ty = "u32", far = true, group = "ui", status = "confirmed" }
 fade = { off = 0x4E0, ty = "f32", far = true, group = "ui", status = "confirmed" }
-player_struck_by = { off = 0x508, ty = "handle", far = true, group = "combat" }
+player_struck_by = { off = 0x508, ty = "handle", far = true, group = "combat", status = "confirmed" }
 
 # The offer to talk. offer_kind: the kind of act offered (a talk's, and another at a body a quest leaves), all
 # ones when none; offer_shown: one while the offer is on screen, else nothing; at_hand: the character the offer is
@@ -899,12 +920,15 @@ status = "lead"
 [class.speech.fields]
 spoken_to = { off = 0x28, ty = "handle", group = "world", status = "confirmed" }
 
-# LEADS from packages 50 and 51 (the tables' survey, beside which package 52 has EldenNet's own reader prove them): the
-# game's two stores of tables. THE TABLES OF NUMBERS: a list in the store itself, 194 entries, of which 192 lead to a
+# The game's two stores of tables, from the surveys of packages 50 to 52. THE TABLES OF NUMBERS, CONFIRMED by round 40
+# (EldenNet's own reader proved them in both jobs, beside a survey that shares no code with it): a list in the store itself, 194 entries, of which 192 lead to a
 # table's block, one pointer in each of the two objects on the way. A block says how many rows it has, where their data
 # begin and where they end (nine of nine sampled); a reference's second number is the row's place in the block. The
-# kinds of character are the seventh entry: its count of rows and their size are its proof, until its own name's mark is
-# read (Engine's K351, K358). `type`: the second word that says where the rows end, where the name is thought to stand.
+# kinds of character are the seventh entry: its count of rows, their size and the mark of its own name are its proof
+# (Engine's K351, K358). `type`: where that name stands, right behind the rows, by 181 of the 192 tables; the mark is
+# 32 bits of FNV-1a over its letters, alike in both of round 40's surveys. name_id: the number of the kind's name, 0 or
+# less for none; a LEAD from round 40's search (of 7,045 rows, 6,326 with none and 699 with one that has a text), which
+# package 53 has EldenNet's own reader read.
 [class.param_store]
 copy_size = 0x90
 status = "lead"
@@ -914,17 +938,17 @@ status = "lead"
 copy_size = 0x40
 status = "lead"
 [class.param_table.fields]
-row_count = { off = 0xA, ty = "u16", group = "params" }
-data_off = { off = 0x30, ty = "u32", group = "params" }
-data_end = { off = 0x0, ty = "u32", group = "params" }
-type = { off = 0x10, ty = "u64", group = "params" }
+row_count = { off = 0xA, ty = "u16", group = "params", status = "confirmed" }
+data_off = { off = 0x30, ty = "u32", group = "params", status = "confirmed" }
+data_end = { off = 0x0, ty = "u32", group = "params", status = "confirmed" }
+type = { off = 0x10, ty = "u32", group = "params" }
 
 [class.param_row]
 stride = 0x18
 status = "lead"
 [class.param_row.fields]
-id = { off = 0x0, ty = "u32", group = "params" }
-data = { off = 0x8, ty = "u64", group = "params" }
+id = { off = 0x0, ty = "u32", group = "params", status = "confirmed" }
+data = { off = 0x8, ty = "u64", group = "params", status = "confirmed" }
 
 [param_list]
 off = 0x88
@@ -932,14 +956,15 @@ step = 0x48
 len = 194
 hops = [0x80, 0x80]
 refs_off = 0x40
-status = "lead"
+status = "confirmed"
 
 [param.NpcParam]
 slot = 6
 rows = 7045
 row_size = 736
+type_mark = 0xF6DAC4C0
 status = "lead"
-fields = {}
+fields = { name_id = { off = 0xC, ty = "i32" } }
 
 # THE TABLES OF TEXT (Engine's K387): the store's word leads to a list of one, whose
 # entry is the list of 512 tables; every place a table gives is an address. The header and the groups were alike in the

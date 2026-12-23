@@ -81,6 +81,7 @@
 #include "en/core/speak.hpp"
 #include "en/core/triggers.hpp"
 #include "en/core/unasked.hpp"
+#include "en/core/witnessed.hpp"
 #include "en/proto/llm.hpp"
 #include "en/proto/ui.hpp"
 
@@ -96,6 +97,17 @@ inline constexpr Mono kOwnDrawMs = 4000;                    // from publishing t
 inline constexpr Mono kAnswerExpiryMs = 8000;               // an answer's life from the line it answers (DESIGN §5.4)
 
 // What the core answers.
+// How an own line's answer is read (finish(), and the eval's sets of unasked lines): the names that are the speaker's
+// own, the lint's lists and the line's words.
+struct OwnReading {
+  std::vector<std::string> self;       // the shown name and the profile's
+  std::vector<std::string> names;      // those, and the persona's ways to address the Tarnished
+  std::vector<std::string> tics;
+  std::vector<std::uint8_t> tic_max;
+  std::uint16_t words = 0;             // min(20, reply_words_max)
+};
+[[nodiscard]] OwnReading own_reading(const Persona& p, std::string_view shown_name);
+
 struct OwnHost {
   // MEM §12.14's beckons(P, now) for persona P: its stage's id and beckon, when its stage waits on the Tarnished.
   std::function<std::optional<Beckon>(std::size_t persona)> beckon;
@@ -122,6 +134,7 @@ struct OwnIn {
   Mono decisions_bound_ms = 0;
   std::span<const ContentFile> decision_prompts;
   const Heard* heard = nullptr;  // the heard lines (NPC §9.8): each an `answer`'s moment once
+  const Deeds* deeds = nullptr;  // the kills and great foes' falls seen (NPC §9.2): each a remark's moment once
   // The light check's keys (O224), by persona; null while features.light_check is off. A live line that holds a key its
   // prompt holds no form of is a hard hit: in its first sentence the seed, later the line ends before it.
   const LightList* light = nullptr;
@@ -150,7 +163,7 @@ struct OwnSaid {
   std::string key;  // the spoken key: "greet_player", "stage_talk:<stage>", "autonomy", a bark's trigger id
   std::string text;
   bool to_tarnished = false;
-  std::optional<augur::ActorRef> to_npc;  // an answer's or a greeting's NPC addressee
+  std::optional<augur::ActorRef> to_npc;  // an answer's, a greeting's or a remark's NPC addressee
   bool seed = false;
   Mono at = 0;
 
@@ -208,17 +221,29 @@ class OwnLines {
     std::uint32_t view = 0;
     std::shared_ptr<const LightKeys> light;  // the keys its prompt left live (light_for); null: none
     bool to_player = false;                 // a page to the Tarnished; else a label and a feed line
-    std::optional<augur::ActorRef> to_npc;  // an answer's or a greeting's NPC addressee
-    Mono expires = 0;  // an answer's: 8 s after the line it answers; a greeting's: 8 s after the arrival (0: 30 s alone)
+    std::optional<augur::ActorRef> to_npc;  // an answer's, a greeting's or a remark's NPC addressee
+    // An answer's: 8 s after the line it answers; a greeting's or a remark's: its row's expiry_s after the arrival or
+    // the deed (0: the 30 s alone).
+    Mono expires = 0;
   };
   // An answer's aim (NPC §9.2, §9.8): the line it answers and the pair's addressee, the Tarnished or an NPC; a greeting's
-  // (greet_npc): the persona greeted and the time the two came near.
+  // (greet_npc): the persona greeted and the time the two came near; a remark's: the deed and whom it is said to, no one
+  // by its rule.
   struct Aim {
     const HeardLine* heard = nullptr;  // an answer's
     bool to_player = false;
     const BarkActor* to = nullptr;
     std::string to_name;  // as block 9 names it: "the Tarnished", a persona's name, a card's label after its article
-    Mono at = 0;          // a greeting's arrival
+    Mono at = 0;          // a greeting's arrival, or when the deed was seen
+    const Deed* deed = nullptr;  // a remark's
+  };
+  // A legal pair of a moment (NPC §9.2): a speaker with one addressee every check admits, in the order of the rules.
+  struct Pair {
+    const BarkActor* a = nullptr;
+    Aim aim;
+    int order = 0;         // 0 the motive's own addressee, 1 the Tarnished, 2 another NPC
+    float dist = 0;        // for another NPC, its distance from the speaker
+    std::size_t rank = 0;  // the speaker's place, nearest first
   };
   struct Track {
     bool in_ring = false;
@@ -236,7 +261,7 @@ class OwnLines {
       std::string key;
       proto::ChrHandle speaker;
       OwnMotive motive = OwnMotive::GreetPlayer;
-      bool to_player = true;  // an answer's addressee: the Tarnished, or the NPC `to`
+      bool to_player = true;  // the addressee: the Tarnished, or the NPC `to`, or no one (a remark's)
       proto::ChrHandle to;
     };
     proto::RequestId request = 0;
@@ -246,6 +271,7 @@ class OwnLines {
     std::string rule;
     OwnMotive motive = OwnMotive::GreetPlayer;
     std::optional<HeardLine> heard;  // an answer's moment: the line, kept past the ring's 6 s
+    std::optional<Deed> deed;        // a remark's moment
   };
   // What a request for motive m by persona a would be, its checks made without reserving: none where one fails. A
   // gate's or a pacing rule's refusal goes in `no`; out of reach, or nothing to say, is no refusal.
@@ -254,9 +280,13 @@ class OwnLines {
     std::string key, stage, beckon, pace_key;
     PaceRequest pace;
   };
-  // A greeting and quest business go to the Tarnished; autonomy to no one; an answer by its aim; greet_npc to its NPC.
+  // A greeting and quest business go to the Tarnished; autonomy to no one; an answer and a remark on a deed by their
+  // aim; greet_npc to its NPC.
   [[nodiscard]] static bool to_tarnished(OwnMotive m) noexcept {
     return m == OwnMotive::StageTalk || m == OwnMotive::GreetPlayer;
+  }
+  [[nodiscard]] static bool on_deed(OwnMotive m) noexcept {
+    return m == OwnMotive::SawKill || m == OwnMotive::SawVictory;
   }
   [[nodiscard]] std::optional<Prepared> prepare(const BarkActor& a, OwnMotive m, const BarkWorld& w,
                                                const BarkContext& ctx, const OwnIn& in, const Triggers& triggers,
@@ -270,6 +300,18 @@ class OwnLines {
   // NPC §9.8: the heard lines not yet taken as moments, each answered by its rules, or put to the decision.
   void answers(const OwnIn& in, const BarkWorld& w, const BarkContext& ctx, const Triggers& triggers,
                const Directory& personas, Pacer& pacer, OwnOut& out);
+  // NPC §9.2: the deeds not yet remarked on, a great foe's fall before a kill and the newest first, each by its rules,
+  // or put to the decision.
+  void remarks(const OwnIn& in, const BarkWorld& w, const BarkContext& ctx, const Triggers& triggers,
+               const Directory& personas, Pacer& pacer, OwnOut& out);
+  // The pairs in §9.2's order, at most 11.
+  static void in_order(std::vector<Pair>& pairs);
+  // The pairs put to the decision under one label per NPC: the speakers first, then `heard` (an answer's heard speaker)
+  // and the other addressees, each with its public summary; `moment` says what happened, in our words, by the labels.
+  using LabelOf = std::function<std::string(const BarkActor&)>;
+  void put(const std::vector<Pair>& pairs, OwnMotive m, const BarkActor* heard,
+           const std::function<std::string(const LabelOf&)>& moment, Deciding d, const BarkWorld& w, const OwnIn& in,
+           const Directory& personas, OwnOut& out);
   // NPC §9.8: the arrivals not yet greeted, each X to Y, else Y to X.
   void greetings(const OwnIn& in, const BarkWorld& w, const BarkContext& ctx, const Triggers& triggers,
                  const Directory& personas, Pacer& pacer, OwnOut& out);
@@ -298,6 +340,7 @@ class OwnLines {
   std::uint32_t next_view_ = 0;
   std::map<std::size_t, std::uint32_t> seeds_used_;  // each persona's seed rotation
   std::set<augur::EventId> heard_seen_;              // heard lines taken as moments, while in the ring
+  std::set<augur::EventId> deeds_seen_;              // deeds taken as moments, while in theirs
   std::vector<std::pair<proto::BarkView, Mono>> after_;  // released lines' labels, each until its feed's 4 s
   std::vector<Arrival> arrivals_;                         // greet_npc's moments, oldest first
 };

@@ -28,6 +28,7 @@
 #include "en/augur/words.hpp"
 #include "en/gal/guarded.hpp"
 #include "en/gal/sys_boot.hpp"
+#include "en/overlay/encyclopedia.hpp"
 #include "en/overlay/overlay.hpp"
 #include "en/overlay/space.hpp"
 #include "en/overlay/world.hpp"
@@ -62,6 +63,9 @@ struct OverlayLink {
   // The journey's pictures: each answer of capture's but ok and busy, and each end but ok, logged once a session.
   std::uint32_t capture_told = 0;  // a bit by GraceUiStatus
   std::uint32_t ended_told = 0;    // a bit by GRACEUI_CAPTURE_*
+  // The browser view as last looked at (overlay_served): once a second, a change logged.
+  std::uint64_t served_ms = 0;
+  en::overlay::Overlay::Served served;
 };
 
 // journey.pictures' bounds in settings.toml are the rules' own (pictures.hpp).
@@ -287,6 +291,7 @@ SpaceState& space_state(const Shell& s) {
     g_space->file = s.settings;
     g_space->file_read = !s.settings_refused;
     sp.set_setup_done(s.settings.setup_done);
+    sp.set_book_whole(s.settings.book_whole);
     g_space->chat = s.settings.chat;
   }
   return *g_space;
@@ -603,7 +608,8 @@ bool apply_edit(Shell& s, SpaceState& st, const en::shell::SettingsEdit& e, bool
     }
     s.pictures.set_limit(static_cast<std::uint32_t>(e.number));
   }
-  const bool now_key = e.key == "debug.log_level" || e.key == "journey.pictures" || e.key == en::overlay::kSetupDone;
+  const bool now_key = e.key == "debug.log_level" || e.key == "journey.pictures" ||
+                       e.key == en::overlay::kSetupDone || e.key == en::overlay::kBookWhole;
   said(now_key ? "now" : "next_launch");
   return true;
 }
@@ -684,6 +690,7 @@ void take_config(Shell& s, SpaceState& st) {
     }
     st.file = now.settings;
     st.file_read = true;
+    if (!st.edits.count(std::string(en::overlay::kBookWhole))) st.space.set_book_whole(now.settings.book_whole);
   }
   if (taken != 0 || now.refused || was_refused) {
     log(Line("settings_again").flag("refused", now.refused).num("taken", taken),
@@ -1152,6 +1159,34 @@ std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel&
 }
 
 en::overlay::Space* overlay_space() noexcept { return g_space != nullptr ? &g_space->space : nullptr; }
+
+void overlay_served(Shell& s, std::uint64_t now) noexcept {
+  OverlayLink* link = s.overlay.load(std::memory_order_acquire);
+  if (link == nullptr || (link->served_ms != 0 && now - link->served_ms < 1000)) return;
+  link->served_ms = now;
+  const en::overlay::Overlay::Served v = link->lost ? en::overlay::Overlay::Served{} : link->overlay->served();
+  if (v.port != link->served.port) log(Line("served").num("port", v.port).num("tabs", v.tabs));
+  link->served = v;
+  if (s.host != nullptr) {
+    s.host->tabs.store(v.tabs, std::memory_order_release);
+    s.host->port.store(v.port, std::memory_order_release);
+  } else {
+    block::dashboard(v.port, v.tabs);
+  }
+}
+
+void overlay_stop(Shell& s, std::uint64_t now) noexcept {
+  if (g_space != nullptr && g_space->unwritten) {
+    g_space->changed_ms = 0;  // written now, without the quiet wait
+    flush_settings(*g_space, now);
+  }
+  OverlayLink* link = s.overlay.load(std::memory_order_acquire);
+  if (link == nullptr || link->lost) return;
+  const GraceUiStatus st = link->overlay->stop_serving();
+  link->lost = true;
+  link->served_ms = 0;  // and the next look says that nothing is served
+  log(Line("served").word("what", "stopped").num("status", st), st == GRACEUI_OK ? LogLevel::Info : LogLevel::Warn);
+}
 
 HANDLE overlay_wake(Shell& s) noexcept {
   OverlayLink* link = s.overlay.load(std::memory_order_acquire);

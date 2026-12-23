@@ -583,6 +583,21 @@ TEST_CASE("settings: where the player left the chat box, settings.toml's alone (
   CHECK(kChatAttachY[back.settings.chat.attach_y] == "free");
 }
 
+TEST_CASE("settings: encyclopedia.whole, the whole book's switch: read, refused when it is no boolean, and written") {
+  CHECK_FALSE(Settings{}.book_whole);
+  const LoadedSettings s = parse_settings("schema = 2\n[encyclopedia]\nwhole = true\n", false);
+  CHECK_FALSE(s.refused);
+  CHECK(s.settings.book_whole);
+  for (const char* bad : {"[encyclopedia]\nwhole = \"yes\"\n", "[encyclopedia]\nopen = true\n", "encyclopedia = true\n"}) {
+    INFO(bad);
+    CHECK(parse_settings(bad, false).refused);
+  }
+  const SettingsEdit on{"encyclopedia.whole", false, true, {}, false, 0};
+  const EditedSettings e = edit_settings("schema = 2\n[chat]\nwidth = 50\n", {on}, false);
+  REQUIRE(e.ok);
+  CHECK(parse_settings(e.text, false).settings.book_whole);
+}
+
 TEST_CASE("settings: setup.done, First light's mark: read, refused when it is no boolean, and written beside the rest") {
   CHECK_FALSE(Settings{}.setup_done);
   const LoadedSettings s = parse_settings("schema = 2\n[setup]\ndone = true\n", false);

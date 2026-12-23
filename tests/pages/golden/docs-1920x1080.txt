@@ -71,47 +71,70 @@ segment ink.faint      36, 266    2x1    r1 w2 v
 segment ink.faint      34, 265    1x2    r1 w2 v
 text    ink.mute       68, 245   74x30   glyphs 7 "History"
 line    rule           30, 285  240x1   
-segment ink.faint      33, 305    3x0    w2 v
-segment ink.faint      40, 305   10x0    w2 v
-segment ink.faint      33, 310   10x0    w2 v
-segment ink.faint      48, 310    3x0    w2 v
-segment ink.faint      33, 316    5x0    w2 v
-segment ink.faint      43, 316    8x0    w2 v
-stroke  ink.faint      34, 302    7x7    r3 w2
-stroke  ink.faint      42, 307    7x7    r3 w2
-stroke  ink.faint      37, 312    7x7    r3 w2
-text    ink.mute       68, 295   96x30   glyphs 9 "Behaviour"
+segment ink.faint      38, 305    8x0    w2 v
+segment ink.faint      37, 305    1x12   w2 ^
+segment ink.faint      45, 305    1x12   w2 v
+segment ink.faint      36, 317   10x0    w2 v
+segment ink.faint      38, 319    6x0    w2 v
+segment ink.faint      42, 309    1x3    w2 v
+segment ink.faint      42, 312    1x3    r1 w2 ^
+segment ink.faint      40, 312    1x3    r1 w2 v
+segment ink.faint      40, 309    1x3    r1 w2 ^
+segment ink.faint      39, 303    0x1    w2 ^
+segment ink.faint      39, 303    0x1    r1 w2 ^
+segment ink.faint      39, 302    0x1    r1 w2 ^
+segment ink.faint      40, 302    1x0    r1 w2 ^
+segment ink.faint      40, 302    1x0    r1 w2 ^
+segment ink.faint      41, 302    1x0    r1 w2 ^
+segment ink.faint      42, 302    1x0    r1 w2 v
+segment ink.faint      42, 302    1x0    r1 w2 v
+segment ink.faint      43, 302    1x0    r1 w2 v
+segment ink.faint      43, 302    0x1    r1 w2 v
+segment ink.faint      44, 303    0x1    r1 w2 v
+segment ink.faint      44, 303    0x1    r1 w2 v
+text    ink.mute       68, 295  128x30   glyphs 12 "Encyclopedia"
 line    rule           30, 335  240x1   
-segment ink.faint      33, 360    4x0    w2 v
-segment ink.faint      37, 354    3x6    r1 w2 ^
-segment ink.faint      40, 354    4x13   r1 w2 v
-segment ink.faint      43, 360    3x6    r1 w2 ^
-segment ink.faint      46, 360    4x0    r1 w2 v
-text    ink.mute       68, 345   64x30   glyphs 6 "System"
+segment ink.faint      33, 355    3x0    w2 v
+segment ink.faint      40, 355   10x0    w2 v
+segment ink.faint      33, 360   10x0    w2 v
+segment ink.faint      48, 360    3x0    w2 v
+segment ink.faint      33, 366    5x0    w2 v
+segment ink.faint      43, 366    8x0    w2 v
+stroke  ink.faint      34, 352    7x7    r3 w2
+stroke  ink.faint      42, 357    7x7    r3 w2
+stroke  ink.faint      37, 362    7x7    r3 w2
+text    ink.mute       68, 345   96x30   glyphs 9 "Behaviour"
 line    rule           30, 385  240x1   
-segment ink.faint      34, 410    8x8    w2 ^
-segment ink.faint      47, 407    3x0    w2 v
-segment ink.faint      45, 405    1x1    r1 w2 v
-segment ink.faint      45, 402    0x3    r1 w2 ^
-segment ink.faint      50, 407    0x1    w2 ^
-segment ink.faint      49, 408    0x1    r1 w2 ^
-segment ink.faint      48, 409    1x1    r1 w2 ^
-segment ink.faint      48, 410    1x1    r1 w2 ^
-segment ink.faint      46, 411    1x0    r1 w2 ^
-segment ink.faint      45, 411    1x0    r1 w2 ^
-segment ink.faint      44, 411    1x0    r1 w2 v
-segment ink.faint      43, 411    1x0    r1 w2 v
-segment ink.faint      42, 410    1x1    r1 w2 v
-segment ink.faint      41, 409    1x1    r1 w2 v
-segment ink.faint      41, 408    0x1    r1 w2 v
-segment ink.faint      41, 407    0x1    r1 w2 v
-segment ink.faint      41, 406    0x1    r1 w2 ^
-segment ink.faint      41, 404    0x1    r1 w2 ^
-segment ink.faint      41, 404    1x1    r1 w2 ^
-segment ink.faint      42, 403    1x1    r1 w2 ^
-segment ink.faint      43, 402    1x0    r1 w2 ^
-segment ink.faint      44, 402    1x0    r1 w2 ^
-text    ink.mute       68, 395   53x30   glyphs 5 "Tools"
+segment ink.faint      33, 410    4x0    w2 v
+segment ink.faint      37, 404    3x6    r1 w2 ^
+segment ink.faint      40, 404    4x13   r1 w2 v
+segment ink.faint      43, 410    3x6    r1 w2 ^
+segment ink.faint      46, 410    4x0    r1 w2 v
+text    ink.mute       68, 395   64x30   glyphs 6 "System"
+line    rule           30, 435  240x1   
+segment ink.faint      34, 460    8x8    w2 ^
+segment ink.faint      47, 457    3x0    w2 v
+segment ink.faint      45, 455    1x1    r1 w2 v
+segment ink.faint      45, 452    0x3    r1 w2 ^
+segment ink.faint      50, 457    0x1    w2 ^
+segment ink.faint      49, 458    0x1    r1 w2 ^
+segment ink.faint      48, 459    1x1    r1 w2 ^
+segment ink.faint      48, 460    1x1    r1 w2 ^
+segment ink.faint      46, 461    1x0    r1 w2 ^
+segment ink.faint      45, 461    1x0    r1 w2 ^
+segment ink.faint      44, 461    1x0    r1 w2 v
+segment ink.faint      43, 461    1x0    r1 w2 v
+segment ink.faint      42, 460    1x1    r1 w2 v
+segment ink.faint      41, 459    1x1    r1 w2 v
+segment ink.faint      41, 458    0x1    r1 w2 v
+segment ink.faint      41, 457    0x1    r1 w2 v
+segment ink.faint      41, 456    0x1    r1 w2 ^
+segment ink.faint      41, 454    0x1    r1 w2 ^
+segment ink.faint      41, 454    1x1    r1 w2 ^
+segment ink.faint      42, 453    1x1    r1 w2 ^
+segment ink.faint      43, 452    1x0    r1 w2 ^
+segment ink.faint      44, 452    1x0    r1 w2 ^
+text    ink.mute       68, 445   53x30   glyphs 5 "Tools"
 line    rule           30, 900  240x1   
 segment ink.faint      49, 926    3x0    w2 v
 segment ink.faint      46, 930    2x2    w2 v
@@ -156,105 +179,109 @@ text    ink.hi        340,  86   80x45   clip1 glyphs 4 "Docs"
 text    ink.mute      340, 136  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201  524x810  r5 clip1
-stroke  rule          340, 201  524x810  r5 w1 clip1
+fill    ground.2      340, 201  524x804  r5 clip1
+stroke  rule          340, 201  524x804  r5 w1 clip1
 text    gold          365, 221   86x20   clip1 glyphs 9 "Documents"
 fill    ground.well   365, 251  275x35   r3 clip1
 stroke  edge          365, 251  275x35   r3 w1 clip1
 text    ink.faint     378, 256  127x25   clip1 glyphs 13 "Find a document"
-fill    tint.select   350, 296  504x70   clip1
-fill    gold          350, 296    3x70   clip1
-text    gold.hi       365, 305  141x28   clip1 glyphs 14 "Getting started"
-text    ink.mute      365, 332  472x25   clip1 glyphs 44 "What this version does · What it does not do yet · What you need · Your first conversation · If something goes wrong · See also"
-text    ink.hi        365, 375  469x28   clip1 glyphs 44 "Installing and starting EldenNet, and updating GraceUI"
-text    ink.mute      365, 402  472x25   clip1 glyphs 46 "What is in the download · Installing · Starting the game · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also"
-text    ink.hi        365, 445  272x28   clip1 glyphs 24 "What is sent to your provider"
-text    ink.mute      365, 472  472x25   clip1 glyphs 46 "Where your provider can be · When EldenNet calls a model · What a conversation sends · What quick lines, prepared lines and decisions send · What a memory sends · What a profile draft sends · What the self-test and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also"
-text    ink.hi        365, 515   66x28   clip1 glyphs 7 "Privacy"
-text    ink.mute      365, 542  472x25   clip1 glyphs 45 "What EldenNet keeps on this PC · The logs · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also"
-text    ink.hi        365, 585  309x28   clip1 glyphs 29 "Spoilers: how EldenNet keeps them"
-text    ink.mute      365, 612  472x25   clip1 glyphs 46 "Each character knows what they would know · What the model may know · On the pages · No spoiler setting · See also"
-text    ink.hi        365, 655  112x28   clip1 glyphs 10 "Keys and pad"
-text    ink.mute      365, 682  472x25   clip1 glyphs 45 "The defaults · Talking to a character · Calling out · In GraceUI's menu · Changing a key · See also"
-text    ink.hi        365, 725  141x28   clip1 glyphs 15 "Troubleshooting"
-text    ink.mute      365, 752  472x25   clip1 glyphs 44 "Where to look first · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · Home's state · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also"
-text    ink.hi        365, 795  141x28   clip1 glyphs 14 "Writing content"
-text    ink.mute      365, 822  472x25   clip1 glyphs 46 "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · A character of your own · Yourself, as others see you · By hand · Turning content off · What characters know · Writing well · Not in this version · See also"
-text    ink.hi        365, 865  188x28   clip1 glyphs 18 "Licences and credits"
-text    ink.mute      365, 892  472x25   clip1 glyphs 47 "EldenNet · What EldenNet contains · GraceUI · Design credit · The game · AI assistance · See also"
-text    ink.hi        365, 935   47x28   clip1 glyphs 5 "About"
-text    ink.mute      365, 962  186x25   clip1 glyphs 18 "The project · See also"
+fill    tint.select   350, 296  504x70   clip2
+fill    gold          350, 296    3x70   clip2
+text    gold.hi       365, 305  141x28   clip2 glyphs 14 "Getting started"
+text    ink.mute      365, 332  472x25   clip2 glyphs 44 "What this version does · What it does not do yet · What you need · Your first conversation · If something goes wrong · See also"
+text    ink.hi        365, 375  469x28   clip2 glyphs 44 "Installing and starting EldenNet, and updating GraceUI"
+text    ink.mute      365, 402  472x25   clip2 glyphs 46 "What is in the download · Installing · Starting the game · The menu with the game closed · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also"
+text    ink.hi        365, 445  272x28   clip2 glyphs 24 "What is sent to your provider"
+text    ink.mute      365, 472  472x25   clip2 glyphs 46 "Where your provider can be · When EldenNet calls a model · What a conversation sends · What quick lines, prepared lines and decisions send · What a memory sends · What a profile draft sends · What the self-test and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also"
+text    ink.hi        365, 515   66x28   clip2 glyphs 7 "Privacy"
+text    ink.mute      365, 542  472x25   clip2 glyphs 45 "What EldenNet keeps on this PC · The logs · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also"
+text    ink.hi        365, 585  309x28   clip2 glyphs 29 "Spoilers: how EldenNet keeps them"
+text    ink.mute      365, 612  472x25   clip2 glyphs 46 "Each character knows what they would know · What the model may know · On the pages · No spoiler setting · See also"
+text    ink.hi        365, 655  112x28   clip2 glyphs 10 "Keys and pad"
+text    ink.mute      365, 682  472x25   clip2 glyphs 45 "The defaults · Talking to a character · Calling out · In GraceUI's menu · Changing a key · See also"
+text    ink.hi        365, 725  141x28   clip2 glyphs 15 "Troubleshooting"
+text    ink.mute      365, 752  472x25   clip2 glyphs 44 "Where to look first · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · Home's state · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also"
+text    ink.hi        365, 795  244x28   clip2 glyphs 23 "Writing your own character"
+text    ink.mute      365, 822  472x25   clip2 glyphs 44 "Before you write · The fields · Who they are · What anyone sees of them · What others call them · How others speak of them · What they are like · The rhythm of their speech · The words they choose · How they speak · Your notes on how they speak · What they know · What they like to talk about · Longest reply, in words · Then talk with them · What often goes wrong · Good manners · See also"
+text    ink.hi        365, 865  141x28   clip2 glyphs 14 "Writing content"
+text    ink.mute      365, 892  472x25   clip2 glyphs 46 "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · A character of your own · Yourself, as others see you · By hand · Turning content off · What characters know · Writing well · Not in this version · See also"
+text    ink.hi        365, 935  188x28   clip2 glyphs 18 "Licences and credits"
+text    ink.mute      365, 962  472x25   clip2 glyphs 47 "EldenNet · What EldenNet contains · GraceUI · Design credit · The game · AI assistance · See also"
+text    ink.hi        365,1005   47x28   clip2 glyphs 5 "About"
+text    ink.mute      365,1032  186x25   clip2 glyphs 18 "The project · See also"
+fill    edge          856, 301    4x631  r2 clip2
 fill    ground.2      894, 201  986x2196 r5 clip1
 stroke  rule          894, 201  986x2196 r5 w1 clip1
 text    gold          919, 221   77x20   clip1 glyphs 8 "Document"
-text    ink.faint    1842, 221    8x25   clip1 glyphs 1 "-"
+segment ink.mute     1843, 229    4x4    w2 clip1 ^
+segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 text    ink.hi        919, 266  215x35   clip1 glyphs 14 "Getting started"
 text    ink.body      919, 316  919x28   clip1 glyphs 81 "EldenNet lets characters of the game hold a conversation with you. You type a line; the character "
 text    ink.body      919, 344  909x28   clip1 glyphs 78 "answers in their own voice, in text on screen, written by an AI model that you choose. This page "
 text    ink.body      919, 371  544x28   clip1 glyphs 49 "takes you from a fresh install to your first conversation."
 text    gold          919, 422  206x28   clip1 glyphs 19 "What this version does"
-text    ink.mute      919, 457    9x28   clip1 glyphs 1 "•"
-text    ink.body      954, 457  234x28   clip1 glyphs 21 "The characters listed on "
-text    ink.hi       1188, 457  216x28   clip1 glyphs 20 "Characters › Named NPCs"
-text    ink.body     1404, 457  291x28   clip1 glyphs 25 " answer when you speak to them."
-text    ink.mute      919, 490    9x28   clip1 glyphs 1 "•"
-text    ink.body      954, 490  450x28   clip1 glyphs 39 "They remember you from one evening to the next. "
-text    ink.hi       1404, 490  169x28   clip1 glyphs 16 "History › Memories"
-text    ink.body     1573, 490  253x28   clip1 glyphs 23 " shows what each remembers."
-text    ink.mute      919, 522    9x28   clip1 glyphs 1 "•"
-text    ink.body      954, 522  497x28   clip1 glyphs 43 "Word of what changes in the land travels among them. "
-text    ink.hi       1451, 522  141x28   clip1 glyphs 13 "History › World"
-text    ink.body     1592, 522  253x28   clip1 glyphs 21 " tells each change once it "
-text    ink.body      954, 550  619x28   clip1 glyphs 53 "has come to pass, and which of the people you have met have heard."
-text    ink.mute      919, 582    9x28   clip1 glyphs 1 "•"
-text    ink.body      954, 582  806x28   clip1 glyphs 69 "People also speak unasked: a greeting, a call in a fight, a word between two of them. "
-text    ink.hi       1760, 582   94x28   clip1 glyphs 9 "Behaviour "
-text    ink.hi        954, 610  122x28   clip1 glyphs 11 "› Speaking up"
-text    ink.body     1076, 610  178x28   clip1 glyphs 14 " says who may, and "
-text    ink.hi       1254, 610  169x28   clip1 glyphs 16 "Behaviour › Pacing"
-text    ink.body     1423, 610   94x28   clip1 glyphs 8 " how much."
-text    ink.mute      919, 642    9x28   clip1 glyphs 1 "•"
-text    ink.body      954, 642  900x28   clip1 glyphs 77 "Each of them has a profile EldenNet wrote in its own words, and knows what anyone would know on "
-text    ink.body      954, 670  188x28   clip1 glyphs 17 "first meeting them. "
-text    gold.hi      1142, 670  309x28   clip1 glyphs 29 "Spoilers: how EldenNet keeps them"
-text    ink.body     1451, 670  103x28   clip1 glyphs 9 " says more."
-text    ink.mute      919, 702    9x28   clip1 glyphs 1 "•"
-text    ink.body      954, 702  750x28   clip1 glyphs 63 "You can add notes of your own on how a character speaks, on the same page under "
-text    ink.hi       1704, 702   94x28   clip1 glyphs 9 "Your notes"
-text    ink.body     1798, 702    9x28   clip1 glyphs 1 "."
-text    ink.mute      919, 734    9x28   clip1 glyphs 1 "•"
-text    ink.body      954, 734  872x28   clip1 glyphs 77 "Conversation is in text, in a box on screen. Characters only talk: they take no other action."
-text    ink.mute      919, 767    9x28   clip1 glyphs 1 "•"
-text    ink.body      954, 767  862x28   clip1 glyphs 75 "EldenNet reads the game and never changes it. It writes nothing into the game, and it never "
-text    ink.body      954, 794  159x28   clip1 glyphs 15 "edits your saves."
+text    ink.mute      932, 457    9x28   clip1 glyphs 1 "•"
+text    ink.body      949, 457  234x28   clip1 glyphs 21 "The characters listed on "
+text    ink.hi       1183, 457  216x28   clip1 glyphs 20 "Characters › Named NPCs"
+text    ink.body     1399, 457  291x28   clip1 glyphs 25 " answer when you speak to them."
+text    ink.mute      932, 490    9x28   clip1 glyphs 1 "•"
+text    ink.body      949, 490  450x28   clip1 glyphs 39 "They remember you from one session to the next. "
+text    ink.hi       1399, 490  169x28   clip1 glyphs 16 "History › Memories"
+text    ink.body     1568, 490  253x28   clip1 glyphs 23 " shows what each remembers."
+text    ink.mute      932, 522    9x28   clip1 glyphs 1 "•"
+text    ink.body      949, 522  497x28   clip1 glyphs 43 "Word of what changes in the land travels among them. "
+text    ink.hi       1446, 522  141x28   clip1 glyphs 13 "History › World"
+text    ink.body     1586, 522  253x28   clip1 glyphs 21 " tells each change once it "
+text    ink.body      949, 550  619x28   clip1 glyphs 53 "has come to pass, and which of the people you have met have heard."
+text    ink.mute      932, 582    9x28   clip1 glyphs 1 "•"
+text    ink.body      949, 582  806x28   clip1 glyphs 69 "People also speak unasked: a greeting, a call in a fight, a word between two of them. "
+text    ink.hi       1755, 582   94x28   clip1 glyphs 9 "Behaviour "
+text    ink.hi        949, 610  122x28   clip1 glyphs 11 "› Speaking up"
+text    ink.body     1071, 610  178x28   clip1 glyphs 14 " says who may, and "
+text    ink.hi       1249, 610  169x28   clip1 glyphs 16 "Behaviour › Pacing"
+text    ink.body     1418, 610   94x28   clip1 glyphs 8 " how much."
+text    ink.mute      932, 642    9x28   clip1 glyphs 1 "•"
+text    ink.body      949, 642  900x28   clip1 glyphs 77 "Each of them has a profile EldenNet wrote in its own words, and knows what anyone would know on "
+text    ink.body      949, 670  188x28   clip1 glyphs 17 "first meeting them. "
+text    gold.hi      1136, 670  309x28   clip1 glyphs 29 "Spoilers: how EldenNet keeps them"
+text    ink.body     1446, 670  103x28   clip1 glyphs 9 " says more."
+text    ink.mute      932, 702    9x28   clip1 glyphs 1 "•"
+text    ink.body      949, 702  750x28   clip1 glyphs 63 "You can add notes of your own on how a character speaks, on the same page under "
+text    ink.hi       1699, 702   94x28   clip1 glyphs 9 "Your notes"
+text    ink.body     1793, 702    9x28   clip1 glyphs 1 "."
+text    ink.mute      932, 734    9x28   clip1 glyphs 1 "•"
+text    ink.body      949, 734  872x28   clip1 glyphs 77 "Conversation is in text, in a box on screen. Characters only talk: they take no other action."
+text    ink.mute      932, 767    9x28   clip1 glyphs 1 "•"
+text    ink.body      949, 767  862x28   clip1 glyphs 75 "EldenNet reads the game and never changes it. It writes nothing into the game, and it never "
+text    ink.body      949, 794  159x28   clip1 glyphs 15 "edits your saves."
 text    gold          919, 850  216x28   clip1 glyphs 18 "What it does not do yet"
-text    ink.mute      919, 886    9x28   clip1 glyphs 1 "•"
-text    ink.body      954, 886  891x28   clip1 glyphs 80 "Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of "
-text    ink.body      954, 913  450x28   clip1 glyphs 39 "their own, and answer when you call out to them."
-text    ink.mute      919, 946    9x28   clip1 glyphs 1 "•"
-text    ink.body      954, 946  844x28   clip1 glyphs 71 "Nobody speaks up about a status such as poison or frost, or remarks on a foe they saw you "
-text    ink.body      954, 973  206x28   clip1 glyphs 18 "defeat. Their rows on "
-text    ink.hi       1160, 973  197x28   clip1 glyphs 19 "Behaviour › Reactions"
-text    ink.body     1357, 973   75x28   clip1 glyphs 6 " say so."
-text    ink.mute      919,1006    9x28   clip1 glyphs 1 "•"
-text    ink.body      954,1006  384x28   clip1 glyphs 34 "There are no voices: lines are text only."
-text    ink.mute      919,1038    9x28   clip1 glyphs 1 "•"
-text    ink.body      954,1038  862x28   clip1 glyphs 76 "Characters speak and read English only, whatever language your game is in. Write to them in "
-text    ink.body      954,1066  853x28   clip1 glyphs 73 "English. In a game set to a language with letters of its own, such as Russian, Japanese or "
-text    ink.body      954,1093  403x28   clip1 glyphs 38 "Arabic, EldenNet shows their English names."
-text    ink.mute      919,1126    9x28   clip1 glyphs 1 "•"
-text    ink.body      954,1126  562x28   clip1 glyphs 48 "Some parts of the menu have no pages yet, and are not shown."
-text    ink.mute      919,1158    9x28   clip1 glyphs 1 "•"
-text    ink.body      954,1158  666x28   clip1 glyphs 58 "Playing on a Steam Deck or under Proton is not covered by this version."
+text    ink.mute      932, 886    9x28   clip1 glyphs 1 "•"
+text    ink.body      949, 886  891x28   clip1 glyphs 80 "Only characters with a profile hold a conversation. Soldiers and passers-by say short lines of "
+text    ink.body      949, 913  450x28   clip1 glyphs 39 "their own, and answer when you call out to them."
+text    ink.mute      932, 946    9x28   clip1 glyphs 1 "•"
+text    ink.body      949, 946  666x28   clip1 glyphs 57 "Nobody speaks up about a status such as poison or frost. Their rows on "
+text    ink.hi       1615, 946  197x28   clip1 glyphs 19 "Behaviour › Reactions"
+text    ink.body     1812, 946   47x28   clip1 glyphs 3 " say "
+text    ink.body      949, 973   28x28   clip1 glyphs 3 "so."
+text    ink.mute      932,1006    9x28   clip1 glyphs 1 "•"
+text    ink.body      949,1006  384x28   clip1 glyphs 34 "There are no voices: lines are text only."
+text    ink.mute      932,1038    9x28   clip1 glyphs 1 "•"
+text    ink.body      949,1038  862x28   clip1 glyphs 76 "Characters speak and read English only, whatever language your game is in. Write to them in "
+text    ink.body      949,1066  853x28   clip1 glyphs 73 "English. In a game set to a language with letters of its own, such as Russian, Japanese or "
+text    ink.body      949,1093  403x28   clip1 glyphs 38 "Arabic, EldenNet shows their English names."
+text    ink.mute      932,1126    9x28   clip1 glyphs 1 "•"
+text    ink.body      949,1126  562x28   clip1 glyphs 48 "Some parts of the menu have no pages yet, and are not shown."
+text    ink.mute      932,1158    9x28   clip1 glyphs 1 "•"
+text    ink.body      949,1158  666x28   clip1 glyphs 58 "Playing on a Steam Deck or under Proton is not covered by this version."
 text    gold          919,1214  122x28   clip1 glyphs 11 "What you need"
-text    ink.mute      919,1249    9x28   clip1 glyphs 1 "•"
-text    ink.body      954,1249  872x28   clip1 glyphs 77 "The game on PC, through Steam. EldenNet works only offline, alone in your own world, without "
-text    ink.body      954,1276  553x28   clip1 glyphs 50 "Easy Anti-Cheat, and its launcher starts the game that way."
-text    ink.mute      919,1309    9x28   clip1 glyphs 1 "•"
-text    ink.body      954,1309  797x28   clip1 glyphs 73 "GraceUI, the menu and on-screen layer EldenNet draws through. It comes with EldenNet."
-text    ink.mute      919,1342    9x28   clip1 glyphs 1 "•"
-text    ink.body      954,1342  891x28   clip1 glyphs 75 "An AI provider. It can be a cloud service, with a key of your own from that service (which may "
-text    ink.body      954,1369  872x28   clip1 glyphs 74 "charge for its use), or a model server on this PC, or one on another PC of your home network."
+text    ink.mute      932,1249    9x28   clip1 glyphs 1 "•"
+text    ink.body      949,1249  872x28   clip1 glyphs 77 "The game on PC, through Steam. EldenNet works only offline, alone in your own world, without "
+text    ink.body      949,1276  553x28   clip1 glyphs 50 "Easy Anti-Cheat, and its launcher starts the game that way."
+text    ink.mute      932,1309    9x28   clip1 glyphs 1 "•"
+text    ink.body      949,1309  797x28   clip1 glyphs 73 "GraceUI, the menu and on-screen layer EldenNet draws through. It comes with EldenNet."
+text    ink.mute      932,1342    9x28   clip1 glyphs 1 "•"
+text    ink.body      949,1342  891x28   clip1 glyphs 75 "An AI provider. It can be a cloud service, with a key of your own from that service (which may "
+text    ink.body      949,1369  872x28   clip1 glyphs 74 "charge for its use), or a model server on this PC, or one on another PC of your home network."
 text    gold          919,1424  216x28   clip1 glyphs 21 "Your first conversation"
 text    ink.mute      919,1460   19x28   clip1 glyphs 2 "1."
 text    ink.body      954,1460  300x28   clip1 glyphs 27 "Install EldenNet and GraceUI as "
@@ -341,12 +368,16 @@ line    rule          919,2467  936x1    clip1
 text    ink.hi        934,2488   38x28   clip1 glyphs 4 "Home"
 text    ink.mute     1231,2477  565x25   clip1 glyphs 53 "Whether EldenNet is working on this game, what to do if it is not, "
 text    ink.mute     1231,2502  245x25   clip1 glyphs 23 "and what it asked of a model."
-text    gold         1820,2488    9x28   clip1 glyphs 1 "→"
+segment gold         1823,2502   14x0    w2 clip1 v
+segment gold         1832,2497    5x5    w2 clip1 v
+segment gold         1832,2502    5x5    r1 w2 clip1 ^
 line    rule          919,2537  936x1    clip1
 text    ink.hi        934,2558   94x28   clip1 glyphs 9 "Bug report"
 text    ink.mute     1231,2547  557x25   clip1 glyphs 55 "What a bug report would hold: your own words, EldenNet's versions "
 text    ink.mute     1231,2572  253x25   clip1 glyphs 25 "and state, and its recent log."
-text    gold         1820,2558    9x28   clip1 glyphs 1 "→"
+segment gold         1823,2572   14x0    w2 clip1 v
+segment gold         1832,2567    5x5    w2 clip1 v
+segment gold         1832,2572    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1
@@ -365,4 +396,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 293  510x76   r5 w3 clip1
-# 257 items, 13074 vertices, 30741 indices, 4 commands; check_draw_list: passes
+# 283 items, 13890 vertices, 33735 indices, 6 commands; check_draw_list: passes

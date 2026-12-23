@@ -216,9 +216,14 @@ fields = { pos = { off = 0x10, ty = "vec3f", group = "world" } }
 [class.reaction]
 copy_size = 0x8
 status = "confirmed"
-fields = { recv_dmg_type = { off = 0x4, ty = "i32", group = "combat" } }
+fields = { recv_dmg_type = { off = 0x4, ty = "i32", group = "combat" }, reels = { off = 0x4, ty = "i32", group = "combat" } }
 
 [class.grip]
+copy_size = 0x10
+status = "confirmed"
+fields = { node = { off = 0x8, ty = "ptr", group = "combat" } }
+
+[class.grip_node]
 copy_size = 0x4
 status = "confirmed"
 fields = { throw_state = { off = 0x2, ty = "u8", group = "combat" } }
@@ -417,7 +422,7 @@ indexing = "loaded"
 hops = [0x8]
 groups_at = 0x28
 group_stride = 16
-npc_names = [5, 1]
+npc_names = [1, 5]
 place_names = [6]
 status = "confirmed"
 
@@ -635,7 +640,8 @@ std::uint64_t FakeWorld::make_character(const std::string& cls, std::uint32_t in
   mem.put<std::uint8_t>(c + 0x21, static_cast<std::uint8_t>((1u << 1) | (hp == 0 ? (1u << 5) : 0u)));
   mem.put<std::uint32_t>(c + 0x24, 0x0B0C0000u | index);
   const std::uint64_t parts = mem.alloc(0x28);
-  const std::uint64_t vitals = mem.alloc(0x20), motion = mem.alloc(0x20), reaction = mem.alloc(0x8), grip = mem.alloc(0x4);
+  const std::uint64_t vitals = mem.alloc(0x20), motion = mem.alloc(0x20), reaction = mem.alloc(0x8), grip = mem.alloc(0x10),
+                      node = mem.alloc(0x4);
   mem.put<std::uint64_t>(parts + 0x0, vitals);
   mem.put<std::uint64_t>(parts + 0x8, motion);
   mem.put<std::uint64_t>(parts + 0x10, reaction);
@@ -646,7 +652,8 @@ std::uint64_t FakeWorld::make_character(const std::string& cls, std::uint32_t in
   mem.put<float>(motion + 0x14, 5.0f);
   mem.put<float>(motion + 0x18, z);
   mem.put<std::int32_t>(reaction + 0x4, 0);
-  mem.put<std::uint8_t>(grip + 0x2, 0);
+  mem.put<std::uint64_t>(grip + 0x8, node);
+  mem.put<std::uint8_t>(node + 0x2, 0);
   mem.put<std::uint64_t>(c + 0x30, parts);
   return c;
 }

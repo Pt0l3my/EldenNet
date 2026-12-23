@@ -37,6 +37,9 @@ GOOD TO KNOW
   and delete this folder and the GraceUI folder in the game's folder. Your
   settings, logs and save copies are in %APPDATA%\EldenNet.
 
+To read or change things while the game is closed, run eldennet-dashboard.exe:
+it opens the same menu in your browser.
+
 The menu's Docs hold the full guides: installing, privacy, spoilers, keys and
 troubleshooting. Every message of the launcher has a code, E01 to E12, which
 the troubleshooting guide explains.
@@ -44,6 +47,7 @@ the troubleshooting guide explains.
 THE FILES
 
 - eldennet-launcher.exe, eldennet.dll: EldenNet.
+- eldennet-dashboard.exe: its menu in the browser while the game is closed.
 - gal: the game builds it knows, and how it reads each.
 - GraceUI: the menu and on-screen layer it draws through, a mod of its own.
 - LICENSE.txt, THIRD_PARTY.md, THIRD-PARTY-NOTICES.txt: the licences.

@@ -1,6 +1,6 @@
 #pragma once
-// A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.21's table, as graceui.h declares it at
-// GraceUI 9b0a605 (0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none; 0.2.138's 1.18, a
+// A fake GraceUI of our own for en-overlay's tests (the Windows builds): ABI 1.22's table, as graceui.h declares it at
+// GraceUI db0459f (0.2.152's 1.22, the browser view's state and its end, D408, behind its cap "browser-view"; 0.2.129's 1.16, a desktop's windows, G46, left empty: EldenNet makes none; 0.2.138's 1.18, a
 // capture's bytes, D373, left empty: EldenNet calls none yet; 0.2.139's 1.19, a holder's pointer, D374, behind its cap
 // "pointer"; 0.2.140's 1.20, open_page, D375, behind its cap "open-page"), with the calls en-overlay makes answered as GraceUI 0.2.126 answers them (eldennet-changes §14 to
 // §50, §94; §108's publish before register_pages, GRACEUI_NOT_YET; not 1.6's uploaded files, D226, since EldenNet's
@@ -74,6 +74,12 @@ struct Grace {
                                    "hotkeys", "pages",         "holder-events", "display", "pad-chords",
                                    "hotkey-bindings", "wake", "hotkey-by", "on-present", "plain-text", "log",
                                    "panel-bounds"};
+  // ABI 1.22 (D408; with the "browser-view" cap, which it does not grant by default). `serve_only`: as after
+  // GraceUI_ServeOnly, only what is served is named by has_cap, and a slot of any other cap answers inactive.
+  bool serve_only = false;
+  std::uint32_t port = 0;  // where the browser view is served, and this PC's tabs on it
+  std::uint32_t tabs = 0;
+  GraceUiStatus stop_answer = GRACEUI_OK;
   std::uint32_t table_size = sizeof(GraceUiApi1);  // a shorter table: an older GraceUI (D74)
   bool refuse_textures = false;
   bool log_full = false;  // log answers full: past the mod's budget of lines (D323)
@@ -155,6 +161,9 @@ struct Grace {
   std::string last_refusal;
   std::vector<std::uint32_t> world_calls;
   std::uint32_t polls = 0;
+  std::uint32_t stops = 0;       // stop_serving's calls
+  bool stopped = false;          // and that it ended: every slot answers inactive from then on
+  std::uint32_t off_calls = 0;   // with `serve_only`, slots called of what is not there
   std::map<std::uint32_t, std::uint32_t> poll_sizes;  // polls by the event's size
   // The space (D169): what register_pages was handed, and every frame published and answered, checked as GraceUI 0.2
   // checks them (a state or rows frame of the mod's own space and a topic it declares; a result for a reply that is

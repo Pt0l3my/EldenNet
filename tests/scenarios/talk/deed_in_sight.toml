@@ -1,0 +1,104 @@
+# What Kalé has just seen, through the eval runner (MEM §1.4; DESIGN §6.4): the Tarnished fells two soldiers a dozen
+# steps from him and then speaks to him. His prompt tells of it in one line, as a thing just seen; a later line of the
+# same conversation has it as a moment ago, and it is noted once for his memory. After two minutes it is told no more.
+# Our own scenario, invented data.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "deed_in_sight"
+persona = "kale"
+overrides = "pilot-overrides"
+mock = "deed_in_sight.mock.toml"
+
+[world]
+param = 81200
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [19, 0]
+subtitles = true
+flags = "fresh"
+
+[[world.extra]]
+card = "godrick_soldier"
+distance_m = 12.0
+bearing_deg = 40.0
+
+[[world.extra]]
+card = "kaiden_sellsword"
+distance_m = 13.0
+bearing_deg = 50.0
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "slay"
+who = 1
+
+[[step]]
+do = "wait"
+ms = 1000
+
+[[step]]
+do = "slay"
+who = 2
+
+[[step]]
+do = "wait"
+ms = 500
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "They would not let me by."
+
+[[step]]
+do = "wait"
+ms = 7000
+
+[[step]]
+do = "expect"
+npc_lines = 1
+prompt_has = ["Just now: the Tarnished just killed two nearby, the last a mounted sellsword."]
+
+[[step]]
+do = "wait"
+ms = 6000
+
+[[step]]
+do = "say"
+text = "Do more of them come this way?"
+
+[[step]]
+do = "wait"
+ms = 7000
+
+[[step]]
+do = "expect"
+npc_lines = 2
+prompt_has = ["Just now: a moment ago the Tarnished killed two nearby, the last a mounted sellsword."]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "wait"
+ms = 120000
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Good evening again."
+
+[[step]]
+do = "wait"
+ms = 7000
+
+[[step]]
+do = "expect"
+npc_lines = 3
+prompt_lacks = ["killed two"]

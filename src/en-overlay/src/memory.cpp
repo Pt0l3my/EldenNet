@@ -7,6 +7,7 @@
 #include <set>
 #include <utility>
 
+#include "en/overlay/encyclopedia.hpp"
 #include "en/overlay/monitor.hpp"
 #include "en/overlay/pictures.hpp"
 
@@ -1020,7 +1021,7 @@ bool MemoryPages::owns(std::string_view topic) noexcept {
   }
   for (const std::string_view f : {kPlaythroughFamily, kMetFamily, kPastFamily, kConversationsFamily,
                                    kConversationFamily, kMemoriesFamily, kJournalFamily, kJourneyGraphFamily,
-                                   kJourneyGraphPartFamily, kJourneyStepFamily}) {
+                                   kJourneyGraphPartFamily, kJourneyStepFamily, kBookFamily, kBookRecordFamily}) {
     if (member_of(topic, f)) return true;
   }
   return false;
@@ -1183,7 +1184,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
         rows.push_back(std::move(r));
       }
     }
-    return table(json::array({column("name", "NPC"), column("keepsakes", "Keepsakes"),
+    return table(json::array({column("name", "Character"), column("keepsakes", "Keepsakes"),
                               column("written", "Journal written")}),
                  std::move(rows));
   }
@@ -1255,6 +1256,7 @@ void MemoryPages::want(const std::set<std::string>& watched, const MemoryFacts* 
     asked_.clear();
     graphs_.clear();
     past_.clear();
+    books_.clear();
     return;
   }
   // A journey's own read, asked once while its file stays open.
@@ -1271,6 +1273,14 @@ void MemoryPages::want(const std::set<std::string>& watched, const MemoryFacts* 
     }
     if (const auto e = member_of(topic, kPastFamily)) {
       journey_read(*e, MemoryRequest::Kind::Seen, past_);
+      continue;
+    }
+    if (const auto b = member_of(topic, kBookFamily)) {
+      journey_read(*b, MemoryRequest::Kind::Book, books_);
+      continue;
+    }
+    if (const auto b = member_of(topic, kBookRecordFamily)) {
+      journey_read(b->substr(0, b->find('.')), MemoryRequest::Kind::Book, books_);
       continue;
     }
     // An opened step's talks: the transcripts of the newest kStepTalks it shows (WHY§1126).

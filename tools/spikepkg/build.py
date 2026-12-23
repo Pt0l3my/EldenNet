@@ -195,15 +195,15 @@ def pack(files, folder, out, label):
 
 def launcher_checks(name, data, label):
     """What the kinds check in eldennet-launcher.exe and eldennet.dll: the label, no merged manifest, and the
-    launcher's own manifest embedded as written."""
+    launcher's own manifest, in it and in eldennet-dashboard.exe, embedded as written."""
     if label.encode("utf-16-le") not in data and label.encode() not in data:
         fail("%s does not carry the label %s" % (name, label))
     if b"ms_asmv1:" in data:  # a linker-merged manifest Windows refuses with a side-by-side error (spike.1)
         fail("%s carries a merged manifest with namespaced attributes" % name)
-    if name == "eldennet-launcher.exe":
+    if name in ("eldennet-launcher.exe", "eldennet-dashboard.exe"):
         with open(os.path.join(REPO, "src", "en-launcher", "src", "win", "launcher.manifest"), "rb") as f:
             if f.read().strip() not in data:
-                fail("eldennet-launcher.exe does not embed launcher.manifest as it stands")
+                fail("%s does not embed launcher.manifest as it stands" % name)
 
 
 def gal_files():
@@ -442,12 +442,14 @@ def find(a):
 # package by package): only then does its start file carry --allow-sheet. No job reads another's output, and a job
 # that fails or is left out stops none after it.
 READ_JOBS = [
-    ("1-names.cmd", "p52-names", False),
-    ("2-fight.cmd", "p52-fight", True),
+    ("1-places.cmd", "p53-places", False),
+    ("2-holds.cmd", "p53-holds", False),
 ]
-# The jobs of packages 51 and 50, in no package now: the harness still runs them, package 50's four as the proof that a
+# The jobs of packages 52, 51 and 50, in no package now: the harness still runs them, package 50's four as the proof that a
 # job file does what the compiled job did (JOB-FILES.md, section 7).
 PROOF_JOBS = [
+    ("1-names.cmd", "p52-names", False),
+    ("2-fight.cmd", "p52-fight", True),
     ("1-names.cmd", "p51-names", False),
     ("2-character.cmd", "p51-character", True),
     ("3-great-foe.cmd", "p51-great", True),

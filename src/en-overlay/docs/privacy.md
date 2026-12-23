@@ -17,6 +17,9 @@ Everything is in `%APPDATA%\EldenNet`, in these folders:
 | recordings | Recordings of each session's numbers, only if you turn Record sessions on |
 | saves | Each character's memories: what the people you met saw, heard and remember, and your conversations |
 
+Beside the folders, `pools.sqlite` holds the lines prepared for each kind of character: nothing you typed, and nothing
+of your journey.
+
 In `config`, `settings.toml` holds your settings, `providers.toml` your providers and each job's choices, and
 `secrets.toml` your keys, which only your Windows user may read. The launcher's two files hold where the game is,
 which of its notices you have read and whether it left a `steam_appid.txt` beside the game.
@@ -67,6 +70,14 @@ Each character's file in saves holds what the people you met remember of you, on
 shows it, and its Forget makes one person, or everyone, forget a journey. Forgetting takes a backup first: that
 backup keeps the forgotten memories until three newer backups replace it. With **They remember you** off, under
 Behaviour › Awareness, nothing more is written to the file or read from it, and it stays on this PC.
+
+## Pictures of your journey
+
+At certain moments, such as a great foe's fall or the end of a talk, EldenNet has a picture of the game taken for
+**Characters › Journey**, without the menu or the chat box in it. GraceUI keeps the pictures on this PC, in `pictures`
+inside its `user` folder. They go to no provider and into no log, report or recording. Making everyone forget a journey
+also deletes its pictures. **Pictures per journey**, on the same page, says how many are kept, and GraceUI › Installed
+mods turns them off.
 
 ## Your character's name
 

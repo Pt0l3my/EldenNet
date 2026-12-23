@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: MIT
+#pragma once
+// The Encyclopedia's page data (proposal 0015 §5; O234; PAGES §4.6): the list of a journey's records and each record's
+// document, from the core's proto::Book (book.hpp), in the reader's words.
+//
+// - **The list** is `encyclopedia/<journey>`: a row a record, in the order of the kinds, with what the search looks at
+//   (`words`, the open lines alone) and the two filters' lists. **A record** is `encyclopedia.record/<journey>.<number>`,
+//   a document as Docs has them (GraceUI D251). A row's id, a link's `doc` and the record's member are one key, and its
+//   number is proto::book_number's: no address says the file's own word for a record (SP9).
+// - **The whole book** is the player's own switch and no setting on a page: the command `encyclopedia.whole` with
+//   {"on": bool}, its state on `encyclopedia.state`, kept as `[encyclopedia] whole` in settings.toml. With it off
+//   nothing still to come is in either body, by count, title, filter, link or word (SP5, SP9): held here as well as in
+//   the core, since the switch moves before the core's next book comes.
+// - It only reads: nothing here asks a model or changes what anybody knows.
+#include <cstdint>
+#include <string_view>
+
+#include <nlohmann/json.hpp>
+
+#include "en/proto/book.hpp"
+
+namespace en::overlay {
+
+struct CharacterFacts;
+
+inline constexpr std::string_view kBookFamily = "encyclopedia";
+inline constexpr std::string_view kBookRecordFamily = "encyclopedia.record";
+inline constexpr std::string_view kBookStateTopic = "encyclopedia.state";
+inline constexpr std::string_view kBookWhole = "encyclopedia.whole";  // the command, and the key the DLL keeps
+
+// A kind's words as the list's heading: "Places". Empty for a kind the content does not have.
+[[nodiscard]] std::string_view book_kind_words(std::string_view kind) noexcept;
+// The list's body, and a record's document; an empty object for a record that is not there (absence is silent).
+[[nodiscard]] nlohmann::json book_list_body(const proto::Book& book, std::uint16_t journey, bool whole);
+// `characters`: whose rows a person's record may lead to; null leads to none.
+[[nodiscard]] nlohmann::json book_record_body(const proto::Book& book, std::uint16_t journey, std::string_view number,
+                                              bool whole, const CharacterFacts* characters);
+
+}  // namespace en::overlay

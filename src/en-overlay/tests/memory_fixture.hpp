@@ -8,6 +8,49 @@
 
 namespace en::overlay::test {
 
+// The encyclopedia's book of the fixture: a lamplighter met under Characters, a line of hearsay, and what is still to
+// come, which the pages of a game that runs never show here (the switch is off) and the closed game's do (it is on).
+inline proto::Book book_fixture() {
+  const auto record = [](std::string id, std::string title, std::vector<std::string> themes, std::vector<std::string> regions,
+                         std::vector<proto::BookLine> lines, std::vector<proto::BookLine> later, std::vector<proto::BookLink> see) {
+    proto::BookRecord r;
+    r.kind = id.substr(0, id.find('.'));
+    r.id = std::move(id);
+    r.title = std::move(title);
+    r.themes = std::move(themes);
+    r.regions = std::move(regions);
+    r.lines = std::move(lines);
+    r.later = std::move(later);
+    r.see = std::move(see);
+    return r;
+  };
+  proto::Book b;
+  b.records = {
+      record("place.marsh_road", "The marsh road", {"travel", "danger"}, {"The low marsh"},
+             {{"A causeway of old stones crosses the marsh, and the lamps along it are lit every evening.", false},
+              {"Whoever strays from it after dark is not seen again.", true}},
+             {{"The road has gone under, and nobody walks it.", false}},
+             {{"person.lamplighter", "The lamplighter"}, {"thing.brass_tally", "The brass tally"}}),
+      record("place.old_tower", "The old tower", {"power", "war"}, {"The low marsh", "The far hills"},
+             {{"A round tower stands over the marsh. Its door has been shut for longer than anyone remembers.", false}}, {},
+             {{"event.keepers_fall", "The fall of the tower's keeper"}, {"place.marsh_road", "The marsh road"}}),
+      record("person.lamplighter", "The lamplighter", {"travel"}, {"The low marsh"},
+             {{"One man tends every lamp on the marsh road, and he is never seen without his pole.", false}}, {},
+             {{"place.marsh_road", "The marsh road"}}),
+      record("people.ferry_folk", "The ferry folk", {"trade", "faith"}, {},
+             {{"They carry travellers over the marsh for a tally, and ask no names.", false},
+              {"They say that a boat of theirs has never been lost.", true}}, {},
+             {{"thing.brass_tally", "The brass tally"}}),
+      record("thing.brass_tally", "The brass tally", {"trade"}, {"The low marsh"},
+             {{"A stamped disc of brass, worth one crossing. A bent one is worth nothing.", false}}, {},
+             {{"people.ferry_folk", "The ferry folk"}, {"place.marsh_road", "The marsh road"}}),
+      record("event.keepers_fall", "The fall of the tower's keeper", {"power"}, {"The far hills"}, {},
+             {{"The one who kept the old tower is dead, and its door stands open.", false}},
+             {{"place.old_tower", "The old tower"}})};
+  b.records[2].person = "lantern_keeper";
+  return b;
+}
+
 inline const MemoryFacts* memory_fixture(std::string_view state) {
   if (state != "world") return nullptr;
   static const MemoryFacts f = [] {
@@ -186,6 +229,9 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
                         {"lantern_keeper"}, 2),
                    past(200, Seen::GraceRested, 610000, {}, 1.0f, {}, 2)};
     second.past_read = true;
+    first.book = book_fixture();
+    second.book = book_fixture();
+    first.book->records.resize(3);  // the first journey had not come as far
     m.journeys = {first, second};
     m.transcripts[12] = {LineFacts{true, "", "Is the lamp yours?", 701000},
                          LineFacts{false, "Oswin the Lamplighter", "It keeps me as I keep it.", 704000}};

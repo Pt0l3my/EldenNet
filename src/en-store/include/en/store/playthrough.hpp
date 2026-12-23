@@ -48,6 +48,7 @@ struct Playthrough {
 // when the journey has none, or over it with `replace` (a JourneyChanged's frame).
 [[nodiscard]] Result<void> put_first_frame(Playthrough& pt, const proto::db::PutFirstFrame& f);
 [[nodiscard]] Result<void> put_reached(Playthrough& pt, const proto::db::PutReached& r);
+[[nodiscard]] Result<void> put_book(Playthrough& pt, const proto::db::PutBook& b);
 // Someone met for the first time in a journey (S15.1.c): db::PutSighting's rules.
 [[nodiscard]] Result<void> put_sighting(Playthrough& pt, const proto::db::PutSighting& s);
 // A picture taken for a moment (S14.3.e): written only for an event of that journey and a size within 1 to 512.
@@ -71,6 +72,8 @@ struct Playthrough {
 // which the fold takes as none: the motive fails closed); and the latest Forget of each persona in `forgotten` (an
 // empty persona: the whole journey), in persona order.
 [[nodiscard]] Result<std::optional<proto::FirstFrame>> first_frame(const Db& db, std::uint16_t journey);
+// Every journey's open texts of the encyclopedia (PutBook), in order.
+[[nodiscard]] Result<std::vector<proto::BookHeld>> books(const Db& db);
 // The regions a journey's Tarnished stood in (PutReached), sorted.
 [[nodiscard]] Result<std::vector<std::string>> reached(const Db& db, std::uint16_t journey);
 // Whom the Tarnished met on a journey (PutSighting), the first met first.

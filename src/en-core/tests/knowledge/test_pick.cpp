@@ -223,6 +223,26 @@ TEST_CASE("0010: a line shown last turn leads its equals, and stays for nothing 
   CHECK(pick(w, stays) == kPost);
 }
 
+TEST_CASE("0010: among equals, the line that holds more of the question's own words goes first") {
+  const UnitsWorld w = pick_world();
+  // All three are about the one near (2). The castle stands in the watch's text and in the stranger's, in no topic of
+  // theirs; the stranger's segment has a lower priority, which goes before.
+  Moment m;
+  m.nearby = {"test_stake"};
+  m.player = {"Whom does the castle send?"};
+  CHECK(pick(w, m) == kPost + " " + kWatch + "=2 " + kBridge + "=2 " + kStranger + "=2");
+  // It chooses nothing by itself, and gives no point.
+  m.nearby.clear();
+  CHECK(pick(w, m) == kPost);
+  // The words any question has say nothing: by id, as before.
+  m.nearby = {"test_stake"};
+  m.player = {"What would you know about this?"};
+  CHECK(pick(w, m) == kPost + " " + kBridge + "=2 " + kWatch + "=2 " + kStranger + "=2");
+  // An older line's words don't count: the newest asks.
+  m.player = {"Whom does the castle send?", "What would you know about this?"};
+  CHECK(pick(w, m) == kPost + " " + kBridge + "=2 " + kWatch + "=2 " + kStranger + "=2");
+}
+
 TEST_CASE("0010: the pick opens nothing") {
   const UnitsWorld w = pick_world();
   const FlagState fs = units_state(w, "fresh");

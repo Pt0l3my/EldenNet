@@ -44,12 +44,13 @@ constexpr std::string_view kMovedKnows =
 constexpr std::string_view kMovedUnlock =
     "is no key of a stage since proposal 0006: write a segment of block \"self\", opened by since('<stage>'), in the "
     "NPC's knowledge file (knowledge/npcs/<id>.toml)";
-constexpr std::array<Field, 5> kAwareness = {
+constexpr std::array<Field, 6> kAwareness = {
     regions("home", 3),
     moved("tie", kMovedTie),
     list("skip", 0, 12, 0, 120),
     list("sleep_leads", 0, 20, 0, 8),
     choice("news", kNews),
+    boolean("sight"),  // false: one who cannot see (Persona::sees)
 };
 // The persona's own [seed]: its greetings and, for a persona who fights, the combat keys of NPC §9.11 (cards.hpp's
 // kPersonaCombatKeys, all of them or none; one breath each, held to the seed rules when the identity is built).
@@ -552,6 +553,13 @@ std::vector<std::string> Persona::seed_at(std::size_t active, std::string_view k
     }
   }
   return out;
+}
+
+bool Persona::sees() const noexcept {
+  const auto aw = record.find("awareness");
+  if (aw == record.end() || !aw->is_object()) return true;
+  const auto sight = aw->find("sight");
+  return sight == aw->end() || !sight->is_boolean() || sight->get<bool>();
 }
 
 Conscious Persona::state_at(std::size_t active) const noexcept {

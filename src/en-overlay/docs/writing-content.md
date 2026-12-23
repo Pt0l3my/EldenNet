@@ -83,8 +83,9 @@ EldenNet is shown, and locked.
 Once you have met somebody whom EldenNet has no profile for, they are in the same list, tagged **Met**, by the name the
 game gives them. A soldier has no name there, and somebody you only ever fought is not offered. Under **Your notes**,
 write who they are, said to them: "You cut reeds by the lake, as your mother did." That field alone must be there; the
-others are how they look, what others call them, their temper, the rhythm of their speech, what they know and what they
-like to talk about. **Save**, and you can talk with them.
+others are how they look, what others call them, their temper, the rhythm of their speech, the words they choose, what
+they know and what they like to talk about. **Save**, and you can talk with them. [Writing your own
+character](doc:writing-character) goes through them one by one, with an example.
 
 They are recognised by where and as whom you met them. If you find the same person somewhere else, the page says so:
 save again, and they keep your profile there too. **Reset** takes your character away, and the file with it.
@@ -134,16 +135,18 @@ taken a draft.
 
 ## Turning content off
 
-`disable.toml`, at the top of the overrides folder, turns EldenNet's own characters off by id. A character turned off
-is no longer voiced. An invented example:
+`disable.toml`, at the top of the overrides folder, turns EldenNet's own characters and types of fighter off by id. A
+character turned off says nothing. Fighters of a type turned off count as the next type that fits them, if there is
+one. An invented example:
 
 ```
 personas = ["example"]
 ```
 
-An id that names no character draws a warning, and nothing else. The file also accepts the lists `cards`,
-`characters`, `kb`, `triggers` and `rules`, each of ids of at most 64 characters, but in this version they turn
-nothing off and draw a warning. Content packs lists what the file turned off under **Turned off**.
+`personas` turns off a character with a story of their own, `characters` one who has a profile alone, and `cards` a type
+of fighter. An id that names nobody draws a warning, and nothing else. The lists `kb`, `triggers` and `rules` are
+accepted too, but in this version they turn nothing off and draw a warning. An id has at most 64 characters. Content
+packs lists what the file turned off under **Turned off**.
 
 ## What characters know
 
@@ -171,10 +174,9 @@ reviewed. Yours are not put through those checks and need no review. This page d
 
 ## Not in this version
 
-- **Cards** for generic characters, such as soldiers and passers-by: EldenNet ships none and reads none.
+- **Cards of your own** for new kinds of fighter: EldenNet reads your notes on the kinds it has, and no new ones.
 - **Event rules**: EldenNet's rules for what happens in the game are built in, and none is read from your overrides
   folder.
-- **Profiles of your own** for characters EldenNet does not voice, and a profile of the character you play.
 
 ## See also
 

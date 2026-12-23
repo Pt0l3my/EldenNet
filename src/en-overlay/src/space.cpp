@@ -9,7 +9,9 @@
 #include <set>
 #include <utility>
 
+#include "call_tones.hpp"
 #include "en/overlay/docs.hpp"
+#include "en/overlay/encyclopedia.hpp"
 #include "en/proto/base_url.hpp"
 #include "graceui.h"
 
@@ -104,12 +106,12 @@ std::string reason_of(const SpaceFacts& f) {
     case Level::Observing:
       if (f.dormant) return dormant_words(f);
       if (f.ai_paused) return std::string(proto::kAiPausedStatus);  // the ladder's reason (D15): "AI paused"
-      return "EldenNet reads the game. NPCs speak once a model answers Conversation: AI › Providers says what is "
+      return "EldenNet reads the game. Characters speak once a model answers Conversation: AI › Providers says what is "
              "missing.";
     case Level::SpeakingInPart:
       return f.dormant ? dormant_words(f)
-                       : "NPCs speak, but part of the game EldenNet reads has stopped: System › Status says which.";
-    case Level::Speaking: return f.dormant ? dormant_words(f) : "EldenNet reads the game, and NPCs speak.";
+                       : "Characters speak, but part of the game EldenNet reads has stopped: System › Status says which.";
+    case Level::Speaking: return f.dormant ? dormant_words(f) : "EldenNet reads the game, and characters speak.";
   }
   return {};
 }
@@ -379,17 +381,6 @@ json compatibility_body(const SpaceFacts& f) {
 // ---- AI (PAGES §4.6.2). Projections only: the configuration's ids, our words and numbers; a base URL on Providers
 // alone (PV2); a key's status, never a key; never an id a server listed, never the model's text (PV4).
 
-const char* slot_words(std::string_view slot) noexcept {
-  if (slot == proto::kDialogue) return "Conversation";
-  if (slot == proto::kBarkLive) return "Quick lines";
-  if (slot == proto::kBarkPool) return "Prepared lines";
-  if (slot == proto::kMemory) return "Memory";
-  if (slot == proto::kSelftest) return "Self-test";
-  if (slot == proto::kDecisions) return "Decisions";
-  if (slot == proto::kDraft) return "Profile drafts";
-  return "";
-}
-
 const char* flavor_words(AiFlavor f) noexcept {
   switch (f) {
     case AiFlavor::OpenAI: return "OpenAI-compatible";
@@ -447,7 +438,7 @@ std::string seconds_of(std::int64_t ms) {
 
 // A job's name as its owner: "Conversation's", "Quick lines'".
 std::string owned(std::string_view slot) {
-  const std::string name = slot_words(slot);
+  const std::string name = job_words(slot);
   return !name.empty() && name.back() == 's' ? name + "'" : name + "'s";
 }
 
@@ -591,7 +582,7 @@ std::string refused_words(const AiProvider& p) {
 std::string fallback_refusal(const Job& job, const AiSlot* s) {
   if (s == nullptr || s->model.empty()) return "Choose " + owned(job.slot) + " model first.";
   if (!s->same_as.empty()) {
-    return std::string(slot_words(job.slot)) + " uses " + owned(s->same_as) + " models: choose a model of its own first.";
+    return std::string(job_words(job.slot)) + " uses " + owned(s->same_as) + " models: choose a model of its own first.";
   }
   return {};
 }
@@ -601,7 +592,7 @@ std::string jobs_named(const std::vector<std::string_view>& slots) {
   std::string out;
   for (std::size_t i = 0; i < slots.size(); ++i) {
     if (i != 0) out += i + 1 == slots.size() ? " and " : ", ";
-    out += slot_words(slots[i]);
+    out += job_words(slots[i]);
   }
   return out;
 }
@@ -646,8 +637,8 @@ std::string ai_cause(const SpaceFacts& f) {
   }
   if (f.saved != nullptr) return "Conversation is ready for when you play. The self-test checks your provider now.";
   if (f.level == Level::Starting) return "EldenNet is still starting.";
-  if (f.level >= Level::SpeakingInPart) return "Conversation is ready: NPCs answer when you speak to them.";
-  return "NPCs speak once a model answers Conversation. The self-test checks your provider meanwhile.";
+  if (f.level >= Level::SpeakingInPart) return "Conversation is ready: characters answer when you speak to them.";
+  return "Characters speak once a model answers Conversation. The self-test checks your provider meanwhile.";
 }
 
 json ai_status_body(const SpaceFacts& f) {
@@ -702,7 +693,7 @@ json health_body(const SpaceFacts& f) {
                                    : std::to_string(p.pairs_cooling) + " of its models are resting after failures";
     }
     std::string jobs;
-    for (const std::string_view s : p.slots) jobs += std::string(jobs.empty() ? "" : ", ") + slot_words(s);
+    for (const std::string_view s : p.slots) jobs += std::string(jobs.empty() ? "" : ", ") + job_words(s);
     rows.push_back(json{{"id", p.id}, {"state", state},
                         {"answered", p.answered_ms < 0 ? std::string("Not this session")
                                                        : clock_of(static_cast<std::uint64_t>(p.answered_ms))},
@@ -762,7 +753,7 @@ json budgets_body(const SpaceFacts& f) {
     if (job_of_slot(budget.slot) == nullptr) continue;
     json items = json::array();
     if (const AiSlot* s = slot_of(*f.ai, budget.slot); s != nullptr && !s->same_as.empty()) {
-      items.push_back(item("Models", std::string("Same as ") + slot_words(s->same_as)));
+      items.push_back(item("Models", std::string("Same as ") + job_words(s->same_as)));
     }
     items.push_back(item("Longest answer", std::to_string(budget.max_tokens) + " tokens"));
     char temperature[16];
@@ -994,7 +985,7 @@ json call_row(const proto::CallRow& r, CallTable table) {
            {"purpose", proto::words(r.purpose)},
            {"outcome", proto::words(r.outcome)}};
   if (requests) row["at_ms"] = r.at_ms;
-  if (const char* job = slot_words(r.slot); *job != '\0') row["slot"] = job;
+  if (const char* job = job_words(r.slot); *job != '\0') row["slot"] = job;
   if (!r.speaker.empty()) row["speaker"] = r.speaker;
   const std::string model = proto::shown_model(r.model) ? r.model : std::string();  // PV5, as the record has it
   if (!requests) {
@@ -1004,6 +995,7 @@ json call_row(const proto::CallRow& r, CallTable table) {
   } else if (!model.empty() || !r.provider.empty()) {
     row["provider_model"] = model.empty() ? r.provider : model;
   }
+  tone(row, "outcome_tone", outcome_tone(r.outcome));
   if (r.first_token_ms >= 0) {
     row["first_token"] = seconds_of(r.first_token_ms);
     if (requests) row["first_token_ms"] = r.first_token_ms;
@@ -1035,6 +1027,13 @@ json call_row(const proto::CallRow& r, CallTable table) {
 json column(std::string_view id, std::string_view label, bool numeric = false) {
   json c{{"id", id}, {"label", label}};
   if (numeric) c["numeric"] = true;
+  return c;
+}
+
+// A column whose cell takes the colour its row's member `tone` names (GraceUI D400; call_tones.hpp).
+json toned_column(std::string_view id, std::string_view label, std::string_view tone) {
+  json c = column(id, label);
+  c["tone"] = tone;
   return c;
 }
 
@@ -1075,13 +1074,14 @@ json calls_body(const SpaceFacts& f) {
   json requests_columns = json::array({column("time", "Time"), column("slot", "Job"), column("purpose", "Purpose"),
                                        column("speaker", "Speaker"), column("provider_model", "Provider and model"),
                                        column("first_token", "First token", true), column("total", "Total", true),
-                                       column("tokens", "Tokens", true), column("outcome", "Outcome"),
+                                       column("tokens", "Tokens", true), toned_column("outcome", "Outcome", "outcome_tone"),
                                        drawer_column("why", "Why"), drawer_column("light", "Light check"),
                                        drawer_column("text", "Text shown")});
   json home_columns = json::array({column("time", "Time"), column("slot", "Job"), column("purpose", "Purpose"),
                                    column("speaker", "Speaker"), column("model", "Model"),
                                    column("first_token", "First token", true), column("total", "Total", true),
-                                   column("outcome", "Outcome"), drawer_column("text", "Text shown")});
+                                   toned_column("outcome", "Outcome", "outcome_tone"),
+                                   drawer_column("text", "Text shown")});
   json body = json::object();
   body["requests"] = json{{"columns", std::move(requests_columns)}, {"rows", std::move(requests)}};
   body["home"] = json{{"columns", std::move(home_columns)}, {"rows", std::move(home)}};
@@ -1244,7 +1244,7 @@ json traces_body(const SpaceFacts& f) {
   json rows = json::array();
   for (const proto::TraceRow& r : f.traces->rows) {
     json row{{"time", clock_of(r.at_ms)}, {"kind", proto::words(r.kind)}};
-    if (const char* job = slot_words(r.slot); *job != '\0') row["slot"] = job;
+    if (const char* job = job_words(r.slot); *job != '\0') row["slot"] = job;
     const auto put = [&](const char* id, std::int64_t ms) {
       if (ms >= 0) row[id] = seconds_of(ms);
     };
@@ -1253,12 +1253,13 @@ json traces_body(const SpaceFacts& f) {
     put("first_page", r.first_page_ms);
     put("total", r.total_ms);
     if (const char* v = proto::words(r.verdict); *v != '\0') row["verdict"] = v;
+    tone(row, "verdict_tone", verdict_tone(r.verdict));
     rows.push_back(std::move(row));
   }
   json columns = json::array({column("time", "Time"), column("kind", "Kind"), column("slot", "Job"),
                               column("queue", "Queue", true), column("first_token", "First token", true),
                               column("first_page", "First page shown", true), column("total", "Total", true),
-                              column("verdict", "Verdict")});
+                              toned_column("verdict", "Verdict", "verdict_tone")});
   json body = json::object();
   body["tiles"] = std::move(tiles);
   body["sentence"] = traces_words(s, local_dialogue(f));
@@ -1293,7 +1294,7 @@ json space_state_body(const SpaceFacts& f, bool remembers) {
                                     : "They remember you is off, on Behaviour › Awareness. Turn it on, then load your "
                                       "character.";
     for (const char* page : {"characters.playthrough", "history.events", "history.conversations", "history.memories",
-                             "history.world"}) {
+                             "history.world", "encyclopedia"}) {
       if (greyed.contains(page)) continue;
       if (closed && std::string_view(page) == "history.world") continue;  // no such page (off_game.toml)
       greyed[page] = words;
@@ -1739,7 +1740,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 33> kStates = {
+constexpr std::array<std::string_view, 34> kStates = {
     "settings",
     "status",
     "errors",
@@ -1752,6 +1753,7 @@ constexpr std::array<std::string_view, 33> kStates = {
     kPoolsTopic,
     kPacingWords,
     kSetupTopic,
+    kBookStateTopic,
     "selftest",
     "space.state",
     "ai.choices.dialogue",
@@ -1798,6 +1800,17 @@ const char* level_word(LogLevel level) noexcept {
 }
 
 }  // namespace
+
+const char* job_words(std::string_view slot) noexcept {
+  if (slot == proto::kDialogue) return "Conversation";
+  if (slot == proto::kBarkLive) return "Quick lines";
+  if (slot == proto::kBarkPool) return "Prepared lines";
+  if (slot == proto::kMemory) return "Memory";
+  if (slot == proto::kSelftest) return "Self-test";
+  if (slot == proto::kDecisions) return "Decisions";
+  if (slot == proto::kDraft) return "Profile drafts";
+  return "";
+}
 
 std::string clock_of(std::uint64_t ms) {
   const std::uint64_t s = ms / 1000;
@@ -2573,6 +2586,18 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       notes_.back().result = "ok";
       return answer(id, "", "");
     }
+    if (name == kBookWhole) {  // the Encyclopedia's whole book: shown at once, and kept in settings.toml
+      const auto on = args.is_object() ? args.find("on") : args.end();
+      if (!args.is_object() || on == args.end() || !on->is_boolean()) {
+        notes_.back().result = "invalid_value";
+        return answer(id, "invalid_value", "");
+      }
+      book_whole_ = on->get<bool>();
+      if (!facts.settings_refused) changes_.push_back(Change{std::string(kBookWhole), json(book_whole_), {}});
+      notes_.back().key = book_whole_ ? "on" : "off";
+      notes_.back().result = "ok";
+      return answer(id, "", "");
+    }
     if (Workshop::owns_command(name)) return workshop_command(id, args);
     if (types_owns_command(name)) {  // Characters › NPC types': answered now, its change the DLL's as a setting's is
       TypesResult made = types_command(name, args, facts.types);
@@ -2748,6 +2773,23 @@ json Space::log_rows() const {
   return rows;
 }
 
+// The Encyclopedia's list of a journey, or a record's document (encyclopedia.hpp), while its book is made.
+json Space::book_body(std::string_view topic, const SpaceFacts& facts) const {
+  const std::size_t slash = topic.find('/');
+  if (slash == topic.npos || facts.memory == nullptr || !facts.memory->loaded) return json::object();
+  const std::string_view member = topic.substr(slash + 1);
+  const std::string_view number = member.substr(0, member.find('.'));
+  for (const JourneyFacts& j : facts.memory->journeys) {
+    if (!j.book || std::to_string(j.journey) != number) continue;
+    if (topic.substr(0, slash) == kBookFamily) {
+      return number.size() == member.size() ? book_list_body(*j.book, j.journey, book_whole_) : json::object();
+    }
+    if (topic.substr(0, slash) != kBookRecordFamily || number.size() == member.size()) break;
+    return book_record_body(*j.book, j.journey, member.substr(number.size() + 1), book_whole_, facts.characters);
+  }
+  return json::object();
+}
+
 json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == "settings") return settings_body();
   if (topic == "status") return status_body(facts);
@@ -2761,6 +2803,7 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kPoolsTopic) return pools_body(facts);
   if (topic == kPacingWords) return pacing_body();
   if (topic == kSetupTopic) return setup_.body(setup_facts(facts));
+  if (topic == kBookStateTopic) return json{{"whole", book_whole_}};
   if (topic == "selftest") return selftest_body(facts);
   if (topic == "space.state") {
     const json& all = values();
@@ -2770,7 +2813,7 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kContentTopic) return content_body(facts);
   if (topic == kReportTopic) return report_body(facts);
   if (topic == kCallsTopic) return calls_body(facts);
-  if (topic == kPayloadsTopic) return payloads_body(facts.payloads);
+  if (topic == kPayloadsTopic) return payloads_body(facts.payloads, facts.calls);
   if (topic.rfind(std::string(kPayloadFamily) + "/", 0) == 0) {
     return payload_body(facts.payloads, topic.substr(kPayloadFamily.size() + 1));
   }
@@ -2785,6 +2828,7 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kProviderChoices) return provider_choices_body(facts);
   if (Workshop::owns_topic(topic)) return Workshop::body(topic, workshop_on() ? facts.workshop : nullptr);
   if (topic == kJourneysTopic && facts.saved != nullptr) return saved_scope(*facts.saved, facts.memory);
+  if (topic.rfind(kBookFamily, 0) == 0) return book_body(topic, facts);
   if (MemoryPages::owns(topic)) return MemoryPages::body(topic, facts.memory);
   if (topic == kTypesList) return types_list_body(facts.types);
   if (types_owns_topic(topic)) {
@@ -3150,7 +3194,11 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
       continue;
     }
     json b = body(topic, facts);
-    if (b.empty()) continue;
+    // The Encyclopedia's switch takes back what it had shown (a record that waits whole), and GraceUI's server holds a
+    // topic's newest body: once published, such a topic is emptied, not left.
+    const auto sent = topics_.find(topic);
+    const bool emptied = topic.rfind(kBookFamily, 0) == 0 && sent != topics_.end() && sent->second.rev != 0;
+    if (b.empty() && !emptied) continue;
     Topic& t = topics_[topic];
     std::string text = text_of(b);
     if (!t.fresh && text == t.last) continue;

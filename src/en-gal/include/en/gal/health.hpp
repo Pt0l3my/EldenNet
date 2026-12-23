@@ -84,6 +84,7 @@ class GroupBook {
   // A hard fault; answers whether it tripped the group's breaker now.
   bool hard_fault(proto::Group g, std::uint64_t now_ms) noexcept;
   void begin_tick() noexcept;
+  [[nodiscard]] bool faulted(proto::Group g) const noexcept { return at(g).faults != 0; }  // this tick
   [[nodiscard]] std::uint32_t breaker_total(proto::Group g) const noexcept { return at(g).breaker.total(); }
   // ReadHealth's groups (ARCH §7.1).
   void fill(proto::ReadHealth& out) const noexcept;

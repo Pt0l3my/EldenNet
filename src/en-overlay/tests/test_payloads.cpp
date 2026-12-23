@@ -97,7 +97,7 @@ void check_caps(const json& doc) {
   if (doc.contains("title")) CHECK(surfaces::chars(doc["title"].get<std::string>()) <= kDocHeadingMax);
   for (const json& b : doc["blocks"]) {
     int kinds = 0;
-    for (const char* k : {"heading", "paragraph", "list", "note", "code", "table"}) kinds += b.contains(k) ? 1 : 0;
+    for (const char* k : {"heading", "paragraph", "list", "note", "code", "table", "column"}) kinds += b.contains(k) ? 1 : 0;
     CHECK(kinds == 1);
     if (b.contains("code")) {
       CHECK_FALSE(b["code"].get<std::string>().empty());
@@ -147,33 +147,54 @@ std::string quoted(std::size_t bytes, char mark) {
 
 }  // namespace
 
-TEST_CASE("payloads: the master list, newest first, by the record's row id, in the record's own words") {
-  const json b = payloads_body(&world());
-  CHECK(b["columns"] == json::array({{{"id", "call"}, {"label", "Call"}},
-                                     {{"id", "detail"}, {"label", "Speaker, model and outcome"}}}));
+TEST_CASE("payloads: a line for each call, newest first, by the record's row id, with the record's figures") {
+  const pr::CallsView& calls = *test::calls_fixture("world");
+  const json b = payloads_body(&world(), &calls);
+  std::vector<std::string> columns;
+  for (const json& c : b["columns"]) columns.push_back(c["label"]);
+  CHECK(columns == std::vector<std::string>{"Call", "Speaker", "Model", "First words", "In all", "Tokens", "Ended", "Time"});
   REQUIRE(b["rows"].size() == 4);
-  CHECK(b["rows"][0] == json{{"id", "19"}, {"call", "1:05:05 · reply"}, {"detail", "Ysolde · talker-small · waiting"}});
-  CHECK(b["rows"][1]["id"] == "18");
-  CHECK(b["rows"][2]["detail"] == "Old Bram · talker-large · fallback model");
-  CHECK(b["rows"][3] == json{{"id", "14"}, {"call", "0:59:20 · profile draft"}, {"detail", "talker-small · answered"}});
+  CHECK(b["rows"][0] == json{{"id", "19"}, {"call", "reply"}, {"job", "Conversation"}, {"job_tone", "kind1"},
+                             {"who", "Ysolde"}, {"model", "talker-small"}, {"ended", "waiting"}, {"time", "1:05:05"},
+                             {"at_ms", 3905000}});  // no colour and no figures while it waits
+  CHECK(b["rows"][1] == json{{"id", "18"}, {"call", "reply"}, {"job", "Conversation"}, {"job_tone", "kind1"},
+                             {"who", "Old Bram"}, {"model", "talker-small"}, {"first", "1.18 s"}, {"first_ms", 1180},
+                             {"first_tone", "moss"}, {"total", "1.72 s"}, {"total_ms", 1720}, {"tokens", "858"},
+                             {"ended", "shown"}, {"ended_tone", "moss"}, {"time", "1:00:55"}, {"at_ms", 3655000}});
+  CHECK(b["rows"][2]["ended_tone"] == "ember");  // another model answered
+  CHECK(b["rows"][2]["first"] == "3.42 s");       // when they were on the screen, not when the model began (2.95 s)
+  CHECK(b["rows"][2]["first_tone"] == "rot");    // past 3.0 s: Traces' "slow"
+  // A draft: its own chip, nobody speaking, and no colour on a time no player waits for in the game.
+  CHECK(b["rows"][3]["job_tone"] == "kind6");
+  CHECK(b["rows"][3]["first"] == "0.90 s");  // it shows nothing on the screen: when its answer began
+  for (const char* k : {"who", "first_tone"}) CHECK_FALSE(b["rows"][3].contains(k));
   // No word of a prompt or an answer in the list.
   CHECK(b.dump().find("Tarnished") == std::string::npos);
   CHECK(b.dump().find("Recall") == std::string::npos);
   // Without facts, an empty list.
-  CHECK(payloads_body(nullptr)["rows"].empty());
+  CHECK(payloads_body(nullptr, &calls)["rows"].empty());
+  // A call the record no longer names keeps its line, without the figures.
+  const json bare = payloads_body(&world(), nullptr);
+  REQUIRE(bare["rows"].size() == 4);
+  for (const char* k : {"first", "total", "tokens", "first_ms", "total_ms"}) CHECK_FALSE(bare["rows"][1].contains(k));
 }
 
 TEST_CASE("payloads: a call's payload as a document, sent then received, a regeneration in turn, lines kept") {
   const json b = payload_body(&world(), "18");
   check_caps(b);
   CHECK(b["title"] == "1:00:55 · reply");
-  CHECK(headings(b) == std::vector<std::string>{"2:Sent · First request", "3:Settings", "3:1. System", "3:2. User",
-                                                "2:Sent · Regeneration", "3:Settings", "3:1. System", "3:2. User",
+  CHECK(headings(b) == std::vector<std::string>{"2:Sent · First request", "3:1. System", "3:2. User",
+                                                "2:Sent · Regeneration", "3:1. System", "3:2. User",
                                                 "2:Received · First request", "3:Answer",
                                                 "2:Received · Regeneration", "3:Answer"});
+  // What was sent and what came back stand side by side: one break, right before the first "Received".
+  CHECK(std::ranges::count_if(b["blocks"], [](const json& x) { return x.contains("column"); }) == 1);
+  const auto cut = std::ranges::find_if(b["blocks"], [](const json& x) { return x.contains("column"); });
+  CHECK(*cut == json{{"column", true}});
+  CHECK((*std::next(cut))["heading"] == "Received · First request");
   // The settings: the provider, then each field of the body as the body carried it, one a line.
-  CHECK(under(b, "Settings")[0] == json{{"paragraph", "Provider: openrouter."}});
-  CHECK(code_under(b, "Settings") ==
+  CHECK(under(b, "Sent · First request")[0] == json{{"paragraph", "Provider: openrouter."}});
+  CHECK(code_under(b, "Sent · First request") ==
         "max_tokens: 180\nmodel: talker-small\nreasoning: {\"enabled\":false}\nstop: [\"\\n\\n\",\"Tarnished:\"]\n"
         "stream: true\nstream_options: {\"include_usage\":true}\ntemperature: 0.8");
   // Each message under its role, in code blocks: its line breaks kept.
@@ -188,7 +209,7 @@ TEST_CASE("payloads: a call's payload as a document, sent then received, a regen
         "holds out his hand.*");
   const std::vector<std::string> again = facts_after(b, "Answer", 1);
   CHECK(again == std::vector<std::string>{"Finish reason: stop", "Tokens: 812 in, 46 out, 640 cached",
-                                          "Time: first words after 0.64 s; 1.72 s in all", "Ended: Answered."});
+                                          "Time: the answer began after 0.64 s; 1.72 s in all", "Ended: Answered."});
   // Never a long text in a list or a paragraph: those wrap word by word in game at every layout.
   for (const json& block : b["blocks"]) {
     if (block.contains("paragraph")) CHECK(block["paragraph"].get<std::string>().size() < 200);
@@ -198,7 +219,7 @@ TEST_CASE("payloads: a call's payload as a document, sent then received, a regen
 TEST_CASE("payloads: each attempt of a request, one still streaming, and a reasoning beside its answer") {
   const json fallback = payload_body(&world(), "17");
   check_caps(fallback);
-  CHECK(headings(fallback) == std::vector<std::string>{"2:Sent", "3:Settings", "3:Settings of attempt 2",
+  CHECK(headings(fallback) == std::vector<std::string>{"2:Sent", "3:Settings of attempt 2",
                                                        "3:1. System", "3:2. User", "2:Received", "3:Answer"});
   CHECK(code_under(fallback, "Settings of attempt 2").find("model: talker-large") != std::string::npos);
   const std::vector<std::string> facts = facts_after(fallback, "Answer");
@@ -212,7 +233,7 @@ TEST_CASE("payloads: each attempt of a request, one still streaming, and a reaso
   CHECK(std::none_of(now.begin(), now.end(), [](const std::string& f) { return f.rfind("Finish reason", 0) == 0; }));
   // A draft that thought first: its reasoning beside its answer, line breaks kept, and the effort the body asked for.
   const json draft = payload_body(&world(), "14");
-  const std::string settings = code_under(draft, "Settings");
+  const std::string settings = code_under(draft, "Sent");
   CHECK(settings.find("reasoning: {\"effort\":\"low\"}") != std::string::npos);
   CHECK(settings.find("stop:") == std::string::npos);
   CHECK(code_under(draft, "Reasoning") ==
@@ -338,7 +359,7 @@ TEST_CASE("payloads: the space publishes the list and a watched member alone; th
     return json();
   };
   CHECK(of("payloads")["rows"].size() == 4);
-  CHECK(headings(of("payload/18")).size() == 12);
+  CHECK(headings(of("payload/18")).size() == 10);
   CHECK(of("payload/12") == payload_gone());
   frames.clear();
   s.collect(f, 20, frames);

@@ -80,6 +80,10 @@ if(TARGET eldennet AND TARGET eldennet-launcher AND TARGET eldennet-engine)
     list(APPEND _en_have off_game_host)
     list(APPEND _en_set --set off_game_host=$<TARGET_FILE:eldennet_off_game_host>)
   endif()
+  if(TARGET eldennet-dashboard)
+    list(APPEND _en_have dashboard)
+    list(APPEND _en_set --set dashboard=$<TARGET_FILE:eldennet-dashboard>)
+  endif()
 endif()
 
 # GraceUI with EldenNet (part 12): the GraceUI folder of a test build of GraceUI (GRACEUI_TEST_EXPORTS), built from

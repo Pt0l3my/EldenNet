@@ -39,13 +39,16 @@ space or comma, compared without regard to case; whole when it is only the title
 `stage.*` (above); `persona.self` (block 3's later truths: the open `self` units of the NPC's knowledge file, in the
 file's order; proposal 0006 §5); `standing.tied` and `standing.land`, each `{known, heard, believed}` (block 5b's
 lines); `kb.know`, `kb.heard` and `kb.believe` (block 7's knowledge lines by certainty, each list in the selection's
-order, what is always shown first; MEM §5.4, §5.5; the selection is knowledge.hpp's `knowledge_lines`); `earlier`
+order, what is always shown first; MEM §5.4, §5.5; the selection is knowledge.hpp's `knowledge_lines`);
+`asked.unknown` and `asked.ahead` (at most two titles each: what the newest line names that the character holds nothing
+of, and what it would hold more of later; proposal 0015 §6; no shipped template prints them yet); `earlier`
 and `history`, each `[{tarnished, text}]`; `scene` (`place`, `time_word`, `weather_word`, `nearby` (at most four),
 `tarnished`, `just_now` (at most three), `you_now`: the words after "You, now:"); `recap` (the newest three);
 `spent_tics` (one tic at most, the newest whose count in the context's tally has reached its `max_per_conversation`:
 the tally's `spent`, else the last such in the file's order; WHY§388); `reminder` (`""`,
 `"banned"`, `"promise"` or `"safety"`); the empty seams `actions_block` and `actions_tail` (DESIGN §13); and
-`unasked` (`motive_line`, `to_whom`, `words`: an own line's task, unasked.hpp; empty strings and 0 for a reply).
+`unasked` (`motive`, `about`, `motive_line`, `to_whom`, `words`: an own line's task, unasked.hpp; empty strings and
+0 for a reply).
 
 No name carries the player's name: it appears in no prompt until told (DESIGN §8.8), and the told-name line of block 8
 comes with memory (v0.3). The Tarnished's words go in through `quote()`.

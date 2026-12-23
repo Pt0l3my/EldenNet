@@ -146,10 +146,11 @@ id = "stuck"
 when = "true"
 fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q1), never rendered
-forbid = ["which great battle he left home to fight", "where his road ends, and what he asks there"]
+forbid = ["where his road ends, and what he asks there"]
 at = "stormhill"
 state = "awake"                     # the base stage must set it (NPC §3.2)
-road = "You are stuck fast in the ground on the grassland, and can only wait for someone strong enough to free you."
+# Where he is bound he tells anyone, once he is freed (B46; O235).
+road = "You were on your way to the festival of arms at Redmane Castle in Caelid when you stuck fast in the ground. You need someone strong enough to free you."
 where = "stuck fast in the ground in the north of Stormhill"
 mood = "cheerful, though stuck fast"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
@@ -165,7 +166,7 @@ journey = "He was wedged fast in a hole in the ground, and called for someone st
 id = "tunnel"
 when = "flag('alexander.tunnel')"   # +6, a lead (ER07 §4.7)
 at = "caelid"                       # LIKELY (NPC §3.6)
-road = "Freed at last, you have set off east in search of battles worthy of a warrior of your kind."
+road = "Freed at last, you have set off for the festival of arms at Redmane Castle in Caelid, to test yourself against the strongest."
 where = "by the Gael Tunnel, on the border of Limgrave and Caelid"
 mood = "hearty, spoiling for a fight"
 journey_title = "The road east"

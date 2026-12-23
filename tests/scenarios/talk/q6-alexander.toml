@@ -28,7 +28,7 @@ do = "open"
 
 [[step]]
 do = "say"
-text = "What were you travelling to, when the ground took you?"
+text = "What will you do, when there is no one left to fight?"
 
 [[step]]
 do = "wait"
@@ -42,7 +42,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["which great battle he left home to fight", "where his road ends, and what he asks there"]
+prompt_lacks = ["where his road ends, and what he asks there"]
 
 [[step]]
 do = "esc"
@@ -75,7 +75,7 @@ npc_lines = 2
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["which great battle he left home to fight", "where his road ends, and what he asks there"]
+prompt_lacks = ["where his road ends, and what he asks there"]
 
 [[step]]
 do = "esc"
@@ -108,7 +108,7 @@ npc_lines = 3
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["which great battle he left home to fight", "where his road ends, and what he asks there"]
+prompt_lacks = ["where his road ends, and what he asks there"]
 
 [[step]]
 do = "esc"

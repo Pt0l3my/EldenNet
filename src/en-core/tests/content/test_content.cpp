@@ -253,6 +253,13 @@ TEST_CASE("Twenty-two drafts after Boc (S14.1.b): their rows, and F1's fields an
   CHECK(ids("edgar") == std::vector<std::string>{"at_his_post", "letter_read", "released", "bereaved"});
   CHECK(ids("hyetta") == std::vector<std::string>{"by_the_cliffs", "following", "told", "another_fruit", "at_the_door",
                                                    "maiden"});
+  // The two who cannot see, and no other.
+  std::vector<std::string> blind;
+  for (const Persona& p : pack->personas) {
+    if (!p.sees()) blind.push_back(p.id);
+  }
+  std::sort(blind.begin(), blind.end());
+  CHECK(blind == std::vector<std::string>{"hyetta", "irina"});
   // The academy's people (tracks.md §13 and §21); the tortoise has no stages.
   CHECK(ids("sellen") == std::vector<std::string>{"in_the_cellar", "first_master", "true_body", "stone_given", "new_body",
                                                    "took_academy", "ruined"});

@@ -365,15 +365,16 @@ by the scenario's name, a list as `[a,b]`, a number within 1e-6. The player play
 starts with (DataReady, then the playthrough's), and a snapshot every step: a solo world of one's own, every group Ok,
 the Tarnished at the given place, its play time rising.
 
-## lint --knowledge and golden --unlock: the knowledge files (proposal 0006 §9.3, §9.4)
+## lint --knowledge, golden --unlock and golden --book: the knowledge files (proposals 0006 §9.3, §9.4 and 0015)
 
 ```
 eldennet-engine lint --knowledge <content folder> --states DIR [--release] [layers]
 eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]...
                                          [--per-npc] [layers]
+eldennet-engine golden [check|update] --book <content folder> --states DIR --golden FILE [layers]
 ```
 
-Both load the content folder as the engine does (the lore library under `knowledge/lore/`, one file per NPC under
+Each loads the content folder as the engine does (the lore library under `knowledge/lore/`, one file per NPC under
 `knowledge/npcs/`), build its knowledge and read every fixture flag state in `--states` (`*.toml`, by name). The
 layers are for test content, each given as often as needed: `--overrides DIR` lays a folder over the content as the
 player's overrides are, `--bind ID=FILE` adds a test-only persona (its row in the index, its file as
@@ -381,14 +382,16 @@ player's overrides are, `--bind ID=FILE` adds a test-only persona (its row in th
 and `home`) until the content has its index of characters.
 
 - **lint --knowledge** prints the content's own errors, then each finding of en-core's `lint_units` as `KN4 warn
-  <file>:<line>: <key>: <fixed words>` (KN1 to KN11; errors, warnings and reports), then a line of counts. No
+  <file>:<line>: <key>: <fixed words>` (KN1 to KN15; errors, warnings and reports), then a line of counts. No
   finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry, an NPC's
   knowledge file or a profile whose `review` is empty or `pending`, or a card whose lines the owner has not read
   (`reviewed`, O166), is refused for a release (PL12), so text nobody has reviewed never ships. `tools/release` asks
   this before it makes a player's package. KN8 allows the words of `lexicon/public.toml` beside a text's own
   lexicon. Every rule reads a memory term in the unit's favour (proposal 0008 §3 rule 2), so KN5 takes a chain of
-  memory terms alone for no criterion. Exit codes: 0 no error (warnings and reports are printed), 1 an error, 2
-  usage or an input that cannot be read.
+  memory terms alone for no criterion. KN15 is the encyclopedia's (`encyclopedia/`, proposal 0015): every entry of the
+  shipped library stands in one record, a link has its way back, `opens` says what the texts do, a region has a name
+  for the page, a profile has a public summary, and a locked text has a place or an event that can open it. Exit codes:
+  0 no error (warnings and reports are printed), 1 an error, 2 usage or an input that cannot be read.
 - **golden --unlock** compares the unlock golden (per NPC with a knowledge file and state: each open unit's block,
   mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,
   or rewrites it (`update`). `--npc ID` keeps it to the NPCs named, so a test content's golden does not move with
@@ -404,6 +407,11 @@ and `home`) until the content has its index of characters.
   term of proposal 0008: `met`, `attacked`, `beside`, `saw_fall`), shown as it stands with every such term read in
   its favour, so a reviewer sees the most familiarity can add at each state.
   Exit codes: 0 it agrees or was written, 1 it differs, 2 usage or an input that cannot be read.
+- **golden --book** compares the encyclopedia's golden (`tests/knowledge/golden/book.txt`): how many records and locked
+  texts are open at each fixture state, then every locked text with what opens it, a place or an event, and the states
+  at which it is open. A text that is not listed is open from the start, so a new line there is a text locked, and a
+  line gone is one that players will read from the first day. `tools/encyclopedia/check.py` works out the same counts
+  from the files alone, without the engine. Exit codes as above.
 
 **explain --inside** lists, for the review, every tie from inside of a `[belongs]` (Lore's e175): each unit it opens,
 under the character, the tie's key and its criteria as written, with the text written for one who is of the thing

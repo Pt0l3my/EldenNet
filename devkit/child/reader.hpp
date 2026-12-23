@@ -1,0 +1,70 @@
+#pragma once
+// The answers of the dashboard's reader (proposal 0013 §13.4) to the questions of en/dk/messages.hpp, from the player's
+// own game. It keeps what was read last, the tiles' list and one text binder, and nothing else. Used by one thread.
+#include <cstddef>
+#include <cstdint>
+#include <filesystem>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "en/dk/bnd4.hpp"
+#include "en/dk/game_files.hpp"
+#include "en/dk/map_tiles.hpp"
+#include "en/dk/messages.hpp"
+#include "en/dk/paths.hpp"
+#include "en/dk/player_game.hpp"
+#include "en/dk/text.hpp"
+
+namespace en::dk::child {
+
+class Reader {
+ public:
+  // The fault is the word the messages have for it.
+  [[nodiscard]] static proto::Expected<Reader, messages::Outcome> open(const std::filesystem::path& executable);
+
+  [[nodiscard]] messages::Ready ready(std::string label, bool lowered) const;
+  // Never Open's, which this object is the answer to. Nothing the game's files hold makes it throw; an answer that
+  // could not be made is a Fault with the question's id.
+  [[nodiscard]] messages::Answer answer(const messages::Question& question);
+
+ private:
+  template <class T>
+  using Read = proto::Expected<T, messages::Outcome>;
+
+  struct Drawn {  // the tiles, and those that the game draws with the whole map found, sorted by tile_key
+    MapTiles tiles;
+    std::vector<TileName> names;
+  };
+  struct Table {
+    std::int32_t number = 0;
+    TextTable table;
+  };
+  struct Texts {  // the binder's tables point into its bytes, which stay where they are
+    TextBinder binder = TextBinder::Items;
+    std::vector<std::byte> bytes;
+    std::vector<Table> tables;
+    std::uint32_t refused = 0;
+  };
+
+  explicit Reader(PlayerGame game) noexcept : game_(std::move(game)) {}
+
+  [[nodiscard]] GameFiles files() const noexcept;
+  [[nodiscard]] Read<std::vector<TileName>> whole_tiles() const;  // as the masks have them
+  [[nodiscard]] Read<const Drawn*> drawn();
+  [[nodiscard]] Read<messages::TileDrawn> draw(const TileName& tile);
+  [[nodiscard]] Read<const Texts*> texts(TextBinder binder);
+  [[nodiscard]] messages::Outcome piece_of(MapId map, bool model) const;
+
+  [[nodiscard]] messages::Answer reply(const messages::Check& question);
+  [[nodiscard]] messages::Answer reply(const messages::Maps& question);
+  [[nodiscard]] messages::Answer reply(const messages::Tile& question);
+  [[nodiscard]] messages::Answer reply(const messages::Tables& question);
+  [[nodiscard]] messages::Answer reply(const messages::Text& question);
+
+  PlayerGame game_;
+  std::optional<Drawn> drawn_;
+  std::optional<Texts> texts_;
+};
+
+}  // namespace en::dk::child

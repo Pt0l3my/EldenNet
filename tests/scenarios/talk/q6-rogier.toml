@@ -42,7 +42,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["the night he studies, and who was behind it", "what is happening to him, and how it ends"]
+prompt_lacks = ["what he searches for in the castle, and who was behind it", "what is happening to him, and how it ends"]
 
 [[step]]
 do = "esc"
@@ -75,7 +75,7 @@ npc_lines = 2
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["the night he studies, and who was behind it", "what is happening to him, and how it ends"]
+prompt_lacks = ["what he searches for in the castle, and who was behind it", "what is happening to him, and how it ends"]
 
 [[step]]
 do = "esc"
@@ -108,7 +108,7 @@ npc_lines = 3
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["the night he studies, and who was behind it", "what is happening to him, and how it ends"]
+prompt_lacks = ["what he searches for in the castle, and who was behind it", "what is happening to him, and how it ends"]
 
 [[step]]
 do = "esc"
@@ -141,7 +141,7 @@ npc_lines = 4
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["the night he studies, and who was behind it", "what is happening to him, and how it ends"]
+prompt_lacks = ["what he searches for in the castle, and who was behind it", "what is happening to him, and how it ends"]
 prompt_has = ["You are tracing what was done on the Night of the Black Knives"]
 
 [[step]]

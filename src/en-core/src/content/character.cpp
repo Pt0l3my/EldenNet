@@ -25,10 +25,11 @@ constexpr std::string_view kStages =
     "is no key of a character: a later truth is a knows_when entry, or a segment of its knowledge file "
     "(knowledge/npcs/<id>.toml); a persona has stages";
 
-constexpr std::array<Field, 6> kAwareness = {
+constexpr std::array<Field, 7> kAwareness = {
     regions("home", 3),
     choice("news", kNews),
     choice("hears", kHears),
+    boolean("sight"),
     moved("tie", kStages),
     moved("skip", kStages),
     moved("sleep_leads", kStages),

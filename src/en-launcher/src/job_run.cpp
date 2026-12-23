@@ -185,6 +185,7 @@ std::string job_line(const CheckedJob& checked) {
          " small=" + std::to_string(checked.job.small_numbers.size()) + " tables=" + (checked.job.tables ? "1" : "0") +
          " names=" + std::to_string(checked.job.names.size()) +
          " ranges=" + std::to_string(checked.job.ranges.size()) +
+         " sheets=" + std::to_string(checked.job.sheets.size()) +
          " fields=" + std::to_string(checked.job.fields.size()) +
          " expects=" + std::to_string(asks) + " sheet=" + (checked.job.needs_word() ? "1" : "0") +
          " sha256=" + checked.sha256;

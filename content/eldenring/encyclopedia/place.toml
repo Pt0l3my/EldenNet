@@ -211,7 +211,7 @@ opens = "part"
   id = "ash"
   spoiler = 3
   when = ["world('capital_ashen')"]
-  text = "A burning Erdtree was not yet a dead one, since the queen had long ago taken Death out of the Elden Ring. She had given it to her own shadow, the beast Maliketh, to keep. A piece had been stolen from him once, and after that he carried the rest in his own body. The Tarnished killed him in the ruins in the sky, and Death was loose in the world again. Ash fell on Leyndell until its streets were gone, and the way to the throne stood open."
+  text = "The Erdtree burned and did not die, since the queen had long ago taken Death out of the Elden Ring. She had given it to her own shadow, the beast Maliketh, to keep. A piece had been stolen from him once, and after that he carried the rest in his own body. The Tarnished killed him in the ruins in the sky, and Death was loose in the world again. Ash fell on Leyndell until its streets were gone, and the way to the throne stood open."
 
 [[record]]
 id = "place.limgrave"

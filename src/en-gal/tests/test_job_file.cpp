@@ -245,6 +245,8 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"[[watch]]", "[seek]\nnames = [7]\n[[watch]]", "seek.names: needs tables = true"},
       {"[[watch]]", "[seek]\nranges = [7]\n[[watch]]", "seek.ranges: needs tables = true"},
       {"[[watch]]", "[seek]\ntables = true\nranges = [7, 7]\n[[watch]]", "seek.ranges[1]: is named twice"},
+      {"[[watch]]", "[seek]\nsheets = [18]\n[[watch]]", "seek.sheets: needs tables = true"},
+      {"[[watch]]", "[seek]\ntables = true\nsheets = [1, 2, 3, 4, 5, 6, 7, 8, 9]\n[[watch]]", "seek.sheets: must be 1 to 8 numbers"},
       {"[[watch]]", "[seek]\nfields = []\n[[watch]]", "seek.fields: must name one field at least"},
       {"[[watch]]", "[seek]\nfields = [\"hud.hud_state\", \"hud.hud_state\"]\n[[watch]]", "seek.fields[1]: is named twice"},
       {"[[watch]]", "[seek]\nfields = [\"hud.0x78\"]\n[[watch]]", "seek.fields[0]: is no field a job may read"},
@@ -256,6 +258,9 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"span = 0x100", "span = 0x100\nbehind = true", "watch[1].behind: is not for this object"},
       {"span = 0x100", "span = 0x100\npart = 3", "watch[1].part: is not for this object"},
       {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"parts\"\nspan = 0x100\npart = 32",
+       "watch[1].part: is no part of this object"},
+      {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"near_parts\"\nspan = 0x100", "watch[1]: must name one part"},
+      {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"near_parts\"\nspan = 0x100\npart = 32",
        "watch[1].part: is no part of this object"},
       {"[[watch]]", "[seek]\npattern = \"48 8B\"\n[[watch]]", "has an unknown key \"pattern\""},
       {"[[watch]]", "[end]\ntitle = \"x\"\n[[watch]]", "end.detail: is missing"},
@@ -275,12 +280,13 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
 TEST_CASE("job file: fields read through the table, ids by range, and what stands behind a part") {
   const auto r = read_job(with(
       "[[watch]]\nobject = \"menus\"\nfrom = 0x40\nspan = 0x100\n",
-      "[seek]\ntables = true\nranges = [429, 19]\nfields = [\"hud.hud_state\", \"boss_bar.name_id[2]\", \"character.dead\"]\n"
+      "[seek]\ntables = true\nranges = [429, 19]\nsheets = [18, 43]\nfields = [\"hud.hud_state\", \"boss_bar.name_id[2]\", \"character.dead\"]\n"
       "[[watch]]\nobject = \"parts\"\nspan = 0x200\npart = 17\nbehind = true\n"
       "[[watch]]\nobject = \"parts\"\nspan = 0x200\nbehind = true\n[[watch]]\nobject = \"player\"\nspan = 0x2000\n"
       "[[watch]]\nobject = \"parts\"\nspan = 0x100\npart = 1\n"));
   REQUIRE_MESSAGE(r, refusal(with("menus", "menus")));
   CHECK(r->ranges == std::vector<std::uint32_t>{429, 19});
+  CHECK(r->sheets == std::vector<std::uint32_t>{18, 43});
   CHECK(r->names.empty());
   CHECK(r->fields == std::vector<LayoutAsk>{{roles::Fld::HudState, 0}, {roles::Fld::BarNameId, 2}, {roles::Fld::ChrDead, 0}});
   CHECK_FALSE(r->needs_word());
@@ -293,6 +299,13 @@ TEST_CASE("job file: fields read through the table, ids by range, and what stand
                      "[[watch]]\nobject = \"parts\"\nspan = 0x200\npart = 17\n"
                      "[[watch]]\nobject = \"parts\"\nspan = 0x100\npart = 17\n"))
             .find("watch[2]: overlaps another watch of the same object") != std::string::npos);
+  // One part of the characters nearest, with what it leads to; the player's own part of the same place is another object.
+  const auto near = read_job(with("[[watch]]\nobject = \"menus\"\nfrom = 0x40\nspan = 0x100\n",
+                                  "[[watch]]\nobject = \"near_parts\"\nspan = 0x40\npart = 17\nbehind = true\n"
+                                  "[[watch]]\nobject = \"near_parts\"\nspan = 0x40\npart = 1\n"
+                                  "[[watch]]\nobject = \"parts\"\nspan = 0x100\npart = 17\n"));
+  REQUIRE(near);
+  CHECK(near->watches[0] == Watch{Object::NearParts, 0, 0x40, true, 17});
   // A field of the character's sheet: with the word, and then the whole job needs it.
   const auto sheet = read_job(with("[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]"), kWord);
   REQUIRE(sheet.has_value());
@@ -314,6 +327,7 @@ TEST_CASE("job file: the totals, which no single part breaks") {
   std::string look(kSmall.substr(0, kSmall.find("[[watch]]")));
   for (const ObjectRule& r : object_rules()) {
     look += "[[watch]]\nobject = \"" + std::string(r.label) + "\"\nspan = " + std::to_string(r.extent) + "\n";
+    if (r.object == Object::NearParts) look += "part = 0\n";
   }
   look += "[[step]]\ndo = \"Go\"\ndetail = \"x\"\nbutton = \"y\"\n";
   CHECK(refusal(look, kWord) == "job file: watch: asks for more than 262144 bytes a look in all");

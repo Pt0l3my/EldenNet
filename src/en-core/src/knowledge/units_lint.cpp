@@ -98,7 +98,8 @@ struct UnitLint {
 
   // KN12 (O207): a unit of spoiler 2 or more opens on its level's floor (knowledge/floors.toml) and its own place
   // reached or its event seen, asked somewhere on its chain; where the floor says so, its event seen opens it alone.
-  // Reported where the unit's spoiler is set: at its part, or at a version that raises it.
+  // A step of a character's own story is an event as a boss's fall is: it has happened (O235). Reported where the
+  // unit's spoiler is set: at its part, or at a version that raises it.
   const KnowledgeFiles::Floor* floor_of(std::uint8_t spoiler) const {
     const KnowledgeFiles::Floor* best = nullptr;
     for (const auto& f : k.knowledge_files().floors) {
@@ -158,7 +159,8 @@ struct UnitLint {
                              options.public_lexicon.end() ||
                          std::find(names.begin(), names.end(), w) != names.end();
       if (!known) {
-        add("KN8", LintLevel::Error, file, line, at + ": a capitalised word is in neither its lexicon nor the public one (W6)");
+        add("KN8", LintLevel::Error, file, line,
+            at + ": a capitalised word is in neither its lexicon nor the public one (W6): " + w);
         break;
       }
     }
@@ -514,6 +516,77 @@ struct UnitLint {
       if (!foe.faced.empty()) wording(foe.faced, 'f', foe.lexicon, file, foe.line, at + ".faced");
       if (!foe.felled.empty()) wording(foe.felled, 'f', foe.lexicon, file, foe.line, at + ".felled");
     }
+    // KN15: the encyclopedia's records, over the library as it stands.
+    if (const KnowledgeFiles& files = k.knowledge_files(); !files.records.empty()) {
+      std::vector<bool> placed(files.entries.size(), false);
+      std::vector<std::size_t> open(files.records.size(), 0), locked(files.records.size(), 0);
+      // The names a note may use: those of the library's texts and the records' titles that are open when it is. So no
+      // note tells a name early.
+      std::vector<std::string> early, any;
+      for (const Knowledge::BookText& t : k.book_texts()) {
+        ++(t.locked ? locked : open)[t.record];
+        if (t.entry != kNoPart) {
+          const LoreEntry& e = files.entries[t.entry];
+          const KnPart& p = e.parts[t.part];
+          for (const std::vector<std::string>* names : {&e.lexicon, &p.lexicon, &p.versions[t.version].lexicon}) {
+            any.insert(any.end(), names->begin(), names->end());
+            if (!t.locked) early.insert(early.end(), names->begin(), names->end());
+          }
+        }
+        if (t.opener) continue;
+        const KnowledgeFiles::BookRecord& r = files.records[t.record];
+        const auto shut = [&](const std::string& file, const auto& text) {
+          add("KN15", LintLevel::Error, file, text.line,
+              text.at + ": is locked in the encyclopedia, and neither a place nor an event opens it");
+        };
+        if (t.profile) {
+          shut(r.file, r.profiles[t.version]);
+        } else if (t.entry == kNoPart) {
+          shut(r.file, r.notes[t.version]);
+        } else {
+          shut(files.entries[t.entry].file, files.entries[t.entry].parts[t.part].versions[t.version]);
+        }
+      }
+      for (std::size_t i = 0; i < files.records.size(); ++i) {
+        const KnowledgeFiles::BookRecord& r = files.records[i];
+        for (const std::string& w : wording::proper_words(r.title, true)) {
+          any.push_back(w);
+          if (open[i] != 0) early.push_back(w);
+        }
+        for (const std::size_t e : r.entries) placed[e] = true;
+        const std::string_view opens = locked[i] == 0 ? "start" : open[i] == 0 ? "shut" : "part";
+        if (r.opens != opens) {
+          add("KN15", LintLevel::Error, r.file, r.line, r.at + ".opens: the texts say \"" + std::string(opens) + "\"");
+        }
+        for (const std::string& key : r.regions) {
+          const auto reg = std::find_if(k.regions().begin(), k.regions().end(), [&](const Region& g) { return g.key == key; });
+          if (reg == k.regions().end() || reg->name.empty()) {
+            add("KN15", LintLevel::Error, r.file, r.line, r.at + ".regions: \"" + key + "\" has no name in regions.toml");
+          }
+        }
+        for (const KnowledgeFiles::BookProfile& p : r.profiles) {
+          if (p.text.empty()) add("KN15", LintLevel::Error, r.file, p.line, p.at + ".id: names no profile with a public summary");
+        }
+        if (r.see.empty()) add("KN15", LintLevel::Error, r.file, r.line, r.at + ".see: leads to no other record");
+        for (std::size_t n = 0; n < r.see.size(); ++n) {
+          const std::vector<std::size_t>& back = files.records[r.see[n]].see;
+          if (std::find(back.begin(), back.end(), i) == back.end()) {
+            add("KN15", LintLevel::Error, r.file, r.line, r.at + ".see[" + std::to_string(n) + "]: does not lead back");
+          }
+        }
+      }
+      for (const Knowledge::BookText& t : k.book_texts()) {
+        if (t.entry != kNoPart || t.profile) continue;  // a profile's words are its own file's to hold
+        const KnowledgeFiles::BookRecord& r = files.records[t.record];
+        const KnowledgeFiles::BookNote& n = r.notes[t.version];
+        wording(n.text, 'l', t.locked ? any : early, r.file, n.line, n.at);
+      }
+      for (std::size_t e = 0; e < placed.size(); ++e) {
+        const LoreEntry& entry = files.entries[e];
+        if (placed[e] || !entry.shipped) continue;  // an entry of the player's own needs no place in the book
+        add("KN15", LintLevel::Error, entry.file, entry.line, entry.at + ": stands in no record of the encyclopedia");
+      }
+    }
     // KN13: news of a great foe who has a profile says so (`about`), or their own fall would come to them as news. A
     // foe's key is its profile's id, or that id and what tells this form of them apart ("<id>_lord").
     for (std::size_t i = 0; i < k.stages().size(); ++i) {
@@ -593,6 +666,41 @@ std::vector<std::string> unlock_npcs(const Knowledge& k, std::span<const std::st
   }
   std::sort(out.begin(), out.end());  // by id, so that the index never changes by order alone
   return out;
+}
+
+std::string book_golden(const Knowledge& k, std::span<const LintState> states) {
+  std::string out =
+      "# The encyclopedia's golden (proposal 0015 9): each locked text, as <id> <place|event>: the fixture states at\n"
+      "# which it is open, folded at 120 columns. A text not listed is open from the start. Made by\n"
+      "# `eldennet-engine golden update --book`; read it, never edit it.\n\n";
+  std::vector<std::set<std::string>> open;
+  for (const LintState& s : states) {
+    const std::vector<std::string> ids = k.book_open(s.state, k.derive(s.state));
+    out += "@ " + s.name + ": " + std::to_string(k.book(ids, false).records.size()) + " records, " + std::to_string(ids.size()) +
+           " locked texts open\n";
+    open.emplace_back(ids.begin(), ids.end());
+  }
+  std::size_t locked = 0, started = 0;
+  std::string rows;
+  for (const Knowledge::BookText& t : k.book_texts()) {
+    if (!t.locked) {
+      ++started;
+      continue;
+    }
+    ++locked;
+    std::string row = t.id + (t.by_event ? " event:" : " place:");
+    bool any = false;
+    for (std::size_t i = 0; i < states.size(); ++i) {
+      if (open[i].count(t.id) == 0) continue;
+      if (any) row += ",";
+      any = true;
+      if (row.size() - (row.rfind('\n') + 1) + states[i].name.size() + 2 > 120) row += "\n   ";  // the comma to come counts
+      row += " " + states[i].name;
+    }
+    rows += row + (any ? "\n" : " -\n");
+  }
+  out += "= " + std::to_string(started) + " texts open from the start, " + std::to_string(locked) + " locked\n\n";
+  return out + rows;
 }
 
 std::string unlock_index(const Knowledge& k, std::string_view folder, std::span<const std::string> only) {

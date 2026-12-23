@@ -21,6 +21,10 @@
 // - KN9 Coverage (report): profiles with no knowledge file, and census ids no entry holds.
 // - KN11 Aliases: a word of the Tarnished's under two alias tables, compared as the matcher compares it (a plural's
 //   ending aside): an error where the tables name different topics, a warning where it is only said twice.
+// - KN15 The encyclopedia (proposal 0015 §3, §4; O234): every entry of the library stands in a record, a record has a
+//   link and every link comes back, `opens` says what the record's texts do, and a locked text names the place or the
+//   event that opens it. A record's own notes keep KN8 as the library's texts do, and have for a lexicon the names of
+//   the library's texts: an open note those of the open ones alone.
 //
 // The library is read through the land's own view (Knowledge::kLand), a personal file through its own NPC. A finding
 // names its file, its line and its key in fixed words, never a value of the file.
@@ -80,6 +84,10 @@ struct UnitLintOptions {
 // not move with the shipped content it is laid over.
 [[nodiscard]] std::string unlock_golden(const Knowledge& k, std::span<const LintState> states,
                                         std::span<const std::string> only = {});
+
+// The encyclopedia's golden (proposal 0015 §9): each locked text with what opens it and the fixture states at which it
+// is open, so that a change of a condition shows as a diff. Made by `eldennet-engine golden update --book`.
+[[nodiscard]] std::string book_golden(const Knowledge& k, std::span<const LintState> states);
 
 // The unlock golden as one file per character, so that no one file grows with the roster: the NPCs it covers, sorted
 // by id (those with a knowledge file and a profile; `only` as above), and the index that lists their files, one

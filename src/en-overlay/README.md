@@ -9,14 +9,19 @@ moved it to GraceUI 0.2.5's ABI 1.2 (§19, §23, §24, §26 to §29, §33, §34 
 C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §33, §47 to §50): the lower third, the chat
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
-It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 9b0a605, GraceUI
-0.2.148, ABI 1.21, protocol 1.32, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
+It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at db0459f, GraceUI
+0.2.154, ABI 1.22, protocol 1.34, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
 page keys, D306, desktop of windows, G46, and capture bytes, D373, it does not use; its log, D323, its set_panel_bounds,
 D350 (one set of panels for the session, moved in place at each display), its pictures, D369, its pointer, D374
-(the box's mouse, proposal 0012 §3.7), its open_page, D375 (the box's sheet opening its settings' page, §3.6), and its
-menu key in a notice, D393 (the setup's invitation), it calls behind their has_cap;
-built and tested against GraceUI 0.2.148, 9b0a605; its floor,
-0.2.141, for the space's topics past 64 (D379, protocol 1.32: 128), which an older registration refuses, with 0.2.137's
+(the box's mouse, proposal 0012 §3.7), its open_page, D375 (the box's sheet opening its settings' page, §3.6), its
+menu key in a notice, D393 (the setup's invitation), and its browser view's state and end, D408 (the dashboard with the
+game closed, O76), it calls behind their has_cap;
+built and tested against GraceUI 0.2.154, db0459f; its floor,
+0.2.154, for the settings file of GraceUI's that the game and the dashboard's program share (D413), with 0.2.153's list
+under headings, filters over lists of words, links to another page's row and switch that asks first, for the
+Encyclopedia (D409, D410, protocol 1.34), which an older registration refuses, with 0.2.149's
+rows that open a call, for AI › Payloads (D400, protocol 1.33),
+with 0.2.141's 128 topics a space (D379, protocol 1.32), with 0.2.137's
 step's picture in the Journey graph (D370, D371, protocol 1.31: a node's `image`, which an older
 registration refuses), with 0.2.135's Journey chains (D368, protocol 1.30: chains, their rows and a private detail
 family for the steps' details), with 0.2.133's journey graph (D361 to D365: its parts, its icons and a
@@ -58,9 +63,10 @@ On T1, after WaitWindow (ARCH §3.2's Connect, and ConnectB on the banner path):
    GraceUI loaded before EldenNet is found by its name, and GraceUI installed in the game's folder but not yet loaded is
    loaded by EldenNet (and found by its name if a loader loads it later).
 2. **`Overlay::connect`** as `eldennet` (its id and its space's), display name `EldenNet`, its version, its GraceUI floor
-   (0.2.141, `en/proto/graceui_pin.hpp`) and the caps it uses: `notices world-state hotkeys hotkey-bindings log` (the
+   (0.2.149, `en/proto/graceui_pin.hpp`) and the caps it uses: `notices world-state hotkeys hotkey-bindings log` (the
    view's and the Mark's hotkeys are read again with `describe_hotkey` when the player rebinds them on GraceUI's
-   Hotkeys page, D210), with the view `panels textures`, with the space `pages`, and with the surfaces `faces input
+   Hotkeys page, D210), with the view `panels textures`, with the space `pages browser-view` (and `wake` with
+   the game closed), and with the surfaces `faces input
    holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page`. A notice's text past 512 bytes is
    cut on a character's start. The answers: `connected`; `notices_only` (inactive for the anti-cheat, with a handle: the banner
    through `notice` alone, D88); or a failed connect, `absent`, `too_old`, `duplicate_id`, `inactive` (the overlay
@@ -406,7 +412,8 @@ eldennet-changes §77). A master page (D215): the list `docs.list` (columns Docu
 no body is ever searched; and one section holding the chosen row's document, `{ kind = "document", topic = "docs" }`
 (D251), the member `docs/<id>`, `{title, blocks}`. No command.
 
-The ten documents are the drafts in `docs/`, in `docs/README.md`'s Markdown subset, converted by `tools/docs/build.py`
+The eleven documents are the drafts in `docs/`, in `docs/README.md`'s Markdown subset, converted by
+`tools/docs/build.py`
 into `src/docs_data.cpp` (`docs.hpp`'s `bundled_docs()`: each one's id, title, headings and body as nlohmann/json writes
 it), so nothing reads them from disk at run time and nothing is fetched (PV6). The converter fails, naming the draft and
 its line, on anything outside the subset (HTML or angle brackets outside code, an image, an address, another emphasis, a
@@ -697,7 +704,7 @@ or note), what is published and when, the logs stream's batches and ring, the wo
 (no lamp while starting, the banner's own, absence silent, nothing personal), Content packs' topic from invented content
 (`tests/content_fixture.hpp`: each section's member, a layer refused alone and a reload refused at a line, a card turned
 off, no count of nothing, and no path that is not relative to the folder, PV5), Docs (its master page and search, the
-ten documents in PAGES' order, each within GraceUI's limits, its links to documents and headings that exist and no
+eleven documents in PAGES' order, each within GraceUI's limits, its links to documents and headings that exist and no
 address, About's slots filled or their rows left out, the list and the documents published once and About again when a
 slot changes), Bug report (its form and preview, the parts in plain data, the player's words leading the preview and in
 no other topic, answer, note or log row, scrubbed, refused in words over 2000 characters or with a control character,

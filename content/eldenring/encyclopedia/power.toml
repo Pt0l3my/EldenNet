@@ -87,7 +87,7 @@ opens = "part"
   id = "burning"
   spoiler = 3
   when = ["world('erdtree_burned')"]
-  text = "With the king dead, the way into the Erdtree should have been open. Thorns barred it, and no weapon could cut them. One thing could: the flame in the giants' forge, which an order of monks had kept watch over so that nobody should use it. The Tarnished climbed the frozen mountains and killed the last giant. Such a fire wakes only for a life given to it, and it woke. The Erdtree caught, and has burned over the land since, seen from every country in it."
+  text = "With the king dead, the way into the Erdtree should have been open. Thorns barred it, and no weapon could cut them. One thing could: the flame in the giants' forge, which an order of monks had kept watch over so that nobody should use it. The Tarnished climbed the frozen mountains and killed the last giant. Such a fire does not wake for a torch. It was given what it asked for, and it woke. The Erdtree caught, and has burned over the land since, seen from every country in it."
 
 [[record]]
 id = "power.two_fingers"

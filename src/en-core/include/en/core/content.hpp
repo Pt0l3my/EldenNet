@@ -320,6 +320,9 @@ struct Persona {
   // With `with_layer` (the default) the player's layer's instructions, register and reply length are its own; without, the
   // record is the shipped one alone (the shipped content's lints).
   [[nodiscard]] nlohmann::json resolved(std::size_t active, bool with_layer = true) const;
+  // `[awareness] sight`: false for one who cannot see. What happens near them reaches them by ear alone (witnessed.hpp's
+  // lines), and they are never told how the Tarnished looks.
+  [[nodiscard]] bool sees() const noexcept;
   // The gate fields at stage `active`, inheritance applied: the state (the base stage sets it), the approach (unset
   // reads unknown) and the chat mode.
   [[nodiscard]] Conscious state_at(std::size_t active) const noexcept;

@@ -217,6 +217,34 @@ bool PoolPath::on_result(const proto::DbResult& r, Mono at) {
   return true;
 }
 
+std::vector<PoolKey> pool_keys(const Card& card, std::string_view variant, const Triggers& triggers,
+                               std::string_view idle_ctx, const Persona* persona) {
+  std::vector<PoolKey> out;
+  // A persona who can be summoned meets other foes first: its `vs:other` keys come before its `vs:tarnished` ones.
+  const bool other_first = persona != nullptr && persona->record.contains("companion");
+  std::set<std::string_view> done;  // a trigger of several rows (one per kind) counts once
+  const std::span<const Trigger> rows = triggers.rows();
+  for (const Trigger& t : rows) {
+    if (t.lines != LineSource::Pool && t.lines != LineSource::PoolThenSeed) continue;
+    if (persona != nullptr && !persona_trigger(card, t)) continue;
+    if (!done.insert(t.id).second) continue;
+    const auto add = [&](std::string_view ctx) {
+      out.push_back(PoolKey{card.id, card.hash, std::string(variant), t.id, std::string(ctx)});
+    };
+    if (t.reaction == Reaction::Idle) {
+      if (card.ambient && !idle_ctx.empty()) add(idle_ctx);
+      continue;
+    }
+    // A trigger of several rows meets others when any of its kinds does.
+    const bool others = std::any_of(rows.begin(), rows.end(),
+                                    [&](const Trigger& u) { return u.id == t.id && meets_others(u); });
+    if (others && other_first) add("vs:other");
+    add("vs:tarnished");
+    if (others && !other_first) add("vs:other");
+  }
+  return out;
+}
+
 std::string PoolPath::running() const { return run_ ? run_->key.text() : std::string(); }
 
 std::optional<PoolKey> PoolPath::next_key(Mono at, const PoolJobInput& in) const {
@@ -232,31 +260,8 @@ std::optional<PoolKey> PoolPath::next_key(Mono at, const PoolJobInput& in) const
     if (card == nullptr || !card->may_speak() || !variant_index(*card, v.variant)) continue;
     const Persona* persona = persona_for(in, *card);
     if (!persona_of(*card).empty() && persona == nullptr) continue;
-    // A persona who can be summoned meets other foes first: its `vs:other` keys come before its `vs:tarnished` ones.
-    const bool other_first = persona != nullptr && persona->record.contains("companion");
-    std::set<std::string_view> done;  // a trigger of several rows (one per kind) counts once
-    for (const Trigger& t : in.triggers->rows()) {
-      if (t.lines != LineSource::Pool && t.lines != LineSource::PoolThenSeed) continue;
-      if (persona != nullptr && !persona_trigger(*card, t)) continue;
-      if (!done.insert(t.id).second) continue;
-      std::vector<std::string> ctxs;
-      if (t.reaction == Reaction::Idle) {
-        if (card->ambient && !in.idle_ctx.empty()) ctxs.emplace_back(in.idle_ctx);
-      } else {
-        ctxs.emplace_back("vs:tarnished");
-        // A trigger of several rows meets others when any of its kinds does.
-        for (const Trigger& u : in.triggers->rows()) {
-          if (u.id == t.id && meets_others(u)) {
-            ctxs.emplace_back("vs:other");
-            break;
-          }
-        }
-      }
-      if (other_first && ctxs.size() == 2) std::swap(ctxs[0], ctxs[1]);
-      for (std::string& ctx : ctxs) {
-        PoolKey k{v.card, v.hash, v.variant, t.id, std::move(ctx)};
-        if (wanted(k.text())) return k;
-      }
+    for (PoolKey& k : pool_keys(*card, v.variant, *in.triggers, in.idle_ctx, persona)) {
+      if (wanted(k.text())) return std::move(k);
     }
     // Then what a card says to its own at rest (NPC §9.8): a greeting, and an answer once the line it answers has
     // lines of its own (a mutter's in any place or hour).

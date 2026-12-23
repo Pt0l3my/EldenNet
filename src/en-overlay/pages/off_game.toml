@@ -139,15 +139,15 @@ from = "Read their Status: whether they are here now, when you last met them and
 to = "Read their Status: when you last met them and how often."
 
 [[say]]
-from = "What each NPC with a profile remembers of this journey, and the means to make them forget."
-to = "What each NPC with a profile remembers of this journey."
+from = "What each character remembers of this journey. You can also make them forget it here."
+to = "What each character remembered of this journey when you last played."
 
 [[say]]
-from = "See what each NPC remembers of this journey, and make one forget, or everyone, if you wish."
-to = "See what each NPC remembers of this journey. To make somebody forget, open this page while you play."
+from = "See what each character remembers of this journey, and make one forget, or everyone, if you wish."
+to = "See what each character remembers of this journey. To make somebody forget, open this page while you play."
 
 [[say]]
-from = "To make one NPC forget this journey, use Forget this NPC, and press again to confirm."
+from = "To make one character forget this journey, use Forget this character, and press again to confirm."
 to = ""
 
 [[say]]
@@ -169,7 +169,3 @@ to = "What a bug report would hold: your own words, EldenNet's versions, and the
 [[say]]
 from = "Press Add to the report: your words join the preview below, kept only until the game closes."
 to = "Press Add to the report: your words join the preview below, kept only until the dashboard closes."
-
-[[say]]
-from = "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them."
-to = "Yourself, every named character EldenNet voices, and the people you have met, with what you write of each."

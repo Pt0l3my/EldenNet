@@ -1,6 +1,7 @@
 // eldennet-engine lint --knowledge, golden --unlock, golden --pick and explain: the knowledge files' lints, the unlock
-// golden (proposal 0006 §9.3, §9.4; en-core's units_lint.hpp), the pick golden (proposal 0010 §3 rule 5) and the
-// deriver's paths (proposal 0009 §2.3), over a content folder and the fixture flag states.
+// golden (proposal 0006 §9.3, §9.4; en-core's units_lint.hpp), the pick golden (proposal 0010 §3 rule 5), the
+// encyclopedia's (proposal 0015 §9) and the deriver's paths (proposal 0009 §2.3), over a content folder and the fixture
+// flag states.
 //
 //   eldennet-engine explain --knowledge <content folder> --npc ID [--unit lore.<...>[#part]] [layers]
 //   eldennet-engine explain --knowledge <content folder> --inside [--npc ID]... [layers]
@@ -8,6 +9,7 @@
 //   eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE [--npc ID]...
 //                                           [--per-npc] [layers]
 //   eldennet-engine golden [check|update] --pick <content folder> --states DIR --cases FILE --golden FILE [layers]
+//   eldennet-engine golden [check|update] --book <content folder> --states DIR --golden FILE [layers]
 //
 // --cases FILE: the pick's fixture turns, a TOML file of [[case]] tables: name, npc, state (a file of --states), and
 // any of player, npc_last, shown, since, cued, region, nearby, lines, and [[case.event]] tables (kind, subject,
@@ -66,6 +68,7 @@ void knowledge_usage(bool golden) {
   std::fputs(golden ? "usage: eldennet-engine golden [check|update] --unlock <content folder> --states DIR --golden FILE\n"
                       "                              [--npc ID]... [--per-npc] [--overrides DIR]... [--bind ID=FILE]...\n"
                       "                              [--characters FILE]\n"
+                      "       eldennet-engine golden [check|update] --book <content folder> --states DIR --golden FILE\n"
                     : "usage: eldennet-engine lint --knowledge <content folder> --states DIR [--release]\n"
                       "                            [--overrides DIR]... [--bind ID=FILE]... [--characters FILE]\n",
              stderr);
@@ -75,6 +78,7 @@ struct Args {
   std::string content, states, golden, characters;
   std::string cases;     // golden --pick: the fixture turns
   bool pick = false;
+  bool book = false;     // golden --book: the encyclopedia's locked texts
   std::vector<std::string> overrides;
   std::vector<std::pair<std::string, std::string>> binds;
   std::vector<std::string> npcs;
@@ -203,6 +207,9 @@ std::optional<Args> parse(int argc, char** argv, bool golden, bool explain = fal
     if (s == "--help" || s == "-h") return std::nullopt;
     if ((s == "--knowledge" || s == "--unlock") && more && a.content.empty()) {
       a.content = argv[++i];
+    } else if (s == "--book" && more && golden && a.content.empty()) {
+      a.content = argv[++i];
+      a.book = true;
     } else if (s == "--pick" && more && golden && a.content.empty()) {
       a.content = argv[++i];
       a.pick = true;
@@ -602,10 +609,11 @@ int run_golden_unlock(int argc, char** argv) {
   if (!world) return code;
   // One file per character when the golden is already an index, or an update asks for that form.
   const auto existing = read_file(args->golden, 4u * 1024 * 1024);
-  if ((existing && is_index(*existing)) || (args->update && args->per_npc)) {
+  if (!args->book && ((existing && is_index(*existing)) || (args->update && args->per_npc))) {
     return golden_per_npc(*args, *world, existing);
   }
-  const std::string now = core::unlock_golden(world->knowledge, world->states, args->npcs);
+  const std::string now = args->book ? core::book_golden(world->knowledge, world->states)
+                                     : core::unlock_golden(world->knowledge, world->states, args->npcs);
   if (args->update) {
     std::ofstream out(args->golden, std::ios::binary | std::ios::trunc);
     out << now;
@@ -618,7 +626,7 @@ int run_golden_unlock(int argc, char** argv) {
   }
   const auto before = read_file(args->golden, 4u * 1024 * 1024);
   if (!before) {
-    std::fputs("golden: the golden file cannot be read (golden update --unlock writes it)\n", stderr);
+    std::fputs("golden: the golden file cannot be read (golden update writes it)\n", stderr);
     return 2;
   }
   if (*before == now) {
@@ -626,7 +634,7 @@ int run_golden_unlock(int argc, char** argv) {
     return 0;
   }
   print_diff(*before, now);
-  std::puts("golden: the unlock golden differs (read the diff; golden update --unlock rewrites it)");
+  std::printf("golden: the %s golden differs (read the diff; golden update rewrites it)\n", args->book ? "encyclopedia's" : "unlock");
   return 1;
 }
 

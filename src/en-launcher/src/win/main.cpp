@@ -50,32 +50,11 @@ struct Ctx {
 
 // ---- Files of the launcher's own ----
 
-void write_text(const fs::path& file, const std::string& text) {
-  std::error_code ec;
-  fs::create_directories(file.parent_path(), ec);
-  const fs::path tmp = file.wstring() + L".tmp";
-  {
-    std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
-    out << text;
-  }
-  fs::rename(tmp, file, ec);
-}
-
 void append_line(const fs::path& file, const std::string& line) {
   std::error_code ec;
   fs::create_directories(file.parent_path(), ec);
   std::ofstream(file, std::ios::binary | std::ios::app) << line << "\n";
 }
-
-LauncherConfig load_config(const Paths& p) {
-  const auto text = read_text(p.config / "launcher.toml", 64u << 10);
-  if (!text) return {};
-  ConfigRead r = read_config(*text);
-  for (const auto& problem : r.problems) say("config problem=\"%s\"", problem.c_str());
-  return r.config;
-}
-
-void save_config(const Paths& p, const LauncherConfig& c) { write_text(p.config / "launcher.toml", config_text(c)); }
 
 std::optional<AppidRecord> load_state(const Paths& p) {
   const auto text = read_text(p.config / "launcher-state.toml", 64u << 10);
@@ -135,66 +114,18 @@ int fail(ErrorCode e, const std::string& shown_detail = {}, std::uint32_t code =
   return exit_code(e);
 }
 
-std::string game_exe_name(const Ctx& c) {
-  if (c.o.game) {
-    if (const auto p = resolve_game_path(path_from_utf8(*c.o.game), c.game)) return narrow(p->filename().wstring());
-  }
-  if (c.cfg.game) {
-    if (const auto p = resolve_game_path(*c.cfg.game, c.game)) return narrow(p->filename().wstring());
-  }
-  return c.game.exe_name();
-}
-
 // A steam_appid.txt this launcher created and has not removed yet (a crash of the launcher, a power cut): removed while
 // the game is not running, at every start and with --cleanup (ARCH §4.5).
 enum class Stale : std::uint8_t { None, Removed, GameRunning, Kept };
 Stale clean_stale_appid(const Ctx& c, const std::vector<ProcessEntry>& processes) {
   const auto rec = load_state(c.p);
   if (!rec) return Stale::None;
-  if (running(processes, game_exe_name(c))) return Stale::GameRunning;
+  if (running(processes, game_exe_name(c.o.game, c.cfg, c.game))) return Stale::GameRunning;
   const AppidRemoval r = remove_if_ours(*rec, c.game.appid);
   say("appid stale=1 removal=%s", to_string(r));
   if (r == AppidRemoval::Failed) return Stale::Kept;
   save_state(c.p, std::nullopt);
   return Stale::Removed;
-}
-
-struct Found {
-  std::optional<fs::path> exe;
-  const char* how = "none";
-  std::size_t libraries = 0, manifests = 0;
-};
-
-Found find_game(Ctx& c, bool remember) {
-  Found f;
-  if (c.o.game) {
-    f.how = "game_option";
-    if (const auto p = resolve_game_path(path_from_utf8(*c.o.game), c.game)) {
-      f.exe = fs::absolute(*p);
-      if (remember && c.cfg.game != f.exe) {
-        c.cfg.game = f.exe;
-        save_config(c.p, c.cfg);
-      }
-    }
-    return f;
-  }
-  if (c.cfg.game) {
-    f.how = "remembered";
-    if (const auto p = resolve_game_path(*c.cfg.game, c.game)) {
-      f.exe = *p;
-      return f;
-    }
-  }
-  const auto steam = c.o.steam ? std::optional<fs::path>(path_from_utf8(*c.o.steam)) : steam_folder();
-  if (steam) {
-    f.how = "steam";
-    const SteamScan scan = find_in_steam(*steam, c.game);
-    f.libraries = scan.libraries.size();
-    f.manifests = scan.manifests;
-    for (const auto& note : scan.notes) say("discovery note=\"%s\"", note.c_str());
-    f.exe = scan.exe;
-  }
-  return f;
 }
 
 fs::path dll_path(const Ctx& c) {
@@ -327,6 +258,7 @@ struct Run {
   RunResult result;
   int error_exit = 0;          // an E-code's exit when the run could not start or load
   bool start_vanilla = false;  // E10's "Start without EldenNet" was chosen
+  std::uint32_t tabs = 0;      // the browser tabs on the game's dashboard as the game ended (O232)
 };
 
 // A run with a folder of its own (an observer's, S0-E and S4; an S0 run's): spikes\<word>-<n>, made before the game
@@ -524,6 +456,7 @@ Run run_once(const Ctx& c, std::uint32_t run, std::uint32_t runs, const fs::path
   plan.appid = created;
   plan.appid_value = c.game.appid;
   WatchResult res = watch_game(s.pi.hProcess, pid, *wb, plan);
+  out.tabs = wb->block().dash_tabs.load(std::memory_order_acquire);
   if (created && remove_after != RemoveAfter::Never) save_state(c.p, std::nullopt);
   if (plan.read) {
     check_read_reports(read_folder(c));
@@ -579,20 +512,11 @@ int do_start(Ctx& c) {
     if (!c.job) return kExitUsage;
   }
   explain_last_crash(c.p);
-  const Found found = find_game(c, true);
+  const Found found = find_game(GameAsk{c.o.game, c.o.steam}, c.p, c.cfg, c.game, true);
   say("discovery how=%s found=%d libraries=%zu manifests=%zu", found.how, found.exe ? 1 : 0, found.libraries,
       found.manifests);
-  std::optional<fs::path> exe = found.exe;
-  if (!exe) {
-    if (ask(ErrorCode::E01, error_text(ErrorCode::E01))) {
-      exe = pick_game(c.game.exe_name());
-      if (exe) {
-        c.cfg.game = *exe;
-        save_config(c.p, c.cfg);
-      }
-    }
-    if (!exe) return exit_code(ErrorCode::E01);
-  }
+  const std::optional<fs::path> exe = found.exe ? found.exe : ask_for_game(c.p, c.cfg, c.game);
+  if (!exe) return exit_code(ErrorCode::E01);
   const auto processes = list_processes();
   clean_stale_appid(c, processes);
   if (c.cfg.notices_seen < kNoticesVersion && show_notices()) {
@@ -624,6 +548,9 @@ int do_start(Ctx& c) {
       facts.dll_ours ? 1 : 0, ours ? dll_label(dll).c_str() : "none",
       proxy_list.empty() ? "none" : proxy_list.c_str());
   if (const auto e = preflight_failure(facts, !c.o.no_steam_check, ours)) return fail(*e);
+  // The dashboard's program (O232) ends before the game starts, and before GraceUI's files are replaced: it holds the
+  // dashboard's address, the characters' files and graceui.dll.
+  end_dashboard();
   if (!proxies.empty()) tell("Other mods detected", "Other mods detected: " + proxy_list + ".");
   // GraceUI (ARCH §4.3; GraceUI D83, D88): Game\GraceUI\graceui.toml readable, every listed file matching its size and
   // SHA-256, the ABI major EldenNet speaks and a version at least its floor. What fails is told in E12, and the game
@@ -633,11 +560,8 @@ int do_start(Ctx& c) {
   // (graceui_install.hpp): never in a development run, and never in a test package's, which E13 looks at instead.
   if (inject_dll) {
     if (!c.o.read && c.o.spike == proto::watch::Spike::None && !c.o.expect_graceui) {
-      const fs::path carried = c.o.carried ? fs::absolute(path_from_utf8(*c.o.carried)) : c.p.exe_dir / L"GraceUI";
-      const GraceInstall gi = install_graceui(carried, exe->parent_path() / L"GraceUI");
-      say("graceui step=%s from=%u.%u.%u to=%u.%u.%u aside=%d at=%s", to_string(gi.step), gi.from[0], gi.from[1],
-          gi.from[2], gi.to[0], gi.to[1], gi.to[2], gi.aside.empty() ? 0 : 1, *gi.failed_at ? gi.failed_at : "none");
-      if (changed(gi.step)) tell("GraceUI", graceui_install_text(gi));
+      put_graceui(c.o.carried ? fs::absolute(path_from_utf8(*c.o.carried)) : c.p.exe_dir / L"GraceUI",
+                  exe->parent_path() / L"GraceUI");
     }
     const GraceReport gr = check_graceui(exe->parent_path() / L"GraceUI");
     say("preflight graceui=%s version=%u.%u.%u abi=%u.%u files=%zu checked=%zu", to_string(gr.result), gr.version[0],
@@ -733,7 +657,10 @@ int do_start(Ctx& c) {
         r.result.crash_filter ? 1 : 0, static_cast<unsigned long long>(r.result.run_ms));
     results.push_back(r.result);
     if (!spike_log.empty()) append_line(c.p.spikes / widen(spike_log), to_json(r.result, c.o.spike).dump());
-    if (c.o.spike == w::Spike::None) return r.error_exit != 0 ? r.error_exit : kExitDone;
+    if (c.o.spike == w::Spike::None) {
+      dashboard_after(c.p, c.o, r.tabs, c.o.read);
+      return r.error_exit != 0 ? r.error_exit : kExitDone;
+    }
     if (run < runs) Sleep(2000);  // the game's own processes and files settle between runs
   }
   const Tally t = tally(results);
@@ -768,6 +695,7 @@ int do_watch(const Ctx& c) {
   rec.build = "unknown";
   rec.mode = "watch";
   if (worth_keeping(rec)) keep_record(c.p, rec, c.o.watch_pid);
+  dashboard_after(c.p, c.o, wb->block().dash_tabs.load(std::memory_order_acquire), false);
   return kExitDone;
 }
 
@@ -811,7 +739,7 @@ int do_cleanup(const Ctx& c) {
 }
 
 int do_diagnostics(Ctx& c) {
-  const Found found = find_game(c, false);
+  const Found found = find_game(GameAsk{c.o.game, c.o.steam}, c.p, c.cfg, c.game, false);
   say("diagnostics discovery how=%s found=%d libraries=%zu manifests=%zu", found.how, found.exe ? 1 : 0,
       found.libraries, found.manifests);
   const auto processes = list_processes();
@@ -831,7 +759,7 @@ int do_diagnostics(Ctx& c) {
   std::error_code ec;
   say("diagnostics steam=%d eac=%d game_running=%d dll_exists=%d dll_ours=%d state_record=%d",
       steam_running(processes) ? 1 : 0, running(processes, "start_protected_game.exe") ? 1 : 0,
-      running(processes, game_exe_name(c)) ? 1 : 0, fs::exists(dll, ec) ? 1 : 0, is_ours(dll) ? 1 : 0,
+      running(processes, game_exe_name(c.o.game, c.cfg, c.game)) ? 1 : 0, fs::exists(dll, ec) ? 1 : 0, is_ours(dll) ? 1 : 0,
       load_state(c.p) ? 1 : 0);
   std::size_t ids = 0;
   for (fs::directory_iterator it(c.p.saves, ec), end; !ec && it != end; it.increment(ec)) {
@@ -868,24 +796,13 @@ int run_launcher() {
     return kExitDone;
   }
 
-  wchar_t self[MAX_PATH] = {};
-  GetModuleFileNameW(nullptr, self, MAX_PATH);
-  c.p.exe_dir = fs::path(self).parent_path();
-  const auto appdata =
-      c.o.appdata ? std::optional<fs::path>(fs::absolute(path_from_utf8(*c.o.appdata))) : appdata_folder();
-  if (!appdata) {
+  auto paths = find_paths(c.o.appdata);
+  if (!paths) {
     say("start error=\"no AppData folder\"");
     return kExitCannot;
   }
-  c.p.appdata = *appdata;
-  c.p.en = c.p.appdata / L"EldenNet";
-  c.p.config = c.p.en / L"config";
-  c.p.logs = c.p.en / L"logs";
-  c.p.crashes = c.p.en / L"crashes";
-  c.p.spikes = c.p.en / L"spikes";
-  c.p.backups = c.p.en / L"save-backups";
-  c.p.saves = c.p.appdata / L"EldenRing";
-  c.p.gal = c.o.gal ? fs::absolute(path_from_utf8(*c.o.gal)) : c.p.exe_dir / L"gal";
+  c.p = std::move(*paths);
+  if (c.o.gal) c.p.gal = fs::absolute(path_from_utf8(*c.o.gal));
   open_log(c.p.logs);
   static constexpr const char* kActions[] = {"start", "backup_only", "cleanup", "diagnostics", "watch", "help",
                                            "check_job"};

@@ -246,7 +246,7 @@ TEST_CASE("eval: a scenario's errors") {
       "schema = 1\nname = \"x\"\npersona = \"p\"\n[world]\nparam = 5\n[[step]]\ndo = \"dance\"\n", ".");
   REQUIRE_FALSE(bad.has_value());
   CHECK(bad.error() == "line 6: step[0].do: must be one of open, say, wait, esc, skip, move, expect, flags, restart, "
-                       "native_talk, strike, ng_plus, reload, kill, load, choose, wait_jobs, slay");
+                       "native_talk, strike, ng_plus, reload, kill, load, choose, wait_jobs, slay, unasked");
   // The memory steps' own (v0.3): a choice, a load's pt, an extra that is not there, an audience's how.
   const std::string head = "schema = 1\nname = \"x\"\npersona = \"p\"\nstore = true\n[world]\nparam = 5\n";
   const auto choice = parse_eval_scenario(head + "[[step]]\ndo = \"choose\"\nchoice = \"maybe\"\n", ".");

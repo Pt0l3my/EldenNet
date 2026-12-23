@@ -39,12 +39,14 @@ enum class Why : std::uint32_t {
 }
 
 struct Host {
-  std::uint32_t size = 20;              // the program's: sizeof(Host)
+  std::uint32_t size = 28;              // the program's: sizeof(Host)
   std::uint32_t version = kVersion;     // the program's
   std::atomic<std::uint32_t> state{0};  // the DLL's: State
   std::atomic<std::uint32_t> why{0};    // the DLL's: Why, written before State::Failed
   std::atomic<std::uint32_t> stop{0};   // the program's: 1 asks the DLL to finish and answer State::Stopped
+  std::atomic<std::uint32_t> port{0};   // the DLL's, once a second: the port GraceUI serves at, 0 while it holds none
+  std::atomic<std::uint32_t> tabs{0};   // the DLL's, once a second: how many browser tabs are connected
 };
-static_assert(sizeof(Host) == 20 && std::is_standard_layout_v<Host> && std::atomic<std::uint32_t>::is_always_lock_free);
+static_assert(sizeof(Host) == 28 && std::is_standard_layout_v<Host> && std::atomic<std::uint32_t>::is_always_lock_free);
 
 }  // namespace en::proto::offgame

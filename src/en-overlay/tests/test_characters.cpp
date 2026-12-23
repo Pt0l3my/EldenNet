@@ -77,8 +77,9 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   int families = 0;
   for (const json& t : pages["topics"]) families += t.value("family", false) ? 1 : 0;
   // named and profiles; NPC types' three (types_page.hpp); Docs' documents (docs.hpp); the memory pages' seven, the
-  // journey graph's two and its step family (memory.hpp); and AI › Payloads' payload
-  CHECK(families == 17);
+  // journey graph's two and its step family (memory.hpp); AI › Payloads' payload; and the Encyclopedia's list and
+  // record (encyclopedia.hpp)
+  CHECK(families == 19);
   // The Journey's step details hold the player's and the NPCs' words and the memory job's (WHY§1126, GraceUI D368):
   // private, so they are drawn only in their own blocks (D274).
   bool step_private = false;
@@ -93,7 +94,7 @@ TEST_CASE("characters: the page data: Named NPCs' master list, its families, the
   CHECK(pages["sensitive_commands"] == json{"providers.add", "providers.remove", "providers.key", "profile.save",
                                             "profile.reset", "profile.restore", "recording.set", "memory.forget_npc",
                                             "memory.forget_journey"});
-  CHECK(pages["minor"] == 32);  // the floor's (GraceUI 0.2.141, D379), on 1.31's to 1.8's marks
+  CHECK(pages["minor"] == 34);  // the floor's (GraceUI 0.2.153, D409), on 1.33's to 1.8's marks
   for (const char* c : {"profile.check", "profile.save", "profile.reset", "profile.restore", "profile.draft"}) {
     CHECK(std::find(pages["commands"].begin(), pages["commands"].end(), c) != pages["commands"].end());
   }
@@ -231,6 +232,7 @@ TEST_CASE("characters: somebody met with no profile of ours, before and after th
   CHECK(doc_of(blank, "identity")["value"] == "");
   CHECK(doc_of(blank, "brief")["kind"] == "line");
   CHECK(doc_of(blank, "knows")["max_items"] == 6);
+  CHECK(doc_of(blank, "diction")["max_words"] == 40);
   const json mine = s.body("profiles/mine.p70100", f);
   CHECK(mine["state"]["word"] == "Met elsewhere");
   CHECK(mine["rev"] == 2);

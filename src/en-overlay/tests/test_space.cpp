@@ -455,14 +455,15 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                         "ai.selftest", "ai.requests", "ai.payloads", "characters.journey", "characters.playthrough",
                                         "characters.named", "characters.types", "history.events",
                                         "history.conversations", "history.memories", "history.world",
+                                        "encyclopedia",
                                         "content", "behaviour.conversation", "behaviour.speaking", "behaviour.combat",
                                         "behaviour.awareness", "behaviour.reactions", "behaviour.pacing",
                                         "tools.monitor", "tools.report", "tools.workshop", "docs"});
   // The rail holds PAGES §4.2.1's categories in their order, the slice's pages in theirs.
   std::vector<std::string> rail;
   for (const json& c : pages["categories"]) rail.push_back(c["id"].get<std::string>());
-  CHECK(rail == std::vector<std::string>{"home", "ai", "voice", "characters", "map", "history", "behaviour", "system",
-                                         "tools", "settings", "docs", "content"});
+  CHECK(rail == std::vector<std::string>{"home", "ai", "voice", "characters", "map", "history", "encyclopedia", "behaviour",
+                                         "system", "tools", "settings", "docs", "content"});
   // Its foot (protocol 1.10, GraceUI D248): Settings, Docs and Content packs, after every other category.
   std::vector<std::string> foot;
   for (const json& c : pages["categories"]) {
@@ -490,16 +491,17 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
                                           "report.build", "report.part", "ai.pause", "recording.set",
                                           "memory.forget_npc", "memory.forget_journey", "chat.reset",
                                           "pools.prebake", "pacing.quiet", "pacing.default", "pacing.lively",
-                                          "allow.save", "allow.reset", "wizard.step", "wizard.restart"}));
-  // The floor's minor, GraceUI 0.2.141's (D264: register_pages refuses a newer one): 1.32's 128 topics a space (D379),
-  // on 1.31's node image (D370),
+                                          "allow.save", "allow.reset", "wizard.step", "wizard.restart",
+                                          "encyclopedia.whole"}));
+  // The floor's minor, GraceUI 0.2.153's (D264: register_pages refuses a newer one): 1.34's list under headings and
+  // switch that asks (D409, D410), on 1.33's row that opens a document (D400), 1.32's 128 topics a space (D379), 1.31's node image (D370),
   // 1.30's chains and private detail family (D368), 1.29's graph in parts (D363 to D365), 1.22's category icons (D277), on
   // 1.21's confirm_after_ms and private topics (D274), 1.20's pc_only, 1.19's share
   // (D263), 1.18's filter's own choices (D262), 1.17's browser-only page (D258), 1.16's stream's filter bar (D257),
   // 1.15's header switch (D256), 1.13's quick switches and live pages (D252), 1.12's document block, prose field and
   // preview (D251), 1.11's filter bar (D250), 1.10's foot (D248) and 1.8's sensitive marks (D221); and since the
   // journey graph (S14.3.b), 1.29's graph in parts, scoped graph and icons (D363 to D365) and 1.28's graphs (D361).
-  CHECK(pages["minor"] == 32);
+  CHECK(pages["minor"] == 34);
   // Pause AI for this session, the one quick switch (GraceUI §78's form), and not sensitive: a paired device may pause.
   CHECK(pages["quick"] == json::array({{{"id", "pause"}, {"label", "Pause AI for this session"},
                                         {"command", "ai.pause"},
@@ -515,7 +517,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
   CHECK(live == std::vector<std::string>{"home", "system.performance", "system.traces", "ai.requests", "ai.payloads",
                                          "characters.journey", "characters.playthrough", "history.events",
                                          "history.conversations", "history.memories", "history.world",
-                                         "tools.monitor", "tools.workshop"});
+                                         "encyclopedia", "tools.monitor", "tools.workshop"});
   // System's pages in PAGES §4.2.1's order, Performance and Traces after Status.
   for (const json& c : pages["categories"]) {
     if (c["id"] == "system") {
@@ -549,7 +551,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
       }
     }
   }
-  CHECK(row_actions == 2);  // Providers' Remove, Memories' Forget this NPC
+  CHECK(row_actions == 2);  // Providers' Remove, Memories' Forget this character
   CHECK(forms == 2);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
   // for an empty list, the log newest first.
@@ -886,9 +888,9 @@ TEST_CASE("space: L3 and L4 show as speaking, in their own words, not as Observi
   json b = s.body("status", f);
   CHECK(b["word"] == "Speaking");
   CHECK(b["tone"] == "moss");
-  CHECK(b["reason"] == "EldenNet reads the game, and NPCs speak.");
+  CHECK(b["reason"] == "EldenNet reads the game, and characters speak.");
   CHECK(b["items"][0]["value"] == "Speaking");
-  CHECK(s.body("ai.status", f)["sentence"] == "Conversation is ready: NPCs answer when you speak to them.");
+  CHECK(s.body("ai.status", f)["sentence"] == "Conversation is ready: characters answer when you speak to them.");
   bool solo = false;
   const json system = s.body("system.status", f);  // held: a range over a temporary's member would dangle
   for (const json& i : system["items"]) solo = solo || i["label"] == "Offline and solo";
@@ -898,8 +900,8 @@ TEST_CASE("space: L3 and L4 show as speaking, in their own words, not as Observi
   b = s.body("status", f);
   CHECK(b["word"] == "Speaking, in part");
   CHECK(b["tone"] == "ember");
-  CHECK(b["reason"] == "NPCs speak, but part of the game EldenNet reads has stopped: System › Status says which.");
-  CHECK(s.body("ai.status", f)["sentence"] == "Conversation is ready: NPCs answer when you speak to them.");
+  CHECK(b["reason"] == "Characters speak, but part of the game EldenNet reads has stopped: System › Status says which.");
+  CHECK(s.body("ai.status", f)["sentence"] == "Conversation is ready: characters answer when you speak to them.");
 
   // Dormant over either speaking level, as over L2; the AI pages lead with the gate's cause, not with speech.
   for (const Level l : {Level::SpeakingInPart, Level::Speaking}) {
@@ -969,7 +971,7 @@ TEST_CASE("space: the AI pages' topics: projections only, the address on Provide
   CHECK(s.body("ai.choices.providers", facts_of("starting")) == json{{"choices", json::array()}});
   CHECK(s.body("ai.choices.dialogue", facts_of("starting")) == json{{"choices", json::array()}});  // nothing listed
   CHECK(s.body("ai.choices.dialogue", title()) == json{{"choices", json::array()}});
-  CHECK(s.body("ai.status", f)["sentence"].get<std::string>().find("NPCs speak once a model answers") !=
+  CHECK(s.body("ai.status", f)["sentence"].get<std::string>().find("Characters speak once a model answers") !=
         std::string::npos);
   // Each card's status (GraceUI D202): a member per job, in the lamp's tones; its budgets, a job that borrows saying so.
   const json jobs = s.body("ai.jobs", f);
@@ -1006,9 +1008,9 @@ TEST_CASE("space: the AI pages' topics: projections only, the address on Provide
   // GraceUI's space.state (D188): nothing greyed but at L1, where the AI pages carry the banner's words, and the memory
   // pages before a playthrough ("Load a character to see this.").
   CHECK(s.body("space.state", facts_of("world")) == json{{"greyed", json::object()}});
-  CHECK(s.body("space.state", f)["greyed"].size() == 5);  // the title: the memory pages alone
+  CHECK(s.body("space.state", f)["greyed"].size() == 6);  // the title: the memory pages and the Encyclopedia alone
   const json greyed = s.body("space.state", facts_of("banner"))["greyed"];
-  CHECK(greyed.size() == 11);  // Home and AI (PAGES §4.4), and the memory pages: System and Settings stay usable
+  CHECK(greyed.size() == 12);  // Home and AI (PAGES §4.4), and a journey's pages: System and Settings stay usable
   CHECK(greyed["ai.selftest"] == "EldenNet inactive: game build 3.14.15.0 not supported yet");
   CHECK(greyed["home"] == greyed["ai.selftest"]);
   CHECK(greyed.contains("ai.providers"));
@@ -2080,7 +2082,8 @@ TEST_CASE("space: Docs: a master page, its list, and each document bundled withi
   for (const json& r : list["rows"]) ids.push_back(r["id"].get<std::string>());
   // PAGES §4.6.9's documents, in its order.
   CHECK(ids == std::vector<std::string>{"getting-started", "installing", "provider", "privacy", "spoilers", "keys",
-                                        "troubleshooting", "writing-content", "licences", "about"});
+                                        "troubleshooting", "writing-character", "writing-content",
+                                        "licences", "about"});
   std::map<std::string, std::vector<std::string>> headings;
   for (const BundledDoc& d : bundled_docs()) {
     const json body = json::parse(d.body);
@@ -2203,7 +2206,7 @@ TEST_CASE("space: Bug report: a form with one prose field, the preview with its 
   CHECK((*page)["sections"][2]["id"] == "graceui_log");
   CHECK((*page)["sections"][2]["description"] ==
         "GraceUI keeps its own log in the game's GraceUI\\user folder: graceui.log for this session and "
-        "graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong.");
+        "graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.");
   CHECK((*page)["sections"][2]["blocks"].empty());
   // No copy or save in 0.2 (PAGES §4.6.8): neither command is the space's yet.
   for (const json& c : pages["commands"]) CHECK((c != "report.copy" && c != "report.save"));
@@ -2463,6 +2466,10 @@ TEST_CASE("space: AI › Requests and Home's Model calls: PAGES' columns and wor
   CHECK_FALSE(requests["rows"][5].contains("speaker"));
   CHECK(requests["rows"][6]["outcome"] == "failed");
   CHECK(requests["rows"][6]["why"] == "Failed on the provider's side.");
+  // How a call ended has its colour beside its word (call_tones.hpp), and none where there is nothing to say.
+  CHECK(requests["columns"][8] == json{{"id", "outcome"}, {"label", "Outcome"}, {"tone", "outcome_tone"}});
+  const std::vector<std::string> tones = {"", "moss", "ember", "", "rot", "moss", "rot", "moss"};
+  for (std::size_t i = 0; i < tones.size(); ++i) CHECK(requests["rows"][i].value("outcome_tone", "") == tones[i]);
   // Every purpose and outcome a filter offers is in PAGES' words (en-proto's), every job its player's label.
   std::vector<std::string> purposes, outcomes;
   for (std::size_t i = 0; i < en::proto::kCallPurposes; ++i) {
@@ -2922,11 +2929,13 @@ TEST_CASE("space: System › Traces: tiles against C5's targets, the table in PA
   CHECK(rows[0] == json{{"time", "1:05:05"}, {"kind", "reply"}, {"slot", "Conversation"}});  // still waiting
   CHECK(rows[1] == json{{"time", "1:00:55"}, {"kind", "reply"}, {"slot", "Conversation"}, {"queue", "0.04 s"},
                         {"first_token", "0.64 s"}, {"first_page", "1.18 s"}, {"total", "1.72 s"},
-                        {"verdict", "quick"}});
+                        {"verdict", "quick"}, {"verdict_tone", "moss"}});
   CHECK(rows[2]["verdict"] == "slow");
+  CHECK(rows[2]["verdict_tone"] == "rot");
   CHECK(rows[3]["verdict"] == "quick");  // withheld: the persona's own line was its first page
   CHECK_FALSE(rows[4].contains("first_page"));  // timed out: no page, so no verdict
   CHECK_FALSE(rows[4].contains("verdict"));
+  CHECK_FALSE(rows[4].contains("verdict_tone"));
   CHECK_FALSE(rows[4].contains("first_token"));
   CHECK(rows[4]["total"] == "6.00 s");
 
@@ -3010,6 +3019,20 @@ json fixture_topics(const char* state) {
                             "journey.step/1.e.105", "journey.step/1.e.103"}) {
     const json b = s.body(topic, f);
     if (!b.empty()) topics[topic] = b;
+  }
+  // The Encyclopedia (memory_fixture.hpp's book): each journey's list, and each record that is open there. With the game
+  // closed the player has the whole book on, so that both states of the switch are drawn.
+  s.set_book_whole(std::string_view(state) == kClosed);
+  topics["encyclopedia.state"] = s.body("encyclopedia.state", f);
+  for (const char* journey : {"1", "2"}) {
+    const std::string list = "encyclopedia/" + std::string(journey);
+    const json rows = s.body(list, f);
+    if (rows.empty()) continue;
+    topics[list] = rows;
+    for (const json& row : rows["rows"]) {
+      const std::string member = "encyclopedia.record/" + row["id"].get<std::string>();
+      topics[member] = s.body(member, f);
+    }
   }
   // Docs (bundled): the list, the first document, which a page's dump shows, and About, its slots filled.
   topics["docs.list"] = s.body("docs.list", f);

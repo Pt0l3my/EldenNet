@@ -35,8 +35,15 @@ TEST_CASE("the motive lines are ours and fixed; the task's addressee is code's, 
   CHECK(std::string(to_string(OwnMotive::Autonomy)) == "autonomy");
   // A greeting to another persona (NPC §7.8: "{{ other }} is near you."), addressed to it, with no seed.
   CHECK(motive_line(OwnMotive::GreetNpc, "", "", "Warden") == "Warden is near you.");
+  CHECK(motive_line(OwnMotive::Answer, "", "", "a warden") == "A warden has just said something you heard.");
   const UnaskedTask other = unasked_task(OwnMotive::GreetNpc, "", "", 30, "Warden", "Warden");
   CHECK(other.motive_line == "Warden is near you.");
+  // What a prompt that words the motives itself reads: the motive by its name, and what its line names.
+  CHECK(other.motive == "greet_npc");
+  CHECK(other.about == "Warden");
+  CHECK(unasked_task(OwnMotive::Autonomy, "a beckon", "a subject", 60).about == "a subject");
+  CHECK(unasked_task(OwnMotive::StageTalk, "a beckon", "a subject", 60).about == "a beckon");
+  CHECK(unasked_task(OwnMotive::GreetPlayer, "", "", 60).about.empty());
   CHECK(other.to_whom == " to Warden");
   CHECK_FALSE(seed_key(OwnMotive::GreetNpc).has_value());
   CHECK(std::string(to_string(OwnMotive::GreetNpc)) == "greet_npc");

@@ -7,7 +7,7 @@ namespace en::dk {
 proto::Expected<std::vector<std::byte>, Fault> GameFiles::opened(std::vector<std::byte> bytes) const {
   if (!looks_packed(bytes)) return bytes;
   if (oodle_ == nullptr) return proto::Unexpected{Fault{FaultKind::NoOodle, 0, 0, 0}};
-  return unpack(bytes, *oodle_);
+  return unpack(bytes, *oodle_, limits_);
 }
 
 proto::Expected<std::vector<std::byte>, Fault> GameFiles::read(std::string_view path) const {

@@ -406,6 +406,9 @@ using EventBatch = std::vector<Event>;
 // Whether the persona perceived the event: one function for every reader (ARCH §8.8; WHY§99).
 [[nodiscard]] bool visible_to(const Event& ev, PersonaId persona) noexcept;
 
+// Whether that persona saw it: in its audience, and not by ear alone.
+[[nodiscard]] bool seen_by(const Event& ev, PersonaId persona) noexcept;
+
 // The event kind's own interrupt set (ARCH §8.8's table): Engaged with confidence ≥ 0.6 within 25 m, PlayerDied,
 // LoadingStarted, NativeTalkStarted and NativeLineHeard{Started}.
 [[nodiscard]] InterruptSet kind_interrupts(const Event& ev) noexcept;

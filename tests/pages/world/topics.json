@@ -469,7 +469,8 @@
         },
         {
           "id": "outcome",
-          "label": "Outcome"
+          "label": "Outcome",
+          "tone": "outcome_tone"
         },
         {
           "drawer": true,
@@ -492,6 +493,7 @@
           "id": "18",
           "model": "talker-small",
           "outcome": "shown",
+          "outcome_tone": "moss",
           "purpose": "reply",
           "slot": "Conversation",
           "speaker": "Old Bram",
@@ -504,6 +506,7 @@
           "id": "17",
           "model": "talker-large",
           "outcome": "fallback model",
+          "outcome_tone": "ember",
           "purpose": "reply",
           "slot": "Conversation",
           "speaker": "Old Bram",
@@ -526,6 +529,7 @@
           "id": "15",
           "model": "talker-small",
           "outcome": "timed out",
+          "outcome_tone": "rot",
           "purpose": "reply",
           "slot": "Conversation",
           "speaker": "Ysolde",
@@ -537,6 +541,7 @@
           "id": "14",
           "model": "talker-small",
           "outcome": "answered",
+          "outcome_tone": "moss",
           "purpose": "profile draft",
           "slot": "Profile drafts",
           "time": "0:59:20",
@@ -546,6 +551,7 @@
           "id": "13",
           "model": "talker-small",
           "outcome": "failed",
+          "outcome_tone": "rot",
           "purpose": "reply",
           "slot": "Conversation",
           "speaker": "Old Bram",
@@ -557,6 +563,7 @@
           "id": "12",
           "model": "talker-small",
           "outcome": "shown",
+          "outcome_tone": "moss",
           "purpose": "reply",
           "slot": "Conversation",
           "speaker": "Old Bram",
@@ -605,7 +612,8 @@
         },
         {
           "id": "outcome",
-          "label": "Outcome"
+          "label": "Outcome",
+          "tone": "outcome_tone"
         },
         {
           "drawer": true,
@@ -640,6 +648,7 @@
           "first_token_ms": 640,
           "id": "18",
           "outcome": "shown",
+          "outcome_tone": "moss",
           "provider_model": "talker-small on openrouter",
           "purpose": "reply",
           "slot": "Conversation",
@@ -656,6 +665,7 @@
           "first_token_ms": 2950,
           "id": "17",
           "outcome": "fallback model",
+          "outcome_tone": "ember",
           "provider_model": "talker-large on openrouter",
           "purpose": "reply",
           "slot": "Conversation",
@@ -686,6 +696,7 @@
           "at_ms": 3590000,
           "id": "15",
           "outcome": "timed out",
+          "outcome_tone": "rot",
           "provider_model": "talker-small on openrouter",
           "purpose": "reply",
           "slot": "Conversation",
@@ -701,6 +712,7 @@
           "first_token_ms": 900,
           "id": "14",
           "outcome": "answered",
+          "outcome_tone": "moss",
           "provider_model": "talker-small on openrouter",
           "purpose": "profile draft",
           "slot": "Profile drafts",
@@ -713,6 +725,7 @@
           "at_ms": 3500000,
           "id": "13",
           "outcome": "failed",
+          "outcome_tone": "rot",
           "provider_model": "talker-small on openrouter",
           "purpose": "reply",
           "slot": "Conversation",
@@ -728,6 +741,7 @@
           "first_token_ms": 610,
           "id": "12",
           "outcome": "shown",
+          "outcome_tone": "moss",
           "provider_model": "talker-small on openrouter",
           "purpose": "reply",
           "slot": "Conversation",
@@ -973,7 +987,7 @@
         "title": "Getting started"
       },
       {
-        "headings": "What is in the download · Installing · Starting the game · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
+        "headings": "What is in the download · Installing · Starting the game · The menu with the game closed · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
         "id": "installing",
         "title": "Installing and starting EldenNet, and updating GraceUI"
       },
@@ -983,7 +997,7 @@
         "title": "What is sent to your provider"
       },
       {
-        "headings": "What EldenNet keeps on this PC · The logs · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
+        "headings": "What EldenNet keeps on this PC · The logs · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
         "id": "privacy",
         "title": "Privacy"
       },
@@ -1001,6 +1015,11 @@
         "headings": "Where to look first · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · Home's state · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
+      },
+      {
+        "headings": "Before you write · The fields · Who they are · What anyone sees of them · What others call them · How others speak of them · What they are like · The rhythm of their speech · The words they choose · How they speak · Your notes on how they speak · What they know · What they like to talk about · Longest reply, in words · Then talk with them · What often goes wrong · Good manners · See also",
+        "id": "writing-character",
+        "title": "Writing your own character"
       },
       {
         "headings": "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · A character of your own · Yourself, as others see you · By hand · Turning content off · What characters know · Writing well · Not in this version · See also",
@@ -1146,7 +1165,7 @@
           ],
           [
             {
-              "text": "They remember you from one evening to the next. "
+              "text": "They remember you from one session to the next. "
             },
             {
               "strong": true,
@@ -1237,7 +1256,7 @@
           ],
           [
             {
-              "text": "Nobody speaks up about a status such as poison or frost, or remarks on a foe they saw you defeat. Their rows on "
+              "text": "Nobody speaks up about a status such as poison or frost. Their rows on "
             },
             {
               "strong": true,
@@ -1528,6 +1547,465 @@
       }
     ],
     "title": "Getting started"
+  },
+  "encyclopedia.record/1.1432201308": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "A causeway of old stones crosses the marsh, and the lamps along it are lit every evening."
+          }
+        ]
+      },
+      {
+        "heading": "What people say",
+        "level": 2
+      },
+      {
+        "paragraph": [
+          {
+            "text": "Whoever strays from it after dark is not seen again."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Travel, Danger · The low marsh"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "1.1924310383",
+              "text": "The lamplighter"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The marsh road"
+  },
+  "encyclopedia.record/1.1924310383": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "One man tends every lamp on the marsh road, and he is never seen without his pole."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Travel · The low marsh"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "1.1432201308",
+              "text": "The marsh road"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The lamplighter"
+  },
+  "encyclopedia.record/1.4235989737": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "A round tower stands over the marsh. Its door has been shut for longer than anyone remembers."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Power, War · The low marsh, The far hills"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "1.1432201308",
+              "text": "The marsh road"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The old tower"
+  },
+  "encyclopedia.record/2.1432201308": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "A causeway of old stones crosses the marsh, and the lamps along it are lit every evening."
+          }
+        ]
+      },
+      {
+        "heading": "What people say",
+        "level": 2
+      },
+      {
+        "paragraph": [
+          {
+            "text": "Whoever strays from it after dark is not seen again."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Travel, Danger · The low marsh"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "2.1924310383",
+              "text": "The lamplighter"
+            }
+          ],
+          [
+            {
+              "doc": "2.2450530537",
+              "text": "The brass tally"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The marsh road"
+  },
+  "encyclopedia.record/2.1924310383": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "One man tends every lamp on the marsh road, and he is never seen without his pole."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Travel · The low marsh"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "2.1432201308",
+              "text": "The marsh road"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The lamplighter"
+  },
+  "encyclopedia.record/2.2450530537": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "A stamped disc of brass, worth one crossing. A bent one is worth nothing."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Trade · The low marsh"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "2.254944743",
+              "text": "The ferry folk"
+            }
+          ],
+          [
+            {
+              "doc": "2.1432201308",
+              "text": "The marsh road"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The brass tally"
+  },
+  "encyclopedia.record/2.254944743": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "They carry travellers over the marsh for a tally, and ask no names."
+          }
+        ]
+      },
+      {
+        "heading": "What people say",
+        "level": 2
+      },
+      {
+        "paragraph": [
+          {
+            "text": "They say that a boat of theirs has never been lost."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Trade, Faith"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "2.2450530537",
+              "text": "The brass tally"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The ferry folk"
+  },
+  "encyclopedia.record/2.4235989737": {
+    "blocks": [
+      {
+        "paragraph": [
+          {
+            "text": "A round tower stands over the marsh. Its door has been shut for longer than anyone remembers."
+          }
+        ]
+      },
+      {
+        "note": [
+          {
+            "text": "Power, War · The low marsh, The far hills"
+          }
+        ]
+      },
+      {
+        "heading": "See also",
+        "level": 2
+      },
+      {
+        "list": [
+          [
+            {
+              "doc": "2.1432201308",
+              "text": "The marsh road"
+            }
+          ]
+        ],
+        "ordered": false
+      }
+    ],
+    "title": "The old tower"
+  },
+  "encyclopedia.state": {
+    "whole": false
+  },
+  "encyclopedia/1": {
+    "columns": [
+      {
+        "id": "title",
+        "label": "Name"
+      },
+      {
+        "drawer": true,
+        "id": "about",
+        "label": "Themes and regions"
+      }
+    ],
+    "rows": [
+      {
+        "about": "Travel, Danger · The low marsh",
+        "id": "1.1432201308",
+        "kind": "Places",
+        "regions": [
+          "The low marsh"
+        ],
+        "themes": [
+          "Travel",
+          "Danger"
+        ],
+        "title": "The marsh road",
+        "words": "A causeway of old stones crosses the marsh, and the lamps along it are lit every evening. Whoever strays from it after dark is not seen again."
+      },
+      {
+        "about": "Power, War · The low marsh, The far hills",
+        "id": "1.4235989737",
+        "kind": "Places",
+        "regions": [
+          "The low marsh",
+          "The far hills"
+        ],
+        "themes": [
+          "Power",
+          "War"
+        ],
+        "title": "The old tower",
+        "words": "A round tower stands over the marsh. Its door has been shut for longer than anyone remembers."
+      },
+      {
+        "about": "Travel · The low marsh",
+        "id": "1.1924310383",
+        "kind": "People",
+        "regions": [
+          "The low marsh"
+        ],
+        "themes": [
+          "Travel"
+        ],
+        "title": "The lamplighter",
+        "words": "One man tends every lamp on the marsh road, and he is never seen without his pole."
+      }
+    ]
+  },
+  "encyclopedia/2": {
+    "columns": [
+      {
+        "id": "title",
+        "label": "Name"
+      },
+      {
+        "drawer": true,
+        "id": "about",
+        "label": "Themes and regions"
+      }
+    ],
+    "rows": [
+      {
+        "about": "Travel, Danger · The low marsh",
+        "id": "2.1432201308",
+        "kind": "Places",
+        "regions": [
+          "The low marsh"
+        ],
+        "themes": [
+          "Travel",
+          "Danger"
+        ],
+        "title": "The marsh road",
+        "words": "A causeway of old stones crosses the marsh, and the lamps along it are lit every evening. Whoever strays from it after dark is not seen again."
+      },
+      {
+        "about": "Power, War · The low marsh, The far hills",
+        "id": "2.4235989737",
+        "kind": "Places",
+        "regions": [
+          "The low marsh",
+          "The far hills"
+        ],
+        "themes": [
+          "Power",
+          "War"
+        ],
+        "title": "The old tower",
+        "words": "A round tower stands over the marsh. Its door has been shut for longer than anyone remembers."
+      },
+      {
+        "about": "Travel · The low marsh",
+        "id": "2.1924310383",
+        "kind": "People",
+        "regions": [
+          "The low marsh"
+        ],
+        "themes": [
+          "Travel"
+        ],
+        "title": "The lamplighter",
+        "words": "One man tends every lamp on the marsh road, and he is never seen without his pole."
+      },
+      {
+        "about": "Trade, Faith",
+        "id": "2.254944743",
+        "kind": "Peoples and orders",
+        "regions": [],
+        "themes": [
+          "Trade",
+          "Faith"
+        ],
+        "title": "The ferry folk",
+        "words": "They carry travellers over the marsh for a tally, and ask no names. They say that a boat of theirs has never been lost."
+      },
+      {
+        "about": "Trade · The low marsh",
+        "id": "2.2450530537",
+        "kind": "Things",
+        "regions": [
+          "The low marsh"
+        ],
+        "themes": [
+          "Trade"
+        ],
+        "title": "The brass tally",
+        "words": "A stamped disc of brass, worth one crossing. A bent one is worth nothing."
+      }
+    ]
   },
   "errors": {
     "checks": [
@@ -2290,7 +2768,7 @@
     "columns": [
       {
         "id": "name",
-        "label": "NPC"
+        "label": "Character"
       },
       {
         "id": "keepsakes",
@@ -2320,7 +2798,7 @@
     "columns": [
       {
         "id": "name",
-        "label": "NPC"
+        "label": "Character"
       },
       {
         "id": "keepsakes",
@@ -2766,10 +3244,6 @@
         "level": 2
       },
       {
-        "heading": "Settings",
-        "level": 3
-      },
-      {
         "paragraph": "Provider: openrouter."
       },
       {
@@ -2788,6 +3262,9 @@
       },
       {
         "code": "Notes: gruff, counts everything twice, softer with children of the camp, hates the rain."
+      },
+      {
+        "column": true
       },
       {
         "heading": "Received",
@@ -2811,7 +3288,7 @@
         "list": [
           "Finish reason: stop",
           "Tokens: 420 in, 180 out",
-          "Time: first words after 0.90 s; 3.40 s in all",
+          "Time: the answer began after 0.90 s; 3.40 s in all",
           "Ended: Answered."
         ]
       }
@@ -2823,10 +3300,6 @@
       {
         "heading": "Sent",
         "level": 2
-      },
-      {
-        "heading": "Settings",
-        "level": 3
       },
       {
         "paragraph": "Provider: openrouter."
@@ -2859,6 +3332,9 @@
         "code": "The Tarnished: \"Can you count the boats for me?\""
       },
       {
+        "column": true
+      },
+      {
         "heading": "Received",
         "level": 2
       },
@@ -2873,7 +3349,7 @@
         "list": [
           "Finish reason: stop",
           "Tokens: 790 in, 52 out",
-          "Time: first words after 2.95 s; 4.10 s in all",
+          "Time: the answer began after 2.95 s; 4.10 s in all",
           "Ended: Answered.",
           "Attempt 1: openrouter · talker-small: Took too long to start its answer.",
           "Attempt 2: openrouter · talker-large: Answered."
@@ -2887,10 +3363,6 @@
       {
         "heading": "Sent · First request",
         "level": 2
-      },
-      {
-        "heading": "Settings",
-        "level": 3
       },
       {
         "paragraph": "Provider: openrouter."
@@ -2917,10 +3389,6 @@
         "level": 2
       },
       {
-        "heading": "Settings",
-        "level": 3
-      },
-      {
         "paragraph": "Provider: openrouter."
       },
       {
@@ -2941,6 +3409,9 @@
         "code": "The Tarnished: \"How much for the crossing?\""
       },
       {
+        "column": true
+      },
+      {
         "heading": "Received · First request",
         "level": 2
       },
@@ -2955,7 +3426,7 @@
         "list": [
           "Finish reason: stop",
           "Tokens: 790 in, 41 out",
-          "Time: first words after 0.60 s; 1.38 s in all",
+          "Time: the answer began after 0.60 s; 1.38 s in all",
           "Ended: Answered."
         ]
       },
@@ -2974,7 +3445,7 @@
         "list": [
           "Finish reason: stop",
           "Tokens: 812 in, 46 out, 640 cached",
-          "Time: first words after 0.64 s; 1.72 s in all",
+          "Time: the answer began after 0.64 s; 1.72 s in all",
           "Ended: Answered."
         ]
       }
@@ -2986,10 +3457,6 @@
       {
         "heading": "Sent",
         "level": 2
-      },
-      {
-        "heading": "Settings",
-        "level": 3
       },
       {
         "paragraph": "Provider: openrouter."
@@ -3012,6 +3479,9 @@
         "code": "The Tarnished: \"Is the old road safe at night?\""
       },
       {
+        "column": true
+      },
+      {
         "heading": "Received",
         "level": 2
       },
@@ -3024,7 +3494,7 @@
       },
       {
         "list": [
-          "Time: first words after 0.70 s",
+          "Time: the answer began after 0.70 s",
           "Ended: Not yet: waiting."
         ]
       }
@@ -3034,34 +3504,110 @@
   "payloads": {
     "columns": [
       {
+        "dot": "ended_tone",
         "id": "call",
-        "label": "Call"
+        "label": "Call",
+        "tag": "job",
+        "tag_tone": "job_tone"
       },
       {
-        "id": "detail",
-        "label": "Speaker, model and outcome"
+        "id": "who",
+        "label": "Speaker"
+      },
+      {
+        "id": "model",
+        "label": "Model"
+      },
+      {
+        "id": "first",
+        "label": "First words",
+        "numeric": true,
+        "tone": "first_tone"
+      },
+      {
+        "id": "total",
+        "label": "In all",
+        "numeric": true
+      },
+      {
+        "id": "tokens",
+        "label": "Tokens",
+        "numeric": true
+      },
+      {
+        "id": "ended",
+        "label": "Ended",
+        "tone": "ended_tone"
+      },
+      {
+        "id": "time",
+        "label": "Time",
+        "numeric": true
       }
     ],
     "rows": [
       {
-        "call": "1:05:05 · reply",
-        "detail": "Ysolde · talker-small · waiting",
-        "id": "19"
+        "at_ms": 3905000,
+        "call": "reply",
+        "ended": "waiting",
+        "id": "19",
+        "job": "Conversation",
+        "job_tone": "kind1",
+        "model": "talker-small",
+        "time": "1:05:05",
+        "who": "Ysolde"
       },
       {
-        "call": "1:00:55 · reply",
-        "detail": "Old Bram · talker-small · shown",
-        "id": "18"
+        "at_ms": 3655000,
+        "call": "reply",
+        "ended": "shown",
+        "ended_tone": "moss",
+        "first": "1.18 s",
+        "first_ms": 1180,
+        "first_tone": "moss",
+        "id": "18",
+        "job": "Conversation",
+        "job_tone": "kind1",
+        "model": "talker-small",
+        "time": "1:00:55",
+        "tokens": "858",
+        "total": "1.72 s",
+        "total_ms": 1720,
+        "who": "Old Bram"
       },
       {
-        "call": "1:00:42 · reply",
-        "detail": "Old Bram · talker-large · fallback model",
-        "id": "17"
+        "at_ms": 3642000,
+        "call": "reply",
+        "ended": "fallback model",
+        "ended_tone": "ember",
+        "first": "3.42 s",
+        "first_ms": 3420,
+        "first_tone": "rot",
+        "id": "17",
+        "job": "Conversation",
+        "job_tone": "kind1",
+        "model": "talker-large",
+        "time": "1:00:42",
+        "tokens": "842",
+        "total": "4.10 s",
+        "total_ms": 4100,
+        "who": "Old Bram"
       },
       {
-        "call": "0:59:20 · profile draft",
-        "detail": "talker-small · answered",
-        "id": "14"
+        "at_ms": 3560000,
+        "call": "profile draft",
+        "ended": "answered",
+        "ended_tone": "moss",
+        "first": "0.90 s",
+        "first_ms": 900,
+        "id": "14",
+        "job": "Profile drafts",
+        "job_tone": "kind6",
+        "model": "talker-small",
+        "time": "0:59:20",
+        "tokens": "600",
+        "total": "3.40 s",
+        "total_ms": 3400
       }
     ]
   },
@@ -3205,6 +3751,16 @@
         "label": "The rhythm of their speech",
         "max_chars": 420,
         "max_words": 60,
+        "nullable": true,
+        "value": null
+      },
+      {
+        "help": "Plain or learned, a trade's own words, what they swear by.",
+        "id": "diction",
+        "kind": "prose",
+        "label": "The words they choose",
+        "max_chars": 280,
+        "max_words": 40,
         "nullable": true,
         "value": null
       },
@@ -3369,6 +3925,16 @@
         "label": "The rhythm of their speech",
         "max_chars": 420,
         "max_words": 60,
+        "nullable": true,
+        "value": null
+      },
+      {
+        "help": "Plain or learned, a trade's own words, what they swear by.",
+        "id": "diction",
+        "kind": "prose",
+        "label": "The words they choose",
+        "max_chars": 280,
+        "max_words": 40,
         "nullable": true,
         "value": null
       },
@@ -4314,7 +4880,8 @@
       },
       {
         "id": "verdict",
-        "label": "Verdict"
+        "label": "Verdict",
+        "tone": "verdict_tone"
       }
     ],
     "rows": [
@@ -4331,7 +4898,8 @@
         "slot": "Conversation",
         "time": "1:00:55",
         "total": "1.72 s",
-        "verdict": "quick"
+        "verdict": "quick",
+        "verdict_tone": "moss"
       },
       {
         "first_page": "3.42 s",
@@ -4341,7 +4909,8 @@
         "slot": "Conversation",
         "time": "1:00:42",
         "total": "4.10 s",
-        "verdict": "slow"
+        "verdict": "slow",
+        "verdict_tone": "rot"
       },
       {
         "first_page": "1.45 s",
@@ -4351,7 +4920,8 @@
         "slot": "Conversation",
         "time": "1:00:10",
         "total": "1.30 s",
-        "verdict": "quick"
+        "verdict": "quick",
+        "verdict_tone": "moss"
       },
       {
         "kind": "reply",
@@ -4375,7 +4945,8 @@
         "slot": "Conversation",
         "time": "0:58:00",
         "total": "1.54 s",
-        "verdict": "quick"
+        "verdict": "quick",
+        "verdict_tone": "moss"
       }
     ],
     "sentence": "Against the targets for a cloud model, the median first page is within 1.6 s and the 90th percentile is over 3.0 s.",

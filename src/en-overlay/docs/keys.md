@@ -8,7 +8,7 @@ game's menu or in the browser view while the game runs. The keys below are the d
 | Key | Pad | What it does | When |
 |---|---|---|---|
 | F5 | None by default | Opens and closes GraceUI's menu | Whenever it is safe; GraceUI's own key |
-| B | D-pad Up, then View | Talk: opens the chat box with the character you are near | Near a character it voices |
+| B | D-pad Up, then View | Talk: opens the chat box with the character you are near | Near one who can talk with you |
 | Tab | None | Skip the page: shows the next page of a reply at once | While a character's reply shows |
 | F11 | None | Opens and closes EldenNet's debug view | Only with Developer views on |
 | Pause | None | Mark (development): marks a moment, for testers | Only in test runs, or with Developer views on |
@@ -17,8 +17,8 @@ For the pad, hold D-pad Up, then press View. The first press of D-pad Up still r
 
 ## Talking to a character
 
-1. Walk up to a character EldenNet voices. When the talk key would open a conversation, a hint shows it, with the
-   character's name.
+1. Walk up to a character who can talk with you. When the talk key would open a conversation, a hint shows it, with
+   the character's name.
 2. Press **B**, or hold D-pad Up and press View. The chat box opens, headed with whom you speak to and who hears you.
 3. Type your line, up to 240 characters, and press **Enter**. The character's reply shows a page at a time.
 4. Press **Esc** to close the box. A reply already under way still finishes showing.

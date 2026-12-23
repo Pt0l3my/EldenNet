@@ -67,9 +67,9 @@ inline constexpr std::array<std::string_view, 4> kCardLayerFields = {"instructio
                                                                      "bark_words_max"};
 // What a character of the player's own holds (S15.1.c), by the editor's ids: its bio's fields (NPC §4.5) a player
 // writes, of which `identity` alone must be there.
-inline constexpr std::array<std::string_view, 11> kOwnFields = {
-    "pronouns", "brief",    "summary",      "identity", "personality",    "cadence",
-    "knows",    "subjects", "instructions", "register", "reply_words_max"};
+inline constexpr std::array<std::string_view, 12> kOwnFields = {
+    "pronouns", "brief", "summary",  "identity",     "personality", "cadence",
+    "diction",  "knows", "subjects", "instructions", "register",    "reply_words_max"};
 // What the Tarnished's own bio holds (O46; NPC §4.7): what any stranger sees of them, and nothing else.
 inline constexpr std::array<std::string_view, 2> kTarnishedFields = {"summary", "appearance"};
 // A field's caps (kOwnFields' ids, and `appearance`), 0 for none: words and characters of a text or of a list's item,

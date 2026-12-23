@@ -42,7 +42,7 @@ constexpr std::array<std::string_view, kClsCount> kClasses = {
     "menus",       "popup",      "loading",    "world_clock", "camera",      "view",       "event_flags",
     "flag_node",   "messages",   "fmg",        "fmg_group",   "param_store", "param_table", "param_row",
     "summons",     "summon_slot", "talk_world",  "talk_record", "speech_a",    "speech_b",    "speech",
-    "hud_leads"};
+    "hud_leads",   "grip_node"};
 
 constexpr Use B{true, Group::Session};
 constexpr Use use(Group g) { return Use{false, g}; }
@@ -85,8 +85,10 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Vitals, "stamina", Kind::Int, kWorld, true},
     {Cls::Vitals, "max_stamina", Kind::Int, kWorld, true},
     {Cls::Motion, "pos", Kind::Vec3, kWorld, false},
-    {Cls::Reaction, "recv_dmg_type", Kind::Int, kCombat, false},
-    {Cls::Grip, "throw_state", Kind::Int, kCombat, false},
+    // (Kept by its old name alone: what stood there says that a character reels, and never what struck it.)
+    {Cls::Reaction, "recv_dmg_type", Kind::Int, kCombat, true},
+    {Cls::Reaction, "reels", Kind::Int, kCombat, true},
+    {Cls::GripNode, "throw_state", Kind::Int, kCombat, false},
     {Cls::SaveData, "play_time", Kind::Int, kPlayer, false},
     {Cls::SaveData, "death_count", Kind::Int, kPlayer, false},
     // How many times the game was finished with this character. Where the layout lacks it, every journey reads as the
@@ -220,6 +222,13 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::PlayerData, "left_slot", Kind::Int, kPlayer, true},
     {Cls::PlayerData, "right_slot", Kind::Int, kPlayer, true},
     {Cls::TalkRecord, "player_struck_by", Kind::Int, kCombat, true},
+    // The tapes of rounds 38 and 40: beside each other in the main player's object the place where it stands in its own
+    // map, which does not move when the game shifts the world's origin as motion.pos does, and the map's number. What
+    // the rows of graces and of places are to be compared with (Engine's K439).
+    {Cls::PlayerCharacter, "map_pos", Kind::Vec3, kPlayer, true},
+    {Cls::PlayerCharacter, "map_id", Kind::Int, kPlayer, true},
+    // Round 39's tape: the throw's state is not in the part itself but in what its pointer leads to.
+    {Cls::Grip, "node", Kind::Ptr, kCombat, false},
 }};
 
 constexpr std::string_view kLobbyNames[] = {"None", "Hosting", "Joined", "Other"};

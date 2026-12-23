@@ -475,13 +475,16 @@ DWORD WINAPI core_main(void* param) noexcept {
         ui_in = overlay_show(s, ui_model, now, have_render ? render.get() : nullptr, camera_up);
         if (ui_in.empty()) break;
       }
-      // The program ends the dashboard (offgame.hpp): the file read is closed, and once the store has nothing left and
-      // T11 has written every setting, or two seconds later, it may end the process.
+      overlay_served(s, now);  // the browser's view: its port and its tabs, once a second
+      // The program ends the dashboard (offgame.hpp): GraceUI's server first, so that no command comes after it and its
+      // port is free for the game's; the file read is closed, and once the store has nothing left and T11 has written
+      // every setting, or two seconds later, it may end the process.
       if (off_game && s.host->stop.load(std::memory_order_acquire) != 0) {
         if (stop_since == 0) {
-          stop_since = now;
           step(en::core::CoreInput{en::core::CoreInput::Browse{}}, now);
           log(Line("off_game").word("state", "stopping"));
+          overlay_stop(s, now);
+          stop_since = mono_ms();
         } else if ((store_idle() && !logger_busy()) || now - stop_since >= 2000) {
           s.host->state.store(static_cast<std::uint32_t>(en::proto::offgame::State::Stopped), std::memory_order_release);
         }

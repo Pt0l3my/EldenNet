@@ -1,0 +1,264 @@
+// What the dashboard and the devkit's reader say to each other (0013 §13.3): every message there and back, and every
+// rule broken in turn.
+#include <doctest.h>
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <ostream>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "en/dk/messages.hpp"
+
+using namespace en::dk::messages;
+
+namespace {
+
+struct Split {
+  std::string head, body;
+};
+Split split(const std::string& bytes, std::size_t most) {
+  REQUIRE(bytes.size() >= kLengthsBytes);
+  std::array<char, kLengthsBytes> begin{};
+  std::copy_n(bytes.begin(), begin.size(), begin.begin());
+  const auto lengths = most == kMostAsked ? question_lengths(begin) : answer_lengths(begin);
+  REQUIRE(lengths);
+  REQUIRE(bytes.size() == kLengthsBytes + lengths->head + lengths->body);
+  return {bytes.substr(kLengthsBytes, lengths->head), bytes.substr(kLengthsBytes + lengths->head)};
+}
+
+void asked(const Question& question, std::string_view head) {
+  const Split s = split(bytes_of(question), kMostAsked);
+  CHECK(s.head == head);
+  const auto read = read_question(s.head, s.body);
+  REQUIRE(read);
+  CHECK(*read == question);
+}
+void answered(const Answer& answer, std::string_view head) {
+  const Split s = split(bytes_of(answer), kMostAnswered);
+  CHECK(s.head == head);
+  const auto read = read_answer(s.head, s.body);
+  REQUIRE(read);
+  CHECK(*read == answer);
+}
+
+std::string asking(std::string_view head, std::string_view body = {}) {
+  const auto read = read_question(head, body);
+  return std::string(read ? "read" : to_string(read.error()));
+}
+std::string answering(std::string_view head, std::string_view body = {}) {
+  const auto read = read_answer(head, body);
+  return std::string(read ? "read" : to_string(read.error()));
+}
+
+// `text` with its one `from` as `to`.
+std::string with(std::string text, std::string_view from, std::string_view to) {
+  const std::size_t at = text.find(from);
+  REQUIRE(at != std::string::npos);
+  return text.replace(at, from.size(), to);
+}
+
+constexpr std::string_view kTileAsked = R"({"column":40,"id":7,"level":0,"map":"base","row":0,"t":"tile"})";
+constexpr std::string_view kReady =
+    R"({"archives":6,"game":[1,2,3,4],"label":"0.1.0-devkit.9","lowered":true,"oodle":"ok","t":"ready","usable":5,"v":1})";
+constexpr std::string_view kChecked =
+    R"({"id":1,"millis":812,"parts":{"items":"ok","masks":"ok","menus":"busy","model":"not_found","placement":"ok","tile":"ok","tiles":"no_oodle"},"t":"check"})";
+
+}  // namespace
+
+TEST_CASE("messages: every question there and back") {
+  asked(Open{"/games/a g\xc3\xa4me/agame.exe"}, R"({"t":"open","v":1})");
+  asked(Check{1}, R"({"id":1,"t":"check"})");
+  asked(Maps{0xffff'ffff}, R"({"id":4294967295,"t":"maps"})");
+  asked(Tile{7, Map::Base, 0, 40, 0}, kTileAsked);
+  asked(Tile{8, Map::Expansion, 2, 8, 8}, R"({"column":8,"id":8,"level":2,"map":"expansion","row":8,"t":"tile"})");
+  asked(Tables{2, Binder::Menus}, R"({"binder":"menus","id":2,"t":"tables"})");
+  asked(Text{3, Binder::Items, 2'147'483'647, -5},
+        R"({"binder":"items","id":3,"number":-5,"t":"text","table":2147483647})");
+}
+
+TEST_CASE("messages: every answer there and back") {
+  answered(Ready{"0.1.0-devkit.9", std::array<std::uint32_t, 4>{1, 2, 3, 4}, 6, 5, Outcome::Ok, true}, kReady);
+  answered(Ready{"0.1.0", std::nullopt, 1, 0, Outcome::NoOodle, false},
+           R"({"archives":1,"game":null,"label":"0.1.0","lowered":false,"oodle":"no_oodle","t":"ready","usable":0,"v":1})");
+  Checked checked{1, {}, 812};
+  checked.parts = {Outcome::Ok,   Outcome::NoOodle, Outcome::Ok,      Outcome::Ok,
+                   Outcome::Busy, Outcome::Ok,      Outcome::NotFound};
+  answered(checked, kChecked);
+  answered(MapsFound{2, 1369, 418, 0}, R"({"base":1369,"expansion":0,"id":2,"t":"maps","under":418})");
+  answered(TileDrawn{3, 0, {}}, R"({"id":3,"seen":0,"t":"tile"})");
+  answered(TileDrawn{3, 65'536, std::string(kTileBytes, '\x80')}, R"({"id":3,"seen":65536,"t":"tile"})");
+  answered(TablesFound{4, 1, {{10, 300, 212}, {11, 0, 0}}},
+           R"({"id":4,"refused":1,"t":"tables","tables":[[10,300,212],[11,0,0]]})");
+  answered(TextFound{5, TextFound::Has::Text, -7, std::nullopt, "H\xc3\xa4rrow\nfen"},
+           R"({"after":null,"before":-7,"has":"text","id":5,"t":"text"})");
+  answered(TextFound{5, TextFound::Has::Text, std::nullopt, std::nullopt, ""},
+           R"({"after":null,"before":null,"has":"text","id":5,"t":"text"})");
+  answered(TextFound{6, TextFound::Has::NoText, std::nullopt, 9, {}},
+           R"({"after":9,"before":null,"has":"no_text","id":6,"t":"text"})");
+  answered(Fault{0, Outcome::NoKey}, R"({"id":0,"t":"fault","why":"no_key"})");
+  answered(Fault{9, Outcome::Failed}, R"({"id":9,"t":"fault","why":"failed"})");
+}
+
+TEST_CASE("messages: the longest list of tables fits its head") {
+  TablesFound most{0xffff'ffff, 0xffff'ffff, {}};
+  most.tables.assign(kMostTables, {2'147'483'647, 0xffff'ffff, 0xffff'ffff});
+  const std::string bytes = bytes_of(most);
+  CHECK(bytes.size() <= kLengthsBytes + kMostHead);
+  const Split s = split(bytes, kMostAnswered);
+  CHECK(read_answer(s.head, s.body));
+  most.tables.push_back({});
+  const std::string more = bytes_of(most);
+  CHECK(answering(std::string_view(more).substr(kLengthsBytes)) != "read");
+}
+
+TEST_CASE("messages: lengths") {
+  const auto bytes = [](std::uint32_t head, std::uint32_t body) {
+    std::array<char, kLengthsBytes> out{};
+    for (unsigned i = 0; i < 4; ++i) {
+      out[i] = static_cast<char>(head >> (8 * i));
+      out[4 + i] = static_cast<char>(body >> (8 * i));
+    }
+    return out;
+  };
+  const auto lengths = question_lengths(bytes(0x0102, 0x01'0304));
+  REQUIRE(lengths);
+  CHECK(lengths->head == 0x0102);
+  CHECK(lengths->body == 0x01'0304);
+  CHECK(question_lengths(bytes(16'384, 131'072)));
+  CHECK(question_lengths(bytes(1, 131'073)).error() == Broken::BodyLength);
+  CHECK(answer_lengths(bytes(16'384, 1'048'576)));
+  CHECK(answer_lengths(bytes(1, 1'048'577)).error() == Broken::BodyLength);
+  for (const std::uint32_t head : {0u, 16'385u, 0xffff'ffffu}) {
+    CHECK(question_lengths(bytes(head, 0)).error() == Broken::HeadLength);
+    CHECK(answer_lengths(bytes(head, 0)).error() == Broken::HeadLength);
+  }
+}
+
+TEST_CASE("messages: a head is written in one way only") {
+  const std::string tile(kTileAsked);
+  REQUIRE(asking(tile) == "read");
+  for (const std::string& head : std::vector<std::string>{
+           "", "7", "[]", "null", "nonsense", tile + " ", " " + tile, tile + tile, tile.substr(0, tile.size() - 1),
+           with(tile, R"("id":7)", R"("id":7,"id":7)"), with(tile, R"("id":7)", R"("id":7,"id":8)"),
+           with(tile, R"("id":7)", R"("id": 7)"), with(tile, R"("id":7)", R"("id":07)"),
+           with(tile, R"("id":7)", R"("id":7e0)"), with(tile, "base", R"(b\u0061se)"),
+           R"({"t":"tile","column":40,"id":7,"level":0,"map":"base","row":0})",
+           R"({"id":[[[[[1]]]]],"t":"check"})"}) {
+    CAPTURE(head);
+    CHECK(asking(head) == "not_ours");
+    CHECK(answering(head) == "not_ours");
+  }
+}
+
+TEST_CASE("messages: a field left out, added or of another kind") {
+  for (const auto& [head, answer] : std::vector<std::pair<std::string, bool>>{
+           {std::string(kTileAsked), false}, {R"({"binder":"items","id":3,"number":5,"t":"text","table":1})", false},
+           {std::string(kReady), true}, {std::string(kChecked), true},
+           {R"({"base":1,"expansion":0,"id":2,"t":"maps","under":4})", true},
+           {R"({"id":4,"refused":1,"t":"tables","tables":[[1,2,2]]})", true},
+           {R"({"after":null,"before":1,"has":"no_text","id":5,"t":"text"})", true},
+           {R"({"id":9,"t":"fault","why":"io"})", true}}) {
+    const auto read = [is_answer = answer](const std::string& h) { return is_answer ? answering(h) : asking(h); };
+    CAPTURE(head);
+    REQUIRE(read(head) == "read");
+    CHECK(read(with(head, R"("t":)", R"("s":0,"t":)")) == "fields");
+    // Each field on its own: left out, and with something else in its place.
+    std::size_t at = 1;
+    while (at < head.size()) {
+      const std::size_t colon = head.find(':', at);
+      int deep = 0;
+      std::size_t end = colon + 1;
+      while (deep > 0 || (head[end] != ',' && head[end] != '}')) {
+        deep += head[end] == '{' || head[end] == '[' ? 1 : head[end] == '}' || head[end] == ']' ? -1 : 0;
+        ++end;
+      }
+      std::string without = head.substr(0, at) + head.substr(end + (head[end] == ',' ? 1 : 0));
+      if (without.ends_with(",}")) without.erase(without.size() - 2, 1);
+      CAPTURE(without);
+      const std::string seen = read(without);
+      CHECK((seen == "fields" || seen == "word"));
+      for (const char* other : {"{}", "1.5", R"("no such word")"}) {
+        const std::string changed = head.substr(0, colon + 1) + other + head.substr(end);
+        CAPTURE(changed);
+        const std::string answer_to = read(changed);
+        CHECK((answer_to == "fields" || answer_to == "word" || answer_to == "range"));
+      }
+      at = end + 1;
+    }
+  }
+  CHECK(asking("{}") == "word");
+  CHECK(asking(R"({"t":"ready"})") == "word");
+  CHECK(asking(R"({"t":7})") == "word");
+  CHECK(answering(R"({"t":"open","v":1})") == "word");
+  CHECK(answering(with(std::string(kChecked), R"("items":"ok",)", "")) != "read");
+  CHECK(answering(with(std::string(kChecked), R"("items":"ok",)", R"("items":"ok","keys":"ok",)")) == "fields");
+}
+
+TEST_CASE("messages: a number out of its range") {
+  const std::string tile(kTileAsked);
+  for (const auto& [from, to] : std::vector<std::pair<std::string, std::string>>{
+           {R"("id":7)", R"("id":0)"}, {R"("id":7)", R"("id":-1)"}, {R"("id":7)", R"("id":4294967296)"},
+           {R"("column":40)", R"("column":41)"}, {R"("row":0)", R"("row":41)"}, {R"("level":0)", R"("level":3)"},
+           {R"("level":0)", R"("level":1)"}, {R"("level":0)", R"("level":2)"}}) {
+    CAPTURE(to);
+    CHECK(asking(with(tile, from, to)) == "range");
+  }
+  CHECK(asking(R"({"column":30,"id":8,"level":1,"map":"under","row":30,"t":"tile"})") == "read");
+  CHECK(asking(R"({"column":30,"id":8,"level":1,"map":"under","row":31,"t":"tile"})") == "range");
+  CHECK(asking(R"({"column":9,"id":8,"level":2,"map":"under","row":8,"t":"tile"})") == "range");
+  const std::string text = R"({"binder":"items","id":3,"number":5,"t":"text","table":1})";
+  CHECK(asking(with(text, ":5,", ":-2147483648,")) == "read");
+  CHECK(asking(with(text, ":5,", ":-2147483649,")) == "range");
+  CHECK(asking(with(text, ":5,", ":2147483648,")) == "range");
+  CHECK(asking(with(text, ":1}", ":-1}")) == "range");
+  CHECK(asking(with(text, ":1}", ":2147483648}")) == "range");
+  CHECK(asking(R"({"t":"open","v":2})", "/a") == "range");
+  const std::string ready(kReady);
+  CHECK(answering(with(ready, R"("v":1)", R"("v":0)")) == "range");
+  CHECK(answering(with(ready, R"("usable":5)", R"("usable":7)")) == "range");
+  CHECK(answering(with(ready, "[1,2,3,4]", "[1,2,3,65536]")) == "range");
+  CHECK(answering(with(ready, "[1,2,3,4]", "[1,2,3]")) == "fields");
+  CHECK(answering(with(ready, "[1,2,3,4]", "[1,2,3,4,5]")) == "fields");
+  for (const std::string& label : {std::string(), std::string("a b"), std::string("a/b"), std::string(65, 'a')}) {
+    CHECK(answering(with(ready, "0.1.0-devkit.9", label)) == "range");
+  }
+  CHECK(answering(with(ready, "0.1.0-devkit.9", std::string(64, 'a'))) == "read");
+  CHECK(answering(R"({"base":1682,"expansion":0,"id":2,"t":"maps","under":4})") == "range");
+  CHECK(answering(R"({"id":4,"refused":1,"t":"tables","tables":[[1,2,3]]})") == "range");
+  CHECK(answering(R"({"id":4,"refused":1,"t":"tables","tables":[[2147483648,2,2]]})") == "range");
+  CHECK(answering(R"({"id":4,"refused":1,"t":"tables","tables":[[1,2,2],[1,2]]})") == "fields");
+  CHECK(answering(R"({"id":9,"t":"fault","why":"ok"})") == "word");
+}
+
+TEST_CASE("messages: bodies") {
+  const std::string open = R"({"t":"open","v":1})";
+  CHECK(asking(open, std::string(kMostAsked, 'a')) == "read");
+  CHECK(asking(open, std::string(kMostAsked + 1, 'a')) == "body_length");
+  CHECK(asking(open, "") == "body");
+  CHECK(asking(open, std::string_view("/a\0b", 4)) == "body");
+  CHECK(asking(open, "/a\xff") == "body");
+  CHECK(asking(R"({"id":1,"t":"check"})", "a") == "body_length");
+  CHECK(asking(kTileAsked, "a") == "body_length");
+  const std::string pixels(kTileBytes, 'a');
+  CHECK(answering(R"({"id":3,"seen":0,"t":"tile"})", pixels) == "body_length");
+  CHECK(answering(R"({"id":3,"seen":1,"t":"tile"})") == "body_length");
+  CHECK(answering(R"({"id":3,"seen":1,"t":"tile"})", pixels.substr(1)) == "body_length");
+  CHECK(answering(R"({"id":3,"seen":1,"t":"tile"})", pixels + "a") == "body_length");
+  CHECK(answering(R"({"id":3,"seen":65537,"t":"tile"})", pixels) == "range");
+  const std::string text = R"({"after":null,"before":null,"has":"text","id":5,"t":"text"})";
+  CHECK(answering(text, std::string(kMostAnswered, 'a')) == "read");
+  CHECK(answering(text, std::string(kMostAnswered + 1, 'a')) == "body_length");
+  CHECK(answering(text, "\xed\xa0\x80") == "body");
+  CHECK(answering(with(text, R"("text","id")", R"("no_text","id")"), "a") == "body_length");
+  CHECK(answering(kChecked, "a") == "body_length");
+}
+
+TEST_CASE("messages: an id is told of either") {
+  CHECK(id_of(Question(Open{"/a"})) == 0);
+  CHECK(id_of(Question(Text{12, Binder::Items, 1, 1})) == 12);
+  CHECK(id_of(Answer(Ready{})) == 0);
+  CHECK(id_of(Answer(Fault{13, Outcome::Io})) == 13);
+}

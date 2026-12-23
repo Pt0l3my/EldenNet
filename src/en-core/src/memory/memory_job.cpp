@@ -258,8 +258,14 @@ JobInput assemble_input(const proto::db::JobInputResult& r, const InputCtx& ctx)
                   : e.kind == "PersonaDied" || e.kind == "PlayerDied"      ? "death"
                                                                            : "talk";
     if (e.kind == "PersonaAttacked") {
+      // Of another it says that they lived, unless a death of theirs is known too: told "strike the one and kill the
+      // other", a model names both as fallen (WHY§1633).
+      const bool died = std::any_of(r.evidence.begin(), r.evidence.end(), [&](const proto::StoredEvent& d) {
+        return d.kind == "PersonaDied" && d.subject == e.subject && d.t_play_ms >= e.t_play_ms;
+      });
       n.line.text = e.subject == self ? "The Tarnished struck you."
-                                      : "You saw the Tarnished strike " + name_of_actor(e.subject, ctx) + ".";
+                                      : "You saw the Tarnished strike " + name_of_actor(e.subject, ctx) +
+                                            (died ? "." : ", who lived.");
     } else if (e.kind == "FoughtBeside" && e.subject == self) {
       n.line.text = "You fought beside the Tarnished against a hard foe.";
     } else if (e.kind == "BossFightEnded" && payload_text(e, "outcome") == "Victory" && how == proto::How::Witnessed) {

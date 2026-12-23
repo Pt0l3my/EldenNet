@@ -3,6 +3,7 @@
 #include <array>
 #include <string_view>
 
+#include "en/dk/bnd4.hpp"
 #include "little.hpp"
 
 namespace en::dk {
@@ -249,6 +250,15 @@ proto::Expected<Model, Fault> read_model(Bytes b, const ModelLimits& limits) {
     }
   }
   return out;
+}
+
+proto::Expected<Model, Fault> model_in(std::span<const std::byte> binder) {
+  const auto opened = open_binder(binder);
+  if (!opened) return proto::Unexpected{opened.error()};
+  for (const Binder::File& f : opened->files()) {
+    if (looks_like_model(f.bytes)) return read_model(f.bytes);
+  }
+  return proto::Unexpected{Fault{FaultKind::NotFound, 0, opened->files().size(), 0}};
 }
 
 }  // namespace en::dk

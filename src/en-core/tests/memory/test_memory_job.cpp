@@ -692,7 +692,7 @@ TEST_CASE("memory job: a death it saw is about the one who died, and asks for th
   r.evidence[0].payload = R"({"via":"HpDrop"})";
   const JobInput struck = talks_input(s, r);
   REQUIRE(struck.notes.size() == 1);
-  CHECK(struck.notes[0].text == "You saw the Tarnished strike Oda.");
+  CHECK(struck.notes[0].text == "You saw the Tarnished strike Oda, who lived.");
   CHECK(prompt_of(s, struck).find("\"about\": \"other\"") == std::string::npos);
   const auto kept = [&](const char* text, const char* basis) {
     const auto w = validate_reply(reply(json::array({keepsake(text, basis, {"N1"})}), ""), "stop", struck, ctx);
@@ -702,4 +702,14 @@ TEST_CASE("memory job: a death it saw is about the one who died, and asks for th
   CHECK(kept("I saw the Tarnished strike Oda in her own shop.", "seen") == 1);
   CHECK(kept("I saw him strike Oda in her own shop.", "seen") == 0);
   CHECK(kept("I saw the Tarnished strike someone in her own shop.", "seen") == 0);
+  // Struck and then dead: the blow's note leaves the living out, and the death says the rest (WHY§1633).
+  proto::StoredEvent after = died;
+  after.id = 42;
+  after.t_play_ms = 10 * kMin + 5000;
+  after.payload = R"({"by_player":true})";
+  r.evidence.push_back(after);
+  const JobInput both = talks_input(s, r);
+  REQUIRE(both.notes.size() == 2);
+  CHECK(both.notes[0].text == "You saw Oda die, at the Tarnished's hand.");
+  CHECK(both.notes[1].text == "You saw the Tarnished strike Oda.");
 }

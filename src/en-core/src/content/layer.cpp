@@ -338,7 +338,8 @@ static void apply_own(ContentPack& pack, const DialoguePrompt& prompt, const Lex
     c.record = &record;
     c.name = persona->display_name_fallback;
     const auto measure = [&](Block b, std::string_view field, LayerProblem problem) {
-      const std::uint32_t cap = kBlocks[static_cast<std::size_t>(b)].cap;
+      const std::uint32_t cap = kBlocks[static_cast<std::size_t>(b)].cap +
+                                (b == Block::Voice && layer.fields.contains("instructions") ? kNoteRoom : 0);
       if (const auto tokens = prompt.block_tokens(c, b); tokens && *tokens > cap) {
         f.add(field, -1, false, problem, cap, *tokens);
       }
@@ -394,16 +395,17 @@ void apply_layers(ContentPack& pack, const DialoguePrompt& prompt, const Lexicon
     if (const auto it = layer.fields.find("reply_words_max"); it != layer.fields.end() && it->is_number_integer()) {
       merged.reply_words_max = static_cast<std::uint8_t>(it->get<std::int64_t>());
     }
-    // Block 4 with the player's instructions and register, measured as the shipped one is (WHY§472: a warning for the
-    // player's own, since the shipped voice leaves little room; PL9's headroom is the owner's to settle).
+    // Block 4 with the player's instructions and register, measured as the shipped one is, the note's own room beside
+    // its cap (O109 (b)); past both, a warning, since the file is the player's own.
     if (layer.fields.contains("instructions") || layer.fields.contains("register")) {
       const nlohmann::json record = merged.resolved(0);
       DialogueContext c;
       c.persona = merged.id;
       c.record = &record;
       c.name = merged.display_name_fallback;
-      if (const auto tokens = prompt.block_tokens(c, Block::Voice); tokens && *tokens > kBlocks[kVoice].cap) {
-        f.add("instructions", -1, false, LayerProblem::Block4, kBlocks[kVoice].cap, *tokens);
+      const std::uint32_t cap = kBlocks[kVoice].cap + (layer.fields.contains("instructions") ? kNoteRoom : 0);
+      if (const auto tokens = prompt.block_tokens(c, Block::Voice); tokens && *tokens > cap) {
+        f.add("instructions", -1, false, LayerProblem::Block4, cap, *tokens);
       }
     }
     *persona = std::move(merged);

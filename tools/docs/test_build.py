@@ -131,7 +131,7 @@ class Bundled(unittest.TestCase):
     def test_the_drafts(self):
         docs = build.build()
         ids = [d for d, _, _, _ in docs]
-        self.assertEqual(len(ids), 10)
+        self.assertEqual(len(ids), 11)
         self.assertEqual(ids[0], "getting-started")
         self.assertEqual(ids[-1], "about")
         headings = {}

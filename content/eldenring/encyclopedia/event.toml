@@ -47,7 +47,7 @@ opens = "start"
 
   [[record.note]]
   id = "account"
-  text = "Late in the war Malenia led her knights the whole length of the land, from the far north to Caelid, where General Radahn met her with his soldiers in red. They were the strongest two left, and neither could beat the other. In the end Malenia let go the rot she had carried in her from birth. It took the field, and then the country. One of her knights carried her home asleep. Radahn's soldiers have fought the rot with fire from that day to this."
+  text = "Late in the war Malenia led her knights the whole length of the land, from the far north to Caelid, where Radahn met her with his soldiers in red. They were the strongest two left, and neither could beat the other. In the end Malenia let go the rot she had carried in her from birth. It took the field, and then the country. One of her knights carried her home asleep. Radahn's soldiers have fought the rot with fire from that day to this."
 
 [[record]]
 id = "event.war_with_the_giants"

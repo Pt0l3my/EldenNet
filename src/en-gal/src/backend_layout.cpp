@@ -101,6 +101,7 @@ void ErBackend::layout_look(const GameThread& gt, std::span<const LayoutAsk> ask
       case Cls::Motion: behind(r, self(self, Cls::Parts), Fld::PartsMotion, c, kMotion); return r;
       case Cls::Reaction: behind(r, self(self, Cls::Parts), Fld::PartsReaction, c, kReaction); return r;
       case Cls::Grip: behind(r, self(self, Cls::Parts), Fld::PartsGrip, c, kGrip); return r;
+      case Cls::GripNode: behind(r, self(self, Cls::Grip), Fld::GripNodeAt, c, kGripNode); return r;
       case Cls::Speech: behind(r, self(self, Cls::Parts), Fld::PartsSpeech, c, kSpeech); return r;
       case Cls::PlayerData: behind(r, self(self, Cls::SaveData), Fld::SavePlayerData, c, kPlayerData); return r;
       case Cls::Settings: behind(r, self(self, Cls::SaveData), Fld::SaveSettings, c, kSettings); return r;
@@ -249,7 +250,7 @@ StoreProofs ErBackend::stores_proof(const GameThread& gt, const StoreProofs& bef
     // (Off since: reads of it were refused, tick after tick.)
     const PhaseA done = book_.live(g) ? proof() : PhaseA::Failed;
     p.state = done == PhaseA::Passed ? StoreProofs::kPassed : done == PhaseA::Failed ? StoreProofs::kFailed : StoreProofs::kLater;
-    if (done == PhaseA::Failed) why(p);
+    if (done != PhaseA::Running) why(p);  // (passed, with a miss: an expansion's table was left out)
   };
   one(now.text, Group::Text, Item::Messages, [&] { return text_phase_a(gt); }, [&](StoreProofs::One& p) {
     p.miss = static_cast<std::uint8_t>(text_miss());

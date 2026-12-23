@@ -510,6 +510,16 @@ LoadedSettings parse_settings(std::string_view text, bool probe_build) {
           if (const toml::table* t = r.table(v, key)) read_journey(r, *t, s);
         } else if (key == "chat") {
           if (const toml::table* t = r.table(v, key)) read_chat(r, *t, s);
+        } else if (key == "encyclopedia") {  // the whole book's switch (en-overlay's encyclopedia.hpp)
+          if (const toml::table* t = r.table(v, key)) {
+            for (const auto& [ek, ev] : *t) {
+              if (ek.str() != "whole") {
+                r.problem("encyclopedia." + std::string(ek.str()), "is not a key of settings.toml");
+              } else if (const auto b = r.boolean(ev, "encyclopedia.whole")) {
+                s.book_whole = *b;
+              }
+            }
+          }
         } else if (key == "setup") {  // First light's mark (en-overlay's setup.hpp)
           if (const toml::table* t = r.table(v, key)) {
             for (const auto& [sk, sv] : *t) {

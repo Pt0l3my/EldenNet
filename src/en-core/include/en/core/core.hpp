@@ -372,6 +372,10 @@ class Core {
   // world. `world_rev` moves whenever the flags' reading does, so that a caller asks again only then.
   [[nodiscard]] proto::WorldNews world_news(std::span<const std::string> people) const;
   [[nodiscard]] std::uint64_t world_rev() const noexcept { return world_rev_; }
+  // The encyclopedia of a journey of the open file (proposal 0015; O234; book.hpp): what is open from the start and what
+  // the journey has opened, or every record with `whole`. Its revision moves whenever a journey's may have changed.
+  [[nodiscard]] proto::Book book(std::uint16_t journey, bool whole) const;
+  [[nodiscard]] std::uint64_t book_rev() const noexcept { return store_.book_rev() + watch_version_; }
   // What a crop of the journey's pictures frames a persona by (S14.3.e; WHY§1164): its position in the newest snapshot
   // (the nearest character bound to it, at its feet) and that snapshot's camera; none outside a world, before the
   // content, without the camera, or with no character of it there.
@@ -430,6 +434,9 @@ class Core {
   [[nodiscard]] const Triggers& triggers() const noexcept { return triggers_; }
   [[nodiscard]] const Barks& barks() const noexcept { return barks_; }
   void set_line_seed(std::uint64_t root) noexcept { barks_.set_line_seed(root); }
+  // What the scheduler asks the core for a persona's own line (own_lines.hpp): its stage, its beckon, its prompt. Public
+  // for the eval's sets of unasked lines, which ask for the same prompt the scheduler would.
+  [[nodiscard]] OwnHost own_host() const;
 
  private:
   void on_flags(const proto::WorldSnapshot& s);
@@ -460,11 +467,14 @@ class Core {
   [[nodiscard]] std::optional<Beckon> beckon_of(std::size_t persona) const;
   [[nodiscard]] std::optional<PlayMs> spoke_of(std::size_t persona, std::string_view key) const;
   [[nodiscard]] std::optional<RenderedPrompt> own_prompt(std::size_t persona, const UnaskedTask& task) const;
-  [[nodiscard]] OwnHost own_host() const;
   void speak_record(const std::vector<augur::Event>& events);
   void own_said(const OwnSaid& s, Outputs& out);
-  // Heard lines (heard.hpp; NPC §9.8): the step's NpcSaid events kept for the next steps' readers, the old ones gone.
+  // Heard lines (heard.hpp; NPC §9.8) and deeds seen (witnessed.hpp): the step's NpcSaid events, kills and victories
+  // kept for the next steps' readers, the old ones gone.
   void hear(Mono at, const Outputs& out);
+  // Block 9's "just now" lines for a persona (MEM §1.4): what it heard and saw lately, `moment`'s line first.
+  [[nodiscard]] std::vector<std::string> just_now(std::size_t persona, Mono at,
+                                                  const augur::EventId* moment = nullptr) const;
   [[nodiscard]] std::string actor_named(const augur::ActorRef& r) const;
   void speech_events(const std::vector<Commit>& commits, Mono at, Outputs& out);
   void on_store(const proto::DbResult& r, Mono now, Outputs& out);
@@ -628,6 +638,7 @@ class Core {
   std::map<std::string, SpeakSeen, std::less<>> speak_seen_;
   Heard heard_;      // every NpcSaid of the last heard_ttl_s (heard.hpp)
   Mono heard_at_ = 0;  // the time the ring was last brought up to date
+  Deeds deeds_;        // the kills and the great foes' falls personas saw lately (witnessed.hpp)
   std::optional<JourneyFrame> journey_frame_;
   std::map<std::string, proto::Pt, std::less<>> forgot_;
 };

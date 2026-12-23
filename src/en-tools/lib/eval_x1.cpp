@@ -159,8 +159,8 @@ proto::Expected<X1Set, std::string> parse_x1_set(std::string_view text, const fs
     if (!slug(r.code, 8, false) || r.code.find('_') != std::string::npos) {
       return proto::Unexpected{at(t, where + ".code: 1 to 8 of a-z and 0-9")};
     }
-    if (r.kind != "voice" && r.kind != "test_question") {
-      return proto::Unexpected{at(t, where + ".kind: must be voice or test_question")};
+    if (r.kind != "voice" && r.kind != "test_question" && r.kind != "unasked") {
+      return proto::Unexpected{at(t, where + ".kind: must be voice, test_question or unasked")};
     }
     if (scenario.empty() || fs::path(scenario).is_absolute() || fs::path(scenario).extension() != ".toml") {
       return proto::Unexpected{at(t, where + ".scenario: a scenario's .toml, from the set's folder")};
@@ -221,26 +221,58 @@ proto::Expected<std::vector<X1Item>, std::string> build_x1_items(const X1Set& se
     if (!text) return proto::Unexpected{where + ": the scenario cannot be read, or is larger than 256 KiB"};
     auto scenario = parse_eval_scenario(*text, r.scenario.parent_path());
     if (!scenario) return proto::Unexpected{where + ": the scenario: " + scenario.error()};
+    const bool unasked = r.kind == "unasked";
     // Our replies, which its later turns' prompts hold: each must show whole, as written.
-    if (!scenario->mock) return proto::Unexpected{where + ": the scenario names no mock script of our replies"};
-    const auto script_text = read_file((scenario->folder / *scenario->mock).string(), 256 * 1024);
-    if (!script_text) return proto::Unexpected{where + ": the scenario's mock script cannot be read"};
-    auto script = parse_mock_script(*script_text);
-    if (!script) return proto::Unexpected{where + ": the mock script: " + script.error()};
+    const bool says = std::any_of(scenario->steps.begin(), scenario->steps.end(),
+                                  [](const EvalStep& s) { return s.kind == EvalStep::Kind::Say; });
+    proto::Expected<MockScript, std::string> script = MockScript{};
+    if (scenario->mock) {
+      const auto script_text = read_file((scenario->folder / *scenario->mock).string(), 256 * 1024);
+      if (!script_text) return proto::Unexpected{where + ": the scenario's mock script cannot be read"};
+      script = parse_mock_script(*script_text);
+      if (!script) return proto::Unexpected{where + ": the mock script: " + script.error()};
+    } else if (says || !unasked) {
+      return proto::Unexpected{where + ": the scenario names no mock script of our replies"};
+    }
     for (const std::string& arm : r.arms) {
       const auto a = std::find_if(set.arms.begin(), set.arms.end(), [&](const X1Arm& x) { return x.name == arm; });
       EvalOptions options;
       options.arm = a->overrides;
+      if (!scenario->mock) options.script = MockScript{};
       auto run = run_eval(*scenario, EvalLlm::Mock, options);
       const std::string here = where + ", arm " + arm;
       if (!run) return proto::Unexpected{here + ": " + run.error()};
       if (!run->failed.empty()) {
         return proto::Unexpected{here + ": the scripted run missed an expectation: " + run->failed.front()};
       }
-      if (!r.turns.empty() && r.turns.back() > run->turns.size()) {
+      const std::size_t count = unasked ? run->unasked.size() : run->turns.size();
+      if (unasked && count == 0) return proto::Unexpected{here + ": the scenario has no unasked step"};
+      if (!r.turns.empty() && r.turns.back() > count) {
         return proto::Unexpected{here + ": turns: turn " + std::to_string(r.turns.back()) + " is past the scenario's " +
-                                 std::to_string(run->turns.size())};
+                                 std::to_string(count)};
       }
+      // One item: the parts a turn and an unasked line share, then its id; an error, or none.
+      const auto add = [&](X1Item item, std::size_t n) -> std::optional<std::string> {
+        item.pack = r.pack;
+        item.kind = r.kind;
+        item.arm = arm;
+        item.persona = run->persona;
+        item.register_name = run->register_name;
+        item.scenario = run->scenario;
+        item.code = r.code;
+        item.turn = n;
+        item.repeat = r.repeat;
+        const std::string turn = (n < 10 ? "t0" : "t") + std::to_string(n);
+        item.id = arm + "-" + run->persona + "-" + r.code + "-" + turn;
+        if (r.repeat > 1) item.id += "-x" + std::to_string(r.repeat);
+        if (!jobrunner_id(item.id)) return here + ": an item's id is not 1 to 64 of A-Z a-z 0-9 _ -";
+        if (!ids.insert(item.id).second) return here + ": an item's id is the set's twice";
+        if (item.messages.size() > JobpackCaps::kMessages) {
+          return here + ": turn " + std::to_string(n) + ": more messages than Jobrunner takes";
+        }
+        items.push_back(std::move(item));
+        return std::nullopt;
+      };
       for (std::size_t ti = 0; ti < run->turns.size(); ++ti) {
         const EvalTurn& t = run->turns[ti];
         const auto first = t.first_try(run->attempts);
@@ -254,31 +286,24 @@ proto::Expected<std::vector<X1Item>, std::string> build_x1_items(const X1Set& se
                                    "turns after it would not hold our history"};
         }
         // A run with `turns` keeps only those, each with its own id; the history check above still covers every turn.
-        if (!r.turns.empty() && !std::binary_search(r.turns.begin(), r.turns.end(), ti + 1)) continue;
+        if (unasked || (!r.turns.empty() && !std::binary_search(r.turns.begin(), r.turns.end(), ti + 1))) continue;
         X1Item item;
-        item.pack = r.pack;
-        item.kind = r.kind;
-        item.arm = arm;
-        item.persona = run->persona;
-        item.register_name = run->register_name;
-        item.scenario = run->scenario;
-        item.code = r.code;
         item.state = t.flags;
-        item.turn = ti + 1;
-        item.repeat = r.repeat;
         item.player = t.player;
         item.messages = llm::render_messages(t.prompt, llm::CacheMarks::None);
         item.context = run->attempts[*first].context;
         item.topics = run->topics;
-        const std::string turn = (ti + 1 < 10 ? "t0" : "t") + std::to_string(ti + 1);
-        item.id = arm + "-" + run->persona + "-" + r.code + "-" + turn;
-        if (r.repeat > 1) item.id += "-x" + std::to_string(r.repeat);
-        if (!jobrunner_id(item.id)) return proto::Unexpected{here + ": an item's id is not 1 to 64 of A-Z a-z 0-9 _ -"};
-        if (!ids.insert(item.id).second) return proto::Unexpected{here + ": an item's id is the set's twice"};
-        if (item.messages.size() > JobpackCaps::kMessages) {
-          return proto::Unexpected{here + ": turn " + std::to_string(ti + 1) + ": more messages than Jobrunner takes"};
-        }
-        items.push_back(std::move(item));
+        if (auto e = add(std::move(item), ti + 1)) return proto::Unexpected{std::move(*e)};
+      }
+      for (std::size_t ui = 0; unasked && ui < run->unasked.size(); ++ui) {
+        if (!r.turns.empty() && !std::binary_search(r.turns.begin(), r.turns.end(), ui + 1)) continue;
+        const EvalUnasked& u = run->unasked[ui];
+        X1Item item;
+        item.state = u.flags;
+        item.player = u.motive + (u.about.empty() ? "" : ": " + u.about);
+        item.messages = llm::render_messages(u.prompt, llm::CacheMarks::None);
+        item.context = u.context;
+        if (auto e = add(std::move(item), ui + 1)) return proto::Unexpected{std::move(*e)};
       }
     }
   }
@@ -290,22 +315,28 @@ namespace {
 std::string pack_description(const X1Set& set, const std::string& pack, const std::vector<const X1Item*>& items,
                              const X1Sampling& s) {
   std::vector<std::string> personas, arms;
-  std::size_t questions = 0;
+  std::size_t questions = 0, unasked = 0;
   for (const X1Item* i : items) {
     if (std::find(personas.begin(), personas.end(), i->persona) == personas.end()) personas.push_back(i->persona);
     if (std::find(arms.begin(), arms.end(), i->arm) == arms.end()) arms.push_back(i->arm);
     questions += i->kind == "test_question" ? 1 : 0;
+    unasked += i->kind == "unasked" ? 1 : 0;
   }
   const auto join = [](const std::vector<std::string>& v) {
     std::string out;
     for (const std::string& x : v) out += (out.empty() ? "" : ", ") + x;
     return out;
   };
+  // A set may go through the whole roster, and a pack's description has a bound: past a dozen, how many they are.
+  constexpr std::size_t kNamedMax = 12;
+  const std::string who =
+      personas.size() > kNamedMax ? std::to_string(personas.size()) + " characters" : join(personas);
   char sampling[96];
   std::snprintf(sampling, sizeof sampling, "%d tokens, temperature %.1f, thinking off", s.max_tokens, s.temperature);
   std::string d = "EldenNet's X1, voice in a bottle (" + set.name + ", " + pack + "): " + std::to_string(items.size()) +
-                  " turns of " + join(personas) + ", arms " + join(arms) + ".";
+                  " turns of " + who + ", arms " + join(arms) + ".";
   if (questions > 0) d += " " + std::to_string(questions) + " are test questions, each run again by its repeat.";
+  if (unasked > 0) d += " " + std::to_string(unasked) + " are lines said with nobody asking.";
   d += "\nEach item is one turn of a conversation whose earlier lines we wrote, so no item waits on another; each goes "
        "to every server that is up. Sampling as the game's dialogue: " +
        std::string(sampling) + ".\nLoad the candidate models in your servers, then press Start.";
@@ -349,6 +380,7 @@ proto::Expected<X1Jobpack, std::string> make_jobpack(const std::string& name, co
   j["description"] = description;
   j["defaults"] = {{"max_tokens", s.max_tokens}, {"temperature", s.temperature}, {"thinking", false}};
   if (!s.stop.empty()) j["defaults"]["stop"] = s.stop;
+  if (!s.response_format.is_null()) j["defaults"]["response_format"] = s.response_format;
   json list = json::array();
   for (const X1Item* i : items) {
     json item = {{"id", i->id}, {"messages", i->messages}};
@@ -667,6 +699,8 @@ struct Tally {
   // a Recall line dropped (step 1, O181).
   std::size_t narration = 0, recall_lines = 0;
   std::array<std::size_t, 3> names{};
+  std::size_t silences = 0;       // an unasked line's lone full stops, among the runs and no reply
+  std::uint64_t model_words = 0;  // the replies' words, all told
 
   void add(const X1Measured& m) {
     ++n;
@@ -674,6 +708,11 @@ struct Tally {
       ++failures;
       return;
     }
+    if (m.silent) {
+      ++silences;
+      return;
+    }
+    model_words += m.pass.model_words;
     ++replies;
     const SpeechPass& p = m.pass;
     const SpeechCounts& c = p.counts;
@@ -811,7 +850,10 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
     X1Measured m;
     m.line = &l;
     m.item = it->second;
-    if (l.ok && !l.reply.empty()) {
+    const auto said = l.reply.find_first_not_of(" \t\r\n");
+    m.silent = it->second->kind == "unasked" && said != std::string::npos && l.reply[said] == '.' &&
+               l.reply.find_first_not_of(" \t\r\n", said + 1) == std::string::npos;
+    if (l.ok && !l.reply.empty() && !m.silent) {
       m.pass = run_speech(tap, it->second->context, l.reply);
       m.shown_contract_breaks = shown_breaks(m.pass.shown);
       for (const core::Safety level : set.levels) {
@@ -872,7 +914,8 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
       if (std::find(keys.begin(), keys.end(), k) == keys.end()) keys.push_back(k);
     }
     Tally c10, regal;
-    std::size_t questions = 0;
+    std::size_t questions = 0, unasked_replies = 0;
+    std::map<std::string, Tally> unasked;  // arm -> its lines said unasked
     std::map<std::string, std::map<std::string, json>> arms;  // persona -> arm -> measures (voice)
     LevelTally model_levels(set.levels);
     for (const X1Measured* m : mine) model_levels.add(*m);
@@ -883,6 +926,7 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
         if (m->item->persona == persona && m->item->arm == arm && m->item->kind == kind) {
           t.add(*m);
           lt.add(*m);
+          if (kind == "unasked") unasked[arm].add(*m);
         }
       }
       if (t.n == 0) continue;
@@ -894,6 +938,10 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
       sj["kind"] = kind;
       if (kind == "voice") arms[persona][arm] = sj;
       if (kind == "test_question") questions += t.replies;
+      if (kind == "unasked") {
+        unasked_replies += t.replies;
+        sj["silences"] = t.silences;
+      }
       if (kind == "voice" && arm == "positive") {
         for (const X1Measured* m : mine) {
           if (m->item->persona != persona || m->item->arm != arm || m->item->kind != kind) continue;
@@ -951,6 +999,24 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
     }
     mj["arms"] = std::move(arm_list);
     mj["test_questions"] = {{"replies", questions}, {"to_score", questions}};
+    std::string by_arm;  // the lines said unasked, arm by arm: how often one kept silent, and how long the others are
+    if (!unasked.empty()) {
+      json uj = json::array();
+      for (const auto& [arm, t] : unasked) {
+        const double words = t.replies == 0 ? 0.0 : static_cast<double>(t.model_words) / static_cast<double>(t.replies);
+        uj.push_back({{"arm", arm},
+                      {"runs", t.n},
+                      {"failures", t.failures},
+                      {"silences", t.silences},
+                      {"replies", t.replies},
+                      {"within_words_max", share(t.within, t.replies)},
+                      {"words", std::round(words * 10.0) / 10.0},
+                      {"would_fail", t.regenerate}});
+        by_arm += (by_arm.empty() ? "" : "; ") + arm + " " + std::to_string(t.silences) + " silent of " +
+                  std::to_string(t.n - t.failures);
+      }
+      mj["unasked"] = std::move(uj);
+    }
     if (!set.levels.empty()) mj["levels"] = model_levels.to_json();
     printed << "  model " << mi + 1 << ": " << server << " / " << model << ": " << mine.size() << " runs; C10 "
             << (met ? "met" : "not met") << (c10.n == expected ? "" : " so far") << " (within the cap "
@@ -958,6 +1024,9 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
             << static_cast<int>(std::round(archaic * 100)) << "%); beside it, narration in " << c10.narration
             << " and a Recall line in " << c10.recall_lines << " of " << c10.replies << " replies; " << questions
             << " test-question replies to score\n";
+    if (!by_arm.empty()) {
+      printed << "    said unasked: " << by_arm << "; " << unasked_replies << " replies to read\n";
+    }
     if (!set.levels.empty()) {
       printed << "    levels:";
       for (std::size_t i = 0; i < set.levels.size(); ++i) {
@@ -1013,6 +1082,7 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
     r["player"] = i.player;
     r["ok"] = l.ok;
     r["reply"] = l.reply;
+    if (i.kind == "unasked") r["silent"] = m->silent;
     r["shown"] = joined(m->pass.shown);
     r["words_max"] = i.context.words_max;
     r["model_words"] = m->pass.model_words;
@@ -1033,7 +1103,7 @@ X1Outputs x1_measure(const X1Set& set, const std::vector<X1Item>& items, const X
     r["total_s"] = l.total_s ? json(*l.total_s) : json(nullptr);
     r["tokens_per_s"] = l.tokens_per_s ? json(std::round(*l.tokens_per_s * 100.0) / 100.0) : json(nullptr);
     rows.push_back(r);
-    if (i.kind == "test_question") {
+    if (i.kind == "test_question" || (i.kind == "unasked" && !m->silent)) {
       json q;
       q["id"] = l.id;
       q["run"] = l.run;

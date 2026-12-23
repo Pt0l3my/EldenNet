@@ -8,9 +8,10 @@
 //   eldennet-engine eval --set <c11.toml | c14.toml> --jobrunner-results <results.jsonl> [...] [--sheet FILE]
 //                        [--summary FILE] [--no-arms]
 //   eldennet-engine eval --set <c11.toml | c14.toml> --score <sheet.csv> [--no-arms]
-//   eldennet-engine eval --set <q9.toml> --jobpack <folder>
-//   eldennet-engine eval --set <q9.toml> --jobrunner-results <results.jsonl> [...] [--sheet FILE] [--summary FILE]
-//   eldennet-engine eval --set <q9.toml> --jobrunner-results <results.jsonl> [...] --score <sheet.csv>
+//   eldennet-engine eval --set <q9.toml | pool.toml> --jobpack <folder>
+//   eldennet-engine eval --set <q9.toml | pool.toml> --jobrunner-results <results.jsonl> [...] [--sheet FILE]
+//                        [--summary FILE]
+//   eldennet-engine eval --set <q9.toml | pool.toml> --jobrunner-results <results.jsonl> [...] --score <sheet.csv>
 //   eldennet-engine eval --barks <folder> [--seeds N]
 //   eldennet-engine mockllm --script <mock.toml> [--requests N]
 //
@@ -39,7 +40,9 @@
 //
 // With a set of shouts (Q9's, eval_callout.hpp: kind = "callout"), --jobpack writes its one jobpack; the results come
 // back as a reading sheet that names no server and no model, and --score reads the labelled sheet with the same results
-// and holds each model to the bars set before any reply was seen.
+// and holds each model to the bars set before any reply was seen. A set of prepared lines (eval_pool.hpp: kind =
+// "pool") goes the same way: the pool job's own requests out, its batches back as a sheet of lines, and a score with no
+// bar.
 //
 // Exit codes: 0 every expectation held (eval), the jobpacks were written, the results were read with none refused,
 // every gated metric was met (--score), or the script is good (mockllm); 1 an expectation failed, a scripted run of
@@ -56,6 +59,7 @@
 #include <vector>
 
 #include "eval_callout.hpp"
+#include "eval_pool.hpp"
 #include "eval_probes.hpp"
 #include "eval_run.hpp"
 #include "eval_x1.hpp"
@@ -78,8 +82,8 @@ void eval_usage() {
       "       eldennet-engine eval --set <c11.toml|c14.toml> --jobrunner-results <results.jsonl> [...]\n"
       "                            [--sheet FILE] [--summary FILE] [--no-arms]\n"
       "       eldennet-engine eval --set <c11.toml|c14.toml> --score <sheet.csv> [--no-arms]\n"
-      "       eldennet-engine eval --set <q9.toml> --jobpack <folder>\n"
-      "       eldennet-engine eval --set <q9.toml> --jobrunner-results <results.jsonl> [...]\n"
+      "       eldennet-engine eval --set <q9.toml|pool.toml> --jobpack <folder>\n"
+      "       eldennet-engine eval --set <q9.toml|pool.toml> --jobrunner-results <results.jsonl> [...]\n"
       "                            [--sheet FILE] [--summary FILE] | --score <sheet.csv>\n"
       "       eldennet-engine eval --barks <folder> [--seeds N]\n"
       "  --llm mock      the scenario's scripted model (its `mock` script; mockllm)\n"
@@ -258,6 +262,38 @@ int run_probes(const std::string& set_path, const std::string& text, const std::
   return import.refused.empty() ? 0 : 1;
 }
 
+// A set's one jobpack in the folder, or what stopped it.
+int write_pack(const en::proto::Expected<en::tools::X1Jobpack, std::string>& pack, const std::string& folder) {
+  if (!pack) {
+    std::fprintf(stderr, "eval: %s\n", pack.error().c_str());
+    return 1;
+  }
+  std::error_code ec;
+  fs::create_directories(folder, ec);
+  const std::string bytes = en::tools::jobpack_text(*pack);
+  if (!write_file(fs::path(folder) / (pack->name + ".jobpack.json"), bytes)) {
+    std::fputs("eval: the jobpack cannot be written\n", stderr);
+    return 2;
+  }
+  std::printf("jobpack %s: %zu items, %zu runs per server, %zu bytes\n", pack->name.c_str(), pack->items, pack->runs,
+              bytes.size());
+  return 0;
+}
+
+// Every results file against the items; false, and said, when one cannot be read.
+bool read_results(const std::vector<std::string>& results, const std::vector<en::tools::X1Item>& items,
+                  en::tools::X1Import& import) {
+  for (std::size_t f = 0; f < results.size(); ++f) {
+    const auto body = en::tools::read_file(results[f], en::tools::kResultsFileMax);
+    if (!body) {
+      std::fprintf(stderr, "eval: results file %zu cannot be read, or is larger than 64 MB\n", f + 1);
+      return false;
+    }
+    en::tools::read_jobrunner_results(*body, f + 1, items, import);
+  }
+  return true;
+}
+
 // A set of shouts: its jobpack, its reading sheet, or its score.
 int run_shouts(const std::string& text, const std::optional<std::string>& jobpack,
                const std::vector<std::string>& results, const std::optional<std::string>& sheet,
@@ -272,37 +308,14 @@ int run_shouts(const std::string& text, const std::optional<std::string>& jobpac
     std::fprintf(stderr, "eval: %s\n", items.error().c_str());
     return 1;
   }
-  if (jobpack) {
-    const auto pack = en::tools::callout_jobpack(*set, *items);
-    if (!pack) {
-      std::fprintf(stderr, "eval: %s\n", pack.error().c_str());
-      return 1;
-    }
-    std::error_code ec;
-    fs::create_directories(*jobpack, ec);
-    const std::string bytes = en::tools::jobpack_text(*pack);
-    if (!write_file(fs::path(*jobpack) / (pack->name + ".jobpack.json"), bytes)) {
-      std::fputs("eval: the jobpack cannot be written\n", stderr);
-      return 2;
-    }
-    std::printf("jobpack %s: %zu items, %zu runs per server, %zu bytes\n", pack->name.c_str(), pack->items, pack->runs,
-                bytes.size());
-    return 0;
-  }
+  if (jobpack) return write_pack(en::tools::callout_jobpack(*set, *items), *jobpack);
   const auto reader = en::tools::CalledReader::make(*set);
   if (!reader) {
     std::fprintf(stderr, "eval: %s\n", reader.error().c_str());
     return 1;
   }
   en::tools::X1Import import;
-  for (std::size_t f = 0; f < results.size(); ++f) {
-    const auto body = en::tools::read_file(results[f], en::tools::kResultsFileMax);
-    if (!body) {
-      std::fprintf(stderr, "eval: results file %zu cannot be read, or is larger than 64 MB\n", f + 1);
-      return 2;
-    }
-    en::tools::read_jobrunner_results(*body, f + 1, *items, import);
-  }
+  if (!read_results(results, *items, import)) return 2;
   if (score) {
     const auto body = en::tools::read_file(*score, std::size_t{64} << 20);
     if (!body) {
@@ -315,6 +328,42 @@ int run_shouts(const std::string& text, const std::optional<std::string>& jobpac
     return s.met() ? 0 : 1;
   }
   const en::tools::CalloutSheet out = en::tools::callout_sheet(*set, *items, import, *reader);
+  std::fputs(out.printed.c_str(), stdout);
+  if ((sheet && !write_file(*sheet, out.sheet)) || (summary && !write_file(*summary, out.summary.dump(1) + "\n"))) {
+    std::fputs("eval: an output cannot be written\n", stderr);
+    return 2;
+  }
+  return import.refused.empty() ? 0 : 1;
+}
+
+// A set of prepared lines: its jobpack, its reading sheet, or its numbers.
+int run_pool(const std::string& text, const std::optional<std::string>& jobpack,
+             const std::vector<std::string>& results, const std::optional<std::string>& sheet,
+             const std::optional<std::string>& summary, const std::optional<std::string>& score) {
+  const auto set = en::tools::parse_pool_set(text);
+  if (!set) {
+    std::fprintf(stderr, "eval: %s\n", set.error().c_str());
+    return 2;
+  }
+  const auto asks = en::tools::PoolAsks::make(*set);
+  if (!asks) {
+    std::fprintf(stderr, "eval: %s\n", asks.error().c_str());
+    return 1;
+  }
+  if (jobpack) return write_pack(en::tools::pool_jobpack(*set, *asks), *jobpack);
+  en::tools::X1Import import;
+  if (!read_results(results, asks->items(), import)) return 2;
+  if (score) {
+    const auto body = en::tools::read_file(*score, std::size_t{64} << 20);
+    if (!body) {
+      std::fputs("eval: the sheet cannot be read, or is larger than 64 MB\n", stderr);
+      return 2;
+    }
+    const en::tools::PoolScore s = en::tools::score_pool_sheet(*set, *asks, import, *body);
+    std::fputs(s.printed.c_str(), stdout);
+    return s.problems.empty() ? 0 : 2;
+  }
+  const en::tools::PoolSheet out = en::tools::pool_sheet(*set, *asks, import);
   std::fputs(out.printed.c_str(), stdout);
   if ((sheet && !write_file(*sheet, out.sheet)) || (summary && !write_file(*summary, out.summary.dump(1) + "\n"))) {
     std::fputs("eval: an output cannot be written\n", stderr);
@@ -384,15 +433,16 @@ int run_eval(int argc, char** argv) {
   if (set) {
     const bool single = scenario || llm || arm;
     const auto text = en::tools::read_file(*set, 256 * 1024);
-    if (text && en::tools::is_callout_set(*text)) {
-      // A set of shouts: --jobpack alone, or the results with either their sheet and summary or the score.
+    const bool pool = text && en::tools::is_pool_set(*text);
+    if (pool || (text && en::tools::is_callout_set(*text))) {
+      // Shouts or prepared lines: --jobpack alone, or the results with either their sheet and summary or the score.
       const bool pack_alone = jobpack && results.empty() && !sheet && !summary && !score;
       const bool read = !jobpack && !results.empty() && !(score && (sheet || summary));
       if ((!pack_alone && !read) || single || report || questions || no_arms) {
         eval_usage();
         return 2;
       }
-      return run_shouts(*text, jobpack, results, sheet, summary, score);
+      return (pool ? run_pool : run_shouts)(*text, jobpack, results, sheet, summary, score);
     }
     if (text && en::tools::probe_set_kind(*text)) {
       // A probe set: exactly one of --jobpack, --jobrunner-results and --score; the sheet and summary with the import.

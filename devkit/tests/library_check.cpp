@@ -4,6 +4,8 @@
 //   library_check <library> <executable> places <map> <types> [stop after so many]
 //   library_check <library> <executable> masks 0 0 [stop after so many]
 //   library_check <library> <executable> tile <sheet, level, column and row, as 1 02 03 04 05> <pieces> [shrink] [what]
+//   library_check <library> <executable> heights <sheet> <level> <a map to put on it, or 0>
+//   library_check <library> <executable> cave <map> <room for so many cells>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -85,8 +87,11 @@ int main(int argc, char** argv) {
   const auto places = reinterpret_cast<decltype(&en_dk_places)>(call("en_dk_places"));
   const auto masks = reinterpret_cast<decltype(&en_dk_masks)>(call("en_dk_masks"));
   const auto tile = reinterpret_cast<decltype(&en_dk_tile)>(call("en_dk_tile"));
+  const auto heights = reinterpret_cast<decltype(&en_dk_heights)>(call("en_dk_heights"));
+  const auto cave = reinterpret_cast<decltype(&en_dk_cave_floor)>(call("en_dk_cave_floor"));
   if (abi == nullptr || label == nullptr || open == nullptr || close == nullptr || text == nullptr ||
-      places == nullptr || masks == nullptr || tile == nullptr) {
+      places == nullptr || masks == nullptr || tile == nullptr || heights == nullptr ||
+      cave == nullptr) {
     return 4;
   }
   std::printf("abi %u label %s\n", abi(), label());
@@ -138,6 +143,31 @@ int main(int argc, char** argv) {
       seen.add(pixels.data(), pixels.size());
       std::printf("tile %d then %d size %ux%u bytes %u seen %u sum %016llx\n", size, answer, p.width, p.height,
                   p.bytes, p.seen, static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "heights") {
+      const auto sheet = static_cast<std::uint32_t>(std::atoi(argv[4])), level = static_cast<std::uint32_t>(std::atoi(argv[5]));
+      en_dk_land n{};
+      const std::int32_t size = heights(game, sheet, level, nullptr, 0, nullptr, 0, nullptr, nullptr, nullptr, &n);
+      std::vector<std::int16_t> samples(n.bytes / sizeof(std::int16_t));
+      std::vector<en_dk_tile_ground> tiles(std::size_t{EN_DK_HEIGHT_TILES} * EN_DK_HEIGHT_TILES);
+      const std::uint32_t map = argc > 6 ? static_cast<std::uint32_t>(std::strtoul(argv[6], nullptr, 10)) : 0u;
+      const en_dk_put put{7'040 + 400, 0, 16'512 - 800, map, 0};
+      en_dk_cave floor{};
+      const std::int32_t answer = heights(game, sheet, level, &put, map != 0 ? 1 : 0, samples.data(), n.bytes,
+                                          nullptr, tiles.data(), &floor, &n);
+      std::printf("heights %d then %d side %u bytes %u from %u %u %u cut %u squares %u %u %u afar %u %u %u floor %u\n", size,
+                  answer, n.side, n.bytes, n.from_squares, n.from_afar, n.from_maps, n.cut_short, n.squares.maps,
+                  n.squares.pieces, n.squares.left_out, n.afar.maps, n.afar.pieces, n.afar.left_out, floor.cells);
+      continue;
+    }
+    if (std::string_view(argv[3]) == "cave") {
+      std::vector<en_dk_cell> cells(static_cast<std::size_t>(std::atoi(argv[5])));
+      en_dk_cave n{};
+      const std::int32_t answer = cave(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)),
+                                       cells.data(), static_cast<std::uint32_t>(cells.size()), &n);
+      std::printf("cave %d cells %u seeds %u standing %u on top %u other way %u layers %u reached %u\n", answer, n.cells,
+                  n.seeds, n.standing, n.on_top, n.other_way, n.layers, n.reached);
       continue;
     }
     en_dk_text_count n{};

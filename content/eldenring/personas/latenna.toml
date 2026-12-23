@@ -70,7 +70,7 @@ to     = "lore.peoples.albinaurics.made_folk"
 when   = ["true"]
 inside = true
 
-[[belongs.tie]]                     # her people's haven, from inside; it waits on nothing since B46 (sheet I2)
+[[belongs.tie]]                     # her people's haven, from inside (sheet I2; from the first meeting since O235)
 to      = "lore.peoples.albinaurics.made_folk#haven"
 when    = ["true"]
 inside  = true
