@@ -492,8 +492,8 @@ On the map's page and the texts' page, beside the disclosure (O75):
 
 ## 14. How high the ground lies (S7.9.c, the file half)
 
-*Built 2026-12-23. What it measures of the real files is LIKELY until the run (§14.7); its rules are the log's
-(WHY§90 to §94), and the tiles' form is GraceUI's (WHY§734).*
+*Built 2026-12-23, and run on the owner's files the same day (§14.7). Its rules are the log's (WHY§90 to §94, y1.43), and
+the tiles' form is GraceUI's (WHY§734). What the first run changed is LIKELY until the second.*
 
 EldenNet's map is shown in relief when GraceUI gets a tile of heights for a tile of the picture. The files hold no such
 tile: the ground is models. The reader lays a grid over them and takes the topmost surface under each point.
@@ -502,9 +502,9 @@ tile: the ground is models. The reader lays a grid over them and takes the topmo
 
 | Part | Gives |
 |---|---|
-| `heights` | A sheet's grid of samples: 2,625 each way, 4 m apart, in the sheet's own frame (WHY§78), so sample 64 of a tile lies under pixel 256 of its picture. A tile is 65 × 65 of them in decimetres, `int16`, the rows from the north, the edges shared with its neighbours; −32,767 where nothing was read |
-| `land` | The ground under sheet 0 or 10 as such a grid, and what each tile's samples are made of |
-| `caves` | The floor of one map under the ground, in cells of 2 m of its own frame, and how to lay it into sheet 1's grid |
+| `heights` | A sheet's grid of samples: 2,625 each way, 4 m apart, in the sheet's own frame (§14.8), so sample 64 of a tile lies under pixel 256 of its picture. A tile is 65 × 65 of them in decimetres, `int16`, the rows from the north, the edges shared with its neighbours; −32,767 where nothing was read |
+| `land` | The ground under sheet 0 or 10 as such a grid, and whose ground each sample is |
+| `caves` | The floor of one map outside the open world, in cells of 2 m of its own frame; and such maps put on a sheet |
 
 The levels are heights' own, as GraceUI takes them: a tile of level 1 covers 2 × 2 of level 0's, one of level 2 covers
 4 × 4. They are not the picture's levels, whose scales are 0.74857 and 0.19875. A coarser sample is the mean of the
@@ -519,22 +519,33 @@ ground round it, the nearer the heavier, so two tiles agree along their edge at 
 - **Counted by tile** (Engine, K452): how many of a tile's samples come from the squares, from afar, and from nowhere. So
   a tile that is only coarse can be told from one that is exact, and shown or left out by that.
 - A sample up to 5 cm beside a triangle counts as under it, so that no crack shows between two models.
+- **Squares of sea that nobody sees go** (`drop_slabs`). The game lays its sea out square by square, also far below a
+  mountain and behind the tree that is painted on the expansion's map. In a relief each is a pit or a slab with straight
+  sides. A level piece of at least half a tile goes when no ground touches it; one under eight tiles goes as well when
+  more than half of its border runs along the tiles' own edges and meets no ground within a step of 2.9 m. On the
+  pictures of the first run that takes the eight squares of the base map and the two pieces of the expansion that the eye
+  picks out, and leaves every lake and the open sea.
 - **Left out and counted:** a model that is turned, as which way a turn goes is not settled (WHY§92); one that can't be read.
 
 ### 14.3 The caves
 
 WHY§94's rule: of every floor no steeper than 50°, in cells of 2 m, those joined by steps of at most 2.9 m to a floor that
-a character stands on; and of these the topmost in each cell. Models wider than 4 km are the rock round everything and are
-left out, as are the kinds 90 and 91.
+a character stands on; and of these the topmost in each cell. Models wider than 2,048 m are the rock or
+the water round everything and are left out, as are the kinds 90 and 91. The bound was 4 km until the first run, where a
+level plane some 3 km long passed for a floor of `m12_02`; no cave is wider than about a kilometre. The answer says how
+wide the widest model taken is, and the narrowest left out.
 
 - **Which way a floor faces is found, not assumed.** The two sides of a surface differ in the way its corners go round. The
   reader gathers both, and takes for a floor the way that most characters stand on. The answer says how many stand on the
-  one and on the other; if the run gives the same way for every map, it becomes a constant.
+  one and on the other. All eight caves gave the same way, against the clock seen from above; the castles are asked next.
 - **The seeds** are the map's own characters, from its placement file. The caller may add places it knows: the resting
   places, whose rows are game data that the devkit doesn't read.
 - **Where a cave lies under the world** is the caller's to say as well. EldenNet reads the rows of
   `WorldMapLegacyConvParam` from the game (WHY§78) and hands over the place of the map's origin; the reader reads no
   data table (§12.1).
+- **Several maps on one sheet** (`put_maps`): where two have a floor, and where the open world has ground as well, the
+  highest shows. Sheet 1 has no ground but its caves'. The castles are such maps too, and the open world's squares have
+  holes where they stand. A map that can't be read keeps none of the others away.
 
 ### 14.4 What stays EldenNet's
 
@@ -546,7 +557,7 @@ piece of sheet 1. The reader knows nothing of a player.
 `eldennet.dll` links nothing of the devkit but its messages (§13.1). So the heights that the map needs in the game come from
 the reader's process, as the tiles do, and EldenNet keeps them in its cache. The questions for them join §13.4's with the
 Map page (S17.1.d); until then only DataPiler's library asks (`en_dk_heights`, `en_dk_cave_floor`; its interface's number
-is 5).
+is 6).
 
 ### 14.6 What it costs beside the game
 
@@ -556,7 +567,8 @@ is 5).
 | A sheet's grid while it is read | 13.8 MB, and as much again for the far view |
 | A model, unpacked | one at a time, some MB |
 | A tile out of a grid that is held | microseconds: 4,225 samples are copied; at level 2, up to 49 means each |
-| A sheet's whole ground, read | to be measured on the owner's PC |
+| A sheet's whole ground, read (the owner's PC) | base map 1.3 s and at most 63 MB in the process, expansion 1.1 s and 84 MB |
+| A cave's floor, read (the same) | 0 to 0.7 s, at most 78 MB |
 
 One tile can't be read by itself much more cheaply than its square: a square's models have to be opened first. So the
 reader's process reads a sheet once and cuts its 1,681 tiles from the grid, and EldenNet's cache holds them from then on:
@@ -579,3 +591,30 @@ reader's process reads a sheet once and cuts its 1,681 tiles from the grid, and 
 | What does it cost? | Seconds and the most memory held, for each sheet and each cave |
 
 The pictures stay on the owner's PC unless they send them by hand (DataPiler's DP30). The log holds counts.
+
+What it gave (game 2.7.2.0, 11 seconds for the whole job):
+
+| Question | Answer |
+|---|---|
+| Does the ground lie under the map? | It does once the map is moved: the formula in use was about 175 m off (§14.8) |
+| Is it the right height? | Of the base map's 10,832 characters 73% stand within 2 m of it, 22% higher (on what is built on the ground), 3% lower, and 3% have none under them. On the expansion 66%, 21%, 11% and 2% of 6,205 |
+| How much is coarse, how much is missing? | Base map: 394 tiles of the squares' ground alone, 187 of both, 5 of the far view's alone, 1,095 of none, most of them outside the map. Expansion: 90, 148, 44 and 1,399 |
+| Which way do a floor's corners go? | Against the clock, on all eight |
+| Does the rule still pick the same floors? | Of the characters that stand on a floor, their own is the one shown for 89% over the eight maps, 2,134 of 2,402 (WHY§94: 85.9% over six). `m12_03` alone: 250 of 357 stand on one, as WHY§93 counted by another way |
+| What does it cost? | §14.6 |
+
+What the pictures showed that no count had: the squares of sea and the plane in `m12_02`, mended since (§14.2, §14.3), and
+land that the map draws and the game has no ground for. That is mostly the mountains in the north, which nobody reaches,
+and the places of the castles.
+
+**The second run** (DataPiler 0.2.54, en-0058): the same two sheets as they are now; sheet 1 with its eight caves under the
+map of the underground, which tests the conversion and the frame at once; and both open worlds with the castles on them.
+
+### 14.8 Where a sheet lies in the world
+
+Map x = X − 7,040 and map y = 16,512 − Z, in metres, on the sheets 0, 1 and 10 alike. WHY§78's numbers were 1 m and 176 m
+off on the base map, and 80 m and 172 m on the expansion's. How that was found is y1.43's.
+
+These are edges of the world's own tiles of 256 m, which are centred on their numbers: 27.5 and 64.5 times 256. So a tile
+of the sheet's level 0 is one tile of the world, column c and row r counted from the north-west being the world's 28 + c
+by 64 − r. The library says where a sheet lies along with its heights, so that no caller keeps the numbers.

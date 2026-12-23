@@ -683,3 +683,41 @@ y1.39; Lodestar's message 6
   the count, and optimised, it makes 80 to 150.
 - **A range check has to come before the arithmetic it guards.** Looking up a cell 2^40 rows away overflowed before the
   check refused it. The answer was right all the same; only the sanitizer said so.
+
+### y1.43 The map lies on the edges of the world's own tiles; the formula in use was some 175 m off
+
+`2026-12-23` · FACT (the measurement, and what the first run counted), LIKELY (why the banners misled; the rules made
+since, until the second run) · `#devkit` `#map` `#graceui` `#datapiler` · refs: WHY§78, WHY§59, WHY§62, WHY§94, y1.36,
+y1.42; 0013§14; en-0056, en-0057; DataPiler S111, S112
+
+- **What was seen.** en-0057 lit the game's map by the ground that the reader found. By eye it fitted. Measured, the
+  drawing lay beside its ground, by the same way everywhere.
+- **How it was measured.** The edges of the drawn land, from en-0056's clean pictures, against the edges of the ground,
+  moved over each other until they agreed best. Base map: 1.3 m east and 171.3 m north, a correlation of 0.228 against
+  0.112 where it was; 33 windows apart from each other gave a median of 1.2 and 173.3, the middle half of them within 7 m.
+  Expansion: 82.0 m east and 169.5 m north, 0.168 against 0.054, nine windows with a median of 81.1 and 168.5.
+- **The formula: map x = X − 7,040 and map y = 16,512 − Z,** on both sheets: the two corrected fits fall within 5 m of it,
+  and it needs no fitting. 7,040 is 27.5 × 256 and 16,512 is 64.5 × 256, the edges of the world's tiles of 256 m, which
+  are centred on their numbers. So a tile of the sheet is a tile of the world: column c and row r from the north-west are
+  28 + c and 64 − r. Drawn again with it, each coast lies on its own ground, on both sheets.
+- **It takes the place of WHY§78's numbers** (7,041 and 16,688; 7,120 and 16,684). They stood in no code but the devkit's
+  and DataPiler's, both corrected; EldenNet's projection and GraceUI's map page are to use the new ones. The rest of
+  WHY§78 stands: the units, and the rule for the conversion rows.
+- **Why its checks passed.** It was fitted on place names, taken to lie in the middle of their banners. LIKELY a banner is
+  drawn some 175 units below its point, and the expansion's one banner to the side as well. All banners agreed with each
+  other, which showed that they are drawn alike and not where. The other check, that every resting place lands on drawn
+  land, could hardly fail: the land is kilometres wide.
+- **The underground is not measured yet.** Its sheet is taken to share the frame, as its names lay as far from their
+  banners as the base map's. en-0058 puts its eight caves there by the game's rows and shows it.
+- **The heights are right where they can be checked:** 73% of the base map's characters stand within 2 m of the ground and
+  22% above it, on what is built there. All eight caves have their floors' corners against the clock.
+- **Counts had missed what a picture shows.** Squares of flat sea far below a mountain; a level plane some 3 km long that
+  passed for a cave's floor; castles, whose ground is in maps of their own. The first rule for the squares, by how much of
+  a piece's border meets ground, would have taken real lakes. The rule that was kept asks for the tiles' own straight
+  edges, and was tried on the returned pictures before it was built.
+- **For the map page:** the castles and the caves are put on a sheet by one call, with the places from the conversion rows.
+  What is left without ground is mostly mountains that nobody reaches. How GraceUI draws a gap several tiles wide is open.
+- **For WHY§78, when this is merged** (Engine's K460 asks for the line; that file is Engine's to write): "Later
+  (2026-12-23): both transforms were off, by 176 m north and south and on the expansion by 80 m across as well. Map x =
+  X − 7,040 and map y = 16,512 − Z on sheets 0, 1 and 10 (y1.43, measured on en-0056 against en-0057; the underground is
+  shown by en-0058). The units and the conversion's rule stand."
