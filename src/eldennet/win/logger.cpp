@@ -43,6 +43,7 @@ constinit wchar_t g_ai_folder[MAX_PATH] = {};
 constinit bool g_probe_build = false;
 constinit std::atomic<int> g_level{static_cast<int>(en::shell::LogLevel::Info)};
 constinit std::atomic<bool> g_started{false};
+constinit std::atomic<bool> g_working{false};  // T11 is at a round: what it took is not yet written
 #if EN_PROBE
 // A read round has left (Shell::round_left): the log is closed for good, and a line logged after it is dropped and
 // counted, never written.
@@ -189,6 +190,7 @@ DWORD WINAPI writer_main(void*) noexcept {
     en::shell::LogEntry e;
     char out[en::shell::kLineBytes + 64];
     for (;;) {
+      g_working.store(true);  // before anything is taken, so that logger_busy never sees neither
       bool any = false;
       while (en::shell::LogRing* r = ring()) {
         if (!r->try_pop(e)) break;
@@ -256,6 +258,7 @@ DWORD WINAPI writer_main(void*) noexcept {
           if (Shell* sh = shell(); sh != nullptr && sh->wake != nullptr) SetEvent(sh->wake);  // T6 answers at once
         }
       }
+      g_working.store(false);
       Sleep(50);
     }
   });
@@ -330,11 +333,20 @@ std::uint64_t log_dropped() noexcept {
 #endif
 }
 
-bool start_logger(const std::wstring& folder) noexcept {
+bool logger_busy() noexcept {
+  if (!g_started.load()) return false;
+  // The queues first: one T11 has emptied by then was taken after it said it was working.
+  if (const en::shell::LogRing* r = g_ring.load(); r != nullptr && r->waiting()) return true;
+  if (g_edits.load() != nullptr || g_ai_writes.load() != nullptr) return true;
+  if (const ProfileRing* q = g_profile_writes.load(); q != nullptr && q->size() != 0) return true;
+  return g_working.load();
+}
+
+bool start_logger(const std::wstring& folder, const wchar_t* name) noexcept {
   return en::proto::ffi_guard(en::proto::Component::DllMain, false, [&] {
     if (g_started.exchange(true)) return true;
-    const std::wstring file = folder + L"\\eldennet.log";
-    const std::wstring older = folder + L"\\eldennet.1.log";
+    const std::wstring file = folder + L"\\" + name + L".log";
+    const std::wstring older = folder + L"\\" + name + L".1.log";
     if (folder.empty() || file.size() >= MAX_PATH || older.size() >= MAX_PATH || !make_dirs(folder)) return false;
     file.copy(g_file, file.size());
     older.copy(g_older, older.size());

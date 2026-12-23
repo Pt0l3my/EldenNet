@@ -57,6 +57,8 @@ TEST_CASE("options: every option, in both forms, and what follows --") {
                               "--no-steam-check",
                               "--gal",
                               "g",
+                              "--carried",
+                              "GraceUI",
                               "--steam",
                               "s",
                               "--appdata",
@@ -84,6 +86,7 @@ TEST_CASE("options: every option, in both forms, and what follows --") {
   CHECK(o.yes);
   CHECK(o.no_steam_check);
   CHECK(*o.gal == "g");
+  CHECK(*o.carried == "GraceUI");
   CHECK(*o.steam == "s");
   CHECK(*o.appdata == "ad");
   CHECK(o.spike == w::Spike::S0a);

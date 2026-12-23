@@ -19,6 +19,7 @@
 #include "characters_fixture.hpp"
 #include "types_fixture.hpp"
 #include "memory_fixture.hpp"
+#include "saved_fixture.hpp"
 #include "content_fixture.hpp"
 #include "en/overlay/docs.hpp"
 #include "en/overlay/space.hpp"
@@ -266,11 +267,19 @@ SpaceFacts banner() {
   return f;
 }
 
+// A fixture state: the dashboard with the game closed (off_game.toml), over pages of its own.
+const char* const kClosed = "off_game";
+
 // The log lines a state's session wrote, invented in the log's own vocabulary, each at the level the DLL writes it
 // (the fixtures': their topics.json, compared in the Linux builds alone, and invariant 1's check, in every build).
 void feed(Space& s, std::string_view state) {
   constexpr LogLevel info = LogLevel::Info;
   constexpr LogLevel warning = LogLevel::Warning;
+  if (state == kClosed) {
+    s.log_line("safety off_game=1 anticheat=0 protected_parent=0 modules=31 logging=1", 6, info);
+    s.log_line("off_game state=open ms=95", 95, info);
+    return;
+  }
   s.log_line("boot pid=4242 dll=eldennet.dll probe_build=0 version_minor=1 version=dev", 3, info);
   s.log_line("gate result=" + std::string(state == "banner" ? "unknown_build" : "passed") + " ms=11", 11, info);
   s.log_line("init state=settings", 14, info);
@@ -337,6 +346,21 @@ const en::proto::PoolsView* pools_fixture(std::string_view state) {
 }
 
 SpaceFacts facts_of(std::string_view state) {
+  if (state == kClosed) {  // as the DLL fills them: the core never leaves its start, and no build is known
+    SpaceFacts f = base();
+    f.init = pw::InitState::Ready;
+    f.build_known = f.build_supported = f.launcher = false;
+    f.gate_open = true;
+    f.ai = &ai_fixture("title");
+    f.characters = en::overlay::test::characters_fixture("title");
+    f.types = en::overlay::test::types_fixture("title");
+    f.content = en::overlay::test::content_fixture("title");
+    f.calls = en::overlay::test::calls_fixture("title");
+    f.payloads = en::overlay::test::payloads_fixture("title");
+    f.memory = en::overlay::test::saved_memory_fixture();
+    f.saved = &en::overlay::test::saved_fixture();
+    return f;
+  }
   SpaceFacts f = state == "starting" ? starting()
                  : state == "title"  ? title()
                  : state == "world"  ? world()
@@ -819,6 +843,11 @@ TEST_CASE("space: the words: no lamp while starting, the banner's own words, abs
   b = s.body("status", multiplayer());
   CHECK(b["word"] == "Dormant");
   CHECK(b["reason"].get<std::string>().find("online") != std::string::npos);
+  SpaceFacts coop = multiplayer();  // a co-op mod loaded, the player alone: the mod is named as the cause (O230)
+  coop.badge = false;
+  coop.gate_why = Unclean::CoopMod;
+  CHECK(s.body("status", coop)["word"] == "Dormant");
+  CHECK(s.body("status", coop)["reason"] == "EldenNet stays off while a co-op mod is loaded.");
   CHECK(s.body("status", world())["word"] == "Observing");
 
   // Absence is silent: no GraceUI version before one is known, no build that was not read, no read groups before a
@@ -2784,8 +2813,8 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
   CHECK(tasks["rows"][2] == json{{"task", "The core: each step"}, {"steps", "15,300"}, {"mean", "0.02 ms"},
                                  {"p99", "0.06 ms"}, {"longest", "2.90 ms"}});
   CHECK(b["storage"]["items"] ==
-        json::array({{{"label", "Database"},
-                      {"value", "None in this version: what is said stays in memory until the game closes"}},
+        json::array({{{"label", "Memories"},
+                      {"value", "No file is open: each character's are in a file of its own, opened as you play it"}},
                      {{"label", "Kept in memory"},
                       {"value", "0 entries from this session's conversations, 4,096 at most"}}}));
 
@@ -2795,7 +2824,13 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
   CHECK(b["budgets"]["checks"][0]["detail"] == "0.12 ms, within its 0.15 ms limit");
   CHECK(b["budgets"]["checks"][1]["state"] == "warn");
   CHECK(b["budgets"]["checks"][1]["detail"] == "0.64 ms, over its 0.50 ms limit");
-  CHECK(b["storage"]["items"][1]["value"] == "37 entries from this session's conversations, 4,096 at most");
+  // The played character's file by its size, its backups by count and newest time; never a path.
+  REQUIRE(b["storage"]["items"].size() == 3);
+  CHECK(b["storage"]["items"][0] ==
+        json{{"label", "Memories"}, {"value", "Kept in a file of this character's own, 3.4 MB"}});
+  CHECK(b["storage"]["items"][1] ==
+        json{{"label", "Backups"}, {"value", "3, the newest from 27 November 2026, 14:05"}});
+  CHECK(b["storage"]["items"][2]["value"] == "37 entries from this session's conversations, 4,096 at most");
   b = s.body("system.performance", facts_of("multiplayer"));
   CHECK(b["storage"]["items"][1]["value"] ==
         "4,096 entries from this session's conversations, 4,096 at most; the 212 oldest gave way to newer ones");
@@ -2812,10 +2847,19 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
   CHECK(s.body("system.performance", none) == json::object());
   for (const char* state : kStates) {
     const std::string text = s.body("system.performance", facts_of(state)).dump();
-    for (const char* never : {"frame", "Frame", "memory use", "MB", "FPS"}) {
+    for (const char* never : {"frame", "Frame", "memory use", "FPS"}) {
       CHECK_MESSAGE(text.find(never) == std::string::npos, never);
     }
   }
+  // A small file, with no backup yet.
+  SpaceFacts fresh = facts_of("title");
+  MemoryFacts kept;
+  kept.loaded = true;
+  kept.bytes = 135'169;
+  fresh.memory = &kept;
+  const json stored = s.body("system.performance", fresh)["storage"]["items"];
+  CHECK(stored[0]["value"] == "Kept in a file of this character's own, 136 KB");
+  CHECK(stored[1]["value"] == "None yet");
   // A long step reads in its unit: tenths of a millisecond from 10 ms, seconds from one.
   en::proto::PerfView slow;
   slow.core = en::proto::StepTimes{1, 25'000, 25'000, 1'500'000};
@@ -2976,7 +3020,8 @@ json fixture_topics(const char* state) {
   // First light: a step of its own in each state, so that the previews draw several (setup.hpp), each step that may
   // wait skipped on the way.
   const std::string_view at = state;
-  const std::size_t steps = at == "starting" ? 0 : at == "banner" ? 1 : at == "title" ? 2 : at == "world" ? 6 : 3;
+  const std::size_t steps = at == kClosed ? 0
+                            : at == "starting" ? 0 : at == "banner" ? 1 : at == "title" ? 2 : at == "world" ? 6 : 3;
   for (std::size_t i = 0; i < steps; ++i) {
     const std::string_view step = en::overlay::kSetupSteps[i];
     const bool wait = step == "provider" || step == "selftest" || step == "lines";
@@ -2993,6 +3038,17 @@ json fixture_topics(const char* state) {
   }
   topics["report"] = s.body("report", f);
   topics["logs"] = s.log_rows();
+  if (at == kClosed) {
+    topics[std::string(en::overlay::kSavedTopic)] = s.body(en::overlay::kSavedTopic, f);
+    // Its own pages' topics alone; each that is not a family's has a body, or a page would stand empty.
+    std::set<std::string> declared;
+    const json pages = json::parse(en::overlay::off_game_pages());
+    for (const json& t : pages["topics"]) declared.insert(t["id"].get<std::string>());
+    for (auto it = topics.begin(); it != topics.end();) {
+      it = declared.contains(it.key().substr(0, it.key().find('/'))) ? std::next(it) : topics.erase(it);
+    }
+    return topics;
+  }
   // Tools › Workshop: in the world, with Developer views on, its topics from the fixture's facts and three events.
   if (std::string_view(state) == "world") {
     s.set_value("debug.panel", true);
@@ -3030,7 +3086,7 @@ TEST_CASE("space: the fixture states' topics.json, which grace-dev previews (tes
   CHECK(true);
 #else
   const bool update = std::getenv("EN_UPDATE_FIXTURES") != nullptr;
-  for (const char* state : kStates) {
+  for (const char* state : {kStates[0], kStates[1], kStates[2], kStates[3], kStates[4], kClosed}) {
     const json topics = fixture_topics(state);
     const std::string text = topics.dump(2) + "\n";
     const std::string path = std::string(EN_PAGES_FIXTURES) + "/" + state + "/topics.json";
@@ -3223,6 +3279,13 @@ TEST_CASE("space: First light, the setup's flow: its steps, what each waits for,
   json r = press("provider", "next");
   CHECK(r["error"] == "not_now");
   CHECK(r["detail"] == b["blocked"]);
+  // A server of the player's own, just added: Conversation has no model of its list yet.
+  AiProvider home;
+  home.id = "at-home";
+  home.key = AiKey::NotNeeded;
+  ai.providers.push_back(home);
+  CHECK(s.body("wizard", f)["blocked"].get<std::string>().find("Press List models and choose") == 0);
+  CHECK(s.body("wizard", f).dump().find("Conversation has no model yet") != std::string::npos);
   ai = ai_ready();
   ai.selftest = {};
   const std::string id = [&] {

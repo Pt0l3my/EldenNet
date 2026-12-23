@@ -52,11 +52,12 @@ id      = "lore.powers.sorcery.first_masters"
 audience = ["home:raya_lucaria", "kind:sorcery~rumour", "kind:learned~rumour"]
 when    = ["runes >= 2 && reached('gelmir')"]
 spoiler = 2
-topics  = ["source of sorcery", "source of all sorcery", "old masters", "masters of the academy"]
+topics  = ["source of sorcery", "source of all sorcery", "old masters", "masters of the academy", "primeval current", "primeval sorcerer", "azur", "lusat"]
 see     = ["lore.powers.sorcery.glintstone"]
 src     = ["lore-note:powers.sorcery.first_masters"]
+lexicon = ["Azur", "Lusat"]
 content = "base"
 drafted = "assisted"
 review  = "B27-what-the-roster-is-asked"
 text    = "Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it, and the academy put them out."
-inside  = "Your two old masters went looking among the stars for the source of all sorcery, and the academy put them out for it."
+inside  = "Your two old masters, Azur and Lusat, went looking among the stars for the source of all sorcery, and the academy put them out for it."

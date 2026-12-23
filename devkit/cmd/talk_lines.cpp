@@ -91,9 +91,10 @@ void add(const fs::path& path, TalkLines& out) {
 TalkLines find_talk_lines(const fs::path& place) {
   TalkLines out;
   std::error_code ec;
+  out.place = fs::exists(place, ec);
   if (fs::is_directory(place, ec)) {
     for (const fs::path& path : reports_in(place, out.cut)) add(path, out);
-  } else if (fs::exists(place, ec)) {
+  } else if (out.place) {
     add(place, out);
   }
   std::sort(out.numbers.begin(), out.numbers.end());

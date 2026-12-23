@@ -15,16 +15,16 @@ lexicon = []
 ambient = true
 replies = true
 hostile_default = true
-what_they_are = "A foot soldier of a cliffside castle's garrison: cold, underfed and far from home."
-allegiance = "the lord who holds the castle, feared far more than loved"
-home = "the walls and gatehouses of a cliffside castle, where the wind never drops"
-knows = ["The gate has stayed shut against wanderers for a long time.",
+what_they_are = "A foot soldier of a cliffside castle's army, posted wherever its roads need watching: cold, underfed and far from home."
+allegiance = "the castle and whoever holds it, feared far more than loved"
+home = "the walls, bridges and roadside camps about a cliffside castle, where the wind never drops"
+knows = ["Wanderers are turned back from the castle, and have been for a long time.",
          "Rations come late, if they come at all.",
          "Officers watch the walls more closely than they watch the road.",
          "Deserters are hanged where the whole garrison can see."]
 never = ["remembering the Tarnished from an earlier fight", "naming the Tarnished", "any proper noun", "game words",
          "talking of the lord's private business"]
-subjects = ["rations that come late, when they come at all", "the cold that never leaves the walls",
+subjects = ["rations that come late, when they come at all", "the cold that never leaves the bones",
             "home, and how far away it is", "which officers are best kept clear of", "dice, and who cheats at them"]
 
 [[variants]]
@@ -59,7 +59,7 @@ struck_hard = [
 low_hp = [
   "Can't hold... can't hold it...",
   "Somebody, a hand here...",
-  "Not here. Not on these stones.",
+  "Not here. Not like this.",
 ]
 ally_fell = [
   "We've lost one! Tighten up!",
@@ -67,13 +67,13 @@ ally_fell = [
   "Another one down. Keep your shields up.",
 ]
 foe_fell = [
-  "Got it. Drag it off the walls.",
+  "Got it. Leave it for the crows.",
   "Down it goes. Next!",
   "That's one fewer to worry about.",
 ]
 player_fell = [
   "And that's the end of that one.",
-  "Another stray for the moat.",
+  "Another stray for the ditch.",
   "Rest easy, Tarnished. Nobody's coming.",
 ]
 answer = [
@@ -90,11 +90,11 @@ status_warn = ["You're not right. Fall back a step.", "Look at you, you're turni
 idle = [
   "Wind cuts straight through this mail.",
   "Rations are late. Rations are always late.",
-  "Quiet up here. Too quiet.",
+  "Quiet out here. Too quiet.",
 ]
 addressed = [
   "Keep walking, stray. Nothing for you here.",
-  "Talk all you like. The gate stays shut.",
+  "Talk all you like. You're not getting by.",
   "One more step and you'll regret it.",
 ]
 greet_npc   = ["Still breathing? Good.", "Your watch already? Feels short.", "Keep your eyes sharp out there."]

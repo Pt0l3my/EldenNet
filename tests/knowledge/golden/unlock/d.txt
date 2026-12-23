@@ -150,8 +150,8 @@ known topic fact s0 text lore.places.roundtable.hold#peace
     No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
 known topic fact s0 text lore.places.roundtable.hold#folk
     Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
-known topic fact s0 text lore.powers.erdtree.tree
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
@@ -291,7 +291,7 @@ known topic rumour s0 text lore.places.raya_lucaria.academy
 known topic rumour s0 text lore.places.stormhill.hill
     North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 known topic rumour s0 text lore.places.stormhill.hill#shack
-    A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale.
+    The Stormhill Shack stands by the road a little way past the Stormgate, and travellers shelter there from the gale.
 known topic rumour s0 text lore.places.stormhill.hill#wolves
     Wolves come down on the Stormhill road in packs when the wind is up.
 known topic rumour s0 text lore.places.stormhill.hill#giant
@@ -396,8 +396,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -445,8 +445,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -524,6 +524,37 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.diallos
+    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == d @ after_mohg
 = as @ fresh
@@ -618,7 +649,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -693,8 +724,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -755,7 +786,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.leyndell.capital#below
-    Beneath Leyndell run old sewers, and omens are met in them.
+    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
 + known topic rumour s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -772,7 +803,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
@@ -837,6 +869,37 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.diallos
+    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == d @ after_morgott
 = as @ fresh
@@ -931,7 +994,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -1001,8 +1064,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1056,7 +1119,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.leyndell.capital#below
-    Beneath Leyndell run old sewers, and omens are met in them.
+    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
 + known topic rumour s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -1073,7 +1136,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
@@ -1126,6 +1190,37 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.diallos
+    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == d @ after_radahn
 = as @ fresh
@@ -1212,7 +1307,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -1280,8 +1375,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1383,6 +1478,37 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.diallos
+    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == d @ after_rykard
 = as @ fresh
@@ -1464,8 +1590,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -1529,8 +1655,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1634,10 +1760,42 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.diallos
+    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == d @ ashen
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
@@ -1697,6 +1855,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
 + known topic fact s2 text lore.powers.death.sealed
     Long ago Marika took Death out of the Elden Ring and had it kept under guard.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -1732,7 +1892,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -1816,8 +1976,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1890,7 +2050,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.leyndell.capital#below
-    Beneath Leyndell run old sewers, and omens are met in them.
+    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
 + known topic rumour s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -1907,19 +2067,21 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s2 text lore.places.mountaintops.snows#forge
-    On a peak of the Mountaintops stands the giants' forge, where the last of the giants kept the flame.
+    On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the
+    flame.
 + known topic rumour s2 text lore.places.mountaintops.snows#lake
-    A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge.
+    A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge.
 + known topic rumour s2 text lore.places.mountaintops.snows#castle
     Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
 + known topic rumour s2 text lore.places.mountaintops.snows#zamor
-    From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it
-    yet.
+    From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
+    hold it yet.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field
-    The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the great lift to the
-    Mountaintops reaches it only for one who shows a second, secret token.
+    The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches
+    it only for one who shows a second, secret token.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#town
     In the north of the Consecrated Snowfield stands Ordina, an empty town, set there to bar the way beyond it.
 + known topic rumour s1 text lore.places.underground.rivers
@@ -1988,6 +2150,37 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.diallos
+    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == d @ capital_reached
 = as @ fresh
@@ -2072,8 +2265,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -2137,8 +2330,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -2187,7 +2380,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.leyndell.capital#below
-    Beneath Leyndell run old sewers, and omens are met in them.
+    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
 + known topic rumour s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -2202,7 +2395,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.places.underground.rivers
     Two rivers, the Siofra and the Ainsel, run deep under the land, and old wells go down to them.
 + known topic rumour s1 text lore.places.underground.rivers#sky
@@ -2252,10 +2446,42 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.diallos
+    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == d @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
@@ -2315,6 +2541,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot has crept through the land underground, along great roots, and comes up far from where it began.
 + known topic fact s2 text lore.powers.death.sealed
     Long ago Marika took Death out of the Elden Ring and had it kept under guard.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -2350,7 +2578,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Malenia was born with the scarlet rot in her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -2434,8 +2662,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -2496,7 +2724,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.leyndell.capital#feared
     Leyndell once shut away beneath it a man the whole city feared.
 + known topic rumour s2 text lore.places.leyndell.capital#below
-    Beneath Leyndell run old sewers, and omens are met in them.
+    Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them.
 + known topic rumour s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -2513,19 +2741,21 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s2 text lore.places.mountaintops.snows#forge
-    On a peak of the Mountaintops stands the giants' forge, where the last of the giants kept the flame.
+    On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the
+    flame.
 + known topic rumour s2 text lore.places.mountaintops.snows#lake
-    A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge.
+    A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge.
 + known topic rumour s2 text lore.places.mountaintops.snows#castle
     Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
 + known topic rumour s2 text lore.places.mountaintops.snows#zamor
-    From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it
-    yet.
+    From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
+    hold it yet.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field
-    The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the great lift to the
-    Mountaintops reaches it only for one who shows a second, secret token.
+    The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches
+    it only for one who shows a second, secret token.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field#town
     In the north of the Consecrated Snowfield stands Ordina, an empty town, set there to bar the way beyond it.
 + known topic rumour s1 text lore.places.underground.rivers
@@ -2592,6 +2822,37 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.diallos
+    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == d @ festival
 = as @ fresh
@@ -2660,8 +2921,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -2709,8 +2970,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -2792,6 +3053,37 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.diallos
+    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == d @ lake_no_rune
 = as @ fresh
@@ -2866,8 +3158,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -2915,8 +3207,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -2996,3 +3288,34 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.diallos
+    Diallos is a young knight of House Hoslow, earnest and unsure of himself, who wants to live up to his house.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.

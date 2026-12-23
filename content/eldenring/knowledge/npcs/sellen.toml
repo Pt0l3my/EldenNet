@@ -1,11 +1,13 @@
 # Sellen's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio, each line behind a stage of her track
 # (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §13 and §21), in our own words. The lore she holds
 # is derived from her persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P16.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
 schema = 1
 npc    = "sellen"
 drafted = "assisted"
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P16-the-academys-people.
-review  = "R2-a-line-for-each-hole"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after R2-a-line-for-each-hole.
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, her own road (tracks.md §13): each opened by a stage of her persona's track ----
 
@@ -23,8 +25,8 @@ id      = "first_master"
 block   = "self"
 when    = ["during('first_master')"]
 spoiler = 2
-lexicon = ["Caelid"]
-text    = "This Tarnished has found the first of your old masters, on the volcano. The second was sealed away in Caelid."
+lexicon = ["Caelid", "Azur", "Lusat", "Sellia"]
+text    = "This Tarnished has found Azur, the first of your two old masters, on the volcano. The second, Lusat, is sealed away. You heard that he went home to Sellia, in the east of Caelid, and you think he is shut in near there; the key to his prison is in your hands to give."
 
 # Her true body (level 2; rule 6): the sending opens here, at her asking (§21).
 [[segment]]
@@ -32,8 +34,8 @@ id      = "true_body"
 block   = "self"
 when    = ["during('true_body')"]
 spoiler = 2
-lexicon = ["Limgrave", "Weeping", "Peninsula"]
-text    = "The teacher this Tarnished knows in the Limgrave cellar is a sending of yours. Your body is chained to a cellar wall on the Weeping Peninsula, and cannot be freed. You have asked this Tarnished to come to it."
+lexicon = ["Limgrave", "Weeping", "Peninsula", "Witchbane", "Ruins"]
+text    = "The teacher this Tarnished knows in the Limgrave cellar is a sending of yours. Your body is chained to a cellar wall under the Witchbane Ruins, on the Weeping Peninsula, and cannot be freed. You have asked this Tarnished to come to it."
 
 # A new body (level 2): what the Tarnished sees there, not whose cellar it is.
 [[segment]]

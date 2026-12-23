@@ -22,7 +22,7 @@ deflections = [
 knows = [
   "In the Land of Reeds you were taught that a sword is drawn once, and that the rest is manners.",
 ]
-lexicon = ["Land", "Reeds", "Radahn"]
+lexicon = ["Land", "Reeds", "Radahn", "Redmane", "Castle"]
 subjects = [
   "a perfect cut, and how seldom it is seen",
   "good steel, and the keeping of it",
@@ -58,7 +58,7 @@ beside = "Keeps a little apart, very still. Names the moment to strike, and admi
 [[knows_when]]                      # the festival, while it is on
 when = "flag('story.festival_on') && !boss('radahn')"
 spoiler = 2
-text = "The festival held at this castle is one great fight, with the general Radahn, whose mind the rot has taken."
+text = "The festival here at Redmane Castle is one great fight, with the general Radahn, whose mind the rot has taken."
 
 [[knows_when]]                      # the festival, while it is on
 when = "flag('story.festival_on') && !boss('radahn')"

@@ -791,6 +791,45 @@
                   }
                 }
               ]
+            },
+            {
+              "id": "own",
+              "title": "Or use a server of your own",
+              "description": "Any server that speaks the OpenAI API, on this PC or on another PC of your home network by its private address: it takes no key. Add it, press List models, then choose Conversation's provider and model.",
+              "blocks": [
+                {
+                  "kind": "form",
+                  "command": "providers.add",
+                  "fields": [
+                    {
+                      "id": "name",
+                      "label": "Name",
+                      "max": 32
+                    },
+                    {
+                      "id": "base_url",
+                      "label": "Base URL",
+                      "max": 200
+                    }
+                  ],
+                  "submit": "Add"
+                },
+                {
+                  "kind": "shortcuts",
+                  "keys": [
+                    "slots.dialogue.provider",
+                    "slots.dialogue.model"
+                  ]
+                }
+              ],
+              "actions": [
+                {
+                  "id": "list",
+                  "label": "List models",
+                  "command": "models.list",
+                  "tone": "secondary"
+                }
+              ]
             }
           ]
         },
@@ -2838,7 +2877,8 @@
           "Read Decisions from the top: the newest moment somebody might have said something.",
           "Why names the rule that held a line back, and how long it still had to run then.",
           "Narrow the table to one result, moment or speaker.",
-          "Under Events, see what you have seen and felt yourself since you loaded in: what others know stays theirs."
+          "Under Events, see what you have seen and felt yourself since you loaded in: what others know stays theirs.",
+          "Set Updates at the top to Paused to read in peace: it counts what came meanwhile."
         ]
       },
       "related": [
@@ -2895,12 +2935,16 @@
               "filter_bar": {
                 "filters": [
                   {
-                    "column": "what",
-                    "label": "What"
+                    "column": "sort",
+                    "label": "Sort"
                   },
                   {
                     "column": "who",
                     "label": "Who"
+                  },
+                  {
+                    "column": "what",
+                    "label": "What"
                   }
                 ]
               }

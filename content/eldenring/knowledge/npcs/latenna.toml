@@ -1,10 +1,12 @@
 # Latenna's knowledge (proposal 0006 §4; MEM §12.2): what she holds beyond her bio. Lore's lines, in our own words: the
 # first meeting's, which no library line holds, read on Lore's sheet P27-the-mid-game-six; the track's from tracks.md
 # §29, drafted ahead of the track's sheet. The lore she holds is derived from her persona's `[belongs]` (proposal 0009).
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
 schema = 1
 npc    = "latenna"
 drafted = "assisted"
-review  = "P28-the-mid-game-six-tracks"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after P28-the-mid-game-six-tracks.
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, her own road: each line opened by a stage of her persona's track ----
 
@@ -22,7 +24,8 @@ id      = "trusting"
 block   = "self"
 when    = ["since('trusting')"]
 spoiler = 2
-text    = "This Tarnished showed you half of the secret token, given into their keeping by an elder of your people, and you trust them for it. You have taken leave of your wolf."
+lexicon = ["Lobo"]
+text    = "This Tarnished showed you half of the secret token, given into their keeping by an elder of your people, and you trust them for it. You have taken leave of Lobo, your wolf."
 
 [[segment]]
 id      = "trusting_bound"
@@ -37,8 +40,8 @@ id      = "other_half"
 block   = "self"
 when    = ["since('trusting') && !since('errand_done')"]
 spoiler = 3
-lexicon = ["Mountaintops", "Giants"]
-text    = "You have told this Tarnished where the other half of the token is said to lie: in a castle on the Mountaintops of the Giants, beyond the forbidden lands."
+lexicon = ["Castle", "Sol", "Mountaintops", "Giants", "Haligtree"]
+text    = "You have told this Tarnished to seek the token's other half in Castle Sol, on the Mountaintops of the Giants. Both halves together open the way to the Haligtree, the haven your people seek."
 
 # The errand done (level 3).
 [[segment]]
@@ -46,4 +49,5 @@ id      = "errand_done"
 block   = "self"
 when    = ["since('errand_done')"]
 spoiler = 3
-text    = "In the hidden snowfield you gave a great sister of your people the droplet you carried, to renew your people. Your errand is done. You fight on beside this Tarnished, and would lie by your wolf afterwards."
+lexicon = ["Phillia", "Lobo"]
+text    = "In the hidden snowfield you gave Phillia, a great sister of your people, the droplet that is to renew them. Your errand is done. You fight on beside this Tarnished, and would lie by Lobo afterwards."

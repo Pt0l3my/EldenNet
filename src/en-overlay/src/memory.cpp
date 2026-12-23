@@ -68,6 +68,32 @@ std::string seen_name(const proto::SeenActor& a, const JourneyFacts* journey) {
   return "Someone";
 }
 
+std::string_view seen_sort(proto::SeenKind k) {
+  using Kind = proto::SeenKind;
+  switch (k) {
+    case Kind::Struck:
+    case Kind::LowHp:
+    case Kind::Engaged:
+    case Kind::Disengaged:
+    case Kind::Fell:
+    case Kind::CritLanded:
+    case Kind::GreatFightBegan:
+    case Kind::GreatFightWon:
+    case Kind::GreatFightLeft:
+    case Kind::PersonaAttacked:
+    case Kind::PersonaDied:
+    case Kind::FoughtBeside:
+    case Kind::PlayerDied: return "Fights and deaths";
+    case Kind::PersonaSeen:
+    case Kind::NativeTalk: return "People";
+    case Kind::Mounted:
+    case Kind::Dismounted:
+    case Kind::GraceRested:
+    case Kind::GraceLit: return "Journey";
+  }
+  return "Journey";
+}
+
 // Who and what, or an empty `who` for an event that is not told: one only a person with a profile has, of one not met.
 std::pair<std::string, std::string> seen_words(const proto::SeenEvent& e, const JourneyFacts* journey) {
   using Kind = proto::SeenKind;
@@ -80,6 +106,8 @@ std::pair<std::string, std::string> seen_words(const proto::SeenEvent& e, const 
   switch (e.kind) {
     case Kind::Struck:
       if (e.who.kind == Actor::Tarnished) {
+        // Who struck is told only where it was read: a build may not say, and a fall has no one behind it.
+        if (e.other.kind == Actor::None && !e.unseen) return {who, e.hard ? "Were hurt badly" : "Were hurt"};
         return {e.other.kind == Actor::None ? "Something unseen" : seen_name(e.other, journey),
                 e.hard ? "Struck you hard" : "Struck you"};
       }
@@ -498,23 +526,6 @@ std::string_view end_word(std::string_view r) {
 json table(json columns, json rows) { return json{{"columns", std::move(columns)}, {"rows", std::move(rows)}}; }
 json column(std::string_view id, std::string_view label) { return json{{"id", id}, {"label", label}}; }
 
-// History › Events' three sorts, as its filter names them.
-std::string_view past_sort(proto::SeenKind k) {
-  using Kind = proto::SeenKind;
-  switch (k) {
-    case Kind::GreatFightBegan:
-    case Kind::GreatFightWon:
-    case Kind::GreatFightLeft:
-    case Kind::PersonaAttacked:
-    case Kind::PersonaDied:
-    case Kind::FoughtBeside:
-    case Kind::PlayerDied: return "Fights and deaths";
-    case Kind::PersonaSeen:
-    case Kind::NativeTalk: return "People";
-    default: return "Journey";
-  }
-}
-
 // The people met on the journey who know of an event, the one it is about aside: at most kKnewNames by name, the rest by
 // their number. Someone not met yet is neither named nor counted (SP5).
 constexpr std::size_t kKnewNames = 3;
@@ -537,7 +548,7 @@ json past_body(const JourneyFacts& j) {
     if (who.empty()) continue;
     json r = {{"id", std::to_string(e.id)},      {"when", play_clock(e.event.t_play_ms)},
               {"who", std::move(who)},           {"what", std::move(what)},
-              {"sort", past_sort(e.event.kind)}, {"sure", e.conf >= kPastCertain ? "Certain" : "Likely"}};
+              {"sort", seen_sort(e.event.kind)}, {"sure", e.conf >= kPastCertain ? "Certain" : "Likely"}};
     if (std::string knew = knew_words(e, j); !knew.empty()) r["knew"] = std::move(knew);
     rows.push_back(std::move(r));
   }
@@ -1132,7 +1143,8 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     if (jf == nullptr) return json::object();
     {
       for (const ConversationFacts& c : jf->conversations) {
-        rows.push_back(json{{"id", std::to_string(c.id)}, {"with", c.name}, {"when", play_clock(c.started_pt)},
+        rows.push_back(json{{"id", std::to_string(c.id)}, {"with", c.name},
+                            {"when", "At " + play_clock(c.started_pt) + " of play"},  // as the keepsakes' count below
                             {"lines", std::to_string(c.lines)}, {"ended", end_word(c.end_reason)}});
       }
     }
@@ -1162,8 +1174,11 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     {
       for (const MemberFacts& m : jf->members) {
         if (m.met == 0 && !m.journal) continue;
+        // In words: both views show this column under the name, with no heading beside it (Grace's GR73).
+        const std::size_t kept = m.keepsakes.size();
         json r = {{"id", key_of(jf->journey, m.persona)}, {"name", m.name},
-                  {"keepsakes", std::to_string(m.keepsakes.size())}};
+                  {"keepsakes", kept == 0 ? std::string("No keepsakes")
+                                          : std::to_string(kept) + (kept == 1 ? " keepsake" : " keepsakes")}};
         r["written"] = m.written_pt ? play_clock(*m.written_pt) : std::string("Not yet");
         rows.push_back(std::move(r));
       }

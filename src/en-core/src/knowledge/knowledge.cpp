@@ -66,10 +66,12 @@ constexpr Spec kRegionSpec{kRegion};
 constexpr std::array<Field, 2> kRegions = {required(integer("schema", 1, 1)), tables("region", 0, 64, &kRegionSpec)};
 constexpr Spec kRegionsSpec{kRegions};
 
-// knowledge/aliases.toml (MEM §5.4): `[[alias]]` tables, each the words that stand for one topic word.
+// knowledge/aliases.toml (MEM §5.4): `[[alias]]` tables, each the words that stand for one topic word; and `here`, the
+// phrases that ask of the place the two stand in, which name nothing.
 constexpr std::array<Field, 2> kAlias = {required(list("says", 1, 8, 0, 32)), required(text("topic", 0, 32))};
 constexpr Spec kAliasSpec{kAlias};
-constexpr std::array<Field, 2> kAliases = {required(integer("schema", 1, 1)), tables("alias", 0, 255, &kAliasSpec)};
+constexpr std::array<Field, 3> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 16, 0, 32),
+                                           tables("alias", 0, 255, &kAliasSpec)};
 constexpr Spec kAliasesSpec{kAliases};
 
 // lexicon/public.toml (MEM §7.2): the proper nouns any authored text may use, word by word.
@@ -908,6 +910,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     if (auto t = parse(*f, kContentFileMaxBytes, errors)) {
       Checker(f->path, errors).check(*t, kAliasesSpec, "");
       if (errors.count() == before) {
+        for (const std::string& phrase : strings_at(*t, "here")) {
+          if (std::vector<std::string> words = topic_words(phrase); !words.empty()) k.here_.push_back(std::move(words));
+        }
         if (const auto* as = (*t)["alias"].as_array()) {
           for (std::size_t i = 0; i < as->size(); ++i) {
             const toml::table& at = *as->get(i)->as_table();
@@ -1079,7 +1084,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     info.id = p.id;
     const nlohmann::json& rec = p.record;
     const auto rs = rec.find("stages");
-    std::string at, named, hears = "all", road;
+    std::string at, named, hears = "all", road, where;
     if (rs != rec.end() && rs->is_array()) {
       for (std::size_t i = 0; i < rs->size(); ++i) {
         const nlohmann::json& st = (*rs)[i];
@@ -1089,10 +1094,12 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         if (st.contains("at") && at != kHere) named = at;
         if (st.contains("hears")) hears = json_string(st, "hears");
         if (st.contains("road")) road = json_string(st, "road");
+        if (st.contains("where")) where = json_string(st, "where");
         si.at = at;
         si.named = named;
         si.hears = hears;
         si.road = road;
+        si.where = where;
         si.heard = json_string(st, "heard");
         si.shows = i < p.stages.size() && p.stages[i].shows;
         const std::size_t ln = i < p.stages.size() ? p.stages[i].line : 0;

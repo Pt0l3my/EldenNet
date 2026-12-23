@@ -172,3 +172,95 @@ text    = "Malenia, a demigod and a swordswoman sworn as her twin brother's blad
   spoiler = 2
   topics  = ["after the battle", "carried away", "where malenia went"]
   text    = "Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away."
+
+# B32: where those who hold a Great Rune are to be found, as the head of the Hold tells it in the game to a Tarnished who
+# has won one. It is his alone, by a tie that opens at that stage: the other entries still hold the names back until
+# their own level (WHY§945). The list is told as past, so that it holds after any of them has fallen; what is told of each
+# has a later version for the news of their fall. Nothing here says what the king was, nor who is behind the one named only by his title.
+[[entry]]
+id      = "lore.figures.golden_lineage.shardbearers"
+audience = ["tie:lore.figures.golden_lineage.shardbearers"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["shardbearer", "great rune", "hunt next", "where next", "go next"]
+see     = ["lore.powers.ring_and_runes.ring"]
+src     = ["lore-note:figures.golden_lineage.shardbearers"]
+lexicon = ["Hold", "Godrick", "Radahn", "Rykard", "Mount", "Gelmir", "Morgott", "Rennala"]
+content = "base"
+drafted = "assisted"
+review  = "B32-the-shardbearers"
+text    = "The Hold has known where five of the shardbearers were to be found: Godrick at Stormveil, Radahn in Caelid, Rykard on Mount Gelmir, Morgott in the capital, and Rennala at the academy in Liurnia's lake."
+
+  [[entry.part]]
+  id      = "godrick"
+  topics  = ["godrick", "lord of stormveil", "shardbearer"]
+  lexicon = ["Godrick", "Stormveil", "Castle", "Limgrave", "Great", "Rune"]
+    [[entry.part.version]]
+    when    = ["runes >= 1"]
+    text    = "Godrick is lord of Stormveil Castle, north of Limgrave, and the nearest of them."
+    [[entry.part.version]]
+    when    = ["world('castle_fallen')"]
+    text    = "Godrick, who held a Great Rune at Stormveil, is dead."
+
+  [[entry.part]]
+  id      = "radahn"
+  topics  = ["radahn", "general", "shardbearer"]
+  lexicon = ["Radahn", "Caelid", "Limgrave"]
+    [[entry.part.version]]
+    when    = ["runes >= 1"]
+    text    = "General Radahn is thought to be in Caelid still, east of Limgrave, where the last of his soldiers burn back the rot. Few expect him to be the man he was."
+    [[entry.part.version]]
+    when    = ["world('general_fallen')"]
+    text    = "General Radahn, who held a Great Rune in Caelid, has fallen."
+
+  [[entry.part]]
+  id      = "rykard"
+  topics  = ["rykard", "volcano manor", "shardbearer"]
+  lexicon = ["Rykard", "Volcano", "Manor", "Mount", "Gelmir", "Altus", "Plateau"]
+    [[entry.part.version]]
+    when    = ["runes >= 1"]
+    text    = "Rykard is lord of Volcano Manor on Mount Gelmir, in the west of the Altus Plateau. He was a hard judge once, and has turned against the Erdtree."
+    [[entry.part.version]]
+    when    = ["world('manor_lord_fallen')"]
+    spoiler = 2
+    text    = "Rykard, who held a Great Rune on Mount Gelmir, is dead."
+
+  [[entry.part]]
+  id      = "morgott"
+  topics  = ["morgott", "king of leyndell", "king of the capital", "rules the capital", "rules leyndell", "shardbearer"]
+  lexicon = ["Morgott", "Leyndell", "Erdtree"]
+    [[entry.part.version]]
+    when    = ["runes >= 1"]
+    text    = "Morgott is king in Leyndell, the capital at the Erdtree's foot, and no one sees him. He is best left until more Great Runes are won."
+    [[entry.part.version]]
+    when    = ["world('capital_king_fallen')"]
+    spoiler = 2
+    text    = "Morgott, who held a Great Rune in Leyndell, is dead."
+
+  [[entry.part]]
+  id      = "rennala"
+  topics  = ["rennala", "queen of the academy", "shardbearer"]
+  lexicon = ["Rennala", "Liurnia", "Great", "Rune"]
+    [[entry.part.version]]
+    when    = ["runes >= 1"]
+    text    = "Rennala, queen at the academy in Liurnia, is no demigod. The Great Rune she keeps came to her from the husband who left her."
+    [[entry.part.version]]
+    when    = ["world('queen_fallen')"]
+    text    = "Rennala, who kept a Great Rune at the academy, has been brought low in her own hall."
+
+  # Those nobody had found, told once the capital is reached (O207). Level 2.
+  [[entry.part]]
+  id      = "unfound"
+  when    = ["runes >= 2 && reached('leyndell')"]
+  spoiler = 2
+  topics  = ["shardbearer", "hidden shardbearer", "miquella", "malenia", "ranni", "lord of blood"]
+  lexicon = ["Miquella", "Malenia", "Ranni", "Lord", "Blood", "Great", "Rune"]
+  text    = "Four more were long sought and not found: Miquella and his twin sister Malenia, Ranni, who is said to have cast her Great Rune away, and one known only as the Lord of Blood."
+
+  [[entry.part]]
+  id      = "blood_lord"
+  when    = ["runes >= 2 && world('blood_lord_fallen')"]
+  spoiler = 2
+  topics  = ["shardbearer", "hidden shardbearer", "lord of blood"]
+  lexicon = ["Lord", "Blood", "Great", "Rune"]
+  text    = "The one known as the Lord of Blood, who held a Great Rune, is dead."

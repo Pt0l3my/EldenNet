@@ -12,14 +12,16 @@ ladder with Dormant) and, since the first conversation (WHY§364), content, iden
 memory and the store come later.
 
 - **The gate** (`gate.hpp`, ARCH §5.1, DESIGN §3.4). `judge(snapshot, session_failed)` is the predicate: `session` Ok,
-  no anti-cheat, and a solo world of one's own (Host, one's own world, no lobby, one entry in the player set) when the
-  main player is there, else a quiet title (the title screen, no lobby). The first clause that fails is the verdict's
-  reason (`Unclean`: `gap`, `session_failed`, `anticheat`, `not_solo`, `lobby`, `loading`). A value not read is never
-  clean: `Unknown` is never Host, None or Title, and a `gap` snapshot is not clean. `Gate` adds the hysteresis: closed
-  at first; closed on the first snapshot that is not clean (C4: within one snapshot period); open once every processed
-  snapshot has been clean for 5,000 ms of mono time with no gap between two of them longer than 1,000 ms (a clock that
-  goes back starts the hold again too). A `session` group that failed or tripped, seen in a snapshot's health or by its
-  GroupTripped message, keeps the gate closed for the rest of the session.
+  no anti-cheat, no co-op mod, and a solo world of one's own (Host, one's own world, no lobby, one entry in the player
+  set) when the main player is there, else a quiet title (the title screen, no lobby). The first clause that fails is
+  the verdict's reason (`Unclean`: `gap`, `session_failed`, `anticheat`, `coop_mod`, `not_solo`, `lobby`, `loading`).
+  The role, one's own world and the lobby are asked for only where the game's table carries them
+  (`Session::carries_…`); a co-op mod's module is never clean (DECISIONS O230). A value the table carries and that was
+  not read is never clean: `Unknown` is never Host, None or Title, and a `gap` snapshot is not clean. `Gate` adds the
+  hysteresis: closed at first; closed on the first snapshot that is not clean (C4: within one snapshot period); open
+  once every processed snapshot has been clean for 5,000 ms of mono time with no gap between two of them longer than
+  1,000 ms (a clock that goes back starts the hold again too). A `session` group that failed or tripped, seen in a
+  snapshot's health or by its GroupTripped message, keeps the gate closed for the rest of the session.
 - **The lifecycle** (`core.hpp`, ARCH §9). Phases `gate`, `banner`, `ready`, `title`, `playthrough`, `in_world` and
   `loading`, Dormant being the gate's orthogonal region:
   - DataReady → Ready and L2; T1's banner (`BootBanner`: unknown build, anti-cheat, not started, discovery failed,
@@ -241,7 +243,9 @@ Content, identity, the conversation and the core's wiring; the eval is en-tools'
     closed changes nothing. The box opened again on the same target while the reply paces keeps the conversation;
   - danger closes the box at once (the overlay answers `Close{Shut, draft}`, the draft kept for the target) while the
     pages pace on; a threat (the Tarnished down or riding, a boss, combat, hostiles near, a drop in HP) for 10 s ends
-    the conversation; a menu or a hidden overlay closes the box and holds the pages instead (impl).
+    the conversation; a menu or a hidden overlay closes the box and holds the pages instead (impl). `danger()` is the
+    narrower word EldenNet claims to GraceUI, which closes every view: down, a boss, locked on, in a fight, or health
+    lost in the last 3 s;
 - **The event log** (`event_log.hpp`): the conversation answers its commits, and the core applies them in the same
   step to `MemoryLog`, v0.2's log in memory behind the store's interface (`EventStore`; the newest 4,096 events).
 - **Toasts** (`toasts.hpp`): NPC §10.5's policy, in the core. The words (DESIGN §2.7's and ours, drafts until the owner

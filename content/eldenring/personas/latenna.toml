@@ -76,6 +76,11 @@ when    = ["runes >= 2 && reached('altus')"]
 inside  = true
 spoiler = 2
 
+[[belongs.tie]]                     # the old man who kept half of the token (B30)
+to      = "lore.figures.road.albus"
+when    = ["true"]
+spoiler = 1
+
 [[stages]]
 id = "in_the_shack"
 when = "true"
@@ -84,7 +89,7 @@ forbid = ["where her errand leads, and what she carries", "whose man came for th
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You sit before a shack by the lake, reached only through a cave, beside the body of your wolf. You want no company."
-where = "before a shack by the lake, beside your dead wolf"
+where = "before a shack by Liurnia's lake, beside your dead wolf"
 mood = "bitter, grieving"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The archer"
@@ -104,7 +109,7 @@ road = "You travel with this Tarnished as a spirit, called up where they call yo
 where = "called up as a spirit beside this Tarnished"
 mood = "grateful, quiet"
 journey_title = "The token"
-journey = "Shown half of the secret token, she begged pardon for her hostility; promised her passage north, she said where the other half was kept, took leave of her wolf, and came with the Tarnished as a spirit."
+journey = "Shown half of the secret token, she begged pardon for her hostility; promised her passage north, she said where the other half was kept, took leave of Lobo, her wolf, and came with the Tarnished as a spirit."
 [stages.seed]                       # P28 §3: this stage's own fallback lines, kept by the later stages
 greet  = ["I am here.", "You called.", "Onward, then."]
 
@@ -127,7 +132,7 @@ road = "You have come back with this Tarnished, as a spirit, to the land you set
 where = "called up as a spirit beside this Tarnished"
 mood = "moved, quiet"
 journey_title = "The land she left"
-journey = "On reaching the hidden snowfield her voice said that this was the land she and her wolf had set out from."
+journey = "On reaching the hidden snowfield her voice said that this was the land she and her wolf Lobo had set out from."
 
 [[stages]]
 id = "errand_done"

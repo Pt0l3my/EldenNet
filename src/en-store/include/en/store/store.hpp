@@ -77,6 +77,8 @@ class StoreCore {
   // Whether the store tripped (MEM §8.6) for the file of a key, and why: memory is off for that file this session.
   [[nodiscard]] std::optional<Fault> tripped_for(const proto::PlaythroughKey& key) const;
   [[nodiscard]] bool awaiting_choice() const noexcept { return choice_.has_value(); }
+  // The open file is a saved character's, opened by Browse: it is read and never written.
+  [[nodiscard]] bool reading() const noexcept { return pt_.has_value() && reading_; }
   // The open file, for the tests' own reads.
   [[nodiscard]] const Playthrough* playthrough() const noexcept { return pt_ ? &*pt_ : nullptr; }
   // The pools file: open, off for the session and why (its breaker, or a file newer than this build reads), and the
@@ -97,6 +99,11 @@ class StoreCore {
   proto::db::Opened do_open(const proto::db::Open& o, std::optional<proto::db::Fault>& fault);
   proto::db::Opened do_resolve(const proto::db::Resolve& r, std::optional<proto::db::Fault>& fault);
   Result<proto::db::Opened> finish_open(proto::db::Opened opened);
+  // What an open file holds for the core, read alone: Open's last step, and Browse's whole answer.
+  Result<proto::db::Opened> gather(proto::db::Opened opened);
+  // The dashboard off game (browse.cpp; proposal 0014 §6).
+  proto::db::CharacterList characters(const proto::db::Characters& c);
+  Result<proto::db::Opened> browse(const proto::db::Browse& b);
   Result<void> init_file(const proto::PlaythroughKey& key, proto::Pt pt_now, std::uint16_t journey,
                          const std::string& account_pick);
   Result<std::uint64_t> forget(const proto::db::Forget& f);
@@ -113,6 +120,7 @@ class StoreCore {
   StoreCfg cfg_;
   std::optional<Playthrough> pt_;
   std::optional<Choice> choice_;
+  bool reading_ = false;  // pt_ was opened by Browse
   Breaker breaker_;
   std::vector<std::pair<std::string, Fault>> tripped_;  // the files tripped this session: steamid/slot/fp8, and why
   std::optional<Pools> pools_;

@@ -271,6 +271,34 @@ TEST_CASE("KN12: knowledge/floors.toml names a level once, and only aliases of t
   CHECK(gate("[[gate]]\nregion = \"altus\"\nwhen = \"runes >= 2 && world('capital_king_fallen')\"\n").empty());
 }
 
+TEST_CASE("KN10: a release refuses a profile and a card whose review is still to come (S14.4.a)") {
+  const auto file = [](std::string path, std::string text, ContentOrigin origin = ContentOrigin::Shipped) {
+    return ContentFile{std::move(path), std::move(text), origin};
+  };
+  const std::vector<ContentFile> files = {
+      file("personas/wren.toml", "id = \"wren\"\nreview = \"P1-a-sheet\"\n"),
+      file("personas/late.toml", "id = \"late\"\nreview = \"pending\"\n"),
+      file("characters/blank.toml", "id = \"blank\"\nreview = \"\"\n"),
+      file("personas/test.toml", "id = \"test\"\n"),  // the load refuses it unless it is a test's
+      file("archetypes/bare.toml", "id = \"bare\"\n"),
+      file("archetypes/read.toml", "id = \"read\"\nreview = \"reviewed\"\n"),
+      file("archetypes/unread.toml", "id = \"unread\"\nreview = \"pending\"\n"),
+      file("archetypes/sheet.toml", "id = \"sheet\"\nreview = \"P1-a-sheet\"\n"),  // a card has two states alone
+      file("archetypes/mine.toml", "review = \"pending\"\n", ContentOrigin::Override),
+      file("personas/broken.toml", "review = \n"),  // its own error at the load
+      file("identity/personas.toml", "review = \"pending\"\n"),
+  };
+  std::vector<std::string> out;
+  for (const UnitFinding& f : lint_reviews(files)) out.push_back(describe(f));
+  CHECK(out == std::vector<std::string>{
+                   "KN10 error personas/late.toml:2: review: is still to come (PL12)",
+                   "KN10 error characters/blank.toml:2: review: is still to come (PL12)",
+                   "KN10 error archetypes/bare.toml:0: review: is still to come (PL12; O166)",
+                   "KN10 error archetypes/unread.toml:2: review: is still to come (PL12; O166)",
+                   "KN10 error archetypes/sheet.toml:2: review: is still to come (PL12; O166)",
+               });
+}
+
 TEST_CASE("KN10: a release refuses a review that is still to come, in the library and in an NPC's file") {
   UnitLintOptions release;
   release.release = true;
@@ -286,7 +314,7 @@ TEST_CASE("KN10: a release refuses a review that is still to come, in the librar
 
 TEST_CASE("KN11: one word under two alias tables is an error for two topics, and a warning for one") {
   const std::string path(kAliasesPath);
-  const auto lint = [&](const std::string& tables) { return lint_with({{path, "schema = 1", "schema = 1\n" + tables}}); };
+  const auto lint = [&](const std::string& tables) { return lint_with({{path, "[[alias]]", tables + "[[alias]]"}}); };
   // Compared as the matcher compares it: `spans` is `span`. Two topics: the word would find both.
   const auto two = lint("[[alias]]\nsays = [\"span\"]\ntopic = \"bridge\"\n[[alias]]\nsays = [\"old ford\", \"spans\"]\n"
                         "topic = \"ford\"\n");

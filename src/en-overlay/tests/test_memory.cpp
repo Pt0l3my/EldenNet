@@ -204,6 +204,8 @@ TEST_CASE("memory pages: Conversations by journey, keys as strings of digits, an
   REQUIRE(list["rows"].size() == 1);
   CHECK(list["rows"][0]["id"] == "12");
   CHECK(list["rows"][0]["ended"] == "Still open");
+  CHECK(list["rows"][0]["when"].get<std::string>().starts_with("At "));  // read under the name, with no heading beside it
+  CHECK(list["rows"][0]["when"].get<std::string>().ends_with(" of play"));
   CHECK(MemoryPages::body("conversations/1", world())["rows"][0]["ended"] == "You travelled");
   const json t = MemoryPages::body("conversation/12", world());
   REQUIRE(t["rows"].size() == 2);
@@ -224,7 +226,8 @@ TEST_CASE("memory pages: Conversations by journey, keys as strings of digits, an
 TEST_CASE("memory pages: Memories' card, keepsakes and work, from MEM 2.2's rendered facts alone") {
   const json list = MemoryPages::body("memories/1", world());
   REQUIRE(list["rows"].size() == 2);
-  CHECK(list["rows"][1]["keepsakes"] == "1");
+  CHECK(list["rows"][0]["keepsakes"] == "No keepsakes");
+  CHECK(list["rows"][1]["keepsakes"] == "1 keepsake");
   const json j = MemoryPages::body("journal/1.lantern_keeper", world());
   CHECK(j["card"]["items"][0] == json{{"label", "Their journal"},
                              {"value", "A traveller who asks after the lamp, and listens to the answer."}});
@@ -328,7 +331,10 @@ TEST_CASE("memory pages: the event cards' words, their bounds, and the open jour
     return e;
   };
   proto::SeenEvent e = ev(SeenKind::Struck, me);
+  CHECK(told(e) == "You: Were hurt");  // no one named: not known, or no one at all
+  e.unseen = true;
   CHECK(told(e) == "Something unseen: Struck you");
+  e.unseen = false;
   e.hard = true;
   e.other = keeper;
   CHECK(told(e) == "Oswin the Lamplighter: Struck you hard");
@@ -416,10 +422,18 @@ TEST_CASE("memory pages: through the space: greyed at the title, and the forget 
   Space s;
   SpaceFacts title;
   CHECK(s.body("space.state", title)["greyed"]["history.memories"] == "Load a character to see this.");
+  CHECK_FALSE(s.body("space.state", title).contains("settings"));
   // With They remember you off, loading a character would show nothing: the words name the setting.
   s.set_value("features.memory", false);
-  const std::string off = s.body("space.state", title)["greyed"]["history.memories"].get<std::string>();
-  CHECK(off == "They remember you is off, on Behaviour › Awareness. Turn it on, then load your character.");
+  const json off = s.body("space.state", title);
+  CHECK(off["greyed"]["history.memories"] ==
+        "They remember you is off, on Behaviour › Awareness. Turn it on, then load your character.");
+  // Each page so greyed links to the setting's row, and no other does.
+  CHECK(off["settings"].size() == 5);
+  for (const auto& [page, key] : off["settings"].items()) {
+    CHECK(key == "features.memory");
+    CHECK(off["greyed"][page] == off["greyed"]["history.memories"]);
+  }
   s.set_value("features.memory", true);
   SpaceFacts f;
   f.memory = world();

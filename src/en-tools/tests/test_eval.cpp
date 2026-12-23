@@ -246,7 +246,7 @@ TEST_CASE("eval: a scenario's errors") {
       "schema = 1\nname = \"x\"\npersona = \"p\"\n[world]\nparam = 5\n[[step]]\ndo = \"dance\"\n", ".");
   REQUIRE_FALSE(bad.has_value());
   CHECK(bad.error() == "line 6: step[0].do: must be one of open, say, wait, esc, skip, move, expect, flags, restart, "
-                       "native_talk, strike, ng_plus, reload, kill, load, choose, wait_jobs");
+                       "native_talk, strike, ng_plus, reload, kill, load, choose, wait_jobs, slay");
   // The memory steps' own (v0.3): a choice, a load's pt, an extra that is not there, an audience's how.
   const std::string head = "schema = 1\nname = \"x\"\npersona = \"p\"\nstore = true\n[world]\nparam = 5\n";
   const auto choice = parse_eval_scenario(head + "[[step]]\ndo = \"choose\"\nchoice = \"maybe\"\n", ".");
@@ -255,6 +255,8 @@ TEST_CASE("eval: a scenario's errors") {
   CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"load\"\n", ".").error() == "line 7: step[0]: load needs a pt");
   CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"move\"\nwho = 1\n", ".").error() ==
         "line 7: step[0].who: no such extra");
+  CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"slay\"\n", ".").error() ==
+        "line 7: step[0].who: slay needs an extra, 1 or more");
   CHECK(parse_eval_scenario(head + "[[step]]\ndo = \"expect\"\naudience = { kind = \"NpcSaid\", persona = "
                                    "\"kale\", how = \"seen\" }\n",
                             ".")

@@ -92,8 +92,8 @@ known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
-known topic fact s0 text lore.powers.erdtree.tree
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
@@ -192,8 +192,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -246,7 +246,7 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -312,7 +312,7 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -378,7 +378,7 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -442,8 +442,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -486,6 +486,7 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 == juno_hoslow @ ashen
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -498,14 +499,17 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic fact s1 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic fact s2 text lore.places.mountaintops.snows#forge
-    On a peak of the Mountaintops stands the giants' forge, where the last of the giants kept the flame.
+    On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the
+    flame.
 + known topic fact s2 text lore.places.mountaintops.snows#lake
-    A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge.
+    A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge.
 + known topic fact s2 text lore.places.mountaintops.snows#castle
     Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
 + known topic fact s2 text lore.places.mountaintops.snows#zamor
-    From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it
-    yet.
+    From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
+    hold it yet.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -514,7 +518,7 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -580,8 +584,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -626,6 +630,7 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 == juno_hoslow @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -638,14 +643,17 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 + known topic fact s1 text lore.places.mountaintops.snows
     The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
 + known topic fact s2 text lore.places.mountaintops.snows#forge
-    On a peak of the Mountaintops stands the giants' forge, where the last of the giants kept the flame.
+    On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the
+    flame.
 + known topic fact s2 text lore.places.mountaintops.snows#lake
-    A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge.
+    A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge.
 + known topic fact s2 text lore.places.mountaintops.snows#castle
     Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
 + known topic fact s2 text lore.places.mountaintops.snows#zamor
-    From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it
-    yet.
+    From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
+    hold it yet.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -654,7 +662,7 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -718,8 +726,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -775,8 +783,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.

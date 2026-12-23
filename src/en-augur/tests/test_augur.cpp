@@ -126,6 +126,27 @@ TEST_CASE("PlayerDied: the dead bit, the death count and banner 5 give one event
   CHECK(r.augur.stats().by_dedup >= 2);
 }
 
+TEST_CASE("PlayerDied: the death's own mark names the killer, over whoever struck last") {
+  const auto killer = [](std::optional<std::uint32_t> felled) {
+    Rig r;
+    r.step(with_foe(0, 5));
+    proto::WorldSnapshot s = with_foe(250, 5);
+    (void)s.chars.try_push_back(chr(kFoe2, {6, 0, 0}, 6, 1000));
+    s.player->dead = true;
+    s.player->hp.cur = 0;
+    s.player->last_hit_by = proto::ChrHandle{kFoe2};
+    if (felled) s.player->felled_by = proto::ChrHandle{*felled};
+    r.step(s);
+    const auto died = r.of<PlayerDied>();
+    REQUIRE(died.size() == 1);
+    const auto& d = std::get<PlayerDied>(died[0].kind);
+    REQUIRE(d.killer);
+    return d.killer->handle.raw;
+  };
+  CHECK(killer(kFoe) == kFoe);
+  CHECK(killer(std::nullopt) == kFoe2);  // a build that does not tell: the last blow's
+}
+
 proto::WorldSnapshot boss(Mono t, bool active, std::optional<std::uint16_t> banner = std::nullopt) {
   proto::WorldSnapshot s = snap(t);
   s.boss.active = active;

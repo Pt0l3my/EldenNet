@@ -14,9 +14,14 @@ constexpr std::array<std::string_view, 34> kGendered = {
     "men",    "woman",   "women",     "lad",       "lads",  "lass", "lasses",  "sir",     "sirs",
     "madam",  "boy",     "boys",      "girl",      "girls", "lady", "ladies",  "brother", "brothers",
     "sister", "sisters", "gentleman", "gentlemen", "son",   "sons", "daughter"};
-// Rule 2: what implies an earlier meeting (generics respawn).
-constexpr std::array<std::string_view, 7> kAmnesia = {"again",      "remember*", "last time", "back for more",
-                                                      "you return", "this time", "before"};
+// Rule 2: what implies an earlier meeting (generics respawn). "Before" does so where it says "earlier" (`said_before`).
+constexpr std::array<std::string_view, 6> kAmnesia = {"again",         "remember*",  "last time",
+                                                      "back for more", "you return", "this time"};
+// The words that "before" opens a clause or a place with ("before I unlock this gate", "before my mount trips"): there
+// it speaks of what comes, or of where, never of an earlier meeting (Q9's second run).
+constexpr std::array<std::string_view, 24> kBeforeOpens = {
+    "i",  "i'm", "i'd",  "i've", "i'll", "you",   "you're", "you've", "your", "my", "we",  "our",
+    "us", "the", "they", "they're", "their", "it", "it's",  "its",    "a",    "an", "any", "me"};
 // Rule 8: a friendly greeting (never toward the Tarnished; `greet_npc` greets the speaker's own side).
 constexpr std::array<std::string_view, 8> kGreetings = {"hello",    "greetings",    "welcome",      "well met",
                                                         "good day", "good morning", "good evening", "hail"};
@@ -26,6 +31,16 @@ std::vector<LexiconEntry> entries_of(const std::array<std::string_view, N>& word
   std::vector<LexiconEntry> out;
   for (const std::string_view w : words) out.push_back(lexicon_entry(w));
   return out;
+}
+
+// "Before" as "earlier": wherever it opens no clause.
+bool said_before(const std::vector<std::string>& words) {
+  for (std::size_t i = 0; i < words.size(); ++i) {
+    if (words[i] != "before") continue;
+    if (i + 1 == words.size()) return true;
+    if (std::find(kBeforeOpens.begin(), kBeforeOpens.end(), words[i + 1]) == kBeforeOpens.end()) return true;
+  }
+  return false;
 }
 
 bool same(const LexiconEntry& a, const LexiconEntry& b) { return a.words == b.words && a.prefix == b.prefix; }
@@ -45,7 +60,7 @@ const char* seed_message(BarkRule r) noexcept {
     case BarkRule::Coined: return "uses a coined word of the signature list (seed rule 5)";
     case BarkRule::Words: return "is longer than the card's bark_words_max (seed rule 6)";
     case BarkRule::Bytes: return "is longer than 120 bytes (seed rule 6)";
-    case BarkRule::Sentences: return "holds more than two sentences (seed rule 6)";
+    case BarkRule::Sentences: return "holds more than two sentences, or four scraps in the broken register (seed rule 6)";
     case BarkRule::Context: return "names a time, the daylight, the weather or a place (seed rule 7)";
     case BarkRule::Greeting: return "greets in a friendly way (seed rule 8)";
   }
@@ -141,14 +156,16 @@ std::vector<BarkRule> BarkLint::check(std::string_view line, const BarkKey& key)
   std::vector<BarkRule> out;
   const std::vector<std::string> words = lint_words(line);
   if (lexicon_matches(words, gendered_)) out.push_back(BarkRule::Gendered);
-  if (lexicon_matches(words, amnesia_)) out.push_back(BarkRule::Amnesia);
+  if (lexicon_matches(words, amnesia_) || said_before(words)) out.push_back(BarkRule::Amnesia);
   if (!key.names_tarnished_ok && names_tarnished(words)) out.push_back(BarkRule::Tarnished);
   if (!proper_nouns_ok(line)) out.push_back(BarkRule::ProperNoun);
   if (has_signature_word(line, words_.signature)) out.push_back(BarkRule::Coined);
   const std::size_t n = bark_words(line);
   if (n > (key.words_max != 0 ? key.words_max : card_.bark_words_max)) out.push_back(BarkRule::Words);
   if (line.size() > kBarkLineMaxBytes) out.push_back(BarkRule::Bytes);
-  if (bark_sentences(line) > 2) out.push_back(BarkRule::Sentences);
+  if (bark_sentences(line) > (card_.reg == Register::Broken ? kBarkScrapsMax : kBarkSentencesMax)) {
+    out.push_back(BarkRule::Sentences);
+  }
   if (!context_ok(words, key)) out.push_back(BarkRule::Context);
   if (key.trigger != "greet_npc" && lexicon_matches(words, greetings_)) out.push_back(BarkRule::Greeting);
   return out;
@@ -187,7 +204,8 @@ bool BarkLint::proper_nouns_ok(std::string_view line) const {
 }
 
 // Rule 7: no time-of-day, daylight, weather or place word, unless it is a constant of the card's home, or (a generated
-// line's key) a time or daylight word of the key's time bucket or a weather word of its weather bucket.
+// line's key) a time or daylight word of the key's time bucket or a weather word of its weather bucket, or (a reply's)
+// a place word of the line it answers.
 bool BarkLint::context_ok(const std::vector<std::string>& words, const BarkKey& key) const {
   for (const ContextWord& c : words_.context) {
     if (!lexicon_matches(words, std::vector<LexiconEntry>{c.entry})) continue;
@@ -197,6 +215,10 @@ bool BarkLint::context_ok(const std::vector<std::string>& words, const BarkKey& 
     const bool timed = c.kind == ContextKind::Time || c.kind == ContextKind::Daylight;
     if (timed && key.time != nullptr && listed(*key.time, c.entry)) continue;
     if (c.kind == ContextKind::Weather && key.weather != nullptr && listed(*key.weather, c.entry)) continue;
+    if (c.kind == ContextKind::Place && key.heard != nullptr &&
+        lexicon_matches(*key.heard, std::vector<LexiconEntry>{c.entry})) {
+      continue;
+    }
     return false;
   }
   return true;

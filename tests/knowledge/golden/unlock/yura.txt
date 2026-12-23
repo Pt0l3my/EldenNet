@@ -7,6 +7,8 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == yura @ fresh
+self - - s0 text unnamed_quarry
+    If asked for one you hunt above all the rest, you say that this is your own affair for now.
 known topic fact s0 text lore.beasts.bears.bears
     Bears keep to the deep woods; a grown one can kill a horse with a blow.
 known topic fact s0 text lore.beasts.bears.bears#great
@@ -141,8 +143,8 @@ known topic fact s0 text lore.places.limgrave.burnt_ruins
 known topic fact s0 text lore.places.limgrave.third_church
     The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
     in it.
-known topic fact s0 text lore.powers.erdtree.tree
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
@@ -289,7 +291,7 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 known topic rumour s0 text lore.places.stormhill.hill
     North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 known topic rumour s0 text lore.places.stormhill.hill#shack
-    A shack stands by the Stormhill road a little way past the Stormgate, and travellers shelter there from the gale.
+    The Stormhill Shack stands by the road a little way past the Stormgate, and travellers shelter there from the gale.
 known topic rumour s0 text lore.places.stormhill.hill#wolves
     Wolves come down on the Stormhill road in packs when the wind is up.
 known topic rumour s0 text lore.places.stormhill.hill#giant
@@ -814,6 +816,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 
 == yura @ ashen
 = as @ fresh
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -828,6 +831,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -1015,6 +1020,7 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 
 == yura @ erdtree_burned
 = as @ fresh
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
@@ -1029,6 +1035,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner

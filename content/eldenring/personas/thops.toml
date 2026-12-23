@@ -69,6 +69,11 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P7)
 been  = ["raya_lucaria"]
 kinds = ["folk", "sorcery", "learned", "lowly"]
+[[belongs.tie]]                     # Sellen, who studied there with him (B31)
+to      = "lore.figures.road.sellen"
+when    = ["true"]
+inside  = true
+spoiler = 1
 
 [[stages]]
 id = "in_the_church"
@@ -78,7 +83,7 @@ forbid = ["what becomes of him at the academy", "what his own sorcery comes to"]
 at = "liurnia"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You sit in a ruined church by the lake's south shore, a poor scholar shut out of the academy, asking travellers after a spare key to its gates."
-where = "in a ruined church by the lake's south shore"
+where = "in the ruined Church of Irith by the lake's south shore, in Liurnia"
 mood = "humble, wistful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The scholar outside"
@@ -92,7 +97,7 @@ journey = "He sat in a church in the lake country, a scholar shut out of the aca
 id = "key_given"
 when = "flag('thops.key_given')"    # no lead yet (id 0; tracks.md §13): the second key given to him
 road = "This Tarnished has given you a key to the academy of your own, and you are ready to go back to your studies."
-where = "in the ruined church, ready to leave for the academy"
+where = "in the ruined Church of Irith, ready to leave for the academy"
 mood = "grateful, hopeful"
 journey_title = "The key"
 journey = "Given a key to the academy of his own, he set off back to his studies."

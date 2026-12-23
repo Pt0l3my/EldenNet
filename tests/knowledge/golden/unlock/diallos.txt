@@ -133,8 +133,8 @@ known topic fact s0 text lore.places.roundtable.hold#peace
     No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
 known topic fact s0 text lore.places.roundtable.hold#folk
     Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
-known topic fact s0 text lore.powers.erdtree.tree
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
@@ -294,8 +294,8 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -337,6 +337,38 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.d
+    D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
+    the Golden Order.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == diallos @ after_mohg
 = as @ fresh
@@ -373,7 +405,7 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -425,13 +457,46 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.d
+    D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
+    the Golden Order.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == diallos @ after_morgott
 = as @ fresh
@@ -468,7 +533,7 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -520,13 +585,46 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.d
+    D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
+    the Golden Order.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == diallos @ after_radahn
 = as @ fresh
@@ -558,7 +656,7 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -611,6 +709,38 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.d
+    D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
+    the Golden Order.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == diallos @ after_rykard
 = as @ fresh
@@ -642,8 +772,8 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -690,10 +820,43 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.d
+    D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
+    the Golden Order.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == diallos @ ashen
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -708,6 +871,8 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     after the rest.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -728,7 +893,7 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -780,13 +945,46 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.d
+    D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
+    the Golden Order.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == diallos @ capital_reached
 = as @ fresh
@@ -818,8 +1016,8 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -865,17 +1063,51 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.d
+    D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
+    the Golden Order.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == diallos @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -890,6 +1122,8 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     after the rest.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
@@ -910,7 +1144,7 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
++ known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
@@ -962,13 +1196,46 @@ known topic fact s0 text lore.peoples.nobles.hoslow
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own.
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.d
+    D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
+    the Golden Order.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == diallos @ festival
 = as @ fresh
@@ -998,8 +1265,8 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -1043,6 +1310,38 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.d
+    D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
+    the Golden Order.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.
 
 == diallos @ lake_no_rune
 = as @ fresh
@@ -1075,8 +1374,8 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
++ known topic rumour s1 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -1118,3 +1417,35 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic fact s1 text lore.figures.the_hold.hewg
+    Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
++ known topic fact s1 text lore.figures.the_hold.hewg#chain
+    Hewg was chained to his forge in the Roundtable Hold, and it was no Tarnished who did it.
++ known topic fact s1 text lore.figures.the_hold.enia
+    Enia is the Roundtable Hold's finger reader, who speaks for the Two Fingers. She has received no Tarnished who came
+    without a Great Rune.
++ known topic fact s1 text lore.figures.the_hold.corhyn
+    Corhyn is a man of the Golden Order, warm and patient, and a teacher of the Erdtree's prayers.
++ known topic fact s1 text lore.figures.the_hold.gideon
+    Gideon Ofnir leads the Roundtable Hold. He gathers word of every corner of the land, and shares it with those who
+    bring him some.
++ known topic fact s1 text lore.figures.the_hold.fia
+    Fia is a companion to the dying, known for holding a weary Tarnished a while. Something is given in it, and
+    something taken.
++ known topic fact s1 text lore.figures.the_hold.d
+    D is the name of the man in gold and silver armour: a strict and earnest hunter of those who live in death, sworn to
+    the Golden Order.
++ known topic fact s1 text lore.figures.the_hold.rogier
+    Rogier is a sorcerer among the Tarnished, good company and curious about everything. He went to Stormveil Castle on
+    a search of his own.
++ known topic rumour s1 text lore.figures.the_hold.rogier#balcony
+    Rogier came back crippled from Stormveil Castle, and keeps to a balcony of the Roundtable Hold.
++ known topic fact s1 text lore.figures.the_hold.nepheli
+    Nepheli Loux is a Tarnished warrior with a pair of axes, steady and sparing of words.
++ known topic fact s1 text lore.figures.the_hold.nepheli#ward
+    Gideon Ofnir took Nepheli Loux in as his daughter.
++ known topic fact s1 text lore.figures.the_hold.twin_maidens
+    The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
+    not speak.
++ known topic fact s1 text lore.figures.the_hold.ensha
+    Ensha is Gideon Ofnir's man, in armour of bone and gold, and has never been known to answer anyone.

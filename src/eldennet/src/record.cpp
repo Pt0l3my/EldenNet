@@ -45,7 +45,7 @@ constexpr std::array<std::string_view, 6> kChanges = {"phase", "gate_opened", "g
 constexpr std::array<std::string_view, 5> kCommands = {"noop", "set_watch_flags", "set_tracked", "resolve_text",
                                                        "resolve_params"};
 
-constexpr std::array<Key, 94> kKeys = {{
+constexpr std::array<Key, 97> kKeys = {{
     {"t", Type::Unsigned},
     {"k", Type::Word, Type::Object, kKinds},
     // header
@@ -77,6 +77,9 @@ constexpr std::array<Key, 94> kKeys = {{
     {"player_set_len", Type::Unsigned},
     {"anticheat", Type::Boolean},
     {"ersc_loaded", Type::Boolean},
+    {"carries_role", Type::Boolean},
+    {"carries_my_world", Type::Boolean},
+    {"carries_lobby", Type::Boolean},
     {"life", Type::Object},
     {"main_player", Type::Boolean},
     {"screen", Type::Word, Type::Object, kScreens},
@@ -264,6 +267,10 @@ std::string snapshot_line(const proto::WorldSnapshot& s, std::uint64_t t) {
   w.number("player_set_len", s.session.player_set_len);
   w.boolean("anticheat", s.session.anticheat);
   w.boolean("ersc_loaded", s.session.ersc_loaded);
+  // Said only where the table does not carry one: left out, it is carried (O230).
+  if (!s.session.carries_role) w.boolean("carries_role", false);
+  if (!s.session.carries_my_world) w.boolean("carries_my_world", false);
+  if (!s.session.carries_lobby) w.boolean("carries_lobby", false);
   w.end_object();
   w.begin_object("life");
   w.boolean("main_player", s.life.main_player);
@@ -563,6 +570,9 @@ bool read_snap(const Json& j, RecordedLine& out) {
     s->session.player_set_len = narrow<std::uint8_t>(unsigned_of(*session, "player_set_len"));
     s->session.anticheat = bool_of(*session, "anticheat");
     s->session.ersc_loaded = bool_of(*session, "ersc_loaded");
+    s->session.carries_role = !session->contains("carries_role") || bool_of(*session, "carries_role");
+    s->session.carries_my_world = !session->contains("carries_my_world") || bool_of(*session, "carries_my_world");
+    s->session.carries_lobby = !session->contains("carries_lobby") || bool_of(*session, "carries_lobby");
   }
   if (const auto life = j.find("life"); life != j.end() && life->is_object()) {
     s->life.main_player = bool_of(*life, "main_player");

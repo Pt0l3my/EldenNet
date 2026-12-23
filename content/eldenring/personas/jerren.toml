@@ -78,6 +78,11 @@ to = "lore.places.caelid.redmane_castle#festival"
 when = ["since('after_festival')"]
 inside = true
 
+[[belongs.tie]]                     # the fighters beside him at the festival (B30)
+to      = "lore.figures.road.jerren"
+when    = ["during('herald')"]
+spoiler = 2
+
 [[stages]]
 id = "at_the_castle"
 when = "true"
@@ -126,7 +131,7 @@ id = "at_the_body"
 when = "flag('jerren.at_the_body')"          # no lead yet (id 0; tracks.md §29): he stands over the sorceress's body
 at = "weeping_peninsula"
 road = "You have left the castle, and hunt a witch."
-where = "in a cellar on the Weeping Peninsula, over a sorceress's body"
+where = "in a cellar under the Witchbane Ruins, on the Weeping Peninsula, over a sorceress's body"
 mood = "grim, watchful"
 journey_title = "Over the body"
 journey = "He stood over the dead body of a sorceress, chained in a cellar on the Weeping Peninsula, and said he did not think her finished."
@@ -136,7 +141,7 @@ id = "hunt_done"
 when = "flag('jerren.hunt_done')"            # no lead yet (id 0; tracks.md §29): the Tarnished fought beside him at the library
 at = "raya_lucaria"
 road = "You have left the castle, and your hunt is over."
-where = "at the door of the academy's great library"
+where = "at the door of the academy's great library, in Raya Lucaria"
 mood = "grateful, hearty"
 journey_title = "The hunt done"
 journey = "After the Tarnished fought beside him against the sorceress at the academy's great library, he stood at its door and gave his thanks."

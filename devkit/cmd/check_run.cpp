@@ -13,6 +13,7 @@
 #include "devkit_cmd.hpp"
 #include "en/dk/install.hpp"
 #include "en/dk/oodle.hpp"
+#include "installed.hpp"
 #include "match.hpp"
 #include "running.hpp"
 #include "say.hpp"
@@ -31,7 +32,6 @@ struct Options {
   std::optional<fs::path> exe;
   std::optional<fs::path> unpacked;
   std::string out;
-  bool ask = false;
   unsigned seconds = 120;
   unsigned wait_seconds = 600;
   unsigned settle_seconds = 30;  // after the game is seen, so that it has its files open
@@ -159,6 +159,7 @@ int run(const Options& o) {
 
 int run_check(int argc, char** argv) {
   Options o;
+  Given given;
   o.threads = usual_threads();
   for (int i = 0; i < argc; ++i) {
     const std::string a = argv[i];
@@ -167,7 +168,9 @@ int run_check(int argc, char** argv) {
       return 0;
     }
     if (a == "--ask") {
-      o.ask = true;
+      given.ask = true;
+    } else if (a == "--installed") {
+      given.installed = true;
     } else if (a == "--out" || a == "--unpacked" || a == "--seconds" || a == "--wait-seconds" || a == "--threads" ||
                a == "--settle-seconds") {
       if (i + 1 >= argc) return usage("an option needs a value");
@@ -184,18 +187,19 @@ int run_check(int argc, char** argv) {
       }
     } else if (a.rfind("--", 0) == 0) {
       return usage("an option it does not know");
-    } else if (!o.exe) {
-      o.exe = fs::path(a);
+    } else if (!given.exe) {
+      given.exe = fs::path(a);
     } else {
       return usage("one executable at a time");
     }
   }
-  if (o.out.empty() || (!o.ask && (!o.exe || !o.unpacked))) {
-    return usage("<exe> and --unpacked, or --ask for what is not given, and --out are needed");
+  if (o.out.empty() || (given.exe && given.installed) || (!given.ask && (given.ways() == 0 || !o.unpacked))) {
+    return usage("<exe> or --installed, and --unpacked, or --ask for what is not given, and --out are needed");
   }
   show_disclosure(stdout);
   keep_log(o.out);
-  if (!o.exe && !(o.exe = asked(ask_executable(), "the game's executable"))) return 2;
+  if (const int none = find_executable(given); none != 0) return none;
+  o.exe = std::move(given.exe);
   if (!o.unpacked && !(o.unpacked = asked(ask_folder(), "the unpacked folder"))) return 2;
   return run(o);
 }

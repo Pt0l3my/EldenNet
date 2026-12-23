@@ -154,10 +154,12 @@ json events_body(const MemoryFacts* f) {
       rows.push_back(json{{"id", std::to_string(rows.size())},
                           {"when", play_clock(e.t_play_ms)},
                           {"who", std::move(who)},
-                          {"what", std::move(what)}});
+                          {"what", std::move(what)},
+                          {"sort", seen_sort(e.kind)}});
     }
   }
-  return json{{"columns", json::array({column("who", "Who"), column("what", "What"), column("when", "Play time")})},
+  return json{{"columns", json::array({column("who", "Who"), column("what", "What"), column("when", "Play time"),
+                                       column("sort", "Sort")})},
               {"rows", std::move(rows)}};
 }
 

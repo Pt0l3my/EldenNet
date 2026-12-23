@@ -43,9 +43,9 @@ bool inside(const fs::path& p) {
   return true;
 }
 
-constexpr std::array<std::string_view, 17> kStepKinds = {
+constexpr std::array<std::string_view, 18> kStepKinds = {
     "open",        "say",    "wait",    "esc",    "skip", "move", "expect", "flags",    "restart",
-    "native_talk", "strike", "ng_plus", "reload", "kill", "load", "choose", "wait_jobs"};
+    "native_talk", "strike", "ng_plus", "reload", "kill", "load", "choose", "wait_jobs", "slay"};
 
 }  // namespace
 
@@ -138,7 +138,7 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
     if (k == kStepKinds.end()) {
       return proto::Unexpected{
           at(t, where + ".do: must be one of open, say, wait, esc, skip, move, expect, flags, restart, native_talk, "
-                        "strike, ng_plus, reload, kill, load, choose, wait_jobs")};
+                        "strike, ng_plus, reload, kill, load, choose, wait_jobs, slay")};
     }
     st.kind = static_cast<EvalStep::Kind>(k - kStepKinds.begin());
     st.text = t["text"].value_or(std::string());
@@ -166,6 +166,9 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
     if (st.kind == EvalStep::Kind::Say && st.text.empty()) return proto::Unexpected{at(t, where + ": say needs a text")};
     st.who = static_cast<std::size_t>(std::max<std::int64_t>(0, t["who"].value_or(std::int64_t{0})));
     if (st.who > s.extras.size()) return proto::Unexpected{at(t, where + ".who: no such extra")};
+    if (st.kind == EvalStep::Kind::Slay && st.who == 0) {
+      return proto::Unexpected{at(t, where + ".who: slay needs an extra, 1 or more")};
+    }
     st.pt = std::max<std::int64_t>(0, t["pt"].value_or(std::int64_t{0}));
     if (st.kind == EvalStep::Kind::Load && st.pt == 0) return proto::Unexpected{at(t, where + ": load needs a pt")};
     st.choice = t["choice"].value_or(std::string());
@@ -303,8 +306,8 @@ class Runner {
       folder_ = std::make_unique<RunFolder>(options_.store_dir);
       new_store();
     }
-    extra_dist_.clear();
-    for (const EvalScenario::Extra& x : s_.extras) extra_dist_.push_back(x.distance_m);
+    extras_.clear();
+    for (const EvalScenario::Extra& x : s_.extras) extras_.push_back(ExtraNow{x.distance_m});
     fresh_core();
     if (s_.flags) {
       auto f = flag_state(*s_.flags);
@@ -351,6 +354,7 @@ class Runner {
     for (const EvalStep& st : s_.steps) {
       run_.step_pt.push_back(static_cast<std::int64_t>(play_ms()));
       if (st.kind == EvalStep::Kind::Restart) {
+        for (ExtraNow& x : extras_) x.hp = 100;
         fresh_core();
         if (auto booted = boot(); !booted.empty()) return proto::Unexpected{std::move(booted)};
         continue;
@@ -558,16 +562,22 @@ class Runner {
     c.bearing_deg = s_.bearing_deg;
     c.hp = proto::Meter{partner_hp_, 100};
     c.on_screen = true;
-    if (strike_ && *strike_ == seq_) c.last_hit_by = kPlayer;
+    const auto struck = [&](std::size_t who) { return strike_ && strike_->first == seq_ && strike_->second == who; };
+    if (struck(0)) c.last_hit_by = kPlayer;
     (void)s.chars.try_push_back(c);
     for (std::size_t i = 0; i < s_.extras.size(); ++i) {
       proto::Chr x;
       x.handle = proto::ChrHandle{0x601 + i};
       x.param = s_.extras[i].param;
-      x.dist_m = extra_dist_[i];
+      x.dist_m = extras_[i].distance_m;
       x.bearing_deg = s_.extras[i].bearing_deg;
-      x.hp = proto::Meter{100, 100};
+      x.hp = proto::Meter{extras_[i].hp, 100};
       x.on_screen = true;
+      if (struck(i + 1)) x.last_hit_by = kPlayer;
+      if (extras_[i].hp == 0) {  // it lies there from then on, felled by the Tarnished
+        x.dead = true;
+        x.felled_by = kPlayer;
+      }
       (void)s.chars.try_push_back(x);
     }
     return s;
@@ -744,7 +754,7 @@ class Runner {
         if (st.who == 0) {
           distance_ = st.distance_m;
         } else {
-          extra_dist_[st.who - 1] = st.distance_m;
+          extras_[st.who - 1].distance_m = st.distance_m;
         }
         return;
       case EvalStep::Kind::NativeTalk:
@@ -752,9 +762,17 @@ class Runner {
         advance(st.ms + 1000);
         talk_until_.reset();
         return;
-      case EvalStep::Kind::Strike:
-        partner_hp_ = partner_hp_ > 10 ? partner_hp_ - 10 : 1;
-        strike_ = seq_ + 1;
+      case EvalStep::Kind::Strike: {  // never to the death; the dead take no more blows
+        std::uint32_t& hp = st.who == 0 ? partner_hp_ : extras_[st.who - 1].hp;
+        if (hp == 0) return;
+        hp = hp > 10 ? hp - 10 : 1;
+        strike_ = {seq_ + 1, st.who};
+        advance(1000);
+        return;
+      }
+      case EvalStep::Kind::Slay:
+        extras_[st.who - 1].hp = 0;
+        strike_ = {seq_ + 1, st.who};
         advance(1000);
         return;
       case EvalStep::Kind::NgPlus:
@@ -925,9 +943,13 @@ class Runner {
   Mono t_base_ = 0;
   std::uint8_t ng_ = 0;
   std::optional<Mono> talk_until_;      // a native talk with the partner until then
-  std::optional<std::uint64_t> strike_;  // the snapshot on which the Tarnished's blow lands
+  std::optional<std::pair<std::uint64_t, std::size_t>> strike_;  // the snapshot the Tarnished's blow lands on, and on whom
   std::uint32_t partner_hp_ = 100;
-  std::vector<float> extra_dist_;
+  struct ExtraNow {
+    float distance_m = 0;
+    std::uint32_t hp = 100;
+  };
+  std::vector<ExtraNow> extras_;  // the extras as the steps have left them, alive again after a restart
 };
 
 }  // namespace

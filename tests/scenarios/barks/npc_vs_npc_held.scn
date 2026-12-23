@@ -1,0 +1,34 @@
+# Two sides of NPCs at blows (NPC §9.6's npc_vs_npc), in the core mode, before S7 has checked who struck an NPC last: no
+# fight between them is told, no fall is laid at anybody's door, and neither side has a word to say of it. The
+# Tarnished stands by, well within hearing. Then the Tarnished strikes the same soldier, and that fight is told and
+# spoken of as any other, so the quiet before it was the pair's own. Our own camp and numbers.
+route npc-vs-npc-held
+mode core
+seeds 5
+step 250
+end 40000
+card godrick_soldier verified
+card godrick_soldier scripted=none
+off idle
+off greet_npc
+
+at 0     spawn player hp=1000/1000 pos=0,0,0
+at 0     place 61001
+at 0     spawn soldier card=godrick_soldier team=6 pos=0,0,10 hp=500/500
+at 0     spawn mate card=godrick_soldier team=6 pos=3,0,10 hp=500/500
+at 0     spawn stranger team=1 param=900001 pos=0,0,8 hp=60/60
+at 3000  hit stranger -> soldier dmg=20
+at 3500  hit soldier -> stranger dmg=20
+at 5000  hit stranger -> soldier dmg=200
+at 5500  hit soldier -> stranger dmg=20
+at 7000  kill stranger by=soldier
+at 25000 hit player -> soldier dmg=10
+
+expect no Engaged subject=soldier within 0..24000
+expect no Engaged subject=stranger
+expect no Struck subject=stranger object=soldier
+expect no FoeKilled
+expect no line within 0..24000
+expect no line speaker=stranger
+expect event Engaged subject=soldier via=Hit within 25000..26000
+expect line trigger=engaged speaker=soldier within 25000..27000

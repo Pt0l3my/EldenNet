@@ -67,6 +67,9 @@ news = "close"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 kinds  = ["tarnished", "guided"]
+[[belongs.also]]                    # one of the Hold's own (B29)
+faction = "roundtable"
+when    = ["true"]
 
 [[belongs.tie]]                     # her side, which she makes no secret of from her farewell on (P11, correcting §10)
 to      = "lore.beasts.the_dead.risen#live_in_death"
@@ -141,10 +144,10 @@ when = "flag('fia.at_roots')"       # no lead yet (id 0; tracks.md §10)
 hears = "none"                      # far under the earth; no word comes to the roots; later stages inherit it (W1 §1)
 at = "depths"
 road = "You keep beside the dead prince where he lies among the great roots."
-where = "among the great roots, beside the dead prince"
+where = "among the great roots of the Deeproot Depths, beside the dead prince"
 mood = "devoted, serene"
 journey_title = "At the roots"
-journey = "She had come down to the roots where the dead prince lay, meaning to lie beside him, and asked the Tarnished for death's brand."
+journey = "She had come down to the roots where Godwyn, the dead prince, lay, meaning to lie beside him, and asked the Tarnished for death's brand."
 
 [[stages]]
 id = "asleep"
@@ -152,6 +155,6 @@ when = "flag('fia.asleep')"         # no lead yet (id 0): seen, never met (track
 chat = "refuse"
 journey_on = "seen"
 road = "You lie asleep beside the dead prince."
-where = "asleep beside the dead prince among the roots"
+where = "asleep beside the dead prince among the roots of the Deeproot Depths"
 journey_title = "The long sleep"
 journey = "Given the brand, she lay down beside the dead prince and slept."

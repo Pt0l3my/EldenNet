@@ -1,6 +1,10 @@
 # en-llm: the model client, job slots and decision calls (ARCH §11, §11.8).
 file(GLOB EN_LLM_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
-add_library(en_llm STATIC ${EN_LLM_SOURCES})
+# The shipped presets (ARCH §11.4), built in: shipped_models().
+set(_en_presets ${CMAKE_CURRENT_BINARY_DIR}/shipped_models.cpp)
+en_embed_files(${_en_presets} INCLUDE en/llm/config.hpp NAMESPACE en::llm TYPE ShippedFile FUNCTION shipped_preset_files
+  FILES ${PROJECT_SOURCE_DIR}/content/eldenring/models.toml)
+add_library(en_llm STATIC ${EN_LLM_SOURCES} ${_en_presets})
 en_dll_module(en_llm)
 target_include_directories(en_llm PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(en_llm PUBLIC en_proto en_third_party)

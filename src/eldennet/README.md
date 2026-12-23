@@ -77,6 +77,26 @@ T1 then runs, each state logged and written to the watch block for the launcher'
 13. **Ready**: DataReady went to the core on C2; another module exporting `eldennet_instance_marker` is logged as a
     second copy that idles (the toast comes with GraceUI, ARCH §1.6). T1 ends.
 
+### With no game (O76; proposal 0014 §4)
+
+The dashboard's program loads the same DLL to show EldenNet's pages in the browser while the game is closed. It exports
+one struct, `eldennet_off_game` (en-proto's `offgame.hpp`), which T1 looks for in the process's own executable right
+after Pin; the game's executable exports no such name, so nothing else can take this path. Then:
+
+1. **Safety**: the anti-cheat check as above. The log is a file of its own, `logs\dashboard.log`, so that the last
+   session's stays as the game left it. No watch block, no crash filter, no watcher program.
+2. **Settings**, as above; `enabled = false` does not end it, since turning EldenNet on again is what the player may
+   have come for.
+3. T6, T10 and T11 start, then T7 to T9 as in the game. The core's first input is `CoreInput::OffGame`: it asks no
+   model for anything, says nothing and writes nothing. The store lists the account's saved characters (`saved
+   characters=… ready=…`) and the one played last is opened for reading alone (`browse slot=…`, `store_open`).
+4. **Connect** to the GraceUI the program loaded: the browser's view alone, with no F11 view, no Mark and none of the
+   conversation's surfaces (`connect … path=off_game`), whatever `overlay.connect` says.
+
+The struct holds the answer for the program: `Open`, or `Failed` with the reason (another release's program, anti-cheat,
+no data folder, no GraceUI). When the program sets `stop`, the file read is closed, and once T11 has written every
+setting, or two seconds later, the answer is `Stopped` and the program may end the process.
+
 The watch block's states for this start, `reader` and `first_reading`, were appended to en-proto's list; `register`
 and `first_tick` keep their numbers there for the game's task, which nothing enters now (R1, retired 2026-11-22,
 O106).
@@ -122,13 +142,16 @@ spikes.
   recorded), hands each change and each of Augur's events of
   the step to the F11 view's rings, and notes a stall (a running task with no snapshot for 5 s; WHY§175). A probe build honours the launcher's
   crash request (S0-D's `s0d-crash`) on this thread.
-- **T10, the watcher** (`watcher.cpp`), repeats the anti-cheat module check every 60 s and notes `ersc.dll` (C14). From
-  T1's read on it watches the overrides folder, and all below it, by Windows' change signal, and the data folder for one
-  made, renamed or deleted later. Half a second after the last change, 5 s after the first at most (`settle.hpp`), it
-  reads the whole folder as T1 did and, where it differs, makes the content's parts (en-core's `content_again.hpp`;
-  `content_again files=… refused=… ok=… ms=…`). T6 takes the newest once no conversation is open and no write of the
-  editor's is on its way (`content_load why=files … held=…`), `held` counting the player's own files refused as they
-  stand, whose versions before stay in use (NPC §4.7). `config\` is read at the start alone.
+- **T10, the watcher** (`watcher.cpp`), repeats the anti-cheat module check and looks for `ersc.dll` (C14), every 5 s
+  in the first two minutes, while other mods are still being loaded, then every 60 s. What it has seen once it never
+  forgets, and a list of modules Windows would not give counts as no answer: at the start EldenNet then stays off
+  (`safety modules=0`), and later the next look asks again. From T1's read on it watches the overrides folder, and all
+  below it, by Windows' change signal, and the data folder for one made, renamed or deleted later. Half a second after
+  the last change, 5 s after the first at most (`settle.hpp`), it reads the whole folder as T1 did and, where it
+  differs, makes the content's parts (en-core's `content_again.hpp`; `content_again files=… refused=… ok=… ms=…`). T6
+  takes the newest once no conversation is open and no write of the editor's is on its way (`content_load why=files …
+  held=…`), `held` counting the player's own files refused as they stand, whose versions before stay in use (NPC §4.7).
+  `config\` is read at the start alone.
 - **Own-initiative lines** (v0.4 slice 3): T2's `push_render` publishes each render feed into a triple buffer
   (en_shell's `Latest`, C3), which T6 takes each wake and hands, with whether the newest snapshot's camera group reads,
   to the surfaces (`overlay_show`), which draw the model's barks in the feed and as labels and answer `BarkShown` and
@@ -155,8 +178,8 @@ After each wake, once T1 has published the connection:
   pause badge**, "EldenNet paused (multiplayer)", likewise under key 2, withdrawn by an empty text. Each is logged
   (`notice what=banner|badge … status=…`).
 - **The world-state claims** (GraceUI D78), sent when they change (`world flags=…`): the title and loading from the
-  core's phase, multiplayer from the badge or the gate's session reasons, the anti-cheat from C14; danger and a game
-  menu are v0.1's stand-ins (en-overlay's `world.hpp`).
+  core's phase, multiplayer from the badge or the gate's session reasons, the anti-cheat from C14, danger from the
+  core (`Conversation::danger`); a game menu is a stand-in (en-overlay's `world.hpp`).
 - **The Mark** (O90): GraceUI's hotkey `mark` on Pause, registered when the launcher's console holds Pause (or at
   connect with `debug.panel`), then, once it is bound, the watch block's ring asked for (`marks source=asked`, then
   `source=eldennet` once the launcher has let its key go and handed it over; with no console, at once). Each press is
@@ -183,7 +206,8 @@ After each wake, once T1 has published the connection:
   every other key and table kept, comments not; a file the parse refuses is never written over) and writes it beside
   and renames it over (`settings_write ok=… keys=… why=…`). T6 does no file work for the pages.
 - **The AI pages** (`ai.cpp`; PAGES §4.6.2, ARCH §11): T1, on the main path after Safety, reads `providers.toml` and
-  `secrets.toml` from the config folder, `models.toml` from `content\eldenring\` beside the DLL, and makes en-llm's
+  `secrets.toml` from the config folder, the presets from a `models.toml` in `content\eldenring\` beside the DLL or,
+  without one, those built in (en-llm's `shipped_models()`; `models=` says which, 1 for the file), and makes en-llm's
   WinHTTP transport (the system's `winhttp.dll` by its full path); `ai_files providers=… models=… secrets=…
   transport=…`. T6 parses them with en-llm (`ai_config result=ready|missing|refused …`, a refusal by its file and line
   alone with the refusal's kind, `why=credentials|query|plain_public|plain_cloud|plain_key|scheme|other`, never its

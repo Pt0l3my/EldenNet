@@ -149,6 +149,37 @@ struct Field {
 
 }  // namespace
 
+TEST_CASE("core: a fight is over once the last foe has fallen, or is gone from the world, as when it was let go") {
+  Field f;
+  f.start(camp_content());
+  const auto fight = [&f] {
+    f.chars.assign(1, soldier(kSoldier, {6, 0, 0}, 500));
+    f.snaps(2);
+    f.strike(kSoldier, 40);
+    f.snaps(2);
+    REQUIRE(f.core.conversation().danger());
+  };
+  SUBCASE("felled, and lying there") {
+    fight();
+    f.strike(kSoldier, 460);
+    f.chars[0].dead = true;
+    f.snaps(8);
+    CHECK_FALSE(f.core.conversation().danger());
+  }
+  SUBCASE("gone without a word") {
+    fight();
+    f.chars.clear();
+    f.snaps(80);
+    CHECK_FALSE(f.core.conversation().danger());
+  }
+  SUBCASE("a friend by then") {
+    fight();
+    f.chars[0].team = kFriendly;
+    f.snaps(8);
+    CHECK_FALSE(f.core.conversation().danger());
+  }
+}
+
 TEST_CASE("core barks: a struck soldier's engaged line, in the model, shown, and heard as a K NpcSaid") {
   Field f;
   f.start(camp_content());
@@ -893,6 +924,7 @@ TEST_CASE("core call-out: the hint, the box, one call on bark_live, and the sold
     for (const proto::Part& p : m.parts) prompt += p.text;
   }
   CHECK(prompt.find("calls out to the speaker: \"Who holds this gate?\"") != std::string::npos);
+  CHECK(prompt.find("it may be \"Tarnished\"") != std::string::npos);  // the first of three calls
   CHECK(prompt.find("The Tarnished is the speaker's foe") != std::string::npos);
   CHECK(prompt.find("of at most 12 words") != std::string::npos);
   CHECK(prompt.find("{{") == std::string::npos);
@@ -929,6 +961,30 @@ TEST_CASE("core call-out: the hint, the box, one call on bark_live, and the sold
     for (const proto::Part& p : m.parts) again += p.text;
   }
   CHECK(again.find("- \"No gate opens for you, Tarnished.\"") != std::string::npos);
+  CHECK(again.find("The speaker says \"you\" to them.") != std::string::npos);
+  CHECK(again.find("it may be \"Tarnished\"") == std::string::npos);
+}
+
+TEST_CASE("core call-out: two soldiers never give the same answer word for word") {
+  Sentry f;
+  const auto ask = [&](std::string line, std::string reply) {
+    (void)f.key();
+    REQUIRE(f.ui.chat.view == proto::BoxView::Open);
+    (void)f.submit(std::move(line));
+    f.answer(std::move(reply));
+    f.go(2);
+    return f.shown().back();
+  };
+  CHECK(ask("Who holds this gate?", "Long enough to know you will not pass.") ==
+        "Long enough to know you will not pass.");
+  // Another stands there now, who never said it.
+  f.chars.back() = soldier(kOther, {14, 0, 0}, 500);
+  f.chars.back().bearing_deg = 5.0f;
+  f.go(16);
+  REQUIRE(f.ui.hint);
+  CHECK(f.ui.hint->target == proto::ChrHandle{kOther});
+  CHECK(f.seed(ask("And you, how long?", "Long enough to know you will not pass!")));
+  CHECK(ask("How long, I said?", "Since my hair was dark.") == "Since my hair was dark.");
 }
 
 TEST_CASE("core call-out: silence, a failure, a refused line, a late one and no model give a written line") {

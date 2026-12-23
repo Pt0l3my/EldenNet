@@ -91,7 +91,10 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::GripNode, "throw_state", Kind::Int, kCombat, false},
     {Cls::SaveData, "play_time", Kind::Int, kPlayer, false},
     {Cls::SaveData, "death_count", Kind::Int, kPlayer, false},
-    {Cls::SaveData, "ng_level", Kind::Int, kPlayer, false},
+    // How many times the game was finished with this character. Where the layout lacks it, every journey reads as the
+    // first: right for a character on its first, and a later one would keep the one before's memories and stages. So a
+    // development build does without it and a release doesn't (release_must).
+    {Cls::SaveData, "ng_level", Kind::Int, kPlayer, true},
     {Cls::SaveData, "boss_fight", Kind::Int, kPlayer, true},
     {Cls::SaveData, "player_data", Kind::Ptr, kPlayer, false},
     {Cls::SaveData, "settings", Kind::Ptr, kUi, true},
@@ -111,7 +114,7 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::FieldArea, "place_id", Kind::Int, kPlace, false},
     {Cls::Session, "lobby_state", Kind::Int, kSession, false},
     {Cls::Hud, "hud_state", Kind::Int, kUi, false},
-    {Cls::Hud, "banner_id", Kind::Int, kUi, false},
+    {Cls::Hud, "banner_id", Kind::Int, kUi, true},  // without it no banner is known: nothing waits for one to pass
     {Cls::Hud, "boss_bars", Kind::Array, kUi, false},
     {Cls::BossBar, "handle", Kind::Int, kUi, false},
     {Cls::BossBar, "name_id", Kind::Int, kUi, false},
@@ -287,6 +290,7 @@ bool is_int(FieldType t) {
 const ItemInfo& info(Item item) noexcept { return kItems[index(item)]; }
 std::string_view label(Cls c) noexcept { return kClasses[static_cast<std::size_t>(c)]; }
 const FieldSpec& spec(Fld f) noexcept { return kFields[index(f)]; }
+bool release_must(Fld f) noexcept { return f == Fld::NgLevel; }
 const EnumSpec& spec(Enum e) noexcept { return kEnums[static_cast<std::size_t>(e)]; }
 
 std::optional<Cls> class_of(Item item) noexcept {

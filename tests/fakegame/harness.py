@@ -1072,6 +1072,31 @@ case("launcher-eldennet-online", LGAME + ["--dll", "{eldennetdll}"] + game("--on
                       any_line(r, "ELDENNET", "change", what="badge", to="up") +
                       want(r, "LAUNCHER", "end", kind="clean")),
      what="the gate: open in a solo world, closed with the badge up when the session turns online")
+
+def check_coopmod(at_start):
+    """A co-op mod's module in a solo world (O230): seen, and the gate never opens, though the player is alone."""
+    def check(r):
+        failures = check_lines(("ELDENNET", "safety", {"anticheat": 0, "ersc": 1 if at_start else 0}),
+                               ("ELDENNET", "init", {"state": "ready"}),
+                               ("LAUNCHER", "end", {"kind": "clean"}))(r)
+        failures += any_line(r, "ELDENNET", "change", what="phase", to="in_world")
+        failures += any_line(r, "ELDENNET", "status", why="coop_mod", gate=0, dormant=1, badge=0)
+        if not at_start:
+            failures += any_line(r, "ELDENNET", "ersc", loaded=1)
+        opened = [e for e in r.events("ELDENNET", "change") if e.get("what") == "gate_opened"]
+        return failures + (["the gate opened beside a co-op mod"] if opened else []) + en_log_is_clean(r)
+    return check
+
+
+case("launcher-eldennet-coopmod", LGAME + ["--also", "{ersc}", "--dll", "{eldennetdll}"] + game(frames=900),
+     program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=dict(EN_ENV, VEHPROBE_MODE="off"), timeout=180,
+     prepare=install_eldennet(copies=(("ersc.dll", "vehprobe"),)), check=check_coopmod(True),
+     what="a co-op mod loaded before EldenNet (a module named ersc.dll): the start's own look finds it, no gate opens")
+case("launcher-eldennet-coopmod-late", LGAME + ["--dll", "{eldennetdll}"] +
+     game("--load", "window:{ersc}", frames=900),
+     program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=dict(EN_ENV, VEHPROBE_MODE="off"), timeout=180,
+     prepare=install_eldennet(copies=(("ersc.dll", "vehprobe"),)), check=check_coopmod(False),
+     what="a co-op mod loaded after EldenNet's start: the watcher's first look finds it before the gate's hold is over")
 case("launcher-eldennet-gate", LGAME + ["--dll", "{eldennetdll}", "--console"] + game(frames=420),
      program="{launcher}", needs=EN_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=180,
      prepare=install_eldennet(gal_change=unknown_build_for_dll),
@@ -1573,6 +1598,26 @@ def install_graceui(paths):
     paths["gracedll"] = os.path.join(folder, "graceui.dll")
 
 
+GRACE_OLD = "0.2.1"
+
+
+def install_old_graceui(paths):
+    """An invented older GraceUI beside the fake game, with settings of the player's and a file of somebody else's, for
+    the launcher to replace by the test build's (graceui_install.hpp)."""
+    folder = os.path.join(paths["gamedir"], "GraceUI")
+    os.makedirs(os.path.join(folder, "user"))
+    old = b"an older GraceUI, not a DLL"
+    for name, data in (("graceui.dll", old), ("gone.txt", old), ("mine.txt", b"theirs"),
+                       (os.path.join("user", "kept.txt"), b"theirs")):
+        with open(os.path.join(folder, name), "wb") as f:
+            f.write(data)
+    with open(os.path.join(folder, "graceui.toml"), "w", encoding="utf-8") as f:
+        f.write('graceui = "%s"\nabi = [1, 0]\n[files]\n' % GRACE_OLD)
+        for name in ("gone.txt", "graceui.dll"):
+            f.write('"%s" = { size = %d, sha256 = "%s" }\n' % (name, len(old), hashlib.sha256(old).hexdigest()))
+    paths["carried"] = os.path.dirname(paths["graceui"])
+
+
 def any_line_kv(result, source, event, kv):
     """any_line, with the values in a dictionary: for a key named as one of its parameters (`source`)."""
     for e in result.events(source, event):
@@ -1646,6 +1691,22 @@ def check_graceui_main(r):
             (["%d Marks for one press" % len(r.events("ELDENNET", "mark"))]
              if len([e for e in r.events("ELDENNET", "mark") if "n" in e]) != 1 else []) +
             en_log_is_clean(r))
+
+
+def check_graceui_carried(r):
+    version, abi = graceui_version(r)
+    game_dir, failures = r.paths["gamedir"], []
+    folder, aside = os.path.join(game_dir, "GraceUI"), os.path.join(game_dir, "GraceUI.eldennet-old")
+    for path, there in ((os.path.join(folder, "user", "kept.txt"), True), (os.path.join(aside, "mine.txt"), True),
+                        (os.path.join(folder, "gone.txt"), False), (os.path.join(aside, "graceui.dll"), False),
+                        (os.path.join(game_dir, "GraceUI.eldennet-new"), False)):
+        need(os.path.exists(path) == there, "%s is %s" % (os.path.relpath(path, game_dir),
+                                                         "missing" if there else "still there"), failures)
+    return failures + check_lines(
+        ("LAUNCHER", "graceui", {"step": "updated", "from": GRACE_OLD, "to": version, "aside": 1, "at": "none"}),
+        ("LAUNCHER", "preflight", {"graceui": "ok", "version": version, "abi": abi}),
+        ("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "graceui": version}),
+        ("LAUNCHER", "end", {"kind": "clean"}))(r)
 
 
 def check_graceui_before(r):
@@ -2118,10 +2179,10 @@ WORKSHOP_GATE = ("Workshop shows EldenNet's raw workings: the text sent to the m
 
 # First light, the first-run setup (PAGES §4.6.10; GraceUI D278's flow; en-overlay's setup.hpp), on a PC with neither a
 # providers file nor the mark in settings.toml: at the title EldenNet's invitation is posted once, and F5 opens GraceUI's
-# menu on the setup instead of Home. F5 closes it, and the browser walks the setup as a player would: Next and Next, Next
-# refused in words on the provider's step, the three steps that may wait skipped, Finish; the mark is in settings.toml,
-# the player's own keys kept, and the setup asks no more. (The browser comes once the menu is closed: GraceUI 0.2.145
-# gives a view that watches a topic the menu watches already nothing until the topic changes; told to GraceUI in K386.)
+# menu on the setup instead of Home. A browser opens the same page beside it, is given where the setup stands at once
+# (GraceUI D392), and walks it as a player would: Next and Next, Next refused in words on the provider's step, the three
+# steps that may wait skipped, Finish; the mark is in settings.toml, the player's own keys kept, and the setup asks no
+# more. F5 closes the menu.
 SETUP_KEYS = "700:f5,960:f5"
 SETUP_REPORTS = "360,660,840,1080"
 SETUP_WALK = (("notices", "next"), ("status", "next"), ("provider", "next"), ("provider", "skip"), ("selftest", "skip"),
@@ -2129,8 +2190,8 @@ SETUP_WALK = (("notices", "next"), ("status", "next"), ("provider", "next"), ("p
 
 
 def browse_setup(paths, out):
-    """The browser's part: once the fake game's reports show the menu open on the setup and then closed, the flow walked
-    to its end, each answer and the state after it kept in `out`."""
+    """The browser's part: once a report of the fake game's shows the menu open on the setup, the flow walked to its end
+    beside it, each answer and the state after it kept in `out`."""
     deadline = time.monotonic() + 120
     port = None
     while time.monotonic() < deadline and port is None:
@@ -2139,16 +2200,15 @@ def browse_setup(paths, out):
                 text = f.read()
         except OSError:
             text = ""
-        for line in text.partition("menu_page=setup")[2].splitlines()[1:]:
-            if "menu_open=0" not in line:
-                continue
-            m = re.search(r"^FAKEGAME grace .* server=1 port=([0-9]+) spaces=([1-9])", line)
+        for line in text.splitlines():
+            m = re.search(r"^FAKEGAME grace .* menu_open=1 menu_page=setup .* server=1 port=([0-9]+) spaces=([1-9])",
+                          line)
             if m:
                 port = int(m.group(1))
         if port is None:
             time.sleep(0.25)
     if port is None:
-        out["error"] = "no report showed the menu on the setup and then closed, with the server running"
+        out["error"] = "no report showed the menu open on the setup, with the server running"
         return
     view = None
     try:
@@ -4064,6 +4124,84 @@ case("launcher-eldennet-graceui-store", LGAME + ["--dll", "{eldennetdll}", "--co
           "reply written to it as they show; no account, file or chat in the log")
 
 
+# The dashboard with the game closed (O76; proposal 0014): the store case's session, and once the game has ended a program
+# of the tests' own in the place of the dashboard's (off_game_host.cpp), which loads GraceUI and the same DLL over the
+# same %APPDATA%. EldenNet starts with no gate and no reader, finds the account and its one saved character, opens the
+# file for reading alone, puts its pages with GraceUI for the browser, and stops when asked; its log is a file of its
+# own. Every file the game left, the write-ahead log of the session that never closed its store among them, is byte for
+# byte and time for time what it was; a log's index (-shm) is SQLite's scratch, which a reader makes again. A program of
+# another release, and one with no GraceUI, are each told why the dashboard does not open.
+def files_state(folder):
+    out = {}
+    for at, _, names in os.walk(folder):
+        for n in names:
+            if n.endswith("-shm"):
+                continue
+            path = os.path.join(at, n)
+            with open(path, "rb") as f:
+                out[os.path.relpath(path, folder)] = (os.stat(path).st_mtime_ns, hashlib.sha256(f.read()).hexdigest())
+    return out
+
+
+def off_game(r, *more):
+    """The program's exit code and lines, with those of EldenNet's dashboard log (both parsed as a session's are)."""
+    log = os.path.join(r.paths["appdata"], "EldenNet", "logs", "dashboard.log")
+    at = os.path.getsize(log) if os.path.exists(log) else 0
+    argv = [r.paths["off_game_host"], "--dll", r.as_win(r.paths["eldennetdll"])] + list(more)
+    code, out, err, killed = launch(r.args, argv, r.env, 100, None, False, None, None)
+    text = ""
+    if os.path.exists(log):
+        with open(log, encoding="utf-8", errors="replace") as f:
+            f.seek(at)
+            text = f.read()
+    return Result(code, out, err, killed, text)
+
+
+def check_off_game(r):
+    failures = check_store_open(r)
+    # The build the dashboard names as the one last played is this word of the game's log (saved.hpp's last_game).
+    failures += any_line_kv(r, "ELDENNET", "gate", {"result": "passed", "game": "3.14.15.0"})
+    data = os.path.join(r.paths["appdata"], "EldenNet")
+    game_log = os.path.join(data, "logs", "eldennet.log")
+    before, log_before = files_state(os.path.join(data, "saves")), os.path.getsize(game_log)
+    need(any(n.endswith(".sqlite") for n in before), "no saved file to look at: %s" % sorted(before), failures)
+    d = off_game(r, "--grace", r.as_win(r.paths["graceui"]), "--seconds", "4")
+    need(d.code == 0 and not d.killed, "the dashboard's program: exit %s, %s" % (d.code, d.out[-600:]), failures)
+    failures += check_lines(("ELDENNET", "safety", {"off_game": 1, "anticheat": 0, "logging": 1}),
+                            ("ELDENNET", "account", {"why": "newest", "folders": 2}),
+                            ("ELDENNET", "saved", {"characters": 1, "ready": 1}),
+                            ("ELDENNET", "browse", {"slot": 2}),
+                            ("ELDENNET", "store_open", {"rollback": "clean", "journey": 1, "created": 0, "closed": 0,
+                                                        "restored_backup": 0, "migrated": 0}),
+                            ("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "path": "off_game", "mark": 0}),
+                            ("ELDENNET", "content_load", {"ok": 1}))(d)
+    failures += any_line(d, "ELDENNET", "off_game", state="open")
+    failures += any_line(d, "ELDENNET", "off_game", state="stopping")
+    for never in ("gate", "discovery", "reader", "commit", "store_failed", "store_tripped", "banner"):
+        need(not d.events("ELDENNET", never), "off game the log has %s" % d.events("ELDENNET", never), failures)
+    need(files_state(os.path.join(data, "saves")) == before, "the look changed a saved file", failures)
+    for why, more in (("version", ("--version", "2")), ("graceui", ())):
+        n = off_game(r, *more)
+        need(n.code == 3 and "failed why=%s" % why in n.out, "wanted a refusal for %s: exit %s, %s" %
+             (why, n.code, n.out[-400:]), failures)
+        failures += any_line(n, "ELDENNET", "off_game", state="failed", why=why)
+        failures += store_log_is_clean(n)
+    need(files_state(os.path.join(data, "saves")) == before, "a refused start changed a saved file", failures)
+    need(os.path.getsize(game_log) == log_before, "the dashboard wrote to the game's log", failures)
+    return failures + store_log_is_clean(d)
+
+
+case("launcher-eldennet-graceui-off-game", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--press-keys", TALK_KEYS,
+          "--type-at", "1560:" + TALK_TYPED, "--grace-report", TALK_REPORTS, frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "off_game_host"), toolchains=("clang-cl",),
+     env=STORE_ENV, timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_store([TALK_REPLY])), check=check_off_game,
+     what="The dashboard with the game closed: after a session with a conversation, a program with no game loads "
+          "GraceUI and the DLL; the saved character is opened for reading alone, the pages are with GraceUI, the "
+          "program ends when asked, and no saved file has changed")
+
+
 # Two sessions of the same save: the first's conversation, then a second session an hour and a bit in, its file found
 # again (not made), the first conversation closed by the open's recovery (the game left with it open), and the second
 # conversation's prompt holding the first's lines (block 6a, the previous conversation's tail): memory across sessions.
@@ -4310,8 +4448,36 @@ case("launcher-eldennet-graceui-talk-chord", LGAME + ["--dll", "{eldennetdll}", 
      what="The talk hotkey's pad chord through GraceUI's test build: D-pad Up then View read through its XInput filter "
           "opens the chat box with no key pressed, the game seeing the anchor and never View; a line typed and sent, "
           "none of it the game's, and Esc closing the box")
-# Danger closes the box (GraceUI's invariant 9, D78): EldenNet is the world-state provider, and in v0.1 claims danger
-# while the player is locked on to a target (en-overlay's world.hpp), which its conversation's own rules (en-core's
+# A blow closes the menu (GraceUI's invariant 9, D78; en-core's Conversation::danger): the menu open in the world on F5,
+# the player struck at the world's second 17 (frame 1061), with no lock-on, no boss and no fight read; EldenNet claims
+# danger for three seconds after the health was lost, GraceUI closes the menu at once, F5 during them opens nothing, and
+# F5 after them opens it again.
+BLOW_KEYS = "900:f5,1130:f5,1330:f5,1420:f5"
+BLOW_REPORTS = "860,1040,1110,1170,1310,1390,1470"
+
+
+def check_menu_blow(r):
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    failures += want_grace(r, 860, menu_open=0, world="0x0")
+    failures += want_grace(r, 1040, menu_open=1, world="0x0")  # open: a calm world
+    failures += any_line(r, "ELDENNET", "world", flags="0x1", status=0)
+    failures += want_grace(r, 1110, menu_open=0, world="0x1", close_reason=3)  # struck: closed for danger
+    failures += want_grace(r, 1170, menu_open=0, world="0x1")  # F5 at 1130: not now
+    failures += want_grace(r, 1310, menu_open=0, world="0x0")  # the three seconds over
+    failures += want_grace(r, 1390, menu_open=1) + want_grace(r, 1470, menu_open=0)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-menu-blow", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", BLOW_KEYS, "--hit-at-s", "17", "--grace-report", BLOW_REPORTS,
+          frames=1540),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_menu_blow,
+     what="A blow closes GraceUI's menu: the player's health drops while the menu is open in the world, EldenNet claims "
+          "danger for three seconds, the menu closes at once and opens again only after them")
+# Danger closes the box (GraceUI's invariant 9, D78): EldenNet is the world-state provider, and claims danger
+# while the player is locked on to a target (en-core's Conversation::danger), which its conversation's own rules (en-core's
 # safe_context) do not count, so that the box is closed by GraceUI alone: the holder ended with GRACEUI_CLOSED_DANGER,
 # which EldenNet takes as input lost, its draft kept (NPC §5.4). The box opened, "abc" typed, the lock-on from frame
 # 1700 to 1900; T during it (1800) reopens the box in the core, whose rules see no danger, and GraceUI answers not now
@@ -5534,6 +5700,13 @@ case("launcher-eldennet-graceui", LGAME + ["--dll", "{eldennetdll}", "--console"
           "pre-flight, the connect on T1, the F11 view on Dear ImGui's core shown and hidden through GraceUI's hotkey "
           "and drawn on the game's frame, the world-state provider, and the Mark on GraceUI's hotkey once the "
           "launcher's console hands its ring over")
+case("launcher-eldennet-graceui-carried", LGAME + ["--dll", "{eldennetdll}", "--carried", "{carried}"] +
+     game("--d3d12", frames=420),
+     program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=200,
+     prepare=install_eldennet(EN_PANEL, then=install_old_graceui),
+     check=check_graceui_carried,
+     what="An older GraceUI in the game's folder: the launcher puts the one EldenNet carries in its place, with the "
+          "player's settings brought across and somebody's file kept beside it, then checks it, and EldenNet connects")
 case("launcher-eldennet-graceui-events", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--press-f11-at", "720,840", "--grace-report", "660,780,900", "--grace-probe", VIEW_PROBE,
           "--grace-probe", WORLD_PROBE, "--grace-probe", LIFE_PROBE, frames=960),
@@ -9854,7 +10027,7 @@ case("launcher-eldennet-read-foes-held", LBASE + ["--no-steam-check", "--game", 
           "--paint-window", "--window-under", "500,501",
           "--system-on-file", "{appdata}\\EldenNet\\probe\\shots\\shot-*.jpg",
           "--close-window-at", "4680", frames=4800),
-     program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
+     program="{launcher}", needs=EN_PICTURE_NEEDS, toolchains=("clang-cl",), env=EN_ENV, timeout=240,
      # The fake game's world begins twelve seconds in. Its first bar names a character from the world's 15th second
      # to its 25th, from the 35th to the 45th and from the 55th to the 60th; its one watched flag is set in the 20th
      # and cleared in the 40th (the round first answers the flags about eight seconds into the world, and a first
@@ -10859,7 +11032,8 @@ def probe_exe(args, c, env):
     truth = describe_truth(args, env)
     leads = read_leads(args.set_paths["leads"])
     as_win = lambda p: windows_path(p, args.native)
-    out = os.path.join(args.work, "derive-%s.json" % args.toolchain)
+    # Each case's own file: two of them may run side by side in one work folder.
+    out = os.path.join(args.work, "derive-%s-%s.json" % (args.toolchain, c.name))
     base = ["probe-exe", as_win(args.exe), "--derive", "--out", as_win(out)]
     if c.name == "probe-exe":
         code, stdout, stderr = run_engine(args, env, base + ["--leads", as_win(args.set_paths["leads"])])
@@ -10874,7 +11048,7 @@ def probe_exe(args, c, env):
         return failures, stdout + stderr
     if c.name == "probe-exe-slots":
         # The leads without the decoys, and the AOB statics' slots as an in-game round finds them.
-        clean = os.path.join(args.work, "derive-leads-clean.toml")
+        clean = os.path.join(args.work, "derive-leads-clean-%s.toml" % args.toolchain)
         with open(args.set_paths["leads"]) as f:
             text = "".join(l for l in f if not re.match(r"^(duplicata|strayling|rockbound) ", l))
         with open(clean, "w") as f:

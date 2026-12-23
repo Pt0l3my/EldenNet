@@ -87,6 +87,7 @@ struct Options {
   // banner path registers it for the game's view alone: the browser never gets it when the gate or the safety step
   // fails (PAGES §4.4, GraceUI §7.2 item 1).
   std::uint32_t space_views = 0;
+  bool closed = false;  // the game is closed (O76): the space's pages are off_game_pages()
   // The conversation's surfaces (chat.hpp; WHY§364, part C): the talk and skip hotkeys, the lower third, the chat box,
   // the hint and the toasts. `fonts` reads GraceUI's own font files from GraceUI's folder, those of the type connect
   // chooses (chat.hpp); empty, the surfaces draw GraceUI's notices' face.
@@ -153,6 +154,8 @@ class Overlay {
   // A notice of its own under `key` (not the banner's, the badge's or the toasts'), shown for `duration_ms`: the
   // content's problems (NPC §4.7). Works in the notice-only mode too.
   GraceUiStatus note(std::uint32_t key, std::string_view text, std::uint32_t duration_ms) noexcept;
+  // GraceUI writes the menu's own key for {menu_key} in a notice (D393; ABI 1.21, cap "notice-keys").
+  [[nodiscard]] bool names_menu_key() const noexcept { return caps_menu_key_; }
   // The Mark's hotkey, Pause, registered now (connected, with the hotkeys cap): GRACEUI_OK once registered and bound;
   // GRACEUI_UNBOUND once registered but unbound (D164: another mod's hotkey took Pause first), a success that carries
   // its id: the launcher's Pause then stays the Mark, and only a bound Mark asks for it. Asked again, it answers the
@@ -235,6 +238,7 @@ class Overlay {
   bool caps_world_ = false;
   bool caps_hotkeys_ = false;
   bool caps_log_ = false;  // has_cap("log") and the table covers it (D323)
+  bool caps_menu_key_ = false;  // has_cap("notice-keys") (D393)
   bool caps_pictures_ = false;  // has_cap("pictures") and the table covers capture and forget_pictures (D369)
   bool lost_ = false;
   // GraceUI's refusals, as last written to its log.

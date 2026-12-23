@@ -16,6 +16,7 @@ inline const MemoryFacts* memory_fixture(std::string_view state) {
     m.loaded = true;
     m.can_forget = true;
     m.current = 2;
+    m.bytes = 3'412'000;
     m.backups = 3;
     m.backup_times = {LocalTime{2026, 11, 27, 14, 5}, LocalTime{2026, 11, 26, 9, 40}, LocalTime{2026, 11, 25, 21, 2}};
     // What the Tarnished perceived lately on journey 2 (S13.3.b): the lamplighter is met there, the ferry warden not.

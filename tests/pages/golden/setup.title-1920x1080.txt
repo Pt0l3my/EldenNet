@@ -225,29 +225,63 @@ text    ink.body     1079, 822  194x25   clip1 glyphs 23 "http://127.0.0.1:1234/
 text    ink.body     1079, 847    8x25   clip1 glyphs 1 "1"
 text    ink.body     1290, 822   84x25   clip1 glyphs 9 "Not needed"
 text    ink.body     1516, 822    8x25   clip1 glyphs 1 "1"
-stroke  edge          340, 924   78x45   r3 w1 clip1
-text    ink.hi        360, 933   38x28   clip1 glyphs 4 "Back"
-fill    gold         1802, 924   78x45   r3 clip1
-text    on.gold      1822, 933   38x28   clip1 glyphs 4 "Next"
-stroke  edge         1710, 924   78x45   r3 w1 clip1
-text    ink.hi       1730, 933   38x28   clip1 glyphs 4 "Skip"
-fill    ground.2      340, 999 1540x285  r5 clip1
-stroke  rule          340, 999 1540x285  r5 w1 clip1
-text    gold          365,1019   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1049 1490x1    clip1
-text    ink.hi        380,1063   84x28   clip1 glyphs 9 "Interface"
-text    ink.mute      862,1064  608x25   clip1 glyphs 60 "How EldenNet looks in game: its chat box, and where people's lines show."
-text    gold         1820,1063    9x28   clip1 glyphs 1 "→"
-line    rule          365,1104 1490x1    clip1
-text    ink.hi        380,1118  188x28   clip1 glyphs 20 "graceui/graceui.menu"
-text    gold         1820,1118    9x28   clip1 glyphs 1 "→"
-line    rule          365,1159 1490x1    clip1
-text    ink.hi        380,1173  216x28   clip1 glyphs 23 "graceui/graceui.browser"
-text    gold         1820,1173    9x28   clip1 glyphs 1 "→"
-line    rule          365,1214 1490x1    clip1
-text    ink.hi        380,1228   38x28   clip1 glyphs 4 "Docs"
-text    ink.mute      862,1229  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
-text    gold         1820,1228    9x28   clip1 glyphs 1 "→"
+fill    ground.2      340, 924 1540x443  r5 clip1
+stroke  rule          340, 924 1540x443  r5 w1 clip1
+text    gold          365, 953  259x20   clip1 glyphs 21 "Or use a server of your own"
+text    ink.faint    1842, 951    8x25   clip1 glyphs 1 "-"
+stroke  edge         1697, 946  123x35   r3 w1 clip1
+text    ink.hi       1712, 951   93x25   clip1 glyphs 10 "List models"
+text    ink.mute      365, 987 1418x25   clip1 glyphs 135 "Any server that speaks the OpenAI API, on this PC or on another PC of your home network by its private address: it takes no key. Add it, press List models, then choose "
+text    ink.mute      365,1012  287x25   clip1 glyphs 31 "Conversation's provider and model."
+line    rule          365,1047 1490x1    clip1
+text    ink.hi        365,1063   38x28   clip1 glyphs 4 "Name"
+fill    ground.well  1155,1060  700x35   r3 clip1
+stroke  edge         1155,1060  700x35   r3 w1 clip1
+line    rule          365,1107 1490x1    clip1
+text    ink.hi        365,1123   75x28   clip1 glyphs 7 "Base URL"
+fill    ground.well  1155,1120  700x35   r3 clip1
+stroke  edge         1155,1120  700x35   r3 w1 clip1
+fill    gold         1787,1180   68x40   r3 clip1
+text    on.gold      1807,1186   28x28   clip1 glyphs 3 "Add"
+line    rule          365,1232 1490x1    clip1
+text    ink.hi        365,1248  216x28   clip1 glyphs 22 "Conversation's provider"
+text    gold         1348,1250  127x25   clip1 glyphs 13 "Lives in Models"
+fill    ground.well  1505,1245  350x35   r3 clip1
+stroke  edge         1505,1245  350x35   r3 w1 clip1
+text    ink.body     1539,1250   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,1250    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,1250    8x25   clip1 glyphs 1 "→"
+line    rule          365,1292 1490x1    clip1
+text    ink.hi        365,1308  188x28   clip1 glyphs 19 "Conversation's model"
+text    gold         1348,1310  127x25   clip1 glyphs 13 "Lives in Models"
+fill    ground.well  1505,1305  350x35   r3 clip1
+stroke  edge         1505,1305  350x35   r3 w1 clip1
+text    ink.body     1539,1310   59x25   clip1 glyphs 7 "Default"
+text    ink.mute     1518,1310    8x25   clip1 glyphs 1 "←"
+text    ink.mute     1834,1310    8x25   clip1 glyphs 1 "→"
+stroke  edge          340,1387   78x45   r3 w1 clip1
+text    ink.hi        360,1396   38x28   clip1 glyphs 4 "Back"
+fill    gold         1802,1387   78x45   r3 clip1
+text    on.gold      1822,1396   38x28   clip1 glyphs 4 "Next"
+stroke  edge         1710,1387   78x45   r3 w1 clip1
+text    ink.hi       1730,1396   38x28   clip1 glyphs 4 "Skip"
+fill    ground.2      340,1462 1540x285  r5 clip1
+stroke  rule          340,1462 1540x285  r5 w1 clip1
+text    gold          365,1482   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1512 1490x1    clip1
+text    ink.hi        380,1526   84x28   clip1 glyphs 9 "Interface"
+text    ink.mute      862,1527  608x25   clip1 glyphs 60 "How EldenNet looks in game: its chat box, and where people's lines show."
+text    gold         1820,1526    9x28   clip1 glyphs 1 "→"
+line    rule          365,1567 1490x1    clip1
+text    ink.hi        380,1581  188x28   clip1 glyphs 20 "graceui/graceui.menu"
+text    gold         1820,1581    9x28   clip1 glyphs 1 "→"
+line    rule          365,1622 1490x1    clip1
+text    ink.hi        380,1636  216x28   clip1 glyphs 23 "graceui/graceui.browser"
+text    gold         1820,1636    9x28   clip1 glyphs 1 "→"
+line    rule          365,1677 1490x1    clip1
+text    ink.hi        380,1691   38x28   clip1 glyphs 4 "Docs"
+text    ink.mute      862,1692  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
+text    gold         1820,1691    9x28   clip1 glyphs 1 "→"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -258,4 +292,4 @@ stroke  edge          474,1044   42x28   r3 w1
 text    ink.body      482,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     523,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1576, 279  247x41   r5 w3 clip1
-# 245 items, 9360 vertices, 27960 indices, 4 commands; check_draw_list: passes
+# 244 items, 10004 vertices, 28716 indices, 4 commands; check_draw_list: passes

@@ -251,6 +251,35 @@ TEST_CASE("backend: an all-ones handle is no one: not who last struck, and not a
   CHECK_FALSE(r.io.last().boss.active);
 }
 
+TEST_CASE("backend: a layout without the journey's number or the banner's reads the first journey and no banner") {
+  // The same world, on its third journey with a banner up, through the whole layout and through one that lacks both.
+  for (const bool whole : {true, false}) {
+    CAPTURE(whole);
+    FakeWorld w;
+    if (!whole) {
+      for (const std::string_view field : {"\nng_level = ", "\nbanner_id = "}) {
+        const std::size_t from = w.layout.find(field);
+        REQUIRE(from != std::string::npos);
+        w.layout.erase(from, w.layout.find('\n', from + 1) - from);
+      }
+    }
+    const Discovery d = discovered(w);
+    REQUIRE(d.ready());
+    FakeIo io;
+    GalTask task(*w.sys, d, io);
+    REQUIRE(install_task(*w.sys, d, task).has_value());
+    w.world();
+    w.mem.put<std::uint32_t>(w.instance("save_data") + 0x18, 2);
+    w.mem.put<std::int32_t>(w.instance("hud") + 0xC, 5);
+    for (int i = 0; i < 120; ++i) w.sys->tick(kFrame);
+    CHECK(task.backend().book().state(Group::Player) == GroupState::Ok);
+    CHECK(task.backend().book().state(Group::Ui) == GroupState::Ok);
+    REQUIRE(io.last().player.has_value());
+    CHECK(io.last().player->ng_lvl == (whole ? 2 : 0));
+    CHECK(io.last().ui.banner == (whole ? std::optional<std::uint16_t>(5) : std::nullopt));
+  }
+}
+
 TEST_CASE("backend: the main player's death is its health at nothing; the dead bit is the world's characters' alone") {
   // The twentieth round in the game (WHY§655, §657): the main player's health read nothing for eleven seconds with
   // the bit that marks a dead character of the world clear in every frame. So the player's death is read from its

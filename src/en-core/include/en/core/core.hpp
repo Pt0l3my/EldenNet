@@ -174,13 +174,23 @@ struct CoreInput {
   // AI › Models' "Prepare lines now" (PAGES §4.6.2; NPC §9.5's pre-bake; pool_path.hpp), through the space's one
   // command path, which refused it unless the pools may run. Never stored: it lasts until done or the session ends.
   struct Prebake {};
+  // The dashboard with the game closed (O76; proposal 0014 §4): the first input of a core with no game to read. From
+  // then on it asks no model for anything, says nothing, writes nothing and sends the game nothing. What it still takes
+  // is the account, the saved character to look at, the store's answers, the model client's health, Pause AI and the
+  // tick; any other input is let go. Refused once the core has heard of a game.
+  struct OffGame {};
+  // Off game alone: the saved character whose file the pages show (StorePath::browse); an empty `fp8` closes it.
+  struct Browse {
+    std::uint8_t slot = 0;
+    std::string fp8;
+  };
   // C1's snapshot, C2's lifecycle message, T1's banner, the tick; then the surfaces' event (C7), the model client's
   // event (C10) and the model client's health, which the shell passes when it changes; and the player's Pause AI.
   // Then the store's answers (C8, in order), the account, the answer to the choice and the spill ring's state; a
-  // forget the pages asked, a picture GraceUI took, and "Prepare lines now".
+  // forget the pages asked, a picture GraceUI took, and "Prepare lines now". Last, the two of the dashboard off game.
   std::variant<std::unique_ptr<proto::WorldSnapshot>, proto::Lifecycle, BootBanner, Tick, proto::UiEvent,
                proto::LlmEvent, proto::NetHealth, Pause, proto::DbResult, Account, MemoryChoice, StoreBacklog,
-               Forget, Picture, Prebake>
+               Forget, Picture, Prebake, OffGame, Browse>
       payload;
 };
 
@@ -193,6 +203,7 @@ struct State {
   bool dormant = true;                  // speech off: the gate is closed, or not in a world (§6.8)
   bool badge = false;                   // "EldenNet paused (multiplayer)" is up
   bool ai_paused = false;               // Pause AI is on (D15): L2 at most, for the reason "AI paused"
+  bool off_game = false;                // the dashboard with the game closed (CoreInput::OffGame): it stays
   std::optional<BannerReason> banner;   // the L1 banner, once shown (it stays)
   std::uint64_t snapshots = 0;          // processed
   std::uint64_t playthroughs = 0;       // entered (a new identity each)
@@ -373,10 +384,9 @@ class Core {
   [[nodiscard]] std::uint64_t forgets() const noexcept { return forgets_; }
   // Whether a memory job is in flight (its input asked for, or its request out).
   [[nodiscard]] bool memory_busy() const noexcept { return memory_run_.has_value(); }
-  // Whether a lived update is due and waits for its quiet moment (MEM §13.2).
-  [[nodiscard]] bool lived_waiting() const noexcept {
-    return std::any_of(lived_due_.begin(), lived_due_.end(), [](const auto& d) { return d.second.due(); });
-  }
+  // Whether a lived update is due and waits for its quiet moment (MEM §13.2). One that is due but held by the two hours
+  // of play between a person's updates, or by a failed one's wait, is not waiting.
+  [[nodiscard]] bool lived_waiting() const noexcept;
   [[nodiscard]] const Conversation& conversation() const noexcept { return conversation_; }
   [[nodiscard]] proto::NetHealth net() const noexcept { return net_; }
 
@@ -426,6 +436,7 @@ class Core {
   void forget_flags();
   void on_snapshot(const proto::WorldSnapshot& s, Outputs& out);
   void on_lifecycle(const proto::Lifecycle& l, Mono now, Outputs& out);
+  void step_off_game(CoreInput& input, Mono now, Outputs& out);
   void on_banner(const BootBanner& b, Mono now, Outputs& out);
   void enter(Phase to, Mono at, Outputs& out);
   void set_level(Level to, Mono at, Outputs& out);
@@ -556,6 +567,8 @@ class Core {
   // The lived layer's due counts, last updates and failed attempts, per persona (MEM §13.2), in RAM.
   std::map<std::string, LivedDue> lived_due_;
   std::map<std::string, proto::Pt> lived_next_;  // the earliest play time of its next update
+  [[nodiscard]] bool fighting() const noexcept;  // the Tarnished is engaged with somebody, by Augur's world
+  [[nodiscard]] bool lived_may(const std::string& persona) const noexcept;  // whether that time has come
   std::map<std::string, int> lived_attempts_;
   std::optional<MemoryRun> memory_run_;
   std::optional<Mono> calm_since_;
@@ -573,7 +586,6 @@ class Core {
   proto::NetHealth net_;
   bool optional_tripped_ = false;   // an optional group tripped: L3 at most (ARCH §6.8)
   std::unique_ptr<proto::WorldSnapshot> last_;  // the newest snapshot, for the conversation
-  std::vector<std::uint64_t> engaged_;          // the opponents the Tarnished is engaged with (Augur's events)
   RecentEvents recent_;                         // what each persona perceived lately (situation.hpp)
   SeenLog seen_log_;                            // what the Tarnished perceived lately (seen.hpp)
   FateLog fates_;                               // what became of each line lately (fates.hpp)

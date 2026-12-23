@@ -75,6 +75,7 @@ const char* dormant_words(const SpaceFacts& f) noexcept {
     return "EldenNet pauses while you play with others online.";
   }
   if (f.gate_why == Unclean::AntiCheat) return "EldenNet stays off while Easy Anti-Cheat runs.";
+  if (f.gate_why == Unclean::CoopMod) return "EldenNet stays off while a co-op mod is loaded.";
   if (f.gate_why == Unclean::SessionFailed) return "EldenNet could not confirm that this session is offline and solo.";
   if (f.where == Where::Title) return "At the title screen: EldenNet waits until a character is loaded.";
   if (f.where == Where::Loading || f.gate_why == Unclean::Loading) return "Loading: EldenNet waits for the world.";
@@ -82,7 +83,9 @@ const char* dormant_words(const SpaceFacts& f) noexcept {
   return "EldenNet checks that this session is offline and solo.";
 }
 
+// With the game closed (O76), EldenNet has no state of its own to show: it is neither starting nor dormant.
 Lamp lamp_of(const SpaceFacts& f) noexcept {
+  if (f.saved != nullptr) return {"Game closed", "glint"};
   switch (f.level) {
     case Level::Starting: return {nullptr, "glint"};
     case Level::Inactive: return {"Inactive", "rot"};
@@ -94,6 +97,7 @@ Lamp lamp_of(const SpaceFacts& f) noexcept {
 }
 
 std::string reason_of(const SpaceFacts& f) {
+  if (f.saved != nullptr) return "Elden Ring is closed: these pages show what EldenNet has saved.";
   switch (f.level) {
     case Level::Starting: return start_words(f.init);
     case Level::Inactive: return std::string(f.stop_text);
@@ -216,6 +220,14 @@ json status_body(const SpaceFacts& f) {
   if (f.build_known) {
     items.push_back(item("Game build", build_of(f.build) + build_words(f)));
   }
+  if (f.saved != nullptr) {
+    // On every page, from the lamp: whose memories the pages show, and how old they are.
+    if (std::string shown = saved_shown(*f.saved); !shown.empty()) {
+      items.push_back(item("Saved character", std::move(shown)));
+    }
+    b["items"] = std::move(items);
+    return b;
+  }
   items.push_back(item("This session", duration_of(f.session_ms)));
   items.push_back(item("Pause AI", f.ai_paused ? "On, for this session" : "Off"));
   b["items"] = std::move(items);
@@ -254,7 +266,27 @@ json errors_body(const SpaceFacts& f) {
 
 json compatibility_body(const SpaceFacts& f);
 
+json log_check(const SpaceFacts& f) {
+  if (!f.logger) return check("The log", "fail", "Not writing");
+  if (f.log_dropped != 0) return check("The log", "warn", std::to_string(f.log_dropped) + " lines dropped");
+  return check("The log", "pass", "Writing");
+}
+
+// System › Status with the game closed: what there is to say of EldenNet's own files, and the build it last ran on.
+json closed_status_body(const SpaceFacts& f) {
+  json items = json::array({item("State", lamp_of(f).word), item("Why", reason_of(f))});
+  if (!f.saved->last.build.empty()) items.push_back(item("Game build, last played", f.saved->last.build));
+  json checks = json::array();
+  if (f.ai != nullptr && f.ai->files == AiFiles::Refused) {
+    checks.push_back(check("The providers file", "fail", refusal_words(f.ai->refusal, f.ai->refusal_line)));
+  }
+  checks.push_back(log_check(f));
+  if (f.graceui != 0) checks.push_back(check("GraceUI", "pass", "Connected, version " + packed_version(f.graceui)));
+  return json{{"items", std::move(items)}, {"checks", std::move(checks)}, {"compatibility", compatibility_body(f)}};
+}
+
 json system_status_body(const SpaceFacts& f) {
+  if (f.saved != nullptr) return closed_status_body(f);
   const Lamp lamp = lamp_of(f);
   const std::string reason = reason_of(f);
   json items = json::array();
@@ -297,13 +329,7 @@ json system_status_body(const SpaceFacts& f) {
   }
   checks.push_back(check("Anti-cheat watch", f.watcher ? "pass" : "fail",
                          f.watcher ? "Checks the game's modules every minute" : "Not running"));
-  if (!f.logger) {
-    checks.push_back(check("The log", "fail", "Not writing"));
-  } else if (f.log_dropped != 0) {
-    checks.push_back(check("The log", "warn", std::to_string(f.log_dropped) + " lines dropped"));
-  } else {
-    checks.push_back(check("The log", "pass", "Writing"));
-  }
+  checks.push_back(log_check(f));
   if (f.recording_asked) {
     checks.push_back(f.recording ? check("Recording", "pass", std::to_string(f.recorded) + " lines recorded")
                                  : check("Recording", "fail", "It could not start"));
@@ -339,7 +365,8 @@ json compatibility_body(const SpaceFacts& f) {
                                                : "Not supported yet"));
   }
   checks.push_back(check("EldenNet " + version_of(f.version), "pass",
-                         f.launcher ? "Started by the EldenNet launcher"
+                         f.saved != nullptr ? ""
+                         : f.launcher ? "Started by the EldenNet launcher"
                                     : "Started by another loader; EldenNet started its crash watch itself"));
   if (f.graceui != 0) {
     checks.push_back(check("GraceUI " + packed_version(f.graceui), "pass",
@@ -614,8 +641,10 @@ std::string ai_cause(const SpaceFacts& f) {
     if (f.badge || f.gate_why == Unclean::NotSolo || f.gate_why == Unclean::Lobby) {
       return "Model calls wait while you play with others online.";
     }
+    if (f.gate_why == Unclean::CoopMod) return "Model calls wait while a co-op mod is loaded.";
     return "Model calls wait until EldenNet has confirmed that this session is offline and solo.";
   }
+  if (f.saved != nullptr) return "Conversation is ready for when you play. The self-test checks your provider now.";
   if (f.level == Level::Starting) return "EldenNet is still starting.";
   if (f.level >= Level::SpeakingInPart) return "Conversation is ready: NPCs answer when you speak to them.";
   return "NPCs speak once a model answers Conversation. The self-test checks your provider meanwhile.";
@@ -1094,6 +1123,14 @@ std::string step_of(std::uint64_t us) {
   return text;
 }
 
+// A file's size as Performance shows it: "184 KB", "3.4 MB".
+std::string size_of(std::uint64_t bytes) {
+  if (bytes < 1'000'000) return grouped((bytes + 999) / 1000) + " KB";
+  char text[32];
+  std::snprintf(text, sizeof text, "%.1f MB", static_cast<double>(bytes) / 1'000'000.0);
+  return text;
+}
+
 json performance_body(const SpaceFacts& f) {
   if (f.perf == nullptr) return json::object();
   const proto::PerfView& p = *f.perf;
@@ -1127,9 +1164,18 @@ json performance_body(const SpaceFacts& f) {
   task("The core: each step", p.core);
   json columns = json::array({column("task", "Task"), column("steps", "Steps", true), column("mean", "Mean", true),
                               column("p99", "p99", true), column("longest", "Longest", true)});
-  // Storage, in words: no database in this version; the conversations' log in memory, once the core's is known.
+  // Storage, in words: the played character's file and its backups, and the conversations' log, once the core's is known.
   json items = json::array();
-  items.push_back(item("Database", "None in this version: what is said stays in memory until the game closes"));
+  if (f.memory != nullptr && f.memory->loaded) {
+    std::string kept = "Kept in a file of this character's own";
+    if (f.memory->bytes != 0) kept += ", " + size_of(f.memory->bytes);
+    items.push_back(item("Memories", std::move(kept)));
+    std::string backups = f.memory->backups == 0 ? std::string("None yet") : std::to_string(f.memory->backups);
+    if (!f.memory->backup_times.empty()) backups += ", the newest from " + time_words(f.memory->backup_times.front());
+    items.push_back(item("Backups", std::move(backups)));
+  } else {
+    items.push_back(item("Memories", "No file is open: each character's are in a file of its own, opened as you play it"));
+  }
   if (p.log_known) {
     std::string held = grouped(p.log_entries) + (p.log_entries == 1 ? " entry" : " entries") +
                        " from this session's conversations, " + grouped(p.log_capacity) + " at most";
@@ -1225,9 +1271,12 @@ json traces_body(const SpaceFacts& f) {
 // and Settings stay usable), with the banner's own words (O95: one form, en-core's "EldenNet inactive: …"); at L2, or
 // with no healthy model, every page stays usable and the AI pages lead with the cause (ai.status).
 // The memory pages before a playthrough is loaded (PAGES §4.6.4, §4.6.5): "Load a character to see this."; with
-// features.memory off (`remembers`), which loading a character would not mend, the setting that empties them.
+// features.memory off (`remembers`), which loading a character would not mend, the setting that empties them, and in
+// `settings` its key, so that GraceUI links to its row (since 0.2.146). Never otherwise: a link to a setting that is on
+// would mislead.
 json space_state_body(const SpaceFacts& f, bool remembers) {
   json greyed = json::object();
+  json settings = json::object();
   if (f.level == Level::Inactive) {
     const std::string words = banner_words(f);
     for (const char* page : {"home", "ai.providers", "ai.models", "ai.selftest", "ai.requests", "ai.payloads"}) {
@@ -1235,15 +1284,25 @@ json space_state_body(const SpaceFacts& f, bool remembers) {
     }
   }
   if (f.memory == nullptr || !f.memory->loaded) {
-    const char* words = remembers ? "Load a character to see this."
-                                  : "They remember you is off, on Behaviour › Awareness. Turn it on, then load your "
-                                    "character.";
+    const bool closed = f.saved != nullptr;  // the game is: the character is one of the saved ones (saved.hpp)
+    const char* words = closed && f.saved->shown         ? "Opening this character's memories."
+                        : closed && f.saved->rows.empty() ? "No saved character yet: EldenNet keeps a character's "
+                                                            "memories from the first time you play it."
+                        : closed    ? "None of your saved characters opens now. Home › Saved characters says why."
+                        : remembers ? "Load a character to see this."
+                                    : "They remember you is off, on Behaviour › Awareness. Turn it on, then load your "
+                                      "character.";
     for (const char* page : {"characters.playthrough", "history.events", "history.conversations", "history.memories",
                              "history.world"}) {
-      if (!greyed.contains(page)) greyed[page] = words;
+      if (greyed.contains(page)) continue;
+      if (closed && std::string_view(page) == "history.world") continue;  // no such page (off_game.toml)
+      greyed[page] = words;
+      if (!remembers && !closed) settings[page] = "features.memory";
     }
   }
-  return json{{"greyed", std::move(greyed)}};
+  json body = {{"greyed", std::move(greyed)}};
+  if (!settings.empty()) body["settings"] = std::move(settings);
+  return body;
 }
 
 // ---- Content packs (PAGES §4.6.9): one topic, a member per section (GraceUI D185's props.field), read-only. What
@@ -1499,6 +1558,10 @@ json report_versions(const SpaceFacts& f) {
     fields.push_back(report_field("GraceUI needed", version_of(f.floor) + " or later"));
   }
   if (f.build_known) fields.push_back(report_field("Game build", build_of(f.build) + build_words(f)));
+  if (f.saved != nullptr) {
+    if (!f.saved->last.build.empty()) fields.push_back(report_field("Game build, last played", f.saved->last.build));
+    return fields;
+  }
   fields.push_back(report_field("Started by", f.launcher ? "The EldenNet launcher" : "Another loader"));
   return fields;
 }
@@ -1508,20 +1571,25 @@ json report_state(const SpaceFacts& f) {
   const std::string reason = reason_of(f);
   json fields = json::array();
   fields.push_back(report_field("State", lamp.word != nullptr ? lamp.word : "Starting"));
-  if (!reason.empty() && f.level != Level::Starting) fields.push_back(report_field("Why", reason));  // else the start's
-  fields.push_back(report_field("Start", start_words(f.init)));
-  if (f.level >= Level::Observing) {
-    fields.push_back(report_field("Offline and solo", f.gate_open ? "Confirmed" : dormant_words(f)));
-  }
-  const bool stopped = f.init == pw::InitState::Banner || f.init == pw::InitState::Inert;
-  switch (f.reading) {
-    case Reading::None: fields.push_back(report_field("Reading the game", stopped ? "Not started" : "Not yet")); break;
-    case Reading::Registered:
-    case Reading::PhaseA: fields.push_back(report_field("Reading the game", "Its first readings")); break;
-    case Reading::Running:
-      fields.push_back(report_field("Reading the game", std::to_string(f.snapshots) + " readings so far"));
-      break;
-    case Reading::Inert: fields.push_back(report_field("Reading the game", "Stopped")); break;
+  const bool closed = f.saved != nullptr;  // the game is: nothing starts, reads or records
+  if (!closed) {
+    if (!reason.empty() && f.level != Level::Starting) fields.push_back(report_field("Why", reason));  // else the start's
+    fields.push_back(report_field("Start", start_words(f.init)));
+    if (f.level >= Level::Observing) {
+      fields.push_back(report_field("Offline and solo", f.gate_open ? "Confirmed" : dormant_words(f)));
+    }
+    const bool stopped = f.init == pw::InitState::Banner || f.init == pw::InitState::Inert;
+    switch (f.reading) {
+      case Reading::None:
+        fields.push_back(report_field("Reading the game", stopped ? "Not started" : "Not yet"));
+        break;
+      case Reading::Registered:
+      case Reading::PhaseA: fields.push_back(report_field("Reading the game", "Its first readings")); break;
+      case Reading::Running:
+        fields.push_back(report_field("Reading the game", std::to_string(f.snapshots) + " readings so far"));
+        break;
+      case Reading::Inert: fields.push_back(report_field("Reading the game", "Stopped")); break;
+    }
   }
   if (f.have_health) {
     std::size_t passed = 0;
@@ -1552,6 +1620,7 @@ json report_state(const SpaceFacts& f) {
   fields.push_back(report_field("The log", !f.logger ? "Not writing"
                                            : f.log_dropped != 0 ? std::to_string(f.log_dropped) + " lines dropped"
                                                                 : "Writing"));
+  if (closed) return fields;
   fields.push_back(report_field("Recording", !f.recording_asked ? "Off"
                                              : f.recording       ? "On"
                                                                  : "It could not start"));
@@ -1670,7 +1739,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 32> kStates = {
+constexpr std::array<std::string_view, 33> kStates = {
     "settings",
     "status",
     "errors",
@@ -1702,7 +1771,8 @@ constexpr std::array<std::string_view, 32> kStates = {
     kUsageTopic,
     kPerformanceTopic,
     kTracesTopic,
-    kPayloadsTopic};
+    kPayloadsTopic,
+    kSavedTopic};
 
 std::string frame_topic(std::string_view frame) {
   const json f = json::parse(frame, nullptr, false);
@@ -2108,7 +2178,9 @@ std::string Space::ai_command(const json& id, std::string_view name, json& args,
     return answer(id, "", "");
   };
   const AiFacts* ai = facts.ai;
-  if (ai == nullptr || facts.level == Level::Starting) return refuse("not_now", "EldenNet is still starting.");
+  if (ai == nullptr || (facts.level == Level::Starting && facts.saved == nullptr)) {
+    return refuse("not_now", "EldenNet is still starting.");
+  }
   if (facts.level == Level::Inactive) return refuse("not_now", banner_words(facts));
   if (ai->files == AiFiles::Refused) {
     return refuse("not_now", "Your providers file has a problem: correct it first. System › Status says what.");
@@ -2618,6 +2690,7 @@ SetupFacts Space::setup_facts(const SpaceFacts& f) const {
   SetupFacts s;
   s.stopped = f.stop != Stop::None || f.level == Level::Inactive;
   s.runs = f.init == pw::InitState::Ready;
+  s.closed = f.saved != nullptr;
   s.unkept = f.settings_refused;
   s.paused = f.ai_paused;
   s.stands = reason_of(f);
@@ -2634,6 +2707,7 @@ SetupFacts Space::setup_facts(const SpaceFacts& f) const {
       s.ready = (f.ai->files == AiFiles::Ready || f.ai->kept) && (at->key == AiKey::Set || at->key == AiKey::NotNeeded);
     }
   }
+  s.unplaced = s.provider.empty() && !f.ai->providers.empty();
   const AiSelfTest& test = f.ai->selftest;
   if (test.running) {
     s.test = SetupFacts::Test::Running;
@@ -2703,12 +2777,14 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kUsageTopic) return usage_body(facts);
   if (topic == kPerformanceTopic) return performance_body(facts);
   if (topic == kTracesTopic) return traces_body(facts);
+  if (topic == kSavedTopic) return facts.saved != nullptr ? saved_body(*facts.saved) : json::object();
   if (topic == kDocsList) return docs_list_body();
   if (topic.rfind(std::string(kDocsFamily) + "/", 0) == 0) {
     return docs_body(topic.substr(kDocsFamily.size() + 1), facts);
   }
   if (topic == kProviderChoices) return provider_choices_body(facts);
   if (Workshop::owns_topic(topic)) return Workshop::body(topic, workshop_on() ? facts.workshop : nullptr);
+  if (topic == kJourneysTopic && facts.saved != nullptr) return saved_scope(*facts.saved, facts.memory);
   if (MemoryPages::owns(topic)) return MemoryPages::body(topic, facts.memory);
   if (topic == kTypesList) return types_list_body(facts.types);
   if (types_owns_topic(topic)) {
@@ -3003,7 +3079,14 @@ json Space::report_body(const SpaceFacts& f) const {
   if (!values.empty()) settings.push_back(report_field("Values", values, true));
   parts.push_back(report_part("settings", "Settings", true, included("settings"), std::move(settings)));
   parts.push_back(report_part("content", "Content", true, included("content"), report_content(f)));
-  if (!rows_.empty()) {
+  if (f.saved != nullptr && !f.saved->last.lines.empty()) {  // the last game's: what a report is about
+    std::string lines;
+    for (const auto& [t, line] : f.saved->last.lines) {
+      lines += (lines.empty() ? "" : "\n") + clock_of(t) + "  " + report_scrubbed(scrubbed(line));
+    }
+    parts.push_back(report_part("log", "The last game's log", true, included("log"),
+                                json::array({report_field("Newest lines", lines, true)})));
+  } else if (!rows_.empty()) {
     const std::size_t from = rows_.size() > kReportLogLines ? rows_.size() - kReportLogLines : 0;
     std::string lines;
     for (std::size_t i = from; i < rows_.size(); ++i) {
@@ -3022,6 +3105,11 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
     synced_ = facts.ai->revision;
   }
   if (setup_.judge(setup_facts(facts))) setup_invite_ = true;
+  if (facts.saved != nullptr) {  // a member of another character's watched: the player chose them in a page's header
+    for (const std::string& topic : watched_) {
+      if (const auto row = saved_pick(*facts.saved, topic)) pick_ = row;
+    }
+  }
   for (const std::string_view topic : kStates) {
     if (!watching(topic)) continue;
     if (topic == kJobStates && facts.ai == nullptr) continue;  // a card's status: nothing before EldenNet knows it

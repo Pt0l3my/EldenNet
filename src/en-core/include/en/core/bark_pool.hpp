@@ -121,6 +121,7 @@ struct PoolChecks {
   // and has a bound of words of its own (0: the card's).
   bool alone = false;
   std::uint8_t words_max = 0;
+  std::string_view heard;  // the line it answers, whose places it may take up (bark_lint.hpp); empty: none
 };
 
 [[nodiscard]] PoolBatch validate_pool_batch(const PoolKey& key, std::span<const std::string> lines,

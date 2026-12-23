@@ -37,6 +37,6 @@ text    = "In graveyards and catacombs the bones of the dead get up and fight, a
   audience = ["kind:death_wise", "kind:traveller~rumour"]
   when    = ["runes >= 1"]
   spoiler = 1
-  topics  = ["boatman", "boatmen of bone", "skeleton in a boat"]
+  topics  = ["boatman", "boatmen of bone", "skeleton in a boat", "tibia mariner", "mariner"]
   lexicon = ["Deathroot"]
   text    = "Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry Deathroot."

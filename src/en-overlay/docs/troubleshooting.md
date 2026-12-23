@@ -71,6 +71,9 @@ nothing to do.
 **"EldenNet paused (multiplayer)"** shows while you play with others, or in another player's world. EldenNet pauses
 until you are alone in your own world again for a few seconds, then carries on.
 
+A co-op mod keeps EldenNet off for as long as it is loaded, even while you play alone: EldenNet cannot tell for certain
+who else is in your world then. Start the game without the co-op mod to talk to its people.
+
 ## Home's state
 
 The State row, and the lamp at the top of the menu, read one of these words; the Why row says more.
@@ -88,7 +91,8 @@ The State row, and the lamp at the top of the menu, read one of these words; the
 - **Dormant**: EldenNet waits, and Why says what for: "EldenNet pauses while you play with others online.", "At the
   title screen: EldenNet waits until a character is loaded.", "Loading: EldenNet waits for the world.", "EldenNet
   checks that this session is offline and solo." or "EldenNet missed a reading of the game and waits for the next."
-  Each passes by itself.
+  Each passes by itself. "EldenNet stays off while a co-op mod is loaded." does not: see
+  [Paused for multiplayer](doc:troubleshooting#Paused for multiplayer).
 
 The Game build row reads the build's number and "supported" once EldenNet reads the game, "recognised, not readable
 yet" when EldenNet knows the build but has not read it, or "not supported yet".
@@ -127,6 +131,7 @@ Each AI page starts with a line that says what the AI can do now, and why.
   EldenNet rests a model for a minute after three failures in a row. If it keeps happening, look at Health on
   Providers.
 - **"Model calls wait while you play with others online."**
+- **"Model calls wait while a co-op mod is loaded."**
 - **"Model calls wait until EldenNet has confirmed that this session is offline and solo."**
 - **"Your providers file has a problem, so EldenNet calls no model: System › Status says what."**
 - **"Conversation is ready: NPCs answer when you speak to them."** All is well.

@@ -5,7 +5,8 @@ schema = 1
 npc    = "hyetta"
 drafted = "assisted"
 # Then R2-a-line-for-each-hole (a line for a hole the first C9 run found), after P15-the-castle-and-the-headland.
-review  = "R2-a-line-for-each-hole"
+# Then B33-what-they-offer-to-tell (what an offer or an errand needs), after R2-a-line-for-each-hole.
+review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, her own road (tracks.md §12): each opened by a stage of her persona's track ----
 
@@ -59,4 +60,4 @@ block   = "self"
 when    = ["since('maiden')"]
 spoiler = 3
 lexicon = ["Three", "Fingers"]
-text    = "This Tarnished has taken the flame from the Three Fingers, and you are maiden to its bearer. You have one last thing to say to this Tarnished, and then your part is done."
+text    = "You are maiden to the flame's bearer, this Tarnished. One last thing is left to say, the word of the Three Fingers: all was one; its breaking into lives was a mistake, the root of all pain; their lord must melt it back."

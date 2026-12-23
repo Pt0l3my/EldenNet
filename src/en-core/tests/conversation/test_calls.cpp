@@ -385,9 +385,9 @@ TEST_CASE("a prepared-line batch: a row of its own, pool filled when its lines w
   // NPC §9.5 (pools part d): the job's call on AI › Requests, the card's label as its speaker, no text.
   CallRecord calls;
   Outputs out;
-  out.calls.push_back(CallNote{CallNote::What::Batch, 31, 0, 0, "bark_pool", "Road brigand", {}});
-  out.calls.push_back(CallNote{CallNote::What::Batch, 32, 0, 0, "bark_pool", "Road brigand", {}});
-  out.calls.push_back(CallNote{CallNote::What::Batch, 33, 0, 0, "bark_pool", "Road brigand", {}});
+  out.calls.push_back(CallNote{CallNote::What::Batch, 31, 0, 0, "bark_pool", "Ragged watchman", {}});
+  out.calls.push_back(CallNote{CallNote::What::Batch, 32, 0, 0, "bark_pool", "Ragged watchman", {}});
+  out.calls.push_back(CallNote{CallNote::What::Batch, 33, 0, 0, "bark_pool", "Ragged watchman", {}});
   record_step(calls, out, 1000);
   for (const proto::CallRow& row : calls.view().rows) CHECK(row.outcome == CallOutcome::Waiting);
   calls.event(ended(31), 2000);
@@ -404,7 +404,7 @@ TEST_CASE("a prepared-line batch: a row of its own, pool filled when its lines w
   const proto::CallRow& filled = rows[2];
   CHECK(filled.purpose == CallPurpose::PreparedBatch);
   CHECK(filled.slot == "bark_pool");
-  CHECK(filled.speaker == "Road brigand");
+  CHECK(filled.speaker == "Ragged watchman");
   CHECK(filled.outcome == CallOutcome::PoolFilled);
   CHECK(filled.text.empty());
   CHECK(filled.provider == "invented-cloud");
@@ -462,7 +462,7 @@ TEST_CASE("the light check's catches: counted by what came of each on the call's
   CHECK(only(calls).light[static_cast<std::size_t>(proto::LightEnd::Cut)] == 1);
   CHECK(only(calls).text.empty());  // never shown text
   Outputs out;
-  out.calls.push_back(CallNote{CallNote::What::Batch, 31, 0, 0, "bark_pool", "Road brigand", {}});
+  out.calls.push_back(CallNote{CallNote::What::Batch, 31, 0, 0, "bark_pool", "Ragged watchman", {}});
   out.calls.push_back(CallNote{CallNote::What::Light, 31, 0, 0, "dropped", {}, "e55555"});
   out.calls.push_back(CallNote{CallNote::What::Light, 31, 0, 0, "dropped", {}, "e55555"});
   out.calls.push_back(CallNote{CallNote::What::Light, 99, 0, 0, "dropped", {}, "f66666"});  // no row: nothing

@@ -1,7 +1,7 @@
 # en-tools: eldennet-engine
 
 The command-line host that runs EldenNet's engine outside the game (ARCH §12.3), C++20, MIT. One program,
-`eldennet-engine`, with a subcommand each: `render-prompt`, `chat`, `decide`, `probe`, `models`, the devkit's
+`eldennet-engine`, with a subcommand each: `render-prompt`, `chat`, `decide`, `speed`, `probe`, `models`, the devkit's
 `probe-exe` and `lint`, the spikes' `rec-stats`, `replay` and `spike-report`, Augur's `golden` (this file's subject),
 which also checks the prompt goldens, the lint's `lexicon`, and the first conversation's `eval` and `mockllm`.
 `eldennet-engine <command> --help` lists a command's options.
@@ -380,13 +380,15 @@ player's overrides are, `--bind ID=FILE` adds a test-only persona (its row in th
 `personas/ID.toml`), and `--characters FILE` names profiles with no stage track (`[[character]]` tables of `id`, `at`
 and `home`) until the content has its index of characters.
 
-- **lint --knowledge** prints the content's own errors, then each finding of en-core's `lint_units` as
-  `KN4 warn <file>:<line>: <key>: <fixed words>` (KN1 to KN11; errors, warnings and reports), then a line of counts.
-  No finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry or an NPC's
-  knowledge file whose `review` is empty or `pending` is refused for a release (PL12), so text nobody has reviewed
-  never ships. KN8 allows the words of `lexicon/public.toml` beside a text's own lexicon. Every rule reads a memory
-  term in the unit's favour (proposal 0008 §3 rule 2), so KN5 takes a chain of memory terms alone for no criterion.
-  Exit codes: 0 no error (warnings and reports are printed), 1 an error, 2 usage or an input that cannot be read.
+- **lint --knowledge** prints the content's own errors, then each finding of en-core's `lint_units` as `KN4 warn
+  <file>:<line>: <key>: <fixed words>` (KN1 to KN11; errors, warnings and reports), then a line of counts. No
+  finding prints a value of a file. `--release` adds KN6's reports and KN10's errors: a library entry, an NPC's
+  knowledge file or a profile whose `review` is empty or `pending`, or a card whose lines the owner has not read
+  (`reviewed`, O166), is refused for a release (PL12), so text nobody has reviewed never ships. `tools/release` asks
+  this before it makes a player's package. KN8 allows the words of `lexicon/public.toml` beside a text's own
+  lexicon. Every rule reads a memory term in the unit's favour (proposal 0008 §3 rule 2), so KN5 takes a chain of
+  memory terms alone for no criterion. Exit codes: 0 no error (warnings and reports are printed), 1 an error, 2
+  usage or an input that cannot be read.
 - **golden --unlock** compares the unlock golden (per NPC with a knowledge file and state: each open unit's block,
   mode, certainty, effective spoiler, version and id, with its text below it, folded at 120 columns) with `--golden`,
   or rewrites it (`update`). `--npc ID` keeps it to the NPCs named, so a test content's golden does not move with
@@ -455,10 +457,11 @@ never a line's text; exit 1 on any failure. ctest runs each scenario as `en_scn.
 The scenarios (tests/scenarios/barks/, our own numbers): `camp_of_five` (three lines at the defaults; the window, the
 gap, the group gap, expiry and the p95), `sentry_lockon` (#771), `player_death`, `late_draw`, `ambient_walk` (ten
 minutes past camps, S8 verified in the scenario), `chatter` (NPC §9.8's exchange of three lines between two soldiers
-at rest, and its end), `persona_near` (the 15 m rule before S3), `boss_lines` and `boss_lines_held`. NPC §9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7:
-it runs line for line on the scheduler in en-core's tests (tests/schedule/test_barks.cpp), and joins the DSL with
-NPC-pair engagement (slice 8). `epoch` and `conversation_end` need a conversation and run in en-core's
-tests/schedule/test_core_barks.cpp.
+at rest, and its end), `persona_near` (the 15 m rule before S3), `boss_lines`, `boss_lines_held`, `autonomy_bound` (32
+soldiers ask, four a minute speak) and `npc_vs_npc_held` (nobody remarks on a fight between NPCs before S7). NPC
+§9.11's `busy_fight` needs NPC pairs and a persona ally, which Augur cannot stage before S7: it runs line for line on
+the scheduler in en-core's tests (tests/schedule/test_barks.cpp), and joins the DSL with NPC-pair engagement (slice
+8). `epoch` and `conversation_end` need a conversation and run in en-core's tests/schedule/test_core_barks.cpp.
 
 ## eval and mockllm: the first conversation, offline (S11.3, part B; WHY§364)
 
@@ -798,6 +801,32 @@ written line would replace. Three replies to each on every server: one jobpack, 
 server and no model and is read by hand first; the score joins the two and holds each model to seven bars set before
 any reply was seen. `lib/eval_callout.hpp` has the set's schema.
 
+## speed: how soon a cloud preset's models answer (O88, O229; ARCH §11.4; DESIGN §1.4)
+
+```
+eldennet-engine speed --replies <x1.jobpack.json> --shouts <q9-callout.jobpack.json>
+                      [--count N] [--gap MS] [--preset <id>] [--models <models.toml>] [--out <report.json>]
+```
+
+What stands before a release with a cloud preset: its first words, from a player's own connection. The command sends N
+prompts of each pack (20 when not given, at most 40, spread evenly over it) one after another, `--gap` apart (a
+second), through the game's own client: the preset's models, each slot's time limits, its retry and its second request,
+so that a time here is the time a player would wait. The packs are the ones `eval --set tests/x1/x1.toml --jobpack` and
+`eval --set tests/q9/q9.toml --jobpack` write: real prompts at their real length. One of the two is enough.
+
+It prints each call's times, then for each job the middle value and the one that 9 calls in 10 stayed within. A call
+with no answer counts as the slowest of all. The aims are the design's (DESIGN §1.4, C5; O128): a reply's first
+sentence, which stands for its first page, within 1.6 s in the middle and 3.0 s for 9 in 10; the whole answer to a
+shout within 1.5 s and 2.5 s, and its first word within 1.5 s for 9 in 10 (ARCH §11.4).
+
+The provider's key is asked for once the packs and the preset have been read. It is not shown as it is typed, it is
+written to no file, and it goes nowhere but in the requests' own header. `--out` writes a report of times, counts and
+the models' names: no prompt, no answer, no key. The run stops at the first call the provider refuses (a wrong key, a
+model it does not have), since the rest would fail the same way.
+
+Exit codes: 0 every call was made, whatever it took; 1 stopped early, or this build has no HTTP transport; 2 a usage or
+file error, or no key.
+
 ## gal/ for the owner's 2.7.2.0 WW (R0c's leads)
 
 The repository's `gal/` holds what R0c, the second offline run (2026-11-16), gave (its idiom until 2026-11-21 only,
@@ -832,6 +861,13 @@ line and key, the recorded model with the live ids, and every conversation scena
 `--llm recorded` to a report, every expectation holding, with a summary that holds no line of the conversation; the
 regeneration, the deflection and the pager's cap in their scenarios' turns; and the pilot at two states, the same
 scenario failing by index with the world left fresh, and an unknown state named as the scenario's error.
+
+CTest's `en_tools_long_play` (`tests/long_play_test.py`) is a long play on the runners' clock, for what must not grow
+with the hours played: 3 and 30 hours of talk with the store (a visit every half hour, its journal and longer record
+written by a scripted model), and 1 and 4 hours of fights (a camp of five every two minutes, new handles each time).
+Every run must hold its expectations and leave no memory job waiting, and the longer of each two may hold only a few
+megabytes more than the shorter and take no longer for an hour of play. `--talk` and `--fights` take other lengths, in
+hours.
 
 Its `test_probes.cpp` holds C11's and C14's sets: the shipped sets' lint and what each prompt rendered (C14's counts,
 36 cued and 60 uncued replies, 18 with a since-line; each cue slot's cue; the arm's six cue slots, each right after

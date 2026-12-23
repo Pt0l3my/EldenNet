@@ -307,7 +307,7 @@
         "title": "Installing and starting EldenNet, and updating GraceUI"
       },
       {
-        "headings": "Where your provider can be · When EldenNet calls a model · What a conversation sends · What a memory sends · What a profile draft sends · What the self-test and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
+        "headings": "Where your provider can be · When EldenNet calls a model · What a conversation sends · What quick lines, prepared lines and decisions send · What a memory sends · What a profile draft sends · What the self-test and the model lists send · Your keys · What your provider sees · What never leaves this PC · About AI in EldenNet · See also",
         "id": "provider",
         "title": "What is sent to your provider"
       },
@@ -583,6 +583,11 @@
           ],
           [
             {
+              "text": "Characters speak and read English only, whatever language your game is in. Write to them in English. In a game set to a language with letters of its own, such as Russian, Japanese or Arabic, EldenNet shows their English names."
+            }
+          ],
+          [
+            {
               "text": "Some parts of the menu have no pages yet, and are not shown."
             }
           ],
@@ -657,73 +662,49 @@
               "text": "F5"
             },
             {
-              "text": ". The menu is also in your browser while the game runs: GraceUI › Browser view gives its address."
+              "text": ", at the title screen or in play. The first time, it opens on "
+            },
+            {
+              "strong": true,
+              "text": "Set up EldenNet"
+            },
+            {
+              "text": ", a few short steps. The menu is also in your browser while the game runs: GraceUI › Browser view gives its address."
             }
           ],
           [
             {
-              "text": "On "
+              "text": "Under "
             },
             {
               "strong": true,
-              "text": "Home"
+              "text": "Your provider"
             },
             {
-              "text": ", read the Status card: its State and Why rows say how EldenNet stands. It cannot read Speaking until a model answers."
-            }
-          ],
-          [
-            {
-              "text": "On "
-            },
-            {
-              "strong": true,
-              "text": "AI › Models"
-            },
-            {
-              "text": ", choose a preset, or keep the one shown. A preset chooses a model for each job."
-            }
-          ],
-          [
-            {
-              "text": "On "
-            },
-            {
-              "strong": true,
-              "text": "AI › Providers"
-            },
-            {
-              "text": ", press "
+              "text": ", keep the preset shown or choose another, press "
             },
             {
               "strong": true,
               "text": "Add the preset's provider"
             },
             {
-              "text": ", then paste your key on its row. For a server of your own, fill in a name and a base URL under "
-            },
-            {
-              "strong": true,
-              "text": "Your own provider"
-            },
-            {
-              "text": " instead: a server on this PC, or one on your home network by its private address, takes no key. Then press "
+              "text": ", then paste your key on its row. For a server of your own, fill in a name and a base URL instead: a server on this PC, or one on your home network by its private address, takes no key. Then press "
             },
             {
               "strong": true,
               "text": "List models"
             },
             {
-              "text": "."
+              "text": " and choose Conversation's provider and model."
             }
           ],
           [
             {
-              "text": "On "
+              "text": "Under "
             },
             {
               "strong": true,
-              "text": "AI › Self-test"
+              "text": "A short test"
             },
             {
               "text": ", press "
@@ -733,7 +714,33 @@
               "text": "Run self-test"
             },
             {
-              "text": ". It takes a few seconds and works at the title screen too. Its verdict says whether replies will come quickly enough."
+              "text": ". It takes a few seconds. Its verdict says whether replies will come quickly enough."
+            }
+          ],
+          [
+            {
+              "text": "Under "
+            },
+            {
+              "strong": true,
+              "text": "Prepared lines"
+            },
+            {
+              "text": ", press "
+            },
+            {
+              "strong": true,
+              "text": "Prepare lines now"
+            },
+            {
+              "text": " to have soldiers' short lines written ahead, or skip the step: EldenNet also prepares them while you rest. "
+            },
+            {
+              "strong": true,
+              "text": "Finish"
+            },
+            {
+              "text": " ends the setup."
             }
           ],
           [
@@ -773,13 +780,27 @@
         "ordered": true
       },
       {
+        "paragraph": [
+          {
+            "text": "You can leave the setup at any step and come back: "
+          },
+          {
+            "strong": true,
+            "text": "Run setup again"
+          },
+          {
+            "text": ", on Settings › Interface, opens it. Each step's choices are also on pages of their own: AI › Models, AI › Providers and AI › Self-test."
+          }
+        ]
+      },
+      {
         "note": [
           {
             "strong": true,
             "text": "Note."
           },
           {
-            "text": " Model calls wait until EldenNet has confirmed that you are offline and alone in your own world. While you play with others online, EldenNet pauses."
+            "text": " Model calls wait until EldenNet has confirmed that you are offline and alone in your own world. While you play with others online, EldenNet pauses, and with a co-op mod loaded it stays off, even while you play alone."
           }
         ]
       },
@@ -953,6 +974,10 @@
       {
         "id": "when",
         "label": "Play time"
+      },
+      {
+        "id": "sort",
+        "label": "Sort"
       }
     ],
     "rows": []
@@ -1236,8 +1261,8 @@
     "storage": {
       "items": [
         {
-          "label": "Database",
-          "value": "None in this version: what is said stays in memory until the game closes"
+          "label": "Memories",
+          "value": "No file is open: each character's are in a file of its own, opened as you play it"
         },
         {
           "label": "Kept in memory",

@@ -31,7 +31,7 @@ place = [
 # The constants of each card's home (NPC §4.4 rule 7): words its seeds may hold.
 [exempt]
 godrick_soldier = ["castle", "wind", "cliff", "cliffs"]
-vulgar_militia = ["road", "roads", "roadside", "camp", "camps", "cliff", "ruins"]
+vulgar_militia = ["cave", "caves", "path", "paths"]
 kaiden_sellsword = ["road", "roads", "camp", "camps"]
 raya_lucaria_soldier = ["academy", "bridge", "bridges", "lake"]
 leyndell_soldier = ["capital", "city"]

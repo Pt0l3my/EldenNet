@@ -165,6 +165,7 @@ TEST_CASE("rings: the logger's ring from four threads keeps every line it accept
     });
   }
   for (auto& th : threads) th.join();
+  CHECK(ring.waiting());
   std::uint64_t popped = 0;
   LogEntry e;
   while (ring.try_pop(e)) {
@@ -179,6 +180,7 @@ TEST_CASE("rings: the logger's ring from four threads keeps every line it accept
   CHECK(popped == accepted.load());
   CHECK(popped + ring.dropped() == 1200);
   CHECK(popped <= LogRing::kSlots);
+  CHECK_FALSE(ring.waiting());
 }
 
 TEST_CASE("names: the safety checks' file names, without case") {

@@ -4,6 +4,8 @@
 #include <algorithm>
 #include <utility>
 
+#include "../speech/text.hpp"
+
 namespace en::core {
 
 void NpcNames::set_tables(NameTables t) {
@@ -132,6 +134,14 @@ bool NpcNames::shows(std::string_view text) noexcept {
     ink = ink || c != ' ';
   }
   return ink && chars <= kMaxChars;
+}
+
+bool NpcNames::drawable(std::string_view name) {
+  std::vector<speech::Cp> cps;
+  speech::decode_utf8(name, true, cps);
+  return std::ranges::all_of(cps, [](const speech::Cp& c) {
+    return (c.cp >= 0x20 && c.cp <= 0x7E) || (c.cp >= 0xA0 && c.cp <= 0x17F) || (c.cp >= 0x2010 && c.cp <= 0x2027);
+  });
 }
 
 }  // namespace en::core

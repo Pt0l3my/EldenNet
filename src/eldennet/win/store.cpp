@@ -196,6 +196,13 @@ void store_account(Shell&, std::vector<en::core::CoreInput>& to_core) noexcept {
   });
 }
 
+std::uint64_t store_account_id() noexcept { return g_store != nullptr ? g_store->account.value_or(0) : 0; }
+
+bool store_idle() noexcept {
+  const StoreLink* link = g_store;
+  return link == nullptr || (link->handle->waiting() == 0 && !link->ring.behind());
+}
+
 void store_poll(Shell&, std::vector<en::proto::DbResult>& out) noexcept {
   en::proto::ffi_guard(en::proto::Component::DllMain, [&] {
     StoreLink* link = g_store;

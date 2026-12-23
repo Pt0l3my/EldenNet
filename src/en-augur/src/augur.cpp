@@ -12,6 +12,13 @@ namespace {
 
 constexpr Mono kBossOutcomeWindowMs = 10000;  // Left only once 10 s pass without Victory or Death (§8.5)
 
+// Who felled one that died, the Tarnished or anyone else: the death's own mark where the build tells it, else who
+// struck last. (last_hit_by is a blow's: a second foe's late blow may stand there after the first one's killed.)
+template <class Fallen>
+std::optional<ChrHandle> feller(const Fallen& c) {
+  return c.felled_by ? c.felled_by : c.last_hit_by;
+}
+
 std::string hex(std::uint64_t v) {
   char buf[24];
   std::snprintf(buf, sizeof buf, "%llx", static_cast<unsigned long long>(v));
@@ -339,7 +346,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
     }
     case PayloadId::PlayerDied: {
       PlayerDied e;
-      if (pl.ever && pl.p.last_hit_by) e.killer = actor_of(*pl.p.last_hit_by);
+      if (const auto by = feller(pl.p); pl.ever && by) e.killer = actor_of(*by);
       if (e.killer && e.killer->kind == ActorRef::Kind::Player) e.killer.reset();
       e.in_boss = world_.world().boss.active || std::any_of(deferred_.begin(), deferred_.end(), [&](const Deferred& d) {
                     return rules_->rules()[d.pending.rule].payload == PayloadId::BossOutcome;
@@ -492,7 +499,7 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
     case PayloadId::PersonaDied: {
       if (tr == nullptr || tr->subject.kind != Subject::Kind::Persona) return false;
       if (tr->chr.kind == proto::kChrTypeWhiteSummonNpc) return false;  // its phantom fell: the person lives
-      const bool by_player = pl.ever && tr->chr.last_hit_by && *tr->chr.last_hit_by == pl.p.handle;
+      const bool by_player = pl.ever && feller(tr->chr) == pl.p.handle;
       ev.kind = PersonaDied{tr->subject.persona, by_player};
       if (by_player) ev.object = ActorRef::player();
       break;
@@ -555,8 +562,8 @@ bool Augur::finish(Pending& p, Mono now, const AugurCtx& ctx, EventBatch& out) {
       break;
     case PayloadId::KilledNear: {
       // The Tarnished killed a character that is not a persona, and personas witnessed it within 20 m.
-      if (tr == nullptr || tr->subject.kind == Subject::Kind::Persona || !pl.ever || !tr->chr.last_hit_by ||
-          *tr->chr.last_hit_by != pl.p.handle) {
+      if (tr == nullptr || tr->subject.kind == Subject::Kind::Persona || !pl.ever ||
+          feller(tr->chr) != pl.p.handle) {
         return false;
       }
       KilledNear e;

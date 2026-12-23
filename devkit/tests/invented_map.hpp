@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "en/dk/geometry.hpp"
+#include "en/dk/placement.hpp"
 #include "invented.hpp"
 
 namespace invented {
@@ -44,6 +45,8 @@ struct PlacedPart {
   en::dk::Point position = {}, turn = {}, scale = {};
   std::uint32_t entity = 0;
   bool block = true;  // whether it has the block with the entity number
+  // The fourth block, which the writer sets down for any type of part that has one here.
+  std::optional<en::dk::Placement::Character> character = std::nullopt;
 };
 struct PlacementSpec {
   std::uint32_t version = 73;
@@ -51,6 +54,8 @@ struct PlacementSpec {
   std::vector<PlacedPart> parts;
   bool parts_first = false;
   std::uint32_t others = 2;  // records in each list between them
+  // Added to the number that the last model, and the last part, has within its type.
+  std::uint32_t model_off = 0, part_off = 0;
 };
 Bytes placement(const PlacementSpec& spec);
 

@@ -57,7 +57,7 @@ text    = "The ancient dragons were scaled in stone and fought with red lightnin
   audience = ["home:leyndell", "home:altus~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
   when    = ["runes >= 2 && reached('leyndell')"]
   spoiler = 2
-  topics  = ["dragon cult", "knights' lightning", "dragon priestess"]
+  topics  = ["dragon cult", "knights' lightning", "dragon priestess", "lansseax"]
   text    = "After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human shape taught them as a priestess."
 
   # Level 3 (O207: the capital's king fallen and the dragons' city reached). Where he is and what he waits for are not
@@ -67,6 +67,6 @@ text    = "The ancient dragons were scaled in stone and fought with red lightnin
   audience = ["kind:learned~rumour"]
   when    = ["flag('boss.morgott') && reached('farum_azula')"]
   spoiler = 3
-  topics  = ["dragonlord", "lord before the erdtree", "age of the dragons"]
+  topics  = ["dragonlord", "lord before the erdtree", "age of the dragons", "placidusax"]
   lexicon = ["Lord"]
   text    = "It is said that before the Erdtree stood the Elden Lord was a dragon, the lord of the ancient dragons."

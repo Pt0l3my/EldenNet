@@ -26,9 +26,9 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   audience = ["home:leyndell", "kind:learned~rumour", "kind:guided~rumour"]
   when    = ["runes >= 2 && reached('leyndell')"]
   spoiler = 2
-  topics  = ["way to the mountaintops", "road east", "second lift"]
-  lexicon = ["Leyndell"]
-  text    = "The road to the Mountaintops of the Giants leaves Leyndell eastward and climbs by a great lift of its own."
+  topics  = ["way to the mountaintops", "road east", "second lift", "rold", "forbidden lands"]
+  lexicon = ["Leyndell", "Forbidden", "Lands", "Grand", "Lift", "Rold"]
+  text    = "The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the Grand Lift of Rold."
 
   # The mountaintops' own (O207: two Great Runes and the mountaintops reached). Level 2: the place only, told as past
   # so that it holds once the giant has fallen; who set him there and what the flame can do are level 3.
@@ -36,17 +36,18 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   id      = "forge"
   when    = ["runes >= 2 && reached('mountaintops')"]
   spoiler = 2
-  topics  = ["giants' forge", "forge on the peak", "last giant"]
-  text    = "On a peak of the Mountaintops stands the giants' forge, where the last of the giants kept the flame."
+  topics  = ["giants' forge", "forge of the giants", "flame peak", "last giant"]
+  lexicon = ["Flame", "Peak", "Forge"]
+  text    = "On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the flame."
 
   # B25: the north of the country (O207: two Great Runes and the mountaintops reached). Level 2.
   [[entry.part]]
   id      = "lake"
   when    = ["runes >= 2 && reached('mountaintops')"]
   spoiler = 2
-  topics  = ["frozen lake", "lake on the mountaintops"]
-  lexicon = ["Mountaintops", "Marika"]
-  text    = "A great lake on the Mountaintops lies frozen from shore to shore, and a church of Marika stands at its edge."
+  topics  = ["frozen lake", "lake on the mountaintops", "first church"]
+  lexicon = ["Mountaintops", "First", "Church", "Marika"]
+  text    = "A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge."
 
   [[entry.part]]
   id      = "castle"
@@ -62,8 +63,8 @@ text    = "The Mountaintops of the Giants are the snowbound north-east corner of
   when    = ["runes >= 2 && reached('mountaintops')"]
   spoiler = 2
   topics  = ["zamor", "ruined town", "knights in the snow"]
-  lexicon = ["Zamor"]
-  text    = "From the great lift the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it yet."
+  lexicon = ["Zamor", "Grand", "Lift", "Rold"]
+  text    = "From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights hold it yet."
 
 # B25: the hidden snowfield beside the Mountaintops (O207: the capital's king fallen and the snowfield reached). Level 3.
 # Where the second token's halves lie, and what lies past its town, are not here. It stands in this file because the
@@ -76,11 +77,11 @@ spoiler = 3
 topics  = ["consecrated snowfield", "hidden snowfield", "snowfield"]
 see     = ["lore.places.mountaintops.snows"]
 src     = ["lore-note:places.mountaintops.hidden_field"]
-lexicon = ["Consecrated", "Snowfield", "Mountaintops"]
+lexicon = ["Consecrated", "Snowfield", "Mountaintops", "Grand", "Lift", "Rold"]
 content = "base"
 drafted = "assisted"
 review  = "B25-the-far-places"
-text    = "The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the great lift to the Mountaintops reaches it only for one who shows a second, secret token."
+text    = "The Consecrated Snowfield lies hidden on the low ground west of the Mountaintops, and the Grand Lift of Rold reaches it only for one who shows a second, secret token."
 
   [[entry.part]]
   id      = "town"

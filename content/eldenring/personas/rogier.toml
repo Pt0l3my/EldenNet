@@ -66,6 +66,9 @@ news = "eager"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 been   = ["liurnia", "raya_lucaria", "roundtable"]
 kinds  = ["folk", "sorcery", "tarnished", "guided", "death_wise", "teacher", "learned"]
+[[belongs.also]]                    # one of the Hold's own (B29)
+faction = "roundtable"
+when    = ["true"]
 
 [[belongs.tie]]                     # his own study of the night the prince was killed, from his time on the balcony
 to      = "lore.figures.golden_lineage.godwyn#knives"
@@ -80,7 +83,7 @@ forbid = ["the night he studies, and who was behind it", "what is happening to h
 at = "stormveil"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You rest in the castle's chapel, a sorcerer from the hold where Tarnished gather, on a search you keep private, trading in the arts of battle."
-where = "in the castle's chapel"
+where = "in the chapel of Stormveil Castle"
 mood = "genial, curious"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The chapel"
@@ -118,7 +121,7 @@ road = "You keep to your balcony in the Hold, the one behind the knives known to
 where = "on a balcony of the Roundtable Hold"
 mood = "grave, intent"
 journey_title = "The name"
-journey = "Shown the mark, he named the witch of the lake country's royal house as the one behind the Night of the Black Knives, and asked the Tarnished to find her."
+journey = "Shown the mark, he named Ranni, the witch of the lake country's royal house, as the one behind the Night of the Black Knives, and asked the Tarnished to find her."
 
 [[stages]]
 id = "counsel"

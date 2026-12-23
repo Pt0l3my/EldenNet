@@ -140,6 +140,10 @@ TEST_CASE("Q9's set: twenty-two shouts at six cards, each in its own prompt with
     const std::string p = prompt_of(items[i]);
     CHECK(p.find(s.line) != std::string::npos);
     CHECK(p.find("The Tarnished is the speaker's foe") != std::string::npos);
+    // One in three may be answered with "Tarnished", as in play.
+    CHECK((p.find("Said to them it may be \"Tarnished\", never \"the Tarnished\".") != std::string::npos) == (i % 3 == 0));
+    CHECK((p.find("The speaker says \"you\" to them.") != std::string::npos) == (i % 3 != 0));
+    CHECK((p.find("one to four scraps of speech") != std::string::npos) == (s.card == "demi_human"));
     CHECK((p.find("No one of their own is near.") != std::string::npos) == (s.near_by == 0));
     CHECK((p.find("One of their own is near.") != std::string::npos) == (s.near_by == 1));
     CHECK((p.find("The time of day: night.") != std::string::npos) == (s.time == "night"));
@@ -152,7 +156,7 @@ TEST_CASE("Q9's set: twenty-two shouts at six cards, each in its own prompt with
   }
   const auto pack = callout_jobpack(set, items);
   REQUIRE_MESSAGE(pack.has_value(), (pack.has_value() ? std::string() : pack.error()));
-  CHECK(pack->name == "q9-callout");
+  CHECK(pack->name == "q9-callout-2");
   CHECK(pack->items == 22);
   CHECK(pack->runs == 66);
   CHECK(pack->json["defaults"]["max_tokens"] == 32);

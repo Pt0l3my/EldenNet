@@ -38,6 +38,7 @@ struct SeenEvent {
   SeenActor who;    // the one it happened to or who did it, as the kind says
   SeenActor other;  // the other side: who struck, or whom they fight
   bool hard = false;        // Struck: a hard blow
+  bool unseen = false;      // Struck: by someone too far off to be seen; without it, no `other` means not known
   bool by_tarnished = false;  // PersonaDied: at the Tarnished's hand
   bool fled = false;        // Disengaged: they ran
   std::uint16_t journey = 0;  // from 1, as the store and the pages number them; an event of Augur's counts from 0

@@ -41,5 +41,5 @@ text    = "A great round arena stands in the north of Limgrave, and there are ot
 
   [[entry.part]]
   id      = "rite"
-  topics  = ["rite of battle", "fights in the arena"]
+  topics  = ["rite of battle", "fights in the arena", "gladiator", "duelist"]
   text    = "The fights once held in the great arenas were a rite as much as a contest."

@@ -1431,6 +1431,30 @@ TEST_CASE("store path: one who only witnessed a deed, a death or a talk has a jo
     saved.clear();
   };
   finish(id(1));
+  // Save for a death: it has its job whatever was made lately, and one of its own after the job that runs.
+  seen(augur::PersonaAttacked{augur::PersonaId{0}}, 640000);
+  CHECK(saved.empty());
+  seen(augur::PersonaDied{augur::PersonaId{0}, true}, 641000);
+  REQUIRE(saved.size() == 1);
+  CHECK(saved[0].cause == proto::JobCause::Witness);
+  proto::MemoryJob runs = saved[0];
+  runs.state = proto::JobState::Running;
+  p.save_job(runs);
+  pump();
+  saved.clear();
+  seen(augur::PersonaDied{augur::PersonaId{0}, true}, 642000);
+  CHECK(saved.empty());  // the one that runs is let end
+  {
+    db::CommitJournal done;
+    done.version.persona = id(1);
+    p.commit_journal(done);
+    pump();
+  }
+  REQUIRE(named(id(1)) == 2);  // the one that ran, done, then the next
+  CHECK(saved[0].state == proto::JobState::Done);
+  CHECK(saved[1].state == proto::JobState::Queued);
+  CHECK(saved[1].upto_event_id.value() == runs.upto_event_id.value() + 1);
+  finish(id(1));
   augur::BossFightEnded won, left;
   won.outcome = augur::BossOutcome::Victory;
   left.outcome = augur::BossOutcome::Left;
@@ -1438,7 +1462,7 @@ TEST_CASE("store path: one who only witnessed a deed, a death or a talk has a jo
   CHECK(saved.empty());
   seen(left, 1230000);
   CHECK(saved.empty());  // nobody was brought down
-  seen(won, 1240000);
+  seen(won, 1242000);
   CHECK(named(id(1)) == 1);
   finish(id(1));
   // A talk of the Tarnished's with persona 0: one line overheard is too little, two make a job as it ends.
@@ -1483,4 +1507,104 @@ TEST_CASE("store path: one who only witnessed a deed, a death or a talk has a jo
   REQUIRE(saved.size() == 1);  // the one spoken with had too few lines for a job of its own
   CHECK(saved[0].persona == id(2));
   CHECK(saved[0].cause == proto::JobCause::Witness);
+}
+
+TEST_CASE("store path (0014): off game a saved character is read as in the game, and nothing is ever written") {
+  TempDir dir;
+  const std::string fp8 = the_key().fp8;
+  constexpr std::uint8_t slot = 3;
+  {
+    Session s(dir.path());
+    s.boot();
+    s.world(30);
+    s.talk("Is your work heavy?", "Heavy enough.");
+    s.world(4);
+    REQUIRE(s.core.store().mode() == StorePath::Mode::Open);
+    REQUIRE_FALSE(s.core.store().facts().empty());
+  }
+  Session s(dir.path(), 0, false);
+  (void)s.feed(CoreInput{CoreInput::OffGame{}});
+  CHECK(s.core.state().off_game);
+  (void)s.feed(CoreInput{CoreInput::Browse{slot, fp8}});  // before the account: there is nowhere to look
+  CHECK(s.sent.empty());
+  (void)s.feed(CoreInput{CoreInput::Account{kAccount, "newest", true}});
+  s.answering = false;
+  (void)s.feed(CoreInput{CoreInput::Browse{slot, fp8}});
+  REQUIRE(s.sent.size() == 1);
+  CHECK(std::holds_alternative<db::Browse>(s.sent[0].op));
+  CHECK(s.core.store().mode() == StorePath::Mode::Opening);
+  s.answer();
+  s.answer();
+  REQUIRE(s.sent.size() == 2);
+  CHECK(std::holds_alternative<db::EventsForFold>(s.sent[1].op));
+  CHECK(s.core.store().mode() == StorePath::Mode::Open);
+  CHECK(s.core.store().reading());
+  CHECK(s.core.store().read_at() > 600000);
+  CHECK(s.core.store().journey() == 1);
+  CHECK_FALSE(s.core.store().facts().empty());
+  CHECK(s.store.reading());
+
+  // Whatever comes in: no request to a model, no word, no write, no command to the game, no gate.
+  s.answering = true;
+  const std::size_t before = s.sent.size();
+  const auto nothing = [&](const Outputs& o) {
+    CHECK(o.requests.empty());
+    CHECK(o.game.empty());
+    CHECK(o.events.empty());
+    CHECK(o.commits.empty());
+    CHECK(o.barks.empty());
+    CHECK(o.ui.toasts.empty());
+    CHECK_FALSE(o.ui.page.has_value());
+    CHECK_FALSE(o.ai_allowed);
+    CHECK_FALSE(o.state.gate_open);
+    CHECK(o.state.phase == Phase::Gate);
+    CHECK(o.state.off_game);
+  };
+  nothing(s.feed(in(data_ready())));
+  nothing(s.feed(in(playthrough_ready())));
+  nothing(s.feed(CoreInput{proto::NetHealth{true}}));
+  CHECK(s.core.net().dialogue);
+  for (int i = 0; i < 40; ++i) {
+    s.t += 250;
+    nothing(s.feed(in(s.snap())));
+  }
+  nothing(s.feed(CoreInput{proto::UiEvent{proto::UiEvent::OpenChat{proto::OpenVia::TalkKey}}}));
+  nothing(s.feed(CoreInput{CoreInput::Prebake{}}));
+  nothing(s.feed(CoreInput{CoreInput::Forget{1, ""}}));
+  nothing(s.feed(CoreInput{CoreInput::MemoryChoice{db::Choice::Forget}}));
+  nothing(s.feed(CoreInput{CoreInput::Picture{1, 1, 10, 10}}));
+  nothing(s.feed(CoreInput{BootBanner{BannerReason::UnknownBuild, "x"}}));
+  nothing(s.feed(CoreInput{CoreInput::Pause{true}}));
+  CHECK(s.core.state().ai_paused);
+  for (int i = 0; i < 600; ++i) {
+    s.t += 1000;
+    nothing(s.feed(CoreInput{CoreInput::Tick{}}));
+  }
+  CHECK(s.sent.size() == before);
+  CHECK_FALSE(s.core.can_forget(1));
+  CHECK(s.core.forgets() == 0);
+
+  // Another character: the first is closed. One that is not there leaves no file open, and says why.
+  (void)s.feed(CoreInput{CoreInput::Browse{static_cast<std::uint8_t>(slot + 1), fp8}});
+  REQUIRE(s.sent.size() == before + 2);
+  CHECK(std::holds_alternative<db::Close>(s.sent[before].op));
+  CHECK(std::holds_alternative<db::Browse>(s.sent[before + 1].op));
+  CHECK(s.core.store().mode() == StorePath::Mode::Down);
+  CHECK(s.core.store().facts().empty());
+  (void)s.feed(CoreInput{CoreInput::Browse{slot, fp8}});
+  CHECK(s.core.store().mode() == StorePath::Mode::Open);
+}
+
+TEST_CASE("store path (0014): a core that has heard of a game never goes off game, and takes no character to look at") {
+  TempDir dir;
+  Session s(dir.path());
+  s.boot();
+  s.world(30);
+  const std::size_t before = s.sent.size();
+  (void)s.feed(CoreInput{CoreInput::OffGame{}});
+  CHECK_FALSE(s.core.state().off_game);
+  (void)s.feed(CoreInput{CoreInput::Browse{0, "0a1b2c3d"}});
+  CHECK(s.core.store().mode() == StorePath::Mode::Open);
+  CHECK_FALSE(s.core.store().reading());
+  for (std::size_t i = before; i < s.sent.size(); ++i) CHECK_FALSE(std::holds_alternative<db::Browse>(s.sent[i].op));
 }

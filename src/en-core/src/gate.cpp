@@ -13,6 +13,8 @@ const char* to_string(Unclean why) noexcept {
       return "session_failed";
     case Unclean::AntiCheat:
       return "anticheat";
+    case Unclean::CoopMod:
+      return "coop_mod";
     case Unclean::NotSolo:
       return "not_solo";
     case Unclean::Lobby:
@@ -32,14 +34,18 @@ Verdict judge_rest(const proto::WorldSnapshot& s, bool session_failed) noexcept 
   const bool session_ok = !session_failed && s.health.of(proto::Group::Session).state == proto::GroupState::Ok;
   if (!session_ok) return {false, Unclean::SessionFailed};
   if (s.session.anticheat) return {false, Unclean::AntiCheat};
+  if (s.session.ersc_loaded) return {false, Unclean::CoopMod};
+  // Each of the three counts where the game's table carries it, and must then read as solo (O230).
+  const bool lobby_ok = !s.session.carries_lobby || s.session.lobby == LobbyState::None;
   const bool in_world = s.life.main_player;
   if (in_world) {
-    const bool solo_world = s.session.role == MultiplayRole::Host && s.session.is_my_world &&
-                            s.session.lobby == LobbyState::None && s.session.player_set_len == 1;
+    const bool role_ok = !s.session.carries_role || s.session.role == MultiplayRole::Host;
+    const bool world_ok = !s.session.carries_my_world || s.session.is_my_world;
+    const bool solo_world = role_ok && world_ok && lobby_ok && s.session.player_set_len == 1;
     return solo_world ? Verdict{true, Unclean::None} : Verdict{false, Unclean::NotSolo};
   }
   if (s.life.screen != proto::Screen::Title) return {false, Unclean::Loading};
-  if (s.session.lobby != LobbyState::None) return {false, Unclean::Lobby};
+  if (!lobby_ok) return {false, Unclean::Lobby};
   return {true, Unclean::None};
 }
 

@@ -13,14 +13,17 @@ The source is src/en-overlay/pages/space.toml, in GraceUI's page format. Its out
   - src/en-overlay/pages/settings.json: the protocol's `settings_description` (its schema number, the hash GraceUI's
     format gives it, the first 16 hex digits of the SHA-256 of its settings' canonical JSON, and every setting with
     `synonyms` and `locked` filled in);
-  - src/en-overlay/src/space_data.cpp: both, compact, as the string views eldennet.dll hands to register_pages.
+  - src/en-overlay/pages/off_game/pages.json: the pages of the dashboard with the game closed (O76; proposal 0014 §7):
+    space.toml's with what src/en-overlay/pages/off_game.toml leaves out taken away, and its words in their places;
+  - src/en-overlay/src/space_data.cpp: all three, compact, as the string views eldennet.dll hands to register_pages.
 
 The same JSON is what grace-dev reads from a space folder (GraceUI's §26): CTest assembles one for each fixture state
 under tests/pages/ with these two files and the state's topics.json. The checks here are only those the conversion needs
 (the fields each part may have); GraceUI's own lint (its tools/pages/build.py --lint, from the pinned GraceUI) checks
-the rest in CTest. Standard library only; it reads nothing but its source.
+the rest in CTest. Standard library only; it reads nothing but its two sources.
 """
 import argparse
+import copy
 import hashlib
 import json
 import pathlib
@@ -29,8 +32,10 @@ import tomllib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 SOURCE = ROOT / "src" / "en-overlay" / "pages" / "space.toml"
+OFF_GAME = ROOT / "src" / "en-overlay" / "pages" / "off_game.toml"
 PAGES_JSON = ROOT / "src" / "en-overlay" / "pages" / "pages.json"
 SETTINGS_JSON = ROOT / "src" / "en-overlay" / "pages" / "settings.json"
+OFF_GAME_JSON = ROOT / "src" / "en-overlay" / "pages" / "off_game" / "pages.json"
 SPACE_CPP = ROOT / "src" / "en-overlay" / "src" / "space_data.cpp"
 
 PROTOCOL_MINOR = 32  # the floor's (GraceUI refuses page data of a newer minor, D264): 1.32's 128 topics a space (D379;
@@ -107,6 +112,185 @@ def documents(text):
     return space_pages, description
 
 
+# ---- The pages with the game closed (off_game.toml).
+
+def texts(value):
+    """Every text under a value, in order."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for v in value.values():
+            yield from texts(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from texts(v)
+
+
+def said(value, words, used):
+    """The value with each whole text that `words` names said otherwise; one said as nothing leaves its list."""
+    if isinstance(value, str):
+        if value not in words:
+            return value
+        used.add(value)
+        return words[value]
+    if isinstance(value, dict):
+        return {k: said(v, words, used) for k, v in value.items()}
+    if isinstance(value, list):
+        out = [said(v, words, used) for v in value]
+        return [new for old, new in zip(value, out) if new != "" or old == ""]
+    return value
+
+
+def without(items, ids, where, key="id"):
+    """The items but those `ids` names, each of which must be there."""
+    missing = sorted(set(ids) - {i.get(key) for i in items})
+    if missing:
+        raise SourceError(f"off_game: {where} has no {', '.join(missing)}")
+    return [i for i in items if i.get(key) not in ids]
+
+
+def split(names, parts, kind):
+    """["<page>/<id>", ...] by page; every name has as many parts as `parts`."""
+    out = {}
+    for name in names:
+        at = name.split("/")
+        if len(at) != parts:
+            raise SourceError(f"off_game: {kind} {name} has not {parts} parts")
+        out.setdefault(at[0], []).append(at[1:])
+    return out
+
+
+def sections_of(page):
+    """Each list of sections a page has: its own, and each tab's."""
+    if "sections" in page:
+        yield page["sections"]
+    for tab in page.get("tabs", []):
+        yield tab["sections"]
+
+
+DESCRIPTION_MAX = 160  # GraceUI refuses a space with a page's description longer than this
+
+
+def off_game(space_pages, settings, text):
+    """The `space_pages` of the dashboard with the game closed (proposal 0014 §7)."""
+    source = tomllib.loads(text)
+    only("off_game.toml", source, ("leave", "note", "scope", "topic", "section", "say"))
+    leave = source.get("leave", {})
+    only("off_game.toml's [leave]", leave, ("pages", "quick", "actions", "tabs", "sections", "blocks"))
+    full = space_pages
+    out = copy.deepcopy(full)
+
+    # What is left out: pages, with the links to them and a category they empty; then parts of the others.
+    gone = leave.get("pages", [])
+    out["pages"] = without(out["pages"], gone, "the space")
+    for category in out["categories"]:
+        category["pages"] = [p for p in category["pages"] if p not in gone]
+    out["categories"] = [c for c in out["categories"] if c["pages"]]
+    by_id = {p["id"]: p for p in out["pages"]}
+    actions, tabs = split(leave.get("actions", []), 2, "action"), split(leave.get("tabs", []), 2, "tab")
+    sections, blocks = split(leave.get("sections", []), 2, "section"), split(leave.get("blocks", []), 3, "block")
+    for page_id in [*actions, *tabs, *sections, *blocks]:
+        if page_id not in by_id:
+            raise SourceError(f"off_game: there is no page {page_id}")
+    for page in out["pages"]:
+        if "related" in page:
+            page["related"] = [r for r in page["related"] if r not in gone]
+        want = [a for (a,) in actions.get(page["id"], [])]
+        found = set()
+        for holder in [page, *(s for group in sections_of(page) for s in group)]:
+            if "actions" in holder:
+                found |= {a["id"] for a in holder["actions"]} & set(want)
+                holder["actions"] = [a for a in holder["actions"] if a["id"] not in want]
+                if not holder["actions"]:
+                    del holder["actions"]
+        if found != set(want):
+            raise SourceError(f"off_game: {page['id']} has no action {', '.join(sorted(set(want) - found))}")
+        if page["id"] in tabs:
+            lost_tabs = [t for (t,) in tabs[page["id"]]]
+            page["tabs"] = without(page["tabs"], lost_tabs, page["id"])
+            if "optional" in page.get("flow", {}):
+                page["flow"]["optional"] = [t for t in page["flow"]["optional"] if t not in lost_tabs]
+        want = {s for (s,) in sections.get(page["id"], [])}
+        for group in sections_of(page):
+            held = want & {s["id"] for s in group}
+            group[:] = [s for s in group if s["id"] not in held]
+            want -= held
+            if not group:
+                raise SourceError(f"off_game: {page['id']} keeps a list of sections with none in it")
+        if want:
+            raise SourceError(f"off_game: {page['id']} has no section {', '.join(sorted(want))}")
+        for section, topic in blocks.get(page["id"], []):
+            at = [s for group in sections_of(page) for s in group if s["id"] == section]
+            if not at or not any(b.get("topic") == topic for b in at[0]["blocks"]):
+                raise SourceError(f"off_game: {page['id']} has no block {section}/{topic}")
+            at[0]["blocks"] = [b for b in at[0]["blocks"] if b.get("topic") != topic]
+            if not at[0]["blocks"]:
+                raise SourceError(f"off_game: {page['id']}/{section} keeps no block")
+    if "quick" in out:
+        out["quick"] = without(out["quick"], leave.get("quick", []), "quick")
+        if not out["quick"]:
+            del out["quick"]
+
+    # Its words in the pages' places, then what is only here, whose words are its own.
+    words = {}
+    for one in source.get("say", []):
+        only("off_game.toml's [[say]]", one, ("from", "to"))
+        if one["from"] in words:
+            raise SourceError(f"off_game: said twice: {one['from']}")
+        words[one["from"]] = one["to"]
+    used = set()
+    out["pages"] = said(out["pages"], words, used)
+    if unused := sorted(set(words) - used):
+        raise SourceError(f"off_game: no page says: {unused[0]}")
+    note = source.get("note", {})
+    only("off_game.toml's [note]", note, ("text", "pages"))
+    by_id = {p["id"]: p for p in out["pages"]}
+    for page_id in note.get("pages", []):
+        if page_id not in by_id:
+            raise SourceError(f"off_game: there is no page {page_id}")
+        page = by_id[page_id]
+        page["description"] += " " + note["text"]
+        if len(page["description"].encode()) > DESCRIPTION_MAX:
+            raise SourceError(f"off_game: {page_id}'s description with the note is over {DESCRIPTION_MAX} bytes: "
+                              "give it shorter words by a [[say]]")
+    for one in source.get("section", []):
+        section = {k: v for k, v in one.items() if k not in ("page", "after")}
+        groups = list(sections_of(by_id[one["page"]])) if one["page"] in by_id else []
+        at = [(g, i) for g in groups for i, s in enumerate(g) if s["id"] == one["after"]]
+        if len(at) != 1:
+            raise SourceError(f"off_game: there is no section {one['page']}/{one['after']}")
+        at[0][0].insert(at[0][1] + 1, section)
+    if "scope" in source:
+        only("off_game.toml's [scope]", source["scope"], ("label",))
+        out["scope"] = {**out["scope"], **source["scope"]}
+
+    # A topic or a command that only what is left out used goes too.
+    parts = ("pages", "quick", "scope", "graphs")
+    before = {s for part in parts for s in texts(full.get(part, []))}
+    after = {s for part in parts for s in texts(out.get(part, []))}
+    lost = before - after
+    out["topics"] = [t for t in out["topics"] if t["id"] not in lost] + source.get("topic", [])
+    for optional in ("commands", "slow_commands", "sensitive_commands"):
+        if optional in out:
+            out[optional] = [c for c in out[optional] if c not in lost]
+            if not out[optional] and optional != "commands":
+                del out[optional]
+
+    # Nothing left names what is gone.
+    names = {c["id"]: c["name"] for c in full["categories"]}
+    for page in full["pages"]:
+        if page["id"] not in gone:
+            continue
+        mention = f"{names[page['category']]} › {page['name']}"
+        for one in texts({k: v for k, v in out.items() if k != "topics"}):
+            if one == page["id"] or mention in one:
+                raise SourceError(f"off_game: {mention} is left out, and this names it: {one}")
+    homes = {s["home"] for s in settings if s.get("home")} - {p["id"] for p in out["pages"]}
+    if homes:
+        raise SourceError(f"off_game: settings live on pages left out: {', '.join(sorted(homes))}")
+    return out
+
+
 def pretty(value):
     return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
 
@@ -115,14 +299,15 @@ def compact(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
-def space_cpp(space_pages, description):
-    pages, settings = compact(space_pages), compact(description)
-    if DELIMITER in pages or DELIMITER in settings:
+def space_cpp(space_pages, closed, description):
+    pages, settings, off = compact(space_pages), compact(description), compact(closed)
+    if DELIMITER in pages or DELIMITER in settings or DELIMITER in off:
         raise SourceError("the space's text holds the raw string's delimiter")
     return "\n".join([
         "// SPDX-License-Identifier: MIT",
         "// Generated by tools/pages/build.py from src/en-overlay/pages/space.toml: do not edit (PAGES §2; GraceUI D160).",
-        "// EldenNet's page data and settings description, as the protocol's JSON, for register_pages (space.hpp).",
+        "// EldenNet's page data and settings description, as the protocol's JSON, for register_pages (space.hpp); the",
+        "// page data with the game closed is off_game.toml's (proposal 0014 §7).",
         '#include "en/overlay/space.hpp"',
         "",
         "namespace en::overlay {",
@@ -130,11 +315,13 @@ def space_cpp(space_pages, description):
         "namespace {",
         "",
         f'constexpr std::string_view kPages = R"space({pages}){DELIMITER[1:]};',
+        f'constexpr std::string_view kOffGame = R"space({off}){DELIMITER[1:]};',
         f'constexpr std::string_view kSettings = R"space({settings}){DELIMITER[1:]};',
         "",
         "}  // namespace",
         "",
         "std::string_view space_pages() noexcept { return kPages; }",
+        "std::string_view off_game_pages() noexcept { return kOffGame; }",
         "std::string_view settings_description() noexcept { return kSettings; }",
         "",
         "}  // namespace en::overlay",
@@ -148,8 +335,9 @@ def run(argv):
     args = parser.parse_args(argv)
     try:
         space_pages, description = documents(SOURCE.read_text(encoding="utf-8"))
-        outputs = {PAGES_JSON: pretty(space_pages), SETTINGS_JSON: pretty(description),
-                   SPACE_CPP: space_cpp(space_pages, description)}
+        closed = off_game(space_pages, description["settings"], OFF_GAME.read_text(encoding="utf-8"))
+        outputs = {PAGES_JSON: pretty(space_pages), SETTINGS_JSON: pretty(description), OFF_GAME_JSON: pretty(closed),
+                   SPACE_CPP: space_cpp(space_pages, closed, description)}
     except (SourceError, tomllib.TOMLDecodeError, KeyError, TypeError, OSError) as error:
         print(f"pages: {error}", file=sys.stderr)
         return 1
@@ -159,10 +347,11 @@ def run(argv):
             print(f"pages: {path.relative_to(ROOT).as_posix()} is not what the source builds: run "
                   "python3 -I tools/pages/build.py", file=sys.stderr)
         if not stale:
-            print("pages: ok (eldennet: %d pages, %d settings)" % (len(space_pages["pages"]),
-                                                                    len(description["settings"])))
+            print("pages: ok (eldennet: %d pages, %d of them with the game closed, %d settings)" %
+                  (len(space_pages["pages"]), len(closed["pages"]), len(description["settings"])))
         return 1 if stale else 0
     for path, text in outputs.items():
+        path.parent.mkdir(exist_ok=True)
         path.write_text(text, encoding="utf-8")
     print("pages: wrote " + ", ".join(p.relative_to(ROOT).as_posix() for p in outputs))
     return 0

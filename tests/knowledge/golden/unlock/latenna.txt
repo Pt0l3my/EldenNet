@@ -79,8 +79,8 @@ known topic fact s0 text lore.places.liurnia.lake_country#cliff_path
 known topic fact s0 text lore.places.raya_lucaria.academy
     The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
     academy's key.
-known topic fact s0 text lore.powers.erdtree.tree
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
@@ -201,8 +201,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -321,8 +321,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -348,6 +348,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -448,8 +450,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -472,6 +474,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -572,8 +576,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -596,6 +600,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -696,8 +702,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -720,6 +726,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -732,6 +740,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == latenna @ ashen
 = as @ fresh
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -802,6 +811,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -822,8 +833,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -849,6 +860,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -949,8 +962,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -973,6 +986,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -985,6 +1000,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == latenna @ erdtree_burned
 = as @ fresh
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1055,6 +1071,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1075,8 +1093,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1102,6 +1120,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -1199,8 +1219,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1223,6 +1243,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -1294,6 +1316,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 
 == latenna @ two_runes
 = as @ fresh
@@ -1382,8 +1406,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
     villages and old battlefields.
 + known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau through old mine workings in the cliffs north of Liurnia's
-    lake.
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
 + known topic rumour s1 text lore.places.altus.plateau#dominula
     Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
     warned away.
@@ -1406,6 +1430,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.

@@ -17,8 +17,8 @@ schema = 1
 # type or persona that uses it. A tag says what a stranger would see, as a persona's `what_they_are` does.
 [tags]
 race = ["human", "demi_human", "troll", "living_jar", "half_wolf", "misbegotten", "albinauric",
-        "omen", "dragon", "spirit"]
-faction = ["castle_garrison", "brigands", "sellswords", "academy_guard", "capital_guard", "feral_bands", "merchants",
+        "omen", "dragon", "spirit", "small_folk"]
+faction = ["castle_garrison", "hired_watch", "sellswords", "academy_guard", "capital_guard", "feral_bands", "merchants",
            "golden_order", "two_fingers", "roundtable", "carian", "academy", "redmanes",
            "volcano_manor"]
 
@@ -33,9 +33,9 @@ match = { card = "godrick_soldier" }
 
 [[type]]
 id = "card:vulgar_militia"
-label = "Road brigand"
+label = "Ragged watchman"
 kind = "humanoid"
-tags = { race = "human", faction = "brigands" }
+tags = { race = "small_folk", faction = "hired_watch" }
 match = { card = "vulgar_militia" }
 
 [[type]]

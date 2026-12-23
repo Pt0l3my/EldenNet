@@ -2,6 +2,7 @@
 
 #include <array>
 #include <bit>
+#include <map>
 #include <span>
 #include <string_view>
 
@@ -140,9 +141,12 @@ Bytes placement(const PlacementSpec& s) {
   };
   const auto model_list = [&] {
     List list{"MODEL_PARAM_ST", {}};
+    std::map<std::uint32_t, std::uint32_t> turns;
     for (const PlacedModel& m : s.models) {
       Out r;
-      r.u64(0x28), r.u32(m.type), r.u32(list.records.size()), r.u64(0), r.u32(1), r.u32(0), r.u64(0);
+      const bool last = list.records.size() + 1 == s.models.size();
+      r.u64(0x28), r.u32(m.type), r.u32(turns[m.type]++ + (last ? s.model_off : 0));
+      r.u64(0), r.u32(1), r.u32(0), r.u64(0);
       r.text(m.name);
       r.round(8);
       list.records.push_back(r.b);
@@ -151,17 +155,26 @@ Bytes placement(const PlacementSpec& s) {
   };
   const auto part_list = [&] {
     List list{"PARTS_PARAM_ST", {}};
+    std::map<std::uint32_t, std::uint32_t> turns;
     for (const PlacedPart& p : s.parts) {
       Out r;
-      r.u64(0xb8), r.u32(7), r.u32(p.type), r.u32(list.records.size()), r.u32(static_cast<std::uint32_t>(p.model));
+      const bool last = list.records.size() + 1 == s.parts.size();
+      r.u64(0xb8), r.u32(7), r.u32(p.type), r.u32(turns[p.type]++ + (last ? s.part_off : 0));
+      r.u32(static_cast<std::uint32_t>(p.model));
       r.u64(0);
       r.point(p.position), r.point(p.turn), r.point(p.scale);
       r.u32(0), r.u32(0), r.u32(0);
-      r.u64(0), r.u64(0), r.u64(p.block ? 0xc8 : 0), r.u64(0);
+      r.u64(0), r.u64(0), r.u64(p.block ? 0xc8 : 0), r.u64(p.character ? 0xd0 : 0);
       r.zeros(0xb8 - r.here());
       r.text("part");
       r.zeros(0xc8 - r.here());
       if (p.block) r.u32(p.entity), r.u32(0);
+      if (p.character) {
+        r.zeros(0xd0 - r.here());
+        r.u32(0), r.u32(p.character->odd ? 1 : 0), r.u32(77);
+        r.u32(static_cast<std::uint32_t>(p.character->row));
+        r.u32(static_cast<std::uint32_t>(p.character->talk)), r.u32(0);
+      }
       list.records.push_back(r.b);
     }
     return list;

@@ -108,6 +108,12 @@ if(EN_BUILD_TESTS OR EN_PROBE)
     LIBRARY_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/probe ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/probe)
 endif()
 
+# The tests' program in the place of the dashboard's (proposal 0014 §4): loads the DLL with no game, by its path.
+if(EN_BUILD_TESTS)
+  add_executable(eldennet_off_game_host ${CMAKE_CURRENT_SOURCE_DIR}/tests/off_game_host.cpp)
+  target_link_libraries(eldennet_off_game_host PRIVATE en_proto)
+endif()
+
 # ARCH §12.1's checks on the DLL: the greps (DllMain's body, the empty detach branch, no hook library) over win/ and,
 # but for DllMain's, over en-overlay's sources, and the built DLL's exports and imports against the allowlists beside
 # this file.

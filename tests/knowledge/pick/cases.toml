@@ -17,6 +17,29 @@ state  = "fresh"
 region = "limgrave"
 player = ["What is that castle up on the cliffs?"]
 
+# Asked of the place itself, which names nothing: the words of the speaker's own `where` choose among the lines of its
+# region (aliases.toml's `here`), below what a line does name.
+[[case]]
+name   = "kale_asked_of_this_place"
+npc    = "kale"
+state  = "fresh"
+region = "limgrave"
+player = ["What is this place?"]
+
+[[case]]
+name   = "boggart_asked_where_they_are"
+npc    = "boggart"
+state  = "lake_no_rune"
+region = "liurnia"
+player = ["Where are we?"]
+
+[[case]]
+name   = "boggart_asked_of_the_academy_and_these_parts"
+npc    = "boggart"
+state  = "lake_no_rune"
+region = "liurnia"
+player = ["Is the academy anywhere in these parts?"]
+
 # One asked of his own people: the library's lines of them are his from inside, and rank with his own text.
 [[case]]
 name   = "kale_asked_of_his_people"
@@ -125,3 +148,40 @@ kind    = "PersonaAttacked"
 subject = "player"
 object  = "persona:kale"
 prompt  = true
+
+# Asked by the game's own word for a thing that the library calls otherwise (sheet B35 on docs/lore): the line is found.
+[[case]]
+name   = "kale_asked_of_the_riders_by_their_name"
+npc    = "kale"
+state  = "fresh"
+region = "limgrave"
+player = ["What do you know of the Night's Cavalry?"]
+
+[[case]]
+name   = "kale_asked_of_the_boatman_by_his_name"
+npc    = "kale"
+state  = "fresh"
+region = "limgrave"
+player = ["Have you seen a Tibia Mariner?"]
+
+[[case]]
+name   = "gowry_asked_of_the_flame_by_its_name"
+npc    = "gowry"
+state  = "after_radahn"
+region = "caelid"
+player = ["What is the Frenzied Flame?"]
+
+[[case]]
+name   = "thops_asked_of_the_champion_by_his_name"
+npc    = "thops"
+state  = "after_godrick"
+region = "liurnia"
+player = ["Who was Radagon?"]
+
+# Two great lifts, each called by its name: the second is not taken for the first.
+[[case]]
+name   = "gideon_asked_of_the_second_lift"
+npc    = "gideon_ofnir"
+state  = "after_morgott"
+region = "roundtable"
+player = ["Where is the Grand Lift of Rold?"]

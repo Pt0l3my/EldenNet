@@ -76,6 +76,10 @@ if(TARGET eldennet AND TARGET eldennet-launcher AND TARGET eldennet-engine)
     list(APPEND _en_have eldennet_probe)
     list(APPEND _en_set --set eldennet_probe=$<TARGET_FILE:eldennet_probe>)
   endif()
+  if(TARGET eldennet_off_game_host)  # the tests' program in the place of the dashboard's (proposal 0014)
+    list(APPEND _en_have off_game_host)
+    list(APPEND _en_set --set off_game_host=$<TARGET_FILE:eldennet_off_game_host>)
+  endif()
 endif()
 
 # GraceUI with EldenNet (part 12): the GraceUI folder of a test build of GraceUI (GRACEUI_TEST_EXPORTS), built from

@@ -204,7 +204,12 @@ def check_looks(a, engine, rng, key, check):
     lines = j["lines"]
     check("text: the spoken lines %s" % lines, (lines["reports"], lines["reports_with_lines"], lines["spoken"],
                                                 lines["with_text"], lines["nowhere"]) == (1, 1, 2, 1, 1))
+    check("text: the place was there", lines["place"] is True)
     check("text: none asked for", "lines" not in json.loads(texts[2]))
+    r = subprocess.run(engine + ["devkit", "text", exe, "--out", alone, "--talk", played + " no"], capture_output=True,
+                       text=True)
+    gone = json.loads(open(alone, encoding="utf-8").read())["lines"]
+    check("text: a place that is not there", (gone["place"], gone["reports"]) == (False, 0) and "is not there" in r.stdout)
     for args in (["map", exe, "--out", alone, "--talk", played], ["map", exe, "--out", alone, "--number", "0"],
                  ["text", exe, "--out", alone, "--number", "5"]):
         bad = subprocess.run(engine + ["devkit"] + args, capture_output=True, text=True)
@@ -227,12 +232,85 @@ def check_looks(a, engine, rng, key, check):
         lint = subprocess.run(engine + ["lint", "--report", out], capture_output=True, text=True)
         check("map, text: lint --report: " + lint.stdout.strip(), lint.returncode == 0)
     for args in ([exe], [exe, "--out", "x.json", "--text", "x.json"], [exe, "--out", "x.json", "--seconds", "0"],
-                 [exe, "--ask", "--out", "x.json"]):
+                 [exe, "--ask", "--out", "x.json"], [exe, "--installed", "--out", "x.json"],
+                 ["--ask", "--installed", "--out", "x.json"]):
         r = subprocess.run(engine + ["devkit", "map", *args], capture_output=True, text=True)
         check("map: exit 2 (%d)" % r.returncode, r.returncode == 2)
     r = subprocess.run(engine + ["devkit", "text", exe, "--out", "x.json", "--text", "y.json"], capture_output=True,
                        text=True)
     check("text: exit 2 (%d)" % r.returncode, r.returncode == 2)
+
+
+def check_installed(a, engine, check):
+    """`--installed`: with no game to find, one line and an exit code of its own. Under Wine also the game in Steam's
+    libraries, then the one that the launcher remembers, both the look game's files, with the prefix put back after."""
+    def look(name):
+        out = os.path.join(a.work, name + ".json")
+        r = subprocess.run(engine + ["devkit", "text", "--installed", "--out", out], capture_output=True, text=True)
+        said = r.stdout + r.stderr + log_of(out)
+        check("installed, %s: it says a path or a name" % name,
+              all(w not in said.lower() for w in (a.work.lower(), "eldenring.exe", "drive_c", "z:", "invented", ".toml")))
+        return r, said, os.path.exists(out)
+
+    if not a.wine:
+        r, said, written = look("none")
+        check("installed: exit 8 with none (%d)" % r.returncode, r.returncode == 8 and not written)
+        check("installed: one line, %r" % r.stderr, r.stderr.count("\n") == 1 and "no installed game was found" in r.stderr)
+        return
+
+    def reg(*args):
+        return subprocess.run([a.wine, "reg", *args], capture_output=True, text=True)
+
+    key, value = "HKCU\\Software\\Valve\\Steam", "SteamPath"
+    old = [line.split("REG_SZ", 1)[1].strip() for line in reg("query", key, "/v", value).stdout.splitlines()
+           if "REG_SZ" in line]
+    roaming = subprocess.run([a.wine, "cmd", "/c", "echo", "%APPDATA%"], capture_output=True, text=True).stdout.strip()
+    prefix = os.environ.get("WINEPREFIX", os.path.expanduser("~/.wine"))
+    settings = os.path.join(prefix, "drive_c", *roaming[3:].split("\\"), "EldenNet", "config", "launcher.toml")
+    kept = open(settings, "rb").read() if os.path.exists(settings) else None
+
+    def folder(*parts):
+        at = os.path.join(a.work, "installed", *parts, "Game")
+        os.makedirs(at)
+        for end in (".bhd", ".bdt", ".exe"):
+            shutil.copy(os.path.join(a.work, "look game", "lookgame" + end), os.path.join(at, "eldenring" + end))
+        return at
+
+    def windows(path):
+        return "Z:" + os.path.abspath(path).replace("/", "\\")
+
+    steam = os.path.join(a.work, "installed", "a stéam")
+    try:
+        if kept is not None:
+            os.remove(settings)
+        in_steam = folder("a stéam", "steamapps", "common", "Invented")
+        with open(os.path.join(steam, "steamapps", "appmanifest_1245620.acf"), "w", encoding="utf-8") as f:
+            f.write('"AppState" { "installdir" "Invented" }')
+        reg("add", key, "/v", value, "/t", "REG_SZ", "/d", windows(steam), "/f")
+        r, said, written = look("steam")
+        check("installed: Steam's, exit 1 for the odd file (%d) %s" % (r.returncode, r.stderr), r.returncode == 1 and written)
+        check("installed: Steam's, said", "the one in Steam's libraries" in said)
+        check("installed: no settings were made", not os.path.exists(settings))
+        remembered = folder("remembered")
+        shutil.rmtree(in_steam)
+        r, said, written = look("none")
+        check("installed: exit 8 with none (%d)" % r.returncode, r.returncode == 8 and not written)
+        check("installed: one line, %r" % r.stderr, r.stderr.count("\n") == 1 and "no installed game was found" in r.stderr)
+        os.makedirs(os.path.dirname(settings), exist_ok=True)
+        text = "game = '%s'\n" % windows(remembered)
+        with open(settings, "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+        r, said, written = look("remembered")
+        check("installed: the launcher's, exit 1 for the odd file (%d) %s" % (r.returncode, r.stderr),
+              r.returncode == 1 and written)
+        check("installed: the launcher's, said", "that EldenNet's launcher remembers" in said)
+        check("installed: the settings are as they were", open(settings, encoding="utf-8").read() == text)
+    finally:
+        reg(*(["add", key, "/v", value, "/t", "REG_SZ", "/d", old[0], "/f"] if old else ["delete", key, "/v", value, "/f"]))
+        if kept is not None:
+            open(settings, "wb").write(kept)
+        elif os.path.exists(settings):
+            os.remove(settings)
 
 
 def check_match(a, engine, rng, key, check):
@@ -405,7 +483,7 @@ def main():
     check("lint --report: " + lint.stdout.strip(), lint.returncode == 0)
 
     # What it refuses.
-    for want, args in ((2, []), (2, [exe, exe]), (2, [exe, "--ask"]), (2, [exe, "--threads", "0"]), (2, [exe, "--threads", "x"]),
+    for want, args in ((2, []), (2, [exe, exe]), (2, [exe, "--ask"]), (2, [exe, "--installed"]), (2, [exe, "--threads", "0"]), (2, [exe, "--threads", "x"]),
                        (2, [exe, "--trial-seconds", "3601"]), (2, [exe, "--what"]), (3, [os.path.join(game, "none.exe")]),
                        (3, [os.path.join(game, "beta.bhd")]), (0, ["--help"])):
         r, _ = run(*args, report="refused.json")
@@ -419,6 +497,7 @@ def main():
 
     check_match(a, engine, rng, keys[0], check)
     check_looks(a, engine, rng, keys[0], check)
+    check_installed(a, engine, check)
 
     for x in problems:
         print("devkit cli: FAILED:", x)

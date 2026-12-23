@@ -38,6 +38,11 @@ TEST_CASE("paths: a tile's and a ground piece's numbers out of their names") {
   for (const char* name : {"MENU_MapTile_M1.mtmsk", "MENU_MapTile_M10", "MENU_MapTile_M10.mtmsk2"}) {
     CHECK_FALSE(mask_sheet(name));
   }
+  CHECK(character_number("c1230") == 1230);
+  CHECK(character_number("C0000") == 0);
+  for (const char* name : {"", "c", "c123", "c12345", "m1230", "c12x0", "c-123", "AEG099_060"}) {
+    CHECK_FALSE(character_number(name));
+  }
   const auto small = piece_number("m313702"), large = piece_number("m05313702");
   REQUIRE(small);
   REQUIRE(large);

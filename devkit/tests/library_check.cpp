@@ -1,0 +1,157 @@
+// Loads the devkit's library as another program does, reads one text binder, one map's places, every sheet's masks or one
+// tile twice, lets go of it, and says what it met in numbers. A line a call:
+//   library_check <library> <executable> <language> <binder> <layer> [stop after so many]
+//   library_check <library> <executable> places <map> <types> [stop after so many]
+//   library_check <library> <executable> masks 0 0 [stop after so many]
+//   library_check <library> <executable> tile <sheet, level, column and row, as 1 02 03 04 05> <pieces> [shrink] [what]
+#include <cstdint>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <string_view>
+#include <vector>
+
+#include "eldennet_devkit.h"
+
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <shellapi.h>
+#else
+#include <dlfcn.h>
+#endif
+
+namespace {
+
+struct Seen {
+  std::uint64_t sum = 14695981039346656037ull, calls = 0, stop_after = 0;
+  void add(const void* data, std::size_t bytes) {
+    for (std::size_t i = 0; i < bytes; ++i) sum = (sum ^ static_cast<const unsigned char*>(data)[i]) * 1099511628211ull;
+  }
+};
+
+std::int32_t take(void* context, std::uint32_t table, std::int32_t number, const char* text, std::uint32_t bytes) {
+  Seen& s = *static_cast<Seen*>(context);
+  const std::uint32_t head[4] = {table, static_cast<std::uint32_t>(number), text != nullptr ? 1u : 0u, bytes};
+  s.add(head, sizeof head);
+  s.add(text, bytes);
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+
+std::int32_t take_place(void* context, const en_dk_place* place) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(place, sizeof *place);  // it has no gaps: twelve numbers of four bytes
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+static_assert(sizeof(en_dk_place) == 48);
+
+std::int32_t take_mask(void* context, const en_dk_mask* mask) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(mask, sizeof *mask);
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+static_assert(sizeof(en_dk_mask) == 24);
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  if (argc < 6) return 2;
+  std::string executable = argv[2];
+#ifdef _WIN32
+  // The path in UTF-8, as the library takes it; the line's own bytes are in the PC's older code page.
+  int count = 0;
+  wchar_t** const wide = CommandLineToArgvW(GetCommandLineW(), &count);
+  if (wide == nullptr || count != argc) return 2;
+  executable.resize(static_cast<std::size_t>(
+      WideCharToMultiByte(CP_UTF8, 0, wide[2], -1, nullptr, 0, nullptr, nullptr)));
+  WideCharToMultiByte(CP_UTF8, 0, wide[2], -1, executable.data(), static_cast<int>(executable.size()), nullptr,
+                      nullptr);
+  // As DataPiler's helper loads it: by its full path, what it needs from its own folder and Windows' alone.
+  const HMODULE library =
+      LoadLibraryExA(argv[1], nullptr, LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
+  const auto call = [&](const char* name) { return reinterpret_cast<void*>(GetProcAddress(library, name)); };
+#else
+  void* const library = dlopen(argv[1], RTLD_NOW | RTLD_LOCAL);
+  const auto call = [&](const char* name) { return dlsym(library, name); };
+#endif
+  if (library == nullptr) return 3;
+  const auto abi = reinterpret_cast<decltype(&en_dk_abi)>(call("en_dk_abi"));
+  const auto label = reinterpret_cast<decltype(&en_dk_label)>(call("en_dk_label"));
+  const auto open = reinterpret_cast<decltype(&en_dk_open)>(call("en_dk_open"));
+  const auto close = reinterpret_cast<decltype(&en_dk_close)>(call("en_dk_close"));
+  const auto text = reinterpret_cast<decltype(&en_dk_text)>(call("en_dk_text"));
+  const auto places = reinterpret_cast<decltype(&en_dk_places)>(call("en_dk_places"));
+  const auto masks = reinterpret_cast<decltype(&en_dk_masks)>(call("en_dk_masks"));
+  const auto tile = reinterpret_cast<decltype(&en_dk_tile)>(call("en_dk_tile"));
+  if (abi == nullptr || label == nullptr || open == nullptr || close == nullptr || text == nullptr ||
+      places == nullptr || masks == nullptr || tile == nullptr) {
+    return 4;
+  }
+  std::printf("abi %u label %s\n", abi(), label());
+  en_dk_game* game = nullptr;
+  en_dk_about about{};
+  const std::int32_t opened = open(executable.c_str(), &game, &about);
+  std::printf("open %d archives %u usable %u oodle %u\n", opened, about.archives, about.usable, about.oodle);
+  if ((opened == EN_DK_OK) != (game != nullptr)) return 5;
+#ifdef _WIN32
+  en_dk_game* none = nullptr;
+  if (open("C:\\\xff\xfe.exe", &none, nullptr) != EN_DK_WRONG_CALL || none != nullptr) return 6;
+#endif
+  for (int i = 0; i < 2 && game != nullptr; ++i) {
+    Seen seen;
+    seen.stop_after = argc > 6 ? std::strtoull(argv[6], nullptr, 10) : 0;
+    if (std::string_view(argv[3]) == "places") {
+      en_dk_place_count n{};
+      const std::int32_t answer = places(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)),
+                                         static_cast<std::uint32_t>(std::strtoul(argv[5], nullptr, 10)), take_place,
+                                         &seen, &n);
+      std::printf("places %d version %u parts %u given %u odd %u through %u models %u characters %u amiss %u %u "
+                  "strange %u calls %llu sum %016llx\n",
+                  answer, n.version, n.parts, n.given, n.odd, n.through, n.models, n.characters, n.models_amiss,
+                  n.parts_amiss, n.strange, static_cast<unsigned long long>(seen.calls),
+                  static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "masks") {
+      en_dk_mask_count n{};
+      const std::int32_t answer = masks(game, take_mask, &seen, &n);
+      std::printf("masks %d sheets %u refused %u why %u given %u calls %llu sum %016llx\n", answer, n.sheets, n.refused,
+                  n.why, n.given, static_cast<unsigned long long>(seen.calls),
+                  static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "tile") {
+      const unsigned long place = std::strtoul(argv[4], nullptr, 10), pieces = std::strtoul(argv[5], nullptr, 10);
+      const auto part = [&](unsigned long by) { return static_cast<std::uint32_t>(place / by % 100); };
+      const auto shrink = argc > 6 ? static_cast<std::uint32_t>(std::atoi(argv[6])) : 1u;
+      const auto what = argc > 7 ? static_cast<std::uint32_t>(std::atoi(argv[7])) : 0u;
+      const auto ask = [&](std::uint8_t* pixels, std::uint32_t room, en_dk_picture& p) {
+        return tile(game, part(1'000'000), part(10'000), part(100), part(1), static_cast<std::uint32_t>(pieces), what,
+                    shrink, pixels, room, &p);
+      };
+      en_dk_picture p{};
+      const std::int32_t size = ask(nullptr, 0, p);  // the size alone
+      std::vector<std::uint8_t> pixels(p.bytes, 0xAA);
+      const std::int32_t answer = ask(pixels.data(), p.bytes, p);
+      seen.add(pixels.data(), pixels.size());
+      std::printf("tile %d then %d size %ux%u bytes %u seen %u sum %016llx\n", size, answer, p.width, p.height,
+                  p.bytes, p.seen, static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    en_dk_text_count n{};
+    const std::int32_t answer = text(game, argv[3], static_cast<std::uint32_t>(std::atoi(argv[4])),
+                                     static_cast<std::uint32_t>(std::atoi(argv[5])), take, &seen, &n);
+    std::printf("text %d tables %u refused %u why %u numbers %u texts %u calls %llu sum %016llx\n", answer, n.tables,
+                n.refused, n.why, n.numbers, n.texts, static_cast<unsigned long long>(seen.calls),
+                static_cast<unsigned long long>(seen.sum));
+  }
+  close(game);
+#ifdef _WIN32
+  std::printf("let go %d\n", FreeLibrary(library) != 0 ? 1 : 0);
+#else
+  std::printf("let go %d\n", dlclose(library) == 0 ? 1 : 0);
+#endif
+  return 0;
+}

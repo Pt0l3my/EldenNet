@@ -555,6 +555,26 @@ std::string describe(const UnitFinding& f) {
   return f.rule + " " + to_string(f.level) + " " + f.file + ":" + std::to_string(f.line) + ": " + f.words;
 }
 
+std::vector<UnitFinding> lint_reviews(std::span<const ContentFile> files) {
+  std::vector<UnitFinding> out;
+  for (const ContentFile& f : files) {
+    const std::string_view path = f.path;
+    const bool card = path.starts_with("archetypes/");
+    const bool profile = path.starts_with("personas/") || path.starts_with("characters/");
+    if (f.origin != ContentOrigin::Shipped || (!card && !profile) || !path.ends_with(".toml")) continue;
+    const toml::parse_result parsed = toml::parse(f.text);
+    if (!parsed) continue;
+    const toml::table& t = parsed.table();
+    const toml::node* at = t.get("review");
+    if (at == nullptr && !card) continue;
+    const std::string review = t["review"].value_or(std::string());
+    if (card ? review == "reviewed" : !review.empty() && review != "pending") continue;
+    out.push_back({"KN10", LintLevel::Error, f.path, at == nullptr ? 0 : schema::line_of(*at),
+                   card ? "review: is still to come (PL12; O166)" : "review: is still to come (PL12)"});
+  }
+  return out;
+}
+
 std::vector<UnitFinding> lint_units(const Knowledge& k, std::span<const LintState> states, const UnitLintOptions& options) {
   UnitLint lint{k, states, options, {}, {}, {}};
   for (const std::string& name : k.persona_names()) {

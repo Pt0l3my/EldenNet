@@ -1,0 +1,27 @@
+# A flag state of V8's questions alone (tests/v8/v8.toml; docs/lore/reviews/V8 on docs/lore): the manor with its four guests.
+# Found from the talk scenarios' folder before the fixture states, and outside those that the lint and goldens walk.
+# Invented test data, our own: catalogue aliases and their values, every one verified in the pilot's catalogue;
+# an alias not listed reads false. No flag id and no text of the game.
+schema = 1
+state = "v8_manor"
+journey = 1
+reached = ["limgrave", "stormhill", "stormveil", "liurnia", "altus", "gelmir", "volcano_manor",
+           "roundtable"]    # the regions stood in so far (O207)
+
+[flags]
+"boss.margit" = true
+"story.hub_open" = true
+"boss.godrick" = true
+"runes.ge1" = true
+"roderika.in_hold" = true
+"runes.ge2" = true
+"tanith.hosting" = true
+"tanith.joined" = true
+"rya.at_home" = true
+"bernahl.at_manor" = true
+"diallos.at_body" = true
+"diallos.learned" = true
+"diallos.joined" = true
+
+[blocks]                          # persona blocks: offsets set (true)
+patches = { set = [9] }

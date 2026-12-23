@@ -306,6 +306,7 @@ struct MemoryFacts {
   std::uint16_t current = 1;
   std::vector<JourneyFacts> journeys;  // in order
   std::map<std::uint64_t, std::vector<LineFacts>> transcripts;  // the conversations read, by id
+  std::uint64_t bytes = 0;  // the open file's size, for System › Performance
   std::uint32_t backups = 0;
   std::vector<LocalTime> backup_times;  // newest first, in the PC's own time zone (the DLL converts them, O148)
   proto::SeenEvents seen;  // what the Tarnished perceived lately, from the core at each wake
@@ -334,6 +335,8 @@ struct MemoryRequest {
 // SP5): shared by Home's cards and Tools › Event monitor.
 [[nodiscard]] std::string seen_name(const proto::SeenActor& a, const JourneyFacts* journey);
 [[nodiscard]] std::pair<std::string, std::string> seen_words(const proto::SeenEvent& e, const JourneyFacts* journey);
+// Which of the three sorts an event is, as the filters of History › Events and the event monitor name them.
+[[nodiscard]] std::string_view seen_sort(proto::SeenKind k);
 
 class MemoryPages {
  public:

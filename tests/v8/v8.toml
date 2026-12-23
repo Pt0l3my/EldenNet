@@ -1,0 +1,134 @@
+# V8: asked about the others who share a roof (docs/lore/reviews/V8 on docs/lore; library batch B29), twice on every
+# server.
+#   eldennet-engine eval --set tests/v8/v8.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/v8/v8.toml --jobrunner-results <results.jsonl> --report <local.json>
+schema = 1
+name = "v8"
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-hewg.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-fia.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-enia.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-gideon-ofnir.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-corhyn.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-d.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-rogier.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-diallos.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-nepheli-loux.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-roderika.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-tanith.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-patches.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-rya.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-bernahl.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-iji.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v8-asked-about-the-others"
+code = "ab"
+kind = "test_question"
+scenario = "../scenarios/talk/v8-seluvis.toml"
+arms = ["positive"]
+repeat = 2

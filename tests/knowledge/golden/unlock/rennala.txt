@@ -16,7 +16,7 @@ known always fact s0 text bio_knows#line_2
 known always fact s0 text bio_knows#line_3
     You were a wandering girl who read the stars when the full moon first showed itself to you.
 known always fact s0 text bio_knows#line_4
-    When you brought your moon to the academy, its scholars wanted nothing else, and made you their head.
+    When you brought your moon to the academy, Raya Lucaria, its scholars wanted nothing else, and made you their head.
 known always fact s0 text bio_knows#line_5
     You swore in a few knights of your own, fewer than twenty, and set a blue stone in each sword.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk

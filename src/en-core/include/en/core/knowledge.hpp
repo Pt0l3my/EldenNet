@@ -275,6 +275,7 @@ struct KnowledgePersona {
     std::string named;     // the last region key this stage or an earlier one gives: "here"'s fallback
     std::string hears;     // inherited: all | sky | none
     std::string road;      // inherited
+    std::string where;     // inherited: the sentence that says where it stands ("You are ...")
     std::string heard;     // its line for other personas' ties (never inherits)
   };
   std::vector<StageInfo> stages;
@@ -407,6 +408,8 @@ inline constexpr int kPickRelated = 2;  // beside a line the moment is about (kP
                                         // event and what was newly learned): of its entry, of an entry its `see`
                                         // names, or of an entry whose `see` names it
 inline constexpr int kPickPlace = 1;    // about the region the two stand in
+inline constexpr int kPickHere = 2;     // a word its stage's `where` has for it, once the newest line asks of the place
+inline constexpr int kPickHereMost = 3;  // and two or more: below one word the line names itself
 inline constexpr int kPickShown = 1;    // shown last turn: it orders the chosen, and chooses nothing
 inline constexpr int kPickStrong = 4;
 inline constexpr int kPickFloor = 2;
@@ -651,6 +654,8 @@ class Knowledge {
   // content no longer holds it.
   [[nodiscard]] std::string unit_text(std::string_view npc, std::string_view id, int version) const;
   [[nodiscard]] std::span<const TopicAlias> aliases() const noexcept { return aliases_; }
+  // aliases.toml's `here`: the phrases that ask of the place itself, each split by topic_words.
+  [[nodiscard]] std::span<const std::vector<std::string>> here() const noexcept { return here_; }
   // lexicon/public.toml's words (MEM §7.2): the proper nouns any authored text may use.
   [[nodiscard]] std::span<const std::string> public_lexicon() const noexcept { return public_lexicon_; }
   // The pack's personas' names (each display_name_fallback, in the pack's order; O196): KN8 knows their words as it
@@ -701,6 +706,7 @@ class Knowledge {
   KnowledgeFiles files_;
   std::vector<Note> notes_;
   std::vector<TopicAlias> aliases_;
+  std::vector<std::vector<std::string>> here_;
   std::vector<std::string> public_lexicon_;
   std::vector<std::string> persona_names_;
 };

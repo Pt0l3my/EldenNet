@@ -190,6 +190,7 @@ TEST_CASE("every snapshot type survives a round trip, every field away from its 
   round_trip(Capabilities{bit_of(Group::Session) | bit_of(Group::Text) | bit_of(Group::Status)});
   round_trip(Meter{1, 2});
   round_trip(Session{MultiplayRole::Invader, true, LobbyState::Joined, 4, true, false});
+  round_trip(Session{MultiplayRole::Unknown, false, LobbyState::Unknown, 1, false, true, false, false, false});
   round_trip(Life{true, Screen::Title, std::nullopt});
   round_trip(sample_player());
   round_trip(Place{std::nullopt, RegionKey{}, false, true});

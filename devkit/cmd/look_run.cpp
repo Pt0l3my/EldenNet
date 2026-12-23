@@ -9,8 +9,8 @@
 #include <utility>
 #include <vector>
 
-#include "ask_file.hpp"
 #include "devkit_cmd.hpp"
+#include "installed.hpp"
 #include "map_check.hpp"
 #include "say.hpp"
 #include "shared.hpp"
@@ -74,11 +74,17 @@ int look_at_map(const GameFiles& files, const OpenGame& game, const Options& o, 
   say_fault("the list of tiles", t.fault);
   say_fault("the tiles' masks", t.mask_fault);
   say_fault("a tile, the first fault", t.refused.first);
+  say("{} pictures of tiles unpacked in {} ms; the mean step of a colour from line to line, in hundredths: {} within a "
+      "tile, {} to the right, {} to the next row, {} the wrong way round",
+      t.joins.decoded, t.joins.micros / 1'000, t.joins.inside.mean(), t.joins.right.mean(), t.joins.above.mean(),
+      t.joins.wrong_way.mean());
+  say_fault("a tile's pixels, the first fault", t.joins.refused.first);
   if (m.scripts) {
     const ScriptCheck& s = *m.scripts;
     say("event scripts: {} there, {} read; {} of {} entity numbers of the maps above are in them", s.scripts, s.read,
         s.known_found, s.known);
     say_fault("an event script, the first fault", s.refused.first);
+    if (s.proof() != ScriptProof::Good) say("so few of them that a number in 0 scripts says nothing");
     for (const NumberCount& n : s.numbers) say("number {}: in {} scripts, at {} places", n.number, n.scripts, n.places);
   }
   return put_report(write_report(m), map_vocabulary(), o.map_out);
@@ -90,6 +96,7 @@ int look_at_text(const GameFiles& files, const OpenGame& game, const Options& o,
   if (o.talk) {
     say("looking for Lodestar's reports");
     lines = find_talk_lines(*o.talk);
+    if (!lines->place) say("the place to look for them is not there");
     say("reports: {} there, {} of them can't be read, {} tell a line; {} different lines", lines->files, lines->refused,
         lines->with_lines, lines->numbers.size());
   }
@@ -137,7 +144,7 @@ int run(const Options& o) {
 int look(int argc, char** argv, bool map) {
   Options o;
   std::string out;
-  bool ask = false;
+  Given given;
   for (int i = 0; i < argc; ++i) {
     const std::string a = argv[i];
     if (a == "--help" || a == "-h") {
@@ -145,7 +152,9 @@ int look(int argc, char** argv, bool map) {
       return 0;
     }
     if (a == "--ask") {
-      ask = true;
+      given.ask = true;
+    } else if (a == "--installed") {
+      given.installed = true;
     } else if (a == "--out" || a == "--talk" || (map && (a == "--text" || a == "--seconds" || a == "--number"))) {
       if (i + 1 >= argc) return usage("an option needs a value");
       const std::string value = argv[++i];
@@ -164,19 +173,20 @@ int look(int argc, char** argv, bool map) {
       }
     } else if (a.rfind("--", 0) == 0) {
       return usage("an option it does not know");
-    } else if (!o.exe) {
-      o.exe = fs::path(a);
+    } else if (!given.exe) {
+      given.exe = fs::path(a);
     } else {
       return usage("one executable at a time");
     }
   }
-  if (o.exe.has_value() == ask || out.empty()) return usage("one of <exe> and --ask, and --out, are needed");
+  if (given.ways() != 1 || out.empty()) return usage("one of <exe>, --installed and --ask, and --out, are needed");
   if (out == o.text_out) return usage("the two reports need a file each");
   (map ? o.map_out : o.text_out) = out;
   if (o.talk && o.text_out.empty()) return usage("--talk goes with the text's report, --text");
   show_disclosure(stdout);
   keep_log(out);
-  if (ask && !(o.exe = asked(ask_executable(), "the game's executable"))) return 2;
+  if (const int none = find_executable(given); none != 0) return none;
+  o.exe = std::move(given.exe);
   return run(o);
 }
 

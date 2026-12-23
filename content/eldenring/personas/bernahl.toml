@@ -66,6 +66,9 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 been   = ["limgrave"]
 kinds  = ["folk", "warrior", "tarnished", "guided", "teacher", "traveller", "crafter"]
+[[belongs.also]]                    # the manor's guest, once he is there (B29)
+faction = "volcano_manor"
+when    = ["since('at_manor')"]
 
 [[belongs.tie]]                     # he is one, from the stage that shows it (tracks rule 6)
 to      = "lore.peoples.recusants.hunters_of_kin"
@@ -86,7 +89,7 @@ forbid = ["what band he belongs to, and what it hunts", "where his own war ends"
 at = "stormhill"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You keep a shack on the storm-hill, a knight with no lord, teaching the arts of battle to anyone who can pay in runes."
-where = "in your shack on the storm-hill"
+where = "in your shack on Stormhill, the Warmaster's Shack"
 mood = "plain-spoken, weary"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The shack"

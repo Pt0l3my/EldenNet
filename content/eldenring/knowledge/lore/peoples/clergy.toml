@@ -41,7 +41,7 @@ text    = "Monks in red cowls wield flame, and keep to camps and forts of their 
   id      = "turned"
   when    = ["runes >= 2 && reached('altus')"]
   spoiler = 2
-  topics  = ["black flame monks", "monks who turned", "forsworn monks"]
+  topics  = ["black flame monks", "monks who turned", "forsworn monks", "blackflame monk"]
   text    = "Some fire monks have forsworn their order and taken up the black flame instead."
 
 # Told once the journey is under way: one Great Rune held.
@@ -79,7 +79,7 @@ id      = "lore.peoples.clergy.godskins"
 audience = ["kind:learned~rumour", "kind:death_wise~rumour"]
 when    = ["runes >= 2 && reached('altus')"]
 spoiler = 2
-topics  = ["apostles", "black flame", "killers of gods", "pale skins"]
+topics  = ["apostles", "black flame", "killers of gods", "pale skins", "godskin", "blackflame"]
 see     = ["lore.powers.death.sealed"]
 src     = ["lore-note:peoples.clergy.godskins"]
 content = "base"
@@ -94,6 +94,6 @@ text    = "Apostles who go wrapped in pale flayed skin wield a black flame, and 
   audience = ["kind:death_wise~rumour"]
   when    = ["flag('boss.morgott') && reached('mountaintops')"]
   spoiler = 3
-  topics  = ["queen of the apostles", "apostles' queen", "why the black flame failed"]
+  topics  = ["queen of the apostles", "apostles' queen", "why the black flame failed", "gloam-eyed queen", "maliketh"]
   lexicon = ["Marika", "Death"]
   text    = "The apostles of the black flame followed a queen of their own. A servant of Marika's beat her, and when Death was sealed away the black flame lost its power to kill gods."

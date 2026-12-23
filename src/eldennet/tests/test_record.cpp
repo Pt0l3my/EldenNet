@@ -194,6 +194,24 @@ TEST_CASE("a recording's line with keys this reader does not know reads as befor
   CHECK(old_read->snap->ui.popup_talk_id == plain->snap->ui.popup_talk_id);
 }
 
+TEST_CASE("a table that does not carry a sign of the session says so in the recording, and a silence means carried") {
+  auto s = full_snapshot();
+  const auto plain = read_recorded_line(snapshot_line(*s, s->mono_ms));
+  REQUIRE(plain.has_value());
+  REQUIRE(plain->snap);
+  CHECK(plain->snap->session.carries_role);
+  CHECK(plain->snap->session.carries_my_world);
+  CHECK(plain->snap->session.carries_lobby);
+  CHECK(snapshot_line(*s, s->mono_ms).find("carries_") == std::string::npos);
+  s->session.carries_role = s->session.carries_lobby = false;
+  const std::string line = snapshot_line(*s, s->mono_ms);
+  lints(line);
+  const auto back = read_recorded_line(line);
+  REQUIRE(back.has_value());
+  REQUIRE(back->snap);
+  CHECK(back->snap->session == s->session);
+}
+
 TEST_CASE("a recording's lines read back with the writer's words: what the core and Augur read, counts of the rest") {
   const auto s = full_snapshot();
   const auto snap = read_recorded_line(snapshot_line(*s, s->mono_ms));

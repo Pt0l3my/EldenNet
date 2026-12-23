@@ -20,6 +20,7 @@ set(EN_GAL_SOURCES
   ${CMAKE_CURRENT_SOURCE_DIR}/src/ids.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/job_file.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/layout.cpp
+  ${CMAKE_CURRENT_SOURCE_DIR}/src/roles.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/resolve.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/toml_reader.cpp
   ${CMAKE_CURRENT_SOURCE_DIR}/src/x86.cpp

@@ -49,7 +49,7 @@ TEST_CASE("classify: a card with its variant, a persona as before, the Tarnished
   CHECK(soldier.kind == augur::Subject::Kind::Card);
   CHECK(soldier.card.index == *godrick);
   CHECK(soldier.variant == pick_variant(cards.cards[*godrick], 0x900));
-  const augur::Subject stranger = v.view.classify(npc(0x901, 43210100, kHostile));  // a brigand's range: a lead
+  const augur::Subject stranger = v.view.classify(npc(0x901, 43210100, kHostile));  // a militiaman's range: a lead
   CHECK(stranger.kind == augur::Subject::Kind::Card);
   CHECK(stranger.card.index == *nameless);
   const augur::Subject keeper = v.view.classify(npc(0x902, 81100, kFriendly));

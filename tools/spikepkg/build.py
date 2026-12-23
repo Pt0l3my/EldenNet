@@ -8,6 +8,7 @@ never shipped to players, zipped with gal/ (all but the devkit's), the licences 
     build.py find --build build-cl-rel --out EldenNet-Find.zip [--engine build/src/en-tools/eldennet-engine]
     build.py read --build build-cl-rel --out EldenNet-Read.zip [--engine build/src/en-tools/eldennet-engine]
     build.py devkit --build build-cl-rel --out EldenNet-Devkit.zip
+    build.py library --build build-cl-rel --out EldenNet-Devkit-Library.zip
 
 The build tree must be a clang-cl Release one with its label set (EN_VERSION_LABEL), as its kind asks. `--engine` is a
 Linux eldennet-engine of the same commit, which checks gal/ (lint --gal) before it is packed. The zip is the same for
@@ -46,6 +47,11 @@ owner double-clicks and which asks for the game's executable in a window, and RE
 EldenNet-Devkit/. The run writes two reports and its own log into send-back/, and those three files are all that comes
 back: the owner copies nothing out of a console. It holds no gal/, no launcher and no DLL.
 
+`library` is the devkit's reader for DataPiler's own helper process (O75, O79; DataPiler DP39): eldennet-devkit.dll and
+its README, in one folder, EldenNet-Devkit-Library/. This script alone builds that file, which is in no default build,
+and checks that it exports the calls of devkit/library/eldennet_devkit.h and nothing else. Every other kind refuses to
+pack it. Nothing in the package runs by itself, and nothing comes back.
+
 Nothing is read from outside the repository and the build trees (GraceUI's commit from its own source tree), and the
 package holds nothing personal: no path of this PC (each text file is checked), no key. The privacy sweep still runs
 on the zip before it leaves.
@@ -67,6 +73,11 @@ S0_LABEL = re.compile(r"0\.1\.0-s0\.[0-9]+")
 FIND_LABEL = re.compile(r"0\.1\.0-lodestar\.[0-9]+")
 DEVKIT_LABEL = re.compile(r"0\.1\.0-devkit\.[0-9]+")
 DISCLOSURE_SOURCE = os.path.join(REPO, "src", "en-tools", "src", "probe_exe.cpp")
+
+
+LIBRARY = "eldennet-devkit.dll"
+LIBRARY_FOLDER = "EldenNet-Devkit-Library"
+LIBRARY_IMPORTS = {"KERNEL32.dll"}  # what the library may need of Windows
 
 
 def fail(text):
@@ -162,6 +173,8 @@ PERSONAL = re.compile(r"(?i)(/home/|/root/|/tmp/|[A-Z]:\\Users\\|scratchpad)")
 def pack(files, folder, out, label):
     """SHA256SUMS of every file, then the zip: one folder, entries sorted and dated DATE, so the same inputs give the
     same zip."""
+    if folder != LIBRARY_FOLDER and any(n.lower().endswith(LIBRARY) or b"en_dk_open" in d for n, d in files):
+        fail("%s is for DataPiler alone and goes into no other package" % LIBRARY)
     sums = "".join("%s  %s\n" % (hashlib.sha256(d).hexdigest(), n) for n, d in files)
     files.append(("SHA256SUMS", sums.encode()))
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
@@ -823,12 +836,95 @@ def devkit(a):
     return pack(files, "EldenNet-Devkit", a.out, label)
 
 
+def exports_and_imports(data):
+    """The names a 64-bit DLL exports, and the DLLs it imports from, at load or later."""
+    def u16(at):
+        return int.from_bytes(data[at:at + 2], "little")
+
+    def u32(at):
+        return int.from_bytes(data[at:at + 4], "little")
+
+    pe = u32(0x3C)
+    if data[:2] != b"MZ" or data[pe:pe + 4] != b"PE\0\0" or u16(pe + 24) != 0x20B:
+        fail("%s is no 64-bit Windows library" % LIBRARY)
+    sections = [pe + 24 + u16(pe + 20) + 40 * i for i in range(u16(pe + 6))]
+
+    def at_rva(rva):
+        for x in sections:
+            if u32(x + 12) <= rva < u32(x + 12) + u32(x + 16):
+                return rva - u32(x + 12) + u32(x + 20)
+        fail("%s names a place outside its sections" % LIBRARY)
+
+    def text(rva):
+        at = at_rva(rva)
+        return data[at:data.index(b"\0", at)].decode("ascii")
+
+    folders = pe + 24 + 112
+    exports, imports = [], set()
+    if u32(folders):
+        table = at_rva(u32(folders))
+        names = at_rva(u32(table + 32))
+        exports = [text(u32(names + 4 * i)) for i in range(u32(table + 24))]
+        if u32(table + 20) != len(exports):
+            fail("%s exports something without a name" % LIBRARY)
+    for folder, step, name in ((1, 20, 12), (13, 32, 4)):
+        if u32(folders + 8 * folder):
+            at = at_rva(u32(folders + 8 * folder))
+            while u32(at + name):
+                imports.add(text(u32(at + name)))
+                at += step
+    return exports, imports
+
+
+def library(a):
+    """The devkit's reader for DataPiler, which this function alone builds: the DLL, its README and the licences."""
+    c = cache(a.build)
+    label = c.get("EN_VERSION_LABEL", "")
+    if c.get("CMAKE_BUILD_TYPE") != "Release" or not DEVKIT_LABEL.fullmatch(label):
+        fail("the build tree must be Release, with EN_VERSION_LABEL=0.1.0-devkit.N")
+    if "clang-cl" not in c.get("CMAKE_TOOLCHAIN_FILE", ""):
+        fail("the build tree must be the clang-cl one")
+    made = subprocess.run(["cmake", "--build", a.build, "--target", "en_devkit_library"], capture_output=True,
+                          text=True)
+    if made.returncode:
+        fail("the library doesn't build:\n" + made.stdout[-2000:])
+    with open(os.path.join(a.build, "devkit", LIBRARY), "rb") as f:
+        data = f.read()
+    launcher_checks(LIBRARY, data, label)
+    with open(os.path.join(REPO, "devkit", "library", "eldennet_devkit.h"), encoding="utf-8") as f:
+        calls = re.findall(r"^EN_DK_API [^;(]*?(en_dk_\w+)\(", f.read(), re.M)
+    exports, imports = exports_and_imports(data)
+    if not calls or sorted(exports) != sorted(calls):
+        fail("%s exports %s, and its header has %s" % (LIBRARY, sorted(exports), sorted(calls)))
+    if not imports <= LIBRARY_IMPORTS:
+        fail("%s needs %s" % (LIBRARY, sorted(imports - LIBRARY_IMPORTS)))
+    for word in (b"nlohmann", b"toml++", b"inja"):
+        if word in data:
+            fail("%s holds a library that this package has no licence text for" % LIBRARY)
+    with open(os.path.join(HERE, "README-LIBRARY.txt.in"), encoding="utf-8") as f:
+        title = "EldenNet's devkit, the reader for DataPiler (package %s)" % label
+        readme = (f.read().replace("@LABEL@", label).replace("@UNDERLINE@", "=" * len(title))
+                  .replace("@COMMIT@", git_commit()).replace("@FOLDER@", LIBRARY_FOLDER)
+                  .replace("@DISCLOSURE@", disclosure(os.path.join(REPO, "devkit", "cmd", "devkit.cpp"))))
+    if re.search(r"@[A-Z]+@", readme):
+        fail("README-LIBRARY.txt has a placeholder left")
+    files = [(LIBRARY, data), ("README-LIBRARY.txt", crlf(readme))]
+    with open(os.path.join(REPO, "LICENSE"), encoding="utf-8") as f:
+        files.append(("LICENSE.txt", crlf(f.read())))
+    for name, content in files:
+        if name != LIBRARY and PERSONAL.search(content.decode("utf-8")):
+            fail("%s holds a path of this PC" % name)
+    if PERSONAL.search(data.decode("latin-1")):
+        fail("%s holds a path of this PC" % LIBRARY)
+    return pack(files, LIBRARY_FOLDER, a.out, label)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("kind", choices=["s0", "s0e-s4", "find", "read", "devkit"])
+    p.add_argument("kind", choices=["s0", "s0e-s4", "find", "read", "devkit", "library"])
     p.add_argument("--build", required=True, help="the clang-cl Release tree: with EN_PROBE on and a 0.1.0-s0.N label "
                    "(s0), with EN_PROBE off and a 0.1.0-spikes.N label (s0e-s4), with a 0.1.0-lodestar.N label "
-                   "(find; read, with EN_PROBE on), or with a 0.1.0-devkit.N label (devkit)")
+                   "(find; read, with EN_PROBE on), or with a 0.1.0-devkit.N label (devkit, library)")
     p.add_argument("--graceui", help="s0e-s4: GraceUI's clang-cl Release tree with GRACEUI_TEST_EXPORTS")
     p.add_argument("--out", required=True, help="the zip to write")
     p.add_argument("--engine", help="a Linux eldennet-engine of the same commit, for lint --gal")
@@ -841,6 +937,8 @@ def main():
         return find(a)
     if a.kind == "devkit":
         return devkit(a)
+    if a.kind == "library":
+        return library(a)
     return read(a)
 
 

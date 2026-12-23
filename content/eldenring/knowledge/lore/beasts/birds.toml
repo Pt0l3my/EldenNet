@@ -20,5 +20,5 @@ text    = "Eagles nest on the sea cliffs and the high crags, and will stoop on a
   [[entry.part]]
   id      = "warhawks"
   audience = ["kind:soldier", "kind:warrior", "kind:folk~rumour"]
-  topics  = ["war-hawk", "hawk", "falconer"]
+  topics  = ["war-hawk", "hawk", "falconer", "stormhawk"]
   text    = "The castle's soldiers fly war-hawks with blades bound to their talons."

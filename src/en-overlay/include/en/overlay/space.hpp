@@ -26,6 +26,7 @@
 #include "en/overlay/characters.hpp"
 #include "en/overlay/memory.hpp"
 #include "en/overlay/payloads.hpp"
+#include "en/overlay/saved.hpp"
 #include "en/overlay/setup.hpp"
 #include "en/overlay/types_page.hpp"
 #include "en/overlay/workshop.hpp"
@@ -48,6 +49,7 @@ inline constexpr std::string_view kSpaceId = "eldennet";
 
 // The generated page data and settings description (space_data.cpp, tools/pages/build.py), as the protocol's JSON.
 [[nodiscard]] std::string_view space_pages() noexcept;
+[[nodiscard]] std::string_view off_game_pages() noexcept;  // the dashboard's with the game closed (pages/off_game.toml)
 [[nodiscard]] std::string_view settings_description() noexcept;
 
 // What EldenNet knows, mirrored in en-overlay's own enums (it links neither en-core nor en-gal, ARCH §2.3): the DLL maps
@@ -73,7 +75,7 @@ enum class Stop : std::uint8_t {  // en-core's BannerReason, or none
   SpikeRun,
 };
 enum class Where : std::uint8_t { Starting, Title, Loading, World, Stopped };  // en-core's phase, as the player meets it
-enum class Unclean : std::uint8_t { None, Gap, SessionFailed, AntiCheat, NotSolo, Lobby, Loading };  // the gate's why
+enum class Unclean : std::uint8_t { None, Gap, SessionFailed, AntiCheat, CoopMod, NotSolo, Lobby, Loading };  // the gate's why
 enum class Reading : std::uint8_t { None, Registered, PhaseA, Running, Inert };  // en-gal's task, or none yet
 // A line's level as the logger gave it (the DLL maps its own into these): the logs stream's `level` on each row, which
 // System › Logs' Level filter reads (GraceUI D257), never parsed from the line's text. Trace is the stream's word for
@@ -275,6 +277,9 @@ struct SpaceFacts {
   // AI › Models' Prepared lines card (en-proto's pools.hpp, PAGES §4.6.2): the pools' state and counts, filled by the
   // DLL from the core each wake; null before it does (the topic publishes nothing).
   const proto::PoolsView* pools = nullptr;
+  // The dashboard with the game closed (saved.hpp): the account's saved characters. Null in the game; not null, the game
+  // is closed, and the bodies say so and nothing of a start, a reading or a session.
+  const SavedFacts* saved = nullptr;
 };
 
 // ---- AI › Models' Prepared lines card (PAGES §4.6.2; NPC §9.5): the topic `ai.pools`, {sentence, columns, rows}: the
@@ -322,8 +327,9 @@ inline constexpr std::size_t kCallsBodyMax = 240 * 1024;  // bytes of the body, 
 //
 // - `system.performance`: tiles of EldenNet's own steps' 99th percentiles (the core's, and the reader's, C3's task);
 //   `budgets`, C3's limits for the reader's step beside its figures, a check each (passed within, a warning over);
-//   `tasks`, a row per kind of step this session (steps, mean, p99, longest); `storage`, in words, what this version
-//   keeps (no database; the conversations' log in memory, its entries and those that gave way). Only what EldenNet
+//   `tasks`, a row per kind of step this session (steps, mean, p99, longest); `storage`, in words, what is kept: the
+//   played character's file, by its size, its backups by count and newest time (once it is open, as MemoryFacts has
+//   them), and the conversations' log in memory, its entries and those that gave way. Only what EldenNet
 //   measured of its own work: no frame cost (it has no callback on GraceUI's frame in this version) and no memory (it
 //   counts none), and a row whose kind of step has not run yet is left out. No path, no SteamID.
 // - `traces`: tiles of the session's first pages (the median, and the 90th percentile from kTraceP90Lines lines on),
@@ -456,6 +462,9 @@ class Space {
   [[nodiscard]] std::vector<std::pair<std::uint64_t, std::string>> take_answers() { return characters_.take_answers(); }
   // The memory pages' forgets and transcripts the space took (memory.hpp), for the DLL to make.
   [[nodiscard]] std::vector<MemoryRequest> take_memory_requests() { return memory_.take_requests(); }
+  // The saved character the player chose in a page's header (saved.hpp), by its place in the facts' rows, for the DLL to
+  // open.
+  [[nodiscard]] std::optional<std::size_t> take_pick() noexcept { return std::exchange(pick_, std::nullopt); }
 
   // ---- First light, the first-run setup (setup.hpp): whether settings.toml says it was done (set at the start), and
   // true once, when the setup first asks to be shown, for the DLL's invitation.
@@ -572,6 +581,7 @@ class Space {
   Setup setup_;                // First light: where the player is among its steps (setup.hpp)
   bool setup_invite_ = false;  // it has just asked to be shown
   bool lines_asked_ = false;   // "Prepare lines now" was taken this session
+  std::optional<std::size_t> pick_;  // the saved character asked for
   bool valid_ = false;
 };
 

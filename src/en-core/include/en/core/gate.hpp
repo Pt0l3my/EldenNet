@@ -23,6 +23,7 @@ enum class Unclean : std::uint8_t {
   Gap,            // the snapshot is marked `gap` (an unread one was overwritten, or the budget ran out)
   SessionFailed,  // the `session` group is not Ok: untested yet, failed its self-test or tripped
   AntiCheat,      // an anti-cheat module (C14)
+  CoopMod,        // a co-op mod's module (C14; O230)
   NotSolo,        // in a world, but not one's own solo world: the role, the world, the lobby or the player set
   Lobby,          // at the title, with a lobby that is not None (or not read)
   Loading,        // neither in a world nor at the title: a loading screen, or a screen not read

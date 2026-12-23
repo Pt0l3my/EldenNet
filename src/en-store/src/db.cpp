@@ -64,6 +64,23 @@ std::int64_t app_id_of(FileKind kind) noexcept { return kind == FileKind::Pools 
 std::string_view pragmas_of(FileKind kind) noexcept {
   return kind == FileKind::Pools ? kPoolsPragmas : kPlaythroughPragmas;
 }
+// A connection that only reads: nothing here is kept in the file.
+constexpr std::string_view kReadingPragmas =
+    "PRAGMA query_only = ON;"
+    "PRAGMA temp_store = MEMORY;"
+    "PRAGMA cache_size = -8192;"
+    "PRAGMA trusted_schema = OFF;"
+    "PRAGMA mmap_size = 0;";
+
+// The file's application id, 0 where it has none. A file that is not a database answers NOTADB to its first read, which
+// this is.
+Result<std::int64_t> application_id(const Db& d) {
+  auto app = Stmt::prepare(d, "PRAGMA application_id");
+  if (!app) return Unexpected{app.error()};
+  auto has = app->step();
+  if (!has) return Unexpected{has.error()};
+  return *has ? app->i64(0) : 0;
+}
 
 }  // namespace
 
@@ -120,18 +137,9 @@ Result<Db> Db::open(const std::filesystem::path& path, FileKind kind, bool creat
   if (rc != SQLITE_OK) return Unexpected{fault_of(rc)};
   sqlite3_extended_result_codes(raw, 1);
   sqlite3_busy_timeout(raw, busy_timeout_ms);
-  // A file that is not a database answers NOTADB to its first read: the application id is that read.
-  Stmt app;
-  if (auto s = Stmt::prepare(d, "PRAGMA application_id"); s) {
-    app = std::move(*s);
-  } else {
-    return Unexpected{s.error()};
-  }
-  auto has = app.step();
-  if (!has) return Unexpected{has.error()};
-  const std::int64_t id = *has ? app.i64(0) : 0;
-  app.reset();
-  app = Stmt{};
+  auto read = application_id(d);
+  if (!read) return Unexpected{read.error()};
+  const std::int64_t id = *read;
   if (id != 0 && id != app_id) return Unexpected{Fault::NotADb};
   {
     auto jm = Stmt::prepare(d, "PRAGMA journal_mode = WAL");
@@ -144,6 +152,27 @@ Result<Db> Db::open(const std::filesystem::path& path, FileKind kind, bool creat
   if (id == 0) {
     if (auto r = exec(d, "PRAGMA application_id = " + number_text(app_id)); !r) return Unexpected{r.error()};
   }
+  return d;
+}
+
+Result<Db> Db::open_to_read(const std::filesystem::path& path, FileKind kind, int busy_timeout_ms) {
+  Db d;
+  const std::string p = utf8_path(path);
+  sqlite3* raw = nullptr;
+  const int rc = sqlite3_open_v2(p.c_str(), &raw, SQLITE_OPEN_READONLY | SQLITE_OPEN_NOMUTEX | SQLITE_OPEN_EXRESCODE,
+                                 nullptr);
+  d.db_ = raw;
+  if (rc != SQLITE_OK) return Unexpected{fault_of(rc)};
+  sqlite3_extended_result_codes(raw, 1);
+  sqlite3_busy_timeout(raw, busy_timeout_ms);
+  // The last connection to a file in WAL mode moves the log into it as it closes: not this one.
+  if (sqlite3_db_config(raw, SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE, 1, nullptr) != SQLITE_OK) {
+    return Unexpected{Fault::Other};
+  }
+  auto id = application_id(d);
+  if (!id) return Unexpected{id.error()};
+  if (*id != app_id_of(kind)) return Unexpected{Fault::NotADb};
+  if (auto r = execute_batch(d, kReadingPragmas); !r) return Unexpected{r.error()};
   return d;
 }
 

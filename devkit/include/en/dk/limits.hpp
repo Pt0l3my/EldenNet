@@ -6,6 +6,8 @@
 
 namespace en::dk {
 
+inline constexpr std::uint64_t kMaxExeBytes = 1ull << 30;  // of the game's executable, which a caller may read whole
+
 struct Limits {
   IndexLimits index;
   std::uint32_t max_bucket = 1024;             // entries of one bucket; the game's hold about seven

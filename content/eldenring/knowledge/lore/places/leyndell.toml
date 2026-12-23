@@ -23,7 +23,7 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
 
   [[entry.part]]
   id      = "dragon"
-  topics  = ["stone dragon", "dead dragon"]
+  topics  = ["stone dragon", "dead dragon", "gransax"]
   text    = "A great dead dragon, grey as stone, lies across Leyndell's roofs."
 
   # B18: the unseen king, told once the journey is well on (O207: two Great Runes held and the capital reached); his
@@ -73,8 +73,9 @@ text    = "Leyndell, the royal capital, stands on the Altus Plateau at the foot 
   audience = ["home:leyndell", "kind:learned~rumour"]
   when    = ["runes >= 2 && reached('leyndell')"]
   spoiler = 2
-  topics  = ["sewers", "under the capital", "beneath leyndell"]
-  text    = "Beneath Leyndell run old sewers, and omens are met in them."
+  topics  = ["sewers", "under the capital", "beneath leyndell", "shunning-grounds", "shunning grounds"]
+  lexicon = ["Subterranean", "Shunning-Grounds"]
+  text    = "Beneath Leyndell run old sewers, the Subterranean Shunning-Grounds, and omens are met in them."
 
   # B28: a landmark.
   [[entry.part]]

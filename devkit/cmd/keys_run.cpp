@@ -6,9 +6,10 @@
 #include <string>
 #include <vector>
 
-#include "ask_file.hpp"
 #include "devkit_cmd.hpp"
 #include "en/dk/file.hpp"
+#include "en/dk/limits.hpp"
+#include "installed.hpp"
 #include "key_check.hpp"
 #include "say.hpp"
 #include "shared.hpp"
@@ -34,9 +35,8 @@ Word how(OpenedBy by) {
 }  // namespace
 
 int run_keys(int argc, char** argv) {
-  std::optional<fs::path> exe_path;
+  Given given;
   std::string out;
-  bool ask = false;
   KeyCheckOptions options;
   options.threads = usual_threads();
   for (int i = 0; i < argc; ++i) {
@@ -46,7 +46,9 @@ int run_keys(int argc, char** argv) {
       return 0;
     }
     if (a == "--ask") {
-      ask = true;
+      given.ask = true;
+    } else if (a == "--installed") {
+      given.installed = true;
     } else if (a == "--out" || a == "--trial-seconds" || a == "--threads") {
       if (i + 1 >= argc) return usage("an option needs a value");
       const std::string value = argv[++i];
@@ -63,19 +65,17 @@ int run_keys(int argc, char** argv) {
       }
     } else if (a.rfind("--", 0) == 0) {
       return usage("an option it does not know");
-    } else if (!exe_path) {
-      exe_path = fs::path(a);
+    } else if (!given.exe) {
+      given.exe = fs::path(a);
     } else {
       return usage("one executable at a time");
     }
   }
-  if (exe_path.has_value() == ask || out.empty()) return usage("one of <exe> and --ask, and --out, are needed");
+  if (given.ways() != 1 || out.empty()) return usage("one of <exe>, --installed and --ask, and --out, are needed");
   show_disclosure(stdout);
   keep_log(out);
-  if (ask) {
-    exe_path = asked(ask_executable(), "the game's executable");
-    if (!exe_path) return 2;
-  }
+  if (const int none = find_executable(given); none != 0) return none;
+  const std::optional<fs::path>& exe_path = given.exe;
 
   const auto exe = read_file(*exe_path, kMaxExeBytes);
   if (!exe) {
