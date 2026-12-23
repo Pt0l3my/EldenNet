@@ -228,6 +228,9 @@ TEST_CASE("KN12: a unit of spoiler 2 or 3 asks its floor and its place reached o
   };
   const std::string_view at = "KN12 error knowledge/lore/history/test_age.toml";
   CHECK_FALSE(finds(lint_with({}), {at}));  // its event seen opens it alone at level 2
+  // A step of a character's own story has happened as well, so it opens a line alone (O235); while it has not, no.
+  CHECK_FALSE(finds(age("when = [\"flag('tanith.devouring')\"]"), {at}));
+  CHECK(finds(age("when = [\"!flag('tanith.devouring')\"]"), {at, "its chain lacks runes >= 2"}));
   CHECK(finds(age("when = [\"runes >= 2\"]"), {at, "its chain lacks a place reached or an event seen"}));
   CHECK(finds(age("when = [\"reached('altus')\"]"), {at, "its chain lacks runes >= 2"}));
   CHECK_FALSE(finds(age("when = [\"runes >= 2 && reached('altus')\"]"), {at}));

@@ -552,8 +552,8 @@ class Knowledge {
   // Whether one criterion reads region() itself (O198: the library's place entries may, for their own region).
   [[nodiscard]] bool reads_region(const Criteria& c, std::size_t i) const;
   // What one criterion asks for certain, whatever else holds (O207's floors): the most Great Runes, the flags that
-  // must be set, whether a place reached (reached(), which asks its region's gate) and whether an event seen (an
-  // outcome flag, a boss, a stage, a world stage's news). An `||` keeps what both sides ask; a `!` asks nothing.
+  // must be set, whether a place reached (reached(), which asks its region's gate) and whether an event seen (a
+  // flag but the runes', a boss, a stage, a world stage's news). An `||` keeps what both sides ask; a `!` asks nothing.
   struct Asks {
     std::uint32_t runes = 0;
     std::vector<std::size_t> flags;  // catalogue flags, sorted

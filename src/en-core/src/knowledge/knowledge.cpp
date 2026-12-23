@@ -2376,7 +2376,7 @@ Knowledge::Asks Knowledge::asks(const Criteria& c, std::size_t i) const {
           if (f.alias.rfind("runes.ge", 0) == 0) {
             a.runes = static_cast<std::uint32_t>(std::atoi(f.alias.c_str() + 8));
           } else {
-            a.event = f.outcome;
+            a.event = true;  // a step of someone's own story too: it has happened (O235)
           }
           break;
         }

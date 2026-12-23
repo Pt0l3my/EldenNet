@@ -98,7 +98,8 @@ struct UnitLint {
 
   // KN12 (O207): a unit of spoiler 2 or more opens on its level's floor (knowledge/floors.toml) and its own place
   // reached or its event seen, asked somewhere on its chain; where the floor says so, its event seen opens it alone.
-  // Reported where the unit's spoiler is set: at its part, or at a version that raises it.
+  // A step of a character's own story is an event as a boss's fall is: it has happened (O235). Reported where the
+  // unit's spoiler is set: at its part, or at a version that raises it.
   const KnowledgeFiles::Floor* floor_of(std::uint8_t spoiler) const {
     const KnowledgeFiles::Floor* best = nullptr;
     for (const auto& f : k.knowledge_files().floors) {
