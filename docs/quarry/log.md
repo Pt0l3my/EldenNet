@@ -1151,3 +1151,45 @@ Lore named 20 more steps that come with an item. With the nine left from en-0072
 eight flags to ask about. Within DP47 the others could only be guessed at, number by number. That would have shared rows that no
 step needs, and a miss would have meant nothing. The owner allowed a question of words alone instead (DP49). Not found then means
 that no lot has such an item, as far as the item's kind has names that DataPiler could check.
+
+### y1.64 28 of the 31 missing items are found, each with its flag
+
+`2026-12-23` · FACT for the numbers and the answers (en-0073, en-0074; game 2.7.2.0); which of several is a step's says how sure it is ·
+`#datapiler` `#quests` · refs: y1.62, y1.63; DP47, DP49; B59; tracks.md; leads/npc-flags.json
+
+Both jobs took under 50 seconds. en-0074 looked through 5,135 lots of what is dropped and found none of the 31 there: what an invader
+leaves stands in the same table as what is handed over (`ItemLotParam_map`).
+
+| Step | Flag | Item | Remark |
+|---|---|---|---|
+| `tanith.joined`, `tanith.first_letter` | 400072, 400076 | 8134, 4800 | both as y1.62 had them by order |
+| `tanith.draught_given` | 400070 | 8128 | two lots |
+| `ranni.shadow_dead` | 400159 | 8199 | the key. Its number is in Blaidd's row of ten, 40015x, not in hers |
+| `ranni.doll_found` | 400394 | 8146 | y1.62's guess holds |
+| `ranni.body_seen` | 34117500 | 8191 | picked up on m34_11. The same item is also handed over with 400392 |
+| `ranni.bell_given` | 60110 | 8158 | LIKELY. The words also fit item 3080, picked up on m60_37_42 (1037427900) |
+| `sellen.first_master_told`, `sellen.took_academy` | 400102, 400101 | 8169, 1070000 | |
+| `patches.contract` | 400180 | 8167 | |
+| `fia.clue` | 400334 | 8190 | |
+| `fia.asleep` | 9502 | 8183 | two lots |
+| `millicent.sisters_beaten` | 400480 | 2081 | LIKELY. Item 2080 fits too, with 520360, which looks like a boss's reward |
+| `rya.invited` | 400090 | 8137 | |
+| `prisoner.key_given`, `prisoner.finished` | 400380, 9504 | 8197, 8184 | 400308 is another item, 8193 |
+| `albus.token_given` | 400130 | 8176 | also in a lot 11xxxx |
+| `latenna.trusting` | 400410 | 204000 | |
+| `gurranq.fed`, `gurranq.fit` | 400238, 400235 | 34040000, 65200 | the first gift and the fourth |
+| `gurranq.calmed` | 400234 | 6820 | LIKELY: his flags run downwards, 238 the first and 235 the fourth, so the fifth is 234. 400231 (item 6830) would be the eighth |
+| `irina.letter_taken` | 400080 | 8131 | also in two lots 11xxxx |
+| `gostoc.key_taken` | 10007500 | 8010 | picked up on m10_00 |
+| `kenneth.fort_retaken` | 400221 | 1150000 | the same weapon is also picked up on m11_00 (11007590) |
+| `jar_bairn.setting_out` | 400460 | 2210 | |
+| `yura.after_gully` | 1042377700 | 1040000 | lot 1042370700 |
+| `yura.at_gate` | 1035467700 | 80200 | LIKELY: lot 1035460700 is built as the one above. The other two that fit are picked up in m31_19 |
+| `boggart.prawn_seller` | 400300 | 8136 | LIKELY: it is also in a lot 11xxxx, and 400308 is of the same row of ten. Item 8130 fits too, with 400081 |
+
+- **Not found:** the weapon for `yura.dying`, and the two gestures (`kale.howl_told`, `thops.key_given`).
+- **A weapon that is handed over already improved can be missed.** 97 of the 337 weapon numbers in these lots have no name of their own.
+  One of them, 16010007 in en-0072, looks like 16010000 improved seven times. So y1.63's "not found means no lot has it" doesn't
+  hold for weapons, and `yura.dying` stays open. Asking for the weapon's number with each level settles it.
+- **The next run,** when one is needed anyway: en-0075 asks for that weapon with each level, and for the places where scripts set or
+  take back the flags of this entry and of y1.62.

@@ -1,0 +1,47 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0075-steps",
+ "title": "The last weapon of the quests' steps, and their flags in the scripts (DP47, DP48)",
+ "about": "Looks for one weapon that en-0073 couldn't find, since a weapon that is handed over already improved has no name of its own, and looks through the event scripts for places that set one of 33 flags of the quests' steps or take it back. The answers are numbers, and yes, no or no text; no name leaves your PC (DP47, DP48). It needs Smithbox open, with the game closed, and takes about two minutes.",
+ "needs": "0.2.64",
+ "ops": [
+  {"op": "check_fields", "as": "t_known", "param": "ItemLotParam_map", "fields": ["getItemFlagId", "lotItemId01", "lotItemCategory01", "getItemFlagId01", "lotItemId02", "lotItemCategory02", "getItemFlagId02", "lotItemId03", "lotItemCategory03", "getItemFlagId03", "lotItemId04", "lotItemCategory04", "getItemFlagId04", "lotItemId05", "lotItemCategory05", "getItemFlagId05", "lotItemId06", "lotItemCategory06", "getItemFlagId06", "lotItemId07", "lotItemCategory07", "getItemFlagId07", "lotItemId08", "lotItemCategory08", "getItemFlagId08"]},
+  {"op": "fetch_rows", "as": "t_lots", "param": "ItemLotParam_map", "fields": ["id", "getItemFlagId", "lotItemId01", "lotItemCategory01", "getItemFlagId01", "lotItemId02", "lotItemCategory02", "getItemFlagId02", "lotItemId03", "lotItemCategory03", "getItemFlagId03", "lotItemId04", "lotItemCategory04", "getItemFlagId04", "lotItemId05", "lotItemCategory05", "getItemFlagId05", "lotItemId06", "lotItemCategory06", "getItemFlagId06", "lotItemId07", "lotItemCategory07", "getItemFlagId07", "lotItemId08", "lotItemCategory08", "getItemFlagId08"]},
+  {"op": "check_items", "as": "t_dp47", "rows": "t_lots", "questions": [
+   {"item": 9010000, "words": ["nagakiba"]},
+   {"item": 9010001, "words": ["nagakiba"]},
+   {"item": 9010002, "words": ["nagakiba"]},
+   {"item": 9010003, "words": ["nagakiba"]},
+   {"item": 9010004, "words": ["nagakiba"]},
+   {"item": 9010005, "words": ["nagakiba"]},
+   {"item": 9010006, "words": ["nagakiba"]},
+   {"item": 9010007, "words": ["nagakiba"]},
+   {"item": 9010008, "words": ["nagakiba"]},
+   {"item": 9010009, "words": ["nagakiba"]},
+   {"item": 9010010, "words": ["nagakiba"]},
+   {"item": 9010011, "words": ["nagakiba"]},
+   {"item": 9010012, "words": ["nagakiba"]},
+   {"item": 9010013, "words": ["nagakiba"]},
+   {"item": 9010014, "words": ["nagakiba"]},
+   {"item": 9010015, "words": ["nagakiba"]},
+   {"item": 9010016, "words": ["nagakiba"]},
+   {"item": 9010017, "words": ["nagakiba"]},
+   {"item": 9010018, "words": ["nagakiba"]},
+   {"item": 9010019, "words": ["nagakiba"]},
+   {"item": 9010020, "words": ["nagakiba"]},
+   {"item": 9010021, "words": ["nagakiba"]},
+   {"item": 9010022, "words": ["nagakiba"]},
+   {"item": 9010023, "words": ["nagakiba"]},
+   {"item": 9010024, "words": ["nagakiba"]},
+   {"item": 9010025, "words": ["nagakiba"]}
+  ]},
+  {"op": "read_flags", "as": "t_dp48", "flags": [
+    9502, 9504, 60110, 400001, 400070, 400072, 400076, 400077, 400078, 400080, 400090, 400100,
+    400101, 400102, 400130, 400145, 400159, 400180, 400221, 400234, 400235, 400238, 400300, 400334,
+    400380, 400394, 400410, 400460, 400480, 10007500, 34117500, 1035467700, 1042377700
+  ]},
+  {"op": "write_share", "name": "quest-steps", "tables": ["t_dp47", "t_dp48"],
+   "columns": {"t_dp47": ["question", "row", "flag", "item", "kind", "holds"],
+               "t_dp48": ["flag", "map", "event", "sets", "first", "last"]}, "notes": ["script_flags"]}
+ ]
+}
