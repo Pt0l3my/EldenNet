@@ -102,6 +102,7 @@ struct Region {
   std::string key;
   std::string name;  // what the encyclopedia's page calls it (proposal 0015 §5); empty when no record names it
   bool sky = false;
+  std::vector<std::string> beside;  // the regions it borders, each naming it in turn
   // O207's gate (knowledge/floors.toml): the program of the event that opens this part of the game, which reached()
   // asks beside the latch. None when the gate is `open` (the part is open from the start) or not set; `gated` tells
   // the two apart, for the lint.
@@ -115,6 +116,13 @@ struct RegionMap {
   std::uint8_t area = 0;
   std::optional<std::uint8_t> block;
   std::size_t region = 0;  // its place in regions()
+};
+
+// One of a region's `areas`: a number the game gives a stretch of the land, which each of its sites of grace carries.
+// For where no map tells: the open world, whose maps hold parts of several regions, and the caves beneath it.
+struct RegionArea {
+  std::uint32_t area = 0;
+  std::size_t region = 0;
 };
 
 enum class Reach : std::uint8_t { Everywhere, Region, Linked };
@@ -181,6 +189,8 @@ struct FlagState {
   std::uint8_t journey = 1;              // the journey (NG+ cycle), 1 to 8
   std::optional<std::string> region;     // the Tarnished's region key: the snapshot's place (O198); none until the
                                          // place group maps blocks to regions.toml's keys (S2)
+  std::vector<std::string> beside;       // that region's neighbours, where the nearest site of grace alone gives it:
+                                         // one of them may be meant (O219's guard); empty where the map gives it
   std::vector<std::uint8_t> reached;     // per region of regions.toml: 1 once the Tarnished has stood in it this
                                          // journey (O207's latch, kept with the playthrough); reached() reads
                                          // Unknown while none is set, as nothing has been read of where they went
@@ -527,6 +537,8 @@ class Knowledge {
   // The region a map block belongs to (regions.toml's `maps`); empty for a map none names, which is every map of the
   // open world: one of those holds parts of several regions.
   [[nodiscard]] std::string_view region_at(proto::BlockId block) const noexcept;
+  // The region of an area number, the nearest site of grace's (regions.toml's `areas`); empty for one none names.
+  [[nodiscard]] std::string_view region_of_area(std::uint32_t area) const noexcept;
   [[nodiscard]] std::span<const WorldStage> stages() const noexcept { return stages_; }
   [[nodiscard]] std::span<const Track> tracks() const noexcept { return tracks_; }
   [[nodiscard]] std::size_t personas() const noexcept { return personas_.size(); }
@@ -597,11 +609,11 @@ class Knowledge {
   // Unknown; a frame of another version leaves nothing read. `region` is where the Tarnished stands, the snapshot's
   // region key (O198): kept only when it names a region of regions.toml, else region() reads Unknown. `reached` are
   // the regions the Tarnished has stood in this journey (O207's latch), `region` among them; a key regions.toml lacks
-  // is left out.
+  // is left out. `near_grace`: that region is the nearest site of grace's, so its neighbours come with it.
   [[nodiscard]] WatchList watch(Realm realm, std::uint32_t version) const;
   [[nodiscard]] FlagState from_frame(const WatchList& watch, const proto::FlagFrame& frame, Realm realm,
                                      std::uint8_t journey, std::string_view region = {},
-                                     std::span<const std::string> reached = {}) const;
+                                     std::span<const std::string> reached = {}, bool near_grace = false) const;
 
   [[nodiscard]] WorldView derive(const FlagState& fs) const;
   [[nodiscard]] std::size_t active_stage(std::size_t persona, const FlagState& fs) const;
@@ -766,6 +778,7 @@ class Knowledge {
   Catalogue catalogue_;
   std::vector<Region> regions_;
   std::vector<RegionMap> region_maps_;
+  std::vector<RegionArea> region_areas_;
   std::vector<WorldStage> stages_;
   std::vector<Track> tracks_;
   std::vector<std::vector<KnowledgeOp>> programs_;           // compiled predicates, by id

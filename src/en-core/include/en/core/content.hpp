@@ -335,16 +335,19 @@ struct Persona {
   [[nodiscard]] ChatMode chat_at(std::size_t active) const noexcept;
   // O219's guard: the stage at `active` stands in a region of its own (its `at`, inherited; not "here") and `region`,
   // the Tarnished's region key, is known and another. Such a persona does not talk until the game's own talk there
-  // moves its stage. An empty `region` (unknown) is never away.
-  [[nodiscard]] bool away_at(std::size_t active, std::string_view region) const noexcept;
+  // moves its stage. An empty `region` (unknown) is never away, nor is one whose stage stands in a region of `beside`:
+  // the neighbours of a region that only the nearest site of grace gives, which may lie over a border.
+  [[nodiscard]] bool away_at(std::size_t active, std::string_view region,
+                             std::span<const std::string> beside = {}) const noexcept;
   // Whether one of the stages `unread` (Grounding's: after the active one, their condition not readable yet) would have
   // the persona in `region` and talking: it stands there or "here", awake and not refusing. The persona may be at it.
-  [[nodiscard]] bool may_stand_in(std::string_view region, std::span<const std::size_t> unread) const noexcept;
+  [[nodiscard]] bool may_stand_in(std::string_view region, std::span<const std::size_t> unread,
+                                  std::span<const std::string> beside = {}) const noexcept;
   // Both: the stage at `active` stands elsewhere and one not readable yet stands here. A prompt then tells of that
   // stage's road as of the past and names no place of it.
-  [[nodiscard]] bool may_have_left(std::size_t active, std::string_view region,
-                                   std::span<const std::size_t> unread) const noexcept {
-    return away_at(active, region) && may_stand_in(region, unread);
+  [[nodiscard]] bool may_have_left(std::size_t active, std::string_view region, std::span<const std::size_t> unread,
+                                   std::span<const std::string> beside = {}) const noexcept {
+    return away_at(active, region, beside) && may_stand_in(region, unread, beside);
   }
   // The fallback lines of `key` (`greet` or `beckon`) at stage `active` (NPC §5.9; P21 §3): the latest stage up to it
   // that sets its own `seed.<key>`, else the persona's [seed]; empty when neither does. Never rendered in a prompt.

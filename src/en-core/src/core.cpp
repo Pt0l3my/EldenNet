@@ -1662,7 +1662,7 @@ void Core::run_memory(Mono at, Outputs& out) {
 bool Core::left_its_place(std::size_t persona) const noexcept {
   if (persona >= known_.personas.size() || !flags_.region) return false;
   const Grounding& g = known_.personas[persona];
-  return directory_.persona(persona).may_have_left(g.stage, *flags_.region, g.unread);
+  return directory_.persona(persona).may_have_left(g.stage, *flags_.region, g.unread, flags_.beside);
 }
 
 bool Core::lived_may(const std::string& persona) const noexcept {

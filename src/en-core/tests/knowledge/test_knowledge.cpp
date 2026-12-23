@@ -450,6 +450,12 @@ TEST_CASE("the watch list and a frame: a ci: record verifies in the eval's realm
     CHECK((far.reached[r] != 0) == (regions[r].key == "caelid" || regions[r].key == "liurnia"));
   }
   CHECK(far != lake);
+  // From the nearest site of grace alone the region's neighbours come with it; from the map it stands alone.
+  CHECK(lake.beside.empty());
+  const FlagState shore = w.knowledge.from_frame(eval, frame, Realm::Eval, 1, "liurnia", {}, true);
+  CHECK(shore.region == lake.region);
+  CHECK(shore.beside == std::vector<std::string>{"altus"});
+  CHECK(shore != lake);
   // In the game's realm the same frame verifies nothing; a frame of an older list reads nothing.
   CHECK(w.knowledge.view(w.knowledge.from_frame(eval, frame, Realm::Game, 1)).personas[w.kale].known.empty());
   frame.watch_version = 2;
@@ -794,6 +800,35 @@ TEST_CASE("regions.toml's maps: a block of one goes before its area; no other ma
   for (const auto& [area, block] : {std::pair{10, 1}, {18, 0}, {19, 0}, {31, 0}, {39, 20}, {60, 42}, {61, 48}, {0, 0}}) {
     CAPTURE(area);
     CHECK(at(area, block).empty());
+  }
+}
+
+TEST_CASE("regions.toml: a region's areas and the regions beside it are checked, and the shipped ones cover the open world") {
+  const std::string path = "regions.toml", academy = "maps = [\"m14\"]";
+  const auto twice = build_errors(path, academy, academy + "\nareas = [61000]");  // the first land's already
+  CHECK(twice.size() == 1);
+  CHECK(has_part(twice, "region[5].areas: an area belongs to one region"));
+  CHECK(build_errors(path, academy, academy + "\nareas = [14000]").empty());
+  for (const char* bad : {"no_such_land", "raya_lucaria", "liurnia"}) {  // none, itself, and one that doesn't name it back
+    CAPTURE(bad);
+    const auto errors = build_errors(path, academy, academy + "\nbeside = [\"" + std::string(bad) + "\"]");
+    CHECK(errors.size() == 1);
+    CHECK(has_part(errors, "region[5].beside: each is another region, which names this one too"));
+  }
+  PilotSession s;
+  REQUIRE(s.core.load_content(with_pilot_overrides(), Realm::Eval).empty());
+  const Knowledge& k = s.core.knowledge();
+  for (const auto& [area, key] : {std::pair{61000u, "limgrave"}, {61001u, "stormhill"}, {61002u, "weeping_peninsula"},
+                                  {62000u, "liurnia"}, {62001u, "liurnia"}, {62002u, "liurnia"}, {63000u, "altus"},
+                                  {63001u, "gelmir"}, {63002u, "altus"}, {64000u, "caelid"}, {64001u, "dragonbarrow"},
+                                  {64002u, "caelid"}, {65000u, "mountaintops"}, {65001u, "mountaintops"},
+                                  {65002u, "snowfield"}}) {
+    CAPTURE(area);
+    CHECK(k.region_of_area(area) == std::string_view(key));
+  }
+  for (const std::uint32_t none : {0u, 6800u, 18000u, 39200u, 63003u}) {
+    CAPTURE(none);
+    CHECK(k.region_of_area(none).empty());
   }
 }
 

@@ -62,8 +62,9 @@ constexpr std::array<Field, 3> kCatalogue = {required(integer("schema", 1, 1)), 
                                              tables("flag", 0, 0, &kFlagSpec)};
 constexpr Spec kCatalogueSpec{kCatalogue};
 
-constexpr std::array<Field, 4> kRegion = {required(text("key", 0, 32)), text("name", 0, 40), required(boolean("sky")),
-                                          list("maps", 1, 16, 1, 6)};
+constexpr std::array<Field, 6> kRegion = {required(text("key", 0, 32)), text("name", 0, 40), required(boolean("sky")),
+                                          list("maps", 1, 16, 1, 6), integers("areas", 16, 1, 0xFFFFFFFFLL),
+                                          list("beside", 1, 8, 1, 32)};
 constexpr Spec kRegionSpec{kRegion};
 constexpr std::array<Field, 2> kRegions = {required(integer("schema", 1, 1)), tables("region", 0, 64, &kRegionSpec)};
 constexpr Spec kRegionsSpec{kRegions};
@@ -989,7 +990,30 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
                 k.region_maps_.push_back(*map);
               }
             }
+            if (const auto* areas = rt["areas"].as_array()) {
+              for (const toml::node& n : *areas) {
+                const auto area = static_cast<std::uint32_t>(n.value_or(std::int64_t{0}));
+                if (std::any_of(k.region_areas_.begin(), k.region_areas_.end(),
+                                [&](const RegionArea& m) { return m.area == area; })) {
+                  errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) + ".areas: an area belongs to one region");
+                } else {
+                  k.region_areas_.push_back({area, k.regions_.size()});
+                }
+              }
+            }
+            r.beside = strings_at(rt, "beside");
             k.regions_.push_back(std::move(r));
+          }
+          // A border has two sides: whoever is named names back.
+          for (std::size_t i = 0; i < k.regions_.size(); ++i) {
+            for (const std::string& other : k.regions_[i].beside) {
+              const auto it = std::find_if(k.regions_.begin(), k.regions_.end(), [&](const Region& r) { return r.key == other; });
+              if (it == k.regions_.end() || other == k.regions_[i].key ||
+                  std::find(it->beside.begin(), it->beside.end(), k.regions_[i].key) == it->beside.end()) {
+                errors.add(f->path, line_of(*rs->get(i)),
+                           at_index("region", i) + ".beside: each is another region, which names this one too");
+              }
+            }
           }
         }
       }
@@ -1930,9 +1954,14 @@ std::string_view Knowledge::region_at(proto::BlockId block) const noexcept {
   return found != nullptr ? std::string_view(regions_[found->region].key) : std::string_view();
 }
 
+std::string_view Knowledge::region_of_area(std::uint32_t area) const noexcept {
+  const auto it = std::find_if(region_areas_.begin(), region_areas_.end(), [&](const RegionArea& a) { return a.area == area; });
+  return it != region_areas_.end() ? std::string_view(regions_[it->region].key) : std::string_view();
+}
+
 FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& frame, Realm realm,
-                                std::uint8_t journey, std::string_view region,
-                                std::span<const std::string> reached) const {
+                                std::uint8_t journey, std::string_view region, std::span<const std::string> reached,
+                                bool near_grace) const {
   FlagState fs = unread();
   fs.journey = std::clamp<std::uint8_t>(journey, 1, 8);
   // Where the Tarnished stands (O198), whatever the frame: a key regions.toml lacks is no place, and reads Unknown.
@@ -1940,6 +1969,7 @@ FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& 
   for (std::size_t r = 0; r < regions_.size(); ++r) {
     if (!region.empty() && regions_[r].key == region) {
       fs.region = std::string(region);
+      if (near_grace) fs.beside = regions_[r].beside;
       fs.reached[r] = 1;
     }
     if (std::find(reached.begin(), reached.end(), regions_[r].key) != reached.end()) fs.reached[r] = 1;

@@ -131,6 +131,7 @@ struct Surroundings {
   bool degraded = false;     // flags, ui or params tripped
   bool camera = false;       // the camera group reads: the cone rule
   std::string region;        // the Tarnished's region key as the flag state reads it (O198); empty while unknown
+  std::vector<std::string> beside;  // its neighbours, where only the nearest site of grace gives it (FlagState::beside)
 };
 
 [[nodiscard]] std::optional<Unsafe> safe_context(const Surroundings& w) noexcept;

@@ -606,15 +606,16 @@ ChatMode Persona::chat_at(std::size_t active) const noexcept {
   return stages[std::min(active, stages.size() - 1)].chat;
 }
 
-bool Persona::away_at(std::size_t active, std::string_view region) const noexcept {
+bool Persona::away_at(std::size_t active, std::string_view region, std::span<const std::string> beside) const noexcept {
   if (region.empty() || stages.empty()) return false;
   const std::string& at = stages[std::min(active, stages.size() - 1)].at;
-  return !at.empty() && at != "here" && at != region;
+  return !at.empty() && at != "here" && at != region && std::find(beside.begin(), beside.end(), at) == beside.end();
 }
 
-bool Persona::may_stand_in(std::string_view region, std::span<const std::size_t> unread) const noexcept {
+bool Persona::may_stand_in(std::string_view region, std::span<const std::size_t> unread,
+                           std::span<const std::string> beside) const noexcept {
   return std::any_of(unread.begin(), unread.end(), [&](std::size_t i) {
-    if (i >= stages.size() || away_at(i, region) || chat_at(i) != ChatMode::Allowed) return false;
+    if (i >= stages.size() || away_at(i, region, beside) || chat_at(i) != ChatMode::Allowed) return false;
     const Conscious s = state_at(i);
     return s != Conscious::Asleep && s != Conscious::Senseless;
   });
