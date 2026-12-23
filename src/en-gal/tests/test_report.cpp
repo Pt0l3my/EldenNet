@@ -215,7 +215,7 @@ TEST_CASE("report: the lint refuses every other kind of value or key outside the
   CHECK(problems(written() + "{}") == std::vector<std::string>{"is not JSON"});
   CHECK(problems("") == std::vector<std::string>{"is not JSON"});
   CHECK(problems(std::string(300 << 10, ' ')) == std::vector<std::string>{"is larger than 256 KiB"});
-  // A kind may say a larger limit of its own (4 MiB at most). A report of such a kind may be as large as that; one
+  // A kind may say a larger limit of its own (16 MiB at most). A report of such a kind may be as large as that; one
   // of a kind that says nothing is refused past 256 KiB even when it is read beside the larger kind.
   {
     static constexpr Vocabulary kLarge{"large", 1, kKeys, en::gal::report::kMaxLargeReportBytes};
@@ -231,8 +231,8 @@ TEST_CASE("report: the lint refuses every other kind of value or key outside the
     CHECK(told("{\"report\": \"large\", \"schema\": 1" + padding + "}").empty());
     CHECK(told("{\"report\": \"sample\", \"schema\": 1" + padding + "}") ==
           std::vector<std::string>{"is larger than 256 KiB"});
-    CHECK(told(std::string((4 << 20) + 1, ' ')) == std::vector<std::string>{"is larger than 4096 KiB"});
-    CHECK(kLarge.max_bytes == std::size_t{4} << 20);
+    CHECK(told(std::string((16 << 20) + 1, ' ')) == std::vector<std::string>{"is larger than 16384 KiB"});
+    CHECK(kLarge.max_bytes == std::size_t{16} << 20);
     CHECK(kVocabulary.max_bytes == en::gal::report::kMaxReportBytes);
   }
   std::string deep = "{\"report\": \"sample\", \"schema\": 1, \"part\": ";
