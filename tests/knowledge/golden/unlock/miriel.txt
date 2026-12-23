@@ -70,6 +70,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot
 known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     Those the rot touches sicken by degrees. Fire holds it back for a while; once it has settled in, nothing is known to
     end it.
+known topic rumour s0 text lore.things.from_the_land.yellow_flowers
+    A small flower of a dusty yellow grows all over the land, and folk say it comes up where the Erdtree's leaves once
+    fell.
 known topic fact s0 text lore.beasts.horrors.star_beasts
     Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
     them without a touch.
@@ -177,6 +180,12 @@ known topic fact s0 text lore.things.crafts.battle_arts
 known topic fact s0 text lore.things.crafts.rot_cure
     The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of
     flame.
+known topic fact s0 text lore.things.from_the_land.sunflowers
+    Tall golden flowers stand about the minor Erdtrees, with their faces turned to the great one. What is made from them
+    hurts the risen dead.
+known topic fact s0 text lore.things.from_the_land.fireflies
+    Fireflies gather over still water. Those by the minor Erdtrees shine gold, and folk say that they draw runes to
+    whoever carries them.
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.

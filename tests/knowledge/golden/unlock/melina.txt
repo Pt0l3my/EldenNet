@@ -71,6 +71,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 known topic rumour s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
+known topic rumour s0 text lore.things.from_the_land.yellow_flowers
+    A small flower of a dusty yellow grows all over the land, and folk say it comes up where the Erdtree's leaves once
+    fell.
 known topic fact s0 text lore.beasts.spirit_beasts.spirits
     Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
 known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
@@ -206,6 +209,9 @@ known topic fact s0 text lore.things.flasks.tears
     grace refills them.
 known topic fact s0 text lore.things.flasks.tears#seeds
     A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.things.from_the_land.sunflowers
+    Tall golden flowers stand about the minor Erdtrees, with their faces turned to the great one. What is made from them
+    hurts the risen dead.
 known topic fact s0 text lore.things.keys_and_tokens.imp_seals
     Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the
     opening.

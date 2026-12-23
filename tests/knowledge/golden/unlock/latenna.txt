@@ -104,6 +104,17 @@ known topic fact s0 text lore.powers.ring_and_runes.ring
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
     Ring was broken.
+known topic fact s0 text lore.things.from_the_land.game
+    Travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater against
+    something.
+known topic fact s0 text lore.things.from_the_land.bones
+    Whoever runs short of arrows makes them of bone: thin bones from any beast will do, and the heavy ones of great
+    beasts make great arrows.
+known topic fact s0 text lore.things.from_the_land.feathers
+    The wing feathers of hunting birds make an arrow fly further. A fowl's foot with four toes is counted lucky.
+known topic fact s0 text lore.things.from_the_land.fireflies
+    Fireflies gather over still water. Those by the minor Erdtrees shine gold, and folk say that they draw runes to
+    whoever carries them.
 known topic rumour s0 text lore.places.stormveil.within
     Within its gate, Stormveil Castle climbs the cliff in walls, towers and wind-scoured walks, and its garrison holds
     them.

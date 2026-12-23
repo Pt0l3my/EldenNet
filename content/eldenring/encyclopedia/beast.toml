@@ -1,0 +1,167 @@
+# SPDX-License-Identifier: MIT
+# The encyclopedia's records of the kind "beast". The rules are in themes.toml.
+
+schema = 1
+
+[[record]]
+id = "beast.bears"
+kind = "beast"
+title = "Bears"
+themes = ["nature", "danger"]
+entries = ["lore.beasts.bears.bears"]
+see = ["place.mistwood", "material.bones"]
+opens = "start"
+
+[[record]]
+id = "beast.eagles_and_other_birds"
+kind = "beast"
+title = "Eagles and other birds"
+themes = ["nature"]
+entries = ["lore.beasts.birds.birds"]
+see = ["place.stormhill", "material.feathers_and_fowls_feet", "material.eggs_and_roe"]
+opens = "start"
+
+[[record]]
+id = "beast.dragons"
+kind = "beast"
+title = "Dragons"
+themes = ["dragons", "danger"]
+entries = ["lore.beasts.dragons.dragons"]
+see = [
+  "place.dragonbarrow", "place.leyndell_the_royal_capital", "place.roads_of_limgrave", "place.dragon_burnt_ruins",
+  "place.ways_to_the_academy", "power.dragon_communion", "power.ancient_dragons", "material.dragon_gravel",
+]
+opens = "start"
+
+[[record]]
+id = "beast.wild_herds"
+kind = "beast"
+title = "Wild herds"
+themes = ["nature"]
+entries = ["lore.beasts.grazers.herds"]
+see = [
+  "beast.wolves_and_hounds", "thing.smithing_and_the_mines", "material.meat_and_liver",
+  "material.beast_blood_horns_and_fangs",
+]
+opens = "start"
+
+[[record]]
+id = "beast.basilisks"
+kind = "beast"
+title = "Basilisks"
+themes = ["danger", "death"]
+entries = ["lore.beasts.horrors.basilisks"]
+see = ["beast.risen_dead", "beast.vermin"]
+opens = "start"
+
+[[record]]
+id = "beast.deathbirds"
+kind = "beast"
+title = "Deathbirds"
+themes = ["death", "danger"]
+entries = ["lore.beasts.horrors.deathbirds"]
+see = ["custom.burial_and_the_catacombs", "custom.roads_by_night"]
+opens = "start"
+
+[[record]]
+id = "beast.iron_women"
+kind = "beast"
+title = "The iron women"
+themes = ["danger"]
+entries = ["lore.beasts.horrors.iron_women"]
+see = ["place.academy_of_raya_lucaria", "place.volcano_manor"]
+opens = "start"
+
+[[record]]
+id = "beast.fallen_star_beasts"
+kind = "beast"
+title = "Fallen star beasts"
+themes = ["stars", "danger"]
+entries = ["lore.beasts.horrors.star_beasts"]
+see = ["power.stars_and_fate", "thing.golems"]
+opens = "start"
+
+[[record]]
+id = "beast.gargoyles"
+kind = "beast"
+title = "Gargoyles"
+themes = ["danger", "war"]
+entries = ["lore.beasts.horrors.stone_gargoyles"]
+see = ["place.leyndell_the_royal_capital", "thing.golems"]
+opens = "start"
+
+[[record]]
+id = "beast.tree_spirits"
+kind = "beast"
+title = "Tree spirits"
+themes = ["death", "danger"]
+entries = ["lore.beasts.horrors.tree_serpents"]
+see = ["custom.burial_and_the_catacombs", "power.erdtree"]
+opens = "start"
+
+[[record]]
+id = "beast.worm_faced"
+kind = "beast"
+title = "The worm-faced"
+themes = ["death", "danger"]
+entries = ["lore.beasts.horrors.worm_faces"]
+see = ["place.altus_plateau"]
+opens = "start"
+
+[[record]]
+id = "beast.beasts_of_shore_and_marsh"
+kind = "beast"
+title = "Beasts of shore and marsh"
+themes = ["nature", "danger"]
+entries = ["lore.beasts.shore_and_marsh.shallows"]
+see = ["place.coast_of_limgrave", "place.lake_of_liurnia", "material.meat_and_liver", "material.eggs_and_roe"]
+opens = "start"
+
+[[record]]
+id = "beast.spirit_beasts"
+kind = "beast"
+title = "Spirit beasts"
+themes = ["nature", "death"]
+entries = ["lore.beasts.spirit_beasts.spirits"]
+see = ["beast.risen_dead", "power.spirit_ashes", "thing.spirit_springs"]
+opens = "start"
+
+[[record]]
+id = "beast.risen_dead"
+kind = "beast"
+title = "The risen dead"
+themes = ["death", "danger"]
+entries = ["lore.beasts.the_dead.risen"]
+see = [
+  "beast.basilisks", "beast.spirit_beasts", "custom.burial_and_the_catacombs", "event.shattering",
+  "place.summonwater_village", "power.deathroot", "power.spirit_ashes", "material.grave_violets",
+  "material.sunflowers", "material.bones",
+]
+opens = "start"
+
+[[record]]
+id = "beast.vermin"
+kind = "beast"
+title = "Vermin"
+themes = ["nature", "danger"]
+entries = ["lore.beasts.vermin.vermin"]
+see = ["beast.basilisks", "custom.burial_and_the_catacombs", "custom.roads_by_night"]
+opens = "start"
+
+[[record]]
+id = "beast.scarabs"
+kind = "beast"
+title = "Scarabs"
+themes = ["nature"]
+entries = ["lore.beasts.vermin.scarabs"]
+see = ["thing.arts_of_battle"]
+opens = "start"
+
+[[record]]
+id = "beast.wolves_and_hounds"
+kind = "beast"
+title = "Wolves and hounds"
+themes = ["nature", "danger"]
+entries = ["lore.beasts.wolves_and_hounds.wolves"]
+see = ["beast.wild_herds", "custom.roads_by_night", "material.beast_blood_horns_and_fangs"]
+opens = "start"

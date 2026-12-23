@@ -162,6 +162,9 @@ known topic fact s0 text lore.things.flasks.tears
     grace refills them.
 known topic fact s0 text lore.things.flasks.tears#seeds
     A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.things.from_the_land.sunflowers
+    Tall golden flowers stand about the minor Erdtrees, with their faces turned to the great one. What is made from them
+    hurts the risen dead.
 known topic fact s0 text lore.things.keys_and_tokens.imp_seals
     Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the
     opening.
@@ -246,6 +249,9 @@ known topic rumour s0 text lore.places.roundtable.hold#peace
     No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
 known topic rumour s0 text lore.places.roundtable.hold#folk
     Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic rumour s0 text lore.things.from_the_land.yellow_flowers
+    A small flower of a dusty yellow grows all over the land, and folk say it comes up where the Erdtree's leaves once
+    fell.
 
 == lionel @ after_godrick
 = as @ fresh

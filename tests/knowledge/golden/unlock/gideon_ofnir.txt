@@ -261,6 +261,33 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 known topic rumour s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
+known topic rumour s0 text lore.things.from_the_land.berries
+    Low bushes by almost every road carry red berries. Travellers dry them for the way, and use them to keep meat and
+    fowl from spoiling.
+known topic rumour s0 text lore.things.from_the_land.herbs
+    A small herb, faintly shining, grows in every thicket and stays green all year. Travellers gather it for their
+    remedies.
+known topic rumour s0 text lore.things.from_the_land.mushrooms
+    Mushrooms grow wherever the ground is damp. Nearly every pot made for throwing is packed with their flesh.
+known topic rumour s0 text lore.things.from_the_land.yellow_flowers
+    A small flower of a dusty yellow grows all over the land, and folk say it comes up where the Erdtree's leaves once
+    fell.
+known topic rumour s0 text lore.things.from_the_land.lightning_flowers
+    Where lightning has struck, a yellow flower comes up. It gives pots, arrows and greases their spark.
+known topic rumour s0 text lore.things.from_the_land.sunflowers
+    Tall golden flowers stand about the minor Erdtrees, with their faces turned to the great one. What is made from them
+    hurts the risen dead.
+known topic rumour s0 text lore.things.from_the_land.game
+    Travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater against
+    something.
+known topic rumour s0 text lore.things.from_the_land.bones
+    Whoever runs short of arrows makes them of bone: thin bones from any beast will do, and the heavy ones of great
+    beasts make great arrows.
+known topic rumour s0 text lore.things.from_the_land.feathers
+    The wing feathers of hunting birds make an arrow fly further. A fowl's foot with four toes is counted lucky.
+known topic rumour s0 text lore.things.from_the_land.fireflies
+    Fireflies gather over still water. Those by the minor Erdtrees shine gold, and folk say that they draw runes to
+    whoever carries them.
 known topic rumour s0 text lore.things.wayside.golems#archer
     A golem with a great bow has long watched Castle Morne's gate, and shoots at whoever comes up the road.
 known topic fact s0 text lore.beasts.vermin.scarabs

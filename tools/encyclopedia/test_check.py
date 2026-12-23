@@ -56,10 +56,10 @@ class Check(unittest.TestCase):
             (content / "encyclopedia").mkdir()
             (content / "knowledge" / "lore" / "a.toml").write_text(library, "utf-8")
             (content / "regions.toml").write_text('[[region]]\nkey = "coast"\n', "utf-8")
-            (content / "encyclopedia" / "records.toml").write_text(records, "utf-8")
+            (content / "encyclopedia" / "place.toml").write_text(records, "utf-8")
             faults, counts, wrong = check.check(content)
             if wrong:
-                check.write_opens(content / "encyclopedia" / "records.toml", wrong)
+                check.write_opens(content / "encyclopedia" / "place.toml", wrong)
                 self.assertEqual(check.check(content)[2], {})
             return faults, counts
 
@@ -87,7 +87,8 @@ class Check(unittest.TestCase):
         self.found('opens = "part"', 'opens = "start"', "the texts say part")
         self.found('entries = ["lore.places.a.far_mill"]', 'entries = ["lore.places.a.mill"]', "more than one record")
         self.found('entries = ["lore.places.a.far_mill"]\n', "", "stands in no record")
-        self.found('kind = "place"\ntitle = "The mill"', 'kind = "beast"\ntitle = "The mill"', "not one of the eight")
+        self.found('kind = "place"\ntitle = "The mill"', 'kind = "beast"\ntitle = "The mill"', "not one of the nine")
+        self.found('kind = "place"\ntitle = "The mill"', 'kind = "beast"\ntitle = "The mill"', "it stands in place.toml")
         self.found('opens = "shut"\n', 'opens = "shut"\ncolour = "red"\n', "unknown field colour")
 
     def test_notes(self):
@@ -95,6 +96,7 @@ class Check(unittest.TestCase):
         faults, _ = self.run_on(RECORDS.replace('opens = "shut"\n', note))
         self.assertEqual([f for f in faults if "the texts say part" not in f], [])
         self.found('opens = "shut"\n', note + "  spoiler = 2\n", "neither a place nor an event opens it")
+        self.found('opens = "shut"\n', note + '  item = { list = "herbs", id = 7 }\n', "one of the game's five lists")
 
 
 if __name__ == "__main__":

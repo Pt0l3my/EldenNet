@@ -14,13 +14,15 @@ import re
 import sys
 import tomllib
 
-KINDS = ("place", "person", "people", "beast", "power", "custom", "thing", "event")
+KINDS = ("place", "person", "people", "beast", "power", "custom", "thing", "event", "material")
 FIELDS = {"id", "kind", "title", "themes", "regions", "entries", "see", "opens", "note"}
-NOTE_FIELDS = {"id", "text", "spoiler", "when"}
+NOTE_FIELDS = {"id", "text", "spoiler", "when", "item"}
+ITEM_LISTS = ("goods", "weapons", "armour", "talismans", "ashes")
 EVENT = re.compile(r"(?<![a-z_!])(?:flag|world|boss)\(")
 PLACE = re.compile(r"(?<![a-z_])(?:reached|region)\(")
 TITLE_MAX = 40
 THEMES_MAX = 3
+FILE_MAX = 64 * 1024  # what the engine reads of one content file
 
 
 def holds_back(level, conditions):
@@ -54,8 +56,16 @@ def check(content):
         for entry in tomllib.loads(path.read_text("utf-8")).get("entry", []):
             library[entry["id"]] = entry
     regions = {r["key"] for r in tomllib.loads((content / "regions.toml").read_text("utf-8"))["region"]}
-    book = tomllib.loads((content / "encyclopedia" / "records.toml").read_text("utf-8"))
-    themes, records = book["themes"], book["record"]
+    themes, records = [], []
+    for path in sorted((content / "encyclopedia").glob("*.toml")):
+        book = tomllib.loads(path.read_text("utf-8"))
+        themes += book.get("themes", [])
+        for r in book.get("record", []):
+            records.append(r)
+            if r["kind"] != path.stem:
+                faults.append(f"{r['id']}: it stands in {path.name}, and its kind is {r['kind']}")
+        if path.stat().st_size > FILE_MAX:
+            faults.append(f"{path.name} is larger than {FILE_MAX // 1024} KB")
     by_id = {r["id"]: r for r in records}
     if len(by_id) != len(records):
         faults.append("an id is used twice")
@@ -71,7 +81,7 @@ def check(content):
         if extra := set(r) - FIELDS:
             fault(f"unknown field {', '.join(sorted(extra))}")
         if r["kind"] not in KINDS or not re.fullmatch(re.escape(r["kind"]) + r"\.[a-z0-9_]+", rid):
-            fault("the kind is not one of the eight, or the id does not begin with it")
+            fault("the kind is not one of the nine, or the id does not begin with it")
         if titles[r["title"].casefold()] > 1 or not 0 < len(r["title"]) <= TITLE_MAX:
             fault(f"the title is used twice, empty or longer than {TITLE_MAX}")
         t = r["themes"]
@@ -104,6 +114,10 @@ def check(content):
             if not note.get("text") or not note.get("id") or note["id"] in seen:
                 fault("a note has no text, or its id is missing or used twice")
             seen.add(note.get("id"))
+            item = note.get("item")
+            if item is not None and (set(item) != {"list", "id"} or item["list"] not in ITEM_LISTS
+                                     or not isinstance(item["id"], int) or item["id"] <= 0):
+                fault(f"note {note.get('id')}: an item is {{ list, id }}, with one of the game's five lists")
             shown.append((f"{rid}#{note.get('id')}", note.get("spoiler", 0), real(note.get("when", []))))
         if not shown:
             fault("nothing to show: neither an entry nor a note")
@@ -151,7 +165,8 @@ def main():
     args = parser.parse_args()
     faults, counts, wrong = check(args.content)
     if args.write_opens and wrong:
-        write_opens(args.content / "encyclopedia" / "records.toml", wrong)
+        for path in sorted((args.content / "encyclopedia").glob("*.toml")):
+            write_opens(path, wrong)
         faults, counts, _ = check(args.content)
     for f in faults:
         print(f)
