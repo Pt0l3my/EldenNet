@@ -1307,10 +1307,6 @@
       {
         "label": "Failures",
         "value": "0"
-      },
-      {
-        "label": "Unasked lines, this hour",
-        "value": "0"
       }
     ]
   },

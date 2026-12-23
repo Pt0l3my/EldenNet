@@ -1979,7 +1979,7 @@ TEST_CASE("space: Content packs: one topic, a member per section; relative paths
   CHECK(rows[0]["state"] == "Refused");
   CHECK(rows[0]["line"] == "");  // the whole file
   CHECK(rows[1] == json{{"file", "disable.toml"}, {"state", "Loaded"}, {"line", "Line 3"},
-                        {"problem", "cards[1]: names no shipped card, so nothing is turned off"}});
+                        {"problem", "cards[1] names no shipped card, so nothing is turned off."}});
   CHECK(rows[2] == json{{"file", "layers/persona-weaver.toml"}, {"state", "Loaded"}, {"line", ""}, {"problem", ""}});
   CHECK(b["overrides"]["columns"].size() == 4);
   // Turned off: personas and cards by id.

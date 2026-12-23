@@ -425,7 +425,7 @@
         {
           "file": "personas/ferryman.toml",
           "line": "Line 12",
-          "problem": "voice.cadence: is longer than 60 words",
+          "problem": "voice.cadence is longer than 60 words.",
           "state": "Refused"
         },
         {
@@ -449,7 +449,7 @@
         {
           "file": "drafts/old/a/b/c",
           "line": "",
-          "problem": "is a folder nested too deep: four levels are read",
+          "problem": "This folder is nested too deep: four levels are read.",
           "state": "Not read"
         }
       ]
@@ -6141,11 +6141,7 @@
         "value": "3"
       },
       {
-        "label": "Unasked lines, this hour",
-        "value": "0"
-      },
-      {
-        "label": "Cost, by the provider",
+        "label": "Cost, in the provider's unit",
         "unit": "for 19 calls",
         "value": "0.0187"
       }

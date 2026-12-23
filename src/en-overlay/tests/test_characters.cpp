@@ -674,13 +674,14 @@ TEST_CASE("characters: the list and each member watched are published on change,
   CHECK(frames.empty());
   s.watched(sub(kNamedList));
   s.watched(sub("profiles/persona.weaver"));
-  s.watched(sub("named/persona.nobody"));  // no such row: no body, nothing published
+  s.watched(sub("named/persona.nobody"));  // no such row: said once to have nothing (its tab goes, GraceUI's D432)
+  s.watched(sub("types/card.nobody"));     // a kind has no tabs: nothing published
   s.collect(f, 10, frames);
-  REQUIRE(frames.size() == 2);
+  REQUIRE(frames.size() == 3);
   std::vector<std::string> topics;
   for (const std::string& t : frames) topics.push_back(json::parse(t)["topic"]);
   std::sort(topics.begin(), topics.end());
-  CHECK(topics == std::vector<std::string>{"named.list", "profiles/persona.weaver"});
+  CHECK(topics == std::vector<std::string>{"named.list", "named/persona.nobody", "profiles/persona.weaver"});
   frames.clear();
   s.collect(f, 20, frames);
   CHECK(frames.empty());  // nothing changed
@@ -700,6 +701,7 @@ TEST_CASE("characters: the list and each member watched are published on change,
   // Before the content loads, the list is published empty.
   Space before;
   before.watched(sub(kNamedList));
+  before.watched(sub("named/persona.weaver"));  // not known yet: nothing said of them
   frames.clear();
   before.collect(SpaceFacts{}, 0, frames);
   REQUIRE(frames.size() == 1);

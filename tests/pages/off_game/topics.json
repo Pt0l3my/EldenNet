@@ -375,7 +375,7 @@
         {
           "file": "disable.toml",
           "line": "Line 3",
-          "problem": "cards[1]: names no shipped card, so nothing is turned off",
+          "problem": "cards[1] names no shipped card, so nothing is turned off.",
           "state": "Loaded"
         },
         {
@@ -6385,10 +6385,6 @@
       },
       {
         "label": "Failures",
-        "value": "0"
-      },
-      {
-        "label": "Unasked lines, this hour",
         "value": "0"
       }
     ]
