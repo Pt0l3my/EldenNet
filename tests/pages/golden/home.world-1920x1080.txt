@@ -200,92 +200,92 @@ line    rule          365, 406 1490x1    clip1
 text    ember         365, 414   59x25   clip1 glyphs 7 "Warning"
 text    ink.body      503, 412  497x28   clip1 glyphs 46 "The camera: EldenNet stopped reading it after faults."
 text    ink.mute     1020, 414  506x25   clip1 glyphs 51 "Everything else goes on. Restarting the game tries it again."
-fill    ground.2      340, 491 1540x178  r5 clip1
-stroke  rule          340, 491 1540x178  r5 w1 clip1
+fill    ground.2      340, 491  760x178  r5 clip1
+stroke  rule          340, 491  760x178  r5 w1 clip1
 text    gold          365, 511   58x20   clip1 glyphs 6 "Nearby"
-segment ink.mute     1843, 519    4x4    w2 clip1 ^
-segment ink.mute     1847, 519    4x4    r1 w2 clip1 v
+segment ink.mute     1063, 519    4x4    w2 clip1 ^
+segment ink.mute     1067, 519    4x4    r1 w2 clip1 v
 text    ink.mute      365, 536  380x25   clip1 glyphs 36 "The people you have met who are near you now."
 text    ink.mute      365, 579   34x25   clip1 glyphs 4 "Name"
-text    ink.mute      862, 579   25x25   clip1 glyphs 3 "Now"
-line    rule          365, 609 1490x1    clip1
+text    ink.mute      602, 579   25x25   clip1 glyphs 3 "Now"
+line    rule          365, 609  710x1    clip1
 text    ink.hi        365, 618  197x28   clip1 glyphs 19 "Oswin the Lamplighter"
-text    ink.body      862, 619   34x25   clip1 glyphs 4 "Here"
-fill    ground.2      340, 689 1540x313  r5 clip1
-stroke  rule          340, 689 1540x313  r5 w1 clip1
+text    ink.body      602, 619   34x25   clip1 glyphs 4 "Here"
+fill    ground.2      340, 689  760x313  r5 clip1
+stroke  rule          340, 689  760x313  r5 w1 clip1
 text    gold          365, 709  125x20   clip1 glyphs 12 "Happening now"
-segment ink.mute     1843, 717    4x4    w2 clip1 ^
-segment ink.mute     1847, 717    4x4    r1 w2 clip1 v
+segment ink.mute     1063, 717    4x4    w2 clip1 ^
+segment ink.mute     1067, 717    4x4    r1 w2 clip1 v
 text    ink.mute      365, 734  591x25   clip1 glyphs 57 "What you have just seen or felt. Each goes once its moment has passed."
 text    ink.mute      365, 777   25x25   clip1 glyphs 3 "Who"
-text    ink.mute      862, 777   34x25   clip1 glyphs 4 "What"
-line    rule          365, 807 1490x1    clip1
+text    ink.mute      602, 777   34x25   clip1 glyphs 4 "What"
+line    rule          365, 807  710x1    clip1
 text    ink.hi        365, 816  103x28   clip1 glyphs 10 "Marsh guard"
-text    ink.body      862, 817   84x25   clip1 glyphs 9 "Struck you"
-line    rule          365, 852 1490x1    clip1
+text    ink.body      602, 817   84x25   clip1 glyphs 9 "Struck you"
+line    rule          365, 852  710x1    clip1
 text    ink.hi        365, 861   66x28   clip1 glyphs 7 "Someone"
-text    ink.body      862, 862  110x25   clip1 glyphs 11 "Turned on you"
-line    rule          365, 897 1490x1    clip1
+text    ink.body      602, 862  110x25   clip1 glyphs 11 "Turned on you"
+line    rule          365, 897  710x1    clip1
 text    ink.hi        365, 906  197x28   clip1 glyphs 19 "Oswin the Lamplighter"
-text    ink.body      862, 907   84x25   clip1 glyphs 9 "Badly hurt"
-line    rule          365, 942 1490x1    clip1
+text    ink.body      602, 907   84x25   clip1 glyphs 9 "Badly hurt"
+line    rule          365, 942  710x1    clip1
 text    ink.hi        365, 951   28x28   clip1 glyphs 3 "You"
-text    ink.body      862, 952   59x25   clip1 glyphs 7 "Mounted"
-fill    ground.2      340,1022 1540x313  r5 clip1
-stroke  rule          340,1022 1540x313  r5 w1 clip1
-text    gold          365,1042  125x20   clip1 glyphs 12 "Recent events"
+text    ink.body      602, 952   59x25   clip1 glyphs 7 "Mounted"
+fill    ground.2     1120, 491  760x313  r5 clip1
+stroke  rule         1120, 491  760x313  r5 w1 clip1
+text    gold         1145, 511  125x20   clip1 glyphs 12 "Recent events"
+segment ink.mute     1843, 519    4x4    w2 clip1 ^
+segment ink.mute     1847, 519    4x4    r1 w2 clip1 v
+text    ink.mute     1145, 536  515x25   clip1 glyphs 50 "The last ten events you saw for yourself since you loaded in."
+text    ink.mute     1145, 579   76x25   clip1 glyphs 8 "Play time"
+text    ink.mute     1382, 579   25x25   clip1 glyphs 3 "Who"
+text    ink.mute     1635, 579   34x25   clip1 glyphs 4 "What"
+line    rule         1145, 609  710x1    clip1
+text    ink.hi       1145, 618   56x28   clip1 glyphs 5 "12 min"
+text    ink.body     1382, 619  177x25   clip1 glyphs 19 "Oswin the Lamplighter"
+text    ink.body     1635, 619  118x25   clip1 glyphs 12 "Spoke with you"
+line    rule         1145, 654  710x1    clip1
+text    ink.hi       1145, 663   56x28   clip1 glyphs 5 "11 min"
+text    ink.body     1382, 664  177x25   clip1 glyphs 19 "Oswin the Lamplighter"
+text    ink.body     1635, 664  143x25   clip1 glyphs 15 "Fought beside you"
+line    rule         1145, 699  710x1    clip1
+text    ink.hi       1145, 708   56x28   clip1 glyphs 5 "11 min"
+text    ink.body     1382, 709   25x25   clip1 glyphs 3 "You"
+text    ink.body     1635, 709  143x25   clip1 glyphs 14 "Won a great fight"
+line    rule         1145, 744  710x1    clip1
+text    ink.hi       1145, 753   56x28   clip1 glyphs 5 "10 min"
+text    ink.body     1382, 754   25x25   clip1 glyphs 3 "You"
+text    ink.body     1635, 754   34x25   clip1 glyphs 4 "Died"
+fill    ground.2      340,1022 1540x130  r5 clip1
+stroke  rule          340,1022 1540x130  r5 w1 clip1
+text    gold          365,1042  106x20   clip1 glyphs 10 "Model calls"
 segment ink.mute     1843,1050    4x4    w2 clip1 ^
 segment ink.mute     1847,1050    4x4    r1 w2 clip1 v
-text    ink.mute      365,1067  515x25   clip1 glyphs 50 "The last ten events you saw for yourself since you loaded in."
-text    ink.mute      365,1110   76x25   clip1 glyphs 8 "Play time"
-text    ink.mute      862,1110   25x25   clip1 glyphs 3 "Who"
-text    ink.mute     1375,1110   34x25   clip1 glyphs 4 "What"
-line    rule          365,1140 1490x1    clip1
-text    ink.hi        365,1149   56x28   clip1 glyphs 5 "12 min"
-text    ink.body      862,1150  177x25   clip1 glyphs 19 "Oswin the Lamplighter"
-text    ink.body     1375,1150  118x25   clip1 glyphs 12 "Spoke with you"
-line    rule          365,1185 1490x1    clip1
-text    ink.hi        365,1194   56x28   clip1 glyphs 5 "11 min"
-text    ink.body      862,1195  177x25   clip1 glyphs 19 "Oswin the Lamplighter"
-text    ink.body     1375,1195  143x25   clip1 glyphs 15 "Fought beside you"
-line    rule          365,1230 1490x1    clip1
-text    ink.hi        365,1239   56x28   clip1 glyphs 5 "11 min"
-text    ink.body      862,1240   25x25   clip1 glyphs 3 "You"
-text    ink.body     1375,1240  143x25   clip1 glyphs 14 "Won a great fight"
-line    rule          365,1275 1490x1    clip1
-text    ink.hi        365,1284   56x28   clip1 glyphs 5 "10 min"
-text    ink.body      862,1285   25x25   clip1 glyphs 3 "You"
-text    ink.body     1375,1285   34x25   clip1 glyphs 4 "Died"
-fill    ground.2      340,1355 1540x130  r5 clip1
-stroke  rule          340,1355 1540x130  r5 w1 clip1
-text    gold          365,1375  106x20   clip1 glyphs 10 "Model calls"
-segment ink.mute     1843,1383    4x4    w2 clip1 ^
-segment ink.mute     1847,1383    4x4    r1 w2 clip1 v
-text    ink.body      365,1425  363x25   clip1 glyphs 35 "31 calls to a model this session, 3 failed."
-fill    ground.2      340,1505 1540x163  r5 clip1
-stroke  rule          340,1505 1540x163  r5 w1 clip1
-text    gold          365,1525   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1555  476x1    clip1
-text    ink.hi        380,1565   56x28   clip1 glyphs 6 "Status"
-text    ink.mute      380,1593  405x25   clip1 glyphs 39 "Whether EldenNet is healthy on this PC and game "
-text    ink.mute      380,1618  194x25   clip1 glyphs 19 "build, and if not, why."
-segment gold          809,1579   14x0    w2 clip1 v
-segment gold          818,1574    5x5    w2 clip1 v
-segment gold          818,1579    5x5    r1 w2 clip1 ^
-line    rule          871,1555  476x1    clip1
-text    ink.hi        886,1565   75x28   clip1 glyphs 8 "Payloads"
-text    ink.mute      886,1593  430x25   clip1 glyphs 41 "What each model call sent and what came back, word "
-text    ink.mute      886,1618   76x25   clip1 glyphs 8 "for word."
-segment gold         1315,1579   14x0    w2 clip1 v
-segment gold         1324,1574    5x5    w2 clip1 v
-segment gold         1324,1579    5x5    r1 w2 clip1 ^
-line    rule         1377,1555  476x1    clip1
-text    ink.hi       1392,1565   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute     1392,1593  413x25   clip1 glyphs 41 "EldenNet's own log of this session, with nothing "
-text    ink.mute     1392,1618  127x25   clip1 glyphs 13 "personal in it."
-segment gold         1821,1579   14x0    w2 clip1 v
-segment gold         1830,1574    5x5    w2 clip1 v
-segment gold         1830,1579    5x5    r1 w2 clip1 ^
+text    ink.body      365,1092  363x25   clip1 glyphs 35 "31 calls to a model this session, 3 failed."
+fill    ground.2      340,1172 1540x163  r5 clip1
+stroke  rule          340,1172 1540x163  r5 w1 clip1
+text    gold          365,1192   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1222  476x1    clip1
+text    ink.hi        380,1232   56x28   clip1 glyphs 6 "Status"
+text    ink.mute      380,1260  405x25   clip1 glyphs 39 "Whether EldenNet is healthy on this PC and game "
+text    ink.mute      380,1285  194x25   clip1 glyphs 19 "build, and if not, why."
+segment gold          809,1246   14x0    w2 clip1 v
+segment gold          818,1241    5x5    w2 clip1 v
+segment gold          818,1246    5x5    r1 w2 clip1 ^
+line    rule          871,1222  476x1    clip1
+text    ink.hi        886,1232   75x28   clip1 glyphs 8 "Payloads"
+text    ink.mute      886,1260  430x25   clip1 glyphs 41 "What each model call sent and what came back, word "
+text    ink.mute      886,1285   76x25   clip1 glyphs 8 "for word."
+segment gold         1315,1246   14x0    w2 clip1 v
+segment gold         1324,1241    5x5    w2 clip1 v
+segment gold         1324,1246    5x5    r1 w2 clip1 ^
+line    rule         1377,1222  476x1    clip1
+text    ink.hi       1392,1232   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute     1392,1260  413x25   clip1 glyphs 41 "EldenNet's own log of this session, with nothing "
+text    ink.mute     1392,1285  127x25   clip1 glyphs 13 "personal in it."
+segment gold         1821,1246   14x0    w2 clip1 v
+segment gold         1830,1241    5x5    w2 clip1 v
+segment gold         1830,1246    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -296,4 +296,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 368 1516x26   r5 w3 clip1
-# 244 items, 8172 vertices, 26478 indices, 4 commands; check_draw_list: passes
+# 269 items, 9092 vertices, 28302 indices, 4 commands; check_draw_list: passes

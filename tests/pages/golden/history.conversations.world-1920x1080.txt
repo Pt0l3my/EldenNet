@@ -198,40 +198,37 @@ fill    tint.select   350, 339  504x70   clip1
 fill    gold          350, 339    3x70   clip1
 text    gold.hi       365, 348   56x28   clip1 glyphs 5 "11 min"
 text    ink.mute      365, 376   59x25   clip1 glyphs 6 "2 lines"
-fill    ground.2      894, 201  986x198  r5 clip1
-stroke  rule          894, 201  986x198  r5 w1 clip1
+fill    ground.2      894, 201  986x176  r5 clip1
+stroke  rule          894, 201  986x176  r5 w1 clip1
 text    gold          919, 221  125x20   clip1 glyphs 11 "What was said"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
-text    ink.mute      919, 264   25x25   clip1 glyphs 3 "Who"
-text    ink.mute     1231, 264   34x25   clip1 glyphs 4 "Line"
-text    ink.mute     1623, 264   34x25   clip1 glyphs 4 "When"
-line    rule          919, 294  936x1    clip1
-text    ink.hi        919, 303   28x28   clip1 glyphs 3 "You"
-text    ink.body     1231, 304  152x25   clip1 glyphs 15 "Is the lamp yours?"
-text    ink.body     1623, 304   51x25   clip1 glyphs 5 "11 min"
-line    rule          919, 339  936x1    clip1
-text    ink.hi        919, 348  197x28   clip1 glyphs 19 "Oswin the Lamplighter"
-text    ink.body     1231, 349  211x25   clip1 glyphs 19 "It keeps me as I keep it."
-text    ink.body     1623, 349   51x25   clip1 glyphs 5 "11 min"
-fill    ground.2      894, 419  986x188  r5 clip1
-stroke  rule          894, 419  986x188  r5 w1 clip1
-text    gold          919, 439   67x20   clip1 glyphs 7 "Related"
-line    rule          919, 469  453x1    clip1
-text    ink.hi        934, 479   75x28   clip1 glyphs 8 "Memories"
-text    ink.mute      934, 507  424x25   clip1 glyphs 43 "What each character remembers of this journey. You "
-text    ink.mute      934, 532  287x25   clip1 glyphs 28 "can also make them forget it here."
-segment gold         1340, 493   14x0    w2 clip1 v
-segment gold         1349, 488    5x5    w2 clip1 v
-segment gold         1349, 493    5x5    r1 w2 clip1 ^
-line    rule         1402, 469  453x1    clip1
-text    ink.hi       1417, 479   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute     1417, 507  413x25   clip1 glyphs 41 "Yourself, the named characters who can talk with "
-text    ink.mute     1417, 532  405x25   clip1 glyphs 38 "you, and the people you have met, with what you "
-text    ink.mute     1417, 557  118x25   clip1 glyphs 12 "write of each."
-segment gold         1823, 493   14x0    w2 clip1 v
-segment gold         1832, 488    5x5    w2 clip1 v
-segment gold         1832, 493    5x5    r1 w2 clip1 ^
+fill    tint.select   919, 256  936x48   clip1
+text    gold.hi       929, 266   28x28   clip1 glyphs 3 "You"
+text    ink.faint    1794, 267   51x25   clip1 glyphs 5 "11 min"
+text    ink.body     1209, 266  169x28   clip1 glyphs 15 "Is the lamp yours?"
+text    ink.hi        929, 314  197x28   clip1 glyphs 19 "Oswin the Lamplighter"
+text    ink.faint    1794, 315   51x25   clip1 glyphs 5 "11 min"
+text    ink.body     1209, 314  234x28   clip1 glyphs 19 "It keeps me as I keep it."
+line    rule          919, 304  936x1    clip1
+fill    ground.2      894, 397  986x188  r5 clip1
+stroke  rule          894, 397  986x188  r5 w1 clip1
+text    gold          919, 417   67x20   clip1 glyphs 7 "Related"
+line    rule          919, 447  453x1    clip1
+text    ink.hi        934, 457   75x28   clip1 glyphs 8 "Memories"
+text    ink.mute      934, 485  424x25   clip1 glyphs 43 "What each character remembers of this journey. You "
+text    ink.mute      934, 510  287x25   clip1 glyphs 28 "can also make them forget it here."
+segment gold         1340, 471   14x0    w2 clip1 v
+segment gold         1349, 466    5x5    w2 clip1 v
+segment gold         1349, 471    5x5    r1 w2 clip1 ^
+line    rule         1402, 447  453x1    clip1
+text    ink.hi       1417, 457   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute     1417, 485  413x25   clip1 glyphs 41 "Yourself, the named characters who can talk with "
+text    ink.mute     1417, 510  405x25   clip1 glyphs 38 "you, and the people you have met, with what you "
+text    ink.mute     1417, 535  118x25   clip1 glyphs 12 "write of each."
+segment gold         1823, 471   14x0    w2 clip1 v
+segment gold         1832, 466    5x5    w2 clip1 v
+segment gold         1832, 471    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1
@@ -250,4 +247,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 336  510x76   r5 w3 clip1
-# 251 items, 7870 vertices, 25593 indices, 4 commands; check_draw_list: passes
+# 248 items, 7826 vertices, 25527 indices, 4 commands; check_draw_list: passes

@@ -297,9 +297,12 @@ page history.conversations:
   11 min
   2 lines
   WHAT WAS SAID
-  WHO LINE WHEN
-  You Is the lamp yours? 11 min
-  Oswin the Lamplighter It keeps me as I keep it. 11 min
+  You
+  Is the lamp yours?
+  11 min
+  Oswin the Lamplighter
+  It keeps me as I keep it.
+  11 min
   RELATED
   Memories
   What each character remembered of this journey when you last played.
@@ -804,9 +807,12 @@ page history.conversations:
   11 min
   2 lines
   WHAT WAS SAID
-  WHO LINE WHEN
-  You Is the lamp yours? 11 min
-  Oswin the Lamplighter It keeps me as I keep it. 11 min
+  You
+  Is the lamp yours?
+  11 min
+  Oswin the Lamplighter
+  It keeps me as I keep it.
+  11 min
   RELATED
   Memories
   What each character remembered of this journey when you last played.
@@ -1313,9 +1319,12 @@ page history.conversations:
   11 min
   2 lines
   WHAT WAS SAID
-  WHO LINE WHEN
-  You Is the lamp yours? 11 min
-  Oswin the Lamplighter It keeps me as I keep it. 11 min
+  You
+  Is the lamp yours?
+  11 min
+  Oswin the Lamplighter
+  It keeps me as I keep it.
+  11 min
   RELATED
   Memories
   What each character remembered of this journey when you last played.
