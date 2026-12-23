@@ -1210,6 +1210,13 @@
         "list": [
           [
             {
+              "doc": "persona.lantern_keeper",
+              "page": "characters.named",
+              "text": "Oswin the Lamplighter, under Characters"
+            }
+          ],
+          [
+            {
               "doc": "1.1432201308",
               "text": "The marsh road"
             }
@@ -1327,6 +1334,13 @@
       },
       {
         "list": [
+          [
+            {
+              "doc": "persona.lantern_keeper",
+              "page": "characters.named",
+              "text": "Oswin the Lamplighter, under Characters"
+            }
+          ],
           [
             {
               "doc": "2.1432201308",
@@ -2306,19 +2320,19 @@
     "can_forget": true,
     "sentence": "3 backups, the newest of 27 November 2026, 14:05."
   },
-  "met/1.ferry_warden": {
+  "met/1.met.ferry_warden": {
     "heard": {
       "items": []
     },
     "sentence": "Alive when last met. Met once, after 50 min of play."
   },
-  "met/1.lantern_keeper": {
+  "met/1.persona.lantern_keeper": {
     "heard": {
       "items": []
     },
     "sentence": "Alive when last met. Met 4 times, first after 10 min of play and last after 2 h 30. Warm towards you. They have seen you pass by 2 times."
   },
-  "met/2.lantern_keeper": {
+  "met/2.persona.lantern_keeper": {
     "heard": {
       "items": [
         {
@@ -2417,6 +2431,111 @@
       }
     ]
   },
+  "named.journey/1": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name"
+      },
+      {
+        "id": "role",
+        "label": "What they do"
+      }
+    ],
+    "rows": [
+      {
+        "group": "You",
+        "id": "tarnished",
+        "name": "You, the Tarnished",
+        "role": "What any stranger sees of you"
+      },
+      {
+        "group": "People you have met",
+        "id": "met.ferry_warden",
+        "name": "Merrit of the Ferry"
+      },
+      {
+        "group": "People you have met",
+        "id": "persona.lantern_keeper",
+        "name": "Oswin the Lamplighter",
+        "role": "Lights the lamps along the causeway"
+      },
+      {
+        "group": "People you have met",
+        "id": "mine.p70200",
+        "name": "Tollhouse Maud",
+        "role": "Not written yet"
+      },
+      {
+        "group": "Your own characters",
+        "id": "mine.p70100",
+        "name": "Reed Cutter",
+        "role": ""
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.ferryman",
+        "name": "Old Bram",
+        "role": "a ferryman on the grey river"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.weaver",
+        "name": "Ysolde",
+        "role": "a weaver of fishing nets"
+      }
+    ]
+  },
+  "named.journey/2": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name"
+      },
+      {
+        "id": "role",
+        "label": "What they do"
+      }
+    ],
+    "rows": [
+      {
+        "group": "You",
+        "id": "tarnished",
+        "name": "You, the Tarnished",
+        "role": "What any stranger sees of you"
+      },
+      {
+        "group": "People you have met",
+        "id": "persona.lantern_keeper",
+        "name": "Oswin the Lamplighter",
+        "role": "Lights the lamps along the causeway"
+      },
+      {
+        "group": "People you have met",
+        "id": "mine.p70200",
+        "name": "Tollhouse Maud",
+        "role": "Not written yet"
+      },
+      {
+        "group": "Your own characters",
+        "id": "mine.p70100",
+        "name": "Reed Cutter",
+        "role": ""
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.ferryman",
+        "name": "Old Bram",
+        "role": "a ferryman on the grey river"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.weaver",
+        "name": "Ysolde",
+        "role": "a weaver of fishing nets"
+      }
+    ]
+  },
   "named.list": {
     "columns": [
       {
@@ -2434,6 +2553,12 @@
         "id": "tarnished",
         "name": "You, the Tarnished",
         "role": "What any stranger sees of you"
+      },
+      {
+        "group": "People you have met",
+        "id": "persona.lantern_keeper",
+        "name": "Oswin the Lamplighter",
+        "role": "Lights the lamps along the causeway"
       },
       {
         "group": "People you have met",
@@ -2506,6 +2631,22 @@
       {
         "label": "News",
         "value": "Speaks of news that touches them or you"
+      }
+    ]
+  },
+  "named/persona.lantern_keeper": {
+    "items": [
+      {
+        "label": "What anyone sees of them",
+        "value": "A thin man with oil on his sleeves, who looks at the light before he looks at you."
+      },
+      {
+        "label": "What they do",
+        "value": "Lights the lamps along the causeway"
+      },
+      {
+        "label": "What they like to talk about",
+        "value": "the lamps and their oil"
       }
     ]
   },
@@ -3023,71 +3164,6 @@
       }
     ]
   },
-  "playthrough/1": {
-    "columns": [
-      {
-        "id": "name",
-        "label": "Name"
-      },
-      {
-        "id": "status",
-        "label": "Status"
-      },
-      {
-        "id": "last_met",
-        "label": "Last met"
-      },
-      {
-        "id": "met",
-        "label": "Times met"
-      }
-    ],
-    "rows": [
-      {
-        "id": "1.ferry_warden",
-        "last_met": "50 min",
-        "met": "1",
-        "name": "Merrit of the Ferry",
-        "status": "Alive when last met"
-      },
-      {
-        "id": "1.lantern_keeper",
-        "last_met": "2 h 30",
-        "met": "4",
-        "name": "Oswin the Lamplighter",
-        "status": "Alive when last met"
-      }
-    ]
-  },
-  "playthrough/2": {
-    "columns": [
-      {
-        "id": "name",
-        "label": "Name"
-      },
-      {
-        "id": "status",
-        "label": "Status"
-      },
-      {
-        "id": "last_met",
-        "label": "Last met"
-      },
-      {
-        "id": "met",
-        "label": "Times met"
-      }
-    ],
-    "rows": [
-      {
-        "id": "2.lantern_keeper",
-        "last_met": "12 min",
-        "met": "1",
-        "name": "Oswin the Lamplighter",
-        "status": "Here now"
-      }
-    ]
-  },
   "profiles/mine.p70100": {
     "draft_blocked": "Drafts wait while AI is paused for this session.",
     "fields": [
@@ -3513,6 +3589,87 @@
       "word": "Not written yet"
     },
     "target": "persona.ferryman"
+  },
+  "profiles/persona.lantern_keeper": {
+    "draft_blocked": "Drafts wait while AI is paused for this session.",
+    "fields": [
+      {
+        "help": "One paragraph in your own words: how they speak and carry themselves. It joins the end of their voice in every conversation.",
+        "id": "instructions",
+        "kind": "prose",
+        "label": "Your notes on how they speak",
+        "max_chars": 210,
+        "max_words": 35,
+        "nullable": true,
+        "value": null
+      },
+      {
+        "help": "Short phrases, not sentences or questions. Yours take the place of the shipped list.",
+        "id": "subjects",
+        "kind": "list",
+        "label": "What they like to talk about",
+        "max_chars": 50,
+        "max_items": 8,
+        "max_words": 10,
+        "nullable": true,
+        "reference": [
+          "the lamps and their oil"
+        ],
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "Old and stately",
+            "value": "archaic-regal"
+          },
+          {
+            "label": "Formal and measured",
+            "value": "formal"
+          },
+          {
+            "label": "Everyday, with old idiom",
+            "value": "colloquial"
+          },
+          {
+            "label": "Broken, in fragments",
+            "value": "broken"
+          },
+          {
+            "label": "Chanting, in refrains",
+            "value": "chant"
+          }
+        ],
+        "help": "The manner of their speech. Left unset, they keep their own.",
+        "id": "register",
+        "kind": "choice",
+        "label": "How they speak",
+        "nullable": true,
+        "reference": "",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "help": "The most words a reply of theirs may have.",
+        "id": "reply_words_max",
+        "kind": "number",
+        "label": "Longest reply, in words",
+        "max": 60,
+        "min": 10,
+        "nullable": true,
+        "reference": "35",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 0,
+    "state": {
+      "line": "Your notes go in a file of your own; EldenNet's own profile is never changed.",
+      "tone": "glint",
+      "word": "Not written yet"
+    },
+    "target": "persona.lantern_keeper"
   },
   "profiles/persona.weaver": {
     "draft_blocked": "Drafts wait while AI is paused for this session.",

@@ -2454,23 +2454,78 @@
     "can_forget": false,
     "sentence": "3 backups, the newest of 27 November 2026, 14:05."
   },
-  "met/1.ferry_warden": {
+  "met/1.met.ferry_warden": {
     "heard": {
       "items": []
     },
     "sentence": "Alive when last met. Met once, after 50 min of play."
   },
-  "met/1.lantern_keeper": {
-    "heard": {
-      "items": []
-    },
-    "sentence": "Alive when last met. Met 4 times, first after 10 min of play and last after 2 h 30. Warm towards you. They have seen you pass by 2 times."
+  "named.journey/1": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name"
+      },
+      {
+        "id": "role",
+        "label": "What they do"
+      }
+    ],
+    "rows": [
+      {
+        "group": "People you have met",
+        "id": "met.ferry_warden",
+        "name": "Merrit of the Ferry"
+      },
+      {
+        "group": "People you have met",
+        "id": "met.lantern_keeper",
+        "name": "Oswin the Lamplighter"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.ferryman",
+        "name": "Old Bram",
+        "role": "a ferryman on the grey river"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.weaver",
+        "name": "Ysolde",
+        "role": "a weaver of fishing nets"
+      }
+    ]
   },
-  "met/2.lantern_keeper": {
-    "heard": {
-      "items": []
-    },
-    "sentence": "Alive when last met. Met once, after 12 min of play."
+  "named.journey/2": {
+    "columns": [
+      {
+        "id": "name",
+        "label": "Name"
+      },
+      {
+        "id": "role",
+        "label": "What they do"
+      }
+    ],
+    "rows": [
+      {
+        "group": "People you have met",
+        "id": "met.lantern_keeper",
+        "name": "Oswin the Lamplighter"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.ferryman",
+        "name": "Old Bram",
+        "role": "a ferryman on the grey river"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.weaver",
+        "name": "Ysolde",
+        "role": "a weaver of fishing nets"
+      }
+    ]
   },
   "named.list": {
     "columns": [
@@ -2484,6 +2539,11 @@
       }
     ],
     "rows": [
+      {
+        "group": "People you have met",
+        "id": "met.lantern_keeper",
+        "name": "Oswin the Lamplighter"
+      },
       {
         "group": "Others who can talk",
         "id": "persona.ferryman",
@@ -2756,71 +2816,6 @@
         "time": "0:11:30",
         "total": "0.30 s",
         "total_ms": 300
-      }
-    ]
-  },
-  "playthrough/1": {
-    "columns": [
-      {
-        "id": "name",
-        "label": "Name"
-      },
-      {
-        "id": "status",
-        "label": "Status"
-      },
-      {
-        "id": "last_met",
-        "label": "Last met"
-      },
-      {
-        "id": "met",
-        "label": "Times met"
-      }
-    ],
-    "rows": [
-      {
-        "id": "1.ferry_warden",
-        "last_met": "50 min",
-        "met": "1",
-        "name": "Merrit of the Ferry",
-        "status": "Alive when last met"
-      },
-      {
-        "id": "1.lantern_keeper",
-        "last_met": "2 h 30",
-        "met": "4",
-        "name": "Oswin the Lamplighter",
-        "status": "Alive when last met"
-      }
-    ]
-  },
-  "playthrough/2": {
-    "columns": [
-      {
-        "id": "name",
-        "label": "Name"
-      },
-      {
-        "id": "status",
-        "label": "Status"
-      },
-      {
-        "id": "last_met",
-        "label": "Last met"
-      },
-      {
-        "id": "met",
-        "label": "Times met"
-      }
-    ],
-    "rows": [
-      {
-        "id": "2.lantern_keeper",
-        "last_met": "12 min",
-        "met": "1",
-        "name": "Oswin the Lamplighter",
-        "status": "Alive when last met"
       }
     ]
   },

@@ -1280,7 +1280,7 @@ json space_state_body(const SpaceFacts& f, bool remembers) {
                         : remembers ? "Load a character to see this."
                                     : "They remember you is off, on Behaviour › Awareness. Turn it on, then load your "
                                       "character.";
-    for (const char* page : {"characters.playthrough", "history.events", "history.conversations", "history.memories",
+    for (const char* page : {"history.events", "history.conversations", "history.memories",
                              "history.world", "encyclopedia"}) {
       if (greyed.contains(page)) continue;
       if (closed && std::string_view(page) == "history.world") continue;  // no such page (off_game.toml)
@@ -2960,6 +2960,12 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
     return types_member_body(facts.types, key, family == kMomentsFamily, off);
   }
   if (topic == kNamedList) return Characters::list_body(facts.characters, facts.memory);
+  if (topic.rfind(std::string(kNamedJourneyFamily) + "/", 0) == 0) {
+    return Characters::journey_body(facts.characters, facts.memory, topic.substr(kNamedJourneyFamily.size() + 1));
+  }
+  if (topic.rfind(std::string(kMetFamily) + "/", 0) == 0) {
+    return Characters::met_body(facts.characters, facts.memory, topic.substr(kMetFamily.size() + 1));
+  }
   if (topic.rfind(std::string(kNamedFamily) + "/", 0) == 0) {
     return Characters::general_body(facts.characters, topic.substr(kNamedFamily.size() + 1));
   }
@@ -3409,7 +3415,11 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
   for (const std::string& topic : watched_) {
     if (!Characters::owns_topic(topic) && !types_owns_topic(topic)) continue;
     json b = body(topic, facts);
-    if (topic != kNamedList && topic != kTypesList && b.empty()) continue;
+    // GraceUI's server holds a topic's newest body, and a row of the list stays when another save is loaded: what was
+    // said of how somebody is on a journey is taken back where they were not met on it (SP5).
+    const auto sent = topics_.find(topic);
+    const bool emptied = topic.rfind(std::string(kMetFamily) + "/", 0) == 0 && sent != topics_.end() && sent->second.rev != 0;
+    if (topic != kNamedList && topic != kTypesList && b.empty() && !emptied) continue;
     Topic& t = topics_[topic];
     std::string text = text_of(b);
     if (!t.fresh && text == t.last) continue;

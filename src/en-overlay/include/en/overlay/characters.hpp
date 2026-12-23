@@ -7,7 +7,14 @@
 //
 // - **Topics.** `named.list`, the master list: a table of every profile EldenNet voices, a row each, by its key
 //   (WHY§387: `persona.<id>`, a slot's colon a dot), its name as the game shows it or its first-meeting name (SP3) and
-//   its role. `named/<key>`, a family: the row's general profile, what a first meeting shows and nothing else (SP1:
+//   its role, in groups, whoever was met on the journey in view in one of them; `named.journey/<journey>`, a family:
+//   the same list as that journey has it. Somebody met whom no row is of has a line of their own there, `met.<id>`, by
+//   the name the game shows: a row under another name must not say that the two are one person (SP5).
+//   `met/<journey>.<key>`, a family (O239; Characters › Playthrough's before): how somebody met on that journey is, from
+//   perception alone (SP7: Here now, Fell, Away, Alive when last met, in that precedence; memory.hpp), when and how
+//   often they were met, how they stand to the player, and the land's news that has come to them. Nothing for anybody not
+//   met on it (SP4, SP5), and never a stage, a story line or a count of what is left (SP1).
+//   `named/<key>`, a family: the row's general profile, what a first meeting shows and nothing else (SP1:
 //   the title, `public.what_they_are`, `public.summary`, `public.role` and `subjects`; our labels for its way of
 //   speaking and its news temperament).
 //   A character of the player's own (S15.1.c), `mine.<id>`, is there once somebody without a profile of EldenNet's was
@@ -35,9 +42,17 @@
 namespace en::overlay {
 
 struct MemoryFacts;  // memory.hpp's: who has been met
+struct JourneyFacts;  // and on which journey
 
 inline constexpr std::string_view kNamedList = "named.list";  // the master list
+// The same list as one journey has it, who was met on it in a group: named.journey/<journey>. A page with a journey to
+// choose draws this one, and `named.list` while there is none (over the title, before a playthrough).
+inline constexpr std::string_view kNamedJourneyFamily = "named.journey";
 inline constexpr std::string_view kNamedFamily = "named";     // its general profiles: named/<key>
+// How somebody met is, on a journey: met/<journey>.<key>.
+inline constexpr std::string_view kMetFamily = "met";
+// The key of a line for somebody met whom no row of the list is of: met.<id>.
+inline constexpr std::string_view kMetKey = "met.";
 inline constexpr std::string_view kProfilesFamily = "profiles";  // the editor's documents: profiles/<key>
 
 // A message about a field, an item or the whole file (GraceUI's {field, item, level, words}).
@@ -138,6 +153,12 @@ class Characters {
   // The list's rows stand in their groups' order (GraceUI's [page.master] group): the Tarnished, the people met on the
   // journey `memory` is on, the player's own characters, and everyone else who can talk.
   [[nodiscard]] static nlohmann::json list_body(const CharacterFacts* facts, const MemoryFacts* memory = nullptr);
+  // `named.journey`'s member: the same list with whoever was met on that journey; empty for no such journey.
+  [[nodiscard]] static nlohmann::json journey_body(const CharacterFacts* facts, const MemoryFacts* memory,
+                                                   std::string_view member);
+  // `met`'s member, "<journey>.<key>": how they are and what they have heard; empty for anybody not met on it (SP5).
+  [[nodiscard]] static nlohmann::json met_body(const CharacterFacts* facts, const MemoryFacts* memory,
+                                               std::string_view member);
   [[nodiscard]] static nlohmann::json general_body(const CharacterFacts* facts, std::string_view key);
   [[nodiscard]] static nlohmann::json document_body(const CharacterFacts* facts, std::string_view key);
   // The same over an archetype card (types.notes/<key>); empty for a key that is no card's.
@@ -159,6 +180,8 @@ class Characters {
   [[nodiscard]] bool answers_waiting() const noexcept { return !answers_.empty(); }
 
  private:
+  [[nodiscard]] static nlohmann::json listed(const CharacterFacts* facts, const JourneyFacts* journey);
+
   std::vector<ProfileRequest> requests_;
   std::vector<std::pair<std::uint64_t, std::string>> answers_;
 };

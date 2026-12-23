@@ -8,7 +8,9 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <span>
+#include <system_error>
 #include <utility>
 
 namespace en::overlay {
@@ -75,6 +77,33 @@ const ProfileRow* row_of(const CharacterFacts* facts, std::string_view key) {
     }
   }
   return nullptr;
+}
+
+// A journey's number as a topic writes it, the family's member or the part before its first dot; its facts, or none.
+const JourneyFacts* journey_of(const MemoryFacts* memory, std::string_view digits) {
+  std::uint16_t n = 0;
+  const auto [end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), n);
+  if (error != std::errc{} || end != digits.data() + digits.size() || digits.front() == '0') return nullptr;
+  return memory != nullptr && memory->loaded ? memory->journey(n) : nullptr;
+}
+
+// Whom a row's character was met as on a journey. The list names them as a first meeting does (SP3), the journey as the
+// game shows them by now. Where the two are different names, one page for both would tell that they are one person
+// (SP5): then the row is nobody's here, and the one met stands on a line of their own (kMetKey).
+const MemberFacts* met_as(const ProfileRow& r, const JourneyFacts& journey) {
+  const std::size_t dot = r.key.find('.');
+  if (r.card || dot == std::string::npos) return nullptr;  // a kind, or the Tarnished: nobody to meet
+  const std::string_view id = std::string_view(r.key).substr(dot + 1);
+  for (const MemberFacts& m : journey.members) {
+    if (m.met != 0 && m.persona == id && (says_name(m.name, r.name) || says_name(r.name, m.name))) return &m;
+  }
+  return nullptr;
+}
+
+// Whether somebody met on a journey stands on a row of the list.
+bool on_a_row(const CharacterFacts* facts, const JourneyFacts& journey, const MemberFacts& m) {
+  return facts != nullptr && std::any_of(facts->rows.begin(), facts->rows.end(),
+                                         [&](const ProfileRow& r) { return met_as(r, journey) == &m; });
 }
 
 std::string_view member_key(std::string_view topic, std::string_view family) {
@@ -157,7 +186,11 @@ std::string result_frame(std::uint64_t id, std::string_view error, std::string_v
 }
 
 bool Characters::owns_topic(std::string_view topic) noexcept {
-  return topic == kNamedList || !member_key(topic, kNamedFamily).empty() || !member_key(topic, kProfilesFamily).empty();
+  if (topic == kNamedList) return true;
+  for (const std::string_view f : {kNamedFamily, kProfilesFamily, kNamedJourneyFamily, kMetFamily}) {
+    if (!member_key(topic, f).empty()) return true;
+  }
+  return false;
 }
 
 bool Characters::owns_command(std::string_view name) noexcept {
@@ -166,25 +199,42 @@ bool Characters::owns_command(std::string_view name) noexcept {
 }
 
 json Characters::list_body(const CharacterFacts* facts, const MemoryFacts* memory) {
+  return listed(facts, memory != nullptr && memory->loaded ? memory->journey(memory->current) : nullptr);
+}
+
+json Characters::journey_body(const CharacterFacts* facts, const MemoryFacts* memory, std::string_view member) {
+  const JourneyFacts* journey = journey_of(memory, member);
+  return journey == nullptr ? json::object() : listed(facts, journey);  // no such journey: absence is silent
+}
+
+json Characters::met_body(const CharacterFacts* facts, const MemoryFacts* memory, std::string_view member) {
+  const std::size_t dot = member.find('.');
+  if (dot == std::string_view::npos) return json::object();
+  const JourneyFacts* journey = journey_of(memory, member.substr(0, dot));
+  if (journey == nullptr) return json::object();
+  const std::string_view key = member.substr(dot + 1);
+  if (key.substr(0, kMetKey.size()) == kMetKey) {  // a line of their own, only where the list gives them one
+    for (const MemberFacts& m : journey->members) {
+      if (m.persona == key.substr(kMetKey.size()) && !on_a_row(facts, *journey, m)) return how_they_are(*memory, *journey, m);
+    }
+    return json::object();
+  }
+  const ProfileRow* r = row_of(facts, key);
+  const MemberFacts* m = r != nullptr ? met_as(*r, *journey) : nullptr;
+  return m == nullptr ? json::object() : how_they_are(*memory, *journey, *m);
+}
+
+json Characters::listed(const CharacterFacts* facts, const JourneyFacts* journey) {
   // In the order they stand in the list. Somebody met is in the second whoever wrote their profile, and one of the
-  // player's own whom they have not met since the load is in the third.
+  // player's own whom they have not met on the journey is in the third.
   static constexpr std::array<std::string_view, 4> kGroups = {"You", "People you have met", "Your own characters",
                                                               "Others who can talk"};
   std::array<json, kGroups.size()> groups;
   groups.fill(json::array());
   bool tagged = false;
-  const JourneyFacts* journey = memory != nullptr && memory->loaded ? memory->journey(memory->current) : nullptr;
   const auto met = [&](const ProfileRow& r) {
     if (r.own && !written(r)) return true;  // listed because they were met
-    if (journey == nullptr) return false;
-    const std::size_t dot = r.key.find('.');
-    if (dot == std::string::npos) return false;
-    const std::string_view id = std::string_view(r.key).substr(dot + 1);
-    // The list names them as a first meeting does (SP3), the journey as the game shows them by now. Where the two are
-    // different names, the group would tell that they are one person's (SP5): the row stays with everyone else's.
-    return std::any_of(journey->members.begin(), journey->members.end(), [&](const MemberFacts& m) {
-      return m.met != 0 && m.persona == id && (says_name(m.name, r.name) || says_name(r.name, m.name));
-    });
+    return journey != nullptr && met_as(r, *journey) != nullptr;
   };
   if (facts != nullptr) {
     for (const ProfileRow& r : facts->rows) {
@@ -206,6 +256,17 @@ json Characters::list_body(const CharacterFacts* facts, const MemoryFacts* memor
       row["group"] = kGroups[group];
       groups[group].push_back(std::move(row));
     }
+  }
+  // Whom no row is of: somebody met on a journey before this session with no profile written, or by another name than
+  // their row's. They have a line by the name the game shows, and on their page how they are, nothing else.
+  if (journey != nullptr) {
+    for (const MemberFacts& m : journey->members) {
+      if (m.met == 0 || on_a_row(facts, *journey, m)) continue;
+      groups[1].push_back(json{{"id", std::string(kMetKey) + m.persona}, {"name", m.name}, {"group", kGroups[1]}});
+    }
+    std::stable_sort(groups[1].begin(), groups[1].end(), [](const json& a, const json& b) {
+      return a["name"].get_ref<const std::string&>() < b["name"].get_ref<const std::string&>();
+    });
   }
   json rows = json::array();
   for (json& g : groups) {

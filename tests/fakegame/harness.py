@@ -1814,7 +1814,7 @@ def check_graceui_events(r):
 
 # EldenNet's pages (S11.4.a; GraceUI D169, D171), at the title screen (in the world the fake game's player reads as in
 # danger, which keeps GraceUI's menu shut, invariant 9): F5 opens GraceUI's menu on EldenNet's Home; Page Down past AI's
-# four pages, Characters › Journey, Playthrough, Named NPCs and NPC types (S14.3, S7.2.b, S12.2.a, S13.3.a), History's
+# four pages, Characters › Journey, Named NPCs and NPC types (S14.3, S7.2.b, S13.3.a), History's
 # four pages (S12.2.b, S13.3.a, S14.3.a, greyed at the title: "Load a character to see this."), Encyclopedia (S15.1.h,
 # greyed as they are) and Behaviour's five (S13.3.a) to System › Status, then Performance and Traces (PAGES §4.6.7), and once more to Logs, drawn in game since
 # GraceUI 0.2.50 (D257: its rows, as the browser's are, and its filter bar), where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes
@@ -1830,7 +1830,7 @@ def check_graceui_events(r):
 # gives Bug report words of the case's own, which reach no other topic, no log line, no recording and no file. The
 # overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past the four
 # levels the DLL reads, which it leaves out.
-PAGES_KEYS = ("600:f5," + ",".join("%d:next" % (665 + 13 * i) for i in range(19)) + ",990:next,"
+PAGES_KEYS = ("600:f5," + ",".join("%d:next" % (665 + 13 * i) for i in range(18)) + ",990:next,"
               "1050:next,1140:next," + ",".join("%d:down" % (1146 + 2 * i) for i in range(30)) + ",1208:up,1212:up,"
               "1260:return,1380:right,1500:prior,"
               "1525:prior,1600:next,1625:next,1680:next,1800:next,1920:f5")
@@ -2206,9 +2206,9 @@ case("launcher-eldennet-graceui-pages", LGAME + ["--dll", "{eldennetdll}", "--co
 # off. The page and its topics are pc_only (D264), and the unknown characters' TOML has Copy alone (D263); the editor
 # case's paired device checks that the device sees none of it. The gate drawn before the page and the ribbon at its top
 # are GraceUI's web view's, checked by GraceUI's own DOM case for D258: here, the page data that drives them.
-# Twenty-four Page Downs from Home to Tools › Bug report: AI's four, Characters' four, History's four, Encyclopedia,
+# Twenty-three Page Downs from Home to Tools › Bug report: AI's four, Characters' three, History's four, Encyclopedia,
 # Behaviour's five, System's four and Tools' Event monitor.
-WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (668 + 18 * i) for i in range(24)) + ",1200:next,1230:next,1320:f5"
+WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (668 + 18 * i) for i in range(23)) + ",1200:next,1230:next,1320:f5"
 WORKSHOP_REPORTS = "360,660,1160,1260,1380"
 WORKSHOP_FRAMES = 1800
 # What the menu draws, looked for at each report (MenuShows, at most four texts): Workshop's name (in Tools' rail and
@@ -3363,7 +3363,7 @@ def check_graceui_pause(r):
          "the quick switches: %s" % pages.get("quick"), failures)
     need([pg.get("id") for pg in pages.get("pages", []) if pg.get("live")] ==
          ["home", "system.performance", "system.traces", "ai.payloads", "characters.journey",
-          "characters.playthrough", "history.events", "history.conversations", "history.memories",
+          "characters.named", "history.events", "history.conversations", "history.memories",
           "history.world", "encyclopedia", "tools.monitor", "tools.workshop"],
          "the live pages: %s" % [pg.get("id") for pg in pages.get("pages", []) if pg.get("live")], failures)
     need("ai.pause" not in pages.get("sensitive_commands", []), "ai.pause is sensitive", failures)
@@ -4690,16 +4690,16 @@ def dash_served(r, d, out):
             view.sub("eldennet", topic)
             out[topic] = view.state("eldennet", topic, timeout=10)
         scope = out["journeys"].get("body", {}).get("current")
-        topic = "playthrough/%s" % scope
+        topic = "named.journey/%s" % scope
         view.sub("eldennet", topic)
-        out["playthrough"] = view.state("eldennet", topic, timeout=10)
+        out["people"] = view.state("eldennet", topic, timeout=10)
         out["first_shown"] = dash_character(view)
         # The header's pick, as a page makes it: it watches its topic under the id picked, and the choices follow.
         other = [c for c in view.latest[("eldennet", "journeys")]["choices"] if c["id"].startswith("c")]
         out["others"] = [c["label"] for c in other]
         view.unsub("eldennet", topic)
         view.latest.pop(("eldennet", "journeys"))
-        view.sub("eldennet", "playthrough/%s" % other[0]["id"])
+        view.sub("eldennet", "named.journey/%s" % other[0]["id"])
         out["second_shown"] = dash_character(view)
         out["tab"] = d.wait("served", port=DASH_PORTS[r.paths["case"]], tabs=1)
         view.close()
@@ -4791,7 +4791,7 @@ def check_dashboard(r):
     need(out.get("tab") is not None, "no tab was counted", failures)
     need("closed" in str(out.get("status", {}).get("body", {}).get("reason", "")), "Home's state: %s" %
          out.get("status", {}).get("body"), failures)
-    need(bool(out.get("playthrough", {}).get("body")), "the saved character's page is empty", failures)
+    need(bool(out.get("people", {}).get("body", {}).get("rows")), "the saved character's page is empty", failures)
     slot = lambda label: label.startswith("Slot %d " % (SECOND_SLOT + 1))
     (first, book), (second, opened) = out.get("first_shown", ("", [])), out.get("second_shown", ("", []))
     need(first and not slot(first) and len(out["others"]) == 1 and slot(out["others"][0]) and slot(second),
@@ -5783,8 +5783,8 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # may read the pages and check a profile; Tools › Workshop is not in its page data and its watch of a Workshop topic is
 # refused (pc_only, GraceUI 0.2.57's D264), while this PC's page data holds the page. No player's text, notes or draft
 # in the log.
-# The menu's presses, by the stops GraceUI 0.2.126 gives: F5 on Home; Page Down past AI's four pages, Journey and
-# Playthrough to Named NPCs; ↓ from the list's first row, the Tarnished's own, to the pilot's; → into the detail, on
+# The menu's presses, by the stops GraceUI 0.2.126 gives: F5 on Home; Page Down past AI's four pages and Journey to
+# Named NPCs; ↓ from the list's first row, the Tarnished's own, to the pilot's; → into the detail, on
 # its first section (a page's lone tab is no stop, GraceUI 0.2.157's D423); eight ↓ past the General profile and Your
 # notes sections and the editor's Save, Check, Restore, Reset, notes and Draft to the notes' field; Enter edits it, the typing goes in at its end, Enter ends it; six ↑ back to Save,
 # Enter saves. Then Page Down past NPC types, History's four pages, Encyclopedia and Behaviour's five to System › Status, ← into the
@@ -5792,7 +5792,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # (WHY§600: a ↓ a row of the rail), Enter, two Page Down to Browser view, → into the page, on its first control (Browser view's
 # switch, since GraceUI 0.2.55's D262, never its header action), three ↓ to Pair a device, Enter: the sheet shows the
 # code.
-EDITOR_KEYS = ("600:f5,730:next,760:next,790:next,820:next,850:next,880:next,910:next,940:down,1020:right,"
+EDITOR_KEYS = ("600:f5,760:next,790:next,820:next,850:next,880:next,910:next,940:down,1020:right,"
                "1110:down,1140:down,"
                "1170:down,1200:down,1230:down,1260:down,1290:down,1320:down,1440:return,1800:return,1920:up,1950:up,"
                "1980:up,2010:up,2040:up,2070:up,2160:return,"

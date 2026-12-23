@@ -361,12 +361,18 @@ On GraceUI 0.2.22's topic families, master list, slow commands, editor block and
 in `pages/space.toml` like every page (its 0.2 increment, where PAGES ships Named NPCs in 0.3: the owner wants profiles
 edited now) and served by the space, which owns a `Characters` for them:
 
-- **Characters › Named NPCs** (`characters.named`): the roster as the page's master list, `named.list` (a table, a row
-  per profile EldenNet voices: its key, `persona.<id>` as WHY§387 has it, its first-meeting name and its role); its
-  Profile tab holds the chosen row's general profile (the family `named`, a key-value list of `public.summary`,
-  `public.role`, the `subjects` and our labels for its way of speaking and its news temperament: SP1's fields alone) and
-  "Your notes", an editor block over the family `profiles`. The Allowances and Reactions tabs, and Met and Nearby, wait
-  for the allowances and the sightings store: absent until then (SP5).
+- **Characters › Named NPCs** (`characters.named`), scoped by the Journey (O239, which moved Characters › Playthrough
+  into it): the roster as the page's master list, `named.journey/<journey>` (a table, a row per profile EldenNet voices:
+  its key, `persona.<id>` as WHY§387 has it, its first-meeting name and its role, under its group's heading, "People you
+  have met" those met on that journey), and `named.list`, the same with no journey to choose, over the title. Somebody
+  met whom no row is of has a line of their own, `met.<id>`, by the name the game shows; so has one met under a name
+  their row does not have, since one line for both would tell that they are one person (SP5). The chosen row's tabs,
+  each left out where the row has nothing in it: **How they are**, the family `met/<journey>.<key>` (their state from
+  perception alone, the meetings, how they stand to the player, and the land's news come to them), empty for anybody not
+  met on the journey, and taken back when another save is loaded; **Profile**, the family `named` (a key-value list of
+  `public.summary`, `public.role`, the `subjects` and our labels for its way of speaking and its news temperament: SP1's
+  fields alone); and **Your notes**, an editor block over the family `profiles`, open on an earlier journey too, since a
+  profile belongs to none.
 - **The editor's document** (`profiles/<key>`, D217): the four fields a layer may set (NPC §4.5): `instructions`
   (prose, 35 words, 210 characters), `subjects` (a list of 8 at most, 10 words and 50 characters each), `register` (a
   choice of NPC §3.3's five, by our labels) and `reply_words_max` (10 to 60), each nullable, null where the layer leaves

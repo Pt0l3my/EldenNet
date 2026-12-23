@@ -36,8 +36,8 @@ import browser  # noqa: E402
 # A page dumped over a second state has its golden named for it too (ai.selftest.banner and home.banner: greyed at L1,
 # GraceUI 0.2.7's space.state, D188; ai.providers.world: a key refused, GraceUI 0.2.9's D197; ai.models.world: the
 # cards' status on a provider cooling down, GraceUI 0.2.12's D202).
-# Characters › Named NPCs over the title (the first row chosen: a character with no notes of the player's), over the world
-# (the draft blocked) and over the starting state (no content loaded yet: the list's own words, GraceUI D215).
+# Characters › Named NPCs over the title (the plain list, no journey to choose; the first row chosen: a character with no
+# notes of the player's), over the world (its second journey's list; the draft blocked) and over the starting state (no content loaded yet: the list's own words, GraceUI D215).
 # Content packs (PAGES §4.6.9) over the title (the start's load: a layer of the player's refused alone, a persona and a
 # card turned off), over the world (a reload refused at a line, the other files waiting, one left out) and over the
 # starting state (nothing loaded yet: each section's own words).
@@ -52,8 +52,7 @@ import browser  # noqa: E402
 # the lines' tile alone and each section's own words) and over the world (a conversation's lines, the 90th percentile
 # over its target, a line waiting, two with no page).
 # Tools › Workshop has no golden: it is in the browser alone (GraceUI D258), so its dump is refused in every state.
-# The memory pages (PAGES §4.6.4, §4.6.5; S12.2): Characters › Playthrough, History › Conversations and History ›
-# Memories (and since S14.3.a History › World) over the title (greyed: "Load a character to see this.") and over the
+# The memory pages (PAGES §4.6.5; S12.2): History › Conversations and History › Memories (and since S14.3.a History › World) over the title (greyed: "Load a character to see this.") and over the
 # world, where the file holds two journeys after NG+ (the spoiler goldens: the current, second journey in view, the
 # first read only, and a person met only on the first absent from the second's pages; the first row chosen: a
 # conversation still open, its transcript).
@@ -73,8 +72,8 @@ PAGES = (("home", "title"), ("system.status", "title"), ("system.logs", "title")
          ("tools.report", "title"), ("tools.report", "world"),
          ("ai.payloads", "title"), ("ai.payloads", "world"),
          ("home", "world"), ("system.performance", "title"), ("system.performance", "world"),
-         ("system.traces", "title"), ("system.traces", "world"), ("characters.playthrough", "title"),
-         ("characters.playthrough", "world"), ("history.events", "title"), ("history.events", "world"),
+         ("system.traces", "title"), ("system.traces", "world"), 
+         ("history.events", "title"), ("history.events", "world"),
          ("history.conversations", "title"), ("history.conversations", "world"),
          ("history.memories", "title"), ("history.memories", "world"),
          ("history.world", "title"), ("history.world", "world"), ("encyclopedia", "title"), ("encyclopedia", "world"),

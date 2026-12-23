@@ -28,7 +28,6 @@
       "icon": "people",
       "pages": [
         "characters.journey",
-        "characters.playthrough",
         "characters.named",
         "characters.types"
       ]
@@ -123,7 +122,7 @@
         "steps": [
           "Read How it stands: Elden Ring is closed, so every page shows what EldenNet saved.",
           "Look at Problems: each says what went wrong and what to do about it.",
-          "Look down Saved characters: Journey, Playthrough and the pages of History show one of them, chosen in their header.",
+          "Look down Saved characters: Journey, Named NPCs and the pages of History show one of them, chosen in their header.",
           "Open System for the details: the versions and the log."
         ]
       },
@@ -162,7 +161,7 @@
         {
           "id": "saved",
           "title": "Saved characters",
-          "description": "The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Playthrough and the pages of History.",
+          "description": "The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Named NPCs and the pages of History.",
           "blocks": [
             {
               "kind": "component",
@@ -1232,11 +1231,10 @@
           "Drag to turn the picture, scroll to zoom, and use the range beneath it to narrow the play time.",
           "Each person you met has a row beneath the picture, and so do the great foes you faced and the other foes you felled: choose a title to bring its chain to the screen, and choose it again to let it go.",
           "Choose a step to see its details below: who and when, the talks and what was said in them, and what the character kept of it.",
-          "Open Playthrough for the same people as a list."
+          "Open Named NPCs for the same people as a list, and how each of them is."
         ]
       },
       "related": [
-        "characters.playthrough",
         "characters.named",
         "history.conversations",
         "settings.interface"
@@ -1321,61 +1319,17 @@
       "scoped": true
     },
     {
-      "id": "characters.playthrough",
-      "category": "characters",
-      "name": "Playthrough",
-      "description": "The people you have met on this journey, and how they are as far as you have seen.",
-      "help": {
-        "purpose": "See who you had met on this journey when you last played, and how they were.",
-        "steps": [
-          "Choose a saved character, or another of its journeys, at the top: the one played last shows first.",
-          "Choose someone in the list.",
-          "Read how they were: when you met them and how often.",
-          "Open History › Memories to see what they remember of you."
-        ]
-      },
-      "related": [
-        "characters.named",
-        "history.memories",
-        "history.conversations"
-      ],
-      "increment": "0.3",
-      "master": {
-        "topic": "playthrough",
-        "key": "id",
-        "detail": "met",
-        "label": "People met",
-        "empty": "You have met nobody on this journey yet.",
-        "none": "Choose someone to see how they are."
-      },
-      "sections": [
-        {
-          "id": "status",
-          "title": "How they are",
-          "blocks": [
-            {
-              "kind": "component",
-              "component": "computed_sentence",
-              "topic": "met"
-            }
-          ]
-        }
-      ],
-      "live": true,
-      "scoped": true
-    },
-    {
       "id": "characters.named",
       "category": "characters",
       "name": "Named NPCs",
-      "description": "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.",
+      "description": "You, the named characters who can talk with you and the people you have met: how they are, and your notes on each. Changes apply the next time you play.",
       "help": {
-        "purpose": "See who each character appears to be at a first meeting, add notes of your own on how they speak, or write someone EldenNet has no profile for.",
+        "purpose": "See how the people you have met were when you last played, and who a character appears to be at a first meeting; add notes of your own on how they speak, or write someone EldenNet has no profile for.",
         "steps": [
-          "Choose a character in the list, or find one by name or by what they do, and read their general profile: what anyone would see on meeting them.",
-          "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.",
-          "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save.",
-          "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them. Docs › Writing your own character goes through the fields.",
+          "Choose a saved character, or another of its journeys, at the top: the one played last shows first. Then choose a character in the list, or find one by name or by what they do.",
+          "Read how they were, for the people you met on that journey: when you met them and how often. Profile is what anyone would see on meeting them.",
+          "Under Your notes, write how they speak and what they like to talk about, or let Draft with AI turn rough notes into a draft to take from. Check shows any problem; Save keeps it in a file of your own.",
+          "Somebody you have met whom EldenNet has no profile for has Not written yet beside their name. Under Your notes, write who they are, and you can talk with them. Docs › Writing your own character goes through the fields.",
           "You, the Tarnished, stand first in the list. Under Your notes, write how you look to a stranger, and everyone you talk with sees you so."
         ]
       },
@@ -1386,7 +1340,8 @@
       ],
       "increment": "0.2",
       "master": {
-        "topic": "named.list",
+        "topic": "named.journey",
+        "unscoped": "named.list",
         "key": "id",
         "detail": "named",
         "label": "Named NPCs",
@@ -1405,8 +1360,33 @@
       },
       "tabs": [
         {
+          "id": "how",
+          "name": "How they are",
+          "shown_with": {
+            "topic": "met",
+            "field": "sentence"
+          },
+          "sections": [
+            {
+              "id": "status",
+              "title": "How they are",
+              "blocks": [
+                {
+                  "kind": "component",
+                  "component": "computed_sentence",
+                  "topic": "met"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "profile",
           "name": "Profile",
+          "shown_with": {
+            "topic": "named",
+            "field": "items"
+          },
           "sections": [
             {
               "id": "general",
@@ -1419,7 +1399,17 @@
                   "topic": "named"
                 }
               ]
-            },
+            }
+          ]
+        },
+        {
+          "id": "notes",
+          "name": "Your notes",
+          "shown_with": {
+            "topic": "profiles",
+            "field": "fields"
+          },
+          "sections": [
             {
               "id": "yours",
               "title": "Your notes",
@@ -1442,7 +1432,9 @@
             }
           ]
         }
-      ]
+      ],
+      "live": true,
+      "scoped": true
     },
     {
       "id": "characters.types",
@@ -1681,7 +1673,6 @@
       "related": [
         "history.conversations",
         "characters.named",
-        "characters.playthrough",
         "behaviour.awareness"
       ],
       "increment": "0.3",
@@ -3268,12 +3259,14 @@
     {
       "id": "named",
       "shape": "state",
-      "family": true
+      "family": true,
+      "of": "row"
     },
     {
       "id": "profiles",
       "shape": "state",
-      "family": true
+      "family": true,
+      "of": "row"
     },
     {
       "id": "types.list",
@@ -3299,14 +3292,15 @@
       "shape": "state"
     },
     {
-      "id": "playthrough",
+      "id": "named.journey",
       "shape": "state",
       "family": true
     },
     {
       "id": "met",
       "shape": "state",
-      "family": true
+      "family": true,
+      "of": "both"
     },
     {
       "id": "journey.graph",

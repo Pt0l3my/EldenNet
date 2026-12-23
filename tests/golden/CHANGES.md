@@ -11,6 +11,8 @@ Since 2026-12-04 a move of the pages' goldens (`tests/pages/golden/`, `tests/pag
 `tests/pages/<state>/topics.json` is recorded here too, with its reason. They carry no hash: their own checks
 (en_pages_preview, en_pages_browser and the space's fixture test) compare the files whole.
 
+- 2026-12-23 page `characters.playthrough` (title, world): gone, its page now three tabs of `characters.named` (O239).
+  The world's fixture gains the lamplighter's row, whom its two journeys have met, and `named.journey` and `met` members.
 - 2026-12-23 pages `ai.requests` (title, world) and `behaviour.combat` (world): gone with their pages (O239, the owner's
   "Change all three"). `ai.payloads` opens with the session's figures and lists every call, `behaviour.speaking` loses its
   six waits, and every page of AI and of Behaviour has a rail one line shorter. The fixture states lose `calls`.

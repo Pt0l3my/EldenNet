@@ -228,11 +228,13 @@ shape = "state"
 id = "named"
 shape = "state"
 family = true
+of = "row"
 
 [[topic]]
 id = "profiles"
 shape = "state"
 family = true
+of = "row"
 
 # Characters › NPC types (PAGES §4.6.4): the master list, each row's general profile with the editor's first document
 # (what it may do), and the second (what moves it). With these the space has 64 topics, GraceUI's most.
@@ -259,8 +261,8 @@ id = "types.notes"
 shape = "state"
 family = true
 
-# The memory pages (PAGES §4.6.1, §4.6.4, §4.6.5; S12.2.a, S12.2.b): the scope's journeys; Characters › Playthrough's
-# people met by journey and each one's status; History › Conversations' list by journey and each transcript (private:
+# The memory pages (PAGES §4.6.1, §4.6.4, §4.6.5; S12.2.a, S12.2.b): the scope's journeys; Characters › Named NPCs'
+# list by journey and how each one met is on it; History › Conversations' list by journey and each transcript (private:
 # the Tarnished's and the NPCs' words, PV4, GraceUI D274); History › Memories' NPCs by journey and each one's card,
 # keepsakes, memory work and Forget (private: the memory job's words); the backups and whether a forget may go now;
 # Home's Nearby. Families keyed by the journey's number, by "<journey>.<persona>", or by a conversation's id.
@@ -270,7 +272,7 @@ id = "journeys"
 shape = "state"
 
 [[topic]]
-id = "playthrough"
+id = "named.journey"
 shape = "state"
 family = true
 
@@ -278,6 +280,7 @@ family = true
 id = "met"
 shape = "state"
 family = true
+of = "both"
 
 # The journey graph (S14.3.b; memory.hpp; GraceUI D361 to D365): a journey's body by its number, and the parts a long
 # journey's body names, keyed "<journey>.<stretch>.<run>" (a family's members are shared by every journey).
@@ -501,7 +504,7 @@ pages = []
 id = "characters"
 name = "Characters"
 icon = "people"
-pages = ["characters.journey", "characters.playthrough", "characters.named", "characters.types"]
+pages = ["characters.journey", "characters.named", "characters.types"]
 
 [[category]]
 id = "map"
@@ -949,7 +952,7 @@ effect = "next_moment"
 availability = "check:statuses"
 
 # Whether named characters remember (D45; PAGES §4.6.5 and §4.6.6). Off closes the character's file at once and reads
-# nothing from it, and the pages read from it (Journey, Playthrough, History, the event monitor, Home's two cards) are
+# nothing from it, and the pages read from it (Journey, How they are on Named NPCs, History, the event monitor, Home's two cards) are
 # empty; on opens it at the next load, since a file is opened where a playthrough starts (store_path.hpp).
 [[setting]]
 key = "features.memory"
@@ -1821,7 +1824,7 @@ title = "Problems"
 blocks = [{ kind = "component", component = "check_list", topic = "errors", props = { empty = "No problems." } }]
 
 # Home's Nearby (PAGES §4.6.1; SP7): the met NPCs perceived now, "speaking" in a conversation, and the disposition word
-# once a journal of somebody here holds one; no distance, no number. Characters › Playthrough lists everyone met.
+# once a journal of somebody here holds one; no distance, no number. Characters › Named NPCs lists everyone met.
 [[page.sections]]
 id = "nearby"
 title = "Nearby"
@@ -2341,16 +2344,11 @@ sort = [{ key = "at_ms", label = "Time", direction = "descending" },
         { key = "first_ms", label = "First words", direction = "descending" },
         { key = "tokens_sum", label = "Tokens", direction = "descending" }]
 
-# ---- Characters › Named NPCs (PAGES §4.6.4; NPC §4.7; S7.2.b): the roster as the master list (D215), the chosen row's
-# general profile and the player's own notes on it in an editor (D217). PAGES ships the page in 0.3 for the pilot; it
-# ships in 0.2 here, with the editor, at the owner's wish to edit profiles now. The Allowances and Reactions tabs wait
-# for the allowances (NPC §1.4), and Met and Nearby for the sightings store (MEM §8.7): absent until then (SP5).
-
 # ---- Characters › Journey (PAGES §4.6.4; S14.3.b, S14.3.c; O210, O212, O213; WHY§1117, §1118, §1126), scoped by the
 # Journey: the journey graph with its chains' rows, and below it the chosen step's details from the private step family,
 # unshown until a step is chosen (GraceUI D361, D368): its card (who, when, what of note, or a person's Status), its
-# talks, the words said in them and the memories kept from them. A page of its own because Playthrough's sections are
-# its chosen row's detail (D215); Playthrough is the list, one switch away.
+# talks, the words said in them and the memories kept from them. A page of its own because Named NPCs' sections are
+# its chosen row's detail (D215); Named NPCs is the list, one switch away.
 [[page]]
 id = "characters.journey"
 category = "characters"
@@ -2359,14 +2357,14 @@ description = "The people you have met on this journey and what happened with th
 increment = "0.3"
 scoped = true
 live = true
-related = ["characters.playthrough", "characters.named", "history.conversations", "settings.interface"]
+related = ["characters.named", "history.conversations", "settings.interface"]
 help.purpose = "See your journey as one picture: the people you met and what happened with them, in the order of play."
 help.steps = [
   "Choose a journey at the top: the current one shows first; an earlier one is read only.",
   "Drag to turn the picture, scroll to zoom, and use the range beneath it to narrow the play time.",
   "Each person you met has a row beneath the picture, and so do the great foes you faced and the other foes you felled: choose a title to bring its chain to the screen, and choose it again to let it go.",
   "Choose a step to see its details below: who and when, the talks and what was said in them, and what the character kept of it.",
-  "Open Playthrough for the same people as a list.",
+  "Open Named NPCs for the same people as a list, and how each of them is.",
 ]
 
 [[page.sections]]
@@ -2394,62 +2392,48 @@ id = "memories"
 title = "What they kept"
 blocks = [{ kind = "component", component = "table", topic = "journey.step", props = { field = "memories", empty = "No memory kept from this step." } }]
 
-# ---- Characters › Playthrough (PAGES §4.6.4; S12.2.a), scoped by the Journey: the people met on the journey in view,
-# each by the name the game shows, their status from what the Tarnished perceived alone (SP7), and when last met; the
-# chosen one's Status card. Their story lines, Related and World now come with 0.5 (S12.4): absent until then.
-[[page]]
-id = "characters.playthrough"
-category = "characters"
-name = "Playthrough"
-description = "The people you have met on this journey, and how they are as far as you have seen."
-increment = "0.3"
-scoped = true
-live = true
-related = ["characters.named", "history.memories", "history.conversations"]
-help.purpose = "See who you have met on this journey and how they were when you last saw them."
-help.steps = [
-  "Choose a journey at the top: the current one shows first; an earlier one is read only.",
-  "Choose someone in the list.",
-  "Read how they are: whether they are here now, when you met them and how often.",
-  "Open History › Memories to see what they remember of you.",
-]
-master = { topic = "playthrough", key = "id", detail = "met", label = "People met", empty = "You have met nobody on this journey yet.", none = "Choose someone to see how they are." }
-
-[[page.sections]]
-id = "status"
-title = "How they are"
-
-[[page.sections.blocks]]
-kind = "component"
-component = "computed_sentence"
-topic = "met"
-
-[[page.sections]]
-id = "heard"
-title = "Has heard of"
-description = "What has changed in the land, as far as word of it has come to them. History › World tells each change."
-
-[[page.sections.blocks]]
-kind = "component"
-component = "key_value_list"
-topic = "met"
-props = { field = "heard", empty = "None of the land's news." }
-
+# ---- Characters › Named NPCs (PAGES §4.6.4; S7.2.b, S12.2.a; O239), scoped by the Journey: who can talk with the player
+# and who was met on the journey in view, and of the chosen one how they are on it, their general profile and the
+# player's own layer. How somebody is stands there for those met on it alone (SP5); a profile and its notes belong to no
+# journey, so an earlier one, read only, does not close the editor.
+# The chosen row's detail follows the list (D215), its editor the player's file (D217). The page ships in 0.2, with the
+# editor, at the owner's wish to edit profiles now (PAGES had it in 0.3, for the pilot).
 [[page]]
 id = "characters.named"
 category = "characters"
 name = "Named NPCs"
-description = "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each."
+description = "You, the named characters who can talk with you and the people you have met: how they are, and your notes on each."
 increment = "0.2"
+scoped = true
+live = true
 related = ["history.conversations", "history.memories", "encyclopedia"]
-help.purpose = "See who each character appears to be at a first meeting, add notes of your own on how they speak, or write someone EldenNet has no profile for."
-help.steps = ["Choose a character in the list, or find one by name or by what they do, and read their general profile: what anyone would see on meeting them.", "Under Your notes, write how they speak, what they like to talk about, their manner and their longest reply. Check shows any problem; Save keeps it in a file of your own.", "Draft with AI turns rough notes into a draft beside your fields: take what you like, then save.", "Somebody you have met whom EldenNet has no profile for is tagged Met. Under Your notes, write who they are, and you can talk with them. Docs › Writing your own character goes through the fields.", "You, the Tarnished, stand first in the list. Under Your notes, write how you look to a stranger, and everyone you talk with sees you so."]
-master = { topic = "named.list", key = "id", detail = "named", label = "Named NPCs", group = "group", filter_bar = { search = { columns = ["name", "role"], label = "Find a character" } }, empty = "No character who can talk with you is loaded yet.", none = "Choose a character to see their profile." }
+help.purpose = "See how the people you have met are, and who a character appears to be at a first meeting; add notes of your own on how they speak, or write someone EldenNet has no profile for."
+help.steps = [
+  "Choose a journey at the top: the current one shows first. Then choose a character in the list, or find one by name or by what they do.",
+  "Read how they are, for the people you met on that journey: whether they are here now, when you met them and how often. Profile is what anyone would see on meeting them.",
+  "Under Your notes, write how they speak and what they like to talk about, or let Draft with AI turn rough notes into a draft to take from. Check shows any problem; Save keeps it in a file of your own.",
+  "Somebody you have met whom EldenNet has no profile for has Not written yet beside their name. Under Your notes, write who they are, and you can talk with them. Docs › Writing your own character goes through the fields.",
+  "You, the Tarnished, stand first in the list. Under Your notes, write how you look to a stranger, and everyone you talk with sees you so.",
+]
+master = { topic = "named.journey", unscoped = "named.list", key = "id", detail = "named", label = "Named NPCs", group = "group", filter_bar = { search = { columns = ["name", "role"], label = "Find a character" } }, empty = "No character who can talk with you is loaded yet.", none = "Choose a character to see their profile." }
+
+[[page.tabs]]
+id = "how"
+name = "How they are"
+shown_with = { topic = "met", field = "sentence" }
+sections = [{ id = "status", title = "How they are", blocks = [{ kind = "component", component = "computed_sentence", topic = "met" }] }, { id = "heard", title = "Has heard of", description = "What has changed in the land, as far as word of it has come to them. History › World tells each change.", blocks = [{ kind = "component", component = "key_value_list", topic = "met", props = { field = "heard", empty = "None of the land's news." } }] }]
 
 [[page.tabs]]
 id = "profile"
 name = "Profile"
-sections = [{ id = "general", title = "General profile", description = "What anyone would see on meeting them.", blocks = [{ kind = "component", component = "key_value_list", topic = "named" }] }, { id = "yours", title = "Your notes", description = "What you write, kept in a file of your own. For a character EldenNet wrote, a field you leave empty keeps EldenNet's words.", blocks = [{ kind = "editor", topic = "profiles", editor = { save = "profile.save", check = "profile.check", reset = "profile.reset", restore = "profile.restore", draft = "profile.draft", notes_label = "Your rough notes for a draft", notes_max = 400 } }] }]
+shown_with = { topic = "named", field = "items" }
+sections = [{ id = "general", title = "General profile", description = "What anyone would see on meeting them.", blocks = [{ kind = "component", component = "key_value_list", topic = "named" }] }]
+
+[[page.tabs]]
+id = "notes"
+name = "Your notes"
+shown_with = { topic = "profiles", field = "fields" }
+sections = [{ id = "yours", title = "Your notes", description = "What you write, kept in a file of your own. For a character EldenNet wrote, a field you leave empty keeps EldenNet's words.", blocks = [{ kind = "editor", topic = "profiles", editor = { save = "profile.save", check = "profile.check", reset = "profile.reset", restore = "profile.restore", draft = "profile.draft", notes_label = "Your rough notes for a draft", notes_max = 400 } }] }]
 
 # ---- Characters › NPC types (PAGES §4.6.4; O38), increment 0.4: every kind and type and every named character's slot,
 # and what each may do; the home of every allowance. Its words are drafts for the owner's review.
@@ -2560,7 +2544,7 @@ description = "What each character remembers of this journey. You can also make 
 increment = "0.3"
 scoped = true
 live = true
-related = ["history.conversations", "characters.named", "characters.playthrough", "behaviour.awareness"]
+related = ["history.conversations", "characters.named", "behaviour.awareness"]
 help.purpose = "See what each character remembers of this journey, and make one forget, or everyone, if you wish."
 help.steps = [
   "Choose a journey at the top: the current one shows first; an earlier one is read only.",

@@ -12,7 +12,7 @@ pages = ["system.performance", "system.traces", "history.world", "tools.monitor"
 quick = ["pause"]
 actions = ["home/pause", "ai.models/prebake", "history.memories/forget_journey"]
 tabs = ["setup/status", "setup/lines"]
-sections = ["home/calls", "home/nearby", "home/now", "home/events", "characters.playthrough/heard", "history.memories/forget"]
+sections = ["home/calls", "home/nearby", "home/now", "home/events", "characters.named/heard", "history.memories/forget"]
 # "<page>/<section>/<topic>": the prepared lines' state and counts, which the game's core holds.
 blocks = ["ai.models/bark_pool/ai.pools"]
 
@@ -36,7 +36,7 @@ page = "home"
 after = "problems"
 id = "saved"
 title = "Saved characters"
-description = "The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Playthrough and the pages of History."
+description = "The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Named NPCs and the pages of History."
 blocks = [{ kind = "component", component = "table", topic = "saved", props = { empty = "None yet: EldenNet keeps a character's memories from the first time you play it." } }]
 
 # ---- Tools › Devkit (O75, O78, O79; proposal 0013 §13, proposal 0014 §7): the devkit's tools, which read the player's own
@@ -384,7 +384,7 @@ to = "Read How it stands: Elden Ring is closed, so every page shows what EldenNe
 
 [[say]]
 from = "Look down Nearby, Happening now and Recent events for the people you have met and what you have just seen."
-to = "Look down Saved characters: Journey, Playthrough and the pages of History show one of them, chosen in their header."
+to = "Look down Saved characters: Journey, Named NPCs and the pages of History show one of them, chosen in their header."
 
 [[say]]
 from = "Pause AI for this session with its switch at the top or in the quick switches: no model is called until it is off."
@@ -459,12 +459,16 @@ from = "Choose a journey at the top: the current one shows first; an earlier one
 to = "Choose a saved character, or another of its journeys, at the top: the one played last shows first."
 
 [[say]]
-from = "See who you have met on this journey and how they were when you last saw them."
-to = "See who you had met on this journey when you last played, and how they were."
+from = "Choose a journey at the top: the current one shows first. Then choose a character in the list, or find one by name or by what they do."
+to = "Choose a saved character, or another of its journeys, at the top: the one played last shows first. Then choose a character in the list, or find one by name or by what they do."
 
 [[say]]
-from = "Read how they are: whether they are here now, when you met them and how often."
-to = "Read how they were: when you met them and how often."
+from = "See how the people you have met are, and who a character appears to be at a first meeting; add notes of your own on how they speak, or write someone EldenNet has no profile for."
+to = "See how the people you have met were when you last played, and who a character appears to be at a first meeting; add notes of your own on how they speak, or write someone EldenNet has no profile for."
+
+[[say]]
+from = "Read how they are, for the people you met on that journey: whether they are here now, when you met them and how often. Profile is what anyone would see on meeting them."
+to = "Read how they were, for the people you met on that journey: when you met them and how often. Profile is what anyone would see on meeting them."
 
 [[say]]
 from = "What each character remembers of this journey. You can also make them forget it here."

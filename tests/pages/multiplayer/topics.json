@@ -1229,6 +1229,12 @@
         "id": "persona.weaver",
         "name": "Ysolde",
         "role": "a weaver of fishing nets"
+      },
+      {
+        "group": "Others who can talk",
+        "id": "persona.lantern_keeper",
+        "name": "Oswin the Lamplighter",
+        "role": "Lights the lamps along the causeway"
       }
     ]
   },
@@ -1277,6 +1283,22 @@
       {
         "label": "News",
         "value": "Speaks of news that touches them or you"
+      }
+    ]
+  },
+  "named/persona.lantern_keeper": {
+    "items": [
+      {
+        "label": "What anyone sees of them",
+        "value": "A thin man with oil on his sleeves, who looks at the light before he looks at you."
+      },
+      {
+        "label": "What they do",
+        "value": "Lights the lamps along the causeway"
+      },
+      {
+        "label": "What they like to talk about",
+        "value": "the lamps and their oil"
       }
     ]
   },
@@ -2214,6 +2236,87 @@
     },
     "target": "persona.ferryman"
   },
+  "profiles/persona.lantern_keeper": {
+    "draft_blocked": "Drafts wait while AI is paused for this session.",
+    "fields": [
+      {
+        "help": "One paragraph in your own words: how they speak and carry themselves. It joins the end of their voice in every conversation.",
+        "id": "instructions",
+        "kind": "prose",
+        "label": "Your notes on how they speak",
+        "max_chars": 210,
+        "max_words": 35,
+        "nullable": true,
+        "value": null
+      },
+      {
+        "help": "Short phrases, not sentences or questions. Yours take the place of the shipped list.",
+        "id": "subjects",
+        "kind": "list",
+        "label": "What they like to talk about",
+        "max_chars": 50,
+        "max_items": 8,
+        "max_words": 10,
+        "nullable": true,
+        "reference": [
+          "the lamps and their oil"
+        ],
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "choices": [
+          {
+            "label": "Old and stately",
+            "value": "archaic-regal"
+          },
+          {
+            "label": "Formal and measured",
+            "value": "formal"
+          },
+          {
+            "label": "Everyday, with old idiom",
+            "value": "colloquial"
+          },
+          {
+            "label": "Broken, in fragments",
+            "value": "broken"
+          },
+          {
+            "label": "Chanting, in refrains",
+            "value": "chant"
+          }
+        ],
+        "help": "The manner of their speech. Left unset, they keep their own.",
+        "id": "register",
+        "kind": "choice",
+        "label": "How they speak",
+        "nullable": true,
+        "reference": "",
+        "reference_label": "As shipped",
+        "value": null
+      },
+      {
+        "help": "The most words a reply of theirs may have.",
+        "id": "reply_words_max",
+        "kind": "number",
+        "label": "Longest reply, in words",
+        "max": 60,
+        "min": 10,
+        "nullable": true,
+        "reference": "35",
+        "reference_label": "As shipped",
+        "value": null
+      }
+    ],
+    "rev": 0,
+    "state": {
+      "line": "Your notes go in a file of your own; EldenNet's own profile is never changed.",
+      "tone": "glint",
+      "word": "Not written yet"
+    },
+    "target": "persona.lantern_keeper"
+  },
   "profiles/persona.weaver": {
     "draft_blocked": "Drafts wait while AI is paused for this session.",
     "fields": [
@@ -2642,7 +2745,6 @@
   },
   "space.state": {
     "greyed": {
-      "characters.playthrough": "Load a character to see this.",
       "encyclopedia": "Load a character to see this.",
       "history.conversations": "Load a character to see this.",
       "history.events": "Load a character to see this.",
