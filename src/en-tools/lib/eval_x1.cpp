@@ -327,10 +327,14 @@ std::string pack_description(const X1Set& set, const std::string& pack, const st
     for (const std::string& x : v) out += (out.empty() ? "" : ", ") + x;
     return out;
   };
+  // A set may go through the whole roster, and a pack's description has a bound: past a dozen, how many they are.
+  constexpr std::size_t kNamedMax = 12;
+  const std::string who =
+      personas.size() > kNamedMax ? std::to_string(personas.size()) + " characters" : join(personas);
   char sampling[96];
   std::snprintf(sampling, sizeof sampling, "%d tokens, temperature %.1f, thinking off", s.max_tokens, s.temperature);
   std::string d = "EldenNet's X1, voice in a bottle (" + set.name + ", " + pack + "): " + std::to_string(items.size()) +
-                  " turns of " + join(personas) + ", arms " + join(arms) + ".";
+                  " turns of " + who + ", arms " + join(arms) + ".";
   if (questions > 0) d += " " + std::to_string(questions) + " are test questions, each run again by its repeat.";
   if (unasked > 0) d += " " + std::to_string(unasked) + " are lines said with nobody asking.";
   d += "\nEach item is one turn of a conversation whose earlier lines we wrote, so no item waits on another; each goes "

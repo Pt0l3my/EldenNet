@@ -464,6 +464,32 @@ std::string sent_at(const std::vector<X1Item>& items, std::string_view persona, 
 
 }  // namespace
 
+TEST_CASE("x1: a pack that goes through the roster says how many it asks, and names them up to a dozen") {
+  const std::filesystem::path folder = kX1.parent_path() / "v16";
+  const auto text = read_file((folder / "v16.toml").string(), 256 * 1024);
+  REQUIRE(text.has_value());
+  const auto set = parse_x1_set(*text, folder);
+  REQUIRE_MESSAGE(set.has_value(), (set.has_value() ? std::string() : set.error()));
+  const auto items = build_x1_items(*set);
+  REQUIRE_MESSAGE(items.has_value(), (items.has_value() ? std::string() : items.error()));
+  const auto description = [&](const std::vector<X1Item>& of) {
+    const auto packs = x1_jobpacks(*set, of);
+    REQUIRE_MESSAGE(packs.has_value(), (packs.has_value() ? std::string() : packs.error()));
+    REQUIRE(packs->size() == 1);
+    return packs->front().json["description"].get<std::string>();
+  };
+  std::vector<std::string> asked;
+  std::vector<X1Item> dozen;
+  for (const X1Item& i : *items) {
+    if (std::find(asked.begin(), asked.end(), i.persona) == asked.end()) asked.push_back(i.persona);
+    if (asked.size() <= 12) dozen.push_back(i);
+  }
+  REQUIRE(asked.size() > 12);
+  CHECK(description(*items).find(" turns of " + std::to_string(asked.size()) + " characters, arms ") != std::string::npos);
+  CHECK(description(*items).size() <= JobpackCaps::kDescriptionChars);
+  CHECK(description(dozen).find(" turns of " + asked.front() + ", " + asked[1]) != std::string::npos);
+}
+
 TEST_CASE("x1: Q6's set, the light check's fair test: open, named and known questions, ids apart from C9's") {
   const std::filesystem::path q6 = kX1.parent_path() / "q6";
   auto set = parse_x1_set(*read_file((q6 / "q6.toml").string(), 256 * 1024), q6);
