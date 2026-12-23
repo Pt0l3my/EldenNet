@@ -664,3 +664,22 @@ y1.39; Lodestar's message 6
 - **One way to write a head** (the alphabet's order, no spaces) makes "a field given twice" and "a number written
   otherwise" one check: the head is written again and compared. The fuzz target holds the same for whole messages.
 - **Left for the owner's PC,** with the first page: whether the archives and Oodle open with the lowered rights.
+
+### y1.42 The ground's heights are worked out by the reader, and two checks owe nothing to how
+
+`2026-12-23` · FACT (what is built and tested), LIKELY (all of it on the real files, until the run) · `#devkit` `#map`
+`#graceui` `#datapiler` · refs: WHY§78, WHY§90 to §94, WHY§734; 0013§14; Engine's K452; DataPiler S111
+
+- **Built:** the open worlds' ground as tiles of 65 × 65 heights, from the 1 km squares' models and, where those have none,
+  from the far view, with a count for each tile of which it was; and the floor of a map under the ground by WHY§94's rule.
+- **The checks are the game's own map and its own characters.** The map lit by the ground shows a shift at once; the
+  characters say whether a height is right. Neither has a part in the reading. A picture of the heights alone would look
+  convincing with a wrong scale or a mirrored axis.
+- **Which way a floor faces is asked, not assumed:** the way of the corners that most characters stand on. A wrong
+  assumption would have drawn ceilings, and drawn them well.
+- **A wrong guess about a slow fuzzer, measured afterwards.** It made 23 to 34 runs a second. The guess was thin triangles,
+  tried over every sample of their box; going row by row instead costs what a triangle covers and was kept, but the fuzzer
+  stayed as slow. The time went into the test itself, which filled and counted whole sheets of 6.9 million samples. Without
+  the count, and optimised, it makes 80 to 150.
+- **A range check has to come before the arithmetic it guards.** Looking up a cell 2^40 rows away overflowed before the
+  check refused it. The answer was right all the same; only the sanitizer said so.

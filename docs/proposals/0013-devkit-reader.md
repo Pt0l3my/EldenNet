@@ -3,7 +3,7 @@
 **Status: accepted by Engine with the changes now in it, 2026-12-22 (roadmap S7.11.c and d; O73 to O75, O79, O102).
 The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
 version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is agreed by Engine (K440), and the
-reader's side of it is built.**
+reader's side of it is built. §14 is built (Engine's go-ahead: K452) and waits for its run on the owner's PC.**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 and of §12 are confirmed.
@@ -489,3 +489,93 @@ stops if `eldennet.dll` ever links another target of the devkit's (`en_link_neve
 On the map's page and the texts' page, beside the disclosure (O75):
 
 > This page shows all that your game holds, places and words you haven't met yet among them.
+
+## 14. How high the ground lies (S7.9.c, the file half)
+
+*Built 2026-12-23. What it measures of the real files is LIKELY until the run (§14.7); its rules are the log's
+(WHY§90 to §94), and the tiles' form is GraceUI's (WHY§734).*
+
+EldenNet's map is shown in relief when GraceUI gets a tile of heights for a tile of the picture. The files hold no such
+tile: the ground is models. The reader lays a grid over them and takes the topmost surface under each point.
+
+### 14.1 What it gives
+
+| Part | Gives |
+|---|---|
+| `heights` | A sheet's grid of samples: 2,625 each way, 4 m apart, in the sheet's own frame (WHY§78), so sample 64 of a tile lies under pixel 256 of its picture. A tile is 65 × 65 of them in decimetres, `int16`, the rows from the north, the edges shared with its neighbours; −32,767 where nothing was read |
+| `land` | The ground under sheet 0 or 10 as such a grid, and what each tile's samples are made of |
+| `caves` | The floor of one map under the ground, in cells of 2 m of its own frame, and how to lay it into sheet 1's grid |
+
+The levels are heights' own, as GraceUI takes them: a tile of level 1 covers 2 × 2 of level 0's, one of level 2 covers
+4 × 4. They are not the picture's levels, whose scales are 0.74857 and 0.19875. A coarser sample is the mean of the
+ground round it, the nearer the heavier, so two tiles agree along their edge at every level.
+
+### 14.2 The open world
+
+- **The 1 km squares' own models** (`_02`), each where its square's placement file puts it: centimetres from the finest
+  level (WHY§90, WHY§92), at a small part of its size.
+- **The far view** (`_00_00_99`) only where the squares have nothing. Its models of the kind 90 are used alone, one for each
+  square, placed by the numbers in its name. It is coarse: 74 m and 296 m off at the 95th percentile at cliffs.
+- **Counted by tile** (Engine, K452): how many of a tile's samples come from the squares, from afar, and from nowhere. So
+  a tile that is only coarse can be told from one that is exact, and shown or left out by that.
+- A sample up to 5 cm beside a triangle counts as under it, so that no crack shows between two models.
+- **Left out and counted:** a model that is turned, as which way a turn goes is not settled (WHY§92); one that can't be read.
+
+### 14.3 The caves
+
+WHY§94's rule: of every floor no steeper than 50°, in cells of 2 m, those joined by steps of at most 2.9 m to a floor that
+a character stands on; and of these the topmost in each cell. Models wider than 4 km are the rock round everything and are
+left out, as are the kinds 90 and 91.
+
+- **Which way a floor faces is found, not assumed.** The two sides of a surface differ in the way its corners go round. The
+  reader gathers both, and takes for a floor the way that most characters stand on. The answer says how many stand on the
+  one and on the other; if the run gives the same way for every map, it becomes a constant.
+- **The seeds** are the map's own characters, from its placement file. The caller may add places it knows: the resting
+  places, whose rows are game data that the devkit doesn't read.
+- **Where a cave lies under the world** is the caller's to say as well. EldenNet reads the rows of
+  `WorldMapLegacyConvParam` from the game (WHY§78) and hands over the place of the map's origin; the reader reads no
+  data table (§12.1).
+
+### 14.4 What stays EldenNet's
+
+The pieces that a player hasn't found (−32,768), a sheet's revision, the cache of tiles, and which cave belongs to which
+piece of sheet 1. The reader knows nothing of a player.
+
+### 14.5 In the game too, from the reader's own process
+
+`eldennet.dll` links nothing of the devkit but its messages (§13.1). So the heights that the map needs in the game come from
+the reader's process, as the tiles do, and EldenNet keeps them in its cache. The questions for them join §13.4's with the
+Map page (S17.1.d); until then only DataPiler's library asks (`en_dk_heights`, `en_dk_cave_floor`; its interface's number
+is 5).
+
+### 14.6 What it costs beside the game
+
+| | |
+|---|---|
+| A tile, handed over | 8,450 bytes |
+| A sheet's grid while it is read | 13.8 MB, and as much again for the far view |
+| A model, unpacked | one at a time, some MB |
+| A tile out of a grid that is held | microseconds: 4,225 samples are copied; at level 2, up to 49 means each |
+| A sheet's whole ground, read | to be measured on the owner's PC |
+
+One tile can't be read by itself much more cheaply than its square: a square's models have to be opened first. So the
+reader's process reads a sheet once and cuts its 1,681 tiles from the grid, and EldenNet's cache holds them from then on:
+14.2 MB for a sheet at level 0. `stop` is asked before every model, so a reading can be given up within a moment.
+
+### 14.7 Tests, and the run
+
+- **Without a game:** invented worlds and halls of stairs, bridges, stacked floors and rock, whose heights are worked out by
+  hand; the grid against a plain calculation of the test's own; every sample at every level against its tiles; a fuzz target
+  over all of it (`dk_heights`); the library's calls from C++ and from Python, on files that Python writes by itself.
+- **On the owner's PC,** one job of DataPiler (0.2.52, en-0057), nothing started by hand:
+
+| Question | What answers it |
+|---|---|
+| Does the ground lie under the map? | One picture: the game's own map lit by the ground read. A shift of a pixel, 8 m, would show at every shore and cliff |
+| Is it the right height? | The game's own characters: how many stand within 2 m of it, apart for tiles whose ground is all the squares' own |
+| How much is coarse, how much is missing? | The counts by tile, and a picture coloured by them |
+| Which way do a floor's corners go? | The characters of eight maps, each asked by itself |
+| Does the rule still pick 85.9% of the characters' floors? | The same six maps as WHY§94 |
+| What does it cost? | Seconds and the most memory held, for each sheet and each cave |
+
+The pictures stay on the owner's PC unless they send them by hand (DataPiler's DP30). The log holds counts.
