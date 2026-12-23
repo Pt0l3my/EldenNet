@@ -262,7 +262,7 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     std::uint64_t test_at = 0;
     std::uint32_t tries = 0;
     HWND panel_asked = nullptr;  // the panel's window that was last asked out of the pictures
-    HWND panel_out = nullptr;    // and, where the system agreed, that window
+    HWND panel_out = nullptr;    // and, where the system agreed, that window: out while a picture is taken
     bool covered_said = false;   // the tester was told once that something lies over the game's window
     bool layered_said = false;
     bool kept_back_said = false;
@@ -316,7 +316,8 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     const bool system_page = (look.bits & w::kLookSystem) != 0;
     const ShotVerdict verdict = s.plan.ask(kind, now, window_in_front(game), system_page);
     if (verdict != ShotVerdict::Take) return verdict;
-    const ShotCover cover = window_cover(game, s.panel_out);
+    const OutOfPictures out(s.panel_out);
+    const ShotCover cover = window_cover(game, out.window());
     const fs::path file = s.dir / widen(shot_name(ms, kind));
     if (cover == ShotCover::Covered) {
       s.plan.covered();
@@ -346,11 +347,11 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
     Shots& s = *shots;
     const HWND game = main_window(pid);
     const std::uint32_t side = s.plan.limits().side;
-    // The launcher's own panel lies over the game's window: the system is asked to leave it out of every copy of
-    // the screen. Where it will not, the panel covers the game's window like any other.
+    // The launcher's own panel lies over the game's window: the system is asked to leave it out of copies of the
+    // screen, for as long as a picture takes. Where it will not, the panel covers the game's window like any other.
     if (panel.is_open() && panel.window() != s.panel_asked) {
       s.panel_asked = panel.window();
-      s.panel_out = keep_out_of_pictures(s.panel_asked) ? s.panel_asked : nullptr;
+      s.panel_out = OutOfPictures(s.panel_asked).window();
       say("shots panel_out=%d", s.panel_out != nullptr ? 1 : 0);
     }
     if (!panel.is_open()) s.panel_asked = s.panel_out = nullptr;
@@ -364,7 +365,8 @@ WatchResult watch_game(HANDLE process, DWORD pid, const WatchBlock& wb, const Wa
         waits = ShotVerdict::Away;
       } else if (now >= s.test_at) {
         s.test_at = now + 3000;
-        const ShotCover cover = window_cover(game, s.panel_out);
+        const OutOfPictures out(s.panel_out);
+        const ShotCover cover = window_cover(game, out.window());
         if (cover == ShotCover::Covered) {
           waits = ShotVerdict::Covered;
           if (!s.covered_said) {

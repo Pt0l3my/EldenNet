@@ -234,9 +234,18 @@ ShotTaken take_shot(HWND game, const fs::path& file, std::uint32_t side, bool re
   return taken;
 }
 
-bool keep_out_of_pictures(HWND own) {
+OutOfPictures::OutOfPictures(HWND own) {
   constexpr DWORD kExcludeFromCapture = 0x11;  // WDA_EXCLUDEFROMCAPTURE
-  return own != nullptr && SetWindowDisplayAffinity(own, kExcludeFromCapture) != 0;
+  if (own == nullptr || SetWindowDisplayAffinity(own, kExcludeFromCapture) == 0) return;
+  own_ = own;
+  // The desktop is composed anew before the window is out of it: once for the change, and once more for a pass that
+  // was under way when it came.
+  (void)DwmFlush();
+  (void)DwmFlush();
+}
+
+OutOfPictures::~OutOfPictures() {
+  if (own_ != nullptr) (void)SetWindowDisplayAffinity(own_, 0);  // WDA_NONE
 }
 
 bool remove_shot(const fs::path& file) {
