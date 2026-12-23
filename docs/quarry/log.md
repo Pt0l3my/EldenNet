@@ -817,3 +817,42 @@ owner's PC) · `#devkit` `#launcher` · refs: S7.12.k; 0013§13, 0014§7; O75, O
   been one more thing to explain.
 - **A DLL that nobody of ours can load here can be stood in for:** the page's test runs `eldennet.dll` over a `graceui.dll` of
   the tests' own, which plays a browser tab from a script. It covers all but GraceUI itself.
+
+### y1.48 The first viewer: one text at a time, by its table and its number
+
+`2026-12-23` · DECIDED (within O75 and O78), FACT (on invented games) · `#devkit` `#launcher` · refs: S7.12.k; 0013§13.4,
+0013§13.7; O75, O78, O79; Engine's K440
+
+- **Tools › Game texts has no search and no list of texts,** though either would be handy: both would hand over many texts
+  at once, and O75 allows no bulk export. The tables are listed by number with their counts, a table opens at its first
+  text, and Previous and Next step to the nearest number that has one.
+- **A table's first text needs no question of its own:** asked for the lowest number there can be, the reader answers "no such
+  number" and names the nearest one after it with a text.
+- **Of several texts asked for in a row, the last is looked up and the others are dropped.** Only the last one would be
+  shown, and the reader takes 16 questions at most.
+- **When one of the two files can't be read, the page shows the other's tables** and says what is wrong with the first.
+- **The log can't tell which text was read:** the page's commands are logged by their names alone, and the reader's
+  question as "text", its time and "ok".
+- **O78's line on the viewers stands on both pages and in the devkit's README, not in the commands' disclosure:** the commands
+  show nothing of the game. Proposal 0002 §2.4 doesn't have the line yet.
+
+### y1.49 The second viewer: the game's own maps on GraceUI's map block
+
+`2026-12-23` · DECIDED (within O75 and O78), FACT (on invented games), LIKELY (GraceUI's side, from Grace's answer) ·
+`#devkit` `#launcher` `#graceui` · refs: S7.12.k; 0013§13.2, 0013§13.7; O75, O78, O231; Engine's K440
+
+- **A map's revision is what makes the tiles go.** GraceUI keeps a map's tiles in memory until the map's revision topic
+  has a new number. So one is published when the maps are there, and one more when the reader ends, the agreement is taken
+  back or Developer views go off. The reader ends five seconds after the last page closed, when nobody watches the topic
+  any more: it is published all the same. *A lead: that GraceUI takes such a frame as it takes a watched topic's. Asked
+  of Grace.*
+- **Each opening of the game has a number of its own.** Without it, "Open my game again" could end one reader and start
+  the next between two looks of the page's, and the old tiles would stay beside the new.
+- **A tile nobody can draw is answered with none, never left to GraceUI's ten seconds:** GraceUI has eight requests in
+  hand at most, so eight forgotten ones would stop the map for that long.
+- **The tabs are named in our words,** since a tab's name is in the page data, which ships: the game's own names for its
+  maps are its text.
+- **The log counts the tiles** instead of naming each: a whole map is some thousands of them, and where the player looked
+  is nobody's business.
+- Not seen yet: the map on GraceUI itself. The tests play GraceUI's part from its header (each tile compared byte for
+  byte); the graceui cases and the page lint are Engine's to run.

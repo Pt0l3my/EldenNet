@@ -365,8 +365,8 @@ fuzz target each, before the one run for all three.
 ## 13. The reader's own process for the dashboard (proposal 0014, step 6)
 
 *Agreed by Engine, 2026-12-22 (K437, K440). The program, the messages and their tests are built, and so are the side in
-`eldennet.dll` and the first page, the self-test (2026-12-23); the map's and the texts' pages are not. What the building
-changed is in the text.*
+`eldennet.dll` and the first three pages: the self-test, the texts and the map (2026-12-23). What the building changed
+is in the text.*
 
 The dashboard's devkit tools read the game off game alone, in a process of their own: a child of the dashboard's
 program, started when one of the tools is opened and ended when the last is closed. It parses the game's files, loads the
@@ -433,10 +433,17 @@ How `eldennet.dll` runs it, as built:
   in some tab. When the last one closes it is ended five seconds later, so that going from one tool to the next does not
   open the game anew; when the player takes the agreement back or turns Developer views off, at once.
 - If the job's limits can't be set, it does not start.
-- "Check my game" ends it and starts another, so that a game updated meanwhile is read as it now is. While the game is
-  being opened or checked, the button does nothing.
+- "Check my game" (on Tools › Devkit) and "Open my game again" (on the two viewers) end it and start another, so that
+  a game updated meanwhile is read as it now is. While the game is being opened or checked, the button does nothing.
+- Each page asks only its own questions: the self-test runs while Tools › Devkit is open, and the two lists of tables
+  are read once, when Game texts first is. One text is asked for at a time. Of several asked for while one is being
+  read, the last is looked up next and the others are dropped.
+- Which maps there are is asked once, when Game map first is open. A tile is asked for as soon as a view wants it, up to
+  twelve at a time, which leaves room among the sixteen for the other questions. GraceUI has at most eight in hand. Every
+  tile GraceUI asks for is answered once: with none when the reader has ended meanwhile, or could not read it.
 - EldenNet's log has a line for its start, for each question's word, time and fault, and for its end with the exit
-  code. Nothing else of it is logged.
+  code. The tiles are told together, at most one line in half a minute: how many, the slowest and how many failed.
+  Nothing else of it is logged.
 
 ### 13.3 A message
 
@@ -516,6 +523,32 @@ the next start: it is kept in no file. Nothing of the game is read before it.
 
 The self-test shows the devkit's version, whether the game's archives open, whether its unpacker (Oodle) was found, and a
 line for each kind of file: "Read.", or what is wrong with it in words.
+
+**Tools › Game texts** (`tools.texts`), the first viewer, with the same switch: one agreement holds for all the tools. It
+lists the text tables of both files by the game's own numbers, with how many numbers and texts each holds. "Open" shows a
+table's first text; a number typed is looked up in the table that is open; "Previous" and "Next" go to the nearest number
+with a text. The page says when a number is there without a text, when its text is empty and when it isn't there. Of a
+text, the first 16 KiB are shown, and the page says so when there is more. There is no search for words and no list of
+texts: either would hand over many at once.
+
+A shown text is in the memory of the reader, of `eldennet.dll` and of the browser's page, and goes with the reader. The
+log has "text", the time and "ok": no table, no number and no word.
+
+**Tools › Game map** (`tools.map`), the second viewer, with the same switch, has a tab for each of the game's three maps:
+"Above ground", "Below ground" and "The expansion", in our own words. Each is GraceUI's map block, with every map
+fragment found, no heights, and nothing marked on it. A view asks for the tiles it shows, the coarsest first, so there is
+a rough map and then a sharp one. The page also says how many pictures each map has, and when a piece of it could not be
+read.
+
+GraceUI keeps the tiles it was given in the memory of the process that serves them, 32 MiB at most, and the page those it
+draws; neither writes one to a file, and they are sent with `Cache-Control: no-store` (Grace, 2026-12-23). They go when
+the map gets a new revision, a number that only goes up: `eldennet.dll` publishes one when the maps are there, and one
+more when the reader ends, the agreement is taken back or Developer views are turned off, also when no page is open any
+more. What Windows itself pages out of a program's memory is outside this.
+
+The disclosure on the three pages and in `devkit/README.md` has O78's line, as two sentences: the viewers are for looking at
+your own copy, and using them to pass the game's assets on, as images, captures or copies, is among what we condemn. The
+commands show nothing of the game, and their disclosure stays as it was.
 
 On the map's page and the texts' page, beside the disclosure (O75):
 
