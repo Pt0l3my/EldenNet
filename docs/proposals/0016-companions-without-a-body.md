@@ -2,9 +2,9 @@
 
 **Status: decided by the owner on 2026-12-23 (O242, which amends O63): the idea (§1) and the answer in §10. The
 rules in §3 to §8 are the knowledge session's, checked against the engine by the Engine session the same day. Engine
-Support builds the talk. §11 is not decided.** A bare §n is a section of this proposal; DESIGN and NPC are
-docs/design/DESIGN.md and npcs-and-dialogue.md. Where this text and the designs differ, the designs hold until they
-are changed.
+Support builds the talk. §11 is decided too: a picture first.** A bare §n is a section of this proposal; DESIGN and
+NPC are docs/design/DESIGN.md and npcs-and-dialogue.md. Where this text and the designs differ, the designs hold
+until they are changed.
 
 ## 1. What the owner asked for
 
@@ -140,7 +140,7 @@ the long companionship that the owner describes.
 
 **Decision.** (a), by the owner on 2026-12-23: "Doll talks anywhere".
 
-## 11. Asked, and not decided: her full form
+## 11. Her full form: a picture first
 
 2026-12-23, in the owner's words:
 
@@ -174,7 +174,12 @@ cheapest, and possible in v1. It can be of our own making, or taken by EldenNet 
 they meet her, as the journey's pictures are; the second ships nothing of the game's. "If she chooses" would be a
 rule at first: she shows herself while she talks.
 
-**Recommended by all three sessions:** the picture beside the chat box first, taken from the player's own screen,
-and the drawn figure after v1.0 if the camera's test is good. The owner decides.
+**Decision.** The picture beside the chat box while she talks, by the owner on 2026-12-23: "Picture beside chat". It
+was put to the owner as version 1's way, taken by EldenNet from the player's own screen when they meet her at her
+tower, and shown whenever she talks; all three sessions recommended it. The other choice was to wait for a figure
+drawn into the scene. That figure can still follow after v1.0, if the camera's test is good, and is not decided.
+
+**What follows for the picture.** Nothing of the game's is shipped or sent: it stays on the player's PC, as the
+journey's pictures do. Until there is one, the box shows her name alone. The switch for the doll covers it.
 
 The talk itself does not wait for this. §3 to §9 stand without it.
