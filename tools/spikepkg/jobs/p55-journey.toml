@@ -27,7 +27,7 @@ title = "Stand still"
 
 [[step]]
 do = "Try the note box, at a grace"
-detail = "Travel to a grace with no enemy near. Press Scroll Lock, type the word wasd in the box and press Enter. Watch whether your character moves or a menu opens while you type. Then press Pause."
+detail = "Travel to a grace with no enemy near. Press Scroll Lock, type the word wasde in the box and press Enter. Watch whether your character moves or a menu opens as you type or press Enter (keys you have changed may do something else). Then press Pause."
 button = "I have tried it"
 expect = ["looks"]
 
