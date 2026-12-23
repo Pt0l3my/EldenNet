@@ -1887,7 +1887,7 @@ help.steps = [
   "Read the tiles: the time within which 99 in 100 of the core's steps and of the reader's finish.",
   "EldenNet reads the game on a thread of its own, and GraceUI draws its panels: none of it runs in the game's frame.",
   "Look down Budgets: each of EldenNet's limits beside what it measured, passed or a warning.",
-  "Read Tasks for each kind of step: how many ran, their mean, their p99 and the longest.",
+  "Read Tasks for each kind of step: how many ran, their mean, the time 99 in 100 finish within, and the longest.",
   "Storage says what this version keeps, and until when.",
 ]
 
@@ -1911,7 +1911,7 @@ props = { field = "budgets", empty = "Each limit appears here once EldenNet has 
 [[page.sections]]
 id = "tasks"
 title = "Tasks"
-description = "p99 is the time within which 99 steps in 100 finish. The reader steps about 30 times a second."
+description = "The reader steps about 30 times a second."
 
 [[page.sections.blocks]]
 kind = "component"

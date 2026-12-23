@@ -3082,8 +3082,8 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
 
   // The title: the core's and the reader's p99, each within C3's limits, every kind of step, the log empty.
   json b = s.body("system.performance", facts_of("title"));
-  CHECK(b["tiles"] == json::array({{{"label", "The core's steps, p99"}, {"value", "0.06 ms"}},
-                                   {{"label", "Reading the game, p99"}, {"value", "0.13 ms"}}}));
+  CHECK(b["tiles"] == json::array({{{"label", "99 in 100 core steps within"}, {"value", "0.06 ms"}},
+                                   {{"label", "99 in 100 game readings within"}, {"value", "0.13 ms"}}}));
   CHECK(b["budgets"]["checks"] ==
         json::array({{{"label", "Reading the game: the mean step"}, {"state", "pass"},
                       {"detail", "0.04 ms, within its 0.15 ms limit"}},
@@ -3123,7 +3123,7 @@ TEST_CASE("space: System › Performance: its tiles, C3's limits beside the figu
 
   // Absence is silent: before the reader's first step no reader tile, budget or row; the core's alone.
   b = s.body("system.performance", facts_of("starting"));
-  CHECK(b["tiles"] == json::array({{{"label", "The core's steps, p99"}, {"value", "0.05 ms"}}}));
+  CHECK(b["tiles"] == json::array({{{"label", "99 in 100 core steps within"}, {"value", "0.05 ms"}}}));
   CHECK(b["budgets"]["checks"].empty());
   REQUIRE(b["tasks"]["rows"].size() == 1);
   CHECK(b["tasks"]["rows"][0]["task"] == "The core: each step");
