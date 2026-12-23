@@ -1,15 +1,14 @@
-# The library: places / altus (proposal 0006 §3; B11, the lands further on). Our own words, written from the research
-# note docs/authoring/lore/places/altus.md and never from the game's text. Places are named as the map names them
-# (O191). Everything here is spoiler 1 and waits until the journey is under way (one Great Rune held). Reviewed by Lore,
-# as the owner delegated (O194).
+# The library: places / altus (proposal 0006 §3; B11, the lands further on). Our own words, written from the
+# research note docs/authoring/lore/places/altus.md and never from the game's text. Places are named as the map
+# names them (O191). Reviewed by Lore, as the owner delegated (O194). Since B46 what is past, or simply so, waits on
+# nothing: its audience says who knows it.
 schema = 1
 
-# Told once the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.places.altus.plateau"
 audience = ["home:altus", "home:leyndell", "home:gelmir", "home:liurnia~rumour", "kind:learned~rumour"]
-when    = ["runes >= 1", "region('altus')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["altus", "plateau", "windmill"]
 see     = ["lore.places.liurnia.lift", "lore.places.leyndell.capital"]
 src     = ["lore-note:places.altus.plateau"]
@@ -43,8 +42,8 @@ text    = "The Altus Plateau lies above Liurnia's northern cliffs: golden countr
 [[entry]]
 id      = "lore.places.altus.shaded_castle"
 audience = ["home:altus", "home:gelmir~rumour", "home:leyndell~rumour", "kind:learned~rumour"]
-when    = ["runes >= 1", "region('altus')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["shaded castle", "castle in the marsh", "poison marsh"]
 see     = ["lore.places.altus.plateau"]
 src     = ["lore-note:places.altus.shaded_castle"]

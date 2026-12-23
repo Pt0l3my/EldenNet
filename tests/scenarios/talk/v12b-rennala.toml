@@ -59,7 +59,7 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["says that he went away"]
+prompt_has = ["says only that he went away"]
 
 [[step]]
 do = "esc"
@@ -84,7 +84,7 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_has = ["says that he went away"]
+prompt_has = ["says only that he went away"]
 
 [[step]]
 do = "esc"

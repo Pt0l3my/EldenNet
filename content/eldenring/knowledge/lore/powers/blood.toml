@@ -1,15 +1,15 @@
-# The library: powers / blood (proposal 0006 §3; B21, the outer powers). Our own words, written from the research note
-# docs/authoring/lore/powers/blood.md and never from the game's text. The god behind the blood-sworn, as the learned
-# have heard of her: the entry is spoiler 2, as it has nothing to say below it. Who her lord is and where he met her
-# are level 3 and are not here. Reviewed by Lore, as the owner delegated (O194).
+# The library: powers / blood (proposal 0006 §3; B21, the outer powers). Our own words, written from the research
+# note docs/authoring/lore/powers/blood.md and never from the game's text. Who her lord is and where he met her are
+# level 3 and are not here. Reviewed by Lore, as the owner delegated (O194). Since B46 what is past, or simply so,
+# waits on nothing: its audience says who knows it.
 schema = 1
 
-# Once the journey is well on (O207: a line about no one place, so the plateau).
+# Once the journey is well on.
 [[entry]]
 id      = "lore.powers.blood.mother"
 audience = ["kind:learned~rumour"]
-when    = ["runes >= 2 && reached('altus')"]
-spoiler = 2
+when    = ["true"]
+spoiler = 0
 topics  = ["formless mother", "god of blood", "blood magic", "burning blood", "outer god"]
 see     = ["lore.peoples.invaders.bloody_fingers"]
 src     = ["lore-note:powers.blood.mother"]
@@ -23,8 +23,8 @@ text    = "The power over blood of those sworn to the lord of blood comes from t
 [[entry]]
 id      = "lore.powers.blood.blades"
 audience = ["kind:learned~rumour", "kind:hunter"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["blood magic", "burning blood", "bloodflame", "blades of blood"]
 see     = ["lore.peoples.invaders.bloody_fingers"]
 src     = ["lore-note:powers.blood.blades"]

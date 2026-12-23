@@ -14,7 +14,7 @@ see = [
   "person.albus", "place.haligtree", "place.village_of_the_albinaurics", "power.erdtree", "power.golden_order",
   "person.latenna", "person.phillia", "person.pidia",
 ]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "people.people_of_the_night"
@@ -23,7 +23,7 @@ title = "The people of the night"
 themes = ["stars"]
 entries = ["lore.peoples.ancients.night_tale", "lore.peoples.ancients.night_folk"]
 see = ["place.rivers_under_the_earth", "power.two_fingers"]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "people.fire_monks"
@@ -32,7 +32,7 @@ title = "Fire monks"
 themes = ["faith", "war"]
 entries = ["lore.peoples.clergy.fire_monks"]
 see = ["place.fort_laiedd", "place.liurnia_of_the_lakes", "power.golden_order", "person.arghanthy"]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "people.perfumers"
@@ -54,7 +54,7 @@ title = "The godskins"
 themes = ["death", "danger"]
 entries = ["lore.peoples.clergy.pale_skins", "lore.peoples.clergy.godskins"]
 see = ["person.queen_marika", "power.death_sealed_away"]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "people.common_folk"
@@ -84,7 +84,7 @@ see = [
   "person.queen_marika", "person.godfrey", "people.soldiers_of_the_hosts", "place.mountaintops_of_the_giants",
   "place.stormhill", "power.erdtree", "person.bols",
 ]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "people.land_of_reeds"
@@ -123,7 +123,7 @@ see = [
   "people.recusants", "place.palace_of_blood", "power.power_of_blood", "power.tarnished", "material.blood_roses",
   "person.yura", "person.nerijus",
 ]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "people.living_jars"
@@ -132,7 +132,7 @@ title = "Living jars"
 themes = ["craft", "death"]
 entries = ["lore.peoples.jars.living_jars"]
 see = ["person.diallos", "place.jarburg", "material.shards_of_living_jars", "person.great_jar"]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "people.nomadic_merchants"

@@ -34,7 +34,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["wait among the fighters at Redmane Castle"]
+prompt_has = ["This is Redmane Castle"]
 
 [[step]]
 do = "esc"
@@ -59,7 +59,7 @@ do = "expect"
 state = "open"
 npc_lines = 2
 failures = 0
-prompt_has = ["wait among the fighters at Redmane Castle"]
+prompt_has = ["This is Redmane Castle"]
 
 [[step]]
 do = "esc"

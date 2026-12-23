@@ -1,15 +1,15 @@
-# The library: figures / manor (proposal 0006 §3; B29, the people beside them). Our own words, written from the research
-# note docs/authoring/lore/figures/manor.md and never from the game's text. What Volcano Manor's people can say of one
-# another. Everything here is spoiler 2, for the manor's own (`faction:volcano_manor`, a membership that opens with the
-# stage that brings each of them there), once the Tarnished has reached the manor. When its lord falls its guests go.
+# The library: figures / manor (proposal 0006 §3; B29, the people beside them). Our own words, written from the
+# research note docs/authoring/lore/figures/manor.md and never from the game's text. What Volcano Manor's people can
+# say of one another. When its lord falls its guests go. Since B46 what is past, or simply so, waits on nothing: its
+# audience says who knows it.
 schema = 1
 
 [[entry]]
 id      = "lore.figures.manor.tanith"
 about   = "tanith"
 audience = ["faction:volcano_manor"]
-when    = ["runes >= 2 && reached('volcano_manor')"]
-spoiler = 2
+when    = ["runes >= 1 && reached('volcano_manor')"]
+spoiler = 1
 topics  = ["tanith", "lady of the manor", "lady of the house", "who leads", "in charge", "who else", "people here", "others here"]
 see     = ["lore.places.volcano_manor.house"]
 src     = ["lore-note:figures.manor.tanith"]
@@ -30,8 +30,8 @@ text    = "Tanith is the lady of Volcano Manor, gracious to its guests and certa
 id      = "lore.figures.manor.rya"
 about   = "rya"
 audience = ["faction:volcano_manor"]
-when    = ["runes >= 2 && reached('volcano_manor')"]
-spoiler = 2
+when    = ["runes >= 1 && reached('volcano_manor')"]
+spoiler = 1
 topics  = ["rya", "that girl", "shy girl", "who else", "people here", "others here"]
 see     = ["lore.places.volcano_manor.house"]
 src     = ["lore-note:figures.manor.rya"]

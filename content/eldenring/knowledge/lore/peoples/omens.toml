@@ -1,16 +1,15 @@
-# The library: peoples / omens (proposal 0006 §3; B9, peoples apart and the land at war). Our own words, written from
-# the research note docs/authoring/lore/peoples/omens.md and never from the game's text. Everything here is spoiler 1
-# and waits until the journey is under way (one Great Rune held): at the start there is only the faith's scorn of the
-# horned (powers/golden_order). The omens kept beneath the capital are spoiler 2 and are not here. Reviewed by Lore, as
-# the owner delegated (O194).
+# The library: peoples / omens (proposal 0006 §3; B9, peoples apart and the land at war). Our own words, written
+# from the research note docs/authoring/lore/peoples/omens.md and never from the game's text. Reviewed by Lore, as
+# the owner delegated (O194). Since B46 what is past, or simply so, waits on nothing: its audience says who knows
+# it.
 schema = 1
 
 [[entry]]
 id      = "lore.peoples.omens.horned"
 audience = ["kind:learned~rumour", "home:leyndell"]
 subjects = ["region:leyndell"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["omen", "horned child", "born with horns"]
 see     = ["lore.powers.golden_order.order"]
 src     = ["lore-note:peoples.omens.horned"]
@@ -36,7 +35,7 @@ text    = "Children born with horns are called omens. The horns are cut away soo
   lexicon = ["Leyndell"]
   text    = "Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight."
 
-  # B24: the first of the hunters. Level 1, with the entry.
+  # B24: the first of the hunters.
   [[entry.part]]
   id      = "first_hunter"
   topics  = ["first omen hunter", "first omenkiller", "perfumer who hunted omens"]

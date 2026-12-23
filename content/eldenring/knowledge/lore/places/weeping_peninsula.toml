@@ -50,8 +50,6 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   # B28: a landmark.
   [[entry.part]]
   id      = "ailing"
-  when    = ["runes >= 1"]
-  spoiler = 1
   topics  = ["ailing village", "sick village", "mad villagers"]
   lexicon = ["Ailing", "Village"]
   text    = "North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes."

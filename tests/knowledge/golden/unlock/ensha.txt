@@ -50,6 +50,9 @@ known topic fact s0 text lore.places.roundtable.hold#peace
     No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
 known topic fact s0 text lore.places.roundtable.hold#folk
     Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic fact s0 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -86,6 +89,8 @@ known topic fact s0 text lore.powers.ring_and_runes.ring
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
     Ring was broken.
+known topic fact s0 text lore.powers.ring_and_runes.ring#capital
+    The capital's gates are sealed against anyone who does not hold two Great Runes.
 known topic fact s0 text lore.powers.sorcery.teachers
     Sorceries and incantations are learned from those who teach them, for a price in runes.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
@@ -95,8 +100,23 @@ known topic fact s0 text lore.things.flasks.tears
     grace refills them.
 known topic fact s0 text lore.things.flasks.tears#seeds
     A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.things.keys_and_tokens.remembrances
+    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
+    draw its power out.
 known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
+known topic rumour s0 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
+known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting
+    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
+known topic rumour s0 text lore.places.leyndell.capital
+    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
+known topic rumour s0 text lore.places.leyndell.capital#dragon
+    A great dead dragon, grey as stone, lies across Leyndell's roofs.
+known topic rumour s0 v0 lore.places.leyndell.capital#king
+    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
+known topic rumour s0 text lore.places.leyndell.capital#towers
+    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic rumour s0 v0 lore.places.limgrave.castle#lord
@@ -112,6 +132,9 @@ known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic rumour s0 text lore.places.mountaintops.snows#way
+    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
+    Grand Lift of Rold.
 
 == ensha @ after_godrick
 = as @ fresh
@@ -150,26 +173,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.twin_maidens
     The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
     not speak.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
-    The capital's gates are sealed against anyone who does not hold two Great Runes.
-+ known topic fact s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -212,40 +217,17 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.twin_maidens
     The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
     not speak.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
-+ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
-    The capital's gates are sealed against anyone who does not hold two Great Runes.
-+ known topic fact s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
-    Grand Lift of Rold.
 
 == ensha @ after_morgott
 = as @ fresh
@@ -284,40 +266,17 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.twin_maidens
     The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
     not speak.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
 + known topic fact s2 text lore.powers.erdtree.tree#barred
     When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
-+ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
-    The capital's gates are sealed against anyone who does not hold two Great Runes.
-+ known topic fact s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
-    Grand Lift of Rold.
 
 == ensha @ after_radahn
 = as @ fresh
@@ -356,26 +315,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.twin_maidens
     The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
     not speak.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
-    The capital's gates are sealed against anyone who does not hold two Great Runes.
-+ known topic fact s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -418,26 +359,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.twin_maidens
     The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
     not speak.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
-    The capital's gates are sealed against anyone who does not hold two Great Runes.
-+ known topic fact s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -481,9 +404,6 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.twin_maidens
     The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
     not speak.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -493,32 +413,12 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
-+ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
-    The capital's gates are sealed against anyone who does not hold two Great Runes.
-+ known topic fact s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
-    Grand Lift of Rold.
 
 == ensha @ capital_reached
 = as @ fresh
@@ -557,35 +457,12 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.twin_maidens
     The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
     not speak.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
-    The capital's gates are sealed against anyone who does not hold two Great Runes.
-+ known topic fact s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
-    Grand Lift of Rold.
 
 == ensha @ erdtree_burned
 = as @ fresh
@@ -625,9 +502,6 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.twin_maidens
     The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
     not speak.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -637,32 +511,12 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
-+ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
-    The capital's gates are sealed against anyone who does not hold two Great Runes.
-+ known topic fact s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s2 v0 lore.places.leyndell.capital#king
-    Leyndell has long been kept by a king no one sees, who held it through the Shattering.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s2 text lore.places.mountaintops.snows#way
-    The road to the Mountaintops of the Giants leaves Leyndell eastward through the Forbidden Lands, and climbs by the
-    Grand Lift of Rold.
 
 == ensha @ festival
 = as @ fresh
@@ -701,26 +555,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.twin_maidens
     The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
     not speak.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
-    The capital's gates are sealed against anyone who does not hold two Great Runes.
-+ known topic fact s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden
@@ -766,26 +602,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.the_hold.twin_maidens
     The Twin Maidens keep the Roundtable Hold's stores and sell from them. They are very old, share one staff, and do
     not speak.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
-    The capital's gates are sealed against anyone who does not hold two Great Runes.
-+ known topic fact s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
-    Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
-+ known topic rumour s1 text lore.places.leyndell.capital
-    Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
-+ known topic rumour s1 text lore.places.leyndell.capital#dragon
-    A great dead dragon, grey as stone, lies across Leyndell's roofs.
-+ known topic rumour s1 text lore.places.leyndell.capital#towers
-    Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
     Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
 + known topic rumour s1 v1 lore.places.limgrave.castle#warden

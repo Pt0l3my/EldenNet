@@ -284,7 +284,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b31 = e.id == "lore.figures.road.sellen";
     // B32, where the shardbearers are to be found, as the head of the Hold tells it.
     const bool b32 = e.id == "lore.figures.golden_lineage.shardbearers";
-    // B38, the queen's house again: the second consort, whose name opens with the capital (level 2).
+    // B38, the queen's house again: the second consort, told from the first rune on, as the Hold tells it (level 1).
     // B40, what a newcomer asks: help against poison, talismans, the lone towers, and a saint.
     const bool b40 = e.id == "lore.things.crafts.poison_cure" || e.id == "lore.things.wayside.talismans" ||
                      e.id == "lore.things.wayside.lone_towers" || e.id == "lore.customs.faith.saint_trina";
@@ -344,6 +344,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
                         : b43 ? "B43-what-the-land-gives"
+                        : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
                         : b42 ? "B42-without-the-spoiler"
                         : b41 ? "B41-people-powers-and-old-days"
                         : b40 ? "B40-what-a-newcomer-asks"
@@ -389,12 +390,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                             masters || b29_deep || b30 ||
                             e.id == "lore.places.depths.roots";
     // The far places have nothing to say below level 3: each opens only with its place reached (O207).
-    // The second consort is held back to level 3 since V13 (its rule, 2026-12-23): nothing names him below it.
-    const bool consort = e.id == "lore.figures.golden_lineage.radagon" || e.id == "lore.figures.golden_lineage.radagon_champion";
-    const bool late_entry = (b25 && e.id != "lore.places.depths.roots") || b26 || b30_court || consort;
+    const bool late_entry = (b25 && e.id != "lore.places.depths.roots") || b26 || b30_court;
     CHECK_MESSAGE(e.spoiler <= (late_entry ? 3 : deep_entry ? 2 : 1), e.id);
     for (const KnPart& p : e.parts) {
-      CHECK_MESSAGE(p.spoiler <= (deep || consort ? 3 : 1), e.id);
+      CHECK_MESSAGE(p.spoiler <= (deep ? 3 : 1), e.id);
       for (const KnVersion& v : p.versions) CHECK_MESSAGE(v.text.size() <= 300, e.id);
     }
   }
@@ -416,7 +415,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.carian.seluvis", "lore.figures.golden_lineage.marika",
                    "lore.figures.golden_lineage.godrick", "lore.figures.golden_lineage.godfrey",
                    "lore.figures.golden_lineage.godwyn", "lore.figures.golden_lineage.malenia",
-                   "lore.figures.golden_lineage.shardbearers", "lore.figures.golden_lineage.radagon", "lore.figures.golden_lineage.radagon_champion",
+                   "lore.figures.golden_lineage.shardbearers", "lore.figures.golden_lineage.morgott", "lore.figures.golden_lineage.radagon", "lore.figures.golden_lineage.radagon_champion",
                    "lore.figures.manor.tanith", "lore.figures.manor.rya", "lore.figures.manor.bernahl",
                    "lore.figures.manor.patches", "lore.figures.manor.diallos",
                    "lore.figures.redmane.radahn",

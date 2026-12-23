@@ -79,7 +79,7 @@ text    = "Gideon Ofnir leads the Roundtable Hold. He gathers word of every corn
 
   [[entry.part]]
   id      = "left"
-  when    = ["runes >= 2 && reached('roundtable') && world('capital_ashen')"]
+  when    = ["reached('roundtable') && world('capital_ashen')"]
   spoiler = 3
   topics  = ["gideon gone", "where gideon went"]
   text    = "Gideon Ofnir has gone from the Roundtable Hold."

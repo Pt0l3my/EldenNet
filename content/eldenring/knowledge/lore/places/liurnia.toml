@@ -39,13 +39,12 @@ text    = "North beyond Stormveil Castle lies Liurnia, a drowned lake country of
   topics  = ["cliff path", "pass the castle", "around the castle", "another way"]
   text    = "A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by."
 
-# B11: the north of the lake country, reviewed by Lore as the owner delegated (O194). Both open once the journey is
-# under way (one Great Rune held), or while the Tarnished stands in Liurnia (O198). Whose the manor is, and the towers
-# beyond it, are not here.
+# B11: the north of the lake country, reviewed by Lore as the owner delegated (O194). Both open. Whose the manor is,
+# and the towers beyond it, are not here.
 [[entry]]
 id      = "lore.places.liurnia.manor"
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["caria manor", "carian manor", "manor in the north"]
 see     = ["lore.places.liurnia.lake_country"]
 src     = ["lore-note:places.liurnia.manor"]
@@ -72,8 +71,8 @@ text    = "Caria Manor stands on the heights in the north-west of Liurnia."
 [[entry]]
 id      = "lore.places.liurnia.lift"
 audience = ["home:liurnia", "home:altus", "kind:learned~rumour"]
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["grand lift", "great lift", "dectus", "medallion"]
 see     = ["lore.places.liurnia.lake_country", "lore.places.altus.plateau"]
 src     = ["lore-note:places.liurnia.lift"]
@@ -84,13 +83,13 @@ review  = "B11-the-lands-further-on"
 text    = "At the northern end of Liurnia the Grand Lift of Dectus goes up to the Altus Plateau. It moves only for one who brings both halves of its medallion."
 
 # B16 (the lake country from within): the ground its own people stand on, reviewed by Lore as the owner delegated
-# (O194). All of it opens once the journey is under way (one Great Rune held), like B11's, or while the Tarnished
-# stands in Liurnia (O198); the lake's soldiers, its lobsters and the ways to the academy are filed here for that. What
-# befell the village under the cliffs, the mad village in the north-east and the sealed tower in the lake are not here.
+# (O194). All of it opens, like B11's, or while the Tarnished stands in Liurnia (O198); the lake's soldiers, its
+# lobsters and the ways to the academy are filed here for that. What befell the village under the cliffs, the mad
+# village in the north-east and the sealed tower in the lake are not here.
 [[entry]]
 id      = "lore.places.liurnia.shallows"
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["lake", "shallows", "wading", "drowned town", "crossing the lake"]
 see     = ["lore.places.liurnia.lake_country", "lore.beasts.shore_and_marsh.shallows"]
 src     = ["lore-note:places.liurnia.shallows"]
@@ -138,8 +137,8 @@ text    = "Liurnia's lake is shallow enough to wade or ride across almost anywhe
 
 [[entry]]
 id      = "lore.places.liurnia.highways"
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["highway", "east shore", "road north", "bellum highway", "road to the manor"]
 see     = ["lore.places.liurnia.lake_country", "lore.places.liurnia.lift", "lore.places.liurnia.manor"]
 src     = ["lore-note:places.liurnia.highways"]
@@ -187,8 +186,8 @@ text    = "A highway follows the east shore of Liurnia's lake north from the cli
 
 [[entry]]
 id      = "lore.places.liurnia.church_of_vows"
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["church of vows", "absolution", "atonement", "pastor"]
 see     = ["lore.places.liurnia.highways", "lore.history.age_of_the_tree.lake_wars"]
 src     = ["lore-note:places.liurnia.church_of_vows"]
@@ -205,8 +204,8 @@ text    = "The Church of Vows stands on the heights east of Liurnia's lake, and 
 
 [[entry]]
 id      = "lore.places.liurnia.albinauric_village"
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["village of the albinaurics", "albinauric village", "village under the cliffs"]
 see     = ["lore.peoples.albinaurics.made_folk"]
 src     = ["lore-note:places.liurnia.albinauric_village"]
@@ -216,20 +215,18 @@ drafted = "assisted"
 review  = "B16-the-lake-country-from-within"
 text    = "The Village of the Albinaurics lies under the cliffs at the south-west end of Liurnia's lake."
 
-  # B18: what befell it, told once the journey is well on. Level 2: who did it, and why, are level 3 and are not here.
+  # B18: what befell it. Who did it, and why, are level 3 and are not here.
   [[entry.part]]
   id      = "fate"
   audience = ["home:liurnia~rumour", "kind:learned~rumour"]
-  when    = ["runes >= 2 && reached('liurnia')"]
-  spoiler = 2
   topics  = ["village put to the sword", "slaughter", "what happened to the village"]
   text    = "The Village of the Albinaurics has been put to the sword, and almost none of its people are left."
 
 [[entry]]
 id      = "lore.places.liurnia.jarburg"
 audience = ["home:liurnia~rumour"]    # a hidden village: hearsay even to its own country (sheet P7)
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["jarburg", "village of jars", "jar village"]
 see     = ["lore.peoples.jars.living_jars"]
 src     = ["lore-note:places.liurnia.jarburg"]
@@ -244,8 +241,8 @@ text    = "Jarburg is a village of living jars, tucked under the cliffs on the e
 # name for it, which stands among the search words only; a second key, and where it lies, are not here.
 [[entry]]
 id      = "lore.places.liurnia.academy_ways"
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["bridge to the academy", "south gate", "east gate", "way into the academy"]
 see     = ["lore.places.raya_lucaria.academy", "lore.places.liurnia.shallows"]
 src     = ["lore-note:places.liurnia.academy_ways"]
@@ -268,8 +265,8 @@ text    = "Bridges reach the academy's rock from the south and from the east, an
 # B18: the towers behind the manor, as the map names them: where three of the eight first met at level 2 stand.
 [[entry]]
 id      = "lore.places.liurnia.three_sisters"
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["three sisters", "three towers", "towers behind the manor", "ranni's rise", "renna's rise", "seluvis's rise"]
 see     = ["lore.places.liurnia.manor"]
 src     = ["lore-note:places.liurnia.three_sisters"]
@@ -281,8 +278,8 @@ text    = "The Three Sisters are three towers on a high shelf of land behind Car
 
 [[entry]]
 id      = "lore.places.liurnia.frenzy_tower"
-when    = ["runes >= 1", "region('liurnia')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["frenzy-flaming tower", "frenzy tower", "burning tower", "tower with a yellow light"]
 see     = ["lore.places.liurnia.lift", "lore.powers.frenzy.yellow_madness"]
 src     = ["lore-note:places.liurnia.frenzy_tower"]

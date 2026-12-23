@@ -1,7 +1,8 @@
-# The library: powers / sorcery (proposal 0006 §3; B6, what everyone knows). Our own words, written from the research
-# note docs/authoring/lore/powers/sorcery.md and never from the game's text. The two arts as anyone tells them apart;
-# everything here is spoiler 0, but for B27's first masters (spoiler 2). The academy seen from afar is places/liurnia's.
-# Reviewed by the owner on 2026-12-04 (docs/lore/reviews/B6-basics.md; PL12), and since by Lore, as the owner delegated.
+# The library: powers / sorcery (proposal 0006 §3; B6, what everyone knows). Our own words, written from the
+# research note docs/authoring/lore/powers/sorcery.md and never from the game's text. The two arts as anyone tells
+# them apart; The academy seen from afar is places/liurnia's. Reviewed by the owner on 2026-12-04
+# (docs/lore/reviews/B6-basics.md; PL12), and since by Lore, as the owner delegated. Since B46 what is past, or
+# simply so, waits on nothing: its audience says who knows it.
 schema = 1
 
 [[entry]]
@@ -45,13 +46,13 @@ text    = "Sorceries and incantations are learned from those who teach them, for
   topics  = ["scroll", "prayerbook", "prayer book", "old writings"]
   text    = "A teacher who is brought an old scroll or prayer book can teach what is written in it."
 
-# B27: the academy's first masters. Level 2 (two Great Runes and Gelmir reached): who they are and where they sit is
-# not here, and the entry names no one who would tell more, since that is hers to tell at her own stage.
+# B27: the academy's first masters. Who they are and where they sit is not here, and the entry names no one who
+# would tell more, since that is hers to tell at her own stage.
 [[entry]]
 id      = "lore.powers.sorcery.first_masters"
 audience = ["home:raya_lucaria", "kind:sorcery~rumour", "kind:learned~rumour"]
-when    = ["runes >= 2 && reached('gelmir')"]
-spoiler = 2
+when    = ["true"]
+spoiler = 0
 topics  = ["source of sorcery", "source of all sorcery", "old masters", "masters of the academy", "primeval current", "primeval sorcerer", "azur", "lusat"]
 see     = ["lore.powers.sorcery.glintstone"]
 src     = ["lore-note:powers.sorcery.first_masters"]
@@ -66,8 +67,8 @@ inside  = "Your two old masters, Azur and Lusat, went looking among the stars fo
 [[entry]]
 id      = "lore.powers.sorcery.cast_out"
 audience = ["home:raya_lucaria", "kind:sorcery~rumour", "kind:learned~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["masters put out", "cast out of the academy", "old masters", "masters of the academy"]
 see     = ["lore.peoples.sorcerers.academy_folk"]
 src     = ["lore-note:powers.sorcery.cast_out"]

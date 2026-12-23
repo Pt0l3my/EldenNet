@@ -6,7 +6,7 @@
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== henricus @ fresh
+== henricus @ after_godrick
 known topic fact s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
 known topic fact s0 text lore.beasts.the_dead.risen
@@ -63,6 +63,9 @@ known topic fact s0 text lore.figures.as_found.kenneth
 known topic fact s0 text lore.figures.as_found.patches
     A bald man with a spear and a shield has been met in Murkwater Cave. He robs those who come in, and begs and
     bargains when he loses.
+known topic fact s0 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -80,6 +83,9 @@ known topic fact s0 text lore.peoples.giants.trolls
     carriages.
 known topic fact s0 text lore.peoples.giants.trolls#wild
     Trolls that serve no one wander the hills and the high country, and are best seen from far off.
+known topic fact s0 text lore.peoples.giants.trolls#side
+    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
+    hosts since.
 known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
@@ -100,6 +106,8 @@ known topic fact s0 text lore.places.limgrave.east_woods
     A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
 known topic fact s0 text lore.places.limgrave.east_woods#beasts
     Bears live in the Mistwood, and worse.
+known topic fact s0 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
 known topic fact s0 text lore.places.limgrave.church
     The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
 known topic fact s0 text lore.places.limgrave.church#anvil
@@ -177,6 +185,8 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     A teacher who is brought an old scroll or prayer book can teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+known topic fact s0 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#miners
@@ -229,31 +239,94 @@ known topic rumour s0 text lore.figures.as_found.bernahl
 known topic rumour s0 text lore.figures.as_found.roderika
     A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the
     castle.
+known topic rumour s0 text lore.figures.as_found.tanith
+    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
+    silent knight beside her.
+known topic rumour s0 text lore.figures.golden_lineage.malenia
+    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
+known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
+    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
+known topic rumour s0 v1 lore.figures.redmane.radahn#general
+    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
+known topic rumour s0 text lore.figures.redmane.radahn#horse
+    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
+    horse he rode.
+known topic rumour s0 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
+known topic rumour s0 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
+known topic rumour s0 text lore.peoples.invaders.bloody_fingers
+    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
+known topic rumour s0 text lore.peoples.invaders.bloody_fingers#hunters
+    There are those who hunt the bloody fingers in turn.
+known topic rumour s0 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
     Living jars seek out battle, and honour great warriors.
+known topic rumour s0 text lore.peoples.jars.living_jars#filled
+    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
+known topic rumour s0 text lore.peoples.jars.living_jars#poachers
+    Poachers break living jars for what is inside them.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
     What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
 known topic rumour s0 text lore.places.caelid.rot_country#fire
     Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
+known topic rumour s0 text lore.places.caelid.swamp
+    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
+known topic rumour s0 text lore.places.caelid.swamp#sages
+    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
+    among the stones.
+known topic rumour s0 text lore.places.caelid.sellia
+    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
+    to answer to a riddle.
+known topic rumour s0 text lore.places.caelid.sellia#church
+    The Church of the Plague stands on the heights behind Sellia.
+known topic rumour s0 text lore.places.caelid.highway
+    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
+    Greatbridge.
+known topic rumour s0 text lore.places.caelid.highway#church
+    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
+known topic rumour s0 text lore.places.caelid.highway#fort
+    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
+known topic rumour s0 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
+known topic rumour s0 text lore.places.caelid.redmane_castle
+    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
+    hold it.
+known topic rumour s0 text lore.places.caelid.redmane_castle#host
+    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
+    his battle there.
+known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
+    There is talk among warriors of a festival of arms at Redmane Castle.
+known topic rumour s0 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
+known topic rumour s0 text lore.places.caelid.cathedral
+    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
+known topic rumour s0 text lore.places.caelid.arena
+    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 known topic rumour s0 text lore.places.limgrave.roads#dragon
     A dragon is said to hunt over Agheel Lake.
 known topic rumour s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
-known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
-known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
+known topic rumour s1 v1 lore.places.limgrave.castle#lord
+    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
+known topic rumour s1 v1 lore.places.limgrave.castle#warden
+    The horned warden who barred the bridge to Stormveil Castle is gone from it.
 known topic rumour s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic rumour s0 text lore.places.roundtable.hold#peace
     No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
 known topic rumour s0 text lore.places.roundtable.hold#folk
     Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic rumour s0 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
 known topic rumour s0 text lore.places.stormhill.hill
     North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
 known topic rumour s0 text lore.places.stormhill.hill#shack
@@ -284,964 +357,141 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
     The misbegotten servants of Castle Morne have risen against their masters, and hold it.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     On the cliffs at the north end of the Weeping Peninsula stands the Church of Pilgrimage, open to the rain.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#ailing
+    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
     The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison.
-
-== henricus @ after_godrick
-= as @ fresh
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.figures.as_found.blaidd
-    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
-    no traveller harm.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
-    silent knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic rumour s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic rumour s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic rumour s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic rumour s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic rumour s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic rumour s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic rumour s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic rumour s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.powers.crucible.knights
+known topic rumour s0 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
+known topic rumour s0 text lore.powers.crucible.knights#lord
     In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
+known topic rumour s0 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
+known topic rumour s0 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
 
 == henricus @ after_mohg
-= as @ fresh
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.figures.as_found.blaidd
-    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
-    no traveller harm.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
+= as @ after_godrick
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
-    silent knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic rumour s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic rumour s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic rumour s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic rumour s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic rumour s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic rumour s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic rumour s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic rumour s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == henricus @ after_morgott
-= as @ fresh
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.figures.as_found.blaidd
-    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
-    no traveller harm.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
+= as @ after_godrick
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
-    silent knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic rumour s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic rumour s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic rumour s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic rumour s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic rumour s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic rumour s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic rumour s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic rumour s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == henricus @ after_radahn
-= as @ fresh
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.figures.as_found.blaidd
-    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
-    no traveller harm.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
+= as @ after_godrick
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
-    silent knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic rumour s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic rumour s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic rumour s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic rumour s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic rumour s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic rumour s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic rumour s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic rumour s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == henricus @ after_rykard
-= as @ fresh
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.figures.as_found.blaidd
-    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
-    no traveller harm.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
-    silent knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic rumour s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic rumour s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic rumour s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic rumour s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic rumour s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic rumour s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic rumour s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic rumour s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
+= as @ after_godrick
 
 == henricus @ ashen
-= as @ fresh
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.figures.as_found.blaidd
-    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
-    no traveller harm.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
-    silent knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic rumour s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic rumour s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic rumour s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic rumour s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic rumour s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic rumour s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic rumour s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic rumour s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == henricus @ capital_reached
-= as @ fresh
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.figures.as_found.blaidd
-    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
-    no traveller harm.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
-    silent knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic rumour s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic rumour s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic rumour s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic rumour s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic rumour s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic rumour s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic rumour s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic rumour s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
+= as @ after_godrick
 
 == henricus @ erdtree_burned
-= as @ fresh
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.figures.as_found.blaidd
-    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
-    no traveller harm.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
+- known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
-    silent knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
-    Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s2 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic rumour s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic rumour s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic rumour s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic rumour s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic rumour s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic rumour s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic rumour s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic rumour s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == henricus @ festival
-= as @ fresh
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.figures.as_found.blaidd
-    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
-    no traveller harm.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
-    silent knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic rumour s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic rumour s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic rumour s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic rumour s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic rumour s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic rumour s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic rumour s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic rumour s2 v0 lore.places.caelid.redmane_castle#festival
+= as @ after_godrick
+- known topic rumour s0 v0 lore.places.caelid.redmane_castle#festival
++ known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic rumour s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
+
+== henricus @ fresh
+= as @ after_godrick
+- known topic rumour s1 v1 lore.places.limgrave.castle#lord
+- known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
++ known topic rumour s0 v0 lore.places.limgrave.castle#warden
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
 
 == henricus @ lake_no_rune
-= as @ fresh
+= as @ after_godrick
+- known topic rumour s1 v1 lore.places.limgrave.castle#lord
+- known topic rumour s1 v1 lore.places.limgrave.castle#warden
++ known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
++ known topic rumour s0 v0 lore.places.limgrave.castle#warden
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
 
 == henricus @ two_runes
-= as @ fresh
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.figures.as_found.blaidd
-    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
-    no traveller harm.
-+ known topic fact s1 text lore.peoples.giants.trolls#side
-    The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
-    hosts since.
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.as_found.tanith
-    The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to each, with a
-    silent knight beside her.
-+ known topic rumour s1 text lore.figures.golden_lineage.malenia
-    Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 v1 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
-+ known topic rumour s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
-+ known topic rumour s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#filled
-    A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
-+ known topic rumour s1 text lore.peoples.jars.living_jars#poachers
-    Poachers break living jars for what is inside them.
-+ known topic rumour s1 text lore.places.caelid.swamp
-    The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
-+ known topic rumour s1 text lore.places.caelid.swamp#sages
-    The Street of Sages Ruins lie in the north-west of the Swamp of Aeonia. No sages are left there, and poison blooms
-    among the stones.
-+ known topic rumour s1 text lore.places.caelid.sellia
-    Sellia, Town of Sorcery, stands on the east side of Caelid's swamp. Its inner ways are sealed, and the seal is said
-    to answer to a riddle.
-+ known topic rumour s1 text lore.places.caelid.sellia#church
-    The Church of the Plague stands on the heights behind Sellia.
-+ known topic rumour s1 text lore.places.caelid.highway
-    A highway runs east through the south of Caelid, along the southern edge of its great swamp, to the Impassable
-    Greatbridge.
-+ known topic rumour s1 text lore.places.caelid.highway#church
-    The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
-+ known topic rumour s1 text lore.places.caelid.highway#fort
-    Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
-+ known topic rumour s1 text lore.places.caelid.highway#tunnel
-    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
-    only from within.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle
-    Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
-    hold it.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#host
-    The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
-    his battle there.
-+ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
-    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
-+ known topic rumour s1 text lore.places.caelid.cathedral
-    The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
-+ known topic rumour s1 text lore.places.caelid.arena
-    Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#lord
-    Stormveil Castle's lord of the old golden line is dead, and the road north through it lies open.
-+ known topic rumour s1 v1 lore.places.limgrave.castle#warden
-    The horned warden who barred the bridge to Stormveil Castle is gone from it.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
-    North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
-+ known topic rumour s1 text lore.powers.crucible.knights
-    Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
-+ known topic rumour s1 text lore.powers.crucible.knights#lord
-    In their day the Crucible knights served Godfrey, the first Elden Lord.
-+ known topic rumour s1 text lore.powers.dragons.ancient
-    The ancient dragons were scaled in stone and fought with red lightning.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
+= as @ after_godrick

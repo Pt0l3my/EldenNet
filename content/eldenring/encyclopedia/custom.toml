@@ -41,7 +41,7 @@ title = "The oracle envoys"
 themes = ["faith"]
 entries = ["lore.customs.faith.pipers", "lore.customs.faith.oracle_envoys"]
 see = ["custom.saint_trina", "place.leyndell_the_royal_capital"]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "custom.evergaols"

@@ -82,8 +82,8 @@ text    = "A noblewoman has been seen sitting alone in the Stormhill Shack, grie
 id      = "lore.figures.as_found.blaidd"
 about   = "blaidd"
 audience = ["home:limgrave", "kind:trader", "kind:traveller~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["blaidd", "half-wolf", "wolf's head", "wolf-headed", "man in the mistwood"]
 see     = ["lore.places.limgrave.east_woods"]
 src     = ["lore-note:figures.as_found.blaidd"]
@@ -97,8 +97,8 @@ text    = "A tall warrior with the head of a wolf has been seen at the old ruins
 id      = "lore.figures.as_found.jerren"
 about   = "jerren"
 audience = ["home:caelid", "kind:soldier~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["jerren", "old swordsman", "who speaks for the castle"]
 see     = ["lore.places.caelid.redmane_castle"]
 src     = ["lore-note:figures.as_found.jerren"]
@@ -112,8 +112,8 @@ text    = "An old swordsman of the Redmanes, loud and blunt, has long spoken for
 id      = "lore.figures.as_found.iji"
 about   = "iji"
 audience = ["home:liurnia", "kind:trader~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["iji", "old smith", "troll smith", "smith by the road"]
 see     = ["lore.places.liurnia.manor"]
 src     = ["lore-note:figures.as_found.iji"]
@@ -127,8 +127,8 @@ text    = "An old troll smith has long sat at an anvil by the road to Caria Mano
 id      = "lore.figures.as_found.seluvis"
 about   = "seluvis"
 audience = ["kind:sorcery~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["seluvis", "preceptor", "sorcerer in the tower"]
 see     = ["lore.places.liurnia.three_sisters"]
 src     = ["lore-note:figures.as_found.seluvis"]
@@ -142,8 +142,8 @@ text    = "A preceptor in sorcery has long kept one of the three towers behind C
 id      = "lore.figures.as_found.rya"
 about   = "rya"
 audience = ["home:liurnia", "kind:traveller~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["rya", "shy girl", "girl on the lake"]
 see     = ["lore.places.liurnia.shallows"]
 src     = ["lore-note:figures.as_found.rya"]
@@ -157,8 +157,8 @@ text    = "A shy, kind girl has been seen standing alone out on Liurnia's lake, 
 id      = "lore.figures.as_found.tanith"
 about   = "tanith"
 audience = ["kind:tarnished~rumour", "home:altus~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["tanith", "lady of the manor", "lady of volcano manor"]
 see     = ["lore.places.volcano_manor.house"]
 src     = ["lore-note:figures.as_found.tanith"]

@@ -40,8 +40,8 @@ text    = "Saint Trina is spoken of as a giver of sleep, with clerics of the sai
 [[entry]]
 id      = "lore.customs.faith.oracle_envoys"
 audience = ["home:leyndell", "kind:learned~rumour"]
-when    = ["runes >= 2 && reached('leyndell')"]
-spoiler = 2
+when    = ["true"]
+spoiler = 0
 topics  = ["oracle envoy", "envoys", "pipers", "trumpets", "horn players", "wrapped heads"]
 src     = ["lore-note:customs.faith.oracle_envoys"]
 content = "base"
@@ -53,8 +53,8 @@ text    = "Small figures with wrapped heads have been seen in the capital, playi
 [[entry]]
 id      = "lore.customs.faith.pipers"
 audience = ["kind:learned~rumour", "kind:faithful~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["pipers", "sign of a new age", "new god", "oracle envoy"]
 src     = ["lore-note:customs.faith.pipers"]
 content = "base"

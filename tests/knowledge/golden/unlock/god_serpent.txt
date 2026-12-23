@@ -6,7 +6,10 @@
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== god_serpent @ fresh
+== god_serpent @ after_godrick
+known topic fact s0 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs
@@ -42,6 +45,13 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.places.gelmir.mountain#war
+    In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
+    fighting of that war.
+known topic fact s0 text lore.places.volcano_manor.house
+    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+known topic fact s0 v0 lore.places.volcano_manor.house#lord
+    The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -71,116 +81,41 @@ known topic rumour s0 text lore.powers.grace.guidance#rest
 known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 
-== god_serpent @ after_godrick
-= as @ fresh
-+ known topic fact s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic fact s1 text lore.places.volcano_manor.house
-    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
-
 == god_serpent @ after_mohg
-= as @ fresh
-+ known topic fact s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic fact s2 text lore.places.gelmir.mountain#war
-    In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
-    fighting of that war.
-+ known topic fact s1 text lore.places.volcano_manor.house
-    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
-+ known topic fact s2 v0 lore.places.volcano_manor.house#lord
-    The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
+= as @ after_godrick
 
 == god_serpent @ after_morgott
-= as @ fresh
-+ known topic fact s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic fact s2 text lore.places.gelmir.mountain#war
-    In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
-    fighting of that war.
-+ known topic fact s1 text lore.places.volcano_manor.house
-    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
-+ known topic fact s2 v0 lore.places.volcano_manor.house#lord
-    The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
+= as @ after_godrick
 
 == god_serpent @ after_radahn
-= as @ fresh
-+ known topic fact s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic fact s1 text lore.places.volcano_manor.house
-    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+= as @ after_godrick
 
 == god_serpent @ after_rykard
-= as @ fresh
-+ known topic fact s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic fact s2 text lore.places.gelmir.mountain#war
-    In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
-    fighting of that war.
-+ known topic fact s1 text lore.places.volcano_manor.house
-    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
-+ known topic fact s2 v0 lore.places.volcano_manor.house#lord
-    The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
+= as @ after_godrick
 
 == god_serpent @ ashen
-= as @ fresh
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-+ known topic fact s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic fact s2 text lore.places.gelmir.mountain#war
-    In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
-    fighting of that war.
-+ known topic fact s1 text lore.places.volcano_manor.house
-    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
-+ known topic fact s2 v0 lore.places.volcano_manor.house#lord
-    The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 
 == god_serpent @ capital_reached
-= as @ fresh
-+ known topic fact s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic fact s1 text lore.places.volcano_manor.house
-    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+= as @ after_godrick
 
 == god_serpent @ erdtree_burned
-= as @ fresh
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-+ known topic fact s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic fact s2 text lore.places.gelmir.mountain#war
-    In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
-    fighting of that war.
-+ known topic fact s1 text lore.places.volcano_manor.house
-    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
-+ known topic fact s2 v0 lore.places.volcano_manor.house#lord
-    The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 
 == god_serpent @ festival
-= as @ fresh
-+ known topic fact s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic fact s1 text lore.places.volcano_manor.house
-    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+= as @ after_godrick
+
+== god_serpent @ fresh
+= as @ after_godrick
 
 == god_serpent @ lake_no_rune
-= as @ fresh
+= as @ after_godrick
 
 == god_serpent @ two_runes
-= as @ fresh
-+ known topic fact s1 text lore.beasts.horrors.iron_women
-    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
-    man up inside them.
-+ known topic fact s1 text lore.places.volcano_manor.house
-    Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
+= as @ after_godrick

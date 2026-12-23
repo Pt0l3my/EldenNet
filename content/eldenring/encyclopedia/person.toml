@@ -109,7 +109,7 @@ see = [
   "person.shardbearers", "person.radahn", "event.battle_of_caelid", "place.caelid", "place.redmane_castle",
   "power.scarlet_rot",
 ]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "person.shardbearers"
@@ -133,7 +133,7 @@ title = "Radagon"
 themes = ["rule", "faith"]
 entries = ["lore.figures.golden_lineage.radagon_champion", "lore.figures.golden_lineage.radagon"]
 see = ["person.rennala", "person.queen_marika", "person.godfrey", "power.golden_order", "power.elden_ring"]
-opens = "shut"
+opens = "start"
 
 [[record]]
 id = "person.tanith"
@@ -151,7 +151,7 @@ title = "Rya"
 themes = ["outcasts"]
 entries = ["lore.figures.as_found.rya", "lore.figures.manor.rya"]
 see = ["place.volcano_manor"]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "person.bernahl"
@@ -1055,7 +1055,8 @@ title = "Morgott"
 themes = ["rule"]
 regions = ["leyndell"]
 see = ["place.leyndell_the_royal_capital", "person.shardbearers"]
-opens = "shut"
+entries = ["lore.figures.golden_lineage.morgott"]
+opens = "part"
 
   [[record.profile]]
   id = "morgott"

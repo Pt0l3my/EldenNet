@@ -1,15 +1,14 @@
-# The library: places / gelmir (proposal 0006 §3; B11, the lands further on). Our own words, written from the research
-# note docs/authoring/lore/places/gelmir.md and never from the game's text. Places are named as the map names them
-# (O191). Everything here is spoiler 1 and waits until the journey is under way (one Great Rune held). Whose war it was,
-# and the house on the mountain, are spoiler 2 and are not here. Reviewed by Lore, as the owner delegated (O194).
+# The library: places / gelmir (proposal 0006 §3; B11, the lands further on). Our own words, written from the
+# research note docs/authoring/lore/places/gelmir.md and never from the game's text. Places are named as the map
+# names them (O191). Reviewed by Lore, as the owner delegated (O194). Since B46 what is past, or simply so, waits on
+# nothing: its audience says who knows it.
 schema = 1
 
-# Told once the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.places.gelmir.mountain"
 subjects = ["boss:rykard", "w:manor_lord_fallen"]
-when    = ["runes >= 1", "region('gelmir')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["gelmir", "burnt mountain", "volcano"]
 see     = ["lore.places.altus.plateau"]
 src     = ["lore-note:places.gelmir.mountain"]
@@ -19,12 +18,10 @@ drafted = "assisted"
 review  = "B11-the-lands-further-on"
 text    = "Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war."
 
-  # B19: whose war it was, once the journey is well on. Level 2.
+  # B19: whose war it was.
   [[entry.part]]
   id      = "war"
   audience = ["home:gelmir", "home:volcano_manor", "home:altus~rumour", "kind:soldier~rumour", "kind:learned~rumour"]
-  when    = ["runes >= 2 && reached('gelmir')"]
-  spoiler = 2
   topics  = ["war on the mountain", "whose war", "war on the manor"]
   lexicon = ["Volcano", "Manor"]
   text    = "In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst fighting of that war."
@@ -36,8 +33,8 @@ text    = "Mount Gelmir is a burnt mountain west of the Altus Plateau, its slope
 
 [[entry]]
 id      = "lore.places.gelmir.fort_laiedd"
-when    = ["runes >= 1", "region('gelmir')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["fort laiedd", "laiedd"]
 see     = ["lore.places.gelmir.mountain"]
 src     = ["lore-note:places.gelmir.fort_laiedd"]
@@ -49,8 +46,8 @@ text    = "Fire monks took Fort Laiedd, on the western edge of Mount Gelmir, and
 
 [[entry]]
 id      = "lore.places.gelmir.hermit_village"
-when    = ["runes >= 1", "region('gelmir')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["hermit village", "hermits"]
 see     = ["lore.places.gelmir.mountain"]
 src     = ["lore-note:places.gelmir.hermit_village"]

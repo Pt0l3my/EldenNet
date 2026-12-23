@@ -127,7 +127,7 @@ title = "The walking mausoleums"
 themes = ["death"]
 entries = ["lore.things.wayside.walking_tombs"]
 see = ["custom.burial_and_the_catacombs", "person.shardbearers"]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "thing.spirit_springs"

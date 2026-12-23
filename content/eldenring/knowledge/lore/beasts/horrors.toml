@@ -35,8 +35,8 @@ text    = "On some nights a Deathbird walks the lonely places, a huge, wasted bi
 [[entry]]
 id      = "lore.beasts.horrors.iron_women"
 audience = ["home:raya_lucaria", "home:gelmir", "home:volcano_manor", "home:liurnia~rumour", "kind:soldier~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["iron maiden", "iron virgin", "iron woman", "abductor"]
 src     = ["lore-note:beasts.horrors.iron_women"]
 content = "base"
@@ -61,8 +61,8 @@ text    = "Not every fallen star is dead stone. Some are beasts, four-legged and
 [[entry]]
 id      = "lore.beasts.horrors.stone_gargoyles"
 audience = ["home:leyndell", "home:altus~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["gargoyle", "living statue"]
 src     = ["lore-note:beasts.horrors.stone_gargoyles"]
 content = "base"
@@ -84,12 +84,12 @@ drafted = "assisted"
 review  = "B39-what-walks-by-night"
 text    = "Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in sores."
 
-# Of the plateau, so it opens once the journey is under way.
+# Of the plateau, so it opens.
 [[entry]]
 id      = "lore.beasts.horrors.worm_faces"
 audience = ["home:altus", "home:leyndell~rumour", "kind:death_wise~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["wormface", "worm face", "worms for a face", "cloaked thing"]
 src     = ["lore-note:beasts.horrors.worm_faces"]
 lexicon = ["Altus", "Plateau"]

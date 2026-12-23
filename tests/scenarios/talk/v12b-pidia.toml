@@ -34,7 +34,7 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["high storeroom of Caria Manor"]
+prompt_has = ["This is Caria Manor"]
 
 [[step]]
 do = "esc"

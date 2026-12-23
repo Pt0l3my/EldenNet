@@ -136,7 +136,7 @@ themes = ["death", "faith"]
 regions = ["dragonbarrow"]
 entries = ["lore.places.dragonbarrow.sanctum"]
 see = ["place.dragonbarrow", "power.deathroot", "person.gurranq"]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "place.crumbling_farum_azula"
@@ -159,7 +159,7 @@ see = [
   "person.shardbearers", "event.shattering", "place.altus_plateau", "place.fort_laiedd", "place.hermit_village",
   "place.volcano_manor", "material.stones_of_gas_and_acid", "person.azur", "person.ghiza",
 ]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "place.fort_laiedd"
@@ -458,7 +458,7 @@ themes = ["outcasts"]
 regions = ["liurnia"]
 entries = ["lore.places.liurnia.albinauric_village"]
 see = ["person.albus", "people.albinaurics", "place.liurnia_of_the_lakes", "person.latenna"]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "place.jarburg"
@@ -513,7 +513,7 @@ see = [
   "person.arghanthy", "person.aureliette", "person.fire_giant", "person.juno_hoslow", "person.niall",
   "beast.borealis",
 ]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "place.consecrated_snowfield"
@@ -597,7 +597,7 @@ see = [
   "people.people_of_the_night", "place.murkwater_gorge", "power.erdtree", "material.healing_herbs",
   "material.mushrooms", "material.stones_of_gas_and_acid", "person.devin", "beast.astel", "beast.regal_ancestor",
 ]
-opens = "part"
+opens = "start"
 
 [[record]]
 id = "place.palace_of_blood"

@@ -60,7 +60,7 @@ beside = "Keeps between a friend and the worst of it. Cheers a good stroke, whoe
 when = "flag('story.festival_on') && !boss('radahn') && region('caelid')"
 spoiler = 2
 lexicon = ["Redmane", "Castle"]
-text = "You wait among the fighters at Redmane Castle, where the festival is held."
+text = "This is Redmane Castle, and the festival is held here. You wait among the fighters for it to begin."
 
 [[knows_when]]                      # the festival, while it is on
 when = "flag('story.festival_on') && !boss('radahn')"

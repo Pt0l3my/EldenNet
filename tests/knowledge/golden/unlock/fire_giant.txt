@@ -6,7 +6,7 @@
 # A line marked ~ is a unit only what the NPC remembers of the Tarnished opens (proposal 0008): it is
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
-== fire_giant @ fresh
+== fire_giant @ after_godrick
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs
@@ -42,6 +42,20 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.giants.trolls#snow_knights
+    The giants had older enemies than the Erdtree: knights of the snows, who were honoured as heroes of the giants' war.
+known topic fact s0 text lore.places.mountaintops.snows
+    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
+known topic fact s0 text lore.places.mountaintops.snows#forge
+    On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the
+    flame.
+known topic fact s0 text lore.places.mountaintops.snows#lake
+    A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge.
+known topic fact s0 text lore.places.mountaintops.snows#castle
+    Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
+known topic fact s0 text lore.places.mountaintops.snows#zamor
+    From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
+    hold it yet.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -71,85 +85,41 @@ known topic rumour s0 text lore.powers.grace.guidance#rest
 known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 
-== fire_giant @ after_godrick
-= as @ fresh
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
-
 == fire_giant @ after_mohg
-= as @ fresh
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
+= as @ after_godrick
 
 == fire_giant @ after_morgott
-= as @ fresh
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
+= as @ after_godrick
 
 == fire_giant @ after_radahn
-= as @ fresh
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
+= as @ after_godrick
 
 == fire_giant @ after_rykard
-= as @ fresh
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
+= as @ after_godrick
 
 == fire_giant @ ashen
-= as @ fresh
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-+ known topic fact s2 text lore.peoples.giants.trolls#snow_knights
-    The giants had older enemies than the Erdtree: knights of the snows, who were honoured as heroes of the giants' war.
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
-+ known topic fact s2 text lore.places.mountaintops.snows#forge
-    On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the
-    flame.
-+ known topic fact s2 text lore.places.mountaintops.snows#lake
-    A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge.
-+ known topic fact s2 text lore.places.mountaintops.snows#castle
-    Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
-+ known topic fact s2 text lore.places.mountaintops.snows#zamor
-    From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
-    hold it yet.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 
 == fire_giant @ capital_reached
-= as @ fresh
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
+= as @ after_godrick
 
 == fire_giant @ erdtree_burned
-= as @ fresh
+= as @ after_godrick
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-+ known topic fact s2 text lore.peoples.giants.trolls#snow_knights
-    The giants had older enemies than the Erdtree: knights of the snows, who were honoured as heroes of the giants' war.
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
-+ known topic fact s2 text lore.places.mountaintops.snows#forge
-    On Flame Peak, high on the Mountaintops, stands the Forge of the Giants, where the last of the giants kept the
-    flame.
-+ known topic fact s2 text lore.places.mountaintops.snows#lake
-    A great lake on the Mountaintops lies frozen from shore to shore, and the First Church of Marika stands at its edge.
-+ known topic fact s2 text lore.places.mountaintops.snows#castle
-    Castle Sol stands in the north of the Mountaintops; great chains serve that country as bridges.
-+ known topic fact s2 text lore.places.mountaintops.snows#zamor
-    From the Grand Lift of Rold the way onto the Mountaintops leads through Zamor, an old town in ruins, and its knights
-    hold it yet.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 
 == fire_giant @ festival
-= as @ fresh
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
+= as @ after_godrick
+
+== fire_giant @ fresh
+= as @ after_godrick
 
 == fire_giant @ lake_no_rune
-= as @ fresh
+= as @ after_godrick
 
 == fire_giant @ two_runes
-= as @ fresh
-+ known topic fact s1 text lore.places.mountaintops.snows
-    The Mountaintops of the Giants are the snowbound north-east corner of the land, the giants' old country.
+= as @ after_godrick
