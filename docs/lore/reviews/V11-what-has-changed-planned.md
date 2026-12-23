@@ -147,7 +147,8 @@ general 6, the great tree 2 (one of the two a borderline mark, counted against i
   and can be seen from nearly every road." The sentence is now a part of the entry (`at_the_capital`), since only a
   part can have versions.
 - **Both hang on the deed's own flag and not on the news.** Some never hear of a thing that has happened: at the
-  burning, 63 of the 125 who hold the tree's line have no sky over them or hear nothing. By the news alone they
+  burning, 63 of the 125 who hold the tree's line get no news of
+  it, many for want of a sky over them. By the news alone they
   would call the burning tree whole. By the flag, they fall back on the old open words, which are true either way.
 - `redmane.radahn` now says whom it is about, so that Radahn is no longer given it himself.
 - "sky so red" and "sky is red" find Caelid's line, and the burning tree's once it burns.
