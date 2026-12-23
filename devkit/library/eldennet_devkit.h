@@ -2,8 +2,9 @@
  * player's PC and for nothing else (EldenNet O75 and O79; DataPiler DP39 and its design 0003).
  *
  *   It hands over what a reader made of a file: a text by its table and its number, the numbers of what stands in a
- *   map, or a map tile's pixels. It never hands over a file, takes no path within the archives and lists none. What
- *   it hands over is the game's: it is for the player's own PC, and the caller's own rules keep it there.
+ *   map, a map tile's pixels, or how high the ground lies. It never hands over a file, takes no path within the
+ *   archives and lists none. What it hands over is the game's: it is for the player's own PC, and the caller's own rules
+ *   keep it there.
  *   It reads the player's install alone and changes nothing. The archives' keys are found in the player's own
  *   executable at each en_dk_open, stay in memory and are never handed over. The Oodle library is the one in the
  *   game's folder.
@@ -19,7 +20,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 4u
+#define EN_DK_ABI 6u
 
 #ifdef __cplusplus
 extern "C" {
@@ -126,6 +127,69 @@ typedef struct en_dk_picture {
   uint32_t seen;          /* pixels written that aren't wholly see-through; 0 for a tile with nothing to draw */
 } en_dk_picture;
 
+/* What came of the models a stretch of ground is made of. */
+typedef struct en_dk_pieces {
+  uint32_t maps;           /* placement files read */
+  uint32_t maps_refused;   /* there, and not readable */
+  uint32_t pieces;         /* models read */
+  uint32_t pieces_refused;
+  uint32_t meshes_refused; /* parts of the models read */
+  uint32_t placed;         /* times that a model is put somewhere */
+  uint32_t left_out;       /* of them, those turned: they are left out */
+  uint32_t why;            /* the first refusal's EN_DK_ number, EN_DK_OK for none */
+} en_dk_pieces;
+
+enum { EN_DK_HEIGHT_TILES = 41 };        /* of a sheet, across and down */
+enum { EN_DK_HEIGHT_NO_GROUND = -32767 };
+enum { EN_DK_PUTS_MAX = 64 };
+
+/* A map outside the open world, by its four numbers written as one, and where its origin lies in the open world of the
+ * sheet it is put on, in metres: what the game's own conversion makes of it, which the caller works out. */
+typedef struct en_dk_put {
+  double x, y, z;
+  uint32_t map;
+  uint32_t unused;
+} en_dk_put;
+
+typedef struct en_dk_land {
+  uint32_t side;         /* samples across, and down, at the level asked for */
+  uint32_t bytes;        /* 2 for each */
+  uint32_t from_squares; /* samples of level 0 with ground of the 1 km squares' own models */
+  uint32_t from_afar;    /* and with the far view's, where those have none */
+  uint32_t from_maps;    /* and with the ground of the maps put on it, where that is the highest */
+  uint32_t slabs;        /* level pieces taken away that meet no ground round them: squares of sea nobody sees */
+  uint32_t slab_samples;
+  uint32_t cut_short;    /* 1 when there were more triangles than are taken */
+  uint32_t area;         /* the open world that the sheet shows, 60 or 61 */
+  int32_t west, north;   /* the world's metres at the sheet's west and north edges, where its first sample lies */
+  en_dk_pieces squares, afar;
+} en_dk_land;
+
+/* What the 65 by 65 samples of one tile of level 0 are made of; the edges are shared with the tiles beside it. */
+typedef struct en_dk_tile_ground {
+  uint32_t squares, afar, maps, none;
+} en_dk_tile_ground;
+
+/* A cell of 2 m that someone gets to on foot, in the map's own frame: cell 0 begins at its origin. */
+typedef struct en_dk_cell {
+  int16_t row, column; /* northward, and eastward */
+  float height;        /* metres */
+} en_dk_cell;
+
+typedef struct en_dk_cave {
+  uint32_t cells;             /* there are */
+  uint32_t seeds;             /* characters that stand somewhere in the map */
+  uint32_t standing;          /* of them, those with a floor under them */
+  uint32_t on_top;            /* of these, those whose own floor is their cell's */
+  uint32_t other_way;         /* those with a surface under them that faces the other way */
+  uint32_t against_the_clock; /* 1 when a floor's corners go round against the clock, seen from above */
+  uint32_t layers, reached;   /* floors of a cell, one above the other; and those someone gets to */
+  uint32_t backdrops, coarse; /* models left out: kilometres of rock, and what is only seen from afar */
+  uint32_t widest, narrowest_backdrop; /* metres of the widest model taken and the narrowest backdrop, 0 for none */
+  uint32_t cut_short;
+  en_dk_pieces pieces;
+} en_dk_cave;
+
 #ifndef EN_DK_API
 #define EN_DK_API
 #endif
@@ -170,6 +234,25 @@ EN_DK_API int32_t en_dk_masks(en_dk_game* game, en_dk_take_mask take, void* cont
 EN_DK_API int32_t en_dk_tile(en_dk_game* game, uint32_t sheet, uint32_t level, uint32_t column, uint32_t row,
                              uint32_t pieces, uint32_t what, uint32_t shrink, uint8_t* pixels, uint32_t room,
                              en_dk_picture* picture);
+
+/* How high the ground lies under a sheet of the map: whole decimetres, row by row from the north and each row from the
+ * west, EN_DK_HEIGHT_NO_GROUND where nothing was read. The samples of level 0 lie 4 m apart, those of level 1 and 2
+ * twice and four times as far. The sheets 0 and 10 have the ground of their open world. `puts` adds `put_count` maps
+ * outside it, whose floors, as en_dk_cave_floor finds them, show where they are the highest; it may be NULL when there
+ * are none. Sheet 1, the underground's, has no ground but theirs, and without any the answer is EN_DK_UNSUPPORTED.
+ * `floors`, when it is not NULL, takes what came of each of them: one that could not be read has no maps in its pieces,
+ * the reason in their `why`, and the others are there all the same.
+ * `room` is what `samples` holds, in bytes: with too little nothing is read, and the answer is EN_DK_TOO_LARGE with the
+ * size and the sheet's place in `land`. `tiles`, when it is not NULL, takes the counts of every tile, 41 by 41 of them,
+ * row by row from the north. A sheet's whole ground is read each time: some seconds. */
+EN_DK_API int32_t en_dk_heights(en_dk_game* game, uint32_t sheet, uint32_t level, const en_dk_put* puts,
+                                uint32_t put_count, int16_t* samples, uint32_t room, en_dk_tile_ground* tiles,
+                                en_dk_cave* floors, en_dk_land* land);
+
+/* The floor of one map under the ground, by its four numbers written as one: of every cell the topmost floor that can be
+ * reached on foot from where the map's characters stand. `room` is how many `cells` holds; with too little nothing is
+ * written, and the answer is EN_DK_TOO_LARGE with their number in `cave`. */
+EN_DK_API int32_t en_dk_cave_floor(en_dk_game* game, uint32_t map, en_dk_cell* cells, uint32_t room, en_dk_cave* cave);
 
 #ifdef __cplusplus
 }

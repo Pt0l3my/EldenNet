@@ -24,7 +24,7 @@ What it does, and what it does not
 
 DataPiler loads eldennet-devkit.dll into a small process of its own, and asks it for one thing at a time: the texts of
 one of the game's text files, each with its number, the characters one map places, each with its numbers and its place,
-or one picture of the map. The game may be closed or open.
+one picture of the map, or how high the ground lies. The game may be closed or open.
 
   - It reads eldenring.exe and the archives beside it, and changes nothing.
   - The keys to the archives are found in your own eldenring.exe each time. They stay in memory and are never saved,
@@ -36,9 +36,12 @@ or one picture of the map. The game may be closed or open.
 A picture of the map holds the map alone: the dark border round it, the stray squares and the black shade round the maps
 underground are left out.
 
-The texts, the full list of characters and the pictures go into DataPiler's own files on your PC and stay there. A map
-that DataPiler draws from the pictures stays in its workspace on your PC and is never shared. What DataPiler shares is
-numbers only, as before.
+How high the ground lies is worked out from the game's own models of its land. For that the reader opens some thousands
+of them, which takes the longest of all it does, and hands over heights alone: no model.
+
+The texts, the full list of characters, the pictures and the heights go into DataPiler's own files on your PC and stay
+there. A map that DataPiler draws from them stays in its workspace on your PC and is never shared. What DataPiler shares
+is numbers only, as before.
 
 
 What is in the package
