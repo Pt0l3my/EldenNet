@@ -5820,7 +5820,7 @@ def check_graceui_own(r):
     # Met, under the game's own name for them; the document is a whole character's, and nothing is written yet.
     need("Brine Keeper" in json.dumps(d.get("met")), "the row of somebody met: %s" % d.get("met"), failures)
     ids = [f.get("id") for f in (d.get("doc0") or {}).get("fields", [])]
-    need(len(ids) == 11 and ids[0] == "identity" and (d.get("doc0") or {}).get("rev") == 0,
+    need(len(ids) == 12 and ids[0] == "identity" and "diction" in ids and (d.get("doc0") or {}).get("rev") == 0,
          "the document of somebody met: %s" % ids, failures)
     need((d.get("empty") or {}).get("ok") is not True, "a character with nothing under Who they are was saved", failures)
     need((d.get("save") or {}).get("ok") is True, "the save: %s" % d.get("save"), failures)
