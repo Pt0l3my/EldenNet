@@ -6007,7 +6007,8 @@ def check_graceui_editor(r):
     need(field(doc2, "instructions").get("value") == EDITOR_NOTES + EDITOR_TYPED,
          "the document at 2: %s" % field(doc2, "instructions"), failures)
     failures += (want_grace(r, 960, menu_open=1, menu_page="characters.named",
-                            menu_focused="item:named.list/persona.kale", shows=lambda s: s.startswith("11")) +
+                            menu_focused="item:named.journey/persona.kale", shows="100") +  # the first tab is Profile
+                 want_grace(r, 1050, menu_focused="tab:notes", shows=lambda s: s.startswith("11")) +
                  want_grace(r, 1380, menu_focused="editor:yours/0/f/instructions") +
                  want_grace(r, 2130, menu_focused="editor:yours/0/save") +
                  want_grace(r, 2280, menu_page="characters.named", shows="111") +
