@@ -1211,8 +1211,8 @@ json performance_body(const SpaceFacts& f) {
   const proto::PerfView& p = *f.perf;
   // The tiles: the core's step and the reader's, each once it has run (absence is silent).
   json tiles = json::array();
-  if (p.core.steps != 0) tiles.push_back(item("The core's steps, p99", step_of(p.core.p99_us)));
-  if (p.reader.steps != 0) tiles.push_back(item("Reading the game, p99", step_of(p.reader.p99_us)));
+  if (p.core.steps != 0) tiles.push_back(item("99 in 100 core steps within", step_of(p.core.p99_us)));
+  if (p.reader.steps != 0) tiles.push_back(item("99 in 100 game readings within", step_of(p.reader.p99_us)));
   // Budgets: C3's limits for the reader's step (the task), beside its figures; within passes, over warns.
   json checks = json::array();
   if (p.reader.steps != 0) {
@@ -1238,7 +1238,7 @@ json performance_body(const SpaceFacts& f) {
   task("Reading the game: each reading built", p.reading);
   task("The core: each step", p.core);
   json columns = json::array({column("task", "Task"), column("steps", "Steps", true), column("mean", "Mean", true),
-                              column("p99", "p99", true), column("longest", "Longest", true)});
+                              column("p99", "99 in 100 within", true), column("longest", "Longest", true)});
   // Storage, in words: the played character's file and its backups, and the conversations' log, once the core's is known.
   json items = json::array();
   if (f.memory != nullptr && f.memory->loaded) {

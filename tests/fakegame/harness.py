@@ -3804,7 +3804,7 @@ def check_talk_traces(r):
                                     x.get("p99", "").endswith(" ms") for x in tasks.values()),
          "Performance's tasks: %s" % sorted(tasks), failures)
     labels = [t.get("label") for t in perf.get("tiles", [])]
-    need(labels == ["The core's steps, p99", "Reading the game, p99"], "Performance's tiles: %s" % labels, failures)
+    need(labels == ["99 in 100 core steps within", "99 in 100 game readings within"], "Performance's tiles: %s" % labels, failures)
     budgets = [c.get("label") for c in perf.get("budgets", {}).get("checks", [])]
     need(budgets == ["Reading the game: the mean step", "Reading the game: 99 steps in 100"],
          "Performance's budgets: %s" % budgets, failures)

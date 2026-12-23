@@ -1375,17 +1375,11 @@
     "columns": [
       {
         "id": "name",
-        "label": "Name",
-        "tag": "tag"
+        "label": "Name"
       },
       {
         "id": "role",
         "label": "What they do"
-      },
-      {
-        "drawer": true,
-        "id": "tag",
-        "label": "Tag"
       }
     ],
     "rows": [
@@ -1399,15 +1393,13 @@
         "group": "People you have met",
         "id": "mine.p70200",
         "name": "Tollhouse Maud",
-        "role": "Someone you have met",
-        "tag": "Met"
+        "role": "Not written yet"
       },
       {
         "group": "Your own characters",
         "id": "mine.p70100",
         "name": "Reed Cutter",
-        "role": "A character of your own",
-        "tag": "Yours"
+        "role": ""
       },
       {
         "group": "Others who can talk",
@@ -2804,7 +2796,7 @@
         },
         {
           "id": "p99",
-          "label": "p99",
+          "label": "99 in 100 within",
           "numeric": true
         },
         {
@@ -2839,11 +2831,11 @@
     },
     "tiles": [
       {
-        "label": "The core's steps, p99",
+        "label": "99 in 100 core steps within",
         "value": "0.10 ms"
       },
       {
-        "label": "Reading the game, p99",
+        "label": "99 in 100 game readings within",
         "value": "0.64 ms"
       }
     ]

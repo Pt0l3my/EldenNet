@@ -1540,7 +1540,7 @@
         },
         {
           "id": "p99",
-          "label": "p99",
+          "label": "99 in 100 within",
           "numeric": true
         },
         {
@@ -1561,7 +1561,7 @@
     },
     "tiles": [
       {
-        "label": "The core's steps, p99",
+        "label": "99 in 100 core steps within",
         "value": "0.03 ms"
       }
     ]

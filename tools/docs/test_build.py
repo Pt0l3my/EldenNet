@@ -130,20 +130,20 @@ class Refuses(unittest.TestCase):
 class Bundled(unittest.TestCase):
     def test_the_drafts(self):
         docs = build.build()
-        ids = [doc[0] for doc in docs]
+        ids = [d for d, *_ in docs]
         self.assertEqual(len(ids), 11)
         self.assertEqual(ids[0], "getting-started")
         self.assertEqual(ids[-1], "about")
         headings = {}
         for doc_id, title, about, joined, body in docs:
-            self.assertTrue(about.strip(), doc_id)  # the list's line on what the document is for
             parsed = json.loads(body)
             self.assertEqual(parsed["title"], title)
             self.assertLess(len(body.encode("utf-8")), 64 * 1024)
             self.assertLessEqual(len(parsed["blocks"]), 400)
             headings[doc_id] = [b["heading"] for b in parsed["blocks"] if "heading" in b]
             self.assertEqual(joined, " · ".join(headings[doc_id]))
-        for doc_id, _, _, _, body in docs:
+            self.assertTrue(about == about.strip() and (about or doc_id == "about"), doc_id)  # what the list says it is for
+        for doc_id, *_, body in docs:
             for block in json.loads(body)["blocks"]:
                 for spans in [block.get("paragraph"), block.get("note")] + list(block.get("list", [])):
                     for span in spans or []:

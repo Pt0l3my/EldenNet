@@ -192,10 +192,10 @@ segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 text    ink.mute      365, 246  793x25   clip1 glyphs 78 "Measured on EldenNet's own threads: none of its code runs in the game's frame in this version."
 fill    ground.3      365, 289  737x90   r3 clip1
-text    ink.mute      380, 299  177x25   clip1 glyphs 18 "The core's steps, p99"
+text    ink.mute      380, 299  228x25   clip1 glyphs 22 "99 in 100 core steps within"
 text    ink.hi        380, 324  100x35   clip1 glyphs 6 "0.10 ms"
 fill    ground.3     1117, 289  737x90   r3 clip1
-text    ink.mute     1132, 299  177x25   clip1 glyphs 18 "Reading the game, p99"
+text    ink.mute     1132, 299  253x25   clip1 glyphs 25 "99 in 100 game readings within"
 text    ink.hi       1132, 324  100x35   clip1 glyphs 6 "0.64 ms"
 fill    ground.2      340, 421 1540x185  r5 clip1
 stroke  rule          340, 421 1540x185  r5 w1 clip1
@@ -216,30 +216,30 @@ stroke  rule          340, 626 1540x268  r5 w1 clip1
 text    gold          365, 646   48x20   clip1 glyphs 5 "Tasks"
 segment ink.mute     1843, 654    4x4    w2 clip1 ^
 segment ink.mute     1847, 654    4x4    r1 w2 clip1 v
-text    ink.mute      365, 671  793x25   clip1 glyphs 76 "p99 is the time within which 99 steps in 100 finish. The reader steps about 30 times a second."
+text    ink.mute      365, 671  346x25   clip1 glyphs 34 "The reader steps about 30 times a second."
 text    ink.mute      365, 714   34x25   clip1 glyphs 4 "Task"
-text    ink.mute     1052, 714   42x25   clip1 glyphs 5 "Steps"
-text    ink.mute     1309, 714   34x25   clip1 glyphs 4 "Mean"
-text    ink.mute     1565, 714   25x25   clip1 glyphs 3 "p99"
-text    ink.mute     1780, 714   59x25   clip1 glyphs 7 "Longest"
+text    ink.mute     1033, 714   42x25   clip1 glyphs 5 "Steps"
+text    ink.mute     1271, 714   34x25   clip1 glyphs 4 "Mean"
+text    ink.mute     1474, 714  135x25   clip1 glyphs 13 "99 in 100 within"
+text    ink.mute     1779, 714   59x25   clip1 glyphs 7 "Longest"
 line    rule          365, 744 1490x1    clip1
 text    ink.hi        365, 753  253x28   clip1 glyphs 23 "Reading the game: each step"
-text    ink.body     1036, 754   59x25   clip1 glyphs 7 "117,800"
-text    ink.body     1284, 754   59x25   clip1 glyphs 6 "0.12 ms"
-text    ink.body     1532, 754   59x25   clip1 glyphs 6 "0.64 ms"
-text    ink.body     1780, 754   59x25   clip1 glyphs 6 "4.80 ms"
+text    ink.body     1017, 754   59x25   clip1 glyphs 7 "117,800"
+text    ink.body     1246, 754   59x25   clip1 glyphs 6 "0.12 ms"
+text    ink.body     1550, 754   59x25   clip1 glyphs 6 "0.64 ms"
+text    ink.body     1779, 754   59x25   clip1 glyphs 6 "4.80 ms"
 line    rule          365, 789 1490x1    clip1
 text    ink.hi        365, 798  338x28   clip1 glyphs 31 "Reading the game: each reading built"
-text    ink.body     1052, 799   42x25   clip1 glyphs 5 "9,600"
-text    ink.body     1284, 799   59x25   clip1 glyphs 6 "0.16 ms"
-text    ink.body     1532, 799   59x25   clip1 glyphs 6 "0.38 ms"
-text    ink.body     1780, 799   59x25   clip1 glyphs 6 "3.90 ms"
+text    ink.body     1033, 799   42x25   clip1 glyphs 5 "9,600"
+text    ink.body     1246, 799   59x25   clip1 glyphs 6 "0.16 ms"
+text    ink.body     1550, 799   59x25   clip1 glyphs 6 "0.38 ms"
+text    ink.body     1779, 799   59x25   clip1 glyphs 6 "3.90 ms"
 line    rule          365, 834 1490x1    clip1
 text    ink.hi        365, 843  178x28   clip1 glyphs 16 "The core: each step"
-text    ink.body     1044, 844   51x25   clip1 glyphs 6 "80,100"
-text    ink.body     1284, 844   59x25   clip1 glyphs 6 "0.02 ms"
-text    ink.body     1532, 844   59x25   clip1 glyphs 6 "0.10 ms"
-text    ink.body     1780, 844   59x25   clip1 glyphs 6 "6.10 ms"
+text    ink.body     1025, 844   51x25   clip1 glyphs 6 "80,100"
+text    ink.body     1246, 844   59x25   clip1 glyphs 6 "0.02 ms"
+text    ink.body     1550, 844   59x25   clip1 glyphs 6 "0.10 ms"
+text    ink.body     1779, 844   59x25   clip1 glyphs 6 "6.10 ms"
 fill    ground.2      340, 914 1540x200  r5 clip1
 stroke  rule          340, 914 1540x200  r5 w1 clip1
 text    gold          365, 934   67x20   clip1 glyphs 7 "Storage"
@@ -279,4 +279,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 262 items, 9076 vertices, 27252 indices, 4 commands; check_draw_list: passes
+# 262 items, 8992 vertices, 27126 indices, 4 commands; check_draw_list: passes
