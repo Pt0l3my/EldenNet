@@ -1027,7 +1027,7 @@ constexpr auto kKeys = std::to_array<Key>({
     U("self_block_frames"), U("zero_fields_frames"), U("dead_at_zero"), AU("self_frames_by"), AU("self_dead_by"),
     AU("self_block_changes_by"), AU("calls_by"), AU("player_by"), AU("hp_zero_by"), U("clock_frames"),
     U("clock_steps"), U("clock_same"), U("clock_jumps"), U("play_frames"), U("play_rose"), U("play_fell"),
-    U("sheet_frames"), U("level_frames"), U("level_changes"), U("name_frames"), U("name_changes"),
+    U("sheet_frames"), U("level_frames"), U("level_changes"), U("name_frames"), U("name_changes"), U("name_letters"),
     U("fp_frames"), U("fp_over"), AU("fp_changes_by"), U("stamina_frames"), U("stamina_over"),
     AU("stamina_changes_by"), U("deaths_frames"), U("deaths_rose"), U("deaths_other"), U("hp_falls"),
     AU("level_changes_by"), AU("hp_most_changes_by"), AU("fp_most_changes_by"), AU("stamina_most_changes_by"),
@@ -1208,7 +1208,7 @@ constexpr auto kKeys = std::to_array<Key>({
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 42, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 43, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2404,6 +2404,7 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("level_changes", f.level_changes);
     w.number("name_frames", f.name_frames);
     w.number("name_changes", f.name_changes);
+    w.number("name_letters", f.name_letters);
     w.number("fp_frames", f.fp_frames);
     w.number("fp_over", f.fp_over);
     numbers(w, "fp_changes_by", f.fp_changes_by);

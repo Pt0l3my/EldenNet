@@ -259,6 +259,9 @@ TEST_CASE("job file: each rule has a file that breaks it, refused with its line 
       {"span = 0x100", "span = 0x100\npart = 3", "watch[1].part: is not for this object"},
       {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"parts\"\nspan = 0x100\npart = 32",
        "watch[1].part: is no part of this object"},
+      {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"near_parts\"\nspan = 0x100", "watch[1]: must name one part"},
+      {"object = \"menus\"\nfrom = 0x40\nspan = 0x100", "object = \"near_parts\"\nspan = 0x100\npart = 32",
+       "watch[1].part: is no part of this object"},
       {"[[watch]]", "[seek]\npattern = \"48 8B\"\n[[watch]]", "has an unknown key \"pattern\""},
       {"[[watch]]", "[end]\ntitle = \"x\"\n[[watch]]", "end.detail: is missing"},
       {"[[watch]]", "[[watch\n", "job file"},
@@ -296,6 +299,13 @@ TEST_CASE("job file: fields read through the table, ids by range, and what stand
                      "[[watch]]\nobject = \"parts\"\nspan = 0x200\npart = 17\n"
                      "[[watch]]\nobject = \"parts\"\nspan = 0x100\npart = 17\n"))
             .find("watch[2]: overlaps another watch of the same object") != std::string::npos);
+  // One part of the characters nearest, with what it leads to; the player's own part of the same place is another object.
+  const auto near = read_job(with("[[watch]]\nobject = \"menus\"\nfrom = 0x40\nspan = 0x100\n",
+                                  "[[watch]]\nobject = \"near_parts\"\nspan = 0x40\npart = 17\nbehind = true\n"
+                                  "[[watch]]\nobject = \"near_parts\"\nspan = 0x40\npart = 1\n"
+                                  "[[watch]]\nobject = \"parts\"\nspan = 0x100\npart = 17\n"));
+  REQUIRE(near);
+  CHECK(near->watches[0] == Watch{Object::NearParts, 0, 0x40, true, 17});
   // A field of the character's sheet: with the word, and then the whole job needs it.
   const auto sheet = read_job(with("[[watch]]", "[seek]\nfields = [\"player_data.level\"]\n[[watch]]"), kWord);
   REQUIRE(sheet.has_value());
@@ -317,6 +327,7 @@ TEST_CASE("job file: the totals, which no single part breaks") {
   std::string look(kSmall.substr(0, kSmall.find("[[watch]]")));
   for (const ObjectRule& r : object_rules()) {
     look += "[[watch]]\nobject = \"" + std::string(r.label) + "\"\nspan = " + std::to_string(r.extent) + "\n";
+    if (r.object == Object::NearParts) look += "part = 0\n";
   }
   look += "[[step]]\ndo = \"Go\"\ndetail = \"x\"\nbutton = \"y\"\n";
   CHECK(refusal(look, kWord) == "job file: watch: asks for more than 262144 bytes a look in all");

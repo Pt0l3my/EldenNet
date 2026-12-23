@@ -960,6 +960,16 @@ void FG::ClockTask::run(const FrameInfo* frame) {
           ledger->f.hero->h.right_slot = slots[1];
         }
       }
+      // --throw-spans: the player holds the first character near.
+      if (const auto& spans = fakegame::options().throw_spans; !spans.empty() && w.player != nullptr && !w.npcs.empty()) {
+        std::uint8_t mine = 0;
+        for (std::size_t i = 0; i + 1 < spans.size(); i += 2) {
+          const float from = static_cast<float>(spans[i]), to = static_cast<float>(spans[i + 1]);
+          if (w.world_s >= from && w.world_s < to) mine = w.world_s < from + 0.5f ? 1 : w.world_s >= to - 0.5f ? 5 : 3;
+        }
+        w.player->a.parts->grip->node->throw_state = mine;
+        w.npcs[0]->a.parts->grip->node->throw_state = mine != 0 ? 4 : 0;
+      }
       // --summon-span, --invader-span: the near characters' types, and the roster's list of summons.
       if (!t.summon_span.empty() || !t.invader_span.empty()) {
         const auto in = [&](const std::vector<std::uint32_t>& span) {
@@ -1188,13 +1198,16 @@ void FG::ClockTask::run(const FrameInfo* frame) {
             }
             // --struck-at: who struck the player last, from the hit on.
             static std::size_t struck_n = 0;
+            static float reels_to = 0.0f;
             while (struck_n + 1 < struck.size() && w.world_s >= static_cast<float>(struck[struck_n])) {
               const std::size_t by = struck[struck_n + 1];
               struck_n += 2;
               if (by >= w.npcs.size() || w.player == nullptr) continue;
               std::memcpy(record + 0x508, &w.npcs[by]->a.handle, sizeof(std::uint64_t));
               w.player->a.parts->vitals->hp -= 50;
+              reels_to = w.world_s + 0.8f;
             }
+            if (w.player != nullptr) w.player->a.parts->react->recv_dmg_type = w.world_s < reels_to ? 1 : 0;
             const float fade = talking ? 1.0f : 0.0f;
             std::memcpy(record + 0x4E0, &fade, sizeof fade);
           }

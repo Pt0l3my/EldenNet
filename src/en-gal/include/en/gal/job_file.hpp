@@ -43,8 +43,9 @@ enum class Object : std::uint8_t {
   Sheet,       // the main player's sheet
   Player,      // the main player's object
   Parts,       // each part of the main player's object
+  NearParts,   // one part, by its place, of each of the characters nearest to the main player
 };
-inline constexpr std::size_t kObjects = 10;
+inline constexpr std::size_t kObjects = 11;
 
 // What code says of a label, whatever a file asks: its own greatest extent (K315, a), how many objects one watch of it
 // copies at a look, whether the small numbers' watch may take it and how much of it, whether the owner's word is
@@ -70,7 +71,7 @@ struct Watch {
   Object object = Object::Menus;
   std::uint32_t from = 0, span = 0;
   bool behind = false;  // and what its pointers lead to, one step: in turn, or at every look where one part is named
-  std::optional<std::uint32_t> part = std::nullopt;  // of `parts` only: this one alone, by its place
+  std::optional<std::uint32_t> part = std::nullopt;  // of `parts`: this one alone, by its place; `near_parts` needs one
   friend bool operator==(const Watch&, const Watch&) = default;
 };
 

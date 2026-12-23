@@ -948,6 +948,21 @@ TEST_CASE("the tables' survey: the sheets' search tells which fields hold texts 
     CHECK(std::find(lit.begin(), lit.end(), Row{3, 1, 710'110, 0x00, 1}) != lit.end());
   }
   CHECK(asked < 200);  // each group once a pass
+  // Flags that never answer (the title): the search goes on without them, after a while.
+  Seek::Options deaf = o;
+  deaf.flags = [](const en::proto::GameThread&, std::uint32_t, std::span<std::byte, 125>) { return -1; };
+  Seek waits(deaf);
+  waits.want_line(500'030);
+  waits.want_place(3, 0x3C292500u, {-78.0F, 9.0F, 31.0F});
+  waits.again();
+  for (int i = 0; i < 400 && (!waits.found().sheets || waits.found().sheets->sheets.empty() || waits.found().sheets->left != 0); ++i) {
+    k.run(waits);
+  }
+  REQUIRE(waits.found().sheets);
+  CHECK(waits.found().sheets->left == 0);
+  CHECK(waits.found().sheets->flags.empty());
+  CHECK_FALSE(waits.found().sheets->places.empty());
+  CHECK_FALSE(waits.found().sheets->answers.empty());
   // Nothing asked for, nothing told; and in small steps the same comes out.
   Seek::Options none = k.options("st_menus", "st_hud");
   Seek plain(none);

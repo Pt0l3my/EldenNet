@@ -1443,6 +1443,7 @@ class TablesSeek {
                                kMaxFieldsTold = 24, kMaxNameAnswers = 1024, kSheetSteps = 4;
   static constexpr std::uint32_t kRowBytes = 0x1000, kLeastNamed = 4, kLeastDifferent = 8, kMaxNameIds = 1u << 20;
   static constexpr std::uint32_t kFlagGroups = 32;  // groups of event flags asked for, a step
+  static constexpr std::uint32_t kFlagPatience = 1000;  // askings in a row without an answer
   static constexpr std::uint32_t kNoField = 0, kOneField = 1, kTooClose = 2;
   static constexpr std::uint32_t kAKind = 1, kABar = 2, kMarkup = 1, kLineEnd = 2, kLowUnit = 4;
   // A row's state; what a header stores; what a sample is.

@@ -30,6 +30,7 @@ constexpr std::array<ObjectRule, kObjects> kRules{{
     {Object::Sheet, "sheet", 0x4000, 1, 0, true, true, true, 0},
     {Object::Player, "player", 0x2000, 1, 0, false, false, true, 512},
     {Object::Parts, "parts", 0x1000, 32, 0, false, false, true, 128},
+    {Object::NearParts, "near_parts", 0x1000, 32, 0, false, false, true, 64},
 }};
 
 const ObjectRule* find_rule(std::string_view label) noexcept {
@@ -169,6 +170,10 @@ void read_watch(const toml::table& t, const std::string& path, Errors& errors, c
   }
   if (behind && rule.behind == 0) {
     errors.add(w.where("behind"), "is not for this object");
+    return;
+  }
+  if (rule.object == Object::NearParts && !w.has("part")) {
+    errors.add(path, "must name one part");
     return;
   }
   if (part && (rule.copies == 1 || static_cast<std::uint64_t>(*part) >= rule.copies)) {

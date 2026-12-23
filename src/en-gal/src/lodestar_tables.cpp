@@ -181,6 +181,7 @@ struct TablesSeek::Impl {
   std::vector<std::uint32_t> name_answers;
   SheetColumns columns;                     // the sheets' search
   std::uint32_t flags_asked = 0;            // groups of flags, this step
+  std::uint32_t flags_away = 0;             // askings in a row that the game's flags could not answer
   std::size_t text_answered = 0, param_answered = 0;
   std::vector<std::uint32_t> text_lookups, param_lookups;
   std::vector<std::uint32_t> rows_before[2];
@@ -1567,6 +1568,7 @@ struct TablesSeek::Impl {
       sheet.ids = it->ids;
     }
     columns.begin(std::move(sheets), std::move(texts));
+    flags_away = 0;
   }
   // One step's share of it. True: something new to tell.
   bool columns_step() {
@@ -1596,7 +1598,11 @@ struct TablesSeek::Impl {
         if (flags_asked == kFlagGroups) return Read::Cut;
         ++flags_asked;
         const int got = o.flags(*gt, group, states);
-        return got > 0 ? Read::Ok : got == 0 ? Read::Refused : Read::Cut;
+        // At the title there may be no flags to read, and they may never come: the rest of the search waits a while
+        // for them, and then goes on as if there were no such group.
+        if (got < 0) return ++flags_away > kFlagPatience ? Read::Refused : Read::Cut;
+        flags_away = 0;
+        return got > 0 ? Read::Ok : Read::Refused;
       };
     }
     flags_asked = 0;

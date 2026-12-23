@@ -1245,6 +1245,7 @@ class Body final : public en::gal::TaskBody {
         if (auto* talk = talk_.load(std::memory_order_acquire)) talk->pass_over(*a.name_units);
         ++w.name_frames;
         if (world_name_prev_ && *world_name_prev_ != *a.name_units) ++w.name_changes;
+        w.name_letters = *a.name_units;
         world_name_prev_ = a.name_units;
       }
     }
@@ -1685,6 +1686,7 @@ class Body final : public en::gal::TaskBody {
     world_shared_.level_changes = w.level_changes;
     world_shared_.name_frames = w.name_frames;
     world_shared_.name_changes = w.name_changes;
+    world_shared_.name_letters = w.name_letters;
     world_shared_.fp_frames = w.fp_frames;
     world_shared_.fp_over = w.fp_over;
     world_shared_.stamina_frames = w.stamina_frames;
@@ -2804,6 +2806,12 @@ class Round {
               o.roots.push_back({Tape::kPart, 0, 0, p, 0, watch.span, depth, share,
                                  depth != 0 && !watch.part ? Tape::kHotSelf : hot});
             }
+          }
+          break;
+        case job::Object::NearParts:  // of the nearest characters, each in its slot (and what one pointer leads to)
+          for (std::uint32_t slot = 0; watch.part && o.parts_at != 0 && slot < Tape::kNearSlots; ++slot) {
+            if (o.roots.size() >= Tape::kMaxRoots) break;
+            o.roots.push_back({Tape::kNearPart, 0, 0, slot, *watch.part, watch.span, depth, share, hot});
           }
           break;
       }

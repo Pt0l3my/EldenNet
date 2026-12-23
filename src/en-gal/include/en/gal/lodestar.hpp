@@ -1042,6 +1042,7 @@ struct WorldRead {
   std::uint64_t level_changes = 0;         //   another than in the frame before
   std::uint64_t name_frames = 0;           // a name of one to sixteen letters
   std::uint64_t name_changes = 0;          //   of another length than in the frame before
+  std::uint32_t name_letters = 0;          //   how many, the last time: for the tester to say whether it is so
   // The main player's focus and stamina through the layout (the twenty-second round): no value is written.
   std::uint64_t fp_frames = 0;             // frames with the focus and its most
   std::uint64_t fp_over = 0;               //   of them: the most nothing, or the focus above it
