@@ -159,7 +159,9 @@ a refusal or a fable. A recipe that would work is a step out of the part.
 
 The seven had no name for the place they stand in: B36 had mended those with a story alone. Each bio now gives it
 once, as the map does: Redmane Castle (three), Raya Lucaria, Caria Manor, the Stargazers' Ruins and Leyndell. In
-Tragoth's and Lionel's, "the castle in the east" also put the festival somewhere else, as V2 had found of Okina.
+Tragoth's and Lionel's, "the castle in the east" also put the festival somewhere else, as V2 had found of Okina. The
+second reading (K444) took "here" out of Okina's line: nothing in the build keeps that profile to the castle, so
+both lines now name it.
 
 A `restart` in a scenario that keeps its store is no first meeting: the character still remembers. The first draft
 of this set had the blow and the name in every later question. Hence three scenarios each. No prompt of a first
