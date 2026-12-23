@@ -358,17 +358,19 @@ Game land_game() {
   invented::PlacementSpec s;
   // Tile 42 by 36 is a square's third column and its first row; its middle lies half a tile east of the square's own.
   s.models = {{0, "m24423600"}, {0, "m24423601"}, {0, "m24423602"}, {0, "m24423603"}, {0, "m24423604"},
-              {0, "odd"},       {1, "c0000"},     {0, "m24423605"}};
+              {0, "odd"},       {1, "c0000"},     {0, "m24423605"}, {0, "m24423606"}};
   s.parts = {{.type = 0, .model = 0, .position = {128, 0, -384}, .scale = {1, 1, 1}},
              {.type = 0, .model = 1, .position = {128, 10, -384}, .scale = {1, 1, 1}},
              {.type = 0, .model = 1, .position = {-128, 20, -384}, .scale = {1, 1, 1}},   // the same piece twice
              {.type = 0, .model = 2, .position = {128, 90, -384}, .turn = {0, 1, 0}, .scale = {1, 1, 1}},
              {.type = 0, .model = 3, .position = {128, 90, -384}, .scale = {1, 1, 1}},    // no such file
              {.type = 0, .model = 5, .position = {128, 90, -384}, .scale = {1, 1, 1}},
-             {.type = 2, .model = 6, .position = {128, 90, -384}, .scale = {1, 1, 1}}};
+             {.type = 2, .model = 6, .position = {128, 90, -384}, .scale = {1, 1, 1}},
+             {.type = 0, .model = 8, .position = {128, 90, -384}, .scale = {1, 1, 1}}};  // a speck
   g.put(placement_path(kSquare), invented::placement(s));
   g.put_piece(kSquare, "m24423600", square(256, 1));
-  g.put_piece(kSquare, "m24423601", square(16, 2));
+  g.put_piece(kSquare, "m24423601", square(32, 2));
+  g.put_piece(kSquare, "m24423606", square(31, 2));
   g.put_piece(kSquare, "m24423602", square(256, 3));
   // The square east of it, of the later version, whose one piece reaches back over the border.
   invented::PlacementSpec next;
@@ -412,7 +414,8 @@ TEST_CASE("land: each piece lies where its square's placement file puts it, and 
 
   CHECK(land->squares.maps == 2);
   CHECK(land->squares.maps_refused == 1);
-  CHECK(land->squares.pieces == 4);
+  CHECK(land->squares.pieces == 5);
+  CHECK(land->specks == 1);
   CHECK(land->squares.pieces_refused == 2);
   CHECK(land->squares.placed == 5);
   CHECK(land->squares.left_out == 1);
@@ -445,7 +448,7 @@ TEST_CASE("land: each piece lies where its square's placement file puts it, and 
   // The world's tile 42 by 36 is one of the sheet's own, 14 across and 28 down, to the last sample; the one west of it
   // has the small piece alone, and the far view round that.
   CHECK(ground.tiles[28 * 41 + 14].squares == 65 * 65);
-  CHECK(ground.tiles[28 * 41 + 13].squares == 5 * 5 + 65);
+  CHECK(ground.tiles[28 * 41 + 13].squares == 9 * 9 + 65);
   CHECK(ground.tiles[28 * 41 + 13].none == 0);
   CHECK(squares >= ground.squares);  // a sample on an edge counts for both sides
   CHECK(afar >= ground.afar);

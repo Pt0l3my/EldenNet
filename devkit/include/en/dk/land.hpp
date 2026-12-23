@@ -23,7 +23,7 @@ struct PieceTally {
   std::uint32_t pieces_refused = 0;
   std::uint32_t meshes_refused = 0; // of the models read
   std::uint32_t placed = 0;         // the parts that put a piece somewhere
-  std::uint32_t left_out = 0;       // of them, turned ones and those that stand nowhere
+  std::uint32_t left_out = 0;       // of them, those that stand nowhere and those whose turn can't be followed
   std::optional<Fault> fault;       // the first
 };
 
@@ -35,6 +35,9 @@ struct Land {
   PieceTally squares, afar;     // the 1 km squares' own pieces, and the far view's
   std::vector<GroundOf> of;     // of every sample of level 0
   SheetHeights::Slabs slabs;    // taken away
+  // Models of the squares left out for their size: a square whose land is all sea has one of some metres in the middle
+  // or the corner of a tile, which is no land and would show as a speck (y1.45).
+  std::uint32_t specks = 0;
   bool cut_short = false;       // more triangles than a sheet of the game has: some were left out
 };
 

@@ -205,7 +205,9 @@ def main():
             except subprocess.TimeoutExpired:
                 check(what + ": still there", False)
         seen, took, rest, printed = t.close()
-        check("%s: exit %s, not %d" % (what, seen, code), seen == code)
+        # Under Wine an end that is none of the child's codes can be Wine's own: what it printed tells.
+        check("%s: exit %s, not %d; %d bytes said, printed %r" % (what, seen, code, len(rest), printed[-300:]),
+              seen == code)
         check("%s: gone after %.1f s" % (what, took), took < soon)
         check("%s: said more (%d bytes)" % (what, len(rest)), not rest)
         check("%s: printed %r" % (what, printed[:200]), not printed or bool(a.wine))

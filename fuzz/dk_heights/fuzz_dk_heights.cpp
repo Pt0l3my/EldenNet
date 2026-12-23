@@ -55,10 +55,13 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
 
   constexpr std::size_t kLayers = 20'000;
   CaveLayers layers(kLayers);
-  (void)layers.add(model, stand);
+  // Some of them turned, and some both turned and as they are.
+  if ((what & 8) != 0) (void)layers.add(model, stand, static_cast<double>(in.number()));
+  if ((what & 24) != 8) (void)layers.add(model, stand);
   const CaveLayers::Found found = layers.find(seeds);
   const CaveFloor& floor = found.floor;
   if (found.layers > kLayers || found.reached > found.layers || found.standing > seeds.size()) std::abort();
+  if (std::max(found.turned_with, found.turned_against) > seeds.size()) std::abort();
   if ((found.reached == 0) != floor.cells.empty() || (found.standing == 0) != (found.reached == 0)) std::abort();
   if (floor.cells.size() > found.reached) std::abort();
   for (const CaveFloor::Cell& c : floor.cells) {

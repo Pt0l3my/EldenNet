@@ -32,7 +32,7 @@ struct SheetPlace {
 };
 [[nodiscard]] std::optional<SheetPlace> sheet_place(std::uint32_t sheet) noexcept;
 
-// Where a model stands in the world: scaled, then moved. A model that is turned is no business of this.
+// Where a model stands in the world: scaled, then moved. Whether it is turned as well is no business of this.
 struct Stand {
   double x = 0, y = 0, z = 0;
   Point scale{1, 1, 1};

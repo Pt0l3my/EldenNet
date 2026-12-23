@@ -255,6 +255,10 @@ en_dk_cave numbers_of(const Cave& cave, std::uint64_t cells) noexcept {
           metres(cave.widest),
           metres(cave.narrowest_backdrop),
           cave.cut_short ? 1u : 0u,
+          cave.turned,
+          cave.tilted,
+          f.turned_with,
+          f.turned_against,
           tally(cave.pieces)};
 }
 
@@ -295,6 +299,7 @@ std::int32_t heights(const en_dk_game& game, std::uint32_t sheet, std::uint32_t 
   out.from_maps = static_cast<std::uint32_t>(tallied.maps);
   out.slabs = land->slabs.pieces;
   out.slab_samples = static_cast<std::uint32_t>(land->slabs.samples);
+  out.specks = land->specks;
   out.cut_short = land->cut_short ? 1 : 0;
   out.squares = tally(land->squares);
   out.afar = tally(land->afar);
