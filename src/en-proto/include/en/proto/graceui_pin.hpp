@@ -96,13 +96,17 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // "notice-keys"), which the setup's invitation names the menu's key by, behind its has_cap, so the floor stays; and at 0.2.148 (main
 // 9b0a605) for the browser's pages on a phone and a tablet (D396 to D398), with nothing else changed; and at 0.2.149 (main
 // f7db9bd) for protocol 1.33's row that opens a document, its cells' tones and a document in two columns (D400), AI ›
-// Payloads as a list: the floor moves with the page data's minor, and the ABI and the headers stay;
+// Payloads as a list: the floor moves with the page data's minor, and the ABI and the headers stay; and at 0.2.152 (main
+// 3e6fe0f) for ABI 1.22's browser view with no game (D408, cap "browser-view"), which the dashboard's program and
+// eldennet.dll need with the game closed (O76, O232) and which the launcher reads the open tabs by. It is asked behind its
+// has_cap, and the program says that GraceUI is too old where the export is missing, so the floor stays; with it 0.2.150's
+// held port and 0.2.151's open row and pad's rail (D402 to D407);
 // GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 149};
-inline constexpr std::string_view kCommit = "f7db9bd";  // GraceUI's main (D169 to D401), GraceUI 0.2.149
+inline constexpr std::string_view kCommit = "3e6fe0f";  // GraceUI's main (D169 to D408), GraceUI 0.2.152
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

@@ -27,8 +27,9 @@ target_include_directories(en_dk_messages PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/mes
 target_link_libraries(en_dk_messages PUBLIC en_proto PRIVATE en_third_party)
 en_link_rule(en_dk_messages ALLOW en_proto en_third_party)
 # Of the devkit, eldennet.dll and what it is made of may link the messages alone (Engine's K440): the reader parses the
-# game's files, and that happens in another process than the store's and the game's.
-foreach(_en_dk_side eldennet eldennet_probe en_shell en_overlay)
+# game's files, and that happens in another process than the store's and the game's. The dashboard's program is the
+# store's too while the game is closed.
+foreach(_en_dk_side eldennet eldennet_probe en_shell en_overlay eldennet-dashboard)
   en_link_never(${_en_dk_side} REACHES en_devkit en_devkit_trial en_devkit_cmd en_devkit_library)
 endforeach()
 

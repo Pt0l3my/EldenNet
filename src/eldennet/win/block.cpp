@@ -154,6 +154,13 @@ void ready_ms(std::uint32_t ms) noexcept {
   if (w::Block* b = opened()) b->status.ready_ms.store(ms, std::memory_order_relaxed);
 }
 
+void dashboard(std::uint32_t port, std::uint32_t tabs) noexcept {
+  if (w::Block* b = opened()) {
+    b->dash_port.store(port, std::memory_order_release);
+    b->dash_tabs.store(tabs, std::memory_order_release);
+  }
+}
+
 void items(std::uint32_t resolved, std::uint32_t total, std::uint32_t passes) noexcept {
   g_items_resolved.store(resolved, std::memory_order_relaxed);
   g_items_total.store(total, std::memory_order_relaxed);

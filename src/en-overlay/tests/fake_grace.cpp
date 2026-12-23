@@ -183,6 +183,12 @@ std::string text_of(const char* p, std::uint64_t n) { return p == nullptr ? std:
 
 uint32_t has_cap(const char* name, uint64_t length) {
   const std::string cap = text_of(name, length);
+  if (g_fake->serve_only) {  // grace-host's list (session.cpp)
+    return cap == "pages" || cap == "tiles" || cap == "world-state" || cap == "wake" || cap == "log" ||
+                   cap == "browser-view"
+               ? 1
+               : 0;
+  }
   for (const std::string& c : g_fake->caps) {
     if (c == cap) return 1;
   }
@@ -233,6 +239,7 @@ bool notice_only() { return g_fake->connect_status == GRACEUI_INACTIVE; }
 // Why GraceUI is inactive now (GRACEUI_INACTIVE_*), or 0: as connect said, or off mid-session (render dead).
 std::uint32_t inactive() {
   if (g_fake->render_dead) return GRACEUI_INACTIVE_RENDER_DEAD;
+  if (g_fake->stopped) return GRACEUI_INACTIVE_STOPPED;
   return notice_only() ? (g_fake->connect_reason != 0 ? g_fake->connect_reason : GRACEUI_INACTIVE_ANTI_CHEAT) : 0;
 }
 
@@ -241,6 +248,14 @@ GraceUiStatus admitted(GraceUiConsumer me) {
   if (me != kMe) return GRACEUI_NOT_CONNECTED;
   if (inactive() != 0) return GRACEUI_INACTIVE;
   return GRACEUI_OK;
+}
+
+// Drawing, input, hotkeys and notices, where there is no game to have them in (D408).
+GraceUiStatus in_game(GraceUiConsumer me) {
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (!g_fake->serve_only) return GRACEUI_OK;
+  ++g_fake->off_calls;
+  return GRACEUI_INACTIVE;
 }
 
 // The event written back as far as the mod's size reaches, with the mod's own buffers and, from a GraceUI before
@@ -334,7 +349,7 @@ GraceUiStatus poll(GraceUiConsumer me, GraceUiEvent* event) {
 
 GraceUiStatus register_texture(GraceUiConsumer me, const GraceUiTextureDesc* desc, uint64_t* id) {
   Grace& g = *g_fake;
-  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
   if (g.window_closed) {
     ++g.texture_too_late;
     return GRACEUI_TOO_LATE;
@@ -355,7 +370,7 @@ GraceUiStatus register_texture(GraceUiConsumer me, const GraceUiTextureDesc* des
 // may register two (GRACEUI_FACES_PER_MOD), and EldenNet (the id `eldennet`) eight (GRACEUI_FACES_ELDENNET).
 GraceUiStatus register_face(GraceUiConsumer me, const GraceUiFaceDesc* desc, uint32_t* id) {
   Grace& g = *g_fake;
-  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
   if (g.warmed) {
     ++g.faces_too_late;
     return GRACEUI_TOO_LATE;
@@ -410,7 +425,7 @@ bool valid_panel(const GraceUiPanelDesc& d) {
 
 GraceUiStatus create_panel(GraceUiConsumer me, const GraceUiPanelDesc* desc, uint64_t* id) {
   Grace& g = *g_fake;
-  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
   GraceUiPanelDesc in{};
   if (!read_in(desc, kPanel10, in) || !valid_panel(in)) return GRACEUI_REFUSED;
   if (g.panels.size() >= GRACEUI_PANELS_PER_MOD) return GRACEUI_FULL;  // never freed while the mod is connected
@@ -522,7 +537,7 @@ GraceUiStatus hide_panel(GraceUiConsumer me, uint64_t panel) {
 // `holder_name`, or not now for `not_now_why`) or a grant. The holder's events only with GRACEUI_INPUT_EVENTS (D176).
 GraceUiStatus request_input(GraceUiConsumer me, const GraceUiInputRequest* request, GraceUiInputAnswer* answer) {
   Grace& g = *g_fake;
-  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
   ++g.requests;
   GraceUiInputRequest req{};
   std::uint32_t answer_size = 0;
@@ -642,7 +657,7 @@ GraceUiStatus release_input(GraceUiConsumer me) {
 
 GraceUiStatus register_hotkey(GraceUiConsumer me, const GraceUiHotkeyDesc* hotkey, uint32_t* id) {
   Grace& g = *g_fake;
-  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (const GraceUiStatus a = in_game(me); a != GRACEUI_OK) return a;
   GraceUiHotkeyDesc in{};
   const GraceUiHotkeyDesc* desc = read_in(hotkey, kHotkey10, in) ? &in : nullptr;
   if (desc == nullptr || desc->modifiers != 0 || desc->key == 0x1B) return GRACEUI_REFUSED;
@@ -922,6 +937,26 @@ GraceUiStatus forget_pictures(GraceUiConsumer me, const char* prefix, uint64_t l
   return GRACEUI_OK;
 }
 
+// ABI 1.22's (D408).
+GraceUiStatus browser_view(GraceUiConsumer me, GraceUiBrowserView* view) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  if (view == nullptr || view->size < sizeof(GraceUiBrowserView)) return GRACEUI_REFUSED;
+  *view = GraceUiBrowserView{sizeof(GraceUiBrowserView), g.port, g.tabs, g.serve_only ? 1u : 0u,
+                             g.tabs != 0 ? 0 : GRACEUI_NO_TAB_YET};
+  return GRACEUI_OK;
+}
+
+GraceUiStatus stop_serving(GraceUiConsumer me) {
+  Grace& g = *g_fake;
+  if (const GraceUiStatus a = admitted(me); a != GRACEUI_OK) return a;
+  ++g.stops;
+  if (!g.serve_only) return GRACEUI_REFUSED;
+  g.stopped = g.stop_answer == GRACEUI_OK;
+  g.port = g.stopped ? 0 : g.port;
+  return g.stop_answer;
+}
+
 // ABI 1.8's (D259): EldenNet does not opt in to drawing a panel each frame, so any call is counted, and refused.
 GraceUiStatus set_on_present(GraceUiConsumer me, uint64_t, const GraceUiPresentHook*) {
   Grace& g = *g_fake;
@@ -965,6 +1000,8 @@ Grace::Grace() {
   table.set_input_wants = &set_input_wants;
   table.set_pointer_shape = &set_pointer_shape;
   table.open_page = &open_page;
+  table.browser_view = &browser_view;
+  table.stop_serving = &stop_serving;
   tables().clear();
 }
 

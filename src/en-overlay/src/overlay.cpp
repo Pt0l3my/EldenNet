@@ -96,7 +96,8 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
   // GraceUI's log for a few lines of its own (D323).
   std::string caps = "notices world-state hotkeys hotkey-bindings log";
   if (options.view || options.surfaces) caps += " panels textures";
-  if (options.space_views != 0) caps += " pages";
+  if (options.space_views != 0) caps += " pages browser-view";
+  if (options.closed) caps += " wake";
   if (options.surfaces) {
     caps += " faces input holder-events display pad-chords wake hotkey-by plain-text panel-bounds pointer open-page";
   }
@@ -151,6 +152,13 @@ Overlay* Overlay::connect(const graceui::Api& api, const Options& options, Repor
                                       options.closed ? off_game_pages() : space_pages(), settings_description(),
                                       kIncrement);
     o->pages_ = report.pages == GRACEUI_OK;
+  }
+  o->caps_served_ = api.has_cap(GRACEUI_CAP_BROWSER_VIEW) && GRACEUI_API1_COVERS(api.table(), browser_view) &&
+                    GRACEUI_API1_COVERS(api.table(), stop_serving);  // D408, ABI 1.22
+  // With the game closed there are no surfaces to hold GraceUI's wait handle (D212).
+  if (options.closed && api.has_cap(GRACEUI_CAP_WAKE) && GRACEUI_API1_COVERS(api.table(), wake_event)) {
+    void* event = nullptr;
+    if (api.table()->wake_event(o->me_, &event) == GRACEUI_OK) o->wake_ = event;
   }
   o->caps_log_ = api.has_cap(GRACEUI_CAP_LOG) && GRACEUI_API1_COVERS(api.table(), log);  // D323, ABI 1.14
   // The journey's pictures (D369, ABI 1.17): only where step polls, which alone takes a capture's end.
@@ -400,6 +408,17 @@ bool Overlay::build(const ViewStatus& status) {
   return list_.build(*ImGui::GetDrawData(), kViewWidth, kViewHeight);
 }
 
+// graceui-sys's poll asks for the hotkeys' cap, which a GraceUI that serves with no game does not name; a space's events
+// belong to the pages' cap (graceui.h), so there the table is asked itself, in the wrapper's own way.
+GraceUiStatus Overlay::poll(GraceUiEvent& event) noexcept {
+  if (caps_hotkeys_) return api_.poll(me_, event, frame_.data(), frame_.size());
+  event = GraceUiEvent{};
+  event.size = sizeof event;
+  event.frame = frame_.data();
+  event.frame_capacity = frame_.size();
+  return GRACEUI_API1_COVERS(api_.table(), poll) ? api_.table()->poll(me_, &event) : GRACEUI_NOT_YET;
+}
+
 Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceFacts* facts, std::uint64_t now_ms) {
   Step out;
   if (lost_) {
@@ -409,14 +428,13 @@ Overlay::Step Overlay::step(const ViewStatus& status, Space* space, const SpaceF
     return out;
   }
   log_refused(now_ms);  // the last step's and show's refusals, in GraceUI's log
-  if (notices_only_ || !caps_hotkeys_) return out;  // nothing to poll: no hotkey was registered
+  if (notices_only_ || (!caps_hotkeys_ && !pages_)) return out;  // nothing to poll: no hotkey and no space
   GraceUiEvent event{};
   GraceUiStatus polled = GRACEUI_OK;
   bool toggle = false;
   const bool serving = pages_ && space != nullptr && facts != nullptr;
   // With a buffer for a space's event's frame (§23 item 2): GRACEUI_FRAME_FROM_PAGE_MAX bytes always suffice.
-  while ((polled = api_.poll(me_, event, frame_.data(), frame_.size())) == GRACEUI_OK &&
-         event.kind != GRACEUI_EVENT_NONE) {
+  while ((polled = poll(event)) == GRACEUI_OK && event.kind != GRACEUI_EVENT_NONE) {
     // The surfaces' first: their hotkeys (talk, skip), the box's holder events, the display, a hotkey changed.
     if (surfaces_ && surfaces_->take(event, now_ms, out.ui)) continue;
     const std::string_view frame(frame_.data(), event.frame_length <= frame_.size() ? event.frame_length : 0);
@@ -553,6 +571,22 @@ GraceUiStatus Overlay::capture(std::string_view key, const std::optional<Crop>& 
   request.key = key.data();
   request.key_length = key.size();
   return api_.table()->capture(me_, &request, &ticket);
+}
+
+Overlay::Served Overlay::served() noexcept {
+  if (!caps_served_ || lost_) return {};
+  GraceUiBrowserView view{};
+  view.size = sizeof view;
+  if (api_.table()->browser_view(me_, &view) != GRACEUI_OK) return {};
+  return Served{view.port, view.tabs};
+}
+
+GraceUiStatus Overlay::stop_serving() noexcept {
+  if (!caps_served_) return GRACEUI_NOT_YET;
+  if (lost_) return GRACEUI_NOT_CONNECTED;
+  const GraceUiStatus status = api_.table()->stop_serving(me_);
+  if (status == GRACEUI_OK || status == GRACEUI_FAULT) lost_ = true;  // it has stopped, or may yet: asked nothing more
+  return status;
 }
 
 GraceUiStatus Overlay::forget_pictures(std::string_view prefix) noexcept {

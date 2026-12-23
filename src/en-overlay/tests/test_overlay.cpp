@@ -525,7 +525,7 @@ TEST_CASE("overlay: the space registered once at connect, for both views, at its
   Report r;
   auto o = connect(g, with_space(), r);
   REQUIRE(o != nullptr);
-  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures pages");
+  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log panels textures pages browser-view");
   CHECK(r.pages == GRACEUI_OK);
   CHECK(o->pages());
   CHECK(g.register_calls == 1);
@@ -972,6 +972,81 @@ TEST_CASE("overlay: pictures only where GraceUI offers them; a capture's end in 
   CHECK(o->step(status()).lost);
   CHECK_FALSE(o->pictures());
   CHECK(o->capture("j1.s46", std::nullopt, t4) == GRACEUI_NOT_YET);
+}
+
+TEST_CASE("overlay: the dashboard with the game closed: a space's events with no hotkey, its port and tabs, its end (O76)") {
+  fake::Grace g;
+  g.serve_only = true;
+  g.port = 8642;
+  Report r;
+  Options closed = options(false);
+  closed.space_views = GRACEUI_VIEW_BROWSER;
+  closed.closed = true;
+  auto o = connect(g, closed, r);
+  REQUIRE(o != nullptr);
+  CHECK(r.outcome == Outcome::Connected);
+  CHECK(r.pages == GRACEUI_OK);
+  CHECK_FALSE(r.hotkeys);
+  CHECK(r.world);
+  CHECK(g.mod_caps == "notices world-state hotkeys hotkey-bindings log pages browser-view wake");
+  CHECK(o->wake() != nullptr);  // T6 waits for a view's press as in the game
+  CHECK(g.woken());             // set once as it is asked for
+  CHECK_FALSE(g.woken());
+
+  // What a tab watches and asks comes, though GraceUI names no hotkeys: they are the pages' events.
+  Space space;
+  space.log_line("off_game state=open", 10, LogLevel::Info);
+  SpaceFacts facts;
+  facts.version = {0, 1, 0};
+  facts.graceui = g.version;
+  facts.init = en::proto::watch::InitState::Ready;
+  g.watch("logs");
+  CHECK(g.woken());
+  const std::uint64_t reply = g.command("settings.set", R"({"key":"nothing.here","value":true})");
+  const Overlay::Step s = o->step(status(), &space, &facts, 1000);
+  CHECK_FALSE(s.lost);
+  CHECK(s.commands == 1);
+  CHECK(g.answers.count(reply) == 1);
+  CHECK_FALSE(g.published_of("logs").empty());
+  CHECK(o->world(0) == GRACEUI_OK);
+
+  g.tabs = 2;
+  CHECK(o->served().port == 8642);
+  CHECK(o->served().tabs == 2);
+  CHECK(g.off_calls == 0);  // nothing asked that a closed game does not have
+
+  // The end: the port given back, and nothing asked of GraceUI after it.
+  CHECK(o->stop_serving() == GRACEUI_OK);
+  CHECK(o->served().port == 0);
+  CHECK(o->served().tabs == 0);
+  const std::uint32_t polls = g.polls;
+  CHECK(o->step(status(), &space, &facts, 2000).lost);
+  CHECK(g.polls == polls);
+  CHECK(o->stop_serving() == GRACEUI_NOT_CONNECTED);
+  CHECK(g.stops == 1);
+}
+
+TEST_CASE("overlay: the browser view's state in the game, and from a GraceUI that has none (D408)") {
+  fake::Grace g;
+  g.caps.push_back("browser-view");
+  g.port = 8642;
+  g.tabs = 1;
+  Report r;
+  auto o = connect(g, with_space(), r);
+  REQUIRE(o != nullptr);
+  CHECK(o->wake() == nullptr);  // the surfaces' alone, where the game runs
+  CHECK(o->served().port == 8642);
+  CHECK(o->served().tabs == 1);
+  CHECK(o->stop_serving() == GRACEUI_REFUSED);  // other mods' pages are served there too
+  CHECK(o->served().port == 8642);              // and nothing is lost by the asking
+
+  fake::Grace old;  // 0.2.149's table
+  old.port = 8642;
+  old.table_size = static_cast<std::uint32_t>(offsetof(GraceUiApi1, browser_view));
+  auto p = connect(old, with_space(), r);
+  REQUIRE(p != nullptr);
+  CHECK(p->served().port == 0);
+  CHECK(p->stop_serving() == GRACEUI_NOT_YET);
 }
 
 TEST_CASE("overlay: no pictures for a connection that never polls (notices only)") {

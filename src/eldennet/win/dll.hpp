@@ -163,6 +163,7 @@ void counts(std::uint64_t snapshots, std::uint64_t faults, std::uint64_t tripped
 void core(std::uint32_t phase, std::uint32_t level, std::uint32_t banner, std::uint32_t flags) noexcept;
 void game_thread(std::uint32_t tid) noexcept;    // the game's own: its window's
 void reader_thread(std::uint32_t tid) noexcept;  // T2, EldenNet's reader
+void dashboard(std::uint32_t port, std::uint32_t tabs) noexcept;  // the browser view as GraceUI serves it (O76)
 void init_thread(std::uint32_t tid) noexcept;
 [[nodiscard]] en::proto::watch::Spike spike() noexcept;
 [[nodiscard]] bool crash_requested() noexcept;
@@ -327,6 +328,12 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
 // lines' (with the newest render feed for the labels, or null, and whether the camera group reads in the newest
 // snapshot), and the events that raised (PageShown, Close, BarkShown, BarkDropped) for the core; nothing without
 // GraceUI. Each line's BarkShown and BarkDropped is logged by its id, its surface and its reason, never its text.
+// The browser view's port and tabs, for the launcher's block, or, with the game closed, for the program (O76): T6, at
+// most once a second.
+void overlay_served(Shell& s, std::uint64_t now) noexcept;
+// The dashboard's end with the game closed: what the pages changed handed to T11, then GraceUI's server stopped, its
+// port free. No command comes after it. T6, once.
+void overlay_stop(Shell& s, std::uint64_t now) noexcept;
 std::vector<en::proto::UiEvent> overlay_show(Shell& s, const en::proto::UiModel& model, std::uint64_t now,
                                              const en::proto::RenderFeed* feed, bool camera_up) noexcept;
 // T6, after each step of the core, before its store requests go (S14.3.e; WHY§1129): a capture of the frame asked for
