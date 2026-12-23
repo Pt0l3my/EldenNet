@@ -6784,12 +6784,14 @@ def check_read_survey(result):
          "the on-screen bit: %s" % screen, failures)
     # The fields that keep still: the character's ids and its type; the handle is the one eight-byte field that
     # differs in every character and is no address. The word with the flags' byte changes, and is not listed. The two
-    # halves of who felled it change once, for the one that died, and nothing else listed does.
+    # halves of who felled it change once, for the one that died; the player's own place in its map (0x70, east and
+    # north) changes as they walk; and nothing else listed does.
     fields = {r["offset"]: r for r in s["survey_fields"]}
     need(0x08 in fields and fields[0x08]["distinct"] == 7 and 0x18 in fields and fields[0x18]["player_alone"] and
          0x1C in fields and fields[0x1C]["player_alone"] and fields[0x1C]["small"] == 6 and 0x24 not in fields and
          0x30 not in fields and
-         {o: r["changed_for"] for o, r in fields.items() if r["changed_for"] != 0} == {0x38: 1, 0x3C: 1},
+         {o: r["changed_for"] for o, r in fields.items() if r["changed_for"] != 0} ==
+         {0x38: 1, 0x3C: 1, 0x70: 1, 0x78: 1},
          "the survey's fields: %s" % sorted(fields.items())[:10], failures)
     # (The id and the model side by side read as eight bytes of the same kind: both places are listed.)
     need(0x10 in s["handles"] and len(s["handles"]) <= 2, "the handle: %s" % s["handles"], failures)
