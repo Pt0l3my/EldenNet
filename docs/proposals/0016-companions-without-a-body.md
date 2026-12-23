@@ -1,9 +1,9 @@
 # Proposal 0016: Companions without a body: Melina at the graces, Ranni in the doll
 
-**Status: the idea is the owner's (2026-12-23, §1). The rules in §3 to §8 are proposed by the knowledge session and
-wait for the Engine session's check. One question is open (§10).** A bare §n is a section of this proposal; DESIGN
-and NPC are docs/design/DESIGN.md and npcs-and-dialogue.md. Where this text and the designs differ, the designs hold
-until this is accepted.
+**Status: the idea is the owner's (2026-12-23, §1), and so is the answer in §10. The rules in §3 to §8 are proposed
+by the knowledge session and wait for the Engine session's check. §11 is asked and not decided.** A bare §n is a
+section of this proposal; DESIGN and NPC are docs/design/DESIGN.md and npcs-and-dialogue.md. Where this text and the
+designs differ, the designs hold until this is accepted.
 
 ## 1. What the owner asked for
 
@@ -58,13 +58,13 @@ Her place is the Tarnished: she is in range wherever they go.
 | Found, and she has not answered yet | silent | the player must find her out, as in the game |
 | From her first answer until the shadow falls | talks, anywhere | she travels in it |
 | From the shadow's fall until the ring | silent | she says farewell, and the game then describes the doll as empty |
-| After the ring | talks (where: §10) | in the game she answers through it in her tower room |
+| After the ring | talks, anywhere (§10) | in the game she answers through it in her tower room |
 
 The first answer can come at any of three graces under the earth. So the rule asks for the answer itself, not for
 the place, and not only for the doll in the bag.
 
-**Her companionship is short if the shadow is fought at once.** It lies not far along the same river. This is why
-§10 matters.
+**Her companionship is short if the shadow is fought at once.** It lies not far along the same river. §10 gives her
+the rest of the journey.
 
 ## 5. What they witness, and remember
 
@@ -125,14 +125,14 @@ the place, and not only for the doll in the bag.
 
 Until a flag has its number its step is unknown, and the companion stays silent: silence is the safe side here.
 
-## 10. Open for the owner
+## 10. Decided: after the ring
 
 **After the ring, where does the doll talk?** (a) Anywhere, for the rest of the journey; (b) only in her tower room,
-as in the game.
+as in the game. The knowledge session recommended (a): in the game she has gone on ahead by then, and still answers
+through the doll. That she can be reached through it elsewhere contradicts nothing (O237), and it gives the player
+the long companionship that the owner describes.
 
-**Recommendation: (a).** In the game she has gone on ahead by then, and still answers through the doll. That she can
-be reached through it elsewhere contradicts nothing (O237), and it gives the player the long companionship that the
-owner describes. With (b) she would be a companion only between her first answer and the shadow.
+**Decision.** (a), by the owner on 2026-12-23: "Doll talks anywhere".
 
 ## 11. Asked, and not decided: her full form
 
@@ -152,5 +152,13 @@ nothing into the game and calls none of its functions. The ways, as far as the k
 
 "If she chooses" is a choice of its own: the model says with its reply that she shows herself, or a rule does. As
 the model's choice it is an act beyond speech, which version 1 leaves to later versions (O31 to O42).
+
+**Lodestar's answer (2026-12-23, its first message to this session).** The game's own figure: not in version 1, and
+no promise for later. It needs calls into the game that nobody has looked for, and a second figure of hers could
+disturb her quest or the save. Drawn by EldenNet: the camera's place, direction and angle are measured well enough
+to try, but whether they belong to the same picture is not; what stands before her, the ground's slope and the light
+of the place are not known. A pale, see-through figure close to the Tarnished hides most of that. Its order: a
+picture beside the chat box first, the drawn figure after v1.0 once the camera's timing is tested, the game's own
+figure last or not at all. The Engine's answer is awaited.
 
 The talk itself does not wait for this. §3 to §9 stand without it.
