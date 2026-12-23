@@ -29,3 +29,15 @@ only how it stands along the roads. The Church of Elleh has its own entry (`plac
   veil, which is not in this library).
 - **Test questions:** who the saint is.
 - **Lexicon:** Saint, Trina.
+
+### oracle_envoys: the pipers of the capital (B41)
+- **Held to be so:**
+  - [W, the pages on them and on their crown] Small figures with their heads wrapped in cloth, who play long pipes
+    in the capital. They are said to herald a new god or a new age.
+- **Who would know it, and from when:** home:leyndell, kind:learned~rumour; two Great Runes held and the capital
+  reached.
+- **Versions:** none.
+- **Leaves out:** what is under the cloth; that they are seen at the great tree of the north as well; whose coming
+  they announce.
+- **Test questions:** who the pipers are.
+- **Lexicon:** none.

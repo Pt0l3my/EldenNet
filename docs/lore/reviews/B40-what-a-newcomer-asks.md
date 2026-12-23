@@ -6,11 +6,11 @@ line. Most of them only lacked a search word for a line that was there. Five nee
 
 | Unit | Held by, of 128 | Text |
 |---|---|---|
-| `things.crafts.poison_cure` | 46 | None |
-| `things.wayside.talismans` | 45 | None |
-| `things.wayside.lone_towers` | 52 | None |
-| `customs.faith.saint_trina` | 30 | None |
-| `customs.burial.rites#heroes` | 42 | None |
+| `things.crafts.poison_cure` | 46 | Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body. |
+| `things.wayside.talismans` | 45 | Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead. |
+| `things.wayside.lone_towers` | 52 | Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who works out the riddle set at the door. |
+| `customs.faith.saint_trina` | 30 | Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on little else. |
+| `customs.burial.rites#heroes` | 42 | Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever comes in. |
 
 ## Search words added to older lines
 

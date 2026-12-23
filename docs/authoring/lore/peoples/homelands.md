@@ -15,3 +15,25 @@ A new subcategory of `peoples`.
   tie.
 - **Test questions:** where it is; what it is like.
 - **Lexicon:** Land, Reeds.
+
+### badlands: the badlands (B41)
+- **Held to be so:**
+  - [W, the pages on the hero and on the champions' armour] A country with chieftains, whose bravest wear their
+    killing as proof of it. [L] That it lies outside this land: those said to descend from it are Tarnished.
+- **Who would know it, and from when:** kind:learned~rumour, kind:traveller~rumour, kind:trader~rumour; from the
+  start.
+- **Versions:** none.
+- **Leaves out:** who the best known of those chieftains was, and what he became (level 3).
+- **Test questions:** what the badlands are.
+- **Lexicon:** none.
+
+### numen: the Numen (B41)
+- **Held to be so:**
+  - [W, the pages on the queen and on a rune named for them] A people from outside this land, long-lived and seldom
+    born, and the queen's own stock.
+- **Who would know it, and from when:** kind:learned~rumour; one Great Rune held.
+- **Versions:** none.
+- **Leaves out:** where they lived and what befell them, which is the later land's story; the rumour that ties the
+  knives of one night to them (level 2).
+- **Test questions:** what the Numen are; where the queen came from.
+- **Lexicon:** Numen, Marika.

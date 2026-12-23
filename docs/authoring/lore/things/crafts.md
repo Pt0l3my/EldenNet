@@ -41,3 +41,15 @@ smith is named or placed here.
 - **Leaves out:** the remedy by name; what helps against the rot, which is another sickness.
 - **Test questions:** how poison is cured.
 - **Lexicon:** none.
+
+### rot_cure: what drives out the rot while it is new (B41)
+- **Held to be so:**
+  - [W, the pages on the rot, on the remedy and on the prayer] The affliction is cured by a remedy that is
+    swallowed, and by a prayer of the flame.
+- **Who would know it, and from when:** kind:learned, kind:traveller, kind:trader, kind:crafter, kind:tarnished;
+  from the start.
+- **Versions:** none.
+- **Leaves out:** the remedy and the prayer by name; the needle that holds back the rot which nothing cures, and
+  those who look for it (a questline).
+- **Test questions:** whether the rot can be cured.
+- **Lexicon:** none.
