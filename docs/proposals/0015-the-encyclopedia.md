@@ -48,7 +48,7 @@ source: a line corrected there is corrected everywhere.
 | `see` | Its cross-references, always both ways |
 | `opens` | From the start, in part, or shut until the story gets there (§4) |
 
-**The labels are written**: `content/eldenring/encyclopedia/` holds 301 records and 607 links, in
+**The labels are written**: `content/eldenring/encyclopedia/` holds 301 records and 605 links, in
 one file for each kind. `tools/encyclopedia/check.py` checks that every entry is in exactly one record, that every
 title and id is used once, that every theme and region is known, that every link runs both ways, that no record is
 without one, and that `opens` says what the library's own conditions say. What is written for the reader alone is a
@@ -60,20 +60,23 @@ A text is locked when it is of spoiler level 2 or 3, or when it hangs on an even
 
 | | Texts | Records |
 |---|---|---|
-| Open from the start | 489 | 214 wholly, 65 with some lines still to come |
-| Locked | 147 | 22 wholly |
+| Open from the start | 488 | 213 wholly, 65 with some lines still to come |
+| Locked | 149 | 23 wholly |
 
-Counted on 2026-12-23 with batches B42 (§6.1), B43 and B44 (§7) in, over the library's 216 entries, 55 notes and 93
+Counted on 2026-12-23 with batches B42 (§6.1), B43 and B44 (§7) in, over the library's 216 entries, 56 notes and 93
 profiles.
 
-- **70 of the 147 open by place.** The journey already keeps which of the 21 regions the Tarnished has stood in. For
+- **68 of the 149 open by place.** The journey already keeps which of the 21 regions the Tarnished has stood in. For
   the page, having been there is enough: the Great Runes that the characters' condition also asks for are left out.
-- **77 open by a story sign**, one of 32, such as the fall of a lord or the start of the festival. They are the same
+- **81 open by a story sign**, one of 32, such as the fall of a lord or the start of the festival. They are the same
   signs the characters' knowledge waits for, so nothing is chased for the encyclopedia alone. A sign counts as soon as
-  research gives its number, proved in play or not (O209). 19 of the 32 have one today, which opens 57 of the 77 texts.
-  The other 20 wait for a number, and stay shut until then, unless the switch is on.
+  research gives its number, proved in play or not (O209). 19 of the 32 have one today, which opens 60 of the 81 texts.
+  The other 21 wait for a number, and stay shut until then, unless the switch is on.
 - **Where a line waits for an event or for Great Runes,** whichever comes first, the page waits for the event. No
   line has that shape today.
+- **What has once opened stays open** for that journey (K468): a note or a profile whose condition held is kept,
+  even when the game puts its sign out again. An older save takes it back. A line of the library still goes when its
+  time is over. So an account of a stage that passes hangs on the stage's own sign, and is told in the past tense.
 - **It is tied to the playthrough.** What is open is worked out for the journey shown and saved with it, so an
   earlier journey, or a saved character with the game closed, reads as it stood. An older save takes it back too.
 - **Flowers, ingredients, creatures and the like need no trigger**, since they are open. So EldenNet needs no reader for

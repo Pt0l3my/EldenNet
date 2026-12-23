@@ -126,6 +126,10 @@ lord has fallen.
 
 ## What to look at
 
+- **After its reading (K468).** Two links told too much and are gone: the one who bars the way no longer leads to
+  the one on the throne, nor the red-haired swordswomen to the great tree. Renna's record has a locked note with her
+  true name, open once she is met in her tower: "Renna is not her true name. She is Ranni, daughter of the lake
+  country's queen, and keeps to a tower behind Caria Manor."
 - **One place more.** Every region had a record of its own but Limgrave. It has one now, with a note for the reader:
   "The green country in the south, where Tarnished who come back to the land take their first steps. A wide lake
   lies in its middle, the Mistwood grows in its east, and in the north Stormhill climbs towards the castle." The
@@ -147,5 +151,5 @@ lord has fallen.
 ## Checks
 
 Lint: 216 entries, 0 errors, 0 warnings. All 69 test programs and the five parts pass, 181 of 181 question files
-run, and `check.py` finds no fault in 301 records with 607 links. Its five tests pass, one of them new, for the
+run, and `check.py` finds no fault in 301 records with 605 links. Its five tests pass, one of them new, for the
 field.
