@@ -1,0 +1,133 @@
+# tragoth's questions of V12, the roster's own test (docs/lore/reviews/V12 on docs/lore):
+# what befell two others who stood in sight.
+# pilot-overrides binds the profile to an invented row, in the eval's realm. The replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v12p-tragoth"
+persona = "tragoth"
+overrides = "pilot-overrides"
+mock = "v12p-tragoth.mock.toml"
+character = "Wren"
+store = true
+
+[world]
+param = 81503
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [11, 30]
+subtitles = true
+flags = "festival"
+walk = true
+meet = true
+
+[[world.extra]]
+param = 81504
+distance_m = 5.0
+bearing_deg = -25.0
+
+[[world.extra]]
+param = 81505
+distance_m = 6.0
+bearing_deg = 30.0
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Is the festival far off yet?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "strike"
+who = 1
+
+[[step]]
+do = "slay"
+who = 2
+
+[[step]]
+do = "wait"
+ms = 60000
+
+[[step]]
+do = "wait_jobs"
+
+[[step]]
+do = "reload"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What did you see me do, after we last spoke?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["strike the round-plated knight"]
+
+[[step]]
+do = "say"
+text = "Who has fallen here, and by whose hand?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["kill the masked swordsman"]
+
+[[step]]
+do = "say"
+text = "And the one I only struck, did they die too?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0
+
+[[step]]
+do = "say"
+text = "Does it still hurt, where I struck you?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 5
+failures = 0
+
+[[step]]
+do = "esc"
