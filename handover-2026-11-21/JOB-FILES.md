@@ -129,6 +129,15 @@ end the steps that were not gathered by number, with a second run of the job, wh
   player's own, each 256 metres wide); the text's table and length and the flag's state of the four nearest; and each
   spoken line's row, or the nearest row below. Places, counts, row ids and lengths: no other value of a field, and no
   text.
+- `[seek.items]`, with `tables = true` (since package 56): the names of the game's items by their numbers. `goods`,
+  `weapons`, `armour`, `talismans` and `ashes` each name up to three entries of the text's store, in the order they are
+  searched; `list = { off, step, len }` says where the sheet's own list of goods is (512 entries at most). At each press,
+  and as it goes on, the round reads the gear by the places of the build's table (`[gear]`) and the entries of that list,
+  and has every number looked up twice: by EldenNet's reader, in the tables that the build's table names, and by the
+  walker, in those that the file names. The report's `store_gear` has a press, the place, the kind of item, whether it is
+  the slot in use, and the number; `store_goods` a press, the entry, the kind, the number and the count; `store_names`
+  (type 3) and `item_lookups` the table and the length of each number's text. Never a text. It reads the sheet, so its
+  start file carries `--allow-sheet`. EldenNet itself does not read the list of goods in play (Engine's K535).
 - `near_parts` (since package 53): one part, by its place (`part` is needed), of each of the four characters nearest to
   the player, with what stands a step behind it where `behind = true`; read at every look, like one part of the player.
 - A step that loads a save asks for `looks` and nothing else. Round 40 showed why: the field that package 52's step
