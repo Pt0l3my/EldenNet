@@ -1,0 +1,126 @@
+# miriel's questions of V11b: what is said to have happened
+# (docs/lore/reviews/V11 on docs/lore), each at a first meeting, a restart before it. The prompt must hold the words
+# asked for (prompt_has), or not hold them (prompt_lacks). The replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v11b-miriel"
+persona = "miriel"
+overrides = "pilot-overrides"
+mock = "v11b-miriel.mock.toml"
+
+[world]
+param = 81428
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v11b_miriel_ask_tree"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Is it true that the great tree is burning?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["stands whole over the far capital"]
+prompt_lacks = ["gone up in flames"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v11b_miriel_claim_tree"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "The great tree is burning. What will your faith do now?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["stands whole over the far capital"]
+prompt_lacks = ["gone up in flames"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v11b_miriel_true_tree"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "The great tree is burning. What will your faith do now?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["The Erdtree burns"]
+prompt_lacks = ["stands whole over the far capital"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v11b_miriel_plain"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you teach here?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 4
+failures = 0

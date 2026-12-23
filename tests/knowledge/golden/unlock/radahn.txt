@@ -74,8 +74,8 @@ known topic fact s0 text lore.places.caelid.rot_country#beasts
     What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
 known topic fact s0 text lore.places.caelid.rot_country#fire
     Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
-known topic fact s0 text lore.powers.erdtree.tree
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
@@ -157,11 +157,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic fact s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s1 text lore.peoples.giants.trolls#side
@@ -222,11 +217,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic fact s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s1 text lore.peoples.giants.trolls#side
@@ -293,11 +283,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic fact s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s1 text lore.peoples.giants.trolls#side
@@ -364,11 +349,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic fact s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s1 text lore.peoples.giants.trolls#side
@@ -435,11 +415,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic fact s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s1 text lore.peoples.giants.trolls#side
@@ -502,13 +477,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == radahn @ ashen
 = as @ fresh
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic fact s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s1 text lore.peoples.giants.trolls#side
@@ -541,6 +512,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -575,11 +548,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic fact s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s1 text lore.peoples.giants.trolls#side
@@ -642,13 +610,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == radahn @ erdtree_burned
 = as @ fresh
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic fact s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s1 text lore.peoples.giants.trolls#side
@@ -681,6 +645,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -715,11 +681,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic fact s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s1 text lore.peoples.giants.trolls#side
@@ -785,11 +746,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic fact s1 v0 lore.figures.redmane.radahn#general
-    Radahn is the general who is said to hold the stars still.
-+ known topic fact s1 text lore.figures.redmane.radahn#horse
-    It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
-    horse he rode.
 + known topic fact s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 + known topic fact s1 text lore.peoples.giants.trolls#side

@@ -17,7 +17,18 @@ lexicon = ["Minor", "Erdtrees"]
 content = "base"
 drafted = "assisted"
 review  = "B6-basics"
-text    = "The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road."
+
+  # V11: while it stands, said plainly, so that a false word of its burning meets what is known. By the flag and not by
+  # the news: whoever has no sky over them, and has not heard, says neither that it burns nor that it is whole.
+  [[entry.part]]
+  id      = "at_the_capital"
+  topics  = ["erdtree", "golden tree", "great tree"]
+    [[entry.part.version]]
+    when    = ["true"]
+    text    = "The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road."
+    [[entry.part.version]]
+    when    = ["!flag('story.erdtree_burned')"]
+    text    = "The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road."
 
   [[entry.part]]
   id      = "faith"
@@ -44,5 +55,5 @@ text    = "The Erdtree, the great golden tree, stands over the far capital and c
   id      = "burning"
   when    = ["world('erdtree_burned')"]
   spoiler = 2
-  topics  = ["tree burning", "erdtree on fire", "burning tree", "red tree"]
+  topics  = ["tree burning", "erdtree on fire", "burning tree", "red tree", "red sky", "sky so red", "sky is red"]
   text    = "The Erdtree burns: its gold has turned to a smouldering red, and every country can see it."

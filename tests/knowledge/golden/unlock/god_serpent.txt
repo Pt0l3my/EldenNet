@@ -42,8 +42,8 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
-known topic fact s0 text lore.powers.erdtree.tree
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
+known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
@@ -113,6 +113,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == god_serpent @ ashen
 = as @ fresh
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic fact s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
@@ -120,6 +121,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 + known topic fact s2 v0 lore.places.volcano_manor.house#lord
     The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 
 == god_serpent @ capital_reached
 = as @ fresh
@@ -128,6 +131,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == god_serpent @ erdtree_burned
 = as @ fresh
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic fact s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
@@ -135,6 +139,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Volcano Manor stands high on Mount Gelmir, a house long known for taking Tarnished in as its guests.
 + known topic fact s2 v0 lore.places.volcano_manor.house#lord
     The lord of Volcano Manor is Rykard, a demigod who turned against the Golden Order and the Erdtree.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 
 == god_serpent @ festival
 = as @ fresh

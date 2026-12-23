@@ -145,7 +145,7 @@ always  fact    trade
 
 == melina_follow_up: melina at after_godrick
 =5      fact    lore.powers.grace.guidance
-=4      fact    lore.powers.erdtree.tree
+=4      fact    lore.powers.erdtree.tree#at_the_capital
 =4      fact    lore.powers.erdtree.tree#faith
 =4      fact    lore.powers.erdtree.tree#minor
 =4      fact    lore.powers.grace.guidance#blessing
