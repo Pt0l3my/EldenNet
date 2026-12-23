@@ -166,10 +166,15 @@ if(EN_BUILD_TESTS)
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/library_test.py
         --library $<TARGET_FILE:en_devkit_library_tested> --checker $<TARGET_FILE:en_devkit_library_check>
         --work ${CMAKE_CURRENT_BINARY_DIR}/library-test ${_en_devkit_library_way})
-    # The dashboard's reader, through its pipes.
+    # The dashboard's reader, through its pipes. ThreadSanitizer waits a second before it lets a program end.
+    set(_en_devkit_child_way)
+    if(EN_SANITIZE)
+      set(_en_devkit_child_way --soon 5)
+    endif()
     add_test(NAME en_devkit_child
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/child_test.py
-        --child $<TARGET_FILE:eldennet-devkit-child> --work ${CMAKE_CURRENT_BINARY_DIR}/child-test)
+        --child $<TARGET_FILE:eldennet-devkit-child> --work ${CMAKE_CURRENT_BINARY_DIR}/child-test
+        ${_en_devkit_child_way})
   endif()
   # en_link_never's own test, beside those of en_link_rule (the top-level CMakeLists.txt).
   add_test(NAME en_link_rules.never

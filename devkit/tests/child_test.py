@@ -160,6 +160,7 @@ def main():
     p.add_argument("--work", required=True)
     p.add_argument("--wine", default="", help="run a Windows build's program under this")
     p.add_argument("--oodle", default="", help="the tests' stand-in for the player's Oodle library")
+    p.add_argument("--soon", type=float, default=0, help="seconds that it may take to end; 1, or 5 under Wine")
     a = p.parse_args()
     problems = []
 
@@ -173,7 +174,7 @@ def main():
     whole, faulty, first, plain, dark = games(os.path.abspath(a.work), a.oodle)
     before = {(d, f): os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(a.work) for f in fs}
     command = ([a.wine] if a.wine else []) + [os.path.abspath(a.child)]
-    soon = 5 if a.wine else 1  # seconds to end in
+    soon = a.soon or (5 if a.wine else 1)  # seconds to end in
     heads = []
 
     def path_of(exe):
