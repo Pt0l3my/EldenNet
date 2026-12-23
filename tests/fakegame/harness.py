@@ -20,6 +20,7 @@ import os
 import re
 import shutil
 import signal
+import socket
 import struct
 import subprocess
 import sys
@@ -1812,8 +1813,8 @@ def check_graceui_events(r):
 # EldenNet's pages (S11.4.a; GraceUI D169, D171), at the title screen (in the world the fake game's player reads as in
 # danger, which keeps GraceUI's menu shut, invariant 9): F5 opens GraceUI's menu on EldenNet's Home; Page Down past AI's
 # five pages, Characters › Journey, Playthrough, Named NPCs and NPC types (S14.3, S7.2.b, S12.2.a, S13.3.a), History's
-# four pages (S12.2.b, S13.3.a, S14.3.a, greyed at the title: "Load a character to see this.") and Behaviour's six
-# (S13.3.a) to System › Status, then Performance and Traces (PAGES §4.6.7), and once more to Logs, drawn in game since
+# four pages (S12.2.b, S13.3.a, S14.3.a, greyed at the title: "Load a character to see this."), Encyclopedia (S15.1.h,
+# greyed as they are) and Behaviour's six (S13.3.a) to System › Status, then Performance and Traces (PAGES §4.6.7), and once more to Logs, drawn in game since
 # GraceUI 0.2.50 (D257: its rows, as the browser's are, and its filter bar), where the tail's Level filter has the first focus (since GraceUI 0.2.55, D262: a stream's bar comes
 # before its rows, and the first focus is the body's first control). ↓ reads on through the tail, which is as long as
 # the log has lines (GraceUI 0.2.143, D383), so ↓ is pressed to the page's end, where it stays, and ↑ twice, past the
@@ -1827,7 +1828,7 @@ def check_graceui_events(r):
 # gives Bug report words of the case's own, which reach no other topic, no log line, no recording and no file. The
 # overrides folder holds a disable.toml of our own, which turns the test persona off, and a folder nested past the four
 # levels the DLL reads, which it leaves out.
-PAGES_KEYS = ("600:f5," + ",".join("%d:next" % (665 + 14 * i) for i in range(20)) + ",990:next,"
+PAGES_KEYS = ("600:f5," + ",".join("%d:next" % (665 + 13 * i) for i in range(21)) + ",990:next,"
               "1050:next,1140:next," + ",".join("%d:down" % (1146 + 2 * i) for i in range(30)) + ",1208:up,1212:up,"
               "1260:return,1380:right,1500:prior,"
               "1525:prior,1600:next,1625:next,1680:next,1800:next,1920:f5")
@@ -2027,10 +2028,10 @@ def check_graceui_pages(r):
     text = json.dumps(content, ensure_ascii=False)
     need("\\" not in text and ":/" not in text and "Users" not in text and "AppData" not in text and
          os.environ.get("USER", "\0") not in text, "Content packs' body holds a path or a name: %s" % text, failures)
-    # Docs (PAGES §4.6.9; GraceUI D251): the ten documents in their order, bundled in the DLL; About with the versions
+    # Docs (PAGES §4.6.9; GraceUI D251): the eleven documents in their order, bundled in the DLL; About with the versions
     # and the build's label filled in; a document whole, within GraceUI's 64 KiB.
     ids = [row.get("id") for row in body("docs.list").get("rows", [])]
-    need(ids[:1] == ["getting-started"] and ids[-1:] == ["about"] and len(ids) == 10 and
+    need(ids[:1] == ["getting-started"] and ids[-1:] == ["about"] and len(ids) == 11 and
          all(row.get("title") and row.get("headings") for row in body("docs.list").get("rows", [])),
          "Docs' list: %s" % ids, failures)
     about = {}
@@ -2151,16 +2152,16 @@ case("launcher-eldennet-graceui-pages", LGAME + ["--dll", "{eldennetdll}", "--co
 # after Bug report; then Workshop's topics, which EldenNet fills while the switch is on: the recorder's state, every
 # event of the start in the golden form, the shipped catalogue's flags, the kinds and the rules loaded. Record this
 # session off, then on again: a second recording file of the session, its header first. Meanwhile F5's menu in game:
-# Page Down 24 times to Tools › Bug report, where Tools' rail holds no Workshop, twice more, past Settings › Interface,
+# Page Down 26 times to Tools › Bug report, where Tools' rail holds no Workshop, twice more, past Settings › Interface,
 # to Settings › Developer, whose Related leaves it out, F5 closes; Workshop's own words are drawn at no report. Once the
 # menu has closed, the browser turns Developer views off: each watched Workshop state topic is published empty, the
 # events stream cleared by an empty batch past its rows, recording.set is refused, and settings.toml says the switch is
 # off. The page and its topics are pc_only (D264), and the unknown characters' TOML has Copy alone (D263); the editor
 # case's paired device checks that the device sees none of it. The gate drawn before the page and the ribbon at its top
 # are GraceUI's web view's, checked by GraceUI's own DOM case for D258: here, the page data that drives them.
-# Twenty-five Page Downs from Home to Tools › Bug report: AI's five, Characters' four, History's four, Behaviour's six,
-# System's four and Tools' Event monitor.
-WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (668 + 19 * i) for i in range(25)) + ",1200:next,1230:next,1320:f5"
+# Twenty-six Page Downs from Home to Tools › Bug report: AI's five, Characters' four, History's four, Encyclopedia,
+# Behaviour's six, System's four and Tools' Event monitor.
+WORKSHOP_KEYS = "600:f5," + ",".join("%d:next" % (668 + 18 * i) for i in range(26)) + ",1200:next,1230:next,1320:f5"
 WORKSHOP_REPORTS = "360,660,1160,1260,1380"
 WORKSHOP_FRAMES = 1800
 # What the menu draws, looked for at each report (MenuShows, at most four texts): Workshop's name (in Tools' rail and
@@ -3303,7 +3304,7 @@ def check_graceui_pause(r):
     need([pg.get("id") for pg in pages.get("pages", []) if pg.get("live")] ==
          ["home", "system.performance", "system.traces", "ai.requests", "ai.payloads", "characters.journey",
           "characters.playthrough", "history.events", "history.conversations", "history.memories",
-          "history.world", "tools.monitor", "tools.workshop"],
+          "history.world", "encyclopedia", "tools.monitor", "tools.workshop"],
          "the live pages: %s" % [pg.get("id") for pg in pages.get("pages", []) if pg.get("live")], failures)
     need("ai.pause" not in pages.get("sensitive_commands", []), "ai.pause is sensitive", failures)
     items = lambda b: {i.get("label"): i.get("value") for i in (b or {}).get("items", [])}
@@ -3794,6 +3795,27 @@ case("launcher-eldennet-graceui-talk", LGAME + ["--dll", "{eldennetdll}", "--con
           "realm, the talk key opening the chat box within 50 ms, a line typed and sent with the key's own character "
           "swallowed, a scripted reply from a local model server shown in the lower third, acknowledged on its first "
           "frame and committed on display, and Esc closing the box; no chat text in the log")
+
+def check_talk_after_fight(r):
+    """The first conversation as its own case checks it, once a foe the player fought has fallen."""
+    failures = check_talk(r)
+    failures += any_line(r, "FAKEGAME", "foe_hit", frame=600, actor=3)
+    failures += any_line(r, "FAKEGAME", "foe_felled", frame=660, actor=3)
+    return failures
+
+
+case("launcher-eldennet-graceui-talk-after-fight", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--foe-actor", "3", "--hit-foe-at", "600", "--fell-foe-at", "660",
+          "--press-keys", TALK_KEYS, "--type-at", "1560:" + TALK_TYPED,
+          "--grace-report", TALK_REPORTS, "--grace-probe", TALK_PAGE_PROBE, "--grace-probe", TALK_BOX_PROBE,
+          frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_talk_after_fight,
+     what="The first conversation, 14 s after the player killed a foe they fought in sight of the persona: a death "
+          "ends the fight, so the talk key opens the box as ever")
+
+
 # ---- Own-initiative lines in the DLL (v0.4 slice 3; S13.2.a; NPC §9.4, §10.3, §10.4; DESIGN §9.5, §1.3's C4) -------
 # The fake game's third character near (its invented row 81300, 10 m from the player, beyond Augur's 8 m of nearness)
 # on a hostile team (--foe-actor 3), struck by the player at frame 1500 (--hit-foe-at), in a calm world (--calm: no
@@ -4142,11 +4164,11 @@ def files_state(folder):
     return out
 
 
-def off_game(r, *more):
+def off_game(r, *more, program=None):
     """The program's exit code and lines, with those of EldenNet's dashboard log (both parsed as a session's are)."""
     log = os.path.join(r.paths["appdata"], "EldenNet", "logs", "dashboard.log")
     at = os.path.getsize(log) if os.path.exists(log) else 0
-    argv = [r.paths["off_game_host"], "--dll", r.as_win(r.paths["eldennetdll"])] + list(more)
+    argv = [program or r.paths["off_game_host"], "--dll", r.as_win(r.paths["eldennetdll"])] + list(more)
     code, out, err, killed = launch(r.args, argv, r.env, 100, None, False, None, None)
     text = ""
     if os.path.exists(log):
@@ -4176,6 +4198,9 @@ def check_off_game(r):
                             ("ELDENNET", "content_load", {"ok": 1}))(d)
     failures += any_line(d, "ELDENNET", "off_game", state="open")
     failures += any_line(d, "ELDENNET", "off_game", state="stopping")
+    failures += any_line_kv(d, "ELDENNET", "served", {"what": "stopped", "status": "0"})
+    need(re.search(r"served port=[1-9]\d* tabs=0", d.out) is not None and re.search(r"stopped=1 ms=\d+ port=0", d.out)
+         is not None, "the program was not told its port, or not that it is free: %s" % d.out[-600:], failures)
     for never in ("gate", "discovery", "reader", "commit", "store_failed", "store_tripped", "banner"):
         need(not d.events("ELDENNET", never), "off game the log has %s" % d.events("ELDENNET", never), failures)
     need(files_state(os.path.join(data, "saves")) == before, "the look changed a saved file", failures)
@@ -4185,6 +4210,15 @@ def check_off_game(r):
              (why, n.code, n.out[-400:]), failures)
         failures += any_line(n, "ELDENNET", "off_game", state="failed", why=why)
         failures += store_log_is_clean(n)
+    # GraceUI serves alone only where nothing has asked for its table yet, and never in the game's own program (D408).
+    program = r.paths["off_game_host"]
+    as_game = os.path.join(r.paths["case"], "as_game", "eldenring.exe")
+    os.makedirs(os.path.dirname(as_game), exist_ok=True)
+    shutil.copyfile(program, as_game)
+    for what, answer, exe, more in (("late", 10, program, ("--late", "1")), ("the game's name", 4, as_game, ())):
+        n = off_game(r, "--grace", r.as_win(r.paths["graceui"]), *more, program=exe)
+        need(n.code == 2 and "serve_only known=1 answer=%d" % answer in n.out, "GraceUI did not refuse to serve alone "
+             "(%s): exit %s, %s" % (what, n.code, n.out[-400:]), failures)
     need(files_state(os.path.join(data, "saves")) == before, "a refused start changed a saved file", failures)
     need(os.path.getsize(game_log) == log_before, "the dashboard wrote to the game's log", failures)
     return failures + store_log_is_clean(d)
@@ -4199,6 +4233,197 @@ case("launcher-eldennet-graceui-off-game", LGAME + ["--dll", "{eldennetdll}", "-
      what="The dashboard with the game closed: after a session with a conversation, a program with no game loads "
           "GraceUI and the DLL; the saved character is opened for reading alone, the pages are with GraceUI, the "
           "program ends when asked, and no saved file has changed")
+
+
+# The dashboard's own program (O232; proposal 0014 §3 to §5), after the same session: eldennet-dashboard.exe loads GraceUI
+# and EldenNet with no game and serves the pages. A second start of it has the first open the browser and ends; a
+# browser of the tests' own reads the pages and the saved character's journey; and it ends by itself once no tab has
+# been on it for a while. Then it is started again, and the launcher asks it to end before it looks at the files of the
+# game it starts; a tab is on that game's dashboard as the game ends, so the launcher starts the program again, and the
+# tab finds the pages at the address it had. A last start of the launcher ends it. No start of it changes a saved file.
+DASH_IDLE_MS = 6000
+
+
+def dash_program(r, *more):
+    """The command line of the dashboard's program, over the case's own files, with no dialog and no browser."""
+    return [r.paths["dashboard"], "--no-dialogs", "--no-browser", "--appdata", r.as_win(r.paths["appdata"]), "--game",
+            r.as_win(r.paths["game"]), "--dll", r.as_win(r.paths["eldennetdll"])] + list(more)
+
+
+def log_from(path, at):
+    if not os.path.exists(path):
+        return ""
+    with open(path, encoding="utf-8", errors="replace") as f:
+        f.seek(at)
+        return f.read()
+
+
+class Dashboards:
+    """The logs of the dashboard's program and of EldenNet in it, from this moment on."""
+
+    def __init__(self, r):
+        folder = os.path.join(r.paths["appdata"], "EldenNet", "logs")
+        self.paths = [os.path.join(folder, n) for n in ("dashboard-program.log", "dashboard.log", "launcher.log")]
+        self.at = [os.path.getsize(p) if os.path.exists(p) else 0 for p in self.paths]
+
+    def result(self, code=0, out="", err="", killed=False):
+        return Result(code, out, err, killed, "".join(log_from(p, a) for p, a in zip(self.paths, self.at)))
+
+    def wait(self, event, timeout=60, **want):
+        """The first line of the program's own with these values, or None."""
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            for e in self.result().events("DASHBOARD", event):
+                if all(e.get(k) == str(v) for k, v in want.items()):
+                    return e
+            time.sleep(0.25)
+        return None
+
+
+def free_port():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+def beside(r, argv, timeout=100):
+    """A second program in the prefix a first one runs in (launch() ends the prefix's programs before its own)."""
+    cmd = argv if r.args.native else [r.args.xvfb_run, "-a", "-s", "-screen 0 1024x768x24", r.args.wine] + argv
+    done = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=r.env, timeout=timeout, check=False)
+    return done.returncode, done.stdout.decode("utf-8", "replace")
+
+
+def dash_served(r, d, out):
+    """Beside the first start: a second one, then a browser that reads and leaves."""
+    try:
+        out["served"] = d.wait("served", port=DASH_PORTS[r.paths["case"]], tabs=0)
+        out["second"] = beside(r, dash_program(r))
+        out["shown"] = d.wait("browser", opened=0)
+        view = browser.Browser(DASH_PORTS[r.paths["case"]], timeout=10)
+        out["welcome"] = view.welcome
+        for topic in ("status", "journeys", "settings"):
+            view.sub("eldennet", topic)
+            out[topic] = view.state("eldennet", topic, timeout=10)
+        scope = out["journeys"].get("body", {}).get("current")
+        topic = "playthrough/%s" % scope
+        view.sub("eldennet", topic)
+        out["playthrough"] = view.state("eldennet", topic, timeout=10)
+        out["tab"] = d.wait("served", port=DASH_PORTS[r.paths["case"]], tabs=1)
+        view.close()
+    except (browser.BrowserError, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as e:
+        out["error"] = repr(e)
+
+
+def dash_gives_way(r, d, out):
+    """Beside the next start: the launcher and a game with a tab on its dashboard, then the pages once it has ended, then
+    the launcher once more, with no tab."""
+    port = DASH_PORTS[r.paths["case"]]
+    start = lambda frames: [r.paths["launcher"]] + [
+        r.as_win(r.paths[a[1:-1]]) if re.fullmatch(r"\{\w+\}", a) else a
+        for a in LGAME + ["--dll", "{eldennetdll}"] + game("--d3d12", "--calm", frames=frames)]
+    try:
+        out["served"] = d.wait("served", port=port, tabs=0)
+        played = {}
+        session = threading.Thread(target=lambda: played.update(zip(("code", "out"), beside(r, start(1500), 200))),
+                                   daemon=True)
+        session.start()
+        out["asked"] = d.wait("end", why="asked")
+        deadline, view = time.monotonic() + 60, None
+        while view is None and time.monotonic() < deadline:
+            try:
+                view = browser.Browser(port, timeout=5)
+                view.sub("eldennet", "status")
+                out["in_game"] = view.state("eldennet", "status", timeout=10)
+            except (browser.BrowserError, OSError):
+                view = None
+                time.sleep(0.5)
+        try:
+            while True:
+                view.frame(timeout=60)  # until the game ends and the connection with it
+        except (browser.BrowserError, OSError, AttributeError):
+            pass
+        session.join(timeout=60)
+        out["played"] = played
+        out["again"] = d.wait("begin", after_game=1)
+        deadline, view = time.monotonic() + 60, None
+        while view is None and time.monotonic() < deadline:  # as the page does: it tries the same address again
+            try:
+                view = browser.Browser(port, timeout=5)
+            except (browser.BrowserError, OSError):
+                time.sleep(0.5)
+        out["back"] = view is not None
+        if view is not None:
+            view.sub("eldennet", "status")
+            out["after"] = view.state("eldennet", "status", timeout=10)
+            view.close()
+        out["last"] = beside(r, start(300), 200)
+    except (browser.BrowserError, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as e:
+        out["error"] = repr(e)
+
+
+DASH_PORTS = {}  # by the case's folder: the one address of its game and of its dashboard
+
+
+def install_dashboard(paths):
+    DASH_PORTS[paths["case"]] = free_port()
+    paths["text_port"] = str(DASH_PORTS[paths["case"]])
+
+
+def check_dashboard(r):
+    failures = check_store_open(r)
+    port = DASH_PORTS.pop(r.paths["case"])
+    DASH_PORTS[r.paths["case"]] = port
+    saves = os.path.join(r.paths["appdata"], "EldenNet", "saves")
+    before = files_state(saves)
+
+    d, out = Dashboards(r), {}
+    ran = launch(r.args, dash_program(r, "--idle-ms", str(DASH_IDLE_MS)), r.env, 120, None, False, None,
+                 lambda: dash_served(r, d, out))
+    one = d.result(*ran)
+    need("error" not in out, "the browser: %s" % out.get("error"), failures)
+    need(one.code == 0 and not one.killed, "the program: exit %s, %s" % (one.code, one.out[-600:]), failures)
+    failures += any_line_kv(one, "DASHBOARD", "first", {"step": "serve", "game": "0"})
+    failures += any_line_kv(one, "DASHBOARD", "serve_only", {"known": "1", "answer": "0"})
+    failures += any_line_kv(one, "DASHBOARD", "browser", {"opened": "0", "port": str(port)})
+    failures += any_line_kv(one, "DASHBOARD", "end", {"why": "idle"})
+    failures += any_line_kv(one, "DASHBOARD", "stopped", {"ok": "1"})
+    need(out.get("second", (None,))[0] == 0, "the second start: %s" % (out.get("second"),), failures)
+    failures += any_line_kv(one, "DASHBOARD", "first", {"step": "other"})
+    need(len(one.events("DASHBOARD", "browser")) == 2, "the browser opened %d times, wanted at the start and at the "
+         "second start" % len(one.events("DASHBOARD", "browser")), failures)
+    need(out.get("tab") is not None, "no tab was counted", failures)
+    need("closed" in str(out.get("status", {}).get("body", {}).get("reason", "")), "Home's state: %s" %
+         out.get("status", {}).get("body"), failures)
+    need(bool(out.get("playthrough", {}).get("body")), "the saved character's page is empty", failures)
+    for never in ("gate", "discovery", "reader", "commit", "store_failed", "store_tripped", "banner"):
+        need(not one.events("ELDENNET", never), "off game the log has %s" % one.events("ELDENNET", never), failures)
+    need(files_state(saves) == before, "the look changed a saved file", failures)
+
+    d, out = Dashboards(r), {}
+    ran = launch(r.args, dash_program(r), r.env, 120, None, True, None, lambda: dash_gives_way(r, d, out))
+    two = d.result(*ran)
+    need("error" not in out, "beside the game: %s" % out.get("error"), failures)
+    need(two.code == 0 and out.get("asked") is not None, "it did not give way: exit %s" % two.code, failures)
+    failures += any_line_kv(two, "LAUNCHER", "dashboard", {"asked": "1", "gone": "1"})
+    need(bool(out.get("in_game", {}).get("body")), "the game's dashboard was not at the same address", failures)
+    failures += any_line_kv(two, "LAUNCHER", "dashboard", {"started": "1", "tabs": "1"})
+    need(out.get("again") is not None and out.get("back"), "after the session the tab found nothing: %s" % out, failures)
+    need(len(two.events("DASHBOARD", "browser")) == 1, "a browser was opened after the session", failures)
+    need(out.get("last", (None,))[0] == 0 and len(two.events("LAUNCHER", "dashboard", "asked")) == 2,
+         "the last start of the launcher: %s" % (out.get("last"),), failures)
+    return failures + store_log_is_clean(one) + store_log_is_clean(two)
+
+
+case("launcher-eldennet-graceui-dashboard", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--play-time-s", str(STORE_PLAY_S), "--press-keys", TALK_KEYS,
+          "--type-at", "1560:" + TALK_TYPED, "--grace-report", TALK_REPORTS, frames=2700),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe", "dashboard"), toolchains=("clang-cl",),
+     env=dict(STORE_ENV, GRACEUI_TEST_PORT="{text_port}"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=lambda paths: (install_store([TALK_REPLY])(paths),
+                                                                             install_dashboard(paths))),
+     check=check_dashboard,
+     what="eldennet-dashboard.exe: the pages with the game closed, a second start, its tabs counted, its end by itself, "
+          "its end when the launcher starts the game, and its start after a session with a tab open")
 
 
 # Two sessions of the same save: the first's conversation, then a second session an hour and a bit in, its file found
@@ -4448,11 +4673,12 @@ case("launcher-eldennet-graceui-talk-chord", LGAME + ["--dll", "{eldennetdll}", 
           "opens the chat box with no key pressed, the game seeing the anchor and never View; a line typed and sent, "
           "none of it the game's, and Esc closing the box")
 # A blow closes the menu (GraceUI's invariant 9, D78; en-core's Conversation::danger): the menu open in the world on F5,
-# the player struck at the world's second 17 (frame 1061), with no lock-on, no boss and no fight read; EldenNet claims
-# danger for three seconds after the health was lost, GraceUI closes the menu at once, F5 during them opens nothing, and
-# F5 after them opens it again.
-BLOW_KEYS = "900:f5,1130:f5,1330:f5,1420:f5"
-BLOW_REPORTS = "860,1040,1110,1170,1310,1390,1470"
+# the player struck at frame 1061, with no lock-on, no boss and no fight read; EldenNet claims danger for three seconds
+# after the health was lost, GraceUI closes the menu at once, F5 during them opens nothing, and F5 after them opens it
+# again. The blow falls at a frame and the claim's checks come soon after it: on a busy machine three seconds are far
+# fewer frames than 180.
+BLOW_KEYS = "900:f5,1090:f5,1330:f5,1420:f5"
+BLOW_REPORTS = "860,1040,1080,1110,1310,1390,1470"
 
 
 def check_menu_blow(r):
@@ -4460,15 +4686,15 @@ def check_menu_blow(r):
     failures += want_grace(r, 860, menu_open=0, world="0x0")
     failures += want_grace(r, 1040, menu_open=1, world="0x0")  # open: a calm world
     failures += any_line(r, "ELDENNET", "world", flags="0x1", status=0)
-    failures += want_grace(r, 1110, menu_open=0, world="0x1", close_reason=3)  # struck: closed for danger
-    failures += want_grace(r, 1170, menu_open=0, world="0x1")  # F5 at 1130: not now
+    failures += want_grace(r, 1080, menu_open=0, world="0x1", close_reason=3)  # struck: closed for danger
+    failures += want_grace(r, 1110, menu_open=0, world="0x1")  # F5 at 1090: not now
     failures += want_grace(r, 1310, menu_open=0, world="0x0")  # the three seconds over
     failures += want_grace(r, 1390, menu_open=1) + want_grace(r, 1470, menu_open=0)
     return failures + en_log_is_clean(r)
 
 
 case("launcher-eldennet-graceui-menu-blow", LGAME + ["--dll", "{eldennetdll}", "--console"] +
-     game("--d3d12", "--calm", "--press-keys", BLOW_KEYS, "--hit-at-s", "17", "--grace-report", BLOW_REPORTS,
+     game("--d3d12", "--calm", "--press-keys", BLOW_KEYS, "--hit-at-frame", "1061", "--grace-report", BLOW_REPORTS,
           frames=1540),
      program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
      env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
@@ -5155,7 +5381,7 @@ case("launcher-eldennet-graceui-ai", LGAME + ["--dll", "{eldennetdll}", "--conso
 # Playthrough to Named NPCs; ↓ from the list's first row, the Tarnished's own, to the pilot's; → into the detail, on
 # the Profile tab; nine ↓ past the General profile and Your notes sections and the editor's Save, Check, Restore, Reset,
 # notes and Draft to the notes' field; Enter edits it, the typing goes in at its end, Enter ends it; six ↑ back to Save,
-# Enter saves. Then Page Down past NPC types, History's four pages and Behaviour's six to System › Status, ← into the
+# Enter saves. Then Page Down past NPC types, History's four pages, Encyclopedia and Behaviour's six to System › Status, ← into the
 # rail, eight ↓ (Performance, Traces, Logs, Tools, Settings, Docs, Content packs) to GraceUI's own pages at its foot
 # (WHY§600: a ↓ a row of the rail), Enter, two Page Down to Browser view, → into the page, on its first control (Browser view's
 # switch, since GraceUI 0.2.55's D262, never its header action), three ↓ to Pair a device, Enter: the sheet shows the
@@ -5164,7 +5390,7 @@ EDITOR_KEYS = ("600:f5,700:next,730:next,760:next,790:next,820:next,850:next,880
                "1080:down,1110:down,1140:down,"
                "1170:down,1200:down,1230:down,1260:down,1290:down,1320:down,1440:return,1800:return,1920:up,1950:up,"
                "1980:up,2010:up,2040:up,2070:up,2160:return,"
-               + ",".join("%d:next" % (2288 + 12 * i) for i in range(12)) + ","
+               + ",".join("%d:next" % (2288 + 11 * i) for i in range(13)) + ","
                "2460:left,2520:down,2550:down,2580:down,"
                "2610:down,2640:down,2670:down,2700:down,2730:down,2760:return,"
                "2880:next,2940:next,3060:right,3120:down,3150:down,3180:down,3300:return")
@@ -5344,16 +5570,17 @@ def check_graceui_editor(r):
     # The draft offered, with its provider named, once EldenNet may call a model (the gate's hold, ARCH §5.1).
     need("lantern-box" in d.get("offered", {}).get("draft_help", ""), "the draft offered: %s" %
          json.dumps(d.get("offered", {}))[:400], failures)
-    # The check: a banned word and block 4 past its cap, warnings; the save, its row; the document at 1.
+    # The check: a banned word, one warning, for a note has room of its own beside block 4; the save, its row; the
+    # document at 1.
     warned = [(m.get("field"), m.get("level")) for m in body("check").get("messages", [])]
-    need(d.get("check", {}).get("ok") is True and warned == [("instructions", "warning")] * 2,
+    need(d.get("check", {}).get("ok") is True and warned == [("instructions", "warning")],
          "the check: %s" % d.get("check"), failures)
     need(d.get("save", {}).get("ok") is True and body("save").get("chosen") == "persona.kale",
          "the save: %s" % d.get("save"), failures)
     doc1 = d.get("doc1", {})
     need(field(doc1, "instructions").get("value") == EDITOR_NOTES and
          field(doc1, "subjects").get("value") == ["the road east and its tolls", "rope, oil and good boots"] and
-         doc1.get("state", {}).get("word") == "Saved, with warnings",
+         doc1.get("state", {}).get("word") == "Saved",
          "the document at 1: %s" % json.dumps(doc1)[:300], failures)
     need(d.get("stale", {}).get("error") == "conflict", "a stale save: %s" % d.get("stale"), failures)
     need(d.get("range", {}).get("error") == "invalid_value" and
