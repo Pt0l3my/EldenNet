@@ -28,10 +28,9 @@ Each case is run three times in each arm on both of the presets' models: 192 rep
 The ten are Irina, Hyetta, Kalé, Patches, Boc, Gideon, Hewg, Sellen, Roderika and D: the two who are blind, two
 traders by their manner, two who are short of words, two learned ones, one who grieves and one who hunts.
 
-**A gap this plan found.** The motive that raises a matter of the stage takes its words from a stage's `beckon`, and
-none of the 43 shipped characters has one: only the test character does. So that motive cannot be measured on
-shipped content, and in the game it never fires. T2's row for it is read on the test character alone. The matters
-themselves are a job of their own.
+**What cannot be measured yet.** The motive that raises a matter of the stage takes its words from a stage's
+`beckon`. A shipped one needs a record from the game (`beckon_src`, lint W13), so none of the 43 shipped characters
+has one, and until then the motive never fires for them. T2's row for it is read on the test character alone.
 
 ## What is read, and the bars, frozen here
 
