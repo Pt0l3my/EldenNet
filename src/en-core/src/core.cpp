@@ -479,8 +479,17 @@ void Core::forget_flags() {
 // the nearest site of grace (its `areas`), where the snapshot names none (a scenario may). Where neither tells, the
 // place is left without one, so that the last region doesn't stay on: unknown refuses nobody (O219), a wrong one would.
 // With no map read, as in a load, nothing is noted.
+namespace {
+
+// Whether the Tarnished stands on a map: nothing in a load, whatever else the snapshot then says of the place.
+bool on_a_map(const proto::WorldSnapshot& s) {
+  return s.player && s.player->block.packed != 0 && s.player->block.packed != 0xFFFFFFFF;
+}
+
+}  // namespace
+
 void Core::place_in(proto::WorldSnapshot& s) const {
-  if (!s.player || s.player->block.packed == 0 || s.player->block.packed == 0xFFFFFFFF) return;
+  if (!on_a_map(s)) return;
   if (!s.place) s.place.emplace();
   const std::uint8_t area = s.player->block.area();
   s.place->legacy = area < 30;
@@ -505,13 +514,16 @@ void Core::on_flags(const proto::WorldSnapshot& s) {
   }
   if (!s.flags || watch_.ids.empty() || s.flags->watch_version != watch_.version) return;
   const std::uint8_t journey = s.player ? static_cast<std::uint8_t>(s.player->ng_lvl + 1) : flags_.journey;
-  // Where the Tarnished stands (O198): the snapshot's region key; the last one stays while a snapshot has no place.
-  std::string_view region = s.place ? s.place->region.view() : std::string_view();
-  if (!s.place && flags_.region) region = *flags_.region;
+  // Where the Tarnished stands (O198): the snapshot's region key; the last one stays while a snapshot has no place, or
+  // one that no map and no region goes with, as in a load.
+  const bool told = s.place && (on_a_map(s) || !s.place->region.empty());
+  std::string_view region = told ? s.place->region.view() : std::string_view();
+  if (!told && flags_.region) region = *flags_.region;
   // Told by the nearest site of grace alone, a neighbour's ground may be meant.
-  const bool near_grace = s.place && s.player ? !region.empty() && s.place->area_id && knowledge_.region_at(s.player->block).empty() &&
-                                                    knowledge_.region_of_area(*s.place->area_id) == region
-                                              : !flags_.beside.empty();
+  const bool near_grace =
+      told && s.player ? !region.empty() && s.place->area_id && knowledge_.region_at(s.player->block).empty() &&
+                             knowledge_.region_of_area(*s.place->area_id) == region
+                       : !flags_.beside.empty();
   FlagState next = knowledge_.from_frame(watch_, *s.flags, realm_, journey, region, store_.reached(), near_grace);
   // The steps of the characters' roads, kept as the regions are: the game takes each back at the next (passed()).
   if (state_.phase == Phase::InWorld && s.player) {
