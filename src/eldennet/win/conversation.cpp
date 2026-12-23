@@ -111,8 +111,8 @@ void read_folder(const std::wstring& root, const std::wstring& rel, int depth, C
         leave_out(out, path, "is past the 256 files read");
         continue;
       }
-      std::optional<std::string> text = read_text(root + L"\\" + path, en::core::kContentFileMaxBytes);
       std::string key = key_of(path);
+      std::optional<std::string> text = read_text(root + L"\\" + path, en::core::content_file_cap(key));
       if (!text || key.empty()) {
         leave_out(out, path, "could not be read");  // one past its cap is given, at its cap, for the load to refuse
         continue;

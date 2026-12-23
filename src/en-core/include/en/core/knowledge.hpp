@@ -54,7 +54,6 @@ namespace en::core {
 enum class Tri : std::uint8_t { F, U, T };
 [[nodiscard]] const char* to_string(Tri v) noexcept;  // "F", "U", "T"
 
-inline constexpr std::string_view kCataloguePath = "flags/catalog.toml";
 inline constexpr std::string_view kRegionsPath = "regions.toml";
 inline constexpr std::string_view kWorldStagesPath = "world/stages.toml";
 inline constexpr std::string_view kTracksPath = "world/tracks.toml";

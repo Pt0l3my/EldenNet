@@ -934,7 +934,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   // flags/catalog.toml
   if (const ContentFile* f = other(pack, kCataloguePath)) {
     const std::size_t before = errors.count();
-    if (auto t = parse(*f, kContentFileMaxBytes, errors)) {
+    if (auto t = parse(*f, kCatalogueMaxBytes, errors)) {
       Checker(f->path, errors).check(*t, kCatalogueSpec, "");
       if (errors.count() == before) {
         if (const auto* blocks = (*t)["block"].as_array()) {

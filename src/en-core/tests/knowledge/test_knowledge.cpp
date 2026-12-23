@@ -509,6 +509,14 @@ TEST_CASE("T5: blocks 1 to 5 never change with the world; block 5b only with wha
   CHECK(by_state["after_radahn"] != by_state["after_godrick"]);
 }
 
+TEST_CASE("the flag catalogue is read past 64 KB, to its own cap; another file of the pack is not") {
+  const std::string more = "schema = 1\n# " + std::string(70 * 1024, 'x') + "\n";
+  CHECK(build_errors("flags/catalog.toml", "schema = 1\n", more).empty());
+  CHECK(has_part(build_errors("regions.toml", "schema = 1\n", more), "regions.toml:0: is larger than 64 KB"));
+  const std::string too_much = "schema = 1\n# " + std::string(256 * 1024, 'x') + "\n";
+  CHECK(has_part(build_errors("flags/catalog.toml", "schema = 1\n", too_much), "is larger than 256 KB"));
+}
+
 TEST_CASE("the developer-label firewall: no alias and no four-word run of a note in the pilot's prompts (MEM §7.6)") {
   const World w = shipped();
   const auto prompt = shipped_prompt(w);

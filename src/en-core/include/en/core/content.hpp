@@ -58,6 +58,13 @@ struct ContentError {
 
 inline constexpr std::size_t kContentFileMaxBytes = 64 * 1024;  // DESIGN §11.4
 inline constexpr std::size_t kPersonaFileMaxBytes = 16 * 1024;
+// The flag catalogue is one table for the whole game and grows with every road written down (MEM §6.1), so it has a cap
+// of its own. Whoever reads a content file reads up to its cap, by its path in the pack.
+inline constexpr std::string_view kCataloguePath = "flags/catalog.toml";
+inline constexpr std::size_t kCatalogueMaxBytes = 256 * 1024;
+[[nodiscard]] constexpr std::size_t content_file_cap(std::string_view path) noexcept {
+  return path == kCataloguePath ? kCatalogueMaxBytes : kContentFileMaxBytes;
+}
 inline constexpr std::string_view kPersonaIndexPath = "identity/personas.toml";
 // The character profiles (NPC §4.5): one bio a file, bound by an index of their own.
 inline constexpr std::string_view kCharacterIndexPath = "identity/characters.toml";

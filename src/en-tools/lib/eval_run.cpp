@@ -259,8 +259,12 @@ proto::Expected<std::vector<core::ContentFile>, std::string> read_content_folder
   for (const fs::path& f : files) {
     const fs::path rel = fs::relative(f, root, ec);
     if (ec || !inside(rel)) return proto::Unexpected{std::string("a content file lies outside its folder")};
-    auto text = read_file(f.string(), core::kContentFileMaxBytes);
-    if (!text) return proto::Unexpected{"a content file cannot be read, or is larger than 64 KB: " + rel.generic_string()};
+    const std::size_t cap = core::content_file_cap(rel.generic_string());
+    auto text = read_file(f.string(), cap);
+    if (!text) {
+      return proto::Unexpected{"a content file cannot be read, or is larger than " + std::to_string(cap / 1024) + " KB: " +
+                               rel.generic_string()};
+    }
     out.push_back(core::ContentFile{rel.generic_string(), std::move(*text), origin});
   }
   return out;
