@@ -1033,3 +1033,33 @@ O59, S14.3.f, S7.12.c; DP38, DP42; en-0069; Lore's words
 - **A reader that is gone is told as gone.** DataPiler doesn't look for an older one in the folder of Settings, because an old
   reader's refusal would hide that a protection program took the new one.
 - **Open:** how a release made on GitHub gets the reader, and whether it should hold it at all (DP46).
+
+### y1.60 Numbers for Ranni's and Melina's steps: most were in our own lead file
+
+`2026-12-23` · LIKELY where the table says so, no step confirmed in play · `#devkit` `#quests` · refs: y1.56, y1.58; ER04§4.4; ER07§2.1,
+4.8; O59; leads/npc-flags.json; proposal 0016§9; tracks.md §18; en-0050, en-0070
+
+Lore asked for the numbers behind the two companions' steps. No new run was needed for what follows. `npc-flags.json` lists
+Ranni's nine steps of progress in their order (items received, bosses, stages): 1042369411, 1034509410, 1034509416, 9130,
+12027080, 400391, 400394, 12040800, 400393. The table reads them by their order and their maps.
+
+| Step | Lead | How sure | Taken back? |
+|---|---|---|---|
+| `ranni.shadow_dead` | 400394, the item between the statue and Astel, which fits the key that the doll gives once the shadow is dead | LIKELY | not known |
+| `ranni.pledged` | 400393, the last item of her road, after Astel, which fits the sword she gives for the ring | LIKELY | not known |
+| `ranni.doll_answered` | none; LIKELY one of 3745 to 3748 or of the rest of her block, set by a talk script | not found | |
+| `ranni.met_in_tower`, `in_service`, `blade_given` | 1034509410, 1034509416, 400391 | LIKELY | not known |
+| `ranni.bell_given` | 1042369411 | SPECULATION: it may mark the talk at the church and not the bell | not known |
+| `melina.accord` | 4680, which goes with the steed's whistle; she gives it as the bargain is taken | LIKELY | not known |
+| `melina.burnt` | 118 set and 108 not | LIKELY; wrong for a Tarnished who takes the flame of frenzy after the burning, if the game allows that | by no event script; each is set by one event |
+| `melina.forsaken` | 108 set and 118 not | LIKELY; it says nothing more once the Erdtree burns | as above |
+| `melina.parted`, `token_given` | none; the numbers 4650 to 4699 are labelled as her conversation's | not found | |
+
+- **The shadow itself, LIKELY:** the character 12010715 on `m12_01`, row 20108562, name 121610, Blaidd's model (2010). It is that
+  name's one placement. That its own number is also the flag of its fall is a guess from what the great fights do (y1.56).
+- **An item's flag says that the item was handed over,** so it can come a moment after the step, and never before it.
+- **The same file has more.** Its steps name 171 flags for 23 characters, 52 of them such items' flags. The catalogue uses 18, most
+  of them stages in the characters' own blocks, and none of the 52. 169 of its 230 rows have the number 0.
+- **What a run could add:** which item each of the 52 flags belongs to (the item lots' rows, numbers only), and where scripts set
+  and take back those that the catalogue takes up. The second is within DP44 once a flag is in the catalogue. Asking for every
+  number of a character's block isn't, and would be the owner's decision.
