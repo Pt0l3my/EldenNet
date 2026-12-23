@@ -248,6 +248,33 @@ class Guard(Base):
         self.assertTrue(finish(R, j))
         self.assertEqual(len(fp.requests), 3)
 
+    def test_a_queued_job_sends_no_more_than_was_agreed_when_its_turn_comes(self):
+        """1.9.2: Start asks before a job takes its place in the queue. If its servers change there and more would go to
+        the cloud than was agreed, it leaves the queue at its turn, sends nothing, and the one behind it starts."""
+        fp, f = self.fake(), Fake(delay=0.03, tokens=["w "] * 10)
+        self.fps.append(f)
+        R = self.start(fp, models=(TEXT, SEER), servers=[(f.url, "writer")])
+        a, b, c = (R.add(n + ".json", pack(server=s, n=k, name=n))[0] for n, s, k in (("a", "writer", 3), ("b", "mini", 1),
+                                                                                    ("c", "mini", 2)))
+        R.act(a["id"], "start")
+        with self.assertRaises(jr.Guard):
+            R.act(b["id"], "start")
+        self.assertFalse(b.get("queue"))
+        R.act(b["id"], "start", allow=1)
+        R.act(c["id"], "start", allow=2)
+        view = lambda j: next(x for x in R.state()["jobs"] if x["id"] == j["id"])
+        self.assertEqual([view(j)["queue"]["n"] for j in (b, c)], [1, 2])
+        self.assertFalse(b["cloud"]["allowed"])
+        R.route(b["id"], "chat", [k for k, s in R.srv.items() if s.get("cloud")])      # one run on each: two now
+        self.assertEqual(len(R.cloud_queued(b)), 2)
+        self.assertEqual(fp.requests, [])
+        self.assertTrue(finish(R, c))
+        self.assertEqual((b["state"], view(b)["queue"], len(fp.requests)), ("ready", None, 2))     # c's two alone
+        self.assertIn("left the queue", read(os.path.join(b["dir"], "run.log")))
+        R.act(b["id"], "start", allow=2)
+        self.assertTrue(finish(R, b))
+        self.assertEqual(len(fp.requests), 4)
+
     def test_a_list_without_prices_gives_no_estimate(self):
         fp = self.fake()
         R = self.start(fp, models=(("example/free-8b", "free", False, None, False),))

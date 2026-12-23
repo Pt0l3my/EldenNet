@@ -1,4 +1,4 @@
-# LLM Jobrunner 1.9.1
+# LLM Jobrunner 1.9.2
 
 LLM Jobrunner runs jobpacks of prompts on your llama-servers, and on cloud models at the providers you add, and lets
 you chat with each of them, from a page in your browser. Since 1.5 it also tells a text model from a decision model
@@ -141,8 +141,8 @@ back, so LLM Jobrunner keeps them apart.
 - **Run from one folder:** the tool keeps its settings, port file, start log and update files beside itself. Keep the
   folder in your own user folder (Downloads, Documents...), which other accounts on the PC cannot read.
 
-## Moving from 1.9, 1.8, 1.7, 1.6, 1.5.1, 1.5, 1.4, 1.3.1, 1.3 or 1.2
-- **From 1.9:** drop `LLMJobrunner-1.9.1.zip` on the Update pop-up. Everything carries over as it is.
+## Moving from 1.9.1, 1.9, 1.8, 1.7, 1.6, 1.5.1, 1.5, 1.4, 1.3.1, 1.3 or 1.2
+- **From 1.9.1 or 1.9:** drop `LLMJobrunner-1.9.2.zip` on the Update pop-up. Everything carries over as it is.
 - **From 1.8:** the same zip, on the Update pop-up. Everything carries over as it is; PandorumLLM's
   server list is blank, and read only once PandorumLLM serves it (above).
 - **From 1.7:** the same zip, on the Update pop-up. The settings, keys and job folders carry over, but
@@ -223,7 +223,7 @@ back, so LLM Jobrunner keeps them apart.
     - Caps: an archive of 128 MB at most, holding at most 10,000 files and unpacking to 512 MB at most; each job file
       within the file cap (Settings, 2 MB), checked by its stated size and again as it unpacks; at most 200 job files
       from one drop. A damaged archive, or a damaged file in it, is refused with its reason.
-  - **One notice** for each drop: how many jobpacks were queued (or seen before), each file refused and why, and what
+  - **One notice** for each drop: how many jobpacks were added (or seen before), each file refused and why, and what
     was skipped or not taken. One job file dropped alone gets 1.5.1's notice.
   - **Tasks** (1.5.1), a section of each card that folds and unfolds as a card does: unfolded until the job has
     stopped or finished, folded after, your own choice kept in the browser, and reached by Fold all and Unfold all.
@@ -243,8 +243,16 @@ back, so LLM Jobrunner keeps them apart.
     you see which model each task went to; a run out of the plan is dimmed.
   - Until it starts, its `"*"` tasks follow the servers' kinds: a kind found, or switched, after the file was dropped
     sends them where they belong.
-- **Queue:** the newest job is at the top; the jobs you start run oldest first. Start, Pause, Resume, Stop (it asks
-  first) and Remove for each file. Pause lets the item in flight finish and holds the rest. Each server takes one request at a time, and servers run side by side.
+- **Queue:** the newest job is at the top. Start, Pause, Resume, Stop (it asks first) and Remove for each file. Pause
+  lets the item in flight finish and holds the rest. Each server takes one request at a time, and a job's servers run
+  side by side.
+  - **One job at a time** (1.9.2): Start on a job while another runs puts it in the queue, and it starts by itself the
+    moment the one before it has finished or is stopped. The queue goes in the order you pressed Start; a queued card
+    shows its number and which job runs now, and **Leave the queue** takes it out. Resume, Retry, Run again and a file
+    dropped again wait their turn the same way; Check servers goes at once, beside whatever runs.
+  - A job that waits keeps its turn: paused, or with its server down, its model not loaded or a cloud cap reached. To
+    let another go first, Pause it and press **Start now** on the other, or Stop it.
+  - A restart empties the queue: its jobs come back paused, as the one that ran does.
   - **Retry failed and skipped (N)** (1.5.1), once a job has stopped or finished with failed or skipped runs: exactly
     those runs go back into the same job and start, routed by its Tasks as they are now (change them first: untick a
     server, tick another). Each goes again on its own server if it is still in the plan; else it moves to a server of
@@ -253,7 +261,7 @@ back, so LLM Jobrunner keeps them apart.
     zip, so each holds one result a run; the counts and the bar follow, and the card says when it was retried (a time
     of day, on the page only) and what went where. Stop, Retry again and Remove work as for any job.
   - **Run again** (1.5.1), once a job has stopped or finished: a new job from the same file, as dropping it again makes
-    one (its `"*"` on the servers up now, a folder of its own: `(2)`), with this job's picks, started at once; the old
+    one (its `"*"` on the servers up now, a folder of its own: `(2)`), with this job's picks, started at once (or in its turn); the old
     job and its results stay as they are. Dropping the file again resumes its newest job.
   - Cloud requests that Retry or Run again would send go through the spending guard first, as Start's.
   - Each card has an **About** block: the jobpack's name and its description.
@@ -518,12 +526,12 @@ header, the file's name is the jobpack's name and each item names its server.
   (`jobrunner-kinds.png`), a retried job's card with its Tasks and Running now from the redo run
   (`jobrunner-tasks.png`, `jobrunner-running.png`), and `sample-two-items-results.zip` from the two-item sample
   against fake servers: its replies are placeholders that show the format, not model output.
-- `LLMJobrunner.exe` is cross-compiled with MinGW-w64 and checked (a GUI x86-64 PE, version 1.9.1.0, asInvoker), but
+- `LLMJobrunner.exe` is cross-compiled with MinGW-w64 and checked (a GUI x86-64 PE, version 1.9.2.0, asInvoker), but
   it has not been started on Windows here.
 - DPAPI has not run here, off Windows. Its calls are checked against stand-ins, and before it keeps a key it must give
   a random probe back from a blob that does not hold it; otherwise no key is kept. `tests/test_keys.py` tests DPAPI
   itself on Windows.
-- The release zip passes 1.9's own update checks, and 1.9 installs it from its Update pop-up and comes up as 1.9.1.
+- The release zip passes 1.9.1's own update checks, and 1.9.1 installs it from its Update pop-up and comes up as 1.9.2.
 - PandorumLLM's server list is read here from a stand-in written to PandorumLLM's answer (format pandorum-fleet/1,
   every value invented): patch60 was not built when 1.9 was, so 1.9 has not read a real one.
 - Not yet run against the real servers or the real providers (NanoGPT, OpenRouter), nor against PandorumLLM's port

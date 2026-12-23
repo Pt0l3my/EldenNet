@@ -33,6 +33,8 @@ a file you drop or a message you type, and the page answers only this PC (127.0.
   - Folders and archives (1.6): a folder dropped or chosen is walked in the browser; a zip, 7z or tar archive (or one
     job file compressed alone) is opened here in memory, by its first bytes, under caps, and each job file in it is
     checked and queued as if dropped alone. No member is written to disk, used as a path, or run.
+  - One jobpack at a time (1.9.2): one started while another runs waits in the queue, and starts by itself the moment
+    the one before it finishes or is stopped. Check servers goes beside whatever runs.
 
     LLMJobrunner.exe, or: python llm_jobrunner.py [--port N] [--no-browser]
 
@@ -44,7 +46,7 @@ import argparse, base64, binascii, glob, hashlib, hmac, http.client, http.server
     secrets, shutil, socket, socketserver, ssl, stat, statistics, struct, subprocess, sys, tarfile, threading, time, \
     unicodedata, urllib.parse, webbrowser, zipfile, zlib
 
-VERSION = "1.9.1"
+VERSION = "1.9.2"
 TOOL = "llm_jobrunner"
 NAME = "LLM Jobrunner"
 TOP = "LLMJobrunner"                                          # a release zip's one folder
@@ -3558,6 +3560,7 @@ class Runner:
         self.wake = threading.Condition(self.lock)
         self.chat_cv = threading.Condition(self.lock)
         self.jobs, self.order = {}, []
+        self.q_seq, self.q_held = 0, ""     # 1.9.2: the queue's tickets, and the paused job it waits for, by id
         self.play_pause = False
         self.srv = {}                  # key (HOST:PORT) -> what the cards show and the queue needs
         self.panel = {"dir": "", "logdir": "", "mtime": None, "slots": []}
@@ -4780,10 +4783,75 @@ class Runner:
         j["ver"] += 1
 
     def finish_check(self, j):
-        if j["state"] == "running" and not any(r["state"] in ("queued", "running") for r in j["runs"]):
-            j["state"], j["ended"] = "done", time.time()
-            self.log(j, "finished")
-            self.save_state(j)
+        if j["state"] == "running" or (j["state"] == "paused" and j["id"] == self.q_held):   # its last run, after Pause
+            if not any(r["state"] in ("queued", "running") for r in j["runs"]):
+                j["state"], j["ended"] = "done", time.time()
+                self.log(j, "finished")
+                self.touch(j)
+                self.save_state(j)
+                self.leaves(j)
+
+    # -- the queue of jobs (1.9.2): one runs at a time, the others wait their turn in the order they were started
+    def current(self):
+        """The job that runs now, or None. Check servers' own is not one: it goes beside whatever runs."""
+        return next((j for j in self.jobs.values() if j["state"] == "running" and not j["removed"]
+                     and j.get("kind") != "check"), None)
+
+    def waiting_jobs(self):
+        """The jobs in the queue, the next to start first. A queued job is still "ready" or "paused": the ticket it
+        holds (its "queue") is all that says it was started, and a restart drops it, as it pauses the one running."""
+        return sorted((j for j in self.jobs.values() if j.get("queue") and not j["removed"]), key=lambda j: j["queue"])
+
+    def go(self, j):
+        """A job let go, ready or paused, its guard passed: it runs now, or, while another does, it takes a ticket.
+        -> whether it runs. The cloud requests the guard let go for a queued one are counted (its "let"), so that no
+        more than those go when its turn comes."""
+        cur = self.current() if j.get("kind") != "check" and any(r["state"] == "queued" for r in j["runs"]) else None
+        if cur is not None and cur is not j:
+            j["let"] = len(self.cloud_queued(j))
+            if not j.get("queue"):
+                self.q_seq += 1
+                j["queue"] = self.q_seq
+                self.log(j, "queued: it starts when %s has finished" % cur["title"])
+            return False
+        j["queue"], j["cloud"]["allowed"] = 0, True
+        j["state"], j["started"] = "running", j["started"] or time.time()
+        for r in j["runs"]:
+            if r["state"] == "queued":
+                r["attempts"] = 0
+        if j.get("kind") != "check":
+            self.q_held = ""
+        return True
+
+    def leaves(self, j):
+        """A job finished, was stopped or was removed: the queue no longer waits for it, and the next one starts."""
+        j["queue"] = 0
+        if self.q_held == j["id"]:
+            self.q_held = ""
+        while not self.q_held and self.current() is None:
+            n = next(iter(self.waiting_jobs()), None)
+            if n is None:
+                break
+            n["queue"] = 0
+            if n.get("broken") or n["state"] not in ("ready", "paused"):
+                continue
+            if self.asks(n) and len(self.cloud_queued(n)) > n.get("let", 0):     # its servers changed meanwhile
+                self.log(n, "left the queue: more of its requests go to a cloud model now, and wait for your go-ahead")
+                self.touch(n)
+                continue
+            self.go(n)
+            self.log(n, "its turn: started")
+            self.touch(n)
+            self.save_state(n)
+            self.finish_check(n)                          # nothing left to send: done, and the next one's turn
+        self.wake.notify_all()
+
+    def queue_view(self, j, cur, waits):
+        """A queued job's place for its card: its number, and the job the queue waits for, running or paused."""
+        if not j.get("queue"):
+            return None
+        of = cur or self.jobs.get(self.q_held)
+        return {"n": waits.index(j) + 1, "of": of["title"] if of else "", "paused": cur is None}
 
     # -- jobs
     def cloud_queued(self, j):
@@ -4796,8 +4864,7 @@ class Runner:
     def _resume(self, j):
         j["removed"] = False
         if j["state"] in ("paused", "ready") and not self.asks(j):
-            j["state"] = "running"
-            j["started"] = j["started"] or time.time()
+            self.go(j)
         if j["id"] not in self.order:
             self.order.append(j["id"])
         self.touch(j)
@@ -4881,8 +4948,9 @@ class Runner:
                     self.write_result(j, r)
             if start:                    # Check servers and Run again: its cloud runs as the guard let them go
                 cq = self.cloud_queued(j)
-                j["cloud"]["allowed"] = not cq or len(cq) <= allow
-                j["state"], j["started"] = "running", time.time()
+                self.go(j)                                # Run again's waits its turn while another job runs
+                if len(cq) > allow:
+                    j["cloud"]["allowed"] = False
             self.jobs[j["id"]] = j
             self.order.append(j["id"])
             self.save_state(j)
@@ -5465,9 +5533,9 @@ class Runner:
                 + (["%d moved to another server" % moved] if moved else []) + (["%d more" % new] if new else []) \
                 + (["%d left the job: its plan has no place for them now" % len(leave)] if leave else [])
             j["retry_words"] = ", ".join(parts)
-            j["state"], j["ended"], j["started"] = "running", 0, j["started"] or now
-            j["cloud"]["allowed"] = True
+            j["state"], j["ended"], j["started"] = "paused", 0, j["started"] or now
             self.log(j, "retried: " + j["retry_words"])
+            self.go(j)                                    # now, or in its turn while another job runs
             self.touch(j)
             self.save_state(j)
             self.finish_check(j)
@@ -5687,7 +5755,8 @@ class Runner:
     def act(self, jid, what, allow=0):
         """A job's button. Start and Resume (and Allow, for a running job's cloud runs) let its cloud runs go only as
         many as the page's guard showed and the owner agreed to (allow); otherwise Guard, and nothing changes. Retry and
-        Run again (1.5.1), for a job that has stopped or finished, ask the guard the same way."""
+        Run again (1.5.1), for a job that has stopped or finished, ask the guard the same way. One job runs at a time
+        (1.9.2): any of them pressed while another runs puts its job in the queue, and "unqueue" takes it out."""
         if what == "retry":
             return self.retry(jid, allow)
         if what == "again":
@@ -5710,17 +5779,19 @@ class Runner:
                     raise Bad("its jobpack no longer reads: drop the file again")
                 if j["state"] not in ("ready", "paused"):
                     raise Bad("it is %s" % j["state"])
-                j["cloud"]["allowed"] = True
-                j["state"] = "running"
-                j["started"] = j["started"] or time.time()
-                for r in j["runs"]:
-                    if r["state"] == "queued":
-                        r["attempts"] = 0
-                self.log(j, what)
+                if self.go(j):
+                    self.log(j, what)
+            elif what == "unqueue":
+                if not j.get("queue"):
+                    raise Bad("it is not in the queue")
+                j["queue"] = 0
+                self.log(j, "left the queue")
             elif what == "pause":                         # the run in flight finishes; the rest waits
                 if j["state"] != "running":
                     raise Bad("it is not running")
                 j["state"] = "paused"
+                if j.get("kind") != "check":              # the queue waits with it, till it goes on or is stopped
+                    self.q_held = j["id"]
                 self.log(j, "paused")
             elif what == "cancel":                        # Stop, on the page: asked first there
                 if j["state"] not in ("ready", "running", "paused"):
@@ -5734,12 +5805,14 @@ class Runner:
                         if r.get("upstream"):
                             r["upstream"].cut("cancel")
                 self.log(j, "stopped")
+                self.leaves(j)
             elif what == "remove":
                 if j["state"] == "running" or any(r["state"] == "running" for r in j["runs"]):
                     raise Bad("pause or stop it first")
                 j["removed"] = True
                 if jid in self.order:
                     self.order.remove(jid)
+                self.leaves(j)
             else:
                 raise Bad("unknown action")
             self.touch(j)
@@ -5849,7 +5922,7 @@ class Runner:
                 x["same"] = [k for k in by_title[_same(x["label"])] if k != x["key"]]
             panel = {"use": self.cfg["panel_servers"], "read": bool(self.panel["dir"]), "folded": len(off),
                      "looking": sum(1 for k in off if self.srv[k].get("up") is None)}
-            jobs = []
+            jobs, cur, waits = [], self.current(), self.waiting_jobs()
             for j in (self.jobs[x] for x in reversed(self.order)):      # the page's list, newest first (1.9.1)
                 cq = self.cloud_queued(j)
                 jc = j["cloud"]
@@ -5861,7 +5934,7 @@ class Runner:
                              if cq and jc["allowed"] and j["state"] == "running" else ""}
                 jobs.append({"id": j["id"], "name": j["name"], "title": j["title"], "file": j["file"], "cloud": cloud,
                              "description": j.get("description") or "", "state": j["state"], "ver": j["ver"],
-                             "counts": self.counts(j), "total": len(j["runs"]), "warnings": j["warnings"][:50],
+                             "queue": self.queue_view(j, cur, waits), "counts": self.counts(j), "total": len(j["runs"]), "warnings": j["warnings"][:50],
                              "servers": sorted(set(r["server"] for r in j["runs"] if r["server"])),
                              "holds": sum(1 for r in j["runs"] if r["state"] == "queued" and r["hold"] and not r.get("want")),
                              "created": j["created"], "started": j["started"], "ended": j["ended"],
@@ -8097,6 +8170,7 @@ h2 .h2acts { margin-left: auto; display: inline-flex; gap: 6px; text-transform: 
 .chip.done { color: var(--ok); border-color: rgba(79,209,139,.4); } .chip.failed { color: var(--err); border-color: rgba(255,107,107,.4); }
 .chip.skipped { color: var(--skip); } .chip.paused, .chip.ready, .chip.waiting { color: var(--warn); border-color: rgba(242,184,75,.4); }
 .chip.cancelled, .chip.stopped { color: var(--skip); }
+.turn { font-size: 13px; color: #b9c0cc; margin: 6px 0; }
 .srv .note { font-size: 12px; color: var(--warn); margin-top: 8px; }
 .chip.kind { color: #c9d1dc; } .chip.kind.dec { color: #dcb6ff; border-color: rgba(200,150,255,.45); }
 .chip.warnc { color: var(--warn); border-color: rgba(242,184,75,.45); } .chip.pickd { color: var(--run); border-color: rgba(89,168,255,.4); }
@@ -8396,7 +8470,7 @@ td.prev.err { color: #ff9d9d; }
     <div class="runlog" id="live" tabindex="0" aria-label="Running now: recent runs, newest at the bottom"></div>
     <div class="logbar"><span id="liveCount"></span><span class="grow"></span><span id="liveFollow"></span></div>
 
-    <h2>Queue and results <span class="hint">newest at the top; the jobs you start run oldest first</span><span class="h2acts"><button class="sm" id="foldAll">Fold all</button><button class="sm" id="unfoldAll">Unfold all</button></span></h2>
+    <h2>Queue and results <span class="hint">newest at the top; one runs at a time, in the order you press Start</span><span class="h2acts"><button class="sm" id="foldAll">Fold all</button><button class="sm" id="unfoldAll">Unfold all</button></span></h2>
     <div id="jobs"></div>
   </section>
 
@@ -8685,11 +8759,14 @@ function jobActs(j) {
   const b = (act, label, cls, title) => '<button class="sm ' + (cls || "") + '" data-act="' + act + '" data-id="' + esc(j.id) + '"' + (title ? ' title="' + esc(title) + '"' : "") + ">" + label + "</button>";
   const st = j.state, fin = j.counts.done + j.counts.failed > 0, busy = st === "running" || j.counts.running > 0;
   const ended = (st === "done" || st === "cancelled") && !j.counts.running;    // 1.5.1: Retry and Run again
+  const q = j.queue, cur = ST.jobs.find((x) => x.state === "running" && x.kind !== "check" && x.id !== j.id);     // 1.9.2: one job at a time
+  const turn = cur ? "it waits in the queue, and starts by itself when \u201c" + cur.title + "\u201d has finished" : "";
   return (ended && j.retry ? b("retry", "Retry failed and skipped (" + int(j.retry) + ")", "pri", "Sends its failed and skipped runs again, in this job, to the servers its Tasks name now (change them there first); done runs are never sent again, and each new result replaces the old one") : "")
     + (ended && j.again ? b("again", "Run again", "", "A new job from the same file, as dropping it again makes, with this job's picks; this job and its results stay as they are") : "")
-    + (st === "ready" ? b("start", "Start", "pri") : "") + (st === "running" ? b("pause", "Pause", "", "the item in flight finishes; the rest waits") : "")
+    + (q ? (q.paused ? b(st === "ready" ? "start" : "resume", "Start now", "pri") : "") + b("unqueue", "Leave the queue") : "")
+    + (st === "ready" && !q ? b("start", "Start", "pri", turn) : "") + (st === "running" ? b("pause", "Pause", "", "the item in flight finishes; the rest waits") : "")
     + (st === "running" && j.cloud && j.cloud.queued && !j.cloud.allowed ? b("allow", "Allow cloud", "pri", "asks first: how many requests go to which provider") : "")
-    + (st === "paused" ? b("resume", "Resume", "pri") : "")
+    + (st === "paused" && !q ? b("resume", "Resume", "pri", turn) : "")
     + (st === "ready" || st === "running" || st === "paused" ? b("cancel", "Stop", "dng", "asks first") : "") + (fin ? b("zip", "Download zip") : "")
     + b("folder", "Open folder") + (folded(j) ? "" : b("items", OPEN[j.id] ? "Hide items" : "Items")) + (busy ? "" : b("remove", "Remove", "dng"));
 }
@@ -8699,9 +8776,17 @@ function cloudLine(j) {
   if (!c) return "";
   let h = '<div class="cloudline"><span class="chip cloud">&#9729; cloud</span><span><b>' + esc(int(c.requests)) + "</b> request" + (c.requests === 1 ? "" : "s") + " sent</span>"
     + (c.costed ? "<span><b>" + esc(usd(c.usd)) + "</b> in reported costs</span>" : "")
-    + (c.queued && !c.allowed ? '<span class="hint">' + esc(int(c.queued)) + " wait for your go-ahead: " + (j.state === "running" ? "press Allow cloud" : "Start or Resume asks first") + "</span>" : "") + "</div>";
+    + (c.queued && !c.allowed ? '<span class="hint">' + esc(int(c.queued)) + " " + (j.queue ? "go when its turn comes" : "wait for your go-ahead: " + (j.state === "running" ? "press Allow cloud" : "Start or Resume asks first")) + "</span>" : "") + "</div>";
   if (c.wait) h += '<div class="warn">Cloud requests wait: ' + esc(c.wait) + (/cap/.test(c.wait) ? ". Raise it in Settings, Cloud caps, or Stop the job." : ".") + "</div>";
   return h;
+}
+function queueHtml(j) {
+  // a queued job's place, and what the queue waits for (1.9.2)
+  const q = j.queue;
+  if (!q) return "";
+  const of = q.of ? "\u201c" + esc(q.of) + "\u201d" : "the job before it";
+  return '<div class="turn">' + (q.paused ? "Number " + int(q.n) + " in the queue, which waits: " + of + " is paused. Resume or Stop that one, or press Start now here."
+    : q.n === 1 ? "Next: it starts by itself as soon as " + of + " has finished." : "Number " + int(q.n) + " in the queue: " + of + " runs now.") + "</div>";
 }
 const CHECKS = [["greeting", "Greeting"], ["json", "JSON answer"], ["reasoning", "Reasoning"], ["long", "Longer answer"], ["vision", "Image"], ["decision", "Decision"]];
 const MARK = { pass: "\u2713", fail: "\u2717", wait: "\u2026", run: "\u21bb", na: "\u2014" };
@@ -8792,11 +8877,11 @@ function paintJobs() {
   el2.innerHTML = ST.jobs.map((j) => {
     const c = j.counts, f = folded(j), seg = ["done", "failed", "running", "skipped"].map((k) => '<span class="b-' + k + '" data-w="' + (j.total ? 100 * c[k] / j.total : 0) + '"></span>').join("");
     return '<div class="card job"><div class="hd"><button class="fold" data-act="fold" data-id="' + esc(j.id) + '" title="' + (f ? "unfold" : "fold") + '">' + (f ? "\u25b8" : "\u25be") + '</button><span class="nm">' + esc(j.title) + '</span><span class="file" title="the file dropped">' + esc(j.file) + "</span>"
-      + '<span class="chip ' + esc(j.state) + '">' + esc(j.state === "cancelled" ? "stopped" : j.state) + "</span>" + j.servers.map((s) => '<span class="chip name">' + esc(s) + "</span>").join("")
+      + (j.queue ? '<span class="chip queued">queued ' + int(j.queue.n) + "</span>" : '<span class="chip ' + esc(j.state) + '">' + esc(j.state === "cancelled" ? "stopped" : j.state) + "</span>") + j.servers.map((s) => '<span class="chip name">' + esc(s) + "</span>").join("")
       + (f ? '<span class="hint">' + c.done + " done" + (c.failed ? ", " + c.failed + " failed" : "") + "</span>" : "")
       + '<div class="acts">' + jobActs(j) + "</div></div>"
       + (f ? "" : '<div class="about"><span class="k">About</span><b>' + esc(j.name) + "</b>" + (j.description ? '<div class="d">' + esc(j.description) + "</div>" : "") + "</div>"
-        + tasksHtml(j)
+        + queueHtml(j) + tasksHtml(j)
         + '<div class="bar">' + seg + "</div>"
         + '<div class="counts"><span><b>' + j.total + "</b> runs</span>" + ["queued", "running", "done", "failed", "skipped"].map((k) => "<span>" + k + " <b>" + c[k] + "</b></span>").join("")
         + (j.ended && j.started ? "<span>took <b>" + Math.max(0, Math.round(j.ended - j.started)) + " s</b></span>" : "") + "</div>"
@@ -9637,7 +9722,7 @@ function dropNote1(r) {
   // one job file dropped alone: its note, as 1.5.1 said it
   if (r.error) { note("<b>" + esc(r.name) + "</b>: " + esc(r.error)); return; }
   note("<b>" + esc(r.name) + "</b>: " + (r.ask ? "seen before: press Resume to carry on - it sends requests to cloud providers, and the page asks you first."
-    : r.again ? "seen before - it carries on where it left off." : "checked and queued. Press Start to run it."), true);
+    : r.again ? "seen before - it carries on where it left off." : "checked and added. Press Start to run it."), true);
 }
 function dropNote(top, R, d) {
   // one notice for a drop: how many jobpacks were queued (or seen before), each refused file and why, what was skipped
@@ -9646,7 +9731,7 @@ function dropNote(top, R, d) {
   if (top.length === 1 && R.refused.length === 1 && R.refused[0].name === top[0] && !q && !a && !k && !R.skipped && !d.skipped) {
     note(b(top[0]) + ": " + esc(R.refused[0].error)); return;           // an archive refused whole: its reason
   }
-  if (q) out.push(q + " " + pl(q, "jobpack", "jobpacks") + " checked and queued. Press Start to run " + pl(q, "it", "them") + ".");
+  if (q) out.push(q + " " + pl(q, "jobpack", "jobpacks") + " checked and added. Press Start to run " + pl(q, "it", "them") + ".");
   if (a) out.push(a + " seen before: " + pl(a, "it carries", "they carry") + " on where " + pl(a, "it", "they") + " left off.");
   if (k) out.push(k + " seen before: press Resume to carry on - " + pl(k, "it sends", "they send") + " requests to cloud providers, and the page asks you first.");
   if (R.refused.length) {

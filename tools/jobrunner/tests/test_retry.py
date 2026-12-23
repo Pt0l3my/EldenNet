@@ -405,6 +405,7 @@ class RunningNow(Base):
         blob = json.dumps(v)
         for bad in ("127.0.0.1", str(self.w.port), str(self.s.port), "hello", "C:/models", jr.HERE):
             self.assertNotIn(bad, blob)                     # no address, no prompt, no path
+        wait(lambda: not any(n.endswith(".tmp") for n in os.listdir(j["dir"])), 5)     # its state under way to disk
         self.assertEqual(sorted(os.listdir(j["dir"])), ["jobpack.json", "payloads.jsonl", "results.jsonl", "run.log",
                                                        "state.json"])         # nothing of the log is written
 

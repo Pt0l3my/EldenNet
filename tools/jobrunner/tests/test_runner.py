@@ -221,6 +221,127 @@ class Survival(Base):
         self.assertEqual((r["state"], r["attempts"]), ("done", 1))
 
 
+class Turns(Base):
+    """1.9.2: one job runs at a time. A job started while another runs waits in the queue, and starts by itself the
+    moment the one before it has finished."""
+
+    def three(self, n=2, delay=0.03, **kw):
+        f = self.fake(delay=delay, tokens=["w%d " % i for i in range(10)])
+        g = self.fake(alias="other")
+        self.start([(f, "writer"), (g, "other")], **kw)
+        # b and c go to the other server, free the whole time: they wait for a's end, not for its server
+        return f, g, [self.R.add("%s.json" % k, pack(n=n, name=k, server=s))[0]
+                      for k, s in (("a", "writer"), ("b", "other"), ("c", "other"))]
+
+    def view(self, j):
+        return next(x for x in self.R.state()["jobs"] if x["id"] == j["id"])
+
+    def test_a_job_started_while_another_runs_waits_and_starts_when_it_has_finished(self):
+        f, g, (a, b, c) = self.three()
+        self.R.act(a["id"], "start")
+        self.R.act(c["id"], "start")                            # the order pressed, not the order added
+        self.R.act(b["id"], "start")
+        self.assertEqual([j["state"] for j in (a, b, c)], ["running", "ready", "ready"])
+        self.assertEqual(self.view(c)["queue"], {"n": 1, "of": a["title"], "paused": False})
+        self.assertEqual(self.view(b)["queue"]["n"], 2)
+        self.assertIsNone(self.view(a)["queue"])
+        self.R.act(b["id"], "start")                            # pressed twice: its place is kept
+        self.assertEqual(self.view(b)["queue"]["n"], 2)
+        self.assertTrue(wait(lambda: f.requests, 5))
+        self.assertEqual(g.requests, [])
+        self.assertTrue(finish(self.R, b))
+        self.assertEqual([j["state"] for j in (a, b, c)], ["done"] * 3)
+        self.assertLessEqual(a["ended"], c["started"])
+        self.assertLess(c["started"] - a["ended"], 0.5)         # right away
+        self.assertLessEqual(c["ended"], b["started"])
+        self.assertIsNone(self.view(b)["queue"])
+        with open(os.path.join(c["dir"], "run.log"), encoding="utf-8") as fh:
+            log = fh.read()
+        self.assertIn("queued: it starts when %s has finished" % a["title"], log)
+        self.assertIn("its turn: started", log)
+
+    def test_stopping_the_job_that_runs_starts_the_next_and_leaving_the_queue_skips_one(self):
+        f, g, (a, b, c) = self.three(n=30)
+        for j in (a, b, c):
+            self.R.act(j["id"], "start")
+        with self.assertRaises(jr.Bad):
+            self.R.act(a["id"], "unqueue")
+        self.R.act(b["id"], "unqueue")
+        self.assertEqual((b["state"], self.view(b)["queue"], self.view(c)["queue"]["n"]), ("ready", None, 1))
+        self.R.act(a["id"], "cancel")
+        self.assertEqual([j["state"] for j in (a, b, c)], ["cancelled", "ready", "running"])
+        self.R.act(b["id"], "start")
+        self.R.act(b["id"], "cancel")                           # stopped while it waits: it never runs
+        self.assertEqual((b["state"], b["queue"]), ("cancelled", 0))
+        self.assertTrue(finish(self.R, c))
+        self.assertEqual({r["state"] for r in b["runs"]}, {"skipped"})
+
+    def test_the_queue_waits_with_a_paused_job_and_start_now_goes_before_it(self):
+        f, g, (a, b, c) = self.three(n=3)
+        for j in (a, b, c):
+            self.R.act(j["id"], "start")
+        self.R.act(a["id"], "pause")
+        time.sleep(0.6)
+        self.assertEqual([j["state"] for j in (a, b, c)], ["paused", "ready", "ready"])
+        self.assertEqual(self.view(b)["queue"], {"n": 1, "of": a["title"], "paused": True})
+        self.R.act(c["id"], "start")                            # Start now: ahead of b, with a paused
+        self.assertEqual(c["state"], "running")
+        self.R.act(a["id"], "resume")                           # c runs: a takes its turn behind b
+        self.assertEqual((a["state"], self.view(a)["queue"]["n"]), ("paused", 2))
+        self.assertTrue(finish(self.R, a))
+        self.assertEqual([j["state"] for j in (a, b, c)], ["done"] * 3)
+        self.assertLessEqual(c["ended"], b["started"])
+        self.assertLessEqual(b["ended"], a["ended"])
+
+    def test_a_paused_job_whose_last_run_ends_or_that_is_removed_lets_the_next_one_start(self):
+        f, g, (a, b, c) = self.three(n=1)
+        self.R.act(a["id"], "start")
+        self.R.act(b["id"], "start")
+        self.assertTrue(wait(lambda: a["runs"][0]["state"] == "running", 5))
+        self.R.act(a["id"], "pause")
+        self.assertTrue(finish(self.R, b))
+        self.assertEqual((a["state"], b["state"]), ("done", "done"))
+        d, _ = self.R.add("d.json", pack(n=40, name="d"))
+        self.R.act(d["id"], "start")
+        self.R.act(c["id"], "start")
+        self.R.act(d["id"], "pause")
+        self.assertTrue(wait(lambda: not any(r["state"] == "running" for r in d["runs"]), 5))
+        self.assertEqual(c["state"], "ready")
+        self.R.act(d["id"], "remove")
+        self.assertTrue(finish(self.R, c))
+
+    def test_retry_run_again_and_a_file_dropped_again_wait_their_turn_and_a_restart_empties_the_queue(self):
+        f, g, (a, b, c) = self.three(n=2)
+        self.R.act(b["id"], "start")
+        self.assertTrue(finish(self.R, b))
+        self.R.act(c["id"], "start")
+        self.R.act(c["id"], "cancel")
+        long, _ = self.R.add("long.json", pack(n=200, name="long"))
+        self.R.act(long["id"], "start")
+        self.assertTrue(wait(lambda: f.requests, 5))
+        sent = len(g.requests)
+        self.R.act(c["id"], "retry")
+        again = self.R.jobs[self.R.act(b["id"], "again")["id"]]
+        self.R.add("a.json", pack(n=2, name="a", server="writer"))       # the same file again: it goes on
+        self.assertEqual([self.view(j)["queue"]["n"] for j in (c, again, a)], [1, 2, 3])
+        time.sleep(0.4)
+        self.assertEqual(len(g.requests), sent)
+        self.R.quit()
+        R2 = self.R = runner(self.R.cfg)
+        R2.load_folder()
+        self.assertEqual({R2.jobs[j["id"]]["state"] for j in (long, c, again, a)}, {"paused"})
+        self.assertEqual([x["queue"] for x in R2.state()["jobs"]], [None] * 5)
+
+    def test_check_servers_goes_beside_the_job_that_runs(self):
+        f, g, (a, b, c) = self.three(n=30)
+        self.R.act(a["id"], "start")
+        self.R.act(b["id"], "start")
+        chk = self.R.check_servers()
+        self.assertEqual(chk["state"], "running")
+        self.assertTrue(wait(lambda: any(r["state"] == "done" for r in chk["runs"]), 10))
+        self.assertEqual((a["state"], b["state"]), ("running", "ready"))
+
+
 class Folders(Base):
     def test_the_newest_job_is_at_the_top_and_stays_there_after_a_restart(self):
         """1.9.1: the page's list runs from the newest job to the oldest, whatever the files are called; the queue keeps
