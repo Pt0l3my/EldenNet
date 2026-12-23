@@ -248,5 +248,50 @@ says  = ["criminal"]
 topic = "crime"
 
 [[alias]]
-says  = ["legendary weapons", "best sword ever", "best blade"]
+says  = ["legendary weapons", "best sword ever", "best blade", "strongest sword", "strongest weapon", "powerful weapon", "powerful sword"]
 topic = "legendary weapon"
+
+# What a newcomer calls a thing whose name they do not know (B57).
+[[alias]]
+says  = ["frog", "toad"]
+topic = "basilisk"
+
+[[alias]]
+says  = ["insect", "bug"]
+topic = "beetle"
+
+[[alias]]
+says  = ["doorway fog", "door full of fog", "fog in the door", "fog in the doorway", "wall of fog", "wall of mist"]
+topic = "mist door"
+
+[[alias]]
+says  = ["treasure chest", "a chest", "the chest", "that chest"]
+topic = "trapped chest"
+
+[[alias]]
+says  = ["charm", "pendant", "necklace"]
+topic = "talisman"
+
+[[alias]]
+says  = ["plants", "leaves", "gather", "forage", "worth picking"]
+topic = "herb"
+
+[[alias]]
+says  = ["hurt", "injured", "wounded"]
+topic = "heal"
+
+[[alias]]
+says  = ["iron lady", "metal woman", "metal women", "iron women"]
+topic = "iron maiden"
+
+[[alias]]
+says  = ["huge hand", "big hand", "hand that grabbed", "made of fingers"]
+topic = "giant hand"
+
+[[alias]]
+says  = ["glowing gate", "shining gate", "gate that glows", "ring of light"]
+topic = "waygate"
+
+[[alias]]
+says  = ["sword stronger", "weapon stronger", "blade stronger", "improve my weapon", "improve my sword", "upgrade my weapon"]
+topic = "strengthen weapon"
