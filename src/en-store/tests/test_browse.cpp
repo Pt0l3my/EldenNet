@@ -287,9 +287,10 @@ TEST_CASE("browse: listing and looking change no byte of any file, a log left by
     fs::copy_file(fs::path(live).concat("-wal"), aside / "wal");
   }
   const fs::path live = s.folder.live(k.slot, k.fp8);
-  fs::copy_file(s.dir.path() / "aside" / "db", live, fs::copy_options::overwrite_existing);
-  fs::copy_file(s.dir.path() / "aside" / "wal", fs::path(live).concat("-wal"), fs::copy_options::overwrite_existing);
-  fs::remove(fs::path(live).concat("-shm"));
+  // Removed first, never overwritten: MinGW's library takes any two files for one, and refuses.
+  for (const char* end : {"", "-wal", "-shm"}) fs::remove(fs::path(live).concat(end));
+  fs::copy_file(s.dir.path() / "aside" / "db", live);
+  fs::copy_file(s.dir.path() / "aside" / "wal", fs::path(live).concat("-wal"));
 
   const auto before = bytes_under(s.dir.path());
   REQUIRE(before.size() >= 3);
