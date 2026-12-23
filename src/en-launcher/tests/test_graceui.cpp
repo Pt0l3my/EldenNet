@@ -95,7 +95,7 @@ TEST_CASE("GraceUI's pre-flight: every listed file matches, the ABI and the floo
              Folder::entry("graceui.dll", kDll) + Folder::entry("fonts/NotoSans-Regular.ttf", kFont));
   const GraceReport r = check_graceui(f.grace);
   CHECK(r.result == GraceCheck::Ok);
-  CHECK(r.version == std::array<std::uint16_t, 3>{0, 2, 141});
+  CHECK(r.version == std::array<std::uint16_t, 3>{0, 2, 149});
   CHECK(r.abi_major == 1);
   CHECK(r.files == 2);
   CHECK(r.checked == 2);
@@ -258,7 +258,7 @@ TEST_CASE("GraceUI's pre-flight: a graceui.toml written by GraceUI's own manifes
   REQUIRE(text.find("released = \"") != std::string::npos);
   auto m = read_graceui_toml(text);
   REQUIRE(m);
-  CHECK(m->version == std::array<std::uint16_t, 3>{0, 2, 141});  // GraceUI 3d474fb's manifest.py, at EldenNet's floor
+  CHECK(m->version == std::array<std::uint16_t, 3>{0, 2, 149});  // GraceUI 3d474fb's manifest.py, at EldenNet's floor
   CHECK(m->abi_major == 1);
   CHECK(m->abi_minor == 20);  // the floor's own minor (D74), which the headers, at the pin, connect at too
   REQUIRE(m->files.size() == 3);
