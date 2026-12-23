@@ -126,6 +126,10 @@ lord has fallen.
 
 ## What to look at
 
+- **One place more.** Every region had a record of its own but Limgrave. It has one now, with a note for the reader:
+  "The green country in the south, where Tarnished who come back to the land take their first steps. A wide lake
+  lies in its middle, the Mistwood grows in its east, and in the north Stormhill climbs towards the castle." The
+  snowfield's record named the mountains as its region, and names its own now.
 - **Names.** The witch by the church is titled "Renna", the name she gives. Her true name stands nowhere on the page
   until her story tells it. "The knight by the falls", "The golden likeness" and "The last giant" have no name in
   the title, since the name is the secret or is not known.
@@ -143,5 +147,5 @@ lord has fallen.
 ## Checks
 
 Lint: 216 entries, 0 errors, 0 warnings. All 69 test programs and the five parts pass, 181 of 181 question files
-run, and `check.py` finds no fault in 300 records with 596 links. Its five tests pass, one of them new, for the
+run, and `check.py` finds no fault in 301 records with 607 links. Its five tests pass, one of them new, for the
 field.

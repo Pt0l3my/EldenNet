@@ -48,7 +48,7 @@ source: a line corrected there is corrected everywhere.
 | `see` | Its cross-references, always both ways |
 | `opens` | From the start, in part, or shut until the story gets there (§4) |
 
-**The labels are written**: `content/eldenring/encyclopedia/` holds 300 records and 596 links, in
+**The labels are written**: `content/eldenring/encyclopedia/` holds 301 records and 607 links, in
 one file for each kind. `tools/encyclopedia/check.py` checks that every entry is in exactly one record, that every
 title and id is used once, that every theme and region is known, that every link runs both ways, that no record is
 without one, and that `opens` says what the library's own conditions say. What is written for the reader alone is a
@@ -60,10 +60,10 @@ A text is locked when it is of spoiler level 2 or 3, or when it hangs on an even
 
 | | Texts | Records |
 |---|---|---|
-| Open from the start | 488 | 213 wholly, 65 with some lines still to come |
+| Open from the start | 489 | 214 wholly, 65 with some lines still to come |
 | Locked | 147 | 22 wholly |
 
-Counted on 2026-12-23 with batches B42 (§6.1), B43 and B44 (§7) in, over the library's 216 entries, 54 notes and 93
+Counted on 2026-12-23 with batches B42 (§6.1), B43 and B44 (§7) in, over the library's 216 entries, 55 notes and 93
 profiles.
 
 - **70 of the 147 open by place.** The journey already keeps which of the 21 regions the Tarnished has stood in. For
@@ -144,8 +144,8 @@ character is given nothing, and the tag alone where it applies.
 ## 7. What goes in, and in what order
 
 1. **The library as it stood**: 182 records. Done.
-2. **What is written but lies elsewhere**: the characters' public profiles and the great foes (B44, done: 84 records),
-   and the regions.
+2. **What is written but lies elsewhere**: the characters' public profiles and the great foes (B44, done: 84 records).
+   Every region of the base game has a record of its own, Limgrave since B44 too. Done.
 3. **What the research holds and no line tells yet**, written for the reader in our own words: ingredients first,
    since nothing there is locked (B43, done: 33 records), then the longer accounts of the story, which are.
 
