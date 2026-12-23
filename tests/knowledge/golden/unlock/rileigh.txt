@@ -158,6 +158,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -274,6 +277,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -406,6 +412,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -538,6 +547,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -657,6 +669,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -780,6 +795,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -918,6 +936,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -1048,6 +1069,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -1184,6 +1208,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -1363,6 +1390,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters

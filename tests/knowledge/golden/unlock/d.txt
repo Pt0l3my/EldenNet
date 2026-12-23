@@ -85,6 +85,12 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+known topic fact s0 text lore.figures.as_found.kenneth
+    A nobleman of the house of Haight has been seen on a ruin in the east of Limgrave, calling down to passers-by, sure
+    that the land is owed to his house.
+known topic fact s0 text lore.figures.as_found.patches
+    A bald man with a spear and a shield has been met in Murkwater Cave. He robs those who come in, and begs and
+    bargains when he loses.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -272,6 +278,9 @@ known topic fact s0 text lore.things.wayside.talismans
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.
+known topic fact s0 text lore.things.wayside.sky_stones
+    In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
+    They are believed to come from a temple up there.
 known topic rumour s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
 known topic rumour s0 text lore.beasts.horrors.star_beasts
@@ -294,6 +303,12 @@ known topic rumour s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic rumour s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
+known topic rumour s0 text lore.figures.as_found.bernahl
+    A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of battle to
+    anyone who can pay in runes.
+known topic rumour s0 text lore.figures.as_found.roderika
+    A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the
+    castle.
 known topic rumour s0 text lore.peoples.giants.trolls
     Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
     carriages.
@@ -405,6 +420,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -421,6 +439,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     they bore.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -437,6 +457,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -458,6 +480,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     together again.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -492,6 +519,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
     Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
     their own.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -564,6 +593,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -606,6 +637,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -652,6 +685,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -678,6 +714,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Godfrey was sent away.
 + known topic fact s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -699,6 +737,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -735,6 +775,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.customs.faith.oracle_envoys
     Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
     god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -787,6 +832,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -885,6 +932,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -983,6 +1032,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -1029,6 +1080,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1055,6 +1109,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Godfrey was sent away.
 + known topic fact s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1076,6 +1132,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -1112,6 +1170,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.customs.faith.oracle_envoys
     Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
     god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1164,6 +1227,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -1250,6 +1315,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1334,6 +1401,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -1380,6 +1449,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1398,6 +1470,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1419,6 +1493,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -1447,6 +1523,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     together again.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1499,6 +1580,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -1580,6 +1663,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1644,6 +1729,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -1690,6 +1777,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1708,6 +1798,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1724,6 +1816,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -1752,6 +1846,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     together again.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1801,6 +1900,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -1883,6 +1984,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1948,6 +2051,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -1995,6 +2100,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -2021,6 +2129,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Godfrey was sent away.
 + known topic fact s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2044,6 +2154,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     after the rest.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -2084,6 +2196,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.customs.faith.oracle_envoys
     Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
     god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2139,6 +2256,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s3 text lore.peoples.clergy.godskins#queen
     The apostles of the black flame followed a queen of their own. A servant of Marika's beat her, and when Death was
     sealed away the black flame lost its power to kill gods.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -2255,6 +2374,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The Haligtree is rotting and its lord is gone from it; its soldiers hold their posts for him still.
 + known topic rumour s3 text lore.places.haligtree.tree#knights
     The knights of the city under the Haligtree are veterans of the war in Caelid; they carry its rot, and serve on.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -2370,6 +2491,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -2416,6 +2539,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -2442,6 +2568,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Godfrey was sent away.
 + known topic fact s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2458,6 +2586,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -2489,6 +2619,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.customs.faith.oracle_envoys
     Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
     god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2538,6 +2673,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -2617,6 +2754,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -2696,6 +2835,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -2743,6 +2884,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -2769,6 +2913,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Godfrey was sent away.
 + known topic fact s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2792,6 +2938,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     after the rest.
 + known topic fact s2 text lore.places.roundtable.hold#burning
     The Roundtable Hold has burned from within since the Erdtree began to burn.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -2832,6 +2980,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.customs.faith.oracle_envoys
     Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
     god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2887,6 +3040,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s3 text lore.peoples.clergy.godskins#queen
     The apostles of the black flame followed a queen of their own. A servant of Marika's beat her, and when Death was
     sealed away the black flame lost its power to kill gods.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -2991,6 +3146,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -3104,6 +3261,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -3150,6 +3309,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -3166,6 +3328,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     they bore.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -3182,6 +3346,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -3203,6 +3369,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     together again.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -3237,6 +3408,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
     Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
     their own.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -3311,6 +3484,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -3355,6 +3530,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -3407,6 +3584,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Deathroot.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -3423,6 +3603,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     they bore.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -3439,6 +3621,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -3460,6 +3644,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     together again.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -3494,6 +3683,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
     Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
     their own.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -3566,6 +3757,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s1 text lore.places.dragonbarrow.heights#mother
     The dragons of Dragonbarrow are said to be the brood of one grey mother of vast age, who lay down long ago by the
     fort there.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -3610,6 +3803,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain

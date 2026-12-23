@@ -30,3 +30,16 @@ text    = "The demigod Miquella raised the Haligtree in the far north as a refug
   topics  = ["knights of the haligtree", "rotting knights", "city under the tree", "elphael"]
   lexicon = ["Haligtree", "Caelid"]
   text    = "The knights of the city under the Haligtree are veterans of the war in Caelid; they carry its rot, and serve on."
+
+# B42: what is generally known of it, without the spoiler (0011 §6.1).
+[[entry]]
+id      = "lore.places.haligtree.tale"
+audience = ["kind:learned~rumour"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["haligtree", "hidden haven", "haven in the north"]
+src     = ["lore-note:places.haligtree.tale"]
+content = "base"
+drafted = "assisted"
+review  = "B42-without-the-spoiler"
+text    = "There is a tale of a haven hidden far to the north, and no one on the road knows the way to it."

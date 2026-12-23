@@ -109,6 +109,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
@@ -212,6 +215,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -328,6 +334,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -444,6 +453,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
@@ -547,6 +559,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -654,6 +669,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -776,6 +794,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
@@ -890,6 +911,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -1010,6 +1034,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
@@ -1176,6 +1203,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire

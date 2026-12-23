@@ -76,6 +76,9 @@ known topic fact s0 text lore.customs.war.hosts_at_war#horns
     A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
 known topic fact s0 text lore.customs.war.hosts_at_war#fields
     Old battlefields lie as they were left, thick with swords standing in the ground.
+known topic fact s0 text lore.figures.as_found.bernahl
+    A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of battle to
+    anyone who can pay in runes.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -193,6 +196,8 @@ known topic rumour s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic rumour s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
+known topic rumour s0 text lore.figures.as_found.gostoc
+    Stormveil Castle's main gate has long had an old keeper, humble in his manner, who tells strangers of a side way in.
 known topic rumour s0 text lore.peoples.giants.trolls
     Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
     carriages.
@@ -321,6 +326,9 @@ known topic rumour s0 text lore.things.wayside.golems
     stranger comes close.
 known topic rumour s0 text lore.things.wayside.talismans
     Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
+known topic rumour s0 text lore.things.wayside.sky_stones
+    In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
+    They are believed to come from a temple up there.
 
 == roderika @ after_godrick
 = as @ fresh

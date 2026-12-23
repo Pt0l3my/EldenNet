@@ -227,6 +227,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -346,6 +351,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.horrors.iron_women
@@ -359,6 +366,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     of it.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -427,6 +436,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The red general who held the eastern wastes has fallen at last.
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -551,6 +565,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.horrors.iron_women
@@ -571,6 +587,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godfrey was sent away.
 + known topic rumour s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -664,6 +682,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The red general who held the eastern wastes has fallen at last.
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -788,6 +811,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.horrors.iron_women
@@ -808,6 +833,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godfrey was sent away.
 + known topic rumour s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -898,6 +925,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The red general who held the eastern wastes has fallen at last.
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -1022,6 +1054,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.horrors.iron_women
@@ -1037,6 +1071,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -1113,6 +1149,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -1234,6 +1275,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.horrors.iron_women
@@ -1249,6 +1292,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -1328,6 +1373,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The red general who held the eastern wastes has fallen at last.
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -1452,6 +1502,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -1476,6 +1528,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godfrey was sent away.
 + known topic rumour s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -1566,6 +1620,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -1687,6 +1746,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.horrors.iron_women
@@ -1707,6 +1768,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godfrey was sent away.
 + known topic rumour s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -1791,6 +1854,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The red general who held the eastern wastes has fallen at last.
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -1915,6 +1983,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -1939,6 +2009,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godfrey was sent away.
 + known topic rumour s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -2034,6 +2106,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     to give him his last battle.
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -2153,6 +2230,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.horrors.iron_women
@@ -2166,6 +2245,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     of it.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -2310,6 +2391,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -2429,6 +2515,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.horrors.iron_women
@@ -2442,6 +2530,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     of it.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned

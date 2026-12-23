@@ -41,6 +41,8 @@ known topic fact s0 text lore.customs.war.hosts_at_war#horns
     A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
 known topic fact s0 text lore.customs.war.hosts_at_war#fields
     Old battlefields lie as they were left, thick with swords standing in the ground.
+known topic fact s0 text lore.figures.as_found.gostoc
+    Stormveil Castle's main gate has long had an old keeper, humble in his manner, who tells strangers of a side way in.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -106,6 +108,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring
 known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
     Ring was broken.
+known topic rumour s0 text lore.figures.as_found.roderika
+    A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the
+    castle.
 known topic rumour s0 text lore.peoples.nobles.hoslow
     House Hoslow is an old fighting house, known for knights who carry the whip.
 known topic rumour s0 text lore.places.stormhill.hill

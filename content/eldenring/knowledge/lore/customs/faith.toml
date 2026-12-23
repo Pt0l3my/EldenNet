@@ -48,3 +48,16 @@ content = "base"
 drafted = "assisted"
 review  = "B41-people-powers-and-old-days"
 text    = "Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new god, or a new age, is near."
+
+# B42: what is generally known of it, without the spoiler (0011 §6.1).
+[[entry]]
+id      = "lore.customs.faith.pipers"
+audience = ["kind:learned~rumour", "kind:faithful~rumour"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["pipers", "sign of a new age", "new god", "oracle envoy"]
+src     = ["lore-note:customs.faith.pipers"]
+content = "base"
+drafted = "assisted"
+review  = "B42-without-the-spoiler"
+text    = "There is an old saying that pipers will come when a new god, or a new age, is near."

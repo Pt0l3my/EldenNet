@@ -204,9 +204,9 @@ id = "custom.oracle_envoys"
 kind = "custom"
 title = "The oracle envoys"
 themes = ["faith"]
-entries = ["lore.customs.faith.oracle_envoys"]
+entries = ["lore.customs.faith.pipers", "lore.customs.faith.oracle_envoys"]
 see = ["custom.saint_trina", "place.leyndell_the_royal_capital"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "custom.evergaols"
@@ -289,27 +289,27 @@ id = "person.iji"
 kind = "person"
 title = "Iji"
 themes = ["craft", "rule"]
-entries = ["lore.figures.carian.iji"]
+entries = ["lore.figures.as_found.iji", "lore.figures.carian.iji"]
 see = ["place.caria_manor"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "person.blaidd"
 kind = "person"
 title = "Blaidd"
 themes = ["war", "rule"]
-entries = ["lore.figures.carian.blaidd", "lore.figures.road.blaidd_festival"]
+entries = ["lore.figures.as_found.blaidd", "lore.figures.carian.blaidd", "lore.figures.road.blaidd_festival"]
 see = ["place.redmane_castle", "place.caria_manor"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "person.seluvis"
 kind = "person"
 title = "Seluvis"
 themes = ["sorcery"]
-entries = ["lore.figures.carian.seluvis"]
+entries = ["lore.figures.as_found.seluvis", "lore.figures.carian.seluvis"]
 see = ["place.caria_manor", "place.three_sisters"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "person.queen_marika"
@@ -389,45 +389,45 @@ id = "person.radagon"
 kind = "person"
 title = "Radagon"
 themes = ["rule", "faith"]
-entries = ["lore.figures.golden_lineage.radagon"]
+entries = ["lore.figures.golden_lineage.radagon_champion", "lore.figures.golden_lineage.radagon"]
 see = ["person.rennala", "person.queen_marika", "person.godfrey", "power.golden_order", "power.elden_ring"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "person.tanith"
 kind = "person"
 title = "Tanith"
 themes = ["rule", "outcasts"]
-entries = ["lore.figures.manor.tanith"]
+entries = ["lore.figures.as_found.tanith", "lore.figures.manor.tanith"]
 see = ["place.volcano_manor"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "person.rya"
 kind = "person"
 title = "Rya"
 themes = ["outcasts"]
-entries = ["lore.figures.manor.rya"]
+entries = ["lore.figures.as_found.rya", "lore.figures.manor.rya"]
 see = ["place.volcano_manor"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "person.bernahl"
 kind = "person"
 title = "Bernahl"
 themes = ["war", "outcasts"]
-entries = ["lore.figures.manor.bernahl"]
+entries = ["lore.figures.as_found.bernahl", "lore.figures.manor.bernahl"]
 see = ["place.volcano_manor", "thing.arts_of_battle"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "person.patches"
 kind = "person"
 title = "Patches"
 themes = ["trade", "outcasts"]
-entries = ["lore.figures.manor.patches"]
+entries = ["lore.figures.as_found.patches", "lore.figures.manor.patches"]
 see = ["place.volcano_manor"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "person.diallos"
@@ -456,9 +456,9 @@ id = "person.jerren"
 kind = "person"
 title = "Jerren"
 themes = ["war"]
-entries = ["lore.figures.road.jerren"]
+entries = ["lore.figures.as_found.jerren", "lore.figures.road.jerren"]
 see = ["place.redmane_castle"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "person.alexander"
@@ -476,7 +476,11 @@ title = "Tragoth"
 themes = ["war"]
 entries = ["lore.figures.road.tragoth"]
 see = ["place.redmane_castle"]
-opens = "shut"
+opens = "part"
+
+  [[record.note]]
+  id = "as_found"
+  text = "A huge knight in heavy plate set with two great horns, leaning on a hammer, easy in his manner and glad of company."
 
 [[record]]
 id = "person.therolina"
@@ -485,7 +489,11 @@ title = "Therolina"
 themes = ["faith"]
 entries = ["lore.figures.road.therolina"]
 see = ["place.redmane_castle"]
-opens = "shut"
+opens = "part"
+
+  [[record.note]]
+  id = "as_found"
+  text = "A slight young woman in a maiden's white dress and hood, who bows to strangers and says nothing."
 
 [[record]]
 id = "person.lionel"
@@ -494,7 +502,11 @@ title = "Lionel"
 themes = ["war"]
 entries = ["lore.figures.road.lionel"]
 see = ["place.redmane_castle"]
-opens = "shut"
+opens = "part"
+
+  [[record.note]]
+  id = "as_found"
+  text = "A very broad knight in heavy, rounded plate, with a long thrusting sword, who is courtly to everyone he meets."
 
 [[record]]
 id = "person.okina"
@@ -503,7 +515,11 @@ title = "Okina"
 themes = ["war"]
 entries = ["lore.figures.road.okina"]
 see = ["people.land_of_reeds", "place.redmane_castle"]
-opens = "shut"
+opens = "part"
+
+  [[record.note]]
+  id = "as_found"
+  text = "A slender swordsman in white, his face behind a carved, snarling mask. He is still, and very polite."
 
 [[record]]
 id = "person.nepheli_loux"
@@ -519,18 +535,18 @@ id = "person.kenneth_haight"
 kind = "person"
 title = "Kenneth Haight"
 themes = ["rule"]
-entries = ["lore.figures.road.kenneth"]
+entries = ["lore.figures.as_found.kenneth", "lore.figures.road.kenneth"]
 see = ["place.roads_of_limgrave", "place.stormveil_castle"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "person.gostoc"
 kind = "person"
 title = "Gostoc"
 themes = ["trade", "rule"]
-entries = ["lore.figures.road.gostoc"]
+entries = ["lore.figures.as_found.gostoc", "lore.figures.road.gostoc"]
 see = ["place.stormveil_castle"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "person.jar_bairn"
@@ -627,9 +643,9 @@ id = "person.roderika"
 kind = "person"
 title = "Roderika"
 themes = ["grace", "death"]
-entries = ["lore.figures.the_hold.roderika"]
+entries = ["lore.figures.as_found.roderika", "lore.figures.the_hold.roderika"]
 see = ["place.roundtable_hold", "power.spirit_ashes"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "person.twin_maidens"
@@ -698,9 +714,9 @@ id = "people.people_of_the_night"
 kind = "people"
 title = "The people of the night"
 themes = ["stars"]
-entries = ["lore.peoples.ancients.night_folk"]
+entries = ["lore.peoples.ancients.night_tale", "lore.peoples.ancients.night_folk"]
 see = ["place.rivers_under_the_earth", "power.two_fingers"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "people.fire_monks"
@@ -726,9 +742,9 @@ id = "people.godskins"
 kind = "people"
 title = "The godskins"
 themes = ["death", "danger"]
-entries = ["lore.peoples.clergy.godskins"]
+entries = ["lore.peoples.clergy.pale_skins", "lore.peoples.clergy.godskins"]
 see = ["person.queen_marika", "power.death_sealed_away"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "people.common_folk"
@@ -1040,7 +1056,7 @@ title = "Crumbling Farum Azula"
 themes = ["dragons"]
 regions = ["farum_azula"]
 entries = ["lore.places.farum_azula.city"]
-see = ["power.ancient_dragons"]
+see = ["thing.stones_from_the_sky", "power.ancient_dragons"]
 opens = "shut"
 
 [[record]]
@@ -1082,9 +1098,9 @@ kind = "place"
 title = "The Haligtree"
 themes = ["outcasts", "faith"]
 regions = ["haligtree"]
-entries = ["lore.places.haligtree.tree"]
+entries = ["lore.places.haligtree.tale", "lore.places.haligtree.tree"]
 see = ["people.albinaurics", "place.caelid", "power.erdtree"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "place.leyndell_the_royal_capital"
@@ -1492,9 +1508,9 @@ id = "power.power_of_blood"
 kind = "power"
 title = "The power of blood"
 themes = ["blood"]
-entries = ["lore.powers.blood.mother"]
+entries = ["lore.powers.blood.blades", "lore.powers.blood.mother"]
 see = ["people.bloody_fingers", "place.palace_of_blood"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "power.crucible_and_its_knights"
@@ -1688,9 +1704,9 @@ id = "power.first_masters_of_the_academy"
 kind = "power"
 title = "The first masters of the academy"
 themes = ["sorcery", "stars"]
-entries = ["lore.powers.sorcery.first_masters"]
+entries = ["lore.powers.sorcery.cast_out", "lore.powers.sorcery.first_masters"]
 see = ["power.glintstone_sorcery"]
-opens = "shut"
+opens = "part"
 
 [[record]]
 id = "power.spirit_ashes"
@@ -1699,6 +1715,15 @@ title = "Spirit ashes"
 themes = ["death", "war"]
 entries = ["lore.powers.spirits.ashes"]
 see = ["beast.spirit_beasts", "beast.risen_dead", "person.roderika", "power.tarnished"]
+opens = "start"
+
+[[record]]
+id = "thing.stones_from_the_sky"
+kind = "thing"
+title = "Stones from the sky"
+themes = ["dragons", "travel"]
+entries = ["lore.things.wayside.sky_stones"]
+see = ["place.crumbling_farum_azula"]
 opens = "start"
 
 [[record]]

@@ -249,6 +249,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 
 == lionel @ after_godrick
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 v1 lore.figures.redmane.radahn#general
@@ -297,6 +299,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -344,6 +351,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 
 == lionel @ after_mohg
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -395,6 +404,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -451,6 +465,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 
 == lionel @ after_morgott
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -502,6 +518,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -558,6 +579,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 
 == lionel @ after_radahn
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -609,6 +632,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -665,6 +693,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 
 == lionel @ after_rykard
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 v1 lore.figures.redmane.radahn#general
@@ -713,6 +743,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -768,6 +803,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 == lionel @ ashen
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -823,6 +860,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -879,6 +921,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 
 == lionel @ capital_reached
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 v1 lore.figures.redmane.radahn#general
@@ -927,6 +971,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -982,6 +1031,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 == lionel @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
@@ -1037,6 +1088,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -1097,6 +1153,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     Redmane Castle calls fighters to a festival of arms: its general, Radahn, is mad with the rot.
 + known always fact s2 text bio_knows_when_1
     You have come to the festival to stand in front of the others, as far as your armour goes.
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 v1 lore.figures.redmane.radahn#general
@@ -1145,6 +1203,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -1195,6 +1258,8 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
 
 == lionel @ two_runes
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 v1 lore.figures.redmane.radahn#general
@@ -1243,6 +1308,11 @@ known topic rumour s0 text lore.places.roundtable.hold#folk
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters

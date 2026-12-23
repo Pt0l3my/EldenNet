@@ -47,6 +47,12 @@ known topic fact s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic fact s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
+known topic fact s0 text lore.figures.as_found.bernahl
+    A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of battle to
+    anyone who can pay in runes.
+known topic fact s0 text lore.figures.as_found.roderika
+    A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the
+    castle.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -131,6 +137,8 @@ known topic fact s0 text lore.things.crafts.battle_arts
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
+known topic rumour s0 text lore.figures.as_found.gostoc
+    Stormveil Castle's main gate has long had an old keeper, humble in his manner, who tells strangers of a side way in.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors

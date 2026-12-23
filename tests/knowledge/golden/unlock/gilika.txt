@@ -145,11 +145,19 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
@@ -226,6 +234,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == gilika @ after_mohg
 = as @ fresh
@@ -261,6 +271,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -277,6 +292,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -369,6 +387,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == gilika @ after_morgott
 = as @ fresh
@@ -404,6 +424,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -411,6 +436,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     of it.
 + known topic rumour s2 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -503,6 +531,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == gilika @ after_radahn
 = as @ fresh
@@ -538,6 +568,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -545,6 +580,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     of it.
 + known topic rumour s2 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
@@ -621,6 +659,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == gilika @ after_rykard
 = as @ fresh
@@ -656,6 +696,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -663,6 +708,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     of it.
 + known topic rumour s2 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -745,6 +793,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == gilika @ ashen
 = as @ fresh
@@ -783,6 +833,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -799,6 +854,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -891,6 +949,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == gilika @ capital_reached
 = as @ fresh
@@ -926,6 +986,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -933,6 +998,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     of it.
 + known topic rumour s2 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
@@ -1019,6 +1087,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     shape taught them as a priestess.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == gilika @ erdtree_burned
 = as @ fresh
@@ -1057,6 +1127,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1073,6 +1148,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -1165,6 +1243,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == gilika @ festival
 = as @ fresh
@@ -1200,11 +1280,19 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
@@ -1281,6 +1369,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == gilika @ lake_no_rune
 = as @ fresh
@@ -1381,11 +1471,19 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 + known topic rumour s1 text lore.places.gelmir.mountain#fire
@@ -1462,3 +1560,5 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.

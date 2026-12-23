@@ -143,6 +143,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -185,6 +187,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -247,6 +251,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -309,6 +315,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -360,6 +368,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -424,6 +434,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -486,6 +498,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -555,6 +569,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -617,6 +633,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -666,6 +684,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
     Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
     together again.
++ known topic rumour s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia

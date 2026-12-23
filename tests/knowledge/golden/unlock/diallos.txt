@@ -295,6 +295,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 known topic rumour s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
+known topic rumour s0 text lore.things.wayside.sky_stones
+    In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
+    They are believed to come from a temple up there.
 known topic fact s0 text lore.peoples.nobles.hoslow
     Your house is an old fighting house, known for knights who carry the whip.
 
@@ -322,6 +325,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -433,6 +439,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -563,6 +572,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -688,6 +700,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -806,6 +821,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -929,6 +947,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -1054,6 +1075,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -1184,6 +1208,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -1309,6 +1336,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
@@ -1420,6 +1450,9 @@ known topic fact s0 text lore.peoples.nobles.hoslow
     draw its power out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia

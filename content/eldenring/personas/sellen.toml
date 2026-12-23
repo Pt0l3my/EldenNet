@@ -83,6 +83,11 @@ when    = ["since('first_master')"]
 inside  = true
 spoiler = 2
 
+[[belongs.tie]]                     # one of their own, never told as of a stranger (B42)
+to     = "lore.powers.sorcery.cast_out"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "in_the_cellar"
 when = "true"

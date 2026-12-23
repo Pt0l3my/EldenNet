@@ -18,3 +18,18 @@ content = "base"
 drafted = "assisted"
 review  = "B21-the-outer-powers"
 text    = "The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those who wound her."
+
+# B42: what is generally known of it, without the spoiler (0011 §6.1).
+[[entry]]
+id      = "lore.powers.blood.blades"
+audience = ["kind:learned~rumour", "kind:hunter"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["blood magic", "burning blood", "bloodflame", "blades of blood"]
+see     = ["lore.peoples.invaders.bloody_fingers"]
+src     = ["lore-note:powers.blood.blades"]
+lexicon = ["Tarnished"]
+content = "base"
+drafted = "assisted"
+review  = "B42-without-the-spoiler"
+text    = "Some of the Tarnished who hunt their own kind set their blades alight with blood."

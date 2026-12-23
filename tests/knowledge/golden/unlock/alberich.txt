@@ -194,11 +194,19 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     It is said the stars stand still, held there by a great general's strength.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -213,6 +221,8 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
@@ -238,6 +248,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -254,6 +269,9 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -274,6 +292,8 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
@@ -299,6 +319,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -306,6 +331,9 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     of it.
 + known topic rumour s2 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -326,6 +354,8 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
@@ -346,6 +376,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -353,6 +388,9 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     of it.
 + known topic rumour s2 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -370,6 +408,8 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
@@ -390,6 +430,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     It is said the stars stand still, held there by a great general's strength.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -397,6 +442,9 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     of it.
 + known topic rumour s2 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -417,6 +465,8 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
@@ -447,6 +497,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -463,6 +518,9 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -483,6 +541,8 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
@@ -503,6 +563,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     It is said the stars stand still, held there by a great general's strength.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -510,6 +575,9 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     of it.
 + known topic rumour s2 text lore.figures.carian.rennala#children
     Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -527,6 +595,8 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
@@ -557,6 +627,11 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -573,6 +648,9 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -593,6 +671,8 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
@@ -613,11 +693,19 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     It is said the stars stand still, held there by a great general's strength.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -632,6 +720,8 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
@@ -657,11 +747,19 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     It is said the stars stand still, held there by a great general's strength.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -676,6 +774,8 @@ known topic rumour s0 text lore.beasts.horrors.tree_serpents
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.

@@ -175,6 +175,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == radahn @ after_godrick
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -242,6 +244,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == radahn @ after_mohg
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -315,6 +319,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == radahn @ after_morgott
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -388,6 +394,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == radahn @ after_radahn
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -461,6 +469,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == radahn @ after_rykard
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -533,6 +543,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == radahn @ ashen
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -608,6 +620,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == radahn @ capital_reached
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -680,6 +694,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == radahn @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -755,6 +771,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == radahn @ festival
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -827,6 +845,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == radahn @ two_runes
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle

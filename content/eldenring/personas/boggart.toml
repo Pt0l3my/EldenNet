@@ -69,6 +69,11 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P7)
 kinds = ["folk", "robber", "lowly"]
 
+[[belongs.tie]]                     # one of their own, never told as of a stranger (B42)
+to     = "lore.figures.as_found.rya"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "in_the_shack"
 when = "true"

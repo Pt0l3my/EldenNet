@@ -10,6 +10,12 @@
 known topic rumour s0 text lore.beasts.horrors.tree_serpents
     Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
     sores.
+known topic rumour s0 text lore.figures.as_found.bernahl
+    A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of battle to
+    anyone who can pay in runes.
+known topic rumour s0 text lore.figures.as_found.roderika
+    A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the
+    castle.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -96,6 +102,12 @@ known topic fact s0 text lore.customs.trade.runes_as_coin#carried
     Everything living carries runes, and they pass to whoever fells it.
 known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
     A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.figures.as_found.kenneth
+    A nobleman of the house of Haight has been seen on a ruin in the east of Limgrave, calling down to passers-by, sure
+    that the land is owed to his house.
+known topic fact s0 text lore.figures.as_found.patches
+    A bald man with a spear and a shield has been met in Murkwater Cave. He robs those who come in, and begs and
+    bargains when he loses.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -249,6 +261,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -297,6 +312,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -306,6 +324,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -358,6 +379,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -369,6 +393,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -421,6 +448,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -432,6 +462,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -484,6 +517,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -495,6 +531,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -543,6 +582,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -553,6 +595,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -605,6 +650,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -620,6 +668,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -668,6 +719,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -678,6 +732,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -730,6 +787,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.places.limgrave.east_woods#crater
@@ -745,6 +805,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -795,6 +858,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -807,6 +873,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -855,6 +924,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.places.limgrave.east_woods#well
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner

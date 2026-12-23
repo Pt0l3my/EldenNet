@@ -97,3 +97,16 @@ text    = "Apostles who go wrapped in pale flayed skin wield a black flame, and 
   topics  = ["queen of the apostles", "apostles' queen", "why the black flame failed", "gloam-eyed queen", "maliketh"]
   lexicon = ["Marika", "Death"]
   text    = "The apostles of the black flame followed a queen of their own. A servant of Marika's beat her, and when Death was sealed away the black flame lost its power to kill gods."
+
+# B42: what is generally known of it, without the spoiler (0011 §6.1).
+[[entry]]
+id      = "lore.peoples.clergy.pale_skins"
+audience = ["kind:learned~rumour", "kind:death_wise~rumour"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["black flame", "pale skins", "godskin", "flayed skin", "blackflame"]
+src     = ["lore-note:peoples.clergy.pale_skins"]
+content = "base"
+drafted = "assisted"
+review  = "B42-without-the-spoiler"
+text    = "Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers."

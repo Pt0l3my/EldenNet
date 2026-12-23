@@ -149,6 +149,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == vyke @ after_godrick
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -229,6 +234,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     of it.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -277,6 +284,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == vyke @ after_mohg
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -366,6 +378,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godfrey was sent away.
 + known topic rumour s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -423,6 +437,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == vyke @ after_morgott
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -512,6 +531,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godfrey was sent away.
 + known topic rumour s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -569,6 +590,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == vyke @ after_radahn
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -653,6 +679,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -710,6 +738,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == vyke @ after_rykard
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -794,6 +827,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -847,6 +882,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == vyke @ ashen
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -940,6 +980,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godfrey was sent away.
 + known topic rumour s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -997,6 +1039,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == vyke @ capital_reached
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -1086,6 +1133,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godfrey was sent away.
 + known topic rumour s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1139,6 +1188,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == vyke @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -1232,6 +1286,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Godfrey was sent away.
 + known topic rumour s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1289,6 +1345,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == vyke @ festival
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -1369,6 +1430,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     of it.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1490,6 +1553,11 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == vyke @ two_runes
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -1570,6 +1638,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     of it.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse

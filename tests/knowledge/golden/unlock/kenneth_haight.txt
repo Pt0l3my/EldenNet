@@ -65,6 +65,9 @@ known topic fact s0 text lore.customs.war.hosts_at_war#horns
     A camp's sentry sounds a horn at the sight of a stranger, and the whole camp answers.
 known topic fact s0 text lore.customs.war.hosts_at_war#fields
     Old battlefields lie as they were left, thick with swords standing in the ground.
+known topic fact s0 text lore.figures.as_found.patches
+    A bald man with a spear and a shield has been met in Murkwater Cave. He robs those who come in, and begs and
+    bargains when he loses.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -195,6 +198,9 @@ known topic fact s0 text lore.things.crafts.rot_cure
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.
+known topic fact s0 text lore.things.wayside.sky_stones
+    In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
+    They are believed to come from a temple up there.
 known topic rumour s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
 known topic rumour s0 text lore.beasts.dragons.dragons
@@ -232,6 +238,12 @@ known topic rumour s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic rumour s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
+known topic rumour s0 text lore.figures.as_found.bernahl
+    A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of battle to
+    anyone who can pay in runes.
+known topic rumour s0 text lore.figures.as_found.roderika
+    A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the
+    castle.
 known topic rumour s0 text lore.peoples.giants.trolls
     Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
     carriages.
@@ -371,6 +383,9 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -387,6 +402,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     they bore.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -405,6 +422,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -439,6 +458,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
     Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
     their own.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -502,6 +523,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -528,6 +551,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
 + known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.crucible.knights#lord
@@ -556,6 +581,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
@@ -566,6 +593,9 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -590,6 +620,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     Godfrey was sent away.
 + known topic fact s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -613,6 +645,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.customs.faith.oracle_envoys
     Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
     god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -667,6 +701,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -753,6 +789,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -805,6 +843,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
@@ -864,6 +904,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -877,6 +919,9 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -901,6 +946,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     Godfrey was sent away.
 + known topic fact s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -924,6 +971,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.customs.faith.oracle_envoys
     Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
     god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -978,6 +1027,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -1052,6 +1103,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1096,6 +1149,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
@@ -1152,6 +1207,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1165,6 +1222,9 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1181,6 +1241,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     they bore.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1201,6 +1263,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1255,6 +1319,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -1324,6 +1390,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1357,6 +1425,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
@@ -1404,6 +1474,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1417,6 +1489,9 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1433,6 +1508,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     they bore.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1451,6 +1528,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1502,6 +1581,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -1572,6 +1653,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1603,6 +1686,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
@@ -1653,6 +1738,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1667,6 +1754,9 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1691,6 +1781,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     Godfrey was sent away.
 + known topic fact s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1718,6 +1810,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.customs.faith.oracle_envoys
     Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
     god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1772,6 +1866,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -1876,6 +1972,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     The Haligtree is rotting and its lord is gone from it; its soldiers hold their posts for him still.
 + known topic rumour s3 text lore.places.haligtree.tree#knights
     The knights of the city under the Haligtree are veterans of the war in Caelid; they carry its rot, and serve on.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1943,6 +2041,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
@@ -2004,6 +2104,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -2017,6 +2119,9 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -2041,6 +2146,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     Godfrey was sent away.
 + known topic fact s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2062,6 +2169,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.customs.faith.oracle_envoys
     Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
     god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2113,6 +2222,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -2180,6 +2291,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -2222,6 +2335,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
@@ -2275,6 +2390,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -2289,6 +2406,9 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -2313,6 +2433,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     Godfrey was sent away.
 + known topic fact s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2340,6 +2462,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.customs.faith.oracle_envoys
     Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
     god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2394,6 +2518,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -2486,6 +2612,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -2553,6 +2681,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
@@ -2612,6 +2742,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -2625,6 +2757,9 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -2641,6 +2776,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     they bore.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2659,6 +2796,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2693,6 +2832,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
     Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
     their own.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -2758,6 +2899,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -2786,6 +2929,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
 + known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.crucible.knights#lord
@@ -2814,6 +2959,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
@@ -2830,6 +2977,9 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -2846,6 +2996,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     they bore.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2864,6 +3016,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2898,6 +3052,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
 + known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
     Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
     their own.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
@@ -2961,6 +3117,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -2989,6 +3147,8 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
 + known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.crucible.knights#lord
@@ -3017,5 +3177,7 @@ known topic fact s0 text lore.places.limgrave.fort_haight
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.

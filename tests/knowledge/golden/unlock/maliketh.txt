@@ -115,6 +115,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 
 == maliketh @ after_mohg
 = as @ fresh
@@ -151,6 +153,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s2 text lore.places.depths.roots
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
@@ -196,6 +200,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
     A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 
@@ -234,6 +240,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
     A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 
@@ -272,6 +280,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
     A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 
@@ -318,6 +328,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s3 text lore.peoples.clergy.godskins#queen
     The apostles of the black flame followed a queen of their own. A servant of Marika's beat her, and when Death was
     sealed away the black flame lost its power to kill gods.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s2 text lore.places.depths.roots
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
@@ -363,6 +375,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
     A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 
@@ -409,6 +423,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s3 text lore.peoples.clergy.godskins#queen
     The apostles of the black flame followed a queen of their own. A servant of Marika's beat her, and when Death was
     sealed away the black flame lost its power to kill gods.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s2 text lore.places.depths.roots
     The Deeproot Depths are the hollow among the Erdtree's great roots, far under the capital.
 + known topic rumour s2 text lore.places.depths.roots#city
@@ -443,6 +459,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 
 == maliketh @ lake_no_rune
 = as @ fresh
@@ -471,3 +489,5 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.

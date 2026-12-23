@@ -41,6 +41,12 @@ known topic fact s0 text lore.customs.trade.wayside#stock
     A road trader carries a little of most things: arrows, tools, a few oddments found on the way.
 known topic fact s0 text lore.customs.trade.wayside#no_markets
     Since the war there are no markets. What is sold has been made, found or taken by its seller.
+known topic fact s0 text lore.figures.as_found.bernahl
+    A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of battle to
+    anyone who can pay in runes.
+known topic fact s0 text lore.figures.as_found.patches
+    A bald man with a spear and a shield has been met in Murkwater Cave. He robs those who come in, and begs and
+    bargains when he loses.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -111,6 +117,11 @@ known topic fact s0 text lore.things.crafts.rot_cure
     flame.
 known topic fact s0 text lore.things.wayside.talismans
     Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
+known topic fact s0 text lore.things.wayside.sky_stones
+    In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
+    They are believed to come from a temple up there.
+known topic rumour s0 text lore.figures.as_found.gostoc
+    Stormveil Castle's main gate has long had an old keeper, humble in his manner, who tells strangers of a side way in.
 known topic rumour s0 text lore.peoples.homelands.land_of_reeds
     The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its
     neighbours know little of it.
@@ -126,6 +137,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == twin_maidens @ after_godrick
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -160,9 +174,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic rumour s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
 
 == twin_maidens @ after_mohg
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -202,9 +222,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
++ known topic rumour s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
 
 == twin_maidens @ after_morgott
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -244,9 +270,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
++ known topic rumour s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
 
 == twin_maidens @ after_radahn
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -281,9 +313,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic rumour s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
 
 == twin_maidens @ after_rykard
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -318,10 +356,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic rumour s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
 
 == twin_maidens @ ashen
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -365,9 +409,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
++ known topic rumour s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
 
 == twin_maidens @ capital_reached
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -402,10 +452,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic rumour s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
 
 == twin_maidens @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -449,9 +505,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     foot.
 + known topic fact s2 text lore.powers.fingers.two_fingers#still
     The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
++ known topic rumour s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
 
 == twin_maidens @ festival
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -486,12 +548,18 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic rumour s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.
 
 == twin_maidens @ lake_no_rune
 = as @ fresh
 
 == twin_maidens @ two_runes
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
 + known topic fact s1 text lore.figures.the_hold.hewg
     Hewg is the Roundtable Hold's smith, one of the misbegotten. He is rough with everyone, and never stops working.
 + known topic fact s1 text lore.figures.the_hold.hewg#chain
@@ -526,3 +594,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic rumour s1 text lore.figures.as_found.iji
+    An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms, and tells
+    strangers to keep away from the manor.

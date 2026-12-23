@@ -121,6 +121,31 @@ when    = ["since('in_tower')"]
 inside  = true
 spoiler = 2
 
+[[belongs.tie]]                     # one of their own, never told as of a stranger (B42)
+to     = "lore.figures.as_found.iji"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.figures.as_found.blaidd"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.figures.as_found.seluvis"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.figures.golden_lineage.radagon_champion"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.peoples.ancients.night_tale"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "church_by_night"
 when = "true"

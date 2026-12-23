@@ -155,6 +155,9 @@ known topic fact s0 text lore.things.crafts.rot_cure
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.
+known topic fact s0 text lore.things.wayside.sky_stones
+    In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
+    They are believed to come from a temple up there.
 
 == tricia @ after_godrick
 = as @ fresh
@@ -166,6 +169,11 @@ known topic fact s0 text lore.things.wayside.lone_towers
     together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -200,6 +208,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
     Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
     their own.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.homelands.numen
@@ -220,6 +230,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.places.gelmir.hermit_village
     Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
     in.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -295,6 +307,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic rumour s1 text lore.places.underground.rivers#ancestors
     By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.crucible.knights#lord
@@ -323,6 +337,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic fact s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
@@ -343,6 +359,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     they bore.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -384,6 +402,11 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.customs.faith.oracle_envoys
     Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
     god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -438,6 +461,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -479,6 +504,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.places.gelmir.hermit_village
     Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
     in.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -580,6 +607,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
@@ -639,6 +668,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
@@ -670,6 +701,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     Godfrey was sent away.
 + known topic fact s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -711,6 +744,11 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.customs.faith.oracle_envoys
     Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
     god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -765,6 +803,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -794,6 +834,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.places.gelmir.hermit_village
     Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
     in.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -887,6 +929,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
@@ -943,6 +987,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
@@ -974,6 +1020,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     Godfrey was sent away.
 + known topic fact s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1012,6 +1060,11 @@ known topic fact s0 text lore.things.wayside.lone_towers
     together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1066,6 +1119,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -1090,6 +1145,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.places.gelmir.hermit_village
     Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
     in.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1172,6 +1229,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
@@ -1219,6 +1278,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
@@ -1242,6 +1303,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     they bore.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1280,6 +1343,11 @@ known topic fact s0 text lore.things.wayside.lone_towers
     together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1331,6 +1399,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -1358,6 +1428,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.places.gelmir.hermit_village
     Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
     in.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1438,6 +1510,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
@@ -1488,6 +1562,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
@@ -1511,6 +1587,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     they bore.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1553,6 +1631,11 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.customs.faith.oracle_envoys
     Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
     god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1607,6 +1690,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -1666,6 +1751,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The Haligtree is rotting and its lord is gone from it; its soldiers hold their posts for him still.
 + known topic rumour s3 text lore.places.haligtree.tree#knights
     The knights of the city under the Haligtree are veterans of the war in Caelid; they carry its rot, and serve on.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1782,6 +1869,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
@@ -1843,6 +1932,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
@@ -1874,6 +1965,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     Godfrey was sent away.
 + known topic fact s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1917,6 +2010,11 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.customs.faith.oracle_envoys
     Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
     god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1968,6 +2066,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -1992,6 +2092,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.places.gelmir.hermit_village
     Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
     in.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -2083,6 +2185,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
@@ -2136,6 +2240,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
@@ -2167,6 +2273,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     Godfrey was sent away.
 + known topic fact s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2209,6 +2317,11 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.customs.faith.oracle_envoys
     Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
     god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2263,6 +2376,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -2310,6 +2425,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.places.gelmir.hermit_village
     Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
     in.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -2426,6 +2543,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
@@ -2485,6 +2604,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
@@ -2516,6 +2637,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     Godfrey was sent away.
 + known topic fact s2 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2556,6 +2679,11 @@ known topic fact s0 text lore.things.wayside.lone_towers
     together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2590,6 +2718,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
     Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
     their own.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.homelands.numen
@@ -2610,6 +2740,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.places.gelmir.hermit_village
     Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
     in.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -2687,6 +2819,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic rumour s1 text lore.places.underground.rivers#ancestors
     By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.crucible.knights#lord
@@ -2715,6 +2849,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic fact s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
@@ -2735,6 +2871,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     they bore.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2836,6 +2974,11 @@ known topic fact s0 text lore.things.wayside.lone_towers
     together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2870,6 +3013,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
     Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
     their own.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s1 text lore.peoples.homelands.numen
@@ -2890,6 +3035,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s1 text lore.places.gelmir.hermit_village
     Hermit Village stands south-east under the peak of Mount Gelmir. The hermits are gone, and demi-humans have moved
     in.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -2967,6 +3114,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic rumour s1 text lore.places.underground.rivers#ancestors
     By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s1 text lore.powers.crucible.knights#lord
@@ -2995,6 +3144,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic fact s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
@@ -3015,6 +3166,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     they bore.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.

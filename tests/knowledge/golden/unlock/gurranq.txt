@@ -132,6 +132,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -207,6 +209,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     to go with their lords into death.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -288,6 +292,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     to go with their lords into death.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -365,6 +371,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     to go with their lords into death.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -442,6 +450,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     to go with their lords into death.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -522,6 +532,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     to go with their lords into death.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -603,6 +615,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     to go with their lords into death.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -683,6 +697,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     to go with their lords into death.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -757,6 +773,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -830,6 +848,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages

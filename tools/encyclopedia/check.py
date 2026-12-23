@@ -17,7 +17,7 @@ import tomllib
 KINDS = ("place", "person", "people", "beast", "power", "custom", "thing", "event")
 FIELDS = {"id", "kind", "title", "themes", "regions", "entries", "see", "opens", "note"}
 NOTE_FIELDS = {"id", "text", "spoiler", "when"}
-EVENT = re.compile(r"(?<![a-z_])(?:flag|world|boss)\(")
+EVENT = re.compile(r"(?<![a-z_!])(?:flag|world|boss)\(")
 PLACE = re.compile(r"(?<![a-z_])(?:reached|region)\(")
 TITLE_MAX = 40
 THEMES_MAX = 3

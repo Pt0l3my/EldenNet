@@ -153,6 +153,7 @@ always  fact    trade
 == thops_asked_of_the_champion_by_his_name: thops at after_godrick
 =5      fact    lore.history.age_of_the_tree.lake_wars
 =5      fact    lore.places.liurnia.church_of_vows#wedding
+=4      fact    lore.figures.golden_lineage.radagon_champion
 =3      fact    lore.figures.carian.rennala#left
 =3      fact    lore.figures.carian.rennala#queen
 =3      fact    lore.places.liurnia.church_of_vows
@@ -160,7 +161,6 @@ always  fact    trade
 =3      fact    lore.places.liurnia.highways#belfries
 =3      fact    lore.places.liurnia.highways#bellum
 =3      fact    lore.places.liurnia.highways#soldiers
-=3      fact    lore.places.liurnia.highways#study_hall
 
 == gideon_asked_of_the_second_lift: gideon_ofnir at after_morgott
 =4      rumour  lore.places.liurnia.lift

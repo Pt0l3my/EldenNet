@@ -303,3 +303,19 @@ text    = "Radagon, a red-haired champion of the Golden Order, wed Rennala, then
   topics  = ["where is radagon", "what became of radagon", "radagon now"]
   lexicon = ["Radagon"]
   text    = "Where Radagon has been since the Elden Ring was broken, no one can say."
+
+# B42: what is generally known of it, without the spoiler (0011 §6.1).
+[[entry]]
+id      = "lore.figures.golden_lineage.radagon_champion"
+about   = "radagon"
+audience = ["kind:learned", "home:liurnia~rumour"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["radagon", "red-haired champion"]
+see     = ["lore.history.age_of_the_tree.lake_wars"]
+src     = ["lore-note:figures.golden_lineage.radagon_champion"]
+lexicon = ["Radagon", "Golden", "Order"]
+content = "base"
+drafted = "assisted"
+review  = "B42-without-the-spoiler"
+text    = "Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago."
