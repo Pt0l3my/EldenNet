@@ -202,6 +202,9 @@ known topic rumour s0 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
 known topic rumour s0 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
+known topic rumour s0 text lore.peoples.homelands.land_of_reeds#fighters
+    Fighters from the Land of Reeds wear plates of iron laced together, often under a cloak of straw. Their curved
+    blades leave wounds that bleed and bleed.
 known topic rumour s0 text lore.peoples.homelands.eochaid
     Eochaid was a small realm that is long gone. Its swords are told of still: they left the hand, and fought by their
     owner's will alone.

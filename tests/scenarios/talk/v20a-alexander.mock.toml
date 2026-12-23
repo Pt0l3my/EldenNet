@@ -1,0 +1,7 @@
+# The scripted model for v20a-alexander.toml (mockllm): a short reply to each question, to end the
+# scripted run. Our own words.
+schema = 1
+repeat_last = false
+
+[[reply]]
+text = "Time will tell, as it always does."

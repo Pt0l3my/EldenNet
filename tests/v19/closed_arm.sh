@@ -1,9 +1,10 @@
 #!/bin/sh
 # V19's arm `closed`: the library as it stood before B46 opened the land's past, taken from this repository's history
 # rather than kept twice. Run from anywhere in the checkout; it writes tests/v19/arms/closed, which git ignores.
+# A later set names another commit and folder: closed_arm.sh <commit> <folder> (V20's arm `before` does).
 set -eu
 root=$(git rev-parse --show-toplevel); cd "$root"
-before=43a8b784; content=content/eldenring; arm=tests/v19/arms/closed
+before=${1:-43a8b784}; content=content/eldenring; arm=${2:-tests/v19/arms/closed}
 rm -rf "$arm"
 # A file that did not exist then: one entry no one meets, since a library file may not be empty.
 stand_in() {

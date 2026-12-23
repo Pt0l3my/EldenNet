@@ -131,6 +131,9 @@ known topic rumour s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 known topic rumour s0 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
+known topic rumour s0 text lore.peoples.homelands.land_of_reeds#fighters
+    Fighters from the Land of Reeds wear plates of iron laced together, often under a cloak of straw. Their curved
+    blades leave wounds that bleed and bleed.
 known topic rumour s0 text lore.peoples.homelands.eochaid
     Eochaid was a small realm that is long gone. Its swords are told of still: they left the hand, and fought by their
     owner's will alone.

@@ -312,6 +312,11 @@ known topic rumour s0 text lore.peoples.giants.trolls#side
 known topic rumour s0 text lore.peoples.homelands.land_of_reeds
     The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its
     neighbours know little of it.
+known topic rumour s0 text lore.peoples.homelands.land_of_reeds#fighters
+    Fighters from the Land of Reeds wear plates of iron laced together, often under a cloak of straw. Their curved
+    blades leave wounds that bleed and bleed.
+known topic rumour s0 text lore.peoples.homelands.land_of_reeds#blood
+    Some say that the war in the Land of Reeds has gone on so long that the whole country is mad with blood.
 known topic rumour s0 text lore.peoples.homelands.badlands
     The badlands are hard country, outside this land. Chieftains lead its people, and its bravest are those who have
     killed the most.
