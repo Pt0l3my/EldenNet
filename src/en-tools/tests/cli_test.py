@@ -498,6 +498,20 @@ def check_spike_tools(a):
                                os.path.join(work, "s0c-tampered.json"))
     need(code == 1 and sp["verdict"] == "fail" and rules_of(sp)[("gate_closed_unless_solo", None)]["value"] == 10,
          "spike-report s0c, tampered: %s %s" % (code, sp and rules_of(sp)))
+    # The role, the world and the lobby not read: no fault of the gate's where the table is said not to carry them
+    # (O230), and one where it is not said.
+    host = '"role":"Host","is_my_world":true,"lobby":"None"'
+    unread = '"role":"Unknown","is_my_world":false,"lobby":"Unknown"'
+    for name, said, clean in (("bare", ',"carries_role":false,"carries_my_world":false,"carries_lobby":false', True),
+                              ("unsaid", "", False)):
+        path = os.path.join(work, "s0c-%s.ensnap.jsonl" % name)
+        with open(path, "w") as f:
+            f.writelines(l.replace(host, unread + said) for l in lines)
+        code, _, _, sp = report_of(a, ["spike-report", "s0c", "--recording", path, "--log", log_c],
+                                   os.path.join(work, "s0c-%s.json" % name))
+        rule = sp and rules_of(sp)[("gate_closed_unless_solo", None)]
+        need(rule and (rule["status"] == "pass") == clean and (rule["value"] == 0) == clean,
+             "spike-report s0c, %s: %s %s" % (name, code, rule))
     log_c2 = spike_log(os.path.join(work, "s0c-online.jsonl"), "s0c", [("suspended", "ready", "clean", False, 2)])
     code, _, _, sp = report_of(a, ["spike-report", "s0c", "--recording", rec["s0c"], "--log", log_c2],
                                os.path.join(work, "s0c-online.json"))

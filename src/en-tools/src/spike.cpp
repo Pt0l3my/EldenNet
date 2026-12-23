@@ -816,9 +816,12 @@ std::vector<ModeTally> by_mode(const Logs& logs) {
   return out;
 }
 
+// A player on their own, by O230's rule: the player set of one always, and the role, the world and the lobby where the
+// game's table carries them. Written here again and not asked of the gate, whose work this checks.
 bool solo(const en::proto::WorldSnapshot& s) {
-  return s.session.role == en::proto::MultiplayRole::Host && s.session.is_my_world &&
-         s.session.lobby == en::proto::LobbyState::None && s.session.player_set_len == 1 && !s.session.anticheat;
+  const en::proto::Session& v = s.session;
+  return (!v.carries_role || v.role == en::proto::MultiplayRole::Host) && (!v.carries_my_world || v.is_my_world) &&
+         (!v.carries_lobby || v.lobby == en::proto::LobbyState::None) && v.player_set_len == 1 && !v.anticheat;
 }
 
 // The gate open on a snapshot that is not solo and not closed before the next one: the core closes the gate on the
