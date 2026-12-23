@@ -63,3 +63,6 @@ reached; the palace opens only on its lord's fall, as hearsay to hunters.
 
 - **Later (2026-12-22, sheet B35, asked by name):** a question that names the blood lord's palace finds
   `blood_palace`, whose text still leaves the name out; the second city stays unnamed too.
+
+- **Later (2026-12-23, library batch B37):** `rivers#aqueduct`. [W] A ruined aqueduct of Nokron, its water falling
+  towards the river. Left out: what guards it, who sleeps there, and where it leads.

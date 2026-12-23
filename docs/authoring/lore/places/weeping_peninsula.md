@@ -27,3 +27,6 @@ ruled the same day that it is under way before the Tarnished arrives, so the lan
 - **Later (B28, 2026-12-22):** [W] On the cliffs at the north end of the Weeping Peninsula stands the Church of
   Pilgrimage, open to the rain. [W] North of Castle Morne lies the Ailing Village, and its people have the yellow
   madness in their eyes.
+
+- **Later (2026-12-23, library batch B37):** `headland#witchbane`. [W] Overgrown ruins with poisonous pools, in the
+  west of the peninsula. Left out: the cellar and who is chained in it; the hunter who comes later.

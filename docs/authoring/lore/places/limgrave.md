@@ -125,3 +125,29 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Who would know it, and from when:** the country it stands in, as fact; its neighbours as rumour; from the start.
 - **Versions:** none.
 - **Leaves out:** what is to be found there, and who is met there.
+
+### sentinel_road: the road to the Church of Elleh (B37)
+- **Held to be so:**
+  - [W] A Tree Sentinel rides to and fro on the road to the Church of Elleh, seen on coming out.
+- **Who would know it, and from when:** the country it stands in, as fact; its neighbours as rumour; from the start.
+- **Versions:** none: no flag tells of his fall, so the line says "has long ridden".
+
+### waypoint_ruins: the Waypoint Ruins (B37)
+- **Held to be so:**
+  - [W] Broken houses east of Agheel Lake, overrun with Miranda flowers.
+- **Who would know it, and from when:** the country it stands in, as fact; its neighbours as rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** that there is a cellar, who guards it and who teaches in it.
+
+### south_gaol: the Forlorn Hound Evergaol (B37)
+- **Held to be so:**
+  - [W] The gaol in the far south of Limgrave.
+- **Who would know it, and from when:** the country it stands in, as fact; its neighbours as rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** who is held in it, and who is shut in it later.
+
+- **Later (2026-12-23, library batch B37):** `sentinel_road#first_step`. [W] The lift out of the starting grounds
+  comes up by the First Step, a little south of the Church of Elleh; Varré and the golden rider are there.
+
+- **Later (2026-12-23, library batch B37):** `river#waylaid` and `shore#dens` name their caves as the map does
+  (Murkwater Cave, the Coastal Cave).

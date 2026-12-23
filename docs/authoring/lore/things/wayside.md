@@ -70,3 +70,14 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
 - **Leaves out:** which demigods; what a Tarnished may do at one (a game mechanic).
 - **Test questions:** who lies inside; why the knights have no heads.
 - **Lexicon:** none new.
+
+### golems: the stone men (B37)
+- **Held to be so:**
+  - [W] Great made men of stone; two on Stormhill lie still until they are touched.
+- **Who would know it, and from when:** travellers, Tarnished, soldiers and warriors as fact, common folk as rumour;
+  from the start.
+- **Versions:** none.
+- **Leaves out:** who made them, which is not known.
+
+- **Later (2026-12-23, library batch B37):** `golems#archer`. [W] An archer of that kind watches the way to Castle
+  Morne.
