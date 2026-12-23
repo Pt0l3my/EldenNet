@@ -7,6 +7,7 @@
 //   library_check <library> <executable> heights <sheet> <level> <a map to put on it, or 0>
 //   library_check <library> <executable> cave <map> <room for so many cells>
 //   library_check <library> <executable> fights <map> 0 [stop after so many]
+//   library_check <library> <executable> flags <map> <a flag> [stop after so many]
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -64,6 +65,13 @@ std::int32_t take_fight(void* context, const en_dk_fight* fight) {
 }
 static_assert(sizeof(en_dk_fight) == 24);
 
+std::int32_t take_flag(void* context, const en_dk_flag* flag) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(flag, sizeof *flag);
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+static_assert(sizeof(en_dk_flag) == 20);
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -98,9 +106,10 @@ int main(int argc, char** argv) {
   const auto heights = reinterpret_cast<decltype(&en_dk_heights)>(call("en_dk_heights"));
   const auto cave = reinterpret_cast<decltype(&en_dk_cave_floor)>(call("en_dk_cave_floor"));
   const auto fights = reinterpret_cast<decltype(&en_dk_fights)>(call("en_dk_fights"));
+  const auto flags = reinterpret_cast<decltype(&en_dk_flags)>(call("en_dk_flags"));
   if (abi == nullptr || label == nullptr || open == nullptr || close == nullptr || text == nullptr ||
       places == nullptr || masks == nullptr || tile == nullptr || heights == nullptr ||
-      cave == nullptr || fights == nullptr) {
+      cave == nullptr || fights == nullptr || flags == nullptr) {
     return 4;
   }
   std::printf("abi %u label %s\n", abi(), label());
@@ -187,6 +196,17 @@ int main(int argc, char** argv) {
                   "nameless %u hidden %u falls %u cut %u header %u calls %llu sum %016llx\n",
                   answer, n.version, n.events, n.steps, n.amiss, n.shared_amiss, n.shared, n.given, n.runs, n.lost,
                   n.short_of, n.odd, n.nameless, n.hidden, n.falls, n.cut_short, n.header[0],
+                  static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
+      continue;
+    }
+    if (std::string_view(argv[3]) == "flags") {
+      en_dk_flag_count n{};
+      const auto flag = static_cast<std::uint32_t>(std::strtoul(argv[5], nullptr, 10));
+      const std::int32_t answer =
+          flags(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)), &flag, 1, take_flag, &seen, &n);
+      std::printf("flags %d version %u given %u runs %u lost %u odd %u alone %u ranges %u odd %u own %u calls %llu sum "
+                  "%016llx\n",
+                  answer, n.version, n.given, n.runs, n.lost, n.odd, n.alone, n.ranges, n.odd_ranges, n.own,
                   static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
       continue;
     }
