@@ -6,7 +6,7 @@ catalogue uses 18. The file holds numbers alone, in the order of each quest. Thi
 steps. One row, `melina.accord`, is not in the file and comes from y1.60 itself.
 
 **49 steps of ours get a number: 38 LIKELY and 11 SPECULATION.** None is confirmed in the game, and none is in the
-catalogue: the Engine session decides what goes in, each with `verified = false`.
+catalogue: the Engine session decides what goes in.
 
 ## How they were matched
 
@@ -72,6 +72,16 @@ catalogue: the Engine session decides what goes in, each with `verified = false`
 | `nepheli.lord` | 4229 | LIKELY | the last stage and the last step |
 | `kenneth.at_fort` | 3586 | LIKELY | the first of two stages after the ruin |
 | `kenneth.in_court` | 3587 | LIKELY | the second |
+
+## What should go in, and when
+
+Since O209 the game reads every number in the catalogue as it is: `verified = false` holds nothing back. A step
+without a number is Unknown, and its lines stay silent. With a wrong number they would speak at the wrong time. So:
+
+1. **The 22 LIKELY rows that rest on a stage, a place or a talk** can go in now.
+2. **The 16 LIKELY rows that rest on an item** wait until it is known which item each number belongs to.
+3. **The 11 SPECULATION rows** stay out until something confirms them; the same look at the items would settle 5 of
+   them.
 
 ## What to mind
 
