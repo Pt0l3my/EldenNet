@@ -611,12 +611,13 @@ reaction = { off = 0x8, ty = "ptr", group = "combat" }
 grip = { off = 0x88, ty = "ptr", group = "combat" }
 
 # LEAD, as above. By the tapes of rounds 38 and 39 the number is one for as long as the player reels from a hit (each
-# of eleven hits, half a second to four seconds long, whoever struck), and nothing otherwise: no kind of a hit.
+# of eleven hits, half a second to four seconds long, whoever struck), and nothing otherwise: no kind of a hit, so it
+# has a name of its own (Engine's K446), and the older name, recv_dmg_type, has no place.
 [class.reaction]
 copy_size = 0x40
 status = "lead"
 [class.reaction.fields]
-recv_dmg_type = { off = 0x30, ty = "i32", group = "combat" }
+reels = { off = 0x30, ty = "i32", group = "combat" }
 
 # LEADS of round 39's tape: the part leads to an object that holds the throw's state: 1, 3 and 5 in turn while the
 # player's backstab ran, nothing in every other look of ten minutes.

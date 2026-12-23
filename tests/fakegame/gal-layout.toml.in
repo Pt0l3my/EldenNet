@@ -101,7 +101,7 @@ fields = { pos = { off = 0x20, ty = "vec3f", group = "world" } }
 [class.reaction]
 copy_size = 0x8
 status = "confirmed"
-fields = { recv_dmg_type = { off = 0x4, ty = "i32", group = "combat" } }
+fields = { recv_dmg_type = { off = 0x4, ty = "i32", group = "combat" }, reels = { off = 0x4, ty = "i32", group = "combat" } }
 
 [class.grip]
 copy_size = 0x10

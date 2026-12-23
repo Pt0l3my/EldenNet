@@ -85,7 +85,9 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::Vitals, "stamina", Kind::Int, kWorld, true},
     {Cls::Vitals, "max_stamina", Kind::Int, kWorld, true},
     {Cls::Motion, "pos", Kind::Vec3, kWorld, false},
-    {Cls::Reaction, "recv_dmg_type", Kind::Int, kCombat, false},
+    // (Kept by its old name alone: what stood there says that a character reels, and never what struck it.)
+    {Cls::Reaction, "recv_dmg_type", Kind::Int, kCombat, true},
+    {Cls::Reaction, "reels", Kind::Int, kCombat, true},
     {Cls::GripNode, "throw_state", Kind::Int, kCombat, false},
     {Cls::SaveData, "play_time", Kind::Int, kPlayer, false},
     {Cls::SaveData, "death_count", Kind::Int, kPlayer, false},

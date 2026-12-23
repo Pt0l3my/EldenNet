@@ -41,6 +41,12 @@ button = "The name is on the screen"
 expect = ["looks"]
 
 [[step]]
+do = "Stand still in the open, far from every grace"
+detail = "Go on until the name has gone from the screen and no grace is near, then stop. Stand still for a moment and press Pause."
+button = "I stand in the open"
+expect = ["looks"]
+
+[[step]]
 do = "Travel to a grace in a cave, a tunnel or a catacomb"
 detail = "Any small dungeon you have been to. When you can move again, stay at the grace and press Pause."
 button = "I stand at the grace"

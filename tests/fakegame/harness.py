@@ -11075,6 +11075,7 @@ TEMPLATE_TRUTH = {
     "player_character.ride_state": lambda L, T: L["PlayerActor"]["mount_state"]["off"],
     "character_parts.reaction": lambda L, T: L["ActorParts"]["react"]["off"],
     "reaction.recv_dmg_type": lambda L, T: L["ReactPart"]["recv_dmg_type"]["off"],
+    "reaction.reels": lambda L, T: L["ReactPart"]["recv_dmg_type"]["off"],
     "grip_node.throw_state": lambda L, T: L["GripNode"]["throw_state"]["off"],
     "grip.node": lambda L, T: L["GripPart"]["node"]["off"],
     "player_character.map_pos": lambda L, T: L["PlayerActor"]["map_pos"]["off"],
@@ -11671,7 +11672,7 @@ def tape_roots(path):
 # What the round says of each step of the files in the fake game: 1 gathered, 2 not gathered. A 2 is right too: the
 # step asks for a change of an object that the fake game never changes (its game state, its settings, what its hero
 # wears, the HUD's number while the world stands), and the round must say so and go on.
-JOB_GATHERED = {"p53-places": [1, 1, 1, 2, 1, 2, 2, 1], "p53-holds": [1] * 8,
+JOB_GATHERED = {"p53-places": [1, 1, 1, 1, 1, 2, 2, 2, 1], "p53-holds": [1] * 8,
                 "p52-names": [1, 1, 2, 2, 1, 1, 1], "p52-fight": [1] * 8,
                 "p51-names": [1, 1, 1, 1, 2, 2, 1, 1], "p51-character": [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 2, 1],
                 "p51-great": [1, 2, 2, 2, 1, 1, 1],
@@ -11937,11 +11938,11 @@ def job_places(result, d, foes, pictured, folder):
          not any(t.get(k) for k in ("sheet_fields", "sheet_places", "sheet_answers", "sheet_flags", "sheet_lit")),
          "sheets that are not there: %s" % t, failures)
     came = [r[:2] for r in rows_by(t.get("sheet_arrivals") or [], 5)]
-    need(came == [[p, 0x0A1B0000 if p < 5 else 0x0A1C0000] for p in range(1, 9)] and t.get("sheet_lines", 0) >= 1,
+    need(came == [[p, 0x0A1B0000 if p < 5 else 0x0A1C0000] for p in range(1, 10)] and t.get("sheet_lines", 0) >= 1,
          "where the presses were made: %s, lines %s" % (came, t.get("sheet_lines")), failures)
     maps = [s[7] for s in stands.get("player_character.map_id", []) if s[5] == 3]
     need(maps == [0x0A1B0000, 0x0A1C0000], "the player's maps: %s" % maps, failures)
-    need(pictured == list(range(1, 9)), "the presses' pictures: %s" % pictured, failures)
+    need(pictured == list(range(1, 10)), "the presses' pictures: %s" % pictured, failures)
     return failures + check_store_reads(folder)
 
 
@@ -11951,7 +11952,7 @@ def job_holds(result, d, foes, pictured, folder):
     failures, stands = job_fields(d, PACKAGE.read_job("p53-holds")[0].decode())
     states = [s[7] for s in stands.get("grip_node.throw_state", []) if s[5] == 3]
     need(states == [0] + [1, 3, 5, 0] * 3, "the player's holds: %s" % states, failures)
-    reels = [s[7] for s in stands.get("reaction.recv_dmg_type", []) if s[5] == 3]
+    reels = [s[7] for s in stands.get("reaction.reels", []) if s[5] == 3]
     need(reels == [0] + [1, 0] * 3, "the reeling: %s" % reels, failures)
     need(pictured == list(range(1, 9)), "the presses' pictures: %s" % pictured, failures)
     return failures + check_store_reads(folder)
@@ -12024,7 +12025,7 @@ JOB_GAME = ["--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors
 # new job file has a row here (what the fake game plays for it) and one in JOB_GATHERED (what each step is answered).
 # The world begins twelve seconds in; a job's marks come one pace apart, waits and tasks alike, from the title's row on.
 JOB_CASES = {
-    "p53-places": ("5", ["--talk-spans", "39,43", "--talk-lines", "--talk-who", "0", "--voice", "--block-at-s", "25"], 4200,
+    "p53-places": ("5", ["--talk-spans", "44,48", "--talk-lines", "--talk-who", "0", "--voice", "--block-at-s", "25"], 4500,
                    job_places),
     "p53-holds": ("5", ["--throw-spans", "13,16,21,23,47,49", "--struck-at", "26,0,31,2,36,0"], 4200, job_holds),
     "p52-names": ("5", ["--talk-spans", "16,21", "--talk-lines", "--talk-who", "0", "--voice", "--menu-spans", "21,27,35,37,45,47"],

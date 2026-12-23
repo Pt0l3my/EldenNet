@@ -91,7 +91,7 @@ enum class Fld : std::uint8_t {
   ChrHandle, ChrParam, ChrModel, ChrEntity, ChrType, ChrTeam, ChrBlock, ChrOnScreen, ChrDead, ChrLastHit, ChrParts,
   PlayerLockedOn, PlayerRide,
   PartsVitals, PartsMotion, PartsReaction, PartsGrip,
-  Hp, MaxHp, Fp, MaxFp, Stamina, MaxStamina, Pos, RecvDmg, Throw,
+  Hp, MaxHp, Fp, MaxFp, Stamina, MaxStamina, Pos, RecvDmg, Reels, Throw,
   PlayTime, Deaths, NgLevel, BossFight, SavePlayerData, SaveSettings, Subtitles,
   Level, Archetype, Body, Keepsake, Runes, Name, Role, MyWorld, Gear, ItemValue,
   SaveSlot, TalkCam, PlaceId, Lobby,

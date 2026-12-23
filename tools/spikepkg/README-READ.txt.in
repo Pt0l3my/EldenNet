@@ -58,14 +58,17 @@ The steps
 
      The places        a minute at the title; load and stand still for two minutes; travel to a site of grace under
                        the open sky; ride on until the game writes a place's name across the screen, and press while it
-                       stands there; travel to a grace in a cave or a catacomb, to one inside a castle, and to one deep
-                       under the ground; then the smith in the Roundtable Hold, and one talk with him to its end.
+                       stands there; once it has gone, stop in the open, far from every grace, and press standing still;
+                       travel to a grace in a cave or a catacomb, to one inside a castle, and to one deep under the
+                       ground; then the smith in the Roundtable Hold, and one talk with him to its end.
                        At each grace press where you arrive, before you walk away.
      The holds         a minute at the title; load with no enemy near and stand a minute; strike one enemy from behind;
-                       land one critical hit from the front; then take a blow from a weapon, something shot or thrown,
-                       and one hit of fire, magic, lightning or holy; block a blow; and let one enemy take hold of you.
-                       Nothing is to be pressed in a fight: press when you are safe again. If a thing will not come
-                       after a few tries, press all the same and tell me which.
+                       land one critical hit from the front (break the enemy's stance with heavy blows, or parry, and
+                       then strike it); then take a blow from a weapon, something shot or thrown, and one hit of fire,
+                       magic, lightning or holy; block a blow; and let one enemy that grabs take hold of you: ask me in
+                       the chat for one near you.
+                       Never press in a fight: press after it, once no enemy is near. If a thing will not come after a
+                       few tries, end the fight, and when no enemy is near press all the same and tell me which.
 
    Some rows may say "Not gathered" after a press. It is a hint and nothing more: go on with the next row.
 
@@ -146,12 +149,12 @@ numbers that say which menu is up.
   play, counts its letters and lets it go; the report has the count.
   New in this package: THE NUMBER OF LETTERS OF YOUR CHARACTER'S NAME. The program has always read the name's place, to
   take the name out of every file. The report now says how many letters stand there, and no letter, so that you can tell
-  me whether it is the right place.
+  me whether it is the right place. I write that number into no message and no other file.
   Job 1 adds: FOUR OF THE GAME'S TABLES OF ROWS (the lines, the graces, the places of the map and their names), searched
   row by row. Of each the report says which of its columns hold the number of a text or of an event flag, and how many
   rows do. At each press it notes where you stood in the map, which rows lie within three hundred metres, how far off
   they are, how long the text of the nearest is, and whether its flag is set. Of a spoken line it notes the row and the
-  text's length. No other number of a row is kept, and no text.
+  text's length; the row's number, too, goes into no message of mine. No other number of a row is kept, and no text.
   Job 2 adds: A TAPE (lodestar-tape.bin): how the numbers in a chosen set of objects change from look to look, about
   thirty times a second, from the moment your save is loaded until two seconds after the last press: two parts of your
   character's own object and of the four characters nearest to you, and what one of the two leads to. The tape also has
