@@ -62,9 +62,15 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     EN_TOOLS_X1="${PROJECT_SOURCE_DIR}/tests/x1" EN_TOOLS_C11="${PROJECT_SOURCE_DIR}/tests/c11"
     EN_TOOLS_C14="${PROJECT_SOURCE_DIR}/tests/c14" EN_TOOLS_Q9="${PROJECT_SOURCE_DIR}/tests/q9"
     EN_TOOLS_POOL="${PROJECT_SOURCE_DIR}/tests/pool")
-  # One test a file, so that they run side by side: together they are the whole program.
+  # One test a file, and the scripted conversations in four parts, so that they run side by side: together they are the
+  # whole program.
   foreach(_en_suite IN LISTS _en_tools_suites)
-    add_test(NAME en_tools_tests.${_en_suite} COMMAND en_tools_tests "--source-file=*test_${_en_suite}.cpp")
+    add_test(NAME en_tools_tests.${_en_suite} COMMAND en_tools_tests "--source-file=*test_${_en_suite}.cpp"
+      "--test-case-exclude=*every scripted conversation*")
+  endforeach()
+  foreach(_en_part RANGE 1 4)
+    add_test(NAME en_tools_tests.scripted${_en_part}
+      COMMAND en_tools_tests "--test-case=*every scripted conversation*part ${_en_part}")
   endforeach()
   file(GLOB _en_routes CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/tests/scenarios/*.scn)
   foreach(_en_route IN LISTS _en_routes)
