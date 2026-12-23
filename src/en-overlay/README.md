@@ -272,7 +272,8 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   what can be done there); `errors` Home's Problems (`checks`: the
   failed start in the banner's own words with its fix, a read group stopped, a refused settings file);
   `system.status` System › Status's Health (`items`), EldenNet's parts and the read groups in one list (`checks`: what
-  failed, then what waits, the groups not tested yet on one line, then how many others pass), those that pass by name
+  failed, then what wants a look, as a group this game build has no place for, then what waits, the groups not tested yet
+  on one line, then how many others pass), those that pass by name
   (`passed`, the folded section What passes: the start, reading the game, the core, the anti-cheat watch, the log, the
   recording when asked for, GraceUI, and each group read; a refused providers file stands above with why in words and
   its line) and the Compatibility tab's versions and how EldenNet started (`compatibility`; each member by GraceUI

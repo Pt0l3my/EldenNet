@@ -381,15 +381,18 @@ json system_status_body(const SpaceFacts& f) {
   }
   if (f.graceui != 0) checks.push_back(check("GraceUI", "pass", "Connected, version " + packed_version(f.graceui)));
 
-  // What it reads, once a snapshot has said: a lamp a group, those not tested yet on one line.
+  // What it reads, once a snapshot has said: a lamp a group, those not tested yet on one line. A group its breaker
+  // stopped this session (`tripped`) is Problems' too; one that is off with no such fault was never read here: its place
+  // was not found in this build of the game.
   if (f.have_health) {
     std::string untested;
     for (std::size_t g = 0; g < proto::kGroupCount; ++g) {
       const proto::GroupHealth& h = f.health.groups[g];
-      const bool tripped = (f.tripped & (1ull << g)) != 0 || h.state == proto::GroupState::Tripped;
       const char* name = group_words(static_cast<proto::Group>(g));
-      if (tripped) {
+      if ((f.tripped & (1ull << g)) != 0) {
         checks.push_back(check(name, "fail", "Stopped after faults"));
+      } else if (h.state == proto::GroupState::Tripped) {
+        checks.push_back(check(name, "warn", "Not read on this game build"));
       } else if (h.state == proto::GroupState::Ok) {
         checks.push_back(check(name, "pass", "Read, its self-test passed"));
       } else {

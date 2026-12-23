@@ -1994,13 +1994,15 @@ def check_graceui_pages(r):
     need(items.get("Game build") == "3.14.15.0, supported" and items.get("This session"),
          "System › Status's state: %s" % items, failures)
     need(body("errors").get("checks") == [], "Problems: %s" % body("errors"), failures)
-    # EldenNet's parts: what waits first, then one line for those that pass, which the folded section has by name.
+    # EldenNet's parts: what wants a look first (this game has no statuses to read, and no fault either), what waits,
+    # then one line for those that pass, which the folded section has by name.
     first = body("system.status").get("checks", [])
     parts = {c.get("label"): c.get("state") for c in body("system.status").get("passed", {}).get("checks", [])}
     need(all(parts.get(x) == "pass" for x in ("Start", "Reading the game", "Recording", "GraceUI")) and
          set(parts.values()) == {"pass"}, "EldenNet's parts that pass: %s" % parts, failures)
     need(first and re.match(r"^(All )?%d (others|parts) pass$" % len(parts), first[-1].get("label", "")) is not None and
-         all(c.get("state") == "wait" for c in first[:-1]), "EldenNet's parts, first: %s" % first, failures)
+         {"label": "Statuses", "state": "warn", "detail": "Not read on this game build"} in first and
+         all(c.get("state") in ("warn", "wait") for c in first[:-1]), "EldenNet's parts, first: %s" % first, failures)
     # System › Status's Compatibility tab reads the topic's `compatibility` member (GraceUI D185's props.field).
     compatibility = [c.get("label") for c in body("system.status").get("compatibility", {}).get("checks", [])]
     need("Game build 3.14.15.0" in compatibility and "EldenNet 0.1.0" in compatibility and

@@ -912,6 +912,13 @@ TEST_CASE("space: the words: no lamp while starting, the banner's own words, abs
     groups += c["detail"] == "Read, its self-test passed" ? 1 : 0;
   }
   CHECK(groups > 0);
+  // A group whose place in this build was never found is off with no fault, and is not called stopped.
+  SpaceFacts absent = world();
+  absent.health.of(en::proto::Group::Place).state = en::proto::GroupState::Tripped;
+  const json without = s.body("system.status", absent)["checks"];
+  CHECK(without[0]["detail"] == "Stopped after faults");
+  CHECK(without[1] == json{{"label", "Place"}, {"state", "warn"}, {"detail", "Not read on this game build"}});
+  CHECK(s.body("errors", absent)["checks"] == s.body("errors", world())["checks"]);
   SpaceFacts fine = world();
   fine.tripped = 0;
   for (en::proto::GroupHealth& g : fine.health.groups) g.state = en::proto::GroupState::Ok;
