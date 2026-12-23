@@ -5,8 +5,8 @@ Written on 2026-12-23. Quarry's table y1.60 (docs/quarry/log.md) says that our o
 catalogue uses 18. The file holds numbers alone, in the order of each quest. This sheet sets them beside our own
 steps. One row, `melina.accord`, is not in the file and comes from y1.60 itself.
 
-**49 steps of ours get a number: 38 LIKELY and 11 SPECULATION.** None is confirmed in the game, and none is in the
-catalogue: the Engine session decides what goes in.
+**49 steps of ours get a number: 38 LIKELY and 11 SPECULATION.** None is confirmed in the game. Which went into
+the catalogue is told in the last section.
 
 ## How they were matched
 
@@ -100,3 +100,22 @@ without a number is Unknown, and its lines stay silent. With a wrong number they
    last point). It would settle the 21 rows here that rest on items.
 2. **The watch in the owner's game.** If it notes when any of the 171 numbers changes, playing a quest confirms its
    steps in passing, and shows which are taken back.
+
+## What went in (2026-12-23, feat/lore 6b24d5eb)
+
+The Engine session agreed to the three groups (K537). **21 of the 22 are in the catalogue**, with two proof rows
+that follow: the witch was met in her tower if she sent the Tarnished away or took them into service, and the blind
+traveller was told what the grapes are if she stands anywhere later, since her quest goes no further until she is
+told.
+
+**`melina.accord` waits.** Its number is as LIKELY as the others, but none of her later steps has one. With it alone
+she would stand at every grace for the rest of the journey: after she has taken her leave in the capital, after the
+flame of frenzy, and after the fire. It goes in together with the flags for `burnt` and `forsaken`, which the Engine
+makes out of others, and with one for `parted`. For that the capital's first visit (136) would do: it comes a little
+early, and all it costs is her silence. She then stays silent until `token_given` has a number.
+
+**Steps with a gap after them.** The game takes a stage's number back at the next stage. Where that next one has no
+number yet, the character falls back to the first stage of the quest, as if nothing had happened. That is no worse
+than before, when every stage was unknown, but it can be better: five characters have such gaps (Jerren, Hyetta,
+Fia, Millicent and Corhyn). If their stages ask `passed()` instead of `flag()`, they keep the last step that
+EldenNet saw. The lint accepts it; the stages are the Engine's, so it is proposed and not done.
