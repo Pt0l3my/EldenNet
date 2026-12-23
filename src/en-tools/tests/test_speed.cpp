@@ -65,8 +65,8 @@ TEST_CASE("speed: a pack's items are taken evenly over it, with its sampling, on
 }
 
 TEST_CASE("speed: a file that is no jobpack is refused, and what is wrong never quotes it") {
-  CHECK_THROWS_AS(tools::speed_items(json::array(), proto::kDialogue, 5), std::runtime_error);
-  CHECK_THROWS_AS(tools::speed_items(pack(0), proto::kDialogue, 5), std::runtime_error);
+  CHECK_THROWS_AS((void)tools::speed_items(json::array(), proto::kDialogue, 5), std::runtime_error);
+  CHECK_THROWS_AS((void)tools::speed_items(pack(0), proto::kDialogue, 5), std::runtime_error);
   json odd = pack(2);
   odd["items"][1] = {{"id", "x"}, {"messages", "a secret line"}};
   try {
