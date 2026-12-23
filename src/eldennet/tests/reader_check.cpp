@@ -218,7 +218,7 @@ void kit(const std::wstring& reader, const std::wstring& game) {
   using State = en::overlay::DevkitFacts::State;
   const ULONGLONG t0 = GetTickCount64();
   while (GetTickCount64() - t0 < 60'000) {
-    d.step(true, true, GetTickCount64());
+    d.step(true, {true, false}, GetTickCount64());
     if (d.facts().state == State::Stopped || d.facts().checked) break;
     Sleep(10);
   }

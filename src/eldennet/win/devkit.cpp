@@ -62,7 +62,8 @@ const en::overlay::DevkitFacts* devkit_tick(Shell& s, en::overlay::Space& space,
       g_tools = new Tools(s.paths.dll_dir + L"\\eldennet-devkit.exe", utf8_path(s.host->game));
     }
     if (space.take_devkit_check()) g_tools->devkit.check();
-    g_tools->devkit.step(space.devkit_allowed(), space.devkit_open(), now);
+    if (const auto text = space.take_devkit_ask()) g_tools->devkit.show(*text);
+    g_tools->devkit.step(space.devkit_allowed(), {space.devkit_open(), space.devkit_texts_open()}, now);
     write_notes(g_tools->devkit);
     return &g_tools->devkit.facts();
   });

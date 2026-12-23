@@ -58,8 +58,9 @@ settings and these guides. On Journey, Playthrough and the pages of History, cho
 - It answers on this PC only, and calls a model only when you ask for it: a self-test, a list of models or a profile
   draft.
 
-With Developer views on (Settings › Developer), it also has Tools › Devkit, EldenNet's tools for making and checking
-mods. They read your own copy of the game, never change it, and start only once you have agreed to their safe use.
+With Developer views on (Settings › Developer), it also has EldenNet's tools for making and checking mods: Tools ›
+Devkit checks that they can read your copy of the game, and Tools › Game texts shows what it says under a number. They
+never change the game, and start only once you have agreed to their safe use.
 
 It uses the GraceUI in the game's folder, so start the game with the launcher once before you use it.
 

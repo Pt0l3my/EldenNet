@@ -46,8 +46,8 @@ blocks = [{ kind = "component", component = "table", topic = "saved", props = { 
 # player's agreement to Safe use, which the page has at its foot in proposal 0002 §2.4's words; nothing is read before
 # it. No download, no copy and no path: a line says a kind of file, whether it reads, and what to do if not.
 [commands]
-names = ["devkit.agree", "devkit.check"]
-sensitive = ["devkit.agree", "devkit.check"]
+names = ["devkit.agree", "devkit.check", "devkit.table", "devkit.text", "devkit.before", "devkit.after"]
+sensitive = ["devkit.agree", "devkit.check", "devkit.table", "devkit.text", "devkit.before", "devkit.after"]
 
 [[topic]]
 id = "devkit"
@@ -108,6 +108,7 @@ title = "Safe use"
 blocks = [
   { kind = "component", component = "statement", props = { text = "The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install." } },
   { kind = "component", component = "statement", props = { text = "It never changes the game's files, keeps no keys and shares nothing." } },
+  { kind = "component", component = "statement", props = { text = "The viewers are for looking at your own copy." } },
 ]
 
 [[page.sections]]
@@ -115,7 +116,87 @@ id = "condemned"
 title = "What we condemn"
 blocks = [
   { kind = "component", component = "statement", props = { text = "Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;" } },
-  { kind = "component", component = "statement", props = { text = "cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own." } },
+  { kind = "component", component = "statement", props = { text = "cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;" } },
+  { kind = "component", component = "statement", props = { text = "using the viewers to pass the game's assets on, as images, captures or copies." } },
+  { kind = "component", component = "statement", props = { text = "The devkit is not built for any of these, and we will not help with them." } },
+]
+
+# ---- Tools › Game texts, the first viewer (O78): one text of the player's own copy at a time, by its table and its
+# number. It shows and never exports: no copy, no download, nothing of it in a log or a file.
+[[topic]]
+id = "devkit.texts"
+shape = "state"
+pc_only = true
+
+[[page]]
+after = "tools.devkit"
+id = "tools.texts"
+category = "tools"
+name = "Game texts"
+description = "A text of your own copy of Elden Ring, by its table and its number, for making and checking mods."
+increment = "0.4"
+browser_only = true
+pc_only = true
+shown_with = "debug.panel"
+related = ["tools.devkit", "settings.developer"]
+help.purpose = "Look up what your copy of the game says under a number that a mod, a table or a report names."
+help.steps = [
+  "Read Safe use at the foot of the page, then turn on I agree to Safe use at the top. One agreement holds for all the devkit's tools.",
+  "Open a table: its first text appears above the list. The tables have the game's own numbers.",
+  "Type a number and press Show. If the table has it without a text, or does not have it, the page says so.",
+  "Previous and Next go to the nearest number that has a text.",
+  "This page shows the texts and never exports them.",
+]
+
+[[page.actions]]
+id = "agree"
+label = "I agree to Safe use"
+command = "devkit.agree"
+tone = "secondary"
+state = { topic = "devkit.texts", field = "agreed" }
+
+[[page.actions]]
+id = "check"
+label = "Open my game again"
+command = "devkit.check"
+tone = "secondary"
+
+[[page.sections]]
+id = "text"
+title = "The text"
+description = "This page shows all that your game holds, places and words you haven't met yet among them."
+blocks = [
+  { kind = "component", component = "computed_sentence", topic = "devkit.texts" },
+  { kind = "component", component = "report_preview", topic = "devkit.texts" },
+  { kind = "component", component = "key_value_list", topic = "devkit.texts", props = { empty = "The numbers beside it appear here." } },
+  { kind = "form", command = "devkit.text", fields = [{ id = "number", label = "Number", max = 11 }], submit = "Show" },
+]
+actions = [
+  { id = "before", label = "Previous", command = "devkit.before", tone = "secondary" },
+  { id = "after", label = "Next", command = "devkit.after", tone = "secondary" },
+]
+
+[[page.sections]]
+id = "tables"
+title = "Tables"
+blocks = [{ kind = "component", component = "table", topic = "devkit.texts", props = { empty = "The tables of texts appear here once your game has been opened." }, row_actions = [{ id = "open", label = "Open", command = "devkit.table", key = "id", tone = "secondary" }] }]
+
+[[page.sections]]
+id = "safe_use"
+title = "Safe use"
+blocks = [
+  { kind = "component", component = "statement", props = { text = "The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and study your own install." } },
+  { kind = "component", component = "statement", props = { text = "It never changes the game's files, keeps no keys and shares nothing." } },
+  { kind = "component", component = "statement", props = { text = "The viewers are for looking at your own copy." } },
+]
+
+[[page.sections]]
+id = "condemned"
+title = "What we condemn"
+blocks = [
+  { kind = "component", component = "statement", props = { text = "Sharing the game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking unreleased content;" } },
+  { kind = "component", component = "statement", props = { text = "cheating, or any use online or against other players; getting round anti-cheat; using a copy of the game you do not own;" } },
+  { kind = "component", component = "statement", props = { text = "using the viewers to pass the game's assets on, as images, captures or copies." } },
   { kind = "component", component = "statement", props = { text = "The devkit is not built for any of these, and we will not help with them." } },
 ]
 

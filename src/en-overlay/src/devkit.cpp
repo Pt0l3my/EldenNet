@@ -2,6 +2,7 @@
 #include "en/overlay/devkit.hpp"
 
 #include <algorithm>
+#include <charconv>
 #include <cstdio>
 #include <string>
 #include <utility>
@@ -62,7 +63,8 @@ bool whole(const DevkitFacts& f) noexcept {
          std::all_of(f.parts.begin(), f.parts.end(), [](DevkitFault p) { return p == DevkitFault::None; });
 }
 
-std::string stopped_words(const DevkitFacts& f) {
+// `button` is the page's own that opens the game again.
+std::string stopped_words(const DevkitFacts& f, std::string_view button) {
   switch (f.why) {
     case Why::NoProgram:
       return "The devkit's own program, eldennet-devkit.exe, is not beside eldennet.dll. Unpack EldenNet again.";
@@ -74,31 +76,90 @@ std::string stopped_words(const DevkitFacts& f) {
                  ? "The devkit found no copy of Elden Ring where the launcher starts it."
                  : "The devkit could not open your game. " + std::string(fault_words(f.game));
     case Why::Release: return "eldennet-devkit.exe is of another release than this EldenNet. Unpack EldenNet again.";
-    case Why::NoAnswer: return "The devkit did not answer in time, and was stopped. Press Check my game to start it again.";
+    case Why::NoAnswer:
+      return "The devkit did not answer in time, and was stopped. Press " + std::string(button) + " to start it again.";
     case Why::None:
     case Why::Broken:
     case Why::Ended: break;
   }
-  return "The devkit has stopped. Press Check my game to start it again.";
+  return "The devkit has stopped. Press " + std::string(button) + " to start it again.";
 }
 
-std::string sentence_of(const DevkitFacts& f, bool agreed) {
+// How the reader stands, for both pages; empty once the game is open.
+std::string standing(const DevkitFacts& f, bool agreed, std::string_view button) {
   if (!agreed) return "Nothing has been read. Read Safe use below; to go on, turn on I agree to Safe use at the top.";
   switch (f.state) {
     case State::Closed:
     case State::Opening: return "Opening your game's files.";
-    case State::Stopped: return stopped_words(f);
+    case State::Stopped: return stopped_words(f, button);
     case State::Open: break;
   }
+  return {};
+}
+
+std::string checked_words(const DevkitFacts& f) {
   if (f.checking || !f.checked) return "Checking your game's files.";
   return whole(f) ? "The devkit can read your copy of the game."
                   : "The devkit can read only a part of your copy of the game: see What it can read.";
 }
 
+// ---- Game texts.
+
+std::string_view binder_words(DevkitBinder b) noexcept {
+  return b == DevkitBinder::Items ? "item texts" : "menu texts and spoken lines";
+}
+std::string_view binder_word(DevkitBinder b) noexcept { return b == DevkitBinder::Items ? "items" : "menus"; }
+
+std::string row_id(const DevkitTexts::Table& t) {
+  return std::string(binder_word(t.binder)) + "/" + std::to_string(t.table);
+}
+
+std::string table_words(std::string_view table, const DevkitAsk& a) {
+  return std::string(table) + " " + std::to_string(a.table) + " of the " + std::string(binder_words(a.binder));
+}
+
+std::string shown_words(const DevkitTexts::Shown& s) {
+  using Has = DevkitTexts::Shown::Has;
+  if (s.why != DevkitFault::None) return "The text could not be read. " + std::string(fault_words(s.why));
+  if (!s.ask.number) return table_words("Table", s.ask) + " holds no text.";
+  const std::string number = std::to_string(*s.ask.number);
+  switch (s.has) {
+    case Has::NoNumber: return table_words("Table", s.ask) + " has no number " + number + ".";
+    case Has::NoText: return table_words("Table", s.ask) + " has the number " + number + ", without a text.";
+    case Has::Text: break;
+  }
+  return "Number " + number + " in " + table_words("table", s.ask) + (s.text.empty() ? ": its text is empty." : ".");
+}
+
+std::string texts_words(const DevkitTexts& t) {
+  if (std::none_of(t.binders.begin(), t.binders.end(), [](const auto& b) { return b.known; })) {
+    return "Reading the list of your game's texts.";
+  }
+  if (std::all_of(t.binders.begin(), t.binders.end(), [](const auto& b) { return b.why != DevkitFault::None; })) {
+    return "Your game's texts could not be read. " + std::string(fault_words(t.binders.front().why));
+  }
+  if (t.shown) return shown_words(*t.shown);
+  return t.reading ? "Looking it up." : "Open a table below to see its first text.";
+}
+
+// The text as it stands, its line breaks kept, up to what is shown of one.
+json text_part(const DevkitTexts::Shown& s) {
+  std::size_t n = std::min(s.text.size(), kDevkitTextShown);
+  while (n < s.text.size() && n > 0 && (static_cast<unsigned char>(s.text[n]) & 0xC0) == 0x80) --n;  // whole letters
+  json fields = json::array({json{{"label", "As your game has it"}, {"value", s.text.substr(0, n)}, {"code", true}}});
+  if (n < s.text.size()) fields.push_back(json{{"label", "Left out"}, {"value", "The rest: it is very long."}});
+  return json{{"id", "text"},
+              {"label", "The text"},
+              {"optional", false},
+              {"included", true},
+              {"fields", std::move(fields)}};
+}
+
 }  // namespace
 
 json devkit_body(const DevkitFacts& f, bool agreed) {
-  json out{{"agreed", agreed}, {"sentence", sentence_of(f, agreed)}};
+  std::string sentence = standing(f, agreed, "Check my game");
+  json out{{"agreed", agreed}, {"sentence", sentence.empty() ? checked_words(f) : std::move(sentence)}};
   json checks = json::array(), items = json::array();
   if (agreed && f.state == State::Open) {
     checks.push_back(row("The game's archives", word_of(f.usable == f.archives), count_of(f.usable, f.archives)));
@@ -131,6 +192,77 @@ json devkit_body(const DevkitFacts& f, bool agreed) {
   out["checks"] = std::move(checks);
   out["items"] = std::move(items);
   return out;
+}
+
+json devkit_texts_body(const DevkitFacts& f, bool agreed) {
+  std::string sentence = standing(f, agreed, "Open my game again");
+  json out{{"agreed", agreed}, {"sentence", sentence.empty() ? texts_words(f.texts) : std::move(sentence)}};
+  json items = json::array(), rows = json::array(), parts = json::array();
+  if (agreed && f.state == State::Open) {
+    for (std::size_t i = 0; i < kDevkitBinders; ++i) {  // one of the two files that could not be read
+      const DevkitFault why = f.texts.binders[i].why;
+      if (why == DevkitFault::None) continue;
+      items.push_back(item(i == 0 ? "Item texts" : "Menu texts and spoken lines", std::string(fault_words(why))));
+    }
+    const auto& shown = f.texts.shown;
+    if (shown && shown->why == DevkitFault::None && shown->ask.number) {
+      const auto beside = [](const std::optional<std::int32_t>& n) { return n ? std::to_string(*n) : "None"; };
+      items.push_back(item("Text before", beside(shown->before)));
+      items.push_back(item("Text after", beside(shown->after)));
+      if (shown->has == DevkitTexts::Shown::Has::Text && !shown->text.empty()) parts.push_back(text_part(*shown));
+    }
+    for (const DevkitTexts::Table& t : f.texts.tables) {
+      rows.push_back(json{{"id", row_id(t)},
+                          {"kind", t.binder == DevkitBinder::Items ? "Items" : "Menus and spoken lines"},
+                          {"table", std::to_string(t.table)},
+                          {"numbers", std::to_string(t.numbers)},
+                          {"texts", std::to_string(t.texts)}});
+    }
+  }
+  const auto column = [](std::string_view id, std::string_view label) { return json{{"id", id}, {"label", label}}; };
+  out["items"] = std::move(items);
+  out["columns"] = json::array({column("table", "Table"), column("kind", "Texts of"), column("numbers", "Numbers"),
+                                column("texts", "With a text")});
+  out["rows"] = std::move(rows);
+  out["parts"] = std::move(parts);
+  return out;
+}
+
+DevkitAsked devkit_ask(std::string_view command, const json& args, const DevkitTexts& texts) {
+  const auto word = [&](const char* key) -> std::string_view {
+    if (!args.is_object()) return {};
+    const auto v = args.find(key);
+    return v != args.end() && v->is_string() ? std::string_view(v->get_ref<const std::string&>()) : std::string_view();
+  };
+  if (command == kDevkitTable) {
+    const std::string_view id = word("id");
+    for (const DevkitTexts::Table& t : texts.tables) {
+      if (row_id(t) == id) return {DevkitAsk{t.binder, t.table, std::nullopt}, {}, {}};
+    }
+    return {std::nullopt, "invalid_value", "That table is not in the list any more."};
+  }
+  if (!texts.shown) return {std::nullopt, "not_now", "Open a table below first."};
+  DevkitAsk ask = texts.shown->ask;
+  if (command == kDevkitText) {
+    const std::string_view typed = word("number");
+    std::int32_t number = 0;
+    const auto [end, error] = std::from_chars(typed.data(), typed.data() + typed.size(), number);
+    if (typed.empty() || error != std::errc() || end != typed.data() + typed.size()) {
+      return {std::nullopt, "invalid_value", "Type a whole number, such as 1000."};
+    }
+    ask.number = number;
+    return {ask, {}, {}};
+  }
+  if (texts.shown->why != DevkitFault::None) {
+    return {std::nullopt, "not_now", "That text could not be read: type a number, or open a table."};
+  }
+  const bool before = command == kDevkitBefore;
+  const auto& next = before ? texts.shown->before : texts.shown->after;
+  if (!next) {
+    return {std::nullopt, "not_now", before ? "This table has no text before it." : "This table has no text after it."};
+  }
+  ask.number = *next;
+  return {ask, {}, {}};
 }
 
 }  // namespace en::overlay

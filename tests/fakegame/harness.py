@@ -4329,6 +4329,32 @@ until devkit SENTENCE
 """
 
 
+# Tools › Game texts on the same invented game: a table's first text, a number, the texts beside it, and what is not there.
+TEXTS_PLAY = """watch devkit.texts
+until devkit.texts Nothing has been read
+cmd devkit.table {"id":"items/0"}
+cmd devkit.agree {"on":true}
+until devkit.texts "menus/0"
+cmd devkit.text {"number":"103"}
+cmd devkit.table {"id":"items/0"}
+until devkit.texts Number 100 in table 0
+cmd devkit.before {}
+cmd devkit.after {}
+until devkit.texts Number 101 in table 0 of the item texts: its text is empty
+cmd devkit.after {}
+until devkit.texts Number 103 in table 0
+cmd devkit.text {"number":"102"}
+until devkit.texts has the number 102, without a text
+cmd devkit.text {"number":"104"}
+until devkit.texts has no number 104
+cmd devkit.text {"number":"a word"}
+cmd devkit.table {"id":"menus/0"}
+until devkit.texts Number 100 in table 0 of the menu texts
+cmd devkit.agree {"on":false}
+until devkit.texts Nothing has been read
+"""
+
+
 def install_devkit_page(paths):
     devkit_games(paths)
     folder, grace = os.path.join(paths["case"], "eldennet"), os.path.join(paths["case"], "grace")
@@ -4348,13 +4374,13 @@ def play_for(paths, text):
         f.write(text)
 
 
-def played(paths):
+def played(paths, topic="devkit"):
     """What the view saw: each frame of the page's body, each command's result, and whether the play came to its end."""
     with open(os.path.join(os.path.dirname(paths["grace"]), "played.txt"), encoding="utf-8") as f:
         lines = f.read().splitlines()
     frames = [json.loads(l[6:]) for l in lines if l.startswith("frame ")]
     answers = [(l.split(" ", 2)[1], json.loads(l.split(" ", 2)[2])) for l in lines if l.startswith("answer ")]
-    return [f["body"] for f in frames if f["topic"] == "devkit"], answers, lines[-1:] == ["done"], lines
+    return [f["body"] for f in frames if f["topic"] == topic], answers, lines[-1:] == ["done"], lines
 
 
 def check_devkit_page(r):
@@ -4364,18 +4390,19 @@ def check_devkit_page(r):
     words = [w for w in r.paths["devkit_words"] if w != "folder"] + folders + ["eldennet-devkit"]
 
     def clean(result, bodies):
-        """Neither the log nor the page has a path or a word of the game's."""
+        """Neither the log nor the page has a path or a word of the game's, but for the text that Game texts shows."""
         text = "\n".join(l for l in result.lines if l.startswith("ELDENNET "))
         need(":\\" not in text and not any(w in text for w in words), "the log holds a path or a word of the game's", failures)
+        bodies = [{k: v for k, v in b.items() if k != "parts"} for b in bodies]
         page = json.dumps(bodies, ensure_ascii=False)
         need("\\" not in page and not any(w in page for w in words[:-1]), "the page holds a path or a word of the game's",
              failures)
 
-    def look(what, script, *more):
+    def look(what, script, *more, topic="devkit"):
         play_for(r.paths, script)
-        result = off_game(r, "--grace", r.as_win(r.paths["grace"]), "--seconds", "12" if what == "the whole game" else "6",
-                          *more)
-        bodies, answers, done, lines = played(r.paths)
+        seconds = {"the whole game": "12", "the texts": "8"}.get(what, "6")
+        result = off_game(r, "--grace", r.as_win(r.paths["grace"]), "--seconds", seconds, *more)
+        bodies, answers, done, lines = played(r.paths, topic)
         need(result.code == 0 and not result.killed, "%s: exit %s, %s" % (what, result.code, result.out[-400:]), failures)
         need(done, "%s: the play stopped after: %s" % (what, [l[:200] for l in lines[-3:]]), failures)
         clean(result, bodies)
@@ -4395,6 +4422,24 @@ def check_devkit_page(r):
     need(asked == [("start", None), ("open", "ok"), ("check", "ok"), ("closed", None)] * 4,
          "the log's devkit lines: %s" % asked, failures)  # the check asked for opens the game anew
 
+    result, bodies, answers = look("the texts", TEXTS_PLAY, *whole, topic="devkit.texts")
+    need([(n, a.get("error", "ok")) for n, a in answers] ==
+         [("devkit.table", "not_now"), ("devkit.agree", "ok"), ("devkit.text", "not_now"), ("devkit.table", "ok"),
+          ("devkit.before", "not_now"), ("devkit.after", "ok"), ("devkit.after", "ok"), ("devkit.text", "ok"),
+          ("devkit.text", "ok"), ("devkit.text", "invalid_value"), ("devkit.table", "ok"), ("devkit.agree", "ok")],
+         "the texts' commands: %s" % answers, failures)
+    need(bodies[0]["rows"] == [] and bodies[-1]["rows"] == [] and bodies[-1]["parts"] == [],
+         "without the agreement the page has nothing of the game's: %s" % bodies[-1:], failures)
+    full = [b for b in bodies if len(b["rows"]) == 3]
+    need(full and [(x["id"], x["numbers"], x["texts"]) for x in full[0]["rows"]] ==
+         [("items/0", "4", "3"), ("items/1", "30", "30"), ("menus/0", "4", "4")], "the tables: %s" % full[:1], failures)
+    shown = [b["parts"][0]["fields"][0]["value"] for b in bodies if b["parts"]]
+    need(shown and all(any(w in s for w in r.paths["devkit_words"]) for s in shown), "the texts shown: %d" % len(shown),
+         failures)
+    asked = [(e.get("what"), e.get("result", e.get("why"))) for e in result.events("ELDENNET", "devkit")]
+    need(asked[:4] == [("start", None), ("open", "ok"), ("tables", "ok"), ("tables", "ok")] and
+         asked[-1] == ("closed", None) and set(asked[4:-1]) == {("text", "ok")}, "the texts' log lines: %s" % asked, failures)
+
     agreed = "watch devkit\ncmd devkit.agree {\"on\":true}\n"
     faulty = look("the faulty game", agreed + "until devkit only a part\n", "--game", r.as_win(r.paths["faulty_game"]))[1]
     need(faulty and [c["state"] for c in faulty[-1]["checks"]].count("fail") > 3, "the faulty game: %s" % faulty[-1:],
@@ -4409,9 +4454,10 @@ def check_devkit_page(r):
 case("launcher-eldennet-devkit-page", ["--dll", "{eldennetdll}", "--version", "1"], exit=3,
      program="{off_game_host}", needs=("eldennet", "off_game_host", "fake_graceui", "devkit_child"),
      toolchains=("clang-cl",), env=EN_ENV, timeout=120, prepare=install_devkit_page, check=check_devkit_page,
-     what="Tools › Devkit with the game closed, after a program of another release is refused: nothing starts before the agreement; then the reader opens an invented "
-          "game and the self-test's lines are on the page; it ends when the agreement is taken back and when Developer "
-          "views go off; and what is said of a faulty game, of none and of a reader that is not there")
+     what="Tools › Devkit with the game closed, after a program of another release is refused: nothing starts before the "
+          "agreement; then the reader opens an invented game and the self-test's lines are on the page; it ends when the "
+          "agreement is taken back and when Developer views go off; Game texts lists the tables and shows a text and those "
+          "beside it, none of them in the log; and what is said of a faulty game, of none and of a reader that is not there")
 
 
 # The dashboard's own program (O232; proposal 0014 §3 to §5), after the same session: eldennet-dashboard.exe loads GraceUI

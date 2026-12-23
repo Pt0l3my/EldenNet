@@ -3,6 +3,7 @@
 #include <doctest.h>
 
 #include <deque>
+#include <limits>
 #include <string>
 #include <variant>
 #include <vector>
@@ -79,7 +80,12 @@ struct Bench {
 
   void step(std::uint64_t ms = 100, bool open = true, bool allowed = true) {
     now += ms;
-    kit.step(allowed, open, now);
+    kit.step(allowed, {open, false}, now);
+  }
+  // Game texts open alone.
+  void texts_step(std::uint64_t ms = 100) {
+    now += ms;
+    kit.step(true, {false, true}, now);
   }
   std::uint32_t last_id() const { return msg::id_of(process.asked.back()); }
   // Opened and asked for its check, which is yet to be answered.
@@ -100,7 +106,23 @@ struct Bench {
     REQUIRE(kit.facts().checked);
     (void)kit.take_notes();
   }
+  // Opened for Game texts, with an invented list: two tables of the items' and one of the menus'.
+  void listed() {
+    texts_step();
+    process.says(ready());
+    texts_step();
+    REQUIRE(std::get<msg::Tables>(process.asked.back()).binder == msg::Binder::Items);
+    process.says(msg::TablesFound{last_id(), 0, {{10, 40, 30}, {11, 5, 0}}});
+    texts_step();
+    REQUIRE(std::get<msg::Tables>(process.asked.back()).binder == msg::Binder::Menus);
+    process.says(msg::TablesFound{last_id(), 1, {{10, 3, 3}}});
+    texts_step();
+    (void)kit.take_notes();
+  }
+  const msg::Text& last_text() const { return std::get<msg::Text>(process.asked.back()); }
 };
+using Has = en::overlay::DevkitTexts::Shown::Has;
+using Binder = en::overlay::DevkitBinder;
 
 }  // namespace
 
@@ -320,10 +342,120 @@ TEST_CASE("devkit: what stops it, and that nothing but the player starts it agai
   }
 }
 
+TEST_CASE("devkit: Game texts asks for the lists of both files, and no self-test") {
+  Bench b;
+  b.listed();
+  CHECK(b.process.asked.size() == 3);
+  const auto& t = b.kit.facts().texts;
+  CHECK(t.binders[0].known);
+  CHECK(t.binders[1].known);
+  CHECK_FALSE(t.listing);
+  REQUIRE(t.tables.size() == 3);
+  CHECK(t.tables[0].binder == Binder::Items);
+  CHECK(t.tables[1].table == 11);
+  CHECK(t.tables[1].numbers == 5);
+  CHECK(t.tables[1].texts == 0);
+  CHECK(t.tables[2].binder == Binder::Menus);
+  b.texts_step();
+  CHECK(b.process.asked.size() == 3);  // once
+  b.step();                            // Tools › Devkit is opened: its self-test then
+  CHECK(std::holds_alternative<msg::Check>(b.process.asked.back()));
+
+  Bench one;  // a file that cannot be read leaves the other's list
+  one.texts_step();
+  one.process.says(ready());
+  one.texts_step();
+  one.process.says(msg::Fault{one.last_id(), msg::Outcome::Damaged});
+  one.texts_step();
+  one.process.says(msg::TablesFound{one.last_id(), 0, {{3, 1, 1}}});
+  one.texts_step();
+  CHECK(one.kit.facts().texts.binders[0].why == DevkitFault::Damaged);
+  CHECK(one.kit.facts().texts.tables.size() == 1);
+  CHECK(one.process.asked.size() == 3);
+}
+
+TEST_CASE("devkit: a text is asked for one at a time, the one asked for last, and a table opens at its first") {
+  Bench b;
+  b.listed();
+  const auto& t = b.kit.facts().texts;
+  b.kit.show({Binder::Menus, 10, std::nullopt});
+  b.texts_step();
+  CHECK(t.reading);
+  CHECK(b.last_text().binder == msg::Binder::Menus);
+  CHECK(b.last_text().number == std::numeric_limits<std::int32_t>::min());
+  b.process.says(msg::TextFound{b.last_id(), msg::TextFound::Has::NoNumber, std::nullopt, 7, {}});
+  b.texts_step();
+  CHECK_FALSE(t.shown.has_value());  // not yet: its number is known now, and the text asked for
+  CHECK(b.last_text().number == 7);
+  b.process.says(msg::TextFound{b.last_id(), msg::TextFound::Has::Text, std::nullopt, 9, "invented"});
+  b.texts_step();
+  REQUIRE(t.shown.has_value());
+  CHECK(t.shown->ask == en::overlay::DevkitAsk{Binder::Menus, 10, 7});
+  CHECK(t.shown->has == Has::Text);
+  CHECK(t.shown->text == "invented");
+  CHECK_FALSE(t.shown->before.has_value());
+  CHECK(t.shown->after == 9);
+  // The log has the question's word and how it went, and neither the table, the number nor the text.
+  for (const Devkit::Note& n : b.kit.take_notes()) {
+    CHECK(n.asked == "text");
+    CHECK(n.how == "ok");
+  }
+
+  const std::size_t before = b.process.asked.size();
+  b.kit.show({Binder::Items, 10, 100});
+  b.texts_step();
+  b.kit.show({Binder::Items, 10, 200});
+  b.texts_step();
+  b.kit.show({Binder::Items, 10, 300});
+  b.texts_step();
+  CHECK(b.process.asked.size() == before + 1);
+  b.process.says(msg::TextFound{b.last_id(), msg::TextFound::Has::NoText, 90, 110, {}});
+  b.texts_step();
+  CHECK(t.shown->ask.number == 100);
+  CHECK(t.shown->has == Has::NoText);
+  CHECK(b.process.asked.size() == before + 2);
+  CHECK(b.last_text().number == 300);
+  b.process.says(msg::Fault{b.last_id(), msg::Outcome::Busy});
+  b.texts_step();
+  CHECK(t.shown->why == DevkitFault::Busy);
+  CHECK(t.shown->ask.number == 300);
+
+  b.kit.show({Binder::Items, 11, std::nullopt});  // a table without a text
+  b.texts_step();
+  b.process.says(msg::TextFound{b.last_id(), msg::TextFound::Has::NoNumber, std::nullopt, std::nullopt, {}});
+  b.texts_step();
+  CHECK_FALSE(t.shown->ask.number.has_value());
+  CHECK(t.shown->why == DevkitFault::None);
+  CHECK_FALSE(t.reading);
+}
+
+TEST_CASE("devkit: what was asked for and shown goes with the reader") {
+  Bench b;
+  b.listed();
+  b.kit.show({Binder::Items, 10, 1});
+  b.texts_step();
+  b.kit.show({Binder::Items, 10, 2});
+  b.kit.step(false, {false, true}, b.now += 100);  // the agreement is taken back
+  CHECK(b.kit.facts().state == State::Closed);
+  CHECK(b.kit.facts().texts.tables.empty());
+  b.listed();
+  b.texts_step();
+  CHECK(std::holds_alternative<msg::Tables>(b.process.asked.back()));
+
+  b.kit.show({Binder::Items, 10, 1});  // another question's answer
+  b.texts_step();
+  b.process.says(msg::TablesFound{b.last_id(), 0, {}});
+  b.texts_step();
+  CHECK(b.kit.facts().why == Why::Broken);
+  b.kit.check();
+  b.listed();
+  CHECK_FALSE(b.kit.facts().texts.shown.has_value());
+}
+
 TEST_CASE("devkit: no game known is said, and starts nothing") {
   Scripted process;
   Devkit kit(process, "x", "");
-  kit.step(true, true, 5);
+  kit.step(true, {true, false}, 5);
   CHECK(process.starts == 0);
   CHECK(kit.facts().state == State::Stopped);
   CHECK(kit.facts().why == Why::NoGame);

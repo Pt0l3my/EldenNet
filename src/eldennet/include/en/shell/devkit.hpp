@@ -49,11 +49,19 @@ class Devkit {
   // game's executable as UTF-8, or empty when it isn't known.
   Devkit(ReaderProcess& process, std::string label, std::string game);
 
-  // Each wake: whether the reader may run, and whether a tool is open.
-  void step(bool allowed, bool open, std::uint64_t now);
-  // The player asked: at the next step the reader is started anew and the self-test follows, so that a game updated
-  // meanwhile is read as it now is. Nothing while one opens the game or checks it.
+  // Each wake: whether the reader may run, and which tools are open.
+  struct Open {
+    bool test = false;   // Tools › Devkit
+    bool texts = false;  // Tools › Game texts
+    [[nodiscard]] bool any() const noexcept { return test || texts; }
+  };
+  void step(bool allowed, Open open, std::uint64_t now);
+  // The player asked: at the next step the reader is started anew, so that a game updated meanwhile is read as it now
+  // is, and the open tools ask their questions again, the self-test's among them. Nothing while one opens the game or
+  // checks it.
   void check() noexcept { again_ = true; }
+  // The player asked for a text: the one asked for last is shown, once the reader has answered.
+  void show(const overlay::DevkitAsk& text) noexcept { ask_text_ = text; }
   // The dashboard ends.
   void close(std::uint64_t now);
 
@@ -76,9 +84,15 @@ class Devkit {
   };
   void start(std::uint64_t now);
   void ask(dk::messages::Question question, std::uint64_t now);
+  // What the open tools still need asked, one question of a kind at a time.
+  void ask_for(Open open, std::uint64_t now);
+  std::uint32_t next_id() noexcept;
+  void forget() noexcept;  // what was asked and not answered
   void read(std::uint64_t now);
   // One answer; false when it isn't the one that was due.
   bool take(dk::messages::Answer& answer, std::uint64_t now);
+  bool take_tables(const dk::messages::Tables& asked, const dk::messages::Answer& answer);
+  bool take_text(const dk::messages::Text& asked, dk::messages::Answer& answer);
   void stop(Facts::Why why, std::uint64_t now);
 
   ReaderProcess& process_;
@@ -91,6 +105,8 @@ class Devkit {
   std::uint32_t next_id_ = 1;
   std::string in_;                  // what has come and is not yet a whole message
   bool again_ = false;              // the player asked for a check
+  std::optional<overlay::DevkitAsk> ask_text_;  // a text not yet asked for
+  overlay::DevkitAsk text_;                     // the one the reader is asked for
   std::vector<Note> notes_;
 };
 

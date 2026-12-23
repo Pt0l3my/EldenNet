@@ -268,8 +268,8 @@ of `SystemRoot` alone) and that is gone when it is ended or whoever started it d
 and take no more memory than its share is seen on Windows alone: Wine takes a job's limits without keeping to them), then
 with `eldennet-devkit.exe` on the devkit tests' invented games; and Tools › Devkit through the DLL with no
 game, over a `graceui.dll` of the tests' own (`src/eldennet/tests/fake_graceui_dll.cpp`, en-overlay's fake), which plays
-a view's part from a file: nothing starts before the agreement, the self-test's lines, the ends, and a faulty game, none,
-and no reader.
+a view's part from a file: nothing starts before the agreement, the self-test's lines, the ends, Tools › Game texts' tables
+and a text and those beside it, and a faulty game, none, and no reader.
  `launcher-eldennet-graceui-dashboard` (O232): the same
 with `eldennet-dashboard.exe` itself, at one address throughout (`GRACEUI_TEST_PORT`): a second start, a browser that
 reads the saved journey, its end once no tab is left; then the launcher ends it before it starts a game, whose dashboard

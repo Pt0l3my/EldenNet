@@ -1,5 +1,8 @@
 #pragma once
-// Tools › Devkit's facts for the tests and the previews: the reader open on an invented build, all of it readable.
+// Tools › Devkit's facts for the tests and the previews: the reader open on an invented build, all of it readable,
+// with an invented text shown.
+#include <utility>
+
 #include "en/overlay/devkit.hpp"
 
 namespace en::overlay::test {
@@ -12,6 +15,14 @@ inline DevkitFacts devkit_fixture() {
   f.lowered = true;
   f.checked = true;
   f.millis = 420;
+  for (auto& binder : f.texts.binders) binder.known = true;
+  f.texts.tables = {{DevkitBinder::Items, 10, 40, 30}, {DevkitBinder::Items, 11, 5, 0}, {DevkitBinder::Menus, 10, 3, 3}};
+  DevkitTexts::Shown shown;
+  shown.ask = {DevkitBinder::Items, 10, 1000};
+  shown.has = DevkitTexts::Shown::Has::Text;
+  shown.after = 1010;
+  shown.text = "An invented text,\nin two lines.";
+  f.texts.shown = std::move(shown);
   return f;
 }
 

@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <array>
+#include <limits>
 #include <utility>
 #include <variant>
 
@@ -55,6 +56,9 @@ std::string_view word_of(Facts::Why w) noexcept {
 
 static_assert(msg::kParts == overlay::kDevkitParts);
 static_assert(static_cast<int>(msg::Part::Model) == static_cast<int>(overlay::DevkitPart::Model));
+static_assert(static_cast<int>(msg::Binder::Items) == static_cast<int>(overlay::DevkitBinder::Items) &&
+              static_cast<int>(msg::Binder::Menus) == static_cast<int>(overlay::DevkitBinder::Menus) &&
+              overlay::kDevkitBinders == 2);
 
 Devkit::Devkit(ReaderProcess& process, std::string label, std::string game)
     : process_(process), label_(std::move(label)), game_(std::move(game)) {}
@@ -66,8 +70,13 @@ void Devkit::close(std::uint64_t now) {
     notes_.push_back({Note::What::Closed, {}, "ok", now - started_, process_.end()});
   }
   facts_ = {};
+  forget();
+}
+
+void Devkit::forget() noexcept {
   waiting_.clear();
   in_.clear();
+  ask_text_.reset();
 }
 
 void Devkit::stop(Facts::Why why, std::uint64_t now) {
@@ -77,8 +86,7 @@ void Devkit::stop(Facts::Why why, std::uint64_t now) {
   facts_.state = Facts::State::Stopped;
   facts_.why = why;
   facts_.game = game;
-  waiting_.clear();
-  in_.clear();
+  forget();
 }
 
 void Devkit::start(std::uint64_t now) {
@@ -104,31 +112,54 @@ void Devkit::ask(msg::Question question, std::uint64_t now) {
   waiting_.push_back({std::move(question), now});
 }
 
-void Devkit::step(bool allowed, bool open, std::uint64_t now) {
+void Devkit::step(bool allowed, Open open, std::uint64_t now) {
   const bool again = std::exchange(again_, false);
   if (!allowed) {
     if (facts_.state != Facts::State::Closed) close(now);
     return;
   }
-  if (open) open_until_ = now + kLingerMs;
+  if (open.any()) open_until_ = now + kLingerMs;
   if (again && (facts_.state == Facts::State::Stopped || (facts_.state == Facts::State::Open && !facts_.checking))) {
     close(now);
   }
   switch (facts_.state) {
     case Facts::State::Stopped: return;
     case Facts::State::Closed:
-      if (open) start(now);
+      if (open.any()) start(now);
       return;
     case Facts::State::Opening:
     case Facts::State::Open: break;
   }
   if (now >= open_until_) return close(now);
   read(now);
-  if (facts_.state == Facts::State::Open && !facts_.checked && !facts_.checking) {  // the self-test comes first
+  if (facts_.state == Facts::State::Open) ask_for(open, now);
+}
+
+std::uint32_t Devkit::next_id() noexcept {
+  const std::uint32_t id = next_id_;
+  next_id_ = next_id_ == std::numeric_limits<std::uint32_t>::max() ? 1 : next_id_ + 1;
+  return id;
+}
+
+void Devkit::ask_for(Open open, std::uint64_t now) {
+  if (open.test && !facts_.checked && !facts_.checking) {
     facts_.checking = true;
-    const std::uint32_t id = next_id_;
-    next_id_ = next_id_ == 0xffff'ffffu ? 1 : next_id_ + 1;
-    ask(msg::Check{id}, now);
+    ask(msg::Check{next_id()}, now);
+  }
+  overlay::DevkitTexts& texts = facts_.texts;
+  if (open.texts && !texts.listing) {
+    for (std::size_t i = 0; i < texts.binders.size() && facts_.state == Facts::State::Open && !texts.listing; ++i) {
+      if (texts.binders[i].known) continue;
+      texts.listing = true;
+      ask(msg::Tables{next_id(), static_cast<msg::Binder>(i)}, now);
+    }
+  }
+  if (ask_text_ && !texts.reading && facts_.state == Facts::State::Open) {
+    text_ = *std::exchange(ask_text_, std::nullopt);
+    texts.reading = true;
+    // A table's first text: what lies after a number below them all.
+    ask(msg::Text{next_id(), static_cast<msg::Binder>(text_.binder), text_.table,
+                  text_.number.value_or(std::numeric_limits<std::int32_t>::min())}, now);
   }
 }
 
@@ -203,7 +234,58 @@ bool Devkit::take(msg::Answer& answer, std::uint64_t now) {
     facts_.millis = checked->millis;
     return true;
   }
+  if (const auto* tables = std::get_if<msg::Tables>(&asked)) return take_tables(*tables, answer) || broken();
+  if (const auto* text = std::get_if<msg::Text>(&asked)) return take_text(*text, answer) || broken();
   return broken();
+}
+
+bool Devkit::take_tables(const msg::Tables& asked, const msg::Answer& answer) {
+  overlay::DevkitTexts& texts = facts_.texts;
+  auto& binder = texts.binders[static_cast<std::size_t>(asked.binder)];
+  texts.listing = false;
+  binder.known = true;
+  if (const auto* fault = std::get_if<msg::Fault>(&answer)) {
+    binder.why = fault_of(fault->why);
+    return true;
+  }
+  const auto* found = std::get_if<msg::TablesFound>(&answer);
+  if (found == nullptr) return false;
+  for (const auto& t : found->tables) {
+    texts.tables.push_back({static_cast<overlay::DevkitBinder>(asked.binder), t.table, t.numbers, t.texts});
+  }
+  return true;
+}
+
+bool Devkit::take_text(const msg::Text& asked, msg::Answer& answer) {
+  using Has = overlay::DevkitTexts::Shown::Has;
+  overlay::DevkitTexts& texts = facts_.texts;
+  texts.reading = false;
+  overlay::DevkitTexts::Shown shown;
+  shown.ask = text_;
+  if (const auto* fault = std::get_if<msg::Fault>(&answer)) {
+    shown.why = fault_of(fault->why);
+    texts.shown = std::move(shown);
+    return true;
+  }
+  auto* found = std::get_if<msg::TextFound>(&answer);
+  if (found == nullptr) return false;
+  if (!text_.number && found->has != msg::TextFound::Has::Text) {
+    if (found->after && !ask_text_) {  // the table's first text, by its number now
+      ask_text_ = text_;
+      ask_text_->number = *found->after;
+    }
+    if (found->after) return true;
+  } else {
+    shown.ask.number = asked.number;
+  }
+  shown.has = found->has == msg::TextFound::Has::Text     ? Has::Text
+              : found->has == msg::TextFound::Has::NoText ? Has::NoText
+                                                          : Has::NoNumber;
+  shown.before = found->before;
+  shown.after = found->after;
+  shown.text = std::move(found->text);
+  texts.shown = std::move(shown);
+  return true;
 }
 
 }  // namespace en::shell

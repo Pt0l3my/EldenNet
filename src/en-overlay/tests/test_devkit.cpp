@@ -178,35 +178,161 @@ TEST_CASE("devkit: every way it can stand has words of its own, and every fault"
   }
 }
 
-TEST_CASE("devkit: the page is off game's alone, on this PC, behind Developer views, with Safe use whole") {
+TEST_CASE("devkit: Game texts names the tables, and says what stands under a number") {
+  DevkitFacts f = devkit_fixture();
+  f.texts = {};
+  CHECK(devkit_texts_body(f, true)["sentence"] == "Reading the list of your game's texts.");
+  f.texts.binders[0] = {true, DevkitFault::Damaged};
+  f.texts.binders[1] = {true, DevkitFault::Damaged};
+  CHECK(devkit_texts_body(f, true)["sentence"].get<std::string>().find("could not be read") != std::string::npos);
+
+  f = devkit_fixture();
+  json b = devkit_texts_body(f, true);
+  CHECK(b["agreed"] == true);
+  CHECK(b["sentence"] == "Number 1000 in table 10 of the item texts.");
+  REQUIRE(b["rows"].size() == 3);
+  CHECK(b["rows"][0] == json{{"id", "items/10"}, {"table", "10"}, {"kind", "Items"}, {"numbers", "40"}, {"texts", "30"}});
+  CHECK(b["rows"][2]["id"] == "menus/10");
+  CHECK(b["columns"].size() == 4);
+  CHECK(item(b, "Text before") == "None");
+  CHECK(item(b, "Text after") == "1010");
+  REQUIRE(b["parts"].size() == 1);
+  CHECK(b["parts"][0]["fields"].size() == 1);
+  CHECK(b["parts"][0]["fields"][0]["value"] == "An invented text,\nin two lines.");
+  CHECK(b["parts"][0]["fields"][0]["code"] == true);
+
+  auto& s = *f.texts.shown;
+  s.text.clear();
+  b = devkit_texts_body(f, true);
+  CHECK(b["sentence"] == "Number 1000 in table 10 of the item texts: its text is empty.");
+  CHECK(b["parts"].empty());
+  s.has = DevkitTexts::Shown::Has::NoText;
+  CHECK(devkit_texts_body(f, true)["sentence"] == "Table 10 of the item texts has the number 1000, without a text.");
+  s.has = DevkitTexts::Shown::Has::NoNumber;
+  s.ask.binder = DevkitBinder::Menus;
+  CHECK(devkit_texts_body(f, true)["sentence"] == "Table 10 of the menu texts and spoken lines has no number 1000.");
+  s.ask.number.reset();
+  b = devkit_texts_body(f, true);
+  CHECK(b["sentence"] == "Table 10 of the menu texts and spoken lines holds no text.");
+  CHECK(b["items"].empty());
+  s.why = DevkitFault::Busy;
+  CHECK(devkit_texts_body(f, true)["sentence"].get<std::string>().find("Another program") != std::string::npos);
+  f.texts.shown.reset();
+  f.texts.binders[1].why = DevkitFault::Damaged;  // one of the two files
+  b = devkit_texts_body(f, true);
+  CHECK(b["sentence"] == "Open a table below to see its first text.");
+  CHECK(item(b, "Menu texts and spoken lines").get<std::string>().find("Steam") != std::string::npos);
+  CHECK(item(b, "Item texts").is_null());
+  f.texts.reading = true;
+  CHECK(devkit_texts_body(f, true)["sentence"] == "Looking it up.");
+
+  // Without the agreement, or with no reader, nothing of the game is in it.
+  f = devkit_fixture();
+  b = devkit_texts_body(f, false);
+  CHECK(b["sentence"].get<std::string>().find("Nothing has been read") == 0);
+  for (const char* member : {"rows", "items", "parts"}) CHECK(b[member].empty());
+  f.state = State::Stopped;
+  f.why = Why::Ended;
+  b = devkit_texts_body(f, true);
+  CHECK(b["sentence"] == "The devkit has stopped. Press Open my game again to start it again.");
+  for (const char* member : {"rows", "items", "parts"}) CHECK(b[member].empty());
+}
+
+TEST_CASE("devkit: a very long text is cut between two letters, and the page says so") {
+  DevkitFacts f = devkit_fixture();
+  std::string& text = f.texts.shown->text;
+  text.assign(kDevkitTextShown - 1, 'a');
+  text += "\xE3\x81\x82 and more";  // a letter of three bytes across the limit
+  json fields = devkit_texts_body(f, true)["parts"][0]["fields"];
+  REQUIRE(fields.size() == 2);
+  CHECK(fields[0]["value"] == std::string(kDevkitTextShown - 1, 'a'));
+  CHECK_FALSE(fields.dump().empty());  // dump() throws on a letter cut in two
+  text.assign(kDevkitTextShown, 'a');
+  fields = devkit_texts_body(f, true)["parts"][0]["fields"];
+  CHECK(fields.size() == 1);
+  CHECK(fields[0]["value"].get<std::string>().size() == kDevkitTextShown);
+}
+
+TEST_CASE("devkit: Game texts' commands: a table from the list, a number, and the texts beside it") {
+  Page p;
+  CHECK(p.send(kDevkitTable, {{"id", "items/10"}})["error"] == "not_now");  // before the agreement
+  REQUIRE(p.send(kDevkitAgree, {{"on", true}})["ok"] == true);
+  p.space.watched(sub(kDevkitTexts));
+  CHECK(p.space.devkit_texts_open());
+  CHECK_FALSE(p.space.devkit_open());
+  CHECK(p.send(kDevkitTable, {{"id", "menus/10"}})["ok"] == true);
+  CHECK(p.space.take_devkit_ask() == DevkitAsk{DevkitBinder::Menus, 10, std::nullopt});
+  CHECK_FALSE(p.space.take_devkit_ask().has_value());
+  CHECK(p.send(kDevkitText, {{"number", "250"}})["ok"] == true);
+  CHECK(p.space.take_devkit_ask() == DevkitAsk{DevkitBinder::Items, 10, 250});
+  CHECK(p.send(kDevkitText, {{"number", "-1"}})["ok"] == true);  // the game has numbers below 0
+  CHECK(p.space.take_devkit_ask()->number == -1);
+  CHECK(p.send(kDevkitAfter, json::object())["ok"] == true);
+  CHECK(p.space.take_devkit_ask()->number == 1010);
+  json a = p.send(kDevkitBefore, json::object());
+  CHECK(a["error"] == "not_now");
+  CHECK(a.dump().find("no text before") != std::string::npos);
+  for (const json& args : {json::object(), json{{"id", 10}}, json{{"id", "items/12"}}, json{{"id", "other/10"}}, json("x")}) {
+    CHECK(p.send(kDevkitTable, args)["error"] == "invalid_value");
+  }
+  for (const json& number : {json(""), json("12a"), json(" 1"), json("+1"), json("2147483648"), json(12), json()}) {
+    CHECK(p.send(kDevkitText, {{"number", number}})["error"] == "invalid_value");
+  }
+  CHECK_FALSE(p.space.take_devkit_ask().has_value());
+  // The log names the command and how it went, never the table or the number.
+  for (const auto& n : p.space.take_notes()) {
+    if (n.topic == kDevkitAgree) continue;
+    CHECK(n.key.empty());
+  }
+  p.devkit.texts.shown->why = DevkitFault::Busy;
+  a = p.send(kDevkitAfter, json::object());
+  CHECK(a["error"] == "not_now");
+  CHECK(a.dump().find("could not be read") != std::string::npos);
+  p.devkit.texts.shown.reset();
+  CHECK(p.send(kDevkitText, {{"number", "250"}})["error"] == "not_now");
+  CHECK(p.send(kDevkitTable, {{"id", "items/10"}})["ok"] == true);
+  CHECK(p.send(kDevkitAgree, {{"on", false}})["ok"] == true);
+  CHECK_FALSE(p.space.take_devkit_ask().has_value());  // taken back with the agreement
+  CHECK(p.send("devkit.other", json::object())["ok"] != true);
+}
+
+TEST_CASE("devkit: the pages are off game's alone, on this PC, behind Developer views, with Safe use whole") {
   const json game = json::parse(space_pages()), off = json::parse(off_game_pages());
   CHECK(game.dump().find("devkit") == std::string::npos);
-  json page;
-  for (const json& p : off["pages"]) {
-    if (p["id"] == "tools.devkit") page = p;
-  }
-  REQUIRE(page.is_object());
-  CHECK(page["browser_only"] == true);
-  CHECK(page["pc_only"] == true);
-  CHECK(page["shown_with"] == "debug.panel");
-  for (const std::string_view name : {kDevkitAgree, kDevkitCheck}) {
+  for (const std::string_view name :
+       {kDevkitAgree, kDevkitCheck, kDevkitTable, kDevkitText, kDevkitBefore, kDevkitAfter}) {
     CHECK(std::count(off["commands"].begin(), off["commands"].end(), json(name)) == 1);
     CHECK(std::count(off["sensitive_commands"].begin(), off["sensitive_commands"].end(), json(name)) == 1);
   }
+  int topics = 0;
   for (const json& t : off["topics"]) {
-    if (t["id"] == json(kDevkitTopic)) CHECK(t["pc_only"] == true);
+    if (t["id"] != json(kDevkitTopic) && t["id"] != json(kDevkitTexts)) continue;
+    ++topics;
+    CHECK(t["pc_only"] == true);
   }
-  // Proposal 0002 §2.4, word for word.
-  std::string text;
-  for (const json& s : page["sections"]) {
-    for (const json& b : s["blocks"]) {
-      if (b["component"] == "statement") text += (text.empty() ? "" : " ") + b["props"]["text"].get<std::string>();
+  CHECK(topics == 2);
+  // Proposal 0002 §2.4, word for word, with O78's line on the viewers.
+  const std::string safe_use =
+      "The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and "
+      "study your own install. It never changes the game's files, keeps no keys and shares nothing. The viewers are for "
+      "looking at your own copy. Sharing the game's files, models, textures, text, sounds or keys; using the game's "
+      "content commercially; leaking unreleased content; cheating, or any use online or against other players; getting "
+      "round anti-cheat; using a copy of the game you do not own; using the viewers to pass the game's assets on, as "
+      "images, captures or copies. The devkit is not built for any of these, and we will not help with them.";
+  int pages = 0;
+  for (const json& page : off["pages"]) {
+    if (page["id"] != "tools.devkit" && page["id"] != "tools.texts") continue;
+    ++pages;
+    CHECK(page["browser_only"] == true);
+    CHECK(page["pc_only"] == true);
+    CHECK(page["shown_with"] == "debug.panel");
+    std::string text;
+    for (const json& s : page["sections"]) {
+      for (const json& b : s["blocks"]) {
+        if (b["component"] == "statement") text += (text.empty() ? "" : " ") + b["props"]["text"].get<std::string>();
+      }
     }
+    CHECK(text == safe_use);
   }
-  CHECK(text ==
-        "The EldenNet devkit reads your own copy of Elden Ring on your own PC, so that you can make and check mods and "
-        "study your own install. It never changes the game's files, keeps no keys and shares nothing. Sharing the "
-        "game's files, models, textures, text, sounds or keys; using the game's content commercially; leaking "
-        "unreleased content; cheating, or any use online or against other players; getting round anti-cheat; using a "
-        "copy of the game you do not own. The devkit is not built for any of these, and we will not help with them.");
+  CHECK(pages == 2);
 }
