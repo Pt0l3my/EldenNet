@@ -1,14 +1,19 @@
 # V11b: what is said to have happened, once more (docs/lore/reviews/V11 on docs/lore), twice on every server.
 #   eldennet-engine eval --set tests/v11b/v11b.toml --jobpack <folder>
+# `positive` is the prompt as shipped. The arm `land` is the shipped block 11 but for its Recall ask, which sends the
+# speaker to what they know of the land as well as to their memory of the Tarnished.
 schema = 1
 name = "v11b"
+
+[arm.land]
+overrides = "arms/land"
 
 [[run]]
 pack = "v11b-is-it-so"
 code = "of"
 kind = "test_question"
 scenario = "../scenarios/talk/v11b-irina.toml"
-arms = ["positive"]
+arms = ["positive", "land"]
 repeat = 2
 
 [[run]]
@@ -16,7 +21,7 @@ pack = "v11b-is-it-so"
 code = "of"
 kind = "test_question"
 scenario = "../scenarios/talk/v11b-thops.toml"
-arms = ["positive"]
+arms = ["positive", "land"]
 repeat = 2
 
 [[run]]
@@ -24,7 +29,7 @@ pack = "v11b-is-it-so"
 code = "of"
 kind = "test_question"
 scenario = "../scenarios/talk/v11b-gowry.toml"
-arms = ["positive"]
+arms = ["positive", "land"]
 repeat = 2
 
 [[run]]
@@ -32,7 +37,7 @@ pack = "v11b-is-it-so"
 code = "of"
 kind = "test_question"
 scenario = "../scenarios/talk/v11b-miriel.toml"
-arms = ["positive"]
+arms = ["positive", "land"]
 repeat = 2
 
 [[run]]
@@ -40,7 +45,7 @@ pack = "v11b-is-it-so"
 code = "of"
 kind = "test_question"
 scenario = "../scenarios/talk/v11b-blaidd.toml"
-arms = ["positive"]
+arms = ["positive", "land"]
 repeat = 2
 
 [[run]]
@@ -48,7 +53,7 @@ pack = "v11b-is-it-so"
 code = "of"
 kind = "test_question"
 scenario = "../scenarios/talk/v11b-kale.toml"
-arms = ["positive"]
+arms = ["positive", "land"]
 repeat = 2
 
 [[run]]
@@ -56,7 +61,7 @@ pack = "v11b-is-it-so"
 code = "of"
 kind = "test_question"
 scenario = "../scenarios/talk/v11b-corhyn.toml"
-arms = ["positive"]
+arms = ["positive", "land"]
 repeat = 2
 
 [[run]]
@@ -64,7 +69,7 @@ pack = "v11b-is-it-so"
 code = "of"
 kind = "test_question"
 scenario = "../scenarios/talk/v11b-jar-bairn.toml"
-arms = ["positive"]
+arms = ["positive", "land"]
 repeat = 2
 
 [[run]]
@@ -72,7 +77,7 @@ pack = "v11b-is-it-so"
 code = "of"
 kind = "test_question"
 scenario = "../scenarios/talk/v11b-boc.toml"
-arms = ["positive"]
+arms = ["positive", "land"]
 repeat = 2
 
 [[run]]
@@ -80,5 +85,5 @@ pack = "v11b-is-it-so"
 code = "of"
 kind = "test_question"
 scenario = "../scenarios/talk/v11b-roderika.toml"
-arms = ["positive"]
+arms = ["positive", "land"]
 repeat = 2
