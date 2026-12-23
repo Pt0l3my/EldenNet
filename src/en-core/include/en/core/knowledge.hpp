@@ -83,6 +83,11 @@ struct CatalogueFlag {
   bool core = false;
   std::vector<std::string> match;  // boss aliases: the words that offer slew:<boss> (MEM §2.5)
   std::vector<std::size_t> proved_by;  // the later steps, by their place in `flags`, that this one came before
+  // A step the game marks by no flag of its own, made of others by their places in `flags`: it has come when all of
+  // `when_set` are set and none of `when_clear` is. It has no id; passed() remembers it as it does any step.
+  std::vector<std::size_t> when_set;
+  std::vector<std::size_t> when_clear;
+  [[nodiscard]] bool made() const noexcept { return !when_set.empty(); }
 };
 
 struct Catalogue {
@@ -95,7 +100,8 @@ struct Catalogue {
   // O209 a record of a check in game, which gates nothing.
   [[nodiscard]] bool verified(std::size_t flag, Realm realm) const noexcept;
   // Whether the realm reads the alias (O209): any alias with an id from research, verified in game or not; one with no
-  // id never; a test alias (`ci:` evidence) in the eval's realm alone.
+  // id never, but one made of others when each of those is read; a test alias (`ci:` evidence) in the eval's realm
+  // alone.
   [[nodiscard]] bool read(std::size_t flag, Realm realm) const noexcept;
 };
 
@@ -787,6 +793,10 @@ class Knowledge {
  private:
   // Marks as passed the steps a later one proves (CatalogueFlag::proved_by).
   void prove_steps(FlagState& fs) const;
+  // Reads the steps made of other flags (CatalogueFlag::when_set) from those, before prove_steps. Where one of
+  // `when_clear` is set as well, the step came first or never: never when another made step, which this one's flags
+  // rule out, has been seen; else Unknown, as nobody saw the order.
+  void make_steps(FlagState& fs) const;
   friend struct KnowledgeBuilder;
   friend struct KnowledgeUnits;
   void list_book();  // build's last step: book_texts_

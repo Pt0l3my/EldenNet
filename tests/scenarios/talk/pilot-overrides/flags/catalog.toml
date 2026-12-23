@@ -101,6 +101,15 @@ evidence = ["ci:pilot"]
 spoiler = 2
 
 [[flag]]
+alias = "story.frenzy"
+id = 990210
+kind = "outcome"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+
+[[flag]]
 alias = "runes.ge1"
 id = 990010
 kind = "state"
@@ -1692,7 +1701,8 @@ spoiler = 3
 
 [[flag]]
 alias = "melina.forsaken"
-id = 990165
+when_set = ["story.frenzy"]
+when_clear = ["story.erdtree_burned"]
 kind = "state"
 ng = "unknown"
 verified = true
@@ -1701,7 +1711,8 @@ spoiler = 3
 
 [[flag]]
 alias = "melina.burnt"
-id = 990166
+when_set = ["story.erdtree_burned"]
+when_clear = ["story.frenzy"]
 kind = "state"
 ng = "unknown"
 verified = true

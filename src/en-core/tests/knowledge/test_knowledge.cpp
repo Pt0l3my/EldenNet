@@ -366,6 +366,16 @@ TEST_CASE("the predicates' load errors: an unknown alias, a number, knows(), W1,
     CHECK(errors.size() == 1);
     CHECK(has_part(errors, ".proved_by: each is another flag, both of the kind state"));
   }
+  // A step made of others: of flags with numbers of their own, itself a state, and with no number beside them.
+  for (const char* of : {"no.such_flag", "melina.burnt", "melina.forsaken"}) {
+    CAPTURE(of);
+    CHECK(has_part(build_errors("flags/catalog.toml", "when_set = [\"story.erdtree_burned\"]", "when_set = [\"" + std::string(of) + "\"]"),
+                   ".when_set: each is a flag of the catalogue with a number of its own"));
+  }
+  CHECK(has_part(build_errors("flags/catalog.toml", "when_set = [\"story.erdtree_burned\"]", "id = 5\nwhen_set = [\"story.erdtree_burned\"]"),
+                 ": needs an id, or a block and its offset, or the flags it is made of"));
+  CHECK(has_part(build_errors("flags/catalog.toml", "when_set = [\"story.erdtree_burned\"]", "# none"),
+                 ".when_set: a flag made of others is of the kind state"));
   CHECK(has_part(build_errors("flags/catalog.toml", "verified = false\nspoiler = 1\nmatch = [\"godrick\", \"grafted\"]",
                               "verified = true\nspoiler = 1\nmatch = [\"godrick\", \"grafted\"]"),
                  "flag[0].verified: needs its evidence"));
