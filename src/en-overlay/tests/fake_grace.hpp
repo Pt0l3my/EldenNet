@@ -5,9 +5,9 @@
 // "pointer"; 0.2.140's 1.20, open_page, D375, behind its cap "open-page"), with the calls en-overlay makes answered as GraceUI 0.2.126 answers them (eldennet-changes §14 to
 // §50, §94; §108's publish before register_pages, GRACEUI_NOT_YET; not 1.6's uploaded files, D226, since EldenNet's
 // space has no file command, nor 1.8's on_present, D259, which EldenNet does not opt in to: set_on_present is counted
-// and refused; 1.10's pad_keyboard, D276, 1.11's set_hotkey_enabled, D280, and 0.2.83's 1.12, a map's tiles, D298,
-// are left empty, as EldenNet calls none of them yet, nor 0.2.87's 1.13, page keys, D306, since EldenNet registers no
-// map key; 0.2.100's 1.14, a mod's lines in GraceUI's log, D323, is answered behind its cap "log", every line kept, as
+// and refused; 1.10's pad_keyboard, D276, and 1.11's set_hotkey_enabled, D280, are left empty, as EldenNet calls none of
+// them yet, nor 0.2.87's 1.13, page keys, D306, since EldenNet registers no map key; 0.2.83's 1.12, a map's tiles, D298,
+// is answered behind its cap "tiles"; 0.2.100's 1.14, a mod's lines in GraceUI's log, D323, is answered behind its cap "log", every line kept, as
 // GraceUI's mock keeps them; 0.2.126's 1.15, set_panel_bounds, D350, behind its cap "panel-bounds") and checked as
 // GraceUI checks them:
 // connect's answers, notices under keys (replaced in place, withdrawn by an empty text, at most four, a duration
@@ -179,6 +179,14 @@ struct Grace {
   std::uint32_t answers_late = 0;                    // refused for a reply past its deadline
   std::map<std::uint64_t, std::uint64_t> deadlines;  // by reply: a command polled and not answered yet, until when
   std::vector<std::string> slow_commands;            // the page data's (protocol 1.6, D216)
+  // The views' requests for a map's tiles (ABI 1.12, D298): those not answered yet and until when, and the answers.
+  struct Tile {
+    std::uint32_t status = 0;  // GRACEUI_TILE_*
+    std::string bytes;
+  };
+  std::map<std::uint64_t, std::uint64_t> tiles_waiting;
+  std::map<std::uint64_t, Tile> tiles;
+  std::uint32_t tiles_refused = 0, tiles_late = 0;
   bool render_dead = false;                          // the overlay turned itself off mid-session (go_inactive)
   std::deque<std::string> frames;  // the protocol events' frames, in the order of their events
   std::uint64_t next_reply = 100;
@@ -238,6 +246,9 @@ struct Grace {
   void watch(const std::string& topic);
   void unwatch(const std::string& topic);
   std::uint64_t command(const std::string& name, const std::string& args_json);
+  // A view's request for a tile of the space's map `map` at its revision `rev`; its reply handle.
+  std::uint64_t tile(const std::string& map, std::uint64_t rev, std::uint32_t level, std::uint32_t x, std::uint32_t y,
+                     const std::string& kind = "image");
   // The published frames of `topic`, parsed, oldest first.
   std::vector<std::string> published_of(const std::string& topic) const;
   std::uint64_t panel_of(const std::string& owner_hint = {}) const;  // the only panel made, or 0

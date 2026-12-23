@@ -86,6 +86,18 @@ if(TARGET eldennet AND TARGET eldennet-launcher AND TARGET eldennet-engine)
   endif()
 endif()
 
+# The devkit's reader (proposal 0013 §13): its process as the DLL runs it, by itself on both toolchains; and Tools ›
+# Devkit through the DLL with no game, over a graceui.dll of the tests' own (src/eldennet/tests/fake_graceui_dll.cpp).
+if(TARGET eldennet_reader_check AND TARGET eldennet-devkit-child)
+  list(APPEND _en_have reader_check devkit_child)
+  list(APPEND _en_set --set reader_check=$<TARGET_FILE:eldennet_reader_check>
+    --set devkit_child=$<TARGET_FILE:eldennet-devkit-child>)
+endif()
+if(TARGET eldennet_fake_graceui)
+  list(APPEND _en_have fake_graceui)
+  list(APPEND _en_set --set fake_graceui=$<TARGET_FILE:eldennet_fake_graceui>)
+endif()
+
 # GraceUI with EldenNet (part 12): the GraceUI folder of a test build of GraceUI (GRACEUI_TEST_EXPORTS), built from
 # GraceUI's own repository as its BUILD.md says, which lays it out beside bin/ (graceui.dll, LICENSE.txt, NOTICE.txt
 # and the graceui.toml listing them; GraceUI D165). A case installs that folder as it is in the fake game's folder;

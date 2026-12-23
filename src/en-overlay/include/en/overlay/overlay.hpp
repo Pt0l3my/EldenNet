@@ -16,6 +16,7 @@
 #include <cstdint>
 #include <memory>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -211,6 +212,9 @@ class Overlay {
   // GraceUI with its reply handle, once: step does it every wake, and the DLL once it has made a request, so that an
   // answer is not held until the next wake. Its count; nothing once GraceUI has gone.
   std::uint32_t answer_later(Space& space);
+  // The answer to a map's tile the space put off (Space::tile), once: its pixels as GraceUI takes them (D297, an image
+  // tile's), or none. Whether GraceUI took it: past its ten seconds it does not, and the view asks again.
+  bool answer_tile(std::uint64_t reply, std::span<const std::uint8_t> pixels) noexcept;
   // The overlay's own code faulted (ffi_guard tripped): the box's input given back at once.
   void fault() noexcept;
   // The journey's pictures (S14.3.e; WHY§1129; GraceUI D369, ABI 1.17): whether GraceUI offers them (its "pictures"

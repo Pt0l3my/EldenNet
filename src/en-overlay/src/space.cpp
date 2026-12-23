@@ -1782,7 +1782,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 34> kStates = {
+constexpr std::array<std::string_view, 37> kStates = {
     "settings",
     "status",
     "errors",
@@ -1816,7 +1816,10 @@ constexpr std::array<std::string_view, 34> kStates = {
     kPerformanceTopic,
     kTracesTopic,
     kPayloadsTopic,
-    kSavedTopic};
+    kSavedTopic,
+    kDevkitTopic,
+    kDevkitTexts,
+    kDevkitMap};
 
 std::string frame_topic(std::string_view frame) {
   const json f = json::parse(frame, nullptr, false);
@@ -2692,6 +2695,7 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       return answer(id, "", "");
     }
     if (Workshop::owns_command(name)) return workshop_command(id, args);
+    if (name.rfind("devkit.", 0) == 0) return devkit_command(id, name, args, facts);
     if (types_owns_command(name)) {  // Characters › NPC types': answered now, its change the DLL's as a setting's is
       TypesResult made = types_command(name, args, facts.types);
       if (!made.error.empty()) {
@@ -2914,6 +2918,15 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kPerformanceTopic) return performance_body(facts);
   if (topic == kTracesTopic) return traces_body(facts);
   if (topic == kSavedTopic) return facts.saved != nullptr ? saved_body(*facts.saved) : json::object();
+  if (topic == kDevkitTopic) {
+    return facts.devkit != nullptr && workshop_on() ? devkit_body(*facts.devkit, devkit_agreed_) : json::object();
+  }
+  if (topic == kDevkitTexts) {
+    return facts.devkit != nullptr && workshop_on() ? devkit_texts_body(*facts.devkit, devkit_agreed_) : json::object();
+  }
+  if (topic == kDevkitMap) {
+    return facts.devkit != nullptr && workshop_on() ? devkit_map_body(*facts.devkit, devkit_agreed_) : json::object();
+  }
   if (topic == kDocsList) return docs_list_body();
   if (topic.rfind(std::string(kDocsFamily) + "/", 0) == 0) {
     return docs_body(topic.substr(kDocsFamily.size() + 1), facts);
@@ -3049,6 +3062,82 @@ std::string Space::workshop_command(const json& id, const json& args) {
   }
   recording_requests_.push_back(RecordingRequest{on->get<bool>()});
   note.key = on->get<bool>() ? "on" : "off";
+  note.result = "ok";
+  return answer(id, "", "");
+}
+
+// ---- Tools › Game map (devkit.hpp).
+
+std::uint32_t Space::devkit_map_of(const SpaceFacts& facts, std::size_t sheet) const {
+  return facts.devkit != nullptr && devkit_allowed() ? devkit_shows(*facts.devkit, static_cast<DevkitSheet>(sheet)) : 0;
+}
+
+void Space::collect_devkit_maps(const SpaceFacts& facts, std::vector<std::string>& frames) {
+  for (std::size_t i = 0; i < kDevkitSheets.size(); ++i) {
+    DevkitRevision& r = devkit_revisions_[i];
+    const std::uint32_t of = devkit_map_of(facts, i);
+    const bool changed = of != r.of;
+    if (changed) {
+      r.of = of;
+      ++r.rev;
+    }
+    if (r.rev == 0) continue;  // nothing of the map was ever there
+    Topic& t = topics_[std::string(kDevkitSheets[i])];
+    const bool due = watching(kDevkitSheets[i]) ? changed || t.fresh : changed && t.rev != 0;
+    if (!due) continue;
+    t.fresh = false;
+    ++t.rev;
+    frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + std::string(kDevkitSheets[i]) +
+                     R"(","rev":)" + std::to_string(t.rev) + R"(,"body":{"rev":)" + std::to_string(r.rev) + "}}");
+  }
+}
+
+Space::TileGiven Space::tile(std::string_view frame, const SpaceFacts& facts, std::uint64_t reply) {
+  const json f = json::parse(frame, nullptr, false);
+  const auto tile = devkit_tile(f);
+  if (!tile) return TileGiven::None;
+  const auto sheet = static_cast<std::size_t>(tile->sheet);
+  const DevkitRevision& r = devkit_revisions_[sheet];
+  const auto rev = f.find("rev");
+  if (rev == f.end() || !rev->is_number_unsigned() || rev->get<std::uint64_t>() != r.rev) return TileGiven::Stale;
+  if (r.of == 0) return TileGiven::None;
+  if (devkit_map_of(facts, sheet) != r.of) return TileGiven::Stale;  // the next revision is on its way
+  devkit_tiles_.push_back({reply, *tile});
+  return TileGiven::Later;
+}
+
+// Tools › Devkit's and Game texts' (devkit.hpp): the agreement to Safe use, which either page's switch gives and takes
+// back, and, refused without it, a check of the game's files and the text to show. None of them is there in the game, nor
+// while Developer views are off. Sensitive (D221): GraceUI refuses them from a paired device. The log has the command and
+// how it went, never the table or the number.
+std::string Space::devkit_command(const json& id, std::string_view name, const json& args, const SpaceFacts& facts) {
+  SpaceNote& note = notes_.back();
+  const auto refuse = [&](std::string_view error, std::string_view detail) {
+    note.result = error;
+    return answer(id, error, detail);
+  };
+  if (facts.devkit == nullptr) return refuse("not_now", "Close the game first: the devkit works while it is closed.");
+  if (!workshop_on()) return refuse("not_now", "Turn on Developer views in Settings › Developer first.");
+  if (name == kDevkitAgree) {
+    const auto on = args.is_object() ? args.find("on") : args.end();
+    if (!args.is_object() || on == args.end() || !on->is_boolean()) return refuse("invalid_value", "");
+    devkit_agreed_ = on->get<bool>();
+    if (!devkit_agreed_) {
+      devkit_check_ = false;
+      devkit_ask_.reset();
+    }
+    note.key = devkit_agreed_ ? "on" : "off";
+  } else if (!devkit_agreed_) {
+    return refuse("not_now", "Read Safe use on this page first, and agree to it at the top.");
+  } else if (name == kDevkitCheck) {
+    devkit_check_ = true;
+  } else if (name == kDevkitTable || name == kDevkitText || name == kDevkitBefore || name == kDevkitAfter) {
+    const DevkitAsked asked = devkit_ask(name, args, facts.devkit->texts);
+    if (!asked.ask) return refuse(asked.error, asked.words);
+    devkit_ask_ = asked.ask;
+  } else {
+    return refuse("unknown_command", "");
+  }
   note.result = "ok";
   return answer(id, "", "");
 }
@@ -3355,6 +3444,7 @@ void Space::collect(const SpaceFacts& facts, std::uint64_t now_ms, std::vector<s
     frames.push_back(R"({"v":1,"t":"state","space":"eldennet","topic":")" + topic + R"(","rev":)" +
                      std::to_string(t.rev) + R"(,"body":)" + t.last + "}");
   }
+  collect_devkit_maps(facts, frames);
   collect_docs(facts, now_ms, frames);
   collect_workshop(facts, now_ms, frames);
   collect_payloads(facts, now_ms, frames);

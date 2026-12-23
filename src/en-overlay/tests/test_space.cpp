@@ -21,6 +21,7 @@
 #include "memory_fixture.hpp"
 #include "saved_fixture.hpp"
 #include "content_fixture.hpp"
+#include "devkit_fixture.hpp"
 #include "en/overlay/docs.hpp"
 #include "en/overlay/space.hpp"
 #include "graceui.h"
@@ -360,6 +361,8 @@ SpaceFacts facts_of(std::string_view state) {
     f.payloads = en::overlay::test::payloads_fixture("title");
     f.memory = en::overlay::test::saved_memory_fixture();
     f.saved = &en::overlay::test::saved_fixture();
+    static const en::overlay::DevkitFacts devkit = en::overlay::test::devkit_fixture();
+    f.devkit = &devkit;  // Tools › Devkit (devkit_fixture.hpp)
     return f;
   }
   SpaceFacts f = state == "starting" ? starting()
@@ -3241,7 +3244,15 @@ json fixture_topics(const char* state) {
   topics["logs"] = s.log_rows();
   if (at == kClosed) {
     topics[std::string(en::overlay::kSavedTopic)] = s.body(en::overlay::kSavedTopic, f);
-    // Its own pages' topics alone; each that is not a family's has a body, or a page would stand empty.
+    // Tools › Devkit: Developer views on and Safe use agreed to, and the self-test's answer.
+    s.set_value("debug.panel", true);
+    (void)s.command(cmd({{"on", true}}, en::overlay::kDevkitAgree), f);
+    for (const std::string_view topic :
+         {en::overlay::kDevkitTopic, en::overlay::kDevkitTexts, en::overlay::kDevkitMap}) {
+      topics[std::string(topic)] = s.body(topic, f);
+    }
+    // Its own pages' topics alone; each that is not a family's has a body, or a page would stand empty. The revisions of
+    // the game's maps are left out: a preview has no reader to draw their tiles, and without one no tile is asked for.
     std::set<std::string> declared;
     const json pages = json::parse(en::overlay::off_game_pages());
     for (const json& t : pages["topics"]) declared.insert(t["id"].get<std::string>());

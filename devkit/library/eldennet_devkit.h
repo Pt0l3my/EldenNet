@@ -2,7 +2,7 @@
  * player's PC and for nothing else (EldenNet O75 and O79; DataPiler DP39 and its design 0003).
  *
  *   It hands over what a reader made of a file: a text by its table and its number, the numbers of what stands in a
- *   map, a map tile's pixels, or how high the ground lies. It never hands over a file, takes no path within the
+ *   map, a map tile's pixels, how high the ground lies, or a great fight's numbers. It never hands over a file, takes no path within the
  *   archives and lists none. What it hands over is the game's: it is for the player's own PC, and the caller's own rules
  *   keep it there.
  *   It reads the player's install alone and changes nothing. The archives' keys are found in the player's own
@@ -20,7 +20,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 8u
+#define EN_DK_ABI 9u
 
 #ifdef __cplusplus
 extern "C" {
@@ -198,6 +198,44 @@ typedef struct en_dk_cave {
   en_dk_pieces pieces;
 } en_dk_cave;
 
+/* A number of one of the great fights, out of a map's event script (DataPiler DP43). Nothing else that a script does is
+ * handed over. */
+enum {
+  EN_DK_FIGHT_BAR = 1, /* an event shows a health bar for `entity`; `number` is the number of the name on it */
+  EN_DK_FIGHT_FALL = 2 /* an event settles that `entity` is dead, and sets the flag `number`, or none when it is 0 */
+};
+typedef struct en_dk_fight {
+  uint32_t what;   /* EN_DK_FIGHT_ */
+  uint32_t kind;   /* the game's own number for the step that says it, 0 when `number` is */
+  uint32_t event;  /* the event it stands in: one of the map's, or one that every map shares */
+  uint32_t entity;
+  uint32_t number;
+  uint32_t after;  /* a fall: 1 when the flag is set after the step that settles the death */
+} en_dk_fight;
+
+typedef struct en_dk_fight_count {
+  uint32_t version;
+  uint32_t events, steps; /* in the file */
+  uint32_t amiss;         /* places where one thing doesn't begin where the last one ended: 0 bears the form out */
+  uint32_t shared;        /* EN_DK_OK when the events that every map shares could be read, or why not */
+  uint32_t shared_amiss;
+  uint32_t given;         /* handed over */
+  uint32_t runs;          /* events gone through, one for each start */
+  uint32_t lost;          /* starts of an event that stands nowhere */
+  uint32_t short_of;      /* steps that want more numbers than their event was handed */
+  uint32_t odd;           /* steps of a kind known here, with numbers that aren't laid out as that kind's */
+  uint32_t nameless;      /* bars without a character's number or a name's */
+  uint32_t hidden;        /* steps that take a bar away */
+  uint32_t falls;         /* steps that settle a death */
+  uint32_t cut_short;     /* 1 when events start each other without an end */
+  uint32_t header[16];    /* of a file this reader doesn't know, the header's numbers, which show how it is laid out */
+} en_dk_fight_count;
+
+/* `fight` is valid for this call alone. Answer 0 to go on, anything else to stop. */
+typedef int32_t (*en_dk_take_fight)(void* context, const en_dk_fight* fight);
+
+enum { EN_DK_NO_MAP = 0x7fffffff };
+
 #ifndef EN_DK_API
 #define EN_DK_API
 #endif
@@ -263,6 +301,14 @@ EN_DK_API int32_t en_dk_heights(en_dk_game* game, uint32_t sheet, uint32_t level
  * reached on foot from where the map's characters stand. `room` is how many `cells` holds; with too little nothing is
  * written, and the answer is EN_DK_TOO_LARGE with their number in `cave`. */
 EN_DK_API int32_t en_dk_cave_floor(en_dk_game* game, uint32_t map, en_dk_cell* cells, uint32_t room, en_dk_cave* cave);
+
+/* Hands over the great fights' numbers of one map's event script, each once: `map` is its four numbers written as one, or
+ * EN_DK_NO_MAP for the script that belongs to none. A map without a script answers EN_DK_NOT_FOUND. Which steps set a
+ * flag is a lead, so any that looks like one is handed over with its kind: they are borne out when the flags of most
+ * falls hold the character's own number, and a caller drops the kinds that never do. The events that every map shares
+ * are read at the first call and kept. `count` as above. */
+EN_DK_API int32_t en_dk_fights(en_dk_game* game, uint32_t map, en_dk_take_fight take, void* context,
+                               en_dk_fight_count* count);
 
 #ifdef __cplusplus
 }
