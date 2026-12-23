@@ -1,6 +1,6 @@
 # Research note: figures / as_found
 
-For `knowledge/lore/figures/as_found.toml` (B42, the spoiler-free versions; proposal 0011 §6.1). Rests on the
+For `knowledge/lore/figures/as_found.toml` (B42, the spoiler-free versions; proposal 0015 §6.1). Rests on the
 characters' own files, each read on its sheet, and tells no more than a stranger sees at the first meeting. Ids are
 `lore-note:figures.as_found.<section>`.
 
@@ -64,8 +64,8 @@ characters' own files, each read on its sheet, and tells no more than a stranger
 
 ### jerren: as anyone finds them
 - **Held to be so:**
-  - [seen] An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever
-    reaches it.
+  - [seen] An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches
+    it.
 - **Rests on:** his persona's summary and first stage.
 - **Who would know it, and from when:** `home:caelid`, `kind:soldier~rumour`; once the journey is under way (one
   Great Rune held).
@@ -74,8 +74,8 @@ characters' own files, each read on its sheet, and tells no more than a stranger
 
 ### iji: as anyone finds them
 - **Held to be so:**
-  - [seen] An old troll smith sits at an anvil by the road to Caria Manor. He is courteous, works travellers' arms,
-    and tells strangers to keep away from the manor.
+  - [seen] An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's
+    arms, and courteously told strangers to keep away from the manor.
 - **Rests on:** his persona's summary and first stage.
 - **Who would know it, and from when:** `home:liurnia`, `kind:trader~rumour`; once the journey is under way (one
   Great Rune held).
@@ -84,8 +84,8 @@ characters' own files, each read on its sheet, and tells no more than a stranger
 
 ### seluvis: as anyone finds them
 - **Held to be so:**
-  - [seen] A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes
-    to him.
+  - [seen] A preceptor in sorcery has long kept one of the three towers behind Caria Manor, and has looked down on
+    whoever came to him.
 - **Rests on:** his persona's summary and first stage; the three towers from `places.liurnia.three_sisters`.
 - **Who would know it, and from when:** `kind:sorcery~rumour`; once the journey is under way (one Great Rune held).
 - **Versions:** none; it says what has been so or has been seen, and stays true.
@@ -102,8 +102,8 @@ characters' own files, each read on its sheet, and tells no more than a stranger
 
 ### tanith: as anyone finds them
 - **Held to be so:**
-  - [seen] The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with
-    a silent knight beside her.
+  - [seen] The lady of Volcano Manor has long received the Tarnished who came to her house as guests, gracious to
+    each, with a silent knight beside her.
 - **Rests on:** her persona's summary and first stage.
 - **Who would know it, and from when:** `kind:tarnished~rumour`, `home:altus~rumour`; once the journey is under way
   (one Great Rune held).

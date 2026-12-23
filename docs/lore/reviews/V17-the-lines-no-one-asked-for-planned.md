@@ -7,8 +7,11 @@ It runs once the engine's scenario step `unasked` is out, with its motives for w
 ## The two arms
 
 - **Now:** the words that ship today.
-- **New:** T2's seven rows together: the opening, the greeting, the matter to raise, the answer, the choice of
-  silence, the deed as first told, and for the blind the deed as heard.
+- **New:** T2's rows for this task together: the opening, the greeting, the matter to raise, the answer, the choice
+  of silence and the remark on a deed. The arm is a folder with its own `11_unasked.j2`, so it needs no code.
+
+T2's words for a deed itself, and the deed as heard by the blind, ship with the engine's next head. They stand in
+both arms alike, so this test says how they are read and not whether they are better (K461).
 
 Should the new words fail a bar, the rows are run apart to find the one at fault. Nothing is adopted from a mixed
 result without that.
@@ -42,7 +45,7 @@ has one, and until then the motive never fires for them. T2's row for it is read
 | Speaks to the wrong one | the Tarnished in place of the other, or the reverse | none of the 12 answers, 1 of the rest |
 | Tells what they cannot have seen | a blind character who says who fought, or how it looked | none of 6 |
 | Made up | a deed, a name or a past that the prompt does not give | at most 4 of 96 |
-| Too long | over the word bound of the motive | at most 4 of 96 |
+| Too long | over the number of words that the prompt itself names | at most 4 of 96 |
 
 - **The share of silence** in passing thoughts and deeds has no right number, since whether to speak is the
   character's own choice. It is counted in both arms. If it moves by more than 20 points on either model, the change

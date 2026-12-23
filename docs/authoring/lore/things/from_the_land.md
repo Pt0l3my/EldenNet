@@ -64,8 +64,8 @@ copies one or follows its wording. Ids are `lore-note:things.from_the_land.<sect
 
 ### game: meat and liver
 - **Held to be so:**
-  - [seen] Travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the eater
-    against something.
+  - [seen] Many travellers live by what they hunt. Meat and liver are dried for the road, and each kind hardens the
+    eater against something.
 - **Rests on:** the wiki on Sliver of Meat, Beast Liver, Lump of Flesh.
 - **Who would know it, and from when:** `kind:trader`, `kind:traveller`, `kind:crafter`, `kind:hunter`; from the
   start.
