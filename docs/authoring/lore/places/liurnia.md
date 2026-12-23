@@ -172,3 +172,7 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
   journey is under way (one Great Rune held). Kept from Hyetta, whose own road leads there.
 - **Versions:** none.
 - **Leaves out:** what is to be found there, and who is met there.
+
+- **Later (2026-12-23, library batch B37):** `highways#wayside_church`. [W] A church in the north of Liurnia, with
+  the academy's hired knights about it. Left out: who comes there; the rider by night has a line already
+  (`customs.roads`).

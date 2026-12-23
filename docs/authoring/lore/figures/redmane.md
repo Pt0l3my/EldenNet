@@ -44,3 +44,7 @@ For `knowledge/lore/figures/redmane.toml` (B10). Rests on the primer's `history.
   level 1 (`figures.golden_lineage.malenia`). What stays level 3 is what she is to the rot and where she lies.
 - The `radahn` section's "the whole land by rumour" is wider than the entry's audience, which is the rot country as
   fact and warriors, far travellers and the learned as hearsay. The entry is the one that holds.
+
+- **Later (2026-12-22, V11):** `general` says plainly that he lives, by his flag, until his fall. After it, whoever
+  has not heard falls back on the open words. V11's replies had taken a false word of his death for true in 6 of 8.
+  The entry now carries `about`, so Radahn isn't given it.
