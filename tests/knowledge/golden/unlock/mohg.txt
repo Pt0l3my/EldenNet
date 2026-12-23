@@ -12,6 +12,9 @@ known topic rumour s0 text lore.beasts.the_dead.risen
     stir.
 known topic rumour s0 text lore.beasts.the_dead.risen#shades
     Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic rumour s0 text lore.customs.faith.saint_trina
+    Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on
+    little else.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -58,7 +61,7 @@ known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
-    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+    Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.golden_order.order#scorn
@@ -82,6 +85,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 
 == mohg @ after_godrick
 = as @ fresh
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
@@ -90,6 +95,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 
 == mohg @ after_mohg
 = as @ fresh
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
@@ -98,6 +105,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 
 == mohg @ after_morgott
 = as @ fresh
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
@@ -106,6 +115,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 
 == mohg @ after_radahn
 = as @ fresh
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
@@ -114,6 +125,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 
 == mohg @ after_rykard
 = as @ fresh
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
@@ -123,6 +136,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 == mohg @ ashen
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
@@ -133,6 +148,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 
 == mohg @ capital_reached
 = as @ fresh
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
@@ -142,6 +159,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 == mohg @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
@@ -152,6 +171,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 
 == mohg @ festival
 = as @ fresh
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school
@@ -163,6 +184,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 
 == mohg @ two_runes
 = as @ fresh
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
 + known topic rumour s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 + known topic rumour s1 text lore.powers.golden_order.order#school

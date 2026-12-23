@@ -16,8 +16,8 @@ src     = ["lore-note:peoples.demi_humans.packs"]
 content = "base"
 drafted = "assisted"
 review  = "I1-the-first-inside-texts"
-text    = "Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller."
-inside  = "You are a demi-human: small and tailed, of a folk that lives in packs in caves and woods. Most of them will set on a traveller."
+text    = "Demi-humans are small folk who live in packs in caves and woods. Most will set on a traveller."
+inside  = "You are a demi-human: small, and of a folk that lives in packs in caves and woods. Most of them will set on a traveller."
 
   [[entry.part]]
   id      = "chiefs"

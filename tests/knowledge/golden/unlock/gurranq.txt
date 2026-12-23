@@ -7,6 +7,15 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == gurranq @ fresh
+known topic fact s0 text lore.beasts.horrors.basilisks
+    Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays
+    in it.
+known topic fact s0 text lore.beasts.horrors.deathbirds
+    On some nights a Deathbird walks the lonely places, a huge, wasted bird with a long iron rod in its grip. By day it
+    is gone.
+known topic fact s0 text lore.beasts.horrors.tree_serpents
+    Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
+    sores.
 known topic fact s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
@@ -19,6 +28,12 @@ known topic fact s0 text lore.customs.burial.rites#catacombs
     lie still.
 known topic fact s0 text lore.customs.burial.rites#unrest
     Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.burial.rites#watchdogs
+    The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
+    them.
+known topic fact s0 text lore.customs.burial.rites#heroes
+    Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
+    comes in.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#priests
@@ -58,7 +73,7 @@ known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
-    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+    Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -96,6 +111,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s1 text lore.places.dragonbarrow.heights#mother
@@ -113,6 +130,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who hunt the dead seek out Deathroot wherever it is found.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -130,12 +151,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -157,6 +183,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s1 text lore.places.dragonbarrow.heights#mother
@@ -179,6 +207,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -196,6 +228,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -204,6 +239,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -229,6 +266,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s1 text lore.places.dragonbarrow.heights#mother
@@ -251,6 +290,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -268,6 +311,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -276,6 +322,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -297,6 +345,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s1 text lore.places.dragonbarrow.heights#mother
@@ -319,6 +369,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -336,6 +390,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -344,6 +401,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -365,6 +424,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s1 text lore.places.dragonbarrow.heights#mother
@@ -387,6 +448,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -404,12 +469,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -432,6 +502,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s1 text lore.places.dragonbarrow.heights#mother
@@ -458,6 +530,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -475,6 +551,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -483,6 +562,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -508,6 +589,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s1 text lore.places.dragonbarrow.heights#mother
@@ -530,6 +613,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -547,12 +634,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -575,6 +667,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s1 text lore.places.dragonbarrow.heights#mother
@@ -601,6 +695,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -618,6 +716,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -626,6 +727,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -649,6 +752,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s1 text lore.places.dragonbarrow.heights#mother
@@ -666,6 +771,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who hunt the dead seek out Deathroot wherever it is found.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -683,6 +792,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -691,6 +803,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     his battle there.
 + known topic rumour s2 v0 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -713,6 +827,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.places.dragonbarrow.heights
     Dragonbarrow is the high country in the north of Caelid, where dragons gather.
 + known topic fact s1 text lore.places.dragonbarrow.heights#mother
@@ -730,6 +846,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who hunt the dead seek out Deathroot wherever it is found.
 + known topic fact s1 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.places.caelid.swamp
     The Swamp of Aeonia lies at the heart of Caelid: a wide mire of rot, where the sickness is at its worst.
 + known topic rumour s1 text lore.places.caelid.swamp#sages
@@ -747,12 +867,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena

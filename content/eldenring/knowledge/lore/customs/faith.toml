@@ -21,3 +21,43 @@ text    = "Churches of the Erdtree's faith stand along the roads in every provin
   id      = "priests"
   topics  = ["priest", "clergy", "preacher"]
   text    = "Most churches have no priest now, and stand open to whoever passes."
+
+# B40: the saint, as hearsay has it. Who the saint is besides is level 3, and is told by no line.
+[[entry]]
+id      = "lore.customs.faith.saint_trina"
+audience = ["kind:learned~rumour", "kind:faithful~rumour", "kind:traveller~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["saint trina", "st trina", "trina"]
+src     = ["lore-note:customs.faith.saint_trina"]
+lexicon = ["Saint", "Trina"]
+content = "base"
+drafted = "assisted"
+review  = "B40-what-a-newcomer-asks"
+text    = "Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on little else."
+
+# B41: the pipers of the capital, once the Tarnished has come there. What stands under the wrappings nobody says.
+[[entry]]
+id      = "lore.customs.faith.oracle_envoys"
+audience = ["home:leyndell", "kind:learned~rumour"]
+when    = ["runes >= 2 && reached('leyndell')"]
+spoiler = 2
+topics  = ["oracle envoy", "envoys", "pipers", "trumpets", "horn players", "wrapped heads"]
+src     = ["lore-note:customs.faith.oracle_envoys"]
+content = "base"
+drafted = "assisted"
+review  = "B41-people-powers-and-old-days"
+text    = "Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new god, or a new age, is near."
+
+# B42: what is generally known of it, without the spoiler (0011 §6.1).
+[[entry]]
+id      = "lore.customs.faith.pipers"
+audience = ["kind:learned~rumour", "kind:faithful~rumour"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["pipers", "sign of a new age", "new god", "oracle envoy"]
+src     = ["lore-note:customs.faith.pipers"]
+content = "base"
+drafted = "assisted"
+review  = "B42-without-the-spoiler"
+text    = "There is an old saying that pipers will come when a new god, or a new age, is near."

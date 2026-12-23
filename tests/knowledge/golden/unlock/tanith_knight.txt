@@ -68,12 +68,18 @@ known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic fact s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
-    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+    Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -98,6 +104,9 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.things.wayside.golems
+    Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
+    stranger comes close.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
@@ -111,6 +120,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ after_godrick
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -133,11 +145,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == tanith_knight @ after_mohg
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s2 text lore.figures.manor.tanith
     Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
     guard.
@@ -179,11 +196,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == tanith_knight @ after_morgott
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s2 text lore.figures.manor.tanith
     Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
     guard.
@@ -225,11 +247,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == tanith_knight @ after_radahn
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -261,11 +288,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == tanith_knight @ after_rykard
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s2 text lore.figures.manor.tanith
     Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
     guard.
@@ -302,12 +334,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == tanith_knight @ ashen
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s2 text lore.figures.manor.tanith
     Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
     guard.
@@ -351,11 +388,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == tanith_knight @ capital_reached
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -382,12 +424,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == tanith_knight @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s2 text lore.figures.manor.tanith
     Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
     guard.
@@ -431,11 +478,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == tanith_knight @ festival
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -460,6 +512,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -468,6 +522,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ two_runes
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -490,5 +547,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.

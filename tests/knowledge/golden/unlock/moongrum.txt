@@ -9,6 +9,9 @@
 == moongrum @ fresh
 known topic fact s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
+known topic fact s0 text lore.beasts.horrors.star_beasts
+    Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
+    them without a touch.
 known topic fact s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
@@ -68,11 +71,20 @@ known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic fact s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk
     The academy trains sorcerers, and its gates are shut to strangers.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
     Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
     to.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
+    The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
+    at anything.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
@@ -85,7 +97,7 @@ known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
-    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+    Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -121,6 +133,12 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.things.wayside.golems
+    Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
+    stranger comes close.
+known topic fact s0 text lore.things.wayside.lone_towers
+    Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
+    works out the riddle set at the door.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
@@ -134,6 +152,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ after_godrick
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -151,6 +172,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
@@ -160,6 +185,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     horse he rode.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -170,6 +198,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -200,6 +230,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -224,6 +257,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -231,11 +266,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ after_mohg
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -251,6 +291,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -274,6 +318,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
@@ -288,6 +335,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -318,6 +367,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -342,6 +394,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -349,11 +403,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ after_morgott
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -369,6 +428,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -383,6 +446,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     ended him.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
@@ -397,6 +463,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -427,6 +495,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -451,6 +522,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -458,11 +531,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ after_radahn
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -475,6 +553,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -489,6 +571,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     ended him.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
@@ -503,6 +588,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -533,6 +620,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -557,6 +647,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -564,11 +656,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ after_rykard
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -584,6 +681,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -595,6 +696,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     horse he rode.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
@@ -607,6 +711,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -637,6 +743,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -661,6 +770,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -669,11 +780,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == moongrum @ ashen
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -693,6 +809,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -716,6 +836,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
@@ -730,6 +853,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -760,6 +885,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -784,6 +912,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -791,11 +921,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ capital_reached
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -808,6 +943,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -819,6 +958,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     horse he rode.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
@@ -831,6 +973,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -861,6 +1005,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -885,6 +1032,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -893,11 +1042,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == moongrum @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -917,6 +1071,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -940,6 +1098,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
@@ -954,6 +1115,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -984,6 +1147,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1008,6 +1174,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -1015,6 +1183,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ festival
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -1032,6 +1203,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
@@ -1041,6 +1216,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     horse he rode.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -1053,6 +1231,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1083,6 +1263,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1107,6 +1290,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -1118,6 +1303,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1148,6 +1335,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1173,6 +1363,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ two_runes
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -1190,6 +1383,10 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
@@ -1199,6 +1396,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     horse he rode.
 + known topic rumour s1 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -1209,6 +1409,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1239,6 +1441,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1263,6 +1468,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon

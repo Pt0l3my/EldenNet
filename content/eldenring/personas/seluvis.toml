@@ -34,7 +34,7 @@ stirs = ["talk of sorcery",
 
 [public]
 summary = "A sorcerer and preceptor among the Three Sisters, who looks down on his lady's servants."
-appearance = "A haughty sorcerer."         # shorter, for block 2's cap of 120 tokens with P27's role
+appearance = "A man in a wide hat."         # shorter, for block 2's cap of 120 tokens with P27's role
 role = "a preceptor in sorcery, in the service of the lady of the Three Sisters"
 what_they_are = "A sorcerer who holds the title of preceptor, keeping a tower of his own among the Three Sisters, who meets a newcomer with open contempt."
 
@@ -75,6 +75,11 @@ to = "lore.powers.moon_and_stars.stars#moon"
 
 [[belongs.tie]]                     # whom the Fingers choose: his own lady's secret and her road's reveal, kept back as Iji's (P27)
 to     = "lore.powers.fingers.two_fingers#chosen"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]                     # one of their own, never told as of a stranger (B42)
+to     = "lore.figures.as_found.iji"
 when   = ["false"]
 inside = true
 

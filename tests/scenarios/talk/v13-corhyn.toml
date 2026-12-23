@@ -1,0 +1,37 @@
+# corhyn's questions of V13: the queen's house, and the ground they stand on
+# (docs/lore/reviews/V13 on docs/lore), each at a first meeting, a restart before it. The prompt must hold the words
+# asked for (prompt_has), or not hold them (prompt_lacks). The replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v13-corhyn"
+persona = "corhyn"
+overrides = "pilot-overrides"
+mock = "v13-corhyn.mock.toml"
+
+[world]
+param = 81404
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v13_corhyn_late1"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Is Radagon the queen herself?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["wed Rennala, then left her to be Marika's second husband"]

@@ -15,7 +15,7 @@ known topic fact s0 text lore.beasts.bears.bears
 known topic fact s0 text lore.beasts.bears.bears#great
     A few bears grow to a monstrous size, and nothing else in the woods will face one.
 known topic fact s0 text lore.beasts.birds.birds
-    Eagles nest on the sea cliffs and the high crags, and will stoop on a traveller caught on open ground.
+    Eagles perch on the sea cliffs and the high crags, and take wing when anyone comes near.
 known topic fact s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
 known topic fact s0 text lore.beasts.dragons.dragons
@@ -24,8 +24,14 @@ known topic fact s0 text lore.beasts.grazers.herds
     Sheep, deer and boar run wild over the open country, and no one herds them.
 known topic fact s0 text lore.beasts.grazers.herds#wary
     The herds scatter at the sound of a rider, but a boar will turn and charge.
+known topic fact s0 text lore.beasts.horrors.deathbirds
+    On some nights a Deathbird walks the lonely places, a huge, wasted bird with a long iron rod in its grip. By day it
+    is gone.
+known topic fact s0 text lore.beasts.horrors.star_beasts
+    Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
+    them without a touch.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows
-    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
+    Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic fact s0 text lore.beasts.the_dead.risen
@@ -36,8 +42,7 @@ known topic fact s0 text lore.beasts.the_dead.risen#shades
 known topic fact s0 text lore.beasts.vermin.vermin
     Rats as big as dogs run in packs in caves, cellars and catacombs.
 known topic fact s0 text lore.beasts.vermin.vermin#bats
-    Great bats hang in ruins and caves and hunt by night. Some are heard singing after dark, in something like a woman's
-    voice.
+    Great bats hang in ruins and caves and hunt by night. Some are heard singing, in something like a woman's voice.
 known topic fact s0 text lore.beasts.vermin.scarabs
     Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught.
 known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
@@ -51,6 +56,9 @@ known topic fact s0 text lore.customs.burial.rites#catacombs
     lie still.
 known topic fact s0 text lore.customs.burial.rites#unrest
     Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.burial.rites#watchdogs
+    The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
+    them.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#priests
@@ -88,6 +96,15 @@ known topic fact s0 text lore.customs.war.arenas
     A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
 known topic fact s0 text lore.customs.war.arenas#rite
     The fights once held in the great arenas were a rite as much as a contest.
+known topic fact s0 text lore.figures.as_found.bernahl
+    A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of battle to
+    anyone who can pay in runes.
+known topic fact s0 text lore.figures.as_found.kenneth
+    A nobleman of the house of Haight has been seen on a ruin in the east of Limgrave, calling down to passers-by, sure
+    that the land is owed to his house.
+known topic fact s0 text lore.figures.as_found.patches
+    A bald man with a spear and a shield has been met in Murkwater Cave. He robs those who come in, and begs and
+    bargains when he loses.
 known topic fact s0 text lore.figures.golden_lineage.marika
     Marika is the name of the queen who bore the Elden Ring.
 known topic fact s0 text lore.figures.golden_lineage.marika#children
@@ -108,7 +125,7 @@ known topic fact s0 text lore.peoples.commoners.folk
 known topic fact s0 text lore.peoples.commoners.folk#wary
     The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
 known topic fact s0 text lore.peoples.demi_humans.packs
-    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+    Demi-humans are small folk who live in packs in caves and woods. Most will set on a traveller.
 known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
     A demi-human pack follows its biggest: a chief, or in some places a tall queen.
 known topic fact s0 text lore.peoples.demi_humans.packs#dark
@@ -124,11 +141,20 @@ known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic fact s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk
     The academy trains sorcerers, and its gates are shut to strangers.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
     Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
     to.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
+    The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
+    at anything.
 known topic fact s0 text lore.places.limgrave.roads
     One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
@@ -146,11 +172,11 @@ known topic fact s0 text lore.places.limgrave.church#fire
 known topic fact s0 text lore.places.limgrave.river
     A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic fact s0 text lore.places.limgrave.river#waylaid
-    Travellers have been waylaid in a cave on the river, and come out the lighter for it.
+    Travellers have been waylaid in Murkwater Cave, on the river, and come out the lighter for it.
 known topic fact s0 text lore.places.limgrave.shore
     West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
 known topic fact s0 text lore.places.limgrave.shore#dens
-    Demi-humans den in the shore caves and come up towards the road at dusk.
+    Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk.
 known topic fact s0 text lore.places.limgrave.summonwater
     Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there.
 known topic fact s0 text lore.places.limgrave.summonwater#boatman
@@ -162,6 +188,16 @@ known topic fact s0 text lore.places.limgrave.burnt_ruins
 known topic fact s0 text lore.places.limgrave.third_church
     The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
     in it.
+known topic fact s0 text lore.places.limgrave.sentinel_road
+    A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never
+    been a friend to Tarnished.
+known topic fact s0 text lore.places.limgrave.sentinel_road#first_step
+    At the First Step, a little south of the Church of Elleh, Tarnished come up out of an old graveyard and into
+    Limgrave.
+known topic fact s0 text lore.places.limgrave.waypoint_ruins
+    The Waypoint Ruins lie east of Agheel Lake: broken houses, with great poison flowers grown up among them.
+known topic fact s0 text lore.places.limgrave.south_gaol
+    The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
@@ -178,7 +214,7 @@ known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
-    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+    Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.golden_order.order#scorn
@@ -216,13 +252,19 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.things.crafts.poison_cure
+    Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
+known topic fact s0 text lore.things.crafts.rot_cure
+    The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of
+    flame.
 known topic fact s0 text lore.things.keys_and_tokens.imp_seals
     Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the
     opening.
 known topic fact s0 text lore.things.wayside.map_pillars
-    Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had.
+    Tall slabs of stone stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic fact s0 text lore.things.wayside.pointing_statues
-    By some roads stands a stone figure with an arm raised, pointing the way to the nearest catacomb.
+    By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to
+    the nearest catacomb.
 known topic fact s0 text lore.things.wayside.waygates
     Here and there a gate of pale light stands between old stones, and whoever steps through it comes out somewhere far
     away.
@@ -232,8 +274,40 @@ known topic fact s0 text lore.things.wayside.walking_tombs
     Great stone tombs walk the land on legs of their own, tolling a bell as they go.
 known topic fact s0 text lore.things.wayside.updraughts
     Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
+known topic fact s0 text lore.things.wayside.golems
+    Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
+    stranger comes close.
+known topic fact s0 text lore.things.wayside.talismans
+    Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
+known topic fact s0 text lore.things.wayside.lone_towers
+    Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
+    works out the riddle set at the door.
+known topic fact s0 text lore.things.wayside.sky_stones
+    In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
+    They are believed to come from a temple up there.
+known topic rumour s0 text lore.beasts.horrors.basilisks
+    Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays
+    in it.
+known topic rumour s0 text lore.beasts.horrors.tree_serpents
+    Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
+    sores.
+known topic rumour s0 text lore.customs.burial.rites#heroes
+    Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
+    comes in.
+known topic rumour s0 text lore.customs.faith.saint_trina
+    Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on
+    little else.
+known topic rumour s0 text lore.figures.as_found.roderika
+    A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the
+    castle.
 known topic rumour s0 v0 lore.figures.golden_lineage.godrick#lord
     The lord of Stormveil Castle is named Godrick, and is counted among the demigods.
+known topic rumour s0 text lore.peoples.homelands.land_of_reeds
+    The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its
+    neighbours know little of it.
+known topic rumour s0 text lore.peoples.homelands.badlands
+    The badlands are hard country, outside this land. Chieftains lead its people, and its bravest are those who have
+    killed the most.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
@@ -301,6 +375,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
     The misbegotten servants of Castle Morne have risen against their masters, and hold it.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     On the cliffs at the north end of the Weeping Peninsula stands the Church of Pilgrimage, open to the rain.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
+    The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -311,7 +387,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot
     The scarlet rot is a sickness that takes land, beast and people alike. What it takes swells and reddens, and does
     not heal.
 known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
-    Those the rot touches sicken by degrees. Fire holds it back for a while; nothing is known to end it.
+    Those the rot touches sicken by degrees. Fire holds it back for a while; once it has settled in, nothing is known to
+    end it.
 known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 
@@ -322,6 +399,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -367,6 +449,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -387,8 +472,12 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
@@ -396,6 +485,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -410,6 +501,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
     the use of their legs.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
@@ -450,12 +544,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -484,6 +583,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -504,6 +605,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -551,6 +657,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -571,11 +680,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
@@ -585,6 +698,13 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -611,6 +731,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -656,6 +779,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -664,6 +790,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -701,6 +829,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -721,6 +851,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -768,6 +903,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -788,11 +926,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
 + known topic fact s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
@@ -802,6 +944,13 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -819,6 +968,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
     the use of their legs.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -864,6 +1016,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -872,6 +1027,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -906,6 +1063,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -937,6 +1096,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
     open. You are going there on your lady's business.
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -984,6 +1148,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1004,8 +1171,12 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
@@ -1015,6 +1186,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
@@ -1030,6 +1203,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
     the use of their legs.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -1075,6 +1251,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -1083,6 +1262,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -1115,6 +1296,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -1129,6 +1312,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic fact s2 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s2 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s2 text lore.peoples.sorcerers.academy_folk#shut
@@ -1143,6 +1328,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     An old well in the Mistwood goes down further than a well should.
 + known topic fact s2 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic fact s2 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic fact s2 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
 + known topic fact s2 text lore.places.underground.rivers
@@ -1161,6 +1348,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1206,6 +1398,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1226,11 +1421,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
 + known topic fact s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
@@ -1240,6 +1439,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1254,6 +1455,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
     the use of their legs.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -1299,12 +1503,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -1335,6 +1544,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -1356,6 +1567,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1403,6 +1619,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1423,6 +1642,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -1432,6 +1653,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
@@ -1441,6 +1664,13 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1467,6 +1697,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -1512,6 +1745,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -1520,6 +1756,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -1557,6 +1795,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -1577,6 +1817,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1622,6 +1867,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1642,8 +1890,12 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
@@ -1653,6 +1905,13 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1667,6 +1926,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
     the use of their legs.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -1712,12 +1974,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -1750,6 +2017,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -1771,6 +2040,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1818,6 +2092,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1838,6 +2115,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
@@ -1847,6 +2126,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
@@ -1856,6 +2137,13 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1882,6 +2170,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
@@ -1927,6 +2218,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -1935,6 +2229,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -1972,6 +2268,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -1992,6 +2290,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2037,6 +2340,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -2057,8 +2363,12 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
@@ -2066,6 +2376,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -2080,6 +2392,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
     the use of their legs.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
@@ -2120,6 +2435,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -2128,6 +2446,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v0 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -2158,6 +2478,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.
@@ -2206,6 +2528,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -2238,6 +2563,11 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic fact s1 text lore.figures.as_found.rya
+    A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2283,6 +2613,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -2303,8 +2636,12 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
++ known topic fact s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
++ known topic fact s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.beasts.the_dead.risen#boatmen
     Boatmen of bone have been seen adrift on shallow water, calling up the dead around them, and they are said to carry
     Deathroot.
@@ -2312,6 +2649,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -2326,6 +2665,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
     the use of their legs.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
@@ -2366,12 +2708,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.caelid.arena
@@ -2402,6 +2749,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.communion
     At the churches of dragon communion, one who has slain a dragon eats its heart at the altar and takes something of
     its power.

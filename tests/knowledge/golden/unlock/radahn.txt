@@ -68,6 +68,12 @@ known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic fact s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic fact s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text lore.places.caelid.rot_country#beasts
@@ -79,7 +85,7 @@ known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
-    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+    Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -100,7 +106,8 @@ known topic fact s0 text lore.powers.rot.scarlet_rot
     The scarlet rot is a sickness that takes land, beast and people alike. What it takes swells and reddens, and does
     not heal.
 known topic fact s0 text lore.powers.rot.scarlet_rot#sick
-    Those the rot touches sicken by degrees. Fire holds it back for a while; nothing is known to end it.
+    Those the rot touches sicken by degrees. Fire holds it back for a while; once it has settled in, nothing is known to
+    end it.
 known topic fact s0 text lore.things.crafts.smithing
     Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
 known topic fact s0 text lore.things.crafts.smithing#miners
@@ -109,6 +116,9 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.things.wayside.golems
+    Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
+    stranger comes close.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
@@ -132,11 +142,11 @@ known topic rumour s0 text lore.places.limgrave.church#fire
 known topic rumour s0 text lore.places.limgrave.river
     A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic rumour s0 text lore.places.limgrave.river#waylaid
-    Travellers have been waylaid in a cave on the river, and come out the lighter for it.
+    Travellers have been waylaid in Murkwater Cave, on the river, and come out the lighter for it.
 known topic rumour s0 text lore.places.limgrave.shore
     West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
 known topic rumour s0 text lore.places.limgrave.shore#dens
-    Demi-humans den in the shore caves and come up towards the road at dusk.
+    Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk.
 known topic rumour s0 text lore.places.limgrave.summonwater
     Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there.
 known topic rumour s0 text lore.places.limgrave.summonwater#boatman
@@ -146,6 +156,16 @@ known topic rumour s0 text lore.places.limgrave.burnt_ruins
 known topic rumour s0 text lore.places.limgrave.third_church
     The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
     in it.
+known topic rumour s0 text lore.places.limgrave.sentinel_road
+    A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never
+    been a friend to Tarnished.
+known topic rumour s0 text lore.places.limgrave.sentinel_road#first_step
+    At the First Step, a little south of the Church of Elleh, Tarnished come up out of an old graveyard and into
+    Limgrave.
+known topic rumour s0 text lore.places.limgrave.waypoint_ruins
+    The Waypoint Ruins lie east of Agheel Lake: broken houses, with great poison flowers grown up among them.
+known topic rumour s0 text lore.places.limgrave.south_gaol
+    The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -155,6 +175,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == radahn @ after_godrick
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -179,12 +201,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -210,11 +237,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == radahn @ after_mohg
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -239,12 +270,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -276,11 +312,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == radahn @ after_morgott
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -305,12 +345,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -342,11 +387,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == radahn @ after_radahn
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -371,12 +420,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -408,11 +462,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == radahn @ after_rykard
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -437,12 +495,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -472,12 +535,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == radahn @ ashen
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -502,12 +569,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -541,11 +613,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == radahn @ capital_reached
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -570,12 +646,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -605,12 +686,16 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == radahn @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -635,12 +720,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -674,11 +764,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
 == radahn @ festival
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -703,6 +797,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -711,6 +808,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     his battle there.
 + known topic fact s2 v0 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -736,6 +835,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -744,6 +845,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == radahn @ two_runes
 = as @ fresh
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic fact s1 text lore.history.shattering.caelid_battle
@@ -768,12 +871,17 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -799,5 +907,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.

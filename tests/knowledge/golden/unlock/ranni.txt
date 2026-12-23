@@ -9,6 +9,9 @@
 == ranni @ fresh
 self - - s0 text steed
     The horned steed this Tarnished can call is named Torrent, and you asked after him by that name.
+known topic fact s0 text lore.beasts.horrors.star_beasts
+    Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
+    them without a touch.
 known topic fact s0 text lore.beasts.spirit_beasts.spirits
     Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
 known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
@@ -58,6 +61,9 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
     Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
     to.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
+    The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
+    at anything.
 known topic fact s0 text lore.places.limgrave.church
     The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
 known topic fact s0 text lore.places.limgrave.church#anvil
@@ -76,7 +82,7 @@ known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
-    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+    Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -106,6 +112,9 @@ known topic fact s0 text lore.powers.sorcery.teachers#scrolls
     A teacher who is brought an old scroll or prayer book can teach what is written in it.
 known topic fact s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+known topic fact s0 text lore.things.wayside.lone_towers
+    Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
+    works out the riddle set at the door.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -124,6 +133,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == ranni @ after_mohg
 = as @ fresh
@@ -139,6 +150,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == ranni @ after_morgott
 = as @ fresh
@@ -154,6 +167,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == ranni @ after_radahn
 = as @ fresh
@@ -166,6 +181,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == ranni @ after_rykard
 = as @ fresh
@@ -181,6 +198,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == ranni @ ashen
 = as @ fresh
@@ -201,6 +220,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == ranni @ capital_reached
 = as @ fresh
@@ -213,6 +234,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == ranni @ erdtree_burned
 = as @ fresh
@@ -233,6 +256,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == ranni @ festival
 = as @ fresh
@@ -245,6 +270,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 
 == ranni @ lake_no_rune
 = as @ fresh
@@ -260,3 +287,5 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.

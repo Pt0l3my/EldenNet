@@ -18,16 +18,18 @@ known topic fact s0 text lore.beasts.bears.bears
 known topic fact s0 text lore.beasts.bears.bears#great
     A few bears grow to a monstrous size, and nothing else in the woods will face one.
 known topic fact s0 text lore.beasts.birds.birds
-    Eagles nest on the sea cliffs and the high crags, and will stoop on a traveller caught on open ground.
+    Eagles perch on the sea cliffs and the high crags, and take wing when anyone comes near.
 known topic fact s0 text lore.beasts.grazers.herds
     Sheep, deer and boar run wild over the open country, and no one herds them.
 known topic fact s0 text lore.beasts.grazers.herds#wary
     The herds scatter at the sound of a rider, but a boar will turn and charge.
+known topic fact s0 text lore.beasts.horrors.star_beasts
+    Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
+    them without a touch.
 known topic fact s0 text lore.beasts.vermin.vermin
     Rats as big as dogs run in packs in caves, cellars and catacombs.
 known topic fact s0 text lore.beasts.vermin.vermin#bats
-    Great bats hang in ruins and caves and hunt by night. Some are heard singing after dark, in something like a woman's
-    voice.
+    Great bats hang in ruins and caves and hunt by night. Some are heard singing, in something like a woman's voice.
 known topic fact s0 text lore.beasts.wolves_and_hounds.wolves
     Wolves hunt in packs across the open country, and will run down a lone traveller.
 known topic fact s0 text lore.beasts.wolves_and_hounds.wolves#strays
@@ -83,7 +85,7 @@ known topic fact s0 text lore.peoples.commoners.folk
 known topic fact s0 text lore.peoples.commoners.folk#wary
     The few common folk who kept their wits live apart, and trust no one who walks the roads armed.
 known topic fact s0 text lore.peoples.demi_humans.packs
-    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+    Demi-humans are small folk who live in packs in caves and woods. Most will set on a traveller.
 known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
     A demi-human pack follows its biggest: a chief, or in some places a tall queen.
 known topic fact s0 text lore.peoples.demi_humans.packs#dark
@@ -103,6 +105,9 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
     Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
     to.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
+    The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
+    at anything.
 known topic fact s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text lore.places.caelid.rot_country#beasts
@@ -121,7 +126,7 @@ known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
-    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+    Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.golden_order.order#scorn
@@ -146,7 +151,8 @@ known topic fact s0 text lore.powers.rot.scarlet_rot
     The scarlet rot is a sickness that takes land, beast and people alike. What it takes swells and reddens, and does
     not heal.
 known topic fact s0 text lore.powers.rot.scarlet_rot#sick
-    Those the rot touches sicken by degrees. Fire holds it back for a while; nothing is known to end it.
+    Those the rot touches sicken by degrees. Fire holds it back for a while; once it has settled in, nothing is known to
+    end it.
 known topic fact s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
@@ -164,12 +170,27 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.things.crafts.rot_cure
+    The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of
+    flame.
+known topic fact s0 text lore.things.wayside.lone_towers
+    Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
+    works out the riddle set at the door.
+known topic fact s0 text lore.things.wayside.sky_stones
+    In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within.
+    They are believed to come from a temple up there.
 known topic rumour s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
 known topic rumour s0 text lore.beasts.dragons.dragons
     Dragons still live in the land, and each keeps a hunting ground of its own.
+known topic rumour s0 text lore.beasts.horrors.basilisks
+    Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays
+    in it.
+known topic rumour s0 text lore.beasts.horrors.deathbirds
+    On some nights a Deathbird walks the lonely places, a huge, wasted bird with a long iron rod in its grip. By day it
+    is gone.
 known topic rumour s0 text lore.beasts.shore_and_marsh.shallows
-    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
+    Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic rumour s0 text lore.beasts.the_dead.risen
@@ -179,6 +200,15 @@ known topic rumour s0 text lore.beasts.the_dead.risen#shades
     Pale shades linger where people died, murmuring. They answer no one and harm no one.
 known topic rumour s0 text lore.beasts.vermin.scarabs
     Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught.
+known topic rumour s0 text lore.customs.burial.rites#watchdogs
+    The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
+    them.
+known topic rumour s0 text lore.customs.burial.rites#heroes
+    Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
+    comes in.
+known topic rumour s0 text lore.customs.faith.saint_trina
+    Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on
+    little else.
 known topic rumour s0 text lore.customs.law.gaols
     An Evergaol is a ring of old stone in a lonely place: a prison without walls, whose prisoner is held there without
     end.
@@ -199,6 +229,12 @@ known topic rumour s0 text lore.peoples.giants.trolls
     carriages.
 known topic rumour s0 text lore.peoples.giants.trolls#wild
     Trolls that serve no one wander the hills and the high country, and are best seen from far off.
+known topic rumour s0 text lore.peoples.homelands.land_of_reeds
+    The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its
+    neighbours know little of it.
+known topic rumour s0 text lore.peoples.homelands.badlands
+    The badlands are hard country, outside this land. Chieftains lead its people, and its bravest are those who have
+    killed the most.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
@@ -215,6 +251,12 @@ known topic rumour s0 text lore.peoples.nobles.wandering
     Nobles in faded finery walk the roads in slow files, as lost as the common folk.
 known topic rumour s0 text lore.peoples.nobles.wandering#houses
     A few noble houses still keep a name and a claim to land. Most keep only the claim.
+known topic rumour s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic rumour s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic rumour s0 text lore.places.limgrave.roads
     One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic rumour s0 text lore.places.limgrave.roads#lie
@@ -241,11 +283,11 @@ known topic rumour s0 text lore.places.limgrave.church#fire
 known topic rumour s0 text lore.places.limgrave.river
     A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic rumour s0 text lore.places.limgrave.river#waylaid
-    Travellers have been waylaid in a cave on the river, and come out the lighter for it.
+    Travellers have been waylaid in Murkwater Cave, on the river, and come out the lighter for it.
 known topic rumour s0 text lore.places.limgrave.shore
     West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
 known topic rumour s0 text lore.places.limgrave.shore#dens
-    Demi-humans den in the shore caves and come up towards the road at dusk.
+    Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk.
 known topic rumour s0 text lore.places.limgrave.summonwater
     Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there.
 known topic rumour s0 text lore.places.limgrave.summonwater#boatman
@@ -257,6 +299,16 @@ known topic rumour s0 text lore.places.limgrave.burnt_ruins
 known topic rumour s0 text lore.places.limgrave.third_church
     The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
     in it.
+known topic rumour s0 text lore.places.limgrave.sentinel_road
+    A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never
+    been a friend to Tarnished.
+known topic rumour s0 text lore.places.limgrave.sentinel_road#first_step
+    At the First Step, a little south of the Church of Elleh, Tarnished come up out of an old graveyard and into
+    Limgrave.
+known topic rumour s0 text lore.places.limgrave.waypoint_ruins
+    The Waypoint Ruins lie east of Agheel Lake: broken houses, with great poison flowers grown up among them.
+known topic rumour s0 text lore.places.limgrave.south_gaol
+    The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave.
 known topic rumour s0 text lore.places.liurnia.lake_country#road
     The only road into Liurnia runs through Stormveil Castle.
 known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
@@ -283,6 +335,13 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+known topic rumour s0 text lore.things.crafts.poison_cure
+    Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
+known topic rumour s0 text lore.things.wayside.golems
+    Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
+    stranger comes close.
+known topic rumour s0 text lore.things.wayside.talismans
+    Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
 
 == gowry @ after_godrick
 = as @ fresh
@@ -291,6 +350,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -298,13 +359,19 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic fact s1 text lore.figures.redmane.radahn#horse
@@ -336,12 +403,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -354,8 +426,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -370,8 +449,12 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
     the use of their legs.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
@@ -382,9 +465,14 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
     Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
     their own.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -421,6 +509,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -449,8 +539,12 @@ known topic rumour s0 text lore.powers.spirits.ashes
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic rumour s1 text lore.places.underground.rivers#ancestors
     By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -473,6 +567,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
@@ -483,6 +579,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -490,6 +588,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
@@ -498,8 +598,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic fact s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic fact s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s1 text lore.figures.redmane.radahn#horse
@@ -534,6 +643,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -542,6 +654,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -554,13 +668,25 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s2 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -587,13 +713,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#watch
-    The monks in red cowls were set to keep watch on the giants' flame in the far mountains after the giants' war, so
-    that no one might use it.
+    The fire monks were set to keep watch on the giants' flame in the far mountains after the giants' war, so that no
+    one might use it.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
     Some fire monks have forsworn their order and taken up the black flame instead.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
@@ -606,11 +736,16 @@ known topic rumour s0 text lore.powers.spirits.ashes
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -666,6 +801,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -717,14 +854,20 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Far down the Ainsel lies a red lake that rots whatever stands in it.
 + known topic rumour s2 text lore.places.underground.rivers#second_city
     A second old city stands on the main reach of the Ainsel, above the red lake.
++ known topic rumour s2 text lore.places.underground.rivers#aqueduct
+    The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
     The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
     to come of it, and the Golden Order came to count them a taint.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -775,6 +918,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -788,6 +933,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -795,6 +942,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
@@ -803,8 +952,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic fact s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic fact s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s1 text lore.figures.redmane.radahn#horse
@@ -839,6 +997,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -847,6 +1008,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -859,13 +1022,25 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s2 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -883,13 +1058,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     the use of their legs.
 + known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
     Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#watch
-    The monks in red cowls were set to keep watch on the giants' flame in the far mountains after the giants' war, so
-    that no one might use it.
+    The fire monks were set to keep watch on the giants' flame in the far mountains after the giants' war, so that no
+    one might use it.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
     Some fire monks have forsworn their order and taken up the black flame instead.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
@@ -902,11 +1081,16 @@ known topic rumour s0 text lore.powers.spirits.ashes
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -950,6 +1134,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -998,11 +1184,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
     The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
     to come of it, and the Golden Order came to count them a taint.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -1050,6 +1240,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1063,6 +1255,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1070,13 +1264,19 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s1 text lore.figures.redmane.radahn#horse
@@ -1111,6 +1311,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -1119,6 +1322,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -1131,13 +1336,22 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1155,13 +1369,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     the use of their legs.
 + known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
     Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#watch
-    The monks in red cowls were set to keep watch on the giants' flame in the far mountains after the giants' war, so
-    that no one might use it.
+    The fire monks were set to keep watch on the giants' flame in the far mountains after the giants' war, so that no
+    one might use it.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
     Some fire monks have forsworn their order and taken up the black flame instead.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
@@ -1174,11 +1392,16 @@ known topic rumour s0 text lore.powers.spirits.ashes
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -1217,6 +1440,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1254,11 +1479,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
     The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
     to come of it, and the Golden Order came to count them a taint.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -1297,6 +1526,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1310,6 +1541,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1317,13 +1550,19 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic fact s1 text lore.figures.redmane.radahn#horse
@@ -1355,12 +1594,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -1373,13 +1617,22 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1397,13 +1650,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     the use of their legs.
 + known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
     Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#watch
-    The monks in red cowls were set to keep watch on the giants' flame in the far mountains after the giants' war, so
-    that no one might use it.
+    The fire monks were set to keep watch on the giants' flame in the far mountains after the giants' war, so that no
+    one might use it.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
     Some fire monks have forsworn their order and taken up the black flame instead.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
@@ -1416,11 +1673,16 @@ known topic rumour s0 text lore.powers.spirits.ashes
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -1462,6 +1724,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1495,11 +1759,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
     The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
     to come of it, and the Golden Order came to count them a taint.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -1541,6 +1809,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1555,6 +1825,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1562,6 +1834,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
@@ -1570,8 +1844,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic fact s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic fact s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s1 text lore.figures.redmane.radahn#horse
@@ -1606,6 +1889,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -1614,6 +1900,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -1630,13 +1918,25 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s2 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1663,13 +1963,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#watch
-    The monks in red cowls were set to keep watch on the giants' flame in the far mountains after the giants' war, so
-    that no one might use it.
+    The fire monks were set to keep watch on the giants' flame in the far mountains after the giants' war, so that no
+    one might use it.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
     Some fire monks have forsworn their order and taken up the black flame instead.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
@@ -1682,6 +1986,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -1693,6 +1999,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good.
 + known topic rumour s3 text lore.peoples.giants.trolls#god
     The giants are said to have had their fire from a dark god, and the tale puts that god in the last of them.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -1760,6 +2069,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Haligtree is rotting and its lord is gone from it; its soldiers hold their posts for him still.
 + known topic rumour s3 text lore.places.haligtree.tree#knights
     The knights of the city under the Haligtree are veterans of the war in Caelid; they carry its rot, and serve on.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -1826,14 +2137,20 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Far down the Ainsel lies a red lake that rots whatever stands in it.
 + known topic rumour s2 text lore.places.underground.rivers#second_city
     A second old city stands on the main reach of the Ainsel, above the red lake.
++ known topic rumour s2 text lore.places.underground.rivers#aqueduct
+    The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
     The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
     to come of it, and the Golden Order came to count them a taint.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -1886,6 +2203,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -1899,6 +2218,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -1906,6 +2227,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
@@ -1914,8 +2237,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic fact s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic fact s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic fact s1 text lore.figures.redmane.radahn#horse
@@ -1947,12 +2279,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -1965,13 +2302,25 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s2 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1989,13 +2338,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     the use of their legs.
 + known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
     Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#watch
-    The monks in red cowls were set to keep watch on the giants' flame in the far mountains after the giants' war, so
-    that no one might use it.
+    The fire monks were set to keep watch on the giants' flame in the far mountains after the giants' war, so that no
+    one might use it.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
     Some fire monks have forsworn their order and taken up the black flame instead.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
@@ -2008,11 +2361,16 @@ known topic rumour s0 text lore.powers.spirits.ashes
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -2051,6 +2409,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -2095,11 +2455,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
     The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
     to come of it, and the Golden Order came to count them a taint.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -2144,6 +2508,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
 + known topic rumour s2 text lore.powers.rot.scarlet_rot#sealed
     It is told that the rot has a god of its own, and that a swordsman without sight bound it long ago.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -2158,6 +2524,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -2165,6 +2533,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
@@ -2173,8 +2543,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic fact s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic fact s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic fact s1 text lore.figures.redmane.radahn#horse
@@ -2209,6 +2588,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -2217,6 +2599,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -2233,13 +2617,25 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s2 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -2266,13 +2662,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.peoples.ancients.night_folk#dragonkin
     Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser
     things than true dragons.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#watch
-    The monks in red cowls were set to keep watch on the giants' flame in the far mountains after the giants' war, so
-    that no one might use it.
+    The fire monks were set to keep watch on the giants' flame in the far mountains after the giants' war, so that no
+    one might use it.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
     Some fire monks have forsworn their order and taken up the black flame instead.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
@@ -2285,6 +2685,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     their own.
 + known topic rumour s2 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -2296,6 +2698,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good.
 + known topic rumour s3 text lore.peoples.giants.trolls#god
     The giants are said to have had their fire from a dark god, and the tale puts that god in the last of them.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -2351,6 +2756,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.places.gelmir.mountain#war
     In the Shattering the capital made war on Volcano Manor; it wrecked Mount Gelmir and is remembered as the worst
     fighting of that war.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -2417,14 +2824,20 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Far down the Ainsel lies a red lake that rots whatever stands in it.
 + known topic rumour s2 text lore.places.underground.rivers#second_city
     A second old city stands on the main reach of the Ainsel, above the red lake.
++ known topic rumour s2 text lore.places.underground.rivers#aqueduct
+    The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
 + known topic rumour s2 text lore.powers.crucible.knights#source
     The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
     to come of it, and the Golden Order came to count them a taint.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -2475,6 +2888,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.powers.sorcery.first_masters
     Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it,
     and the academy put them out.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
@@ -2488,6 +2903,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -2495,13 +2912,19 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic fact s1 text lore.figures.redmane.radahn#horse
@@ -2533,6 +2956,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -2541,6 +2967,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic fact s2 v0 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -2553,8 +2981,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2569,8 +3004,12 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
     the use of their legs.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
@@ -2581,9 +3020,14 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
     Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
     their own.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -2620,6 +3064,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -2650,8 +3096,12 @@ known topic rumour s0 text lore.powers.spirits.ashes
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic rumour s1 text lore.places.underground.rivers#ancestors
     By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -2674,6 +3124,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
 
@@ -2692,6 +3144,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic fact s1 text lore.figures.as_found.jerren
+    An old swordsman of the Redmanes, loud and plain-spoken, has long spoken for Redmane Castle to whoever reaches it.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -2699,13 +3153,19 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
++ known topic fact s1 text lore.figures.golden_lineage.radagon_champion
+    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic fact s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic fact s1 text lore.figures.redmane.radahn#horse
@@ -2737,12 +3197,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic fact s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic fact s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic fact s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic fact s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic fact s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic fact s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic fact s1 text lore.places.caelid.arena
@@ -2755,8 +3220,15 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s1 text lore.customs.faith.pipers
+    There is an old saying that pipers will come when a new god, or a new age, is near.
++ known topic rumour s1 text lore.figures.as_found.seluvis
+    A preceptor in sorcery keeps one of the three towers behind Caria Manor, and looks down on whoever comes to him.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2771,8 +3243,12 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
     the use of their legs.
++ known topic rumour s1 text lore.peoples.ancients.night_tale
+    There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
+    it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
@@ -2783,9 +3259,14 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s1 text lore.peoples.clergy.perfumers#fallen
     Some perfumers dose themselves until they are no longer what they were, and practise the craft for no one's good but
     their own.
++ known topic rumour s1 text lore.peoples.clergy.pale_skins
+    Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
     A living jar is filled with the remains of fallen warriors, and holds itself the stronger for each.
 + known topic rumour s1 text lore.peoples.jars.living_jars#poachers
@@ -2822,6 +3303,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Divine Tower of Caelid stands in Dragonbarrow, grown over with great roots, and no road leads up into it.
 + known topic rumour s1 text lore.places.dragonbarrow.sanctum
     The Bestial Sanctum stands at the far end of Dragonbarrow.
++ known topic rumour s1 text lore.places.haligtree.tale
+    There is a tale of a haven hidden far to the north, and no one on the road knows the way to it.
 + known topic rumour s1 text lore.places.leyndell.capital
     Leyndell, the royal capital, stands on the Altus Plateau at the foot of the Erdtree, behind two rings of walls.
 + known topic rumour s1 text lore.places.leyndell.capital#dragon
@@ -2852,8 +3335,12 @@ known topic rumour s0 text lore.powers.spirits.ashes
     By the rivers under the land there seems to be a night sky overhead, with stars in it.
 + known topic rumour s1 text lore.places.underground.rivers#ancestors
     By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
++ known topic rumour s1 text lore.powers.blood.blades
+    Some of the Tarnished who hunt their own kind set their blades alight with blood.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -2876,5 +3363,7 @@ known topic rumour s0 text lore.powers.spirits.ashes
     single source, and that nothing is without its cause.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
     The royal house of the lake country draws its sorcery from the moon, and the academy from the stars.
++ known topic rumour s1 text lore.powers.sorcery.cast_out
+    The academy has put out some of its own masters for what they went looking for in their studies.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.

@@ -58,7 +58,7 @@ text    = "A howling is heard by night from the Mistwood, east of the road. Folk
   id      = "well"
   when    = ["runes >= 1"]
   spoiler = 1
-  topics  = ["the well", "a well", "old well"]
+  topics  = ["the well", "a well", "old well", "go underground", "down the well"]
   text    = "An old well in the Mistwood goes down further than a well should."
 
   # B18: where the star came down, told once that is news. What the pit leads to is level 2.
@@ -153,8 +153,9 @@ text    = "A shallow river runs out of Agheel Lake in a gorge, between rock wall
 
   [[entry.part]]
   id      = "waylaid"
-  topics  = ["river cave", "robber", "robbed", "waylaid"]
-  text    = "Travellers have been waylaid in a cave on the river, and come out the lighter for it."
+  topics  = ["river cave", "murkwater cave", "robber", "robbed", "waylaid"]
+  lexicon = ["Murkwater", "Cave"]
+  text    = "Travellers have been waylaid in Murkwater Cave, on the river, and come out the lighter for it."
 
 [[entry]]
 id      = "lore.places.limgrave.shore"
@@ -170,8 +171,9 @@ text    = "West of the road the land ends in cliffs, with a wet shore below them
 
   [[entry.part]]
   id      = "dens"
-  topics  = ["shore cave", "demi-human", "dusk"]
-  text    = "Demi-humans den in the shore caves and come up towards the road at dusk."
+  topics  = ["shore cave", "coastal cave", "demi-human", "dusk"]
+  lexicon = ["Coastal", "Cave"]
+  text    = "Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk."
 
 # B15 (teachers and tokens): the drowned village in the north-east, where a hunter of the dead is met. Reviewed by Lore,
 # as the owner delegated (O194).
@@ -236,3 +238,52 @@ content = "base"
 drafted = "assisted"
 review  = "B28-landmarks"
 text    = "The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing in it."
+
+# B37: the road where newcomers are first seen, and the rider they meet there. "Has long ridden", so that it holds once
+# he is felled: no flag tells of it. No plain "road" among the search words: it would crowd out the talk of the roads.
+[[entry]]
+id      = "lore.places.limgrave.sentinel_road"
+when    = ["true"]
+spoiler = 0
+topics  = ["tree sentinel", "golden knight", "knight in gold", "golden horseman", "golden rider", "road to the church"]
+see     = ["lore.places.limgrave.church"]
+src     = ["lore-note:places.limgrave.sentinel_road"]
+lexicon = ["Tree", "Sentinel", "Church", "Elleh"]
+content = "base"
+drafted = "assisted"
+review  = "B37-the-ground-they-stand-on"
+text    = "A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never been a friend to Tarnished."
+
+  [[entry.part]]
+  id      = "first_step"
+  topics  = ["old graveyard", "tarnished come", "tarnished arrive", "come into limgrave"]
+  lexicon = ["First", "Step", "Church", "Elleh"]
+  text    = "At the First Step, a little south of the Church of Elleh, Tarnished come up out of an old graveyard and into Limgrave."
+
+# B37: the ruins between the lake and the wood. That they have a cellar, and who is in it, is hers to tell.
+[[entry]]
+id      = "lore.places.limgrave.waypoint_ruins"
+when    = ["true"]
+spoiler = 0
+topics  = ["waypoint ruins", "poison flowers"]
+see     = ["lore.places.limgrave.roads"]
+src     = ["lore-note:places.limgrave.waypoint_ruins"]
+lexicon = ["Waypoint", "Ruins", "Agheel", "Lake"]
+content = "base"
+drafted = "assisted"
+review  = "B37-the-ground-they-stand-on"
+text    = "The Waypoint Ruins lie east of Agheel Lake: broken houses, with great poison flowers grown up among them."
+
+# B37: the gaol in the south; who is held in it is not said.
+[[entry]]
+id      = "lore.places.limgrave.south_gaol"
+when    = ["true"]
+spoiler = 0
+topics  = ["forlorn hound", "evergaol in the south"]
+see     = ["lore.customs.law.gaols"]
+src     = ["lore-note:places.limgrave.south_gaol"]
+lexicon = ["Forlorn", "Hound", "Evergaol"]
+content = "base"
+drafted = "assisted"
+review  = "B37-the-ground-they-stand-on"
+text    = "The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave."

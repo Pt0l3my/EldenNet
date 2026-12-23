@@ -10,6 +10,15 @@
 self - - s0 text chain
     Of the chain you say only that you are held to this forge to serve the Tarnished who come, and that none of them put
     it on you.
+known topic rumour s0 text lore.beasts.horrors.star_beasts
+    Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
+    them without a touch.
+known topic rumour s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic rumour s0 text lore.powers.grace.guidance#rest
+    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
+known topic rumour s0 text lore.powers.grace.guidance#blessing
+    Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs
@@ -56,7 +65,7 @@ known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
-    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+    Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -81,16 +90,15 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.things.crafts.poison_cure
+    Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
+known topic fact s0 text lore.things.crafts.rot_cure
+    The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of
+    flame.
 known topic fact s0 text lore.peoples.misbegotten.servants
     You are misbegotten: beast-featured, born so, of a folk the land keeps as slaves and servants.
 known topic fact s0 text lore.peoples.misbegotten.servants#punishment
     Your kind is held to be a punishment made flesh, and is treated so.
-known topic rumour s0 text lore.powers.grace.guidance
-    The Tarnished follow a gold light that others cannot see, and call it grace.
-known topic rumour s0 text lore.powers.grace.guidance#rest
-    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
-known topic rumour s0 text lore.powers.grace.guidance#blessing
-    Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
 
 == hewg @ after_godrick
 = as @ fresh

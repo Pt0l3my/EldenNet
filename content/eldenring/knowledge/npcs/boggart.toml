@@ -9,6 +9,14 @@ review  = "B33-what-they-offer-to-tell"
 
 # ---- Block 3, his own road (tracks.md §15): each opened by a stage of his persona's track ----
 
+# The mask he is met in (P47): whoever sees it asks, and without a reason a model makes one up.
+[[segment]]
+id      = "iron_mask"
+block   = "self"
+when    = ["since('in_the_shack')"]
+spoiler = 0
+text    = "The iron mask you wear is the kind they put on prisoners. You keep it on because it frightens people."
+
 # The prawn seller (level 1): the selling is this stage's, not the first meeting's (P21).
 [[segment]]
 id      = "prawn_seller"

@@ -77,7 +77,7 @@ known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
-    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+    Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished
@@ -106,6 +106,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == rykard @ after_godrick
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -118,6 +121,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == rykard @ after_mohg
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -140,6 +146,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == rykard @ after_morgott
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -162,6 +171,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == rykard @ after_radahn
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -174,6 +186,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == rykard @ after_rykard
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -195,6 +210,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -219,6 +237,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == rykard @ capital_reached
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -234,6 +255,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -258,6 +282,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == rykard @ festival
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -273,6 +300,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == rykard @ two_runes
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood

@@ -37,7 +37,7 @@ stirs = ["a Tarnished who rides the horned steed",
 
 [public]
 summary = "A regal, aloof witch who speaks in old, high words and keeps her own counsel; her gift to the rider of the horned steed is a bell that calls spirits."
-appearance = "A witch of regal, aloof bearing."
+appearance = "A witch of regal, aloof bearing, in a pointed hat, with four arms."
 role = "a witch who gives little away"
 what_they_are = "A witch, regal and aloof, who speaks in old, high words and keeps her own counsel."
 
@@ -120,6 +120,31 @@ to      = "lore.places.liurnia.manor#knights"
 when    = ["since('in_tower')"]
 inside  = true
 spoiler = 2
+
+[[belongs.tie]]                     # one of their own, never told as of a stranger (B42)
+to     = "lore.figures.as_found.iji"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.figures.as_found.blaidd"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.figures.as_found.seluvis"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.figures.golden_lineage.radagon_champion"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.peoples.ancients.night_tale"
+when   = ["false"]
+inside = true
 
 [[stages]]
 id = "church_by_night"

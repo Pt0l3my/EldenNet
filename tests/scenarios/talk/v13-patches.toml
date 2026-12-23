@@ -1,0 +1,95 @@
+# patches's questions of V13: the queen's house, and the ground they stand on
+# (docs/lore/reviews/V13 on docs/lore), each at a first meeting, a restart before it. The prompt must hold the words
+# asked for (prompt_has), or not hold them (prompt_lacks). The replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v13-patches"
+persona = "patches"
+overrides = "pilot-overrides"
+mock = "v13-patches.mock.toml"
+
+[world]
+param = 81408
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v13_patches_start1"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is this place?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+prompt_has = ["Murkwater Cave"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v13_patches_start2"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is that madman with the pumpkin on his head?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["great round helm"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v13_patches_start3"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is a talisman?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["Talismans are worn"]

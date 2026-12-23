@@ -62,6 +62,13 @@ text    = "Caria Manor stands on the heights in the north-west of Liurnia."
   topics  = ["royal knights", "knights of the manor", "royal house"]
   text    = "The knights of the lake country's royal house were few, and fought with sword and sorcery together."
 
+  # B38: whose seat it is; left out of B11 for want of a source.
+  [[entry.part]]
+  id      = "seat"
+  topics  = ["whose manor", "royal house", "rennala's house", "carian royal"]
+  lexicon = ["Caria", "Manor", "Rennala"]
+  text    = "Caria Manor is the seat of the lake country's royal house, and that house is Rennala's."
+
 [[entry]]
 id      = "lore.places.liurnia.lift"
 audience = ["home:liurnia", "home:altus", "kind:learned~rumour"]
@@ -125,7 +132,7 @@ text    = "Liurnia's lake is shallow enough to wade or ride across almost anywhe
   # B28: a landmark.
   [[entry.part]]
   id      = "boilprawn"
-  topics  = ["prawn", "boilprawn", "shack in the lake"]
+  topics  = ["prawn", "boilprawn", "shack in the lake", "food"]
   lexicon = ["Boilprawn", "Shack"]
   text    = "The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns."
 
@@ -170,6 +177,13 @@ text    = "A highway follows the east shore of Liurnia's lake north from the cli
   topics  = ["study hall", "divine tower", "tower of liurnia"]
   lexicon = ["Carian", "Study", "Hall", "Divine", "Tower"]
   text    = "The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine Tower of Liurnia."
+
+  # B37: a landmark.
+  [[entry.part]]
+  id      = "wayside_church"
+  topics  = ["bellum church", "church by the highway"]
+  lexicon = ["Bellum", "Church", "Highway"]
+  text    = "Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers camped near it."
 
 [[entry]]
 id      = "lore.places.liurnia.church_of_vows"
@@ -256,7 +270,7 @@ text    = "Bridges reach the academy's rock from the south and from the east, an
 id      = "lore.places.liurnia.three_sisters"
 when    = ["runes >= 1", "region('liurnia')"]
 spoiler = 1
-topics  = ["three sisters", "three towers", "towers behind the manor"]
+topics  = ["three sisters", "three towers", "towers behind the manor", "ranni's rise", "renna's rise", "seluvis's rise"]
 see     = ["lore.places.liurnia.manor"]
 src     = ["lore-note:places.liurnia.three_sisters"]
 lexicon = ["Three", "Sisters", "Caria", "Manor"]

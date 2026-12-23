@@ -95,13 +95,20 @@ drafted = "assisted"
 review  = "B10-the-queens-house"
 text    = "Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come of them."
 
+  # B38: left out of B10 for want of a source; whom he fought is not said.
+  [[entry.part]]
+  id      = "consort"
+  topics  = ["marika's husband", "queen's husband", "first husband", "consort", "godfrey's wars"]
+  lexicon = ["Godfrey", "Marika"]
+  text    = "Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her."
+
 # The first death among the demigods, by name, so it waits until the journey is under way: one Great Rune held.
 [[entry]]
 id      = "lore.figures.golden_lineage.godwyn"
 audience = ["kind:death_wise", "kind:learned"]
 when    = ["runes >= 1"]
 spoiler = 1
-topics  = ["godwyn", "black knives", "first to die"]
+topics  = ["godwyn", "black knives", "black knife", "first to die"]
 see     = ["lore.history.shattering.war"]
 src     = ["lore-note:figures.golden_lineage.godwyn"]
 lexicon = ["Godwyn", "Night", "Black", "Knives"]
@@ -135,6 +142,13 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
   spoiler = 2
   topics  = ["godwyn and the dragons", "war with the dragons", "dragon cult"]
   text    = "In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to honour dragons after it."
+
+  # B38: left out of B10 for want of a source.
+  [[entry.part]]
+  id      = "son"
+  topics  = ["marika's son", "godfrey's son", "godwyn's father", "son of the queen"]
+  lexicon = ["Godwyn", "Marika", "Godfrey"]
+  text    = "Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole."
 
 # B19: the swordswoman of the battle in the east, by the name the battle's own entry gives (O196), so it waits as that
 # entry does: one Great Rune held. Worded without a tense of her own, so that it holds whatever becomes of her. Her
@@ -264,3 +278,44 @@ text    = "The Hold has known where five of the shardbearers were to be found: G
   topics  = ["shardbearer", "hidden shardbearer", "lord of blood"]
   lexicon = ["Lord", "Blood", "Great", "Rune"]
   text    = "The one known as the Lord of Blood, who held a Great Rune, is dead."
+
+# B38: the second consort by name, held back until its stage (WHY§945): the capital reached. Who else he is (level 3) is
+# told by no line. To the learned and the lake country alone: sorcerers, nobles and the people of the capital and the
+# academy would take in his wife, his children and the lord before him, who would hear of themselves as of strangers.
+[[entry]]
+id      = "lore.figures.golden_lineage.radagon"
+about   = "radagon"
+audience = ["kind:learned", "home:liurnia~rumour"]
+when    = ["runes >= 2 && reached('leyndell')"]
+spoiler = 2
+topics  = ["radagon", "second consort", "second husband", "rennala's husband", "marika's husband", "second elden lord"]
+see     = ["lore.figures.carian.rennala", "lore.figures.golden_lineage.godfrey"]
+src     = ["lore-note:figures.golden_lineage.radagon"]
+lexicon = ["Radagon", "Golden", "Order", "Rennala", "Marika", "Godfrey"]
+content = "base"
+drafted = "assisted"
+review  = "B38-the-queens-house-again"
+text    = "Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after Godfrey was sent away."
+
+  # B38: so that whoever is asked has an answer that holds.
+  [[entry.part]]
+  id      = "since"
+  topics  = ["where is radagon", "what became of radagon", "radagon now"]
+  lexicon = ["Radagon"]
+  text    = "Where Radagon has been since the Elden Ring was broken, no one can say."
+
+# B42: what is generally known of it, without the spoiler (0011 §6.1).
+[[entry]]
+id      = "lore.figures.golden_lineage.radagon_champion"
+about   = "radagon"
+audience = ["kind:learned", "home:liurnia~rumour"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["radagon", "red-haired champion"]
+see     = ["lore.history.age_of_the_tree.lake_wars"]
+src     = ["lore-note:figures.golden_lineage.radagon_champion"]
+lexicon = ["Radagon", "Golden", "Order"]
+content = "base"
+drafted = "assisted"
+review  = "B42-without-the-spoiler"
+text    = "Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago."

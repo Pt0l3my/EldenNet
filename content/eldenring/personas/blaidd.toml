@@ -174,6 +174,16 @@ to      = "lore.figures.road.jerren"
 when    = ["during('awaiting_festival')"]
 spoiler = 2
 
+[[belongs.tie]]                     # one of their own, never told as of a stranger (B42)
+to     = "lore.figures.as_found.iji"
+when   = ["false"]
+inside = true
+
+[[belongs.tie]]
+to     = "lore.figures.as_found.seluvis"
+when   = ["false"]
+inside = true
+
 [[stages]]
 id = "mistwood"
 when = "true"

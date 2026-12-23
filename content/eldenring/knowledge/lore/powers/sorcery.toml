@@ -61,3 +61,17 @@ drafted = "assisted"
 review  = "B27-what-the-roster-is-asked"
 text    = "Masters of the academy once went looking among the stars for the source of all sorcery; they lost themselves in it, and the academy put them out."
 inside  = "Your two old masters, Azur and Lusat, went looking among the stars for the source of all sorcery, and the academy put them out for it."
+
+# B42: what is generally known of it, without the spoiler (0011 §6.1).
+[[entry]]
+id      = "lore.powers.sorcery.cast_out"
+audience = ["home:raya_lucaria", "kind:sorcery~rumour", "kind:learned~rumour"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["masters put out", "cast out of the academy", "old masters", "masters of the academy"]
+see     = ["lore.peoples.sorcerers.academy_folk"]
+src     = ["lore-note:powers.sorcery.cast_out"]
+content = "base"
+drafted = "assisted"
+review  = "B42-without-the-spoiler"
+text    = "The academy has put out some of its own masters for what they went looking for in their studies."

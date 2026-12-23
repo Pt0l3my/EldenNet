@@ -35,7 +35,7 @@ stirs = ["a stranger in the castle",
 
 [public]
 summary = "The humble, fawning keeper of the castle's main gate, who offers a stranger advice on a safer way in."
-appearance = "A humble-looking man, bowing and watchful."
+appearance = "A tall old man, humble-looking, bowing and watchful. His left hand is gone."
 role = "a servant of the castle"
 what_they_are = "A servant of the castle: a humble-spoken, fawning man, quick with advice for a stranger."
 

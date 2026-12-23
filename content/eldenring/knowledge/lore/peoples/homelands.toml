@@ -1,0 +1,45 @@
+# The library: peoples / homelands (proposal 0006 §3; B39, B41). Other lands, as far as anyone here has heard of them.
+# Our own words, from the research note docs/authoring/lore/peoples/homelands.md. Reviewed by Lore, as the owner
+# delegated (O194).
+schema = 1
+
+# That a given swordsman comes from there is his own to say.
+[[entry]]
+id      = "lore.peoples.homelands.land_of_reeds"
+audience = ["kind:far", "kind:learned~rumour", "kind:traveller~rumour", "kind:trader~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["land of reeds", "reedland", "over the sea", "beyond the sea", "across the sea"]
+src     = ["lore-note:peoples.homelands.land_of_reeds"]
+lexicon = ["Land", "Reeds"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its neighbours know little of it."
+
+# B41: whose country it was is told nowhere here (level 3).
+[[entry]]
+id      = "lore.peoples.homelands.badlands"
+audience = ["kind:learned~rumour", "kind:traveller~rumour", "kind:trader~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["badlands", "chieftain"]
+src     = ["lore-note:peoples.homelands.badlands"]
+content = "base"
+drafted = "assisted"
+review  = "B41-people-powers-and-old-days"
+text    = "The badlands are hard country, outside this land. Chieftains lead its people, and its bravest are those who have killed the most."
+
+# B41: the queen's own stock, once the journey is under way. Where they lived, and what befell them, is told nowhere.
+[[entry]]
+id      = "lore.peoples.homelands.numen"
+audience = ["kind:learned~rumour"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["numen", "where the queen came from", "queen's people"]
+src     = ["lore-note:peoples.homelands.numen"]
+lexicon = ["Numen", "Marika"]
+content = "base"
+drafted = "assisted"
+review  = "B41-people-powers-and-old-days"
+text    = "The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one of them."

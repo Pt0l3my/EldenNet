@@ -7,151 +7,15 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == nerijus @ fresh
-known topic fact s0 text lore.beasts.vermin.scarabs
-    Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught.
-known topic fact s0 text lore.customs.burial.rites
-    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
-known topic fact s0 text lore.customs.burial.rites#catacombs
-    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
-    lie still.
-known topic fact s0 text lore.customs.burial.rites#unrest
-    Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
-known topic fact s0 text lore.customs.faith.churches
-    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
-known topic fact s0 text lore.customs.faith.churches#priests
-    Most churches have no priest now, and stand open to whoever passes.
-known topic fact s0 text lore.customs.oaths.signs
-    A sign of gold left on the ground calls the one who left it to fight at the finder's side, for that one fight.
-known topic fact s0 text lore.customs.roads.night_roads
-    Few travel the roads by night: worse things are abroad then than by day.
-known topic fact s0 text lore.customs.roads.night_roads#riders
-    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
-known topic fact s0 text lore.customs.roads.night_roads#cellars
-    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
-known topic fact s0 text lore.customs.trade.runes_as_coin
-    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
-known topic fact s0 text lore.customs.trade.runes_as_coin#carried
-    Everything living carries runes, and they pass to whoever fells it.
-known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
-    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
-known topic fact s0 text lore.figures.golden_lineage.marika
-    Marika is the name of the queen who bore the Elden Ring.
-known topic fact s0 text lore.figures.golden_lineage.marika#children
-    The children of Marika's house, and their line, are called demigods.
-known topic fact s0 text lore.figures.golden_lineage.marika#churches
-    Churches across the land are named for Marika.
-known topic fact s0 text lore.history.shattering.war
-    Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
-known topic fact s0 text lore.history.shattering.war#wake
-    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
-known topic fact s0 text lore.history.shattering.war#linger
-    Folk say no one dies as they should any more: the old wither and linger on.
-known topic fact s0 text lore.places.limgrave.roads
-    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
-known topic fact s0 text lore.places.limgrave.roads#lie
-    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
-known topic fact s0 text lore.places.limgrave.roads#soldiers
-    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
-known topic fact s0 text lore.places.limgrave.east_woods
-    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
-known topic fact s0 text lore.places.limgrave.east_woods#beasts
-    Bears live in the Mistwood, and worse.
-known topic fact s0 text lore.places.limgrave.church
-    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
-known topic fact s0 text lore.places.limgrave.church#anvil
-    Travellers rest at the Church of Elleh, and its anvil still serves.
-known topic fact s0 text lore.places.limgrave.church#fire
-    A road trader has kept a fire in the Church of Elleh of late.
-known topic fact s0 text lore.places.limgrave.river
-    A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
-known topic fact s0 text lore.places.limgrave.river#waylaid
-    Travellers have been waylaid in a cave on the river, and come out the lighter for it.
-known topic fact s0 text lore.places.limgrave.shore
-    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
-known topic fact s0 text lore.places.limgrave.shore#dens
-    Demi-humans den in the shore caves and come up towards the road at dusk.
-known topic fact s0 text lore.places.limgrave.summonwater
-    Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there.
-known topic fact s0 text lore.places.limgrave.summonwater#boatman
-    A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead.
-known topic fact s0 text lore.places.limgrave.fort_haight
-    Fort Haight stands on a cliff in the south-east of Limgrave.
-known topic fact s0 text lore.places.limgrave.burnt_ruins
-    The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a dragon's fire.
-known topic fact s0 text lore.places.limgrave.third_church
-    The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
-    in it.
-known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-    The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
-known topic fact s0 text lore.powers.erdtree.tree#faith
-    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
-known topic fact s0 text lore.powers.erdtree.tree#minor
-    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
-known topic fact s0 text lore.powers.fingers.two_fingers
-    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
-known topic fact s0 text lore.powers.fingers.two_fingers#readers
-    Finger readers, old women met in lonely places, tell a traveller what the Fingers say.
-known topic fact s0 text lore.powers.fingers.two_fingers#maidens
-    A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength.
-known topic fact s0 text lore.powers.fingers.two_fingers#maidenless
-    A Tarnished with no maiden is counted unlucky, and is mocked for it.
-known topic fact s0 text lore.powers.golden_order.order
-    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
-known topic fact s0 text lore.powers.grace.tarnished
-    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
-known topic fact s0 text lore.powers.grace.tarnished#claim
-    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
-    never heard of again.
-known topic fact s0 text lore.powers.grace.tarnished#returning
-    A Tarnished can die and be seen walking the road again. Folk do not like it.
-known topic fact s0 text lore.powers.grace.tarnished#hunters
-    Some Tarnished hunt their own kind.
-known topic fact s0 text lore.powers.grace.guidance
-    The Tarnished follow a gold light that others cannot see, and call it grace.
-known topic fact s0 text lore.powers.grace.guidance#rest
-    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
-known topic fact s0 text lore.powers.grace.guidance#blessing
-    Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
-known topic fact s0 text lore.powers.ring_and_runes.ring
-    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
-known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
-    The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
-    Ring was broken.
-known topic fact s0 text lore.powers.sorcery.teachers
-    Sorceries and incantations are learned from those who teach them, for a price in runes.
-known topic fact s0 text lore.powers.sorcery.teachers#scrolls
-    A teacher who is brought an old scroll or prayer book can teach what is written in it.
-known topic fact s0 text lore.powers.spirits.ashes
-    The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
-known topic fact s0 text lore.things.crafts.smithing
-    Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
-known topic fact s0 text lore.things.crafts.smithing#miners
-    Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
-known topic fact s0 text lore.things.crafts.smithing#making
-    Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
-known topic fact s0 text lore.things.crafts.battle_arts
-    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
-known topic fact s0 text lore.things.flasks.tears
-    A Tarnished carries flasks of red and blue tears, to close wounds and to restore spent strength, and resting at
-    grace refills them.
-known topic fact s0 text lore.things.flasks.tears#seeds
-    A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
-known topic fact s0 text lore.things.keys_and_tokens.imp_seals
-    Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the
-    opening.
-known topic fact s0 text lore.things.wayside.map_pillars
-    Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had.
-known topic fact s0 text lore.things.wayside.pointing_statues
-    By some roads stands a stone figure with an arm raised, pointing the way to the nearest catacomb.
-known topic fact s0 text lore.things.wayside.waygates
-    Here and there a gate of pale light stands between old stones, and whoever steps through it comes out somewhere far
-    away.
-known topic fact s0 text lore.things.wayside.trap_chests
-    Some chests are snares: a mist comes out, and whoever lifted the lid wakes somewhere far off.
-known topic fact s0 text lore.things.wayside.walking_tombs
-    Great stone tombs walk the land on legs of their own, tolling a bell as they go.
-known topic fact s0 text lore.things.wayside.updraughts
-    Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
+known topic rumour s0 text lore.beasts.horrors.tree_serpents
+    Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
+    sores.
+known topic rumour s0 text lore.figures.as_found.bernahl
+    A veteran knight with no lord has long kept the Warmaster's Shack on Stormhill, teaching the arts of battle to
+    anyone who can pay in runes.
+known topic rumour s0 text lore.figures.as_found.roderika
+    A noblewoman has been seen sitting alone in the Stormhill Shack, grieving for companions who went on up to the
+    castle.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -203,15 +67,203 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
     The misbegotten servants of Castle Morne have risen against their masters, and hold it.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     On the cliffs at the north end of the Weeping Peninsula stands the Church of Pilgrimage, open to the rain.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
+    The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison.
+known topic fact s0 text lore.beasts.vermin.scarabs
+    Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught.
+known topic fact s0 text lore.customs.burial.rites
+    The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
+known topic fact s0 text lore.customs.burial.rites#catacombs
+    Catacombs lie under the hills in every region. Stone guardians keep the deepest, and things walk there that should
+    lie still.
+known topic fact s0 text lore.customs.burial.rites#unrest
+    Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.burial.rites#watchdogs
+    The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
+    them.
+known topic fact s0 text lore.customs.burial.rites#heroes
+    Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
+    comes in.
+known topic fact s0 text lore.customs.faith.churches
+    Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
+known topic fact s0 text lore.customs.faith.churches#priests
+    Most churches have no priest now, and stand open to whoever passes.
+known topic fact s0 text lore.customs.oaths.signs
+    A sign of gold left on the ground calls the one who left it to fight at the finder's side, for that one fight.
+known topic fact s0 text lore.customs.roads.night_roads
+    Few travel the roads by night: worse things are abroad then than by day.
+known topic fact s0 text lore.customs.roads.night_roads#riders
+    Riders in black armour hold certain roads and bridges after dark, and are gone by morning.
+known topic fact s0 text lore.customs.roads.night_roads#cellars
+    Many a roadside ruin has a cellar under the rubble, and not all of them have been emptied.
+known topic fact s0 text lore.customs.trade.runes_as_coin
+    Runes are the land's coin: a trader names a price in runes, and nothing else is reckoned.
+known topic fact s0 text lore.customs.trade.runes_as_coin#carried
+    Everything living carries runes, and they pass to whoever fells it.
+known topic fact s0 text lore.customs.trade.runes_as_coin#dropped
+    A Tarnished who falls leaves their runes where they fell, and may find them there again, once.
+known topic fact s0 text lore.figures.as_found.kenneth
+    A nobleman of the house of Haight has been seen on a ruin in the east of Limgrave, calling down to passers-by, sure
+    that the land is owed to his house.
+known topic fact s0 text lore.figures.as_found.patches
+    A bald man with a spear and a shield has been met in Murkwater Cave. He robs those who come in, and begs and
+    bargains when he loses.
+known topic fact s0 text lore.figures.golden_lineage.marika
+    Marika is the name of the queen who bore the Elden Ring.
+known topic fact s0 text lore.figures.golden_lineage.marika#children
+    The children of Marika's house, and their line, are called demigods.
+known topic fact s0 text lore.figures.golden_lineage.marika#churches
+    Churches across the land are named for Marika.
+known topic fact s0 text lore.history.shattering.war
+    Long ago the Elden Ring was shattered, and the children of its queen went to war over its shards. None of them won.
+known topic fact s0 text lore.history.shattering.war#wake
+    Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
+known topic fact s0 text lore.history.shattering.war#linger
+    Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic fact s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
+known topic fact s0 text lore.places.limgrave.roads
+    One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
+known topic fact s0 text lore.places.limgrave.roads#lie
+    East of the road lie Agheel Lake and the Mistwood; south, the Bridge of Sacrifice leads to the Weeping Peninsula.
+known topic fact s0 text lore.places.limgrave.roads#soldiers
+    Stormveil's soldiers hold the Stormgate and camp in the ruins by the road. They are no friends to strangers.
+known topic fact s0 text lore.places.limgrave.east_woods
+    A howling is heard by night from the Mistwood, east of the road. Folk keep out of it after dark.
+known topic fact s0 text lore.places.limgrave.east_woods#beasts
+    Bears live in the Mistwood, and worse.
+known topic fact s0 text lore.places.limgrave.church
+    The Church of Elleh stands in ruins beside the coast road, the first shelter north of the shore.
+known topic fact s0 text lore.places.limgrave.church#anvil
+    Travellers rest at the Church of Elleh, and its anvil still serves.
+known topic fact s0 text lore.places.limgrave.church#fire
+    A road trader has kept a fire in the Church of Elleh of late.
+known topic fact s0 text lore.places.limgrave.river
+    A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
+known topic fact s0 text lore.places.limgrave.river#waylaid
+    Travellers have been waylaid in Murkwater Cave, on the river, and come out the lighter for it.
+known topic fact s0 text lore.places.limgrave.shore
+    West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
+known topic fact s0 text lore.places.limgrave.shore#dens
+    Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk.
+known topic fact s0 text lore.places.limgrave.summonwater
+    Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there.
+known topic fact s0 text lore.places.limgrave.summonwater#boatman
+    A boatman of bones is said to row among the ruins of Summonwater Village, sounding a horn that calls up the dead.
+known topic fact s0 text lore.places.limgrave.fort_haight
+    Fort Haight stands on a cliff in the south-east of Limgrave.
+known topic fact s0 text lore.places.limgrave.burnt_ruins
+    The Dragon-Burnt Ruins stand in the middle of Agheel Lake: houses once, until a dragon's fire.
+known topic fact s0 text lore.places.limgrave.third_church
+    The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
+    in it.
+known topic fact s0 text lore.places.limgrave.sentinel_road
+    A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never
+    been a friend to Tarnished.
+known topic fact s0 text lore.places.limgrave.sentinel_road#first_step
+    At the First Step, a little south of the Church of Elleh, Tarnished come up out of an old graveyard and into
+    Limgrave.
+known topic fact s0 text lore.places.limgrave.waypoint_ruins
+    The Waypoint Ruins lie east of Agheel Lake: broken houses, with great poison flowers grown up among them.
+known topic fact s0 text lore.places.limgrave.south_gaol
+    The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave.
+known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
+known topic fact s0 text lore.powers.erdtree.tree#faith
+    The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
+known topic fact s0 text lore.powers.erdtree.tree#minor
+    Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
+known topic fact s0 text lore.powers.fingers.two_fingers
+    The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
+known topic fact s0 text lore.powers.fingers.two_fingers#readers
+    Finger readers, old women met in lonely places, tell a traveller what the Fingers say.
+known topic fact s0 text lore.powers.fingers.two_fingers#maidens
+    A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength.
+known topic fact s0 text lore.powers.fingers.two_fingers#maidenless
+    A Tarnished with no maiden is counted unlucky, and is mocked for it.
+known topic fact s0 text lore.powers.golden_order.order
+    The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
+known topic fact s0 text lore.powers.grace.tarnished
+    The Tarnished are outlanders whose forebears were sent away long ago, and who have lately come back.
+known topic fact s0 text lore.powers.grace.tarnished#claim
+    Each Tarnished is called by something only they can see, and means to claim the Elden Ring and be lord. Most are
+    never heard of again.
+known topic fact s0 text lore.powers.grace.tarnished#returning
+    A Tarnished can die and be seen walking the road again. Folk do not like it.
+known topic fact s0 text lore.powers.grace.tarnished#hunters
+    Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.grace.guidance
+    The Tarnished follow a gold light that others cannot see, and call it grace.
+known topic fact s0 text lore.powers.grace.guidance#rest
+    Grace gathers at certain places, where a Tarnished can rest, and points onward from them.
+known topic fact s0 text lore.powers.grace.guidance#blessing
+    Those who are not Tarnished know grace only as the Erdtree's blessing, grown thin since the Ring broke.
+known topic fact s0 text lore.powers.ring_and_runes.ring
+    The Elden Ring is the order of the world, and the queen was its bearer. It lies shattered.
+known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
+    The great shards of the Elden Ring are called Great Runes, and each was taken up by one of the demigods when the
+    Ring was broken.
+known topic fact s0 text lore.powers.sorcery.teachers
+    Sorceries and incantations are learned from those who teach them, for a price in runes.
+known topic fact s0 text lore.powers.sorcery.teachers#scrolls
+    A teacher who is brought an old scroll or prayer book can teach what is written in it.
+known topic fact s0 text lore.powers.spirits.ashes
+    The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+known topic fact s0 text lore.things.crafts.smithing
+    Arms are made stronger with stone cut in the old mine tunnels, worked into the metal by a smith at an anvil.
+known topic fact s0 text lore.things.crafts.smithing#miners
+    Diggers still work the mine tunnels, grown as hard as the stone they cut, and they turn their picks on strangers.
+known topic fact s0 text lore.things.crafts.smithing#making
+    Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
+known topic fact s0 text lore.things.crafts.battle_arts
+    The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.things.crafts.poison_cure
+    Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
+known topic fact s0 text lore.things.crafts.rot_cure
+    The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of
+    flame.
+known topic fact s0 text lore.things.flasks.tears
+    A Tarnished carries flasks of red and blue tears, to close wounds and to restore spent strength, and resting at
+    grace refills them.
+known topic fact s0 text lore.things.flasks.tears#seeds
+    A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.things.keys_and_tokens.imp_seals
+    Some doors are barred by a mist and a stone imp, and open only to a sword-shaped key of stone, which is spent in the
+    opening.
+known topic fact s0 text lore.things.wayside.map_pillars
+    Tall slabs of stone stand by the roads, and at the foot of each a map of the country round about can be had.
+known topic fact s0 text lore.things.wayside.pointing_statues
+    By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to
+    the nearest catacomb.
+known topic fact s0 text lore.things.wayside.waygates
+    Here and there a gate of pale light stands between old stones, and whoever steps through it comes out somewhere far
+    away.
+known topic fact s0 text lore.things.wayside.trap_chests
+    Some chests are snares: a mist comes out, and whoever lifted the lid wakes somewhere far off.
+known topic fact s0 text lore.things.wayside.walking_tombs
+    Great stone tombs walk the land on legs of their own, tolling a bell as they go.
+known topic fact s0 text lore.things.wayside.updraughts
+    Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
+known topic fact s0 text lore.things.wayside.golems
+    Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
+    stranger comes close.
+known topic fact s0 text lore.things.wayside.talismans
+    Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
+known topic fact s0 text lore.things.wayside.lone_towers
+    Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
+    works out the riddle set at the door.
 
 == nerijus @ after_godrick
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -235,12 +287,17 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -255,17 +312,21 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ after_mohg
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.places.limgrave.east_woods#crater
-    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -289,6 +350,9 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -297,6 +361,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -313,17 +379,23 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ after_morgott
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.places.limgrave.east_woods#crater
-    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -347,6 +419,9 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -355,6 +430,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -371,17 +448,23 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ after_radahn
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.places.limgrave.east_woods#crater
-    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -405,6 +488,9 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -413,6 +499,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -429,15 +517,23 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ after_rykard
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -461,12 +557,17 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -481,22 +582,22 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ ashen
 = as @ fresh
-- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.places.limgrave.east_woods#crater
-    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
-+ known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -520,6 +621,9 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -528,6 +632,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -544,15 +650,27 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ capital_reached
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -576,12 +694,17 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -596,22 +719,22 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ erdtree_burned
 = as @ fresh
-- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.places.limgrave.east_woods#crater
-    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
-+ known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -635,6 +758,9 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -643,6 +769,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
@@ -659,15 +787,27 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ festival
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -691,6 +831,9 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -699,6 +842,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     his battle there.
 + known topic rumour s2 v0 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -713,6 +858,13 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ lake_no_rune
 = as @ fresh
@@ -721,10 +873,9 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic rumour s1 text lore.figures.as_found.tanith
+    The lady of Volcano Manor receives the Tarnished who come to her house as guests, gracious to each, with a silent
+    knight beside her.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -748,12 +899,17 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 v1 lore.places.limgrave.castle#lord
@@ -768,3 +924,10 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.figures.as_found.blaidd
+    A tall warrior with the head of a wolf has been seen at the old ruins in the Mistwood. He was hunting a man, and did
+    no traveller harm.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.

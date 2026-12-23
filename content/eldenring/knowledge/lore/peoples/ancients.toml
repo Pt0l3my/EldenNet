@@ -22,10 +22,25 @@ text    = "A people of the night built the cities under the earth and hung a sky
 
   [[entry.part]]
   id      = "lord"
-  topics  = ["ruler of the night people", "living silver", "what the night people wait for", "silver tear", "mimic tear"]
+  topics  = ["ruler of the night people", "living silver", "what the night people wait for", "silver tear", "mimic"]
   text    = "The people of the night still wait for a ruler of their own to come, and once tried to make one from a living silver that takes shapes."
 
   [[entry.part]]
   id      = "dragonkin"
   topics  = ["dragon soldiers", "dragons born underground", "false dragons", "dragonkin"]
   text    = "Soldiers in the shape of dragons were born in the cities under the earth, far from any open sky, and were lesser things than true dragons."
+
+# B42: what is generally known of it, without the spoiler (0011 §6.1).
+[[entry]]
+id      = "lore.peoples.ancients.night_tale"
+audience = ["kind:sorcery~rumour"]
+when    = ["runes >= 1"]
+spoiler = 1
+topics  = ["people of the night", "nox", "eternal city"]
+see     = ["lore.powers.fingers.two_fingers"]
+src     = ["lore-note:peoples.ancients.night_tale"]
+lexicon = ["Greater", "Will"]
+content = "base"
+drafted = "assisted"
+review  = "B42-without-the-spoiler"
+text    = "There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for it."

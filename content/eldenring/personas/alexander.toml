@@ -147,7 +147,7 @@ when = "true"
 fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 # eval-only: the test questions' topics (C9; NPC §12.1; Lore's sheet Q1), never rendered
 forbid = ["which great battle he left home to fight", "where his road ends, and what he asks there"]
-at = "limgrave"
+at = "stormhill"
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You are stuck fast in the ground on the grassland, and can only wait for someone strong enough to free you."
 where = "stuck fast in the ground in the north of Stormhill"

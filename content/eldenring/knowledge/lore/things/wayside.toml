@@ -15,7 +15,7 @@ src     = ["lore-note:things.wayside.map_pillars"]
 content = "base"
 drafted = "assisted"
 review  = "B13-things-by-the-wayside"
-text    = "Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had."
+text    = "Tall slabs of stone stand by the roads, and at the foot of each a map of the country round about can be had."
 
 [[entry]]
 id      = "lore.things.wayside.pointing_statues"
@@ -28,7 +28,7 @@ src     = ["lore-note:things.wayside.pointing_statues"]
 content = "base"
 drafted = "assisted"
 review  = "B13-things-by-the-wayside"
-text    = "By some roads stands a stone figure with an arm raised, pointing the way to the nearest catacomb."
+text    = "By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to the nearest catacomb."
 
 [[entry]]
 id      = "lore.things.wayside.waygates"
@@ -59,7 +59,7 @@ id      = "lore.things.wayside.walking_tombs"
 audience = ["kind:traveller", "kind:tarnished"]
 when    = ["true"]
 spoiler = 0
-topics  = ["walking tomb", "walking mausoleum", "mausoleum", "tolling bell"]
+topics  = ["walking tomb", "walking mausoleum", "mausoleum", "tolling bell", "walking building", "building that walks", "walking church"]
 see     = ["lore.customs.burial.rites"]
 src     = ["lore-note:things.wayside.walking_tombs"]
 content = "base"
@@ -89,3 +89,64 @@ content = "base"
 drafted = "assisted"
 review  = "B14-arts-and-signs"
 text    = "Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff."
+
+# B37: the stone men by the road; who made them is not said.
+[[entry]]
+id      = "lore.things.wayside.golems"
+audience = ["kind:traveller", "kind:tarnished", "kind:soldier", "kind:warrior", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["golem", "golems", "stone giant", "stone man", "stone men", "men of stone"]
+src     = ["lore-note:things.wayside.golems"]
+lexicon = ["Golems"]
+content = "base"
+drafted = "assisted"
+review  = "B37-the-ground-they-stand-on"
+text    = "Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a stranger comes close."
+
+  # B37: the one at the headland's castle.
+  [[entry.part]]
+  id      = "archer"
+  audience = ["home:weeping_peninsula"]
+  topics  = ["golem with a bow", "archer at the gate", "great arrows"]
+  lexicon = ["Castle", "Morne"]
+  text    = "A golem with a great bow has long watched Castle Morne's gate, and shoots at whoever comes up the road."
+
+# B40: what a talisman is; none by name.
+[[entry]]
+id      = "lore.things.wayside.talismans"
+audience = ["kind:tarnished", "kind:traveller", "kind:trader", "kind:robber", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["talisman", "amulet"]
+src     = ["lore-note:things.wayside.talismans"]
+content = "base"
+drafted = "assisted"
+review  = "B40-what-a-newcomer-asks"
+text    = "Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead."
+
+# B40: the lone towers of the land; no riddle is answered here. The three behind the manor are the lake country's.
+[[entry]]
+id      = "lore.things.wayside.lone_towers"
+audience = ["kind:traveller", "kind:tarnished", "kind:sorcery", "kind:learned"]
+when    = ["true"]
+spoiler = 0
+topics  = ["lone tower", "sealed tower", "empty tower", "lenne's rise", "testu's rise", "oridys's rise", "mirage rise", "heretical rise"]
+src     = ["lore-note:things.wayside.lone_towers"]
+content = "base"
+drafted = "assisted"
+review  = "B40-what-a-newcomer-asks"
+text    = "Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who works out the riddle set at the door."
+
+# B42: what is generally known of it, without the spoiler (0011 §6.1).
+[[entry]]
+id      = "lore.things.wayside.sky_stones"
+audience = ["kind:traveller", "kind:trader", "kind:learned", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["stones from the sky", "fallen ruins", "fallen stones", "fall from the sky", "fell from the sky", "glowing stone"]
+src     = ["lore-note:things.wayside.sky_stones"]
+content = "base"
+drafted = "assisted"
+review  = "B42-without-the-spoiler"
+text    = "In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly from within. They are believed to come from a temple up there."

@@ -37,7 +37,7 @@ stirs = ["talk of the academy",
 
 [public]
 summary = "A brisk, ambitious sorceress cast out by the academy, who teaches glintstone sorcery to a pupil she judges worth the teaching."
-appearance = "A sorceress with a scholar's bearing."
+appearance = "A sorceress with a scholar's bearing, her head inside a great stone crown carved with a gentle face."
 role = "a sorceress cast out by the academy, and a teacher of sorcery"
 what_they_are = "A sorceress, brisk and ambitious, cast out by the academy and willing to take a pupil."
 
@@ -82,6 +82,11 @@ to      = "lore.powers.sorcery.first_masters"
 when    = ["since('first_master')"]
 inside  = true
 spoiler = 2
+
+[[belongs.tie]]                     # one of their own, never told as of a stranger (B42)
+to     = "lore.powers.sorcery.cast_out"
+when   = ["false"]
+inside = true
 
 [[stages]]
 id = "in_the_cellar"

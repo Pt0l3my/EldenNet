@@ -36,7 +36,7 @@ stirs = ["a stranger walking in on him",
 
 [public]
 summary = "A man who lives off the lake, boiling shellfish, and who meets a stranger with a challenge."
-appearance = "A common man, a cook by his trade."
+appearance = "A common man, a cook by his trade, his face shut in the iron mask of a prisoner."
 role = "a rough man who lives by boiling shellfish"
 what_they_are = "A rough, surly man who boils shellfish for his living, and meets a stranger with a challenge."
 
@@ -68,6 +68,11 @@ news = "plain"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P7)
 kinds = ["folk", "robber", "lowly"]
+
+[[belongs.tie]]                     # one of their own, never told as of a stranger (B42)
+to     = "lore.figures.as_found.rya"
+when   = ["false"]
+inside = true
 
 [[stages]]
 id = "in_the_shack"
