@@ -43,7 +43,7 @@ motive = "autonomy"
 
 [[step]]
 do = "expect"
-prompt_has = ["your thoughts may turn to the state of the roads further on.", "Say one line, as Kalé"]
+prompt_has = ["your thoughts may turn to what the castle's soldiers do to trade.", "Say one line, as Kalé"]
 
 [[step]]
 do = "unasked"
