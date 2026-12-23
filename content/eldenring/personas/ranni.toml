@@ -141,6 +141,9 @@ to     = "lore.peoples.ancients.night_tale"
 when   = ["false"]
 inside = true
 
+[portrait]                          # O243: taken where she is met awake and as herself, for the talks held far from her
+stages = ["in_tower", "in_service", "star_fallen"]
+
 [[stages]]
 id = "church_by_night"
 when = "true"

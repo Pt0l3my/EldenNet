@@ -788,6 +788,12 @@ Outputs Core::step(CoreInput input, Mono now) {
                    }
                  },
                  [&](CoreInput::Picture& p) { (void)store_.picture(p.journey, p.event, p.width, p.height); },
+                 [&](CoreInput::PortraitTaken& p) {
+                   if (p.persona.empty() || p.persona.size() > kPortraitIdMax || store_.journey() != p.journey) return;
+                   const proto::Pt pt = last_ && last_->player ? static_cast<proto::Pt>(last_->player->play_time_ms)
+                                                               : 0;
+                   store_.note_reached(p.journey, std::string(kPortraitTaken) + p.persona, pt);
+                 },
                  [&](CoreInput::OffGame&) {},  // a game was heard of: too late
                  [&](CoreInput::Browse&) {},   // off game alone
                  [&](CoreInput::Prebake&) {
@@ -1427,6 +1433,30 @@ std::optional<Core::Framing> Core::framing(std::string_view persona) const {
     if (!bound || bound->persona >= directory_.size() || directory_.persona(bound->persona).id != persona) continue;
     if (!std::isfinite(c.pos[0]) || !std::isfinite(c.pos[1]) || !std::isfinite(c.pos[2])) return std::nullopt;
     return Framing{c.pos, *last_->camera};
+  }
+  return std::nullopt;
+}
+
+std::optional<Core::PortraitDue> Core::portrait_due() const {
+  if (!last_ || !last_->player || !last_->camera || !content_loaded_ || state_.phase != Phase::InWorld ||
+      store_.mode() != StorePath::Mode::Open || store_.reading() || !conversation_.calm()) {
+    return std::nullopt;
+  }
+  const auto journey = static_cast<std::uint16_t>(last_->player->ng_lvl + 1);
+  if (store_.journey() != journey) return std::nullopt;
+  for (std::size_t i = 0; i < directory_.size(); ++i) {
+    const Persona& p = directory_.persona(i);
+    if (!p.portrait) continue;
+    const std::vector<std::string>& taken = store_.reached();
+    if (std::binary_search(taken.begin(), taken.end(), std::string(kPortraitTaken) + p.id)) continue;
+    const std::size_t stage = persona_stage(i);
+    if (p.state_at(stage) != Conscious::Awake) continue;
+    if (std::find(p.portrait->stages.begin(), p.portrait->stages.end(), p.stages[stage].id) == p.portrait->stages.end()) {
+      continue;
+    }
+    std::optional<Framing> at = framing(p.id);
+    if (!at) continue;
+    return PortraitDue{p.id, journey, *at, last_->player->pos, p.portrait->low_m, p.portrait->high_m};
   }
   return std::nullopt;
 }

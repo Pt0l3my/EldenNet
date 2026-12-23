@@ -903,3 +903,36 @@ TEST_CASE("errors name the file, the line and the key, and never quote a value")
     CHECK(pack->personas.empty());
   }
 }
+
+TEST_CASE("a persona's portrait: its stages and its band, code only, and what the loader refuses (O243)") {
+  const auto with_table = [](const std::string& table) { return std::string(kWren) + "[portrait]\n" + table; };
+  auto pack = load_content(pack_of(kIndex, with_table("stages = [\"base\"]\nhigh_m = 1.6\n").c_str()));
+  REQUIRE(pack);
+  const Persona* p = pack->persona("wren");
+  REQUIRE(p != nullptr);
+  REQUIRE(p->portrait);
+  CHECK(p->portrait->stages == std::vector<std::string>{"base"});
+  CHECK(p->portrait->low_m == doctest::Approx(0.9f));
+  CHECK(p->portrait->high_m == doctest::Approx(1.6f));
+  CHECK_FALSE(p->resolved(0).contains("portrait"));  // no prompt reads it
+  auto none = load_content(pack_of(kIndex, kWren));
+  REQUIRE(none);
+  CHECK_FALSE(none->persona("wren")->portrait);
+
+  CHECK(has(errors_of(kIndex, with_table("high_m = 1.6\n").c_str()), "portrait.stages"));
+  CHECK(has(errors_of(kIndex, with_table("stages = []\n").c_str()), "portrait.stages"));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"nowhere\"]\n").c_str()),
+            "portrait.stages: \"nowhere\" is no stage of the persona's"));
+  const char* band = "portrait: low_m and high_m are metres above the feet";
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nhigh_m = 1.3\n").c_str()), band));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nlow_m = -0.1\n").c_str()), band));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nhigh_m = 4.5\n").c_str()), band));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nhigh_m = nan\n").c_str()), band));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nface = 1\n").c_str()), "portrait.face"));
+}
+
+TEST_CASE("a content file is read up to 64 KB, and the flag catalogue, one table for the whole game, up to 256 KB") {
+  CHECK(content_file_cap("personas/wren.toml") == 64 * 1024);
+  CHECK(content_file_cap("regions.toml") == 64 * 1024);
+  CHECK(content_file_cap(kCataloguePath) == 256 * 1024);
+}

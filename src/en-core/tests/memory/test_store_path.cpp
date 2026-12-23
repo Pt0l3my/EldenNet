@@ -1274,6 +1274,77 @@ TEST_CASE("store path: a picture GraceUI took for a moment is recorded with it; 
   CHECK(one(*d, "SELECT event_id FROM pictures") == std::to_string(ended));
 }
 
+TEST_CASE("store path: a portrait is due once a journey, at its stages and in a calm moment with the camera read (O243)") {
+  std::vector<ContentFile> files = content_with_overrides();
+  const auto portrait_at = [&](const char* stage) {
+    std::vector<ContentFile> out = files;
+    for (ContentFile& f : out) {
+      if (f.path == "personas/lantern_keeper.toml") {
+        f.text += "\n[portrait]\nstages = [\"" + std::string(stage) + "\"]\nlow_m = 0.5\n";
+      }
+    }
+    return out;
+  };
+  const std::vector<ContentFile> with = portrait_at("default");
+  proto::CameraView camera;
+  camera.view = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 2, 3, 4, 1};
+  camera.fov_rad = 0.9f;
+  const auto seen = [&](Session& s) {
+    s.t += 250;
+    proto::WorldSnapshot w = s.snap();
+    w.chars[0].pos = {3.0f, 1.0f, -7.5f};
+    w.player->pos = {1.0f, 1.0f, 1.0f};
+    w.camera = camera;
+    (void)s.feed(in(std::move(w)));
+  };
+  TempDir dir;
+  const fs::path saves = dir.path() / "saves";
+  {
+    Session s(saves);
+    REQUIRE(s.core.load_content(with, Realm::Eval).empty());
+    CHECK_FALSE(s.core.portrait_due());  // outside a world
+    s.boot();
+    s.world(30);
+    REQUIRE(s.core.store().mode() == StorePath::Mode::Open);
+    CHECK_FALSE(s.core.portrait_due());  // no camera read
+    seen(s);
+    const std::optional<Core::PortraitDue> due = s.core.portrait_due();
+    REQUIRE(due);
+    CHECK(due->persona == "lantern_keeper");
+    CHECK(due->journey == 1);
+    CHECK(due->at.feet == std::array<float, 3>{3.0f, 1.0f, -7.5f});
+    CHECK(due->at.camera == camera);
+    CHECK(due->player == std::array<float, 3>{1.0f, 1.0f, 1.0f});
+    CHECK(due->low_m == doctest::Approx(0.5f));
+    CHECK(due->high_m == doctest::Approx(2.1f));
+    // Not at a stage the character is not at, and not without the table.
+    REQUIRE(s.core.load_content(files, Realm::Eval).empty());
+    CHECK_FALSE(s.core.portrait_due());
+    REQUIRE(s.core.load_content(with, Realm::Eval).empty());
+    seen(s);
+    CHECK(s.core.portrait_due());
+    // Taken: noted with the journey, for another journey never.
+    (void)s.feed(CoreInput{CoreInput::PortraitTaken{2, "lantern_keeper"}});
+    CHECK(s.core.portrait_due());
+    (void)s.feed(CoreInput{CoreInput::PortraitTaken{1, "lantern_keeper"}});
+    CHECK_FALSE(s.core.portrait_due());
+    s.leave();
+  }
+  {
+    auto d = store::Db::open(live_of(saves, the_key()), store::FileKind::Playthrough, false);
+    REQUIRE(d.has_value());
+    CHECK(one(*d, "SELECT count(*) FROM meta WHERE key = 'reached.1.pic_lantern_keeper'") == "1");
+  }
+  Session again(saves, 700000);  // another day: the journey holds it
+  REQUIRE(again.core.load_content(with, Realm::Eval).empty());
+  again.boot();
+  again.world(30);
+  REQUIRE(again.core.store().mode() == StorePath::Mode::Open);
+  seen(again);
+  CHECK(again.core.framing("lantern_keeper"));
+  CHECK_FALSE(again.core.portrait_due());
+}
+
 TEST_CASE("store path: a talk between two NPCs makes a job for both, at its first answer, one an NPC in ten minutes") {
   StorePath p;
   p.attach(kAccount);
@@ -1632,6 +1703,7 @@ TEST_CASE("store path (0014): off game a saved character is read as in the game,
   nothing(s.feed(CoreInput{CoreInput::Forget{1, ""}}));
   nothing(s.feed(CoreInput{CoreInput::MemoryChoice{db::Choice::Forget}}));
   nothing(s.feed(CoreInput{CoreInput::Picture{1, 1, 10, 10}}));
+  nothing(s.feed(CoreInput{CoreInput::PortraitTaken{1, "lantern_keeper"}}));
   nothing(s.feed(CoreInput{BootBanner{BannerReason::UnknownBuild, "x"}}));
   nothing(s.feed(CoreInput{CoreInput::Pause{true}}));
   CHECK(s.core.state().ai_paused);

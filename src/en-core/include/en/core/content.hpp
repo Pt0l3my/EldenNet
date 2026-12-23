@@ -292,6 +292,19 @@ struct CharacterFields {
   friend bool operator==(const CharacterFields&, const CharacterFields&) = default;
 };
 
+// `[portrait]` (O243; S14.1.v): the character has a portrait beside the chat box, for talks held without its body near,
+// and EldenNet takes it from the player's own screen, once a journey, while the character is at one of `stages` and in
+// sight. `low_m` and `high_m` are the band above its feet the portrait shows: head and shoulders.
+inline constexpr std::string_view kPortraitTaken = "pic_";  // the playthrough's note that it was taken: pic_<persona>
+inline constexpr std::size_t kPortraitIdMax = 28;           // so that the note's key is a slug of 32 at most (MEM §6.1)
+struct Portrait {
+  std::vector<std::string> stages;
+  float low_m = 0.9f;
+  float high_m = 2.1f;
+
+  friend bool operator==(const Portrait&, const Portrait&) = default;
+};
+
 // A profile's record: a persona's (NPC §3.1), or a character's bio, which is the same record with one stage and
 // `character` set (O45, O46), so that whatever serves a persona by its id serves a character too.
 struct Persona {
@@ -320,6 +333,7 @@ struct Persona {
   // take its values, and resolved() renders its instructions and register. `record` stays as the file holds it.
   std::optional<PersonaLayer> layer;
   std::optional<CharacterFields> character;  // set for a character profile (NPC §4.5)
+  std::optional<Portrait> portrait;  // code only, never in resolved(): no prompt reads it
   std::uint32_t turn_bar = 0;  // the name id its bar shows once its fight has turned (kTurnStage, its last stage); 0: none
 
   // The record for a dialogue prompt at stage `active` (prompt.hpp's DialogueContext::record), exactly what the

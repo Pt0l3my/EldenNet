@@ -5,6 +5,7 @@
 
 #include <array>
 #include <cmath>
+#include <limits>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -258,4 +259,89 @@ TEST_CASE("pictures' crop: no aspect, a position or a camera that is not finite:
   bad.fov_rad = std::nanf("");
   CHECK_FALSE(crop_of(bad, {0.0f, 0.0f, 10.0f}, kWide));
   CHECK_FALSE(crop_of(pr::CameraView{}, {0.0f, 0.0f, 10.0f}, kWide));  // no field of view
+}
+
+// ---- The portrait (O243; S14.1.v) ----
+
+TEST_CASE("pictures' portrait: head and shoulders fill a square in the display's pixels, for a character near enough") {
+  using en::overlay::portrait_of;
+  using en::overlay::PortraitBand;
+  constexpr std::array<float, 3> kAway{0.0f, 0.0f, -2.0f};  // the Tarnished behind the camera
+  // 5 m ahead, a metre is 216 pixels of 1080: the band of 1.2 m is 259 of them, its middle 0.1 m under the eye.
+  const std::optional<Crop> c = portrait_of(camera(kEye), {0.0f, 0.0f, 5.0f}, {}, kAway, 1920.0f, 1080.0f);
+  REQUIRE(c);
+  CHECK(c->w * 1920.0f == doctest::Approx(259.2f));
+  CHECK(c->h * 1080.0f == doctest::Approx(259.2f));
+  CHECK(c->x == doctest::Approx(0.4325f));
+  CHECK(c->y == doctest::Approx(0.4f));
+  // Too far, and too narrow a part of a very wide display.
+  CHECK_FALSE(portrait_of(camera(kEye), {0.0f, 0.0f, 6.0f}, {}, kAway, 1920.0f, 1080.0f));
+  CHECK_FALSE(portrait_of(camera(kEye), {0.0f, 0.0f, 4.5f}, {}, kAway, 5120.0f, 1080.0f));
+  // Another band, for one who sits.
+  const std::optional<Crop> low = portrait_of(camera(kEye), {0.0f, 0.0f, 4.0f}, {0.2f, 1.4f}, kAway, 1920.0f, 1080.0f);
+  REQUIRE(low);
+  CHECK(low->y > c->y);
+  CHECK_FALSE(portrait_of(camera(kEye), {0.0f, 0.0f, 4.0f}, {1.4f, 0.2f}, kAway, 1920.0f, 1080.0f));
+}
+
+TEST_CASE("pictures' portrait: none with any of it off the screen, behind the camera, or without a display") {
+  using en::overlay::portrait_of;
+  constexpr std::array<float, 3> kAway{0.0f, 0.0f, -2.0f};
+  CHECK_FALSE(portrait_of(camera(kEye), {4.0f, 0.0f, 5.0f}, {}, kAway, 1920.0f, 1080.0f));   // its edge past the right
+  CHECK(portrait_of(camera(kEye), {3.0f, 0.0f, 5.0f}, {}, kAway, 1920.0f, 1080.0f));
+  CHECK_FALSE(portrait_of(camera(kEye), {0.0f, 2.5f, 5.0f}, {}, kAway, 1920.0f, 1080.0f));   // past the top
+  CHECK_FALSE(portrait_of(camera(kEye), {0.0f, 0.0f, -5.0f}, {}, kAway, 1920.0f, 1080.0f));
+  CHECK_FALSE(portrait_of(camera(kEye), {0.0f, 0.0f, 5.0f}, {}, kAway, 0.0f, 1080.0f));
+  const float nan = std::numeric_limits<float>::quiet_NaN();
+  CHECK_FALSE(portrait_of(camera(kEye), {nan, 0.0f, 5.0f}, {}, kAway, 1920.0f, 1080.0f));
+}
+
+TEST_CASE("pictures' portrait: none while the Tarnished stands before the character") {
+  using en::overlay::portrait_of;
+  const auto with = [](std::array<float, 3> player) {
+    return portrait_of(camera(kEye), {0.0f, 0.0f, 5.0f}, {}, player, 1920.0f, 1080.0f).has_value();
+  };
+  CHECK_FALSE(with({0.0f, 0.0f, 3.0f}));  // between the two
+  CHECK_FALSE(with({0.6f, 0.0f, 3.0f}));  // a shoulder over the face
+  CHECK(with({0.7f, 0.0f, 3.0f}));        // beside it
+  CHECK(with({-1.5f, 0.0f, 3.0f}));
+  CHECK(with({0.0f, 0.0f, 8.0f}));        // behind the character
+  CHECK(with({0.0f, 0.0f, -2.0f}));       // behind the camera
+  CHECK(with({0.0f, -4.0f, 3.0f}));       // on the floor below
+}
+
+TEST_CASE("pictures' portraits: one waiting at a time, a try every two seconds, and none kept for a journey forgotten") {
+  using en::overlay::Portraits;
+  CHECK(Portraits::key(1, "wren") == "j1.p.wren");
+  CHECK(Portraits::key(1, "wren").starts_with(Pictures::prefix(1)));
+  Portraits p;
+  CHECK(p.ready(0));
+  p.tried(1000);
+  CHECK_FALSE(p.ready(1000));
+  CHECK_FALSE(p.ready(2999));
+  CHECK(p.ready(3000));
+  p.asked(7, 1, "wren");
+  CHECK_FALSE(p.ready(60000));  // one waits
+  CHECK_FALSE(p.ended(8, GRACEUI_CAPTURE_OK));  // a moment's picture, not this
+  CHECK_FALSE(p.ready(60000));
+  const auto taken = p.ended(7, GRACEUI_CAPTURE_OK);
+  REQUIRE(taken);
+  CHECK(taken->journey == 1);
+  CHECK(taken->persona == "wren");
+  CHECK(p.ready(60000));
+  CHECK_FALSE(p.ended(7, GRACEUI_CAPTURE_OK));  // told once
+  // A capture that failed is tried again; one of a journey forgotten meanwhile is not told.
+  p.asked(9, 1, "wren");
+  CHECK_FALSE(p.ended(9, GRACEUI_CAPTURE_OK + 1));
+  CHECK(p.ready(60000));
+  p.asked(10, 2, "wren");
+  p.forgotten(1);
+  CHECK(p.ended(10, GRACEUI_CAPTURE_OK));
+  p.asked(11, 2, "wren");
+  p.forgotten(2);
+  CHECK_FALSE(p.ended(11, GRACEUI_CAPTURE_OK));
+  // The overlay went: no end will come.
+  p.asked(12, 2, "wren");
+  p.reset();
+  CHECK(p.ready(60000));
 }
