@@ -236,7 +236,7 @@ Game cave_game() {
   s.parts = {{.type = 0, .model = 0, .position = {100, 0, 0}, .scale = {1, 1, 1}},
              {.type = 0, .model = 1, .scale = {1, 1, 1}},                      // seen from afar
              {.type = 0, .model = 2, .scale = {1, 1, 1}},                      // a backdrop
-             {.type = 0, .model = 3, .turn = {0, 42, 0}, .scale = {1, 1, 1}},  // turned, and nobody is on it
+             {.type = 0, .model = 3, .turn = {0, 90, 0}, .scale = {1, 1, 1}},  // turned, and nobody is on it
              {.type = 0, .model = 3, .turn = {1, 0, 0}, .scale = {1, 1, 1}},   // tilted
              {.type = 0, .model = 4, .scale = {1, 1, 1}},                      // not there
              {.type = 2, .model = 5, .position = {105, 1, 5}, .scale = {1, 1, 1}},
@@ -260,21 +260,20 @@ TEST_CASE("caves: a map read whole, its characters and the caller's places for s
   REQUIRE(cave);
   CHECK(cave->seeds == 3);
   CHECK(cave->found.standing == 2);
-  CHECK(cave->found.layers == 300);
+  CHECK(cave->found.layers == 300 + 200 * 200);
   CHECK(cave->found.reached == 100);
   CHECK(at(cave->found.floor, 105, 5) == 1);
   CHECK(at(cave->found.floor, 165, 5) == CaveFloor::kNone);
   CHECK(cave->backdrops == 1);
-  CHECK(cave->widest == 400);  // turned as it is, it was read
+  CHECK(cave->widest == 400);
   CHECK(cave->narrowest_backdrop == 1'100);
   CHECK(cave->coarse == 1);
   CHECK(cave->pieces.pieces == 3);
   CHECK(cave->pieces.pieces_refused == 1);
   CHECK(cave->pieces.placed == 3);
-  CHECK(cave->pieces.left_out == 2);
+  CHECK(cave->pieces.left_out == 1);
   CHECK(cave->turned == 1);
   CHECK(cave->tilted == 1);
-  CHECK_FALSE(cave->found.turns_known());
   CHECK_FALSE(cave->cut_short);
 
   const std::vector<Point> places{{165, 3, 5}};
@@ -291,35 +290,25 @@ TEST_CASE("caves: a map read whole, its characters and the caller's places for s
   CHECK(read_cave(other.open(false), kCave, {}).error().kind == FaultKind::NoOodle);
 }
 
-TEST_CASE("caves: which way a turn goes is what the characters stand on") {
+TEST_CASE("caves: a turn goes with the clock, seen from above") {
   // A hall 40 m to the east and 10 m to the north, a step that climbs from it at its far end, and rock over it.
   Shape hall;
   hall.add(0, 0, 40, 10, 1, 1).add(40, 0, 60, 10, 3, 3).add(0, 0, 60, 10, 20, 20);
-  // By hand: a quarter with the clock takes a place x east and z north to z east and -x north, one against it to -z east
-  // and x north. The seeds stand in the hall as the one and as the other has it.
-  const std::vector<Point> with{{5, 1, -5}, {7, 1, -21}, {5, 3, -50}}, against{{-5, 1, 5}, {-7, 1, 21}, {-5, 3, 50}};
-  for (const bool clock : {true, false}) {
-    for (const double turn : {90.0, -270.0, 450.0}) {
-      CAPTURE(clock);
-      CAPTURE(turn);
-      CaveLayers layers;
-      REQUIRE(layers.add(hall.m, {100, 10, 200}, turn));
-      std::vector<Point> seeds = clock ? with : against;
-      for (Point& p : seeds) p = {p.x + 100, p.y + 10, p.z + 200};
-      const CaveLayers::Found f = layers.find(seeds);
-      CHECK(f.turned_with == (clock ? 3 : 0));
-      CHECK(f.turned_against == (clock ? 0 : 3));
-      CHECK(f.turns_known());
-      CHECK(f.against_the_clock);
-      CHECK(f.standing == 3);
-      CHECK(f.floor.cells.size() == 150);
-      const double side = clock ? 1 : -1;
-      CHECK(at(f.floor, 100 + side * 5, 200 - side * 39) == 11);
-      CHECK(at(f.floor, 100 + side * 5, 200 - side * 41) == 13);
-      CHECK(at(f.floor, 100 + side * 5, 200 - side * 61) == CaveFloor::kNone);
-      CHECK(at(f.floor, 100 - side * 5, 200 - side * 5) == CaveFloor::kNone);
-      CHECK(at(f.floor, 100 + side * 11, 200 - side * 5) == CaveFloor::kNone);
-    }
+  // By hand: a quarter with the clock takes a place x east and z north to z east and -x north.
+  const std::vector<Point> seeds{{105, 11, 195}, {107, 11, 179}, {105, 13, 150}};
+  for (const double turn : {90.0, -270.0, 450.0}) {
+    CAPTURE(turn);
+    CaveLayers layers;
+    REQUIRE(layers.add(hall.m, {100, 10, 200}, turn));
+    const CaveLayers::Found f = layers.find(seeds);
+    CHECK(f.against_the_clock);
+    CHECK(f.standing == 3);
+    CHECK(f.floor.cells.size() == 150);
+    CHECK(at(f.floor, 105, 161) == 11);
+    CHECK(at(f.floor, 105, 159) == 13);
+    CHECK(at(f.floor, 105, 139) == CaveFloor::kNone);
+    CHECK(at(f.floor, 95, 195) == CaveFloor::kNone);
+    CHECK(at(f.floor, 111, 195) == CaveFloor::kNone);
   }
   // Any angle, scaled first: a place a along the hall and b across it.
   {
@@ -329,8 +318,7 @@ TEST_CASE("caves: which way a turn goes is what the characters stand on") {
     const auto place = [&](double a, double b) { return std::pair{a * cosine + b * sine, b * cosine - a * sine}; };
     const auto [x, z] = place(50, 5);
     const CaveLayers::Found f = layers.find(std::vector<Point>{{static_cast<float>(x), 1, static_cast<float>(z)}});
-    CHECK(f.turned_with == 1);
-    CHECK(f.turned_against == 0);
+    CHECK(f.standing == 1);
     for (const auto& [a, b, height] : {std::tuple{4.0, 5.0, 1.0f}, {76.0, 5.0, 1.0f}, {84.0, 5.0, 3.0f},
                                        {116.0, 5.0, 3.0f}, {126.0, 5.0, CaveFloor::kNone}, {50.0, 14.0, CaveFloor::kNone},
                                        {50.0, -4.0, CaveFloor::kNone}}) {
@@ -339,32 +327,12 @@ TEST_CASE("caves: which way a turn goes is what the characters stand on") {
       CHECK(at(f.floor, east, north) == height);
     }
   }
-  // As many on the one as on the other, or nobody on either: the turned models are left out, and what isn't turned stays.
-  Shape room;
-  room.add(-20, -20, 20, 20, 0, 0);
-  for (const bool one_on_each : {true, false}) {
-    CaveLayers layers;
-    REQUIRE(layers.add(hall.m, {100, 0, 0}, 90));
-    REQUIRE(layers.add(room.m, {}));
-    std::vector<Point> seeds{{5, 0, 5}};
-    if (one_on_each) seeds.insert(seeds.end(), {{105, 1, -5}, {95, 1, 5}});
-    const CaveLayers::Found f = layers.find(seeds);
-    CHECK(f.turned_with == (one_on_each ? 1 : 0));
-    CHECK(f.turned_against == f.turned_with);
-    CHECK_FALSE(f.turns_known());
-    CHECK(f.standing == 1);
-    CHECK(f.floor.cells.size() == 400);
-  }
-  // Room for one way of the turn and not for the other.
-  CaveLayers few(500);
-  CHECK_FALSE(few.add(hall.m, {}, 90));
-  CHECK(few.find(with).layers <= 500);
   CaveLayers odd;
   CHECK(odd.add(hall.m, {}, static_cast<double>(kNan)));
-  CHECK(odd.find(with).layers == 0);
+  CHECK(odd.find(seeds).layers == 0);
 }
 
-TEST_CASE("caves: a map's turned pieces are put as its characters say") {
+TEST_CASE("caves: a map's turned pieces are put where they belong") {
   Game g;
   invented::PlacementSpec s;
   s.models = {{0, "m000100"}, {0, "m000200"}, {1, "c0000"}};
@@ -384,8 +352,6 @@ TEST_CASE("caves: a map's turned pieces are put as its characters say") {
   CHECK(cave->tilted == 1);
   CHECK(cave->pieces.placed == 5);
   CHECK(cave->pieces.left_out == 2);
-  CHECK(cave->found.turned_with == 1);
-  CHECK(cave->found.turned_against == 0);
   CHECK(cave->found.standing == 2);
   CHECK(at(cave->found.floor, 25, -25) == 2);
   CHECK(at(cave->found.floor, 31, -25) == CaveFloor::kNone);

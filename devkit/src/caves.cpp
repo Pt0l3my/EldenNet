@@ -64,16 +64,7 @@ float CaveFloor::at(std::int64_t column, std::int64_t row) const noexcept {
 }
 
 bool CaveLayers::add(const Model& model, const Stand& stand, double turn) {
-  if (turn == 0) return gather(model, stand, 0, 1, layers_[kUnturned]);
   const double angle = turn * std::numbers::pi / 180, sine = std::sin(angle), cosine = std::cos(angle);
-  return gather(model, stand, sine, cosine, layers_[kWithClock]) &&
-         gather(model, stand, -sine, cosine, layers_[kAgainstClock]);
-}
-
-bool CaveLayers::gather(const Model& model, const Stand& stand, double sine, double cosine,
-                        std::vector<Layer>& layers) {
-  std::size_t others = 0;  // what the other two hold: the room is for all three
-  for (const std::vector<Layer>& l : layers_) others += &l == &layers ? 0 : l.size();
   std::vector<raster::Corner> corners;
   bool room = true;
   for (const Model::Mesh& mesh : model.meshes) {
@@ -98,8 +89,8 @@ bool CaveLayers::gather(const Model& model, const Stand& stand, double sine, dou
           },
           [&](std::uint32_t column, std::uint32_t row, double height) {
             if (!(std::abs(height) < 1e6)) return;
-            room = room && others + layers.size() < most_;
-            if (room) layers.push_back({way | cell_of(column, row), static_cast<float>(height)});
+            room = room && layers_.size() < most_;
+            if (room) layers_.push_back({way | cell_of(column, row), static_cast<float>(height)});
           });
       if (!done || !room) return false;
     }
@@ -109,57 +100,47 @@ bool CaveLayers::gather(const Model& model, const Stand& stand, double sine, dou
 
 CaveLayers::Found CaveLayers::find(std::span<const Point> seeds) {
   Found out;
+  std::vector<Layer> all = std::move(layers_);
+  layers_ = {};
   // By the way the corners go, then by cell, then from the lowest up.
-  const auto put_in_order = [](std::vector<Layer>& layers) {
-    std::sort(layers.begin(), layers.end(), [](const Layer& a, const Layer& b) {
-      return a.cell != b.cell ? a.cell < b.cell : a.height < b.height;
-    });
-    layers.erase(std::unique(layers.begin(), layers.end(),
-                             [](const Layer& a, const Layer& b) {
-                               return a.cell == b.cell && b.height - a.height <= kSame;
-                             }),
-                 layers.end());
-  };
-  const auto first_of = [](const std::vector<Layer>& layers, std::uint32_t cell) {
-    return static_cast<std::size_t>(std::lower_bound(layers.begin(), layers.end(), cell,
+  std::sort(all.begin(), all.end(), [](const Layer& a, const Layer& b) {
+    return a.cell != b.cell ? a.cell < b.cell : a.height < b.height;
+  });
+  all.erase(std::unique(all.begin(), all.end(),
+                        [](const Layer& a, const Layer& b) {
+                          return a.cell == b.cell && b.height - a.height <= kSame;
+                        }),
+            all.end());
+  const auto first_of = [&all](std::uint32_t cell) {
+    return static_cast<std::size_t>(std::lower_bound(all.begin(), all.end(), cell,
                                                      [](const Layer& l, std::uint32_t c) { return l.cell < c; }) -
-                                    layers.begin());
+                                    all.begin());
   };
   // The surfaces of one way that seeds stand on: the nearest to each.
-  const auto stood_on = [&](const std::vector<Layer>& layers, std::uint32_t way) {
+  const auto stood_on = [&](std::uint32_t way) {
     std::vector<std::uint32_t> found;
     for (const Point& seed : seeds) {
       if (!finite(seed)) continue;
       const auto cell = cell_at(seed.x, seed.z);
       if (!cell) continue;
       std::optional<std::size_t> nearest;
-      for (std::size_t i = first_of(layers, way | *cell); i < layers.size() && layers[i].cell == (way | *cell); ++i) {
-        const float off = std::abs(layers[i].height - seed.y);
-        if (off <= kStands && (!nearest || off < std::abs(layers[*nearest].height - seed.y))) nearest = i;
+      for (std::size_t i = first_of(way | *cell); i < all.size() && all[i].cell == (way | *cell); ++i) {
+        const float off = std::abs(all[i].height - seed.y);
+        if (off <= kStands && (!nearest || off < std::abs(all[*nearest].height - seed.y))) nearest = i;
       }
       if (nearest) found.push_back(static_cast<std::uint32_t>(*nearest));
     }
     return found;
   };
-  for (std::vector<Layer>& layers : layers_) put_in_order(layers);
-  std::vector<Layer> all = std::move(layers_[kUnturned]);
-  // Every map with enough people in it has its floors against the clock (y1.43, y1.45), so that is what holds where
+  const std::vector<std::uint32_t> with = stood_on(0), against = stood_on(kAgainst);
+  // Every map with enough people in it has its floors against the clock (y1.43, y1.46), so that is what holds where
   // nobody tells.
-  out.against_the_clock = stood_on(all, kAgainst).size() >= stood_on(all, 0).size();
-  const std::uint32_t floors = out.against_the_clock ? kAgainst : 0;
-  out.turned_with = static_cast<std::uint32_t>(stood_on(layers_[kWithClock], floors).size());
-  out.turned_against = static_cast<std::uint32_t>(stood_on(layers_[kAgainstClock], floors).size());
-  if (out.turns_known()) {
-    const std::vector<Layer>& turned = layers_[out.turned_with > out.turned_against ? kWithClock : kAgainstClock];
-    all.insert(all.end(), turned.begin(), turned.end());
-    put_in_order(all);
-  }
-  for (std::vector<Layer>& layers : layers_) layers = {};
-  const std::vector<std::uint32_t> stood = stood_on(all, floors);
+  out.against_the_clock = against.size() >= with.size();
+  const std::vector<std::uint32_t>& stood = out.against_the_clock ? against : with;
   out.standing = static_cast<std::uint32_t>(stood.size());
-  out.other_way = static_cast<std::uint32_t>(stood_on(all, floors ^ kAgainst).size());
+  out.other_way = static_cast<std::uint32_t>((out.against_the_clock ? with : against).size());
 
-  const std::size_t border = first_of(all, kAgainst);
+  const std::size_t border = first_of(kAgainst);
   const std::size_t from = out.against_the_clock ? border : 0, to = out.against_the_clock ? all.size() : border;
   out.layers = to - from;
   if (stood.empty()) return out;
@@ -254,7 +235,6 @@ proto::Expected<Cave, Fault> read_cave(const GameFiles& files, MapId map, std::s
       });
   if (!whole || stop.stop()) return proto::Unexpected{Fault{FaultKind::Stopped}};
   out.found = layers.find(all);
-  if (!out.found.turns_known()) out.pieces.left_out += out.turned;
   return out;
 }
 

@@ -38,6 +38,7 @@ struct Land {
   // Models of the squares left out for their size: a square whose land is all sea has one of some metres in the middle
   // or the corner of a tile, which is no land and would show as a speck (y1.45).
   std::uint32_t specks = 0;
+  std::uint32_t marks = 0;      // pieces of the squares' ground taken away: SheetHeights::drop_marks
   bool cut_short = false;       // more triangles than a sheet of the game has: some were left out
 };
 

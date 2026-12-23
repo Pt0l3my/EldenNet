@@ -20,7 +20,7 @@
 #include <stdint.h>
 
 /* Raised with every change to what stands below. A caller refuses a library of another number. */
-#define EN_DK_ABI 7u
+#define EN_DK_ABI 8u
 
 #ifdef __cplusplus
 extern "C" {
@@ -160,6 +160,7 @@ typedef struct en_dk_land {
   uint32_t slabs;        /* level pieces taken away that meet no ground round them: squares of sea nobody sees */
   uint32_t slab_samples;
   uint32_t specks;       /* models of the squares left out for their size: under 32 m, they are no land */
+  uint32_t marks;        /* pieces of their ground taken away: some metres at the middle of a tile without land */
   uint32_t cut_short;    /* 1 when there were more triangles than are taken */
   uint32_t area;         /* the open world that the sheet shows, 60 or 61 */
   int32_t west, north;   /* the world's metres at the sheet's west and north edges, where its first sample lies */
@@ -190,8 +191,6 @@ typedef struct en_dk_cave {
   uint32_t cut_short;
   uint32_t turned;            /* times that a model is turned about the vertical alone */
   uint32_t tilted;            /* and in any other way: these are left out */
-  uint32_t turned_with;       /* characters on a floor of a turned model, when a turn goes with the clock seen from */
-  uint32_t turned_against;    /* above, and against it: what more stand on is taken, and neither when it is as many */
   en_dk_pieces pieces;
 } en_dk_cave;
 

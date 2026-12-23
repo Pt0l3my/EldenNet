@@ -321,8 +321,9 @@ TEST_CASE("heights: a slab of sea that nobody sees goes, and ground stays") {
           level(h, 128, 128, 192, 192, -80);
           level(h, 193, 128, 256, 192, -79);
         }).pieces == 2);
-  // Less than half a tile is no slab.
-  CHECK(dropped([](SheetHeights& h) { level(h, 128, 128, 172, 172, 5); }).pieces == 0);
+  // Less than half a tile goes when it touches nothing, and stays beside any ground.
+  CHECK(dropped([](SheetHeights& h) { level(h, 128, 128, 172, 172, 5); }).samples == 45 * 45);
+  CHECK(dropped([](SheetHeights& h) { level(h, 128, 128, 172, 172, 5), level(h, 173, 150, 174, 150, 9); }).pieces == 0);
   // A sea of eight tiles stays however steep its shore is, and goes when it has none.
   const auto sea = [](SheetHeights& h) { level(h, 128, 128, 383, 255, -80); };
   CHECK(dropped(sea).samples == 256 * 128);
@@ -396,6 +397,50 @@ Game land_game() {
 
 }  // namespace
 
+TEST_CASE("heights: a mark at the middle of a tile goes, and nothing else does") {
+  using Gone = std::pair<std::uint32_t, std::size_t>;
+  const auto dropped = [](const auto& make) {
+    SheetHeights h(*sheet_place(0));
+    make(h);
+    const std::size_t before = h.ground();
+    const std::uint32_t marks = h.drop_marks();
+    return Gone{marks, before - h.ground()};
+  };
+  // The middle of tile 2 by 3 is its sample 160 by 224. 127 samples are a mark, and 128 are ground.
+  const auto patch = [](std::uint32_t last) {
+    return [last](SheetHeights& h) { level(h, 155, 220, 165, 230, 5), level(h, 155, 231, last, 231, 5); };
+  };
+  CHECK(dropped(patch(160)) == Gone{1, 127});
+  CHECK(dropped(patch(161)) == Gone{0, 0});
+  // Of any height and shape, its corners touching; in the sheet's first tile and its last.
+  CHECK(dropped([](SheetHeights& h) {
+          for (std::uint32_t i = 0; i < 20; ++i) level(h, 150 + i, 214 + i, 150 + i, 214 + i, 3.0 * i);
+        }) == Gone{1, 20});
+  CHECK(dropped([](SheetHeights& h) {
+          level(h, 32, 32, 32, 32, 5);
+          level(h, 2'592, 2'592, 2'593, 2'592, 5);
+        }) == Gone{2, 3});
+  // Two in one tile; one that just reaches within 16 m of the middle, and one that doesn't.
+  CHECK(dropped([](SheetHeights& h) {
+          level(h, 157, 224, 158, 224, 5);
+          level(h, 162, 224, 163, 224, 5);
+        }) == Gone{2, 4});
+  CHECK(dropped([](SheetHeights& h) { level(h, 164, 228, 170, 228, 5); }) == Gone{1, 7});
+  CHECK(dropped([](SheetHeights& h) { level(h, 165, 224, 170, 224, 5); }) == Gone{0, 0});
+  // Joined to other ground by a corner: a road that ends at the middle.
+  CHECK(dropped([](SheetHeights& h) {
+          level(h, 160, 224, 161, 225, 5);
+          level(h, 162, 226, 300, 230, 5);
+        }) == Gone{0, 0});
+  // Large ground met from many sides, and nothing at all.
+  CHECK(dropped([](SheetHeights& h) { level(h, 0, 0, 2'624, 2'624, 5); }) == Gone{0, 0});
+  CHECK(dropped([](SheetHeights& h) {
+          level(h, 100, 210, 300, 211, 5);
+          for (std::uint32_t c = 156; c <= 164; c += 2) level(h, c, 212, c, 228, 5);
+        }) == Gone{0, 0});
+  CHECK(dropped([](SheetHeights&) {}) == Gone{0, 0});
+}
+
 TEST_CASE("land: each piece lies where its square's placement file puts it, and the far view fills what is left") {
   Game g = land_game();
   const auto land = read_land(g.open(), 0);
@@ -405,8 +450,8 @@ TEST_CASE("land: each piece lies where its square's placement file puts it, and 
   CHECK(at_world(h, kX + 60, kZ + 60) == 10);
   CHECK(at_world(h, kX - 120, kZ - 120) == 10);
   CHECK(at_world(h, kX, kZ) == 120);        // the smaller piece on it
-  CHECK(at_world(h, kX - 256, kZ) == 220);  // and once more a tile to the west
-  CHECK(at_world(h, kX - 256, kZ + 60) == -10);  // round that one only the far view
+  CHECK(at_world(h, kX - 256, kZ) == -10);  // once more a tile to the west: alone at its middle, where it is a mark
+  CHECK(at_world(h, kX - 256, kZ + 60) == -10);
   CHECK(at_world(h, kX + 2 * 256, kZ) == 70);
   CHECK(at_world(h, kX + 2 * 256 - 140, kZ) == 70);  // over the border
   CHECK(at_world(h, kX + 2 * 256, kZ + 200) == -20);
@@ -416,6 +461,7 @@ TEST_CASE("land: each piece lies where its square's placement file puts it, and 
   CHECK(land->squares.maps_refused == 1);
   CHECK(land->squares.pieces == 5);
   CHECK(land->specks == 1);
+  CHECK(land->marks == 1);
   CHECK(land->squares.pieces_refused == 2);
   CHECK(land->squares.placed == 5);
   CHECK(land->squares.left_out == 1);
@@ -446,9 +492,9 @@ TEST_CASE("land: each piece lies where its square's placement file puts it, and 
     }
   }
   // The world's tile 42 by 36 is one of the sheet's own, 14 across and 28 down, to the last sample; the one west of it
-  // has the small piece alone, and the far view round that.
+  // has its edge alone, and the far view.
   CHECK(ground.tiles[28 * 41 + 14].squares == 65 * 65);
-  CHECK(ground.tiles[28 * 41 + 13].squares == 9 * 9 + 65);
+  CHECK(ground.tiles[28 * 41 + 13].squares == 65);
   CHECK(ground.tiles[28 * 41 + 13].none == 0);
   CHECK(squares >= ground.squares);  // a sample on an edge counts for both sides
   CHECK(afar >= ground.afar);

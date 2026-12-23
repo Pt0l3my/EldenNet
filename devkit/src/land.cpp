@@ -33,7 +33,7 @@ std::optional<Land> bare_land(std::uint32_t sheet) {
   const auto place = sheet_place(sheet);
   if (!place) return std::nullopt;
   constexpr std::size_t kAll = std::size_t{SheetHeights::kSide} * SheetHeights::kSide;
-  return Land{SheetHeights(*place), {}, {}, std::vector<GroundOf>(kAll, GroundOf::None), {}, 0, false};
+  return Land{SheetHeights(*place), {}, {}, std::vector<GroundOf>(kAll, GroundOf::None), {}, 0, 0, false};
 }
 
 GroundTally count_ground(const Land& land) {
@@ -116,6 +116,7 @@ proto::Expected<Land, Fault> read_land(const GameFiles& files, std::uint32_t she
     }
   }
   if (out.squares.maps == 0) return proto::Unexpected{out.squares.fault.value_or(Fault{FaultKind::NotFound})};
+  out.marks = out.heights.drop_marks();  // before the far view, whose sea they would stand in
   mark(GroundOf::Squares);
 
   // One piece for each large square, centred on it: 90, then the square's column and row (WHY§92). The pieces of the

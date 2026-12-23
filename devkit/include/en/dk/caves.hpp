@@ -46,8 +46,9 @@ class CaveLayers {
   explicit CaveLayers(std::size_t most_layers = kMostLayers) : most_(most_layers) {}
 
   // False once there are too many: what follows is then left out. What lies farther than 8 km from the map's origin is
-  // left out as well. `turn` is how many degrees the model is turned about the vertical, before it is moved. Which way
-  // round that goes is not known (WHY§92), so its surfaces are gathered both ways, and find() asks the seeds.
+  // left out as well. `turn` is how many degrees the model is turned about the vertical, before it is moved: with the
+  // clock, seen from above. The characters say so: on six maps 183 stand on a floor that is turned that way, and 5 on
+  // one turned the other way (y1.46).
   bool add(const Model& model, const Stand& stand, double turn = 0);
 
   struct Found {
@@ -56,10 +57,6 @@ class CaveLayers {
     std::uint32_t other_way = 0;     // and those with a surface of the other way
     std::uint32_t on_top = 0;        // of those standing, the ones whose own floor is what shows
     bool against_the_clock = false;  // which way that is: seen from above, from corner to corner
-    // Seeds with a floor of a turned model under them, when a turn goes with the clock seen from above, and when it
-    // goes against it. The way that more of them stand on is taken; without one, the turned models are left out.
-    std::uint32_t turned_with = 0, turned_against = 0;
-    [[nodiscard]] bool turns_known() const noexcept { return turned_with != turned_against; }
     std::uint64_t layers = 0, reached = 0;  // of the floor's way
   };
   // Seeds are where someone stands: within 2 m of a surface in its cell, the nearest. Uses up what was gathered.
@@ -70,17 +67,15 @@ class CaveLayers {
     std::uint32_t cell = 0;  // the row's number and the column's, 13 bits each; above them, the way its corners go
     float height = 0;
   };
-  enum Turned : std::uint8_t { kUnturned, kWithClock, kAgainstClock };
-  bool gather(const Model& model, const Stand& stand, double sine, double cosine, std::vector<Layer>& layers);
 
-  std::vector<Layer> layers_[3];
+  std::vector<Layer> layers_;
   std::size_t most_;
   std::uint64_t work_left_ = 1ull << 30;
 };
 
 struct Cave {
   CaveLayers::Found found;
-  PieceTally pieces;            // `left_out` holds the tilted, and the turned when nobody says which way they go
+  PieceTally pieces;            // `left_out` holds the tilted
   std::uint32_t turned = 0;     // parts turned about the vertical alone
   std::uint32_t tilted = 0;     // and those turned in any other way
   std::uint32_t backdrops = 0;  // pieces wider than any hall: kilometres of rock or of water round everything

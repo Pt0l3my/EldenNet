@@ -61,7 +61,6 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   const CaveLayers::Found found = layers.find(seeds);
   const CaveFloor& floor = found.floor;
   if (found.layers > kLayers || found.reached > found.layers || found.standing > seeds.size()) std::abort();
-  if (std::max(found.turned_with, found.turned_against) > seeds.size()) std::abort();
   if ((found.reached == 0) != floor.cells.empty() || (found.standing == 0) != (found.reached == 0)) std::abort();
   if (floor.cells.size() > found.reached) std::abort();
   for (const CaveFloor::Cell& c : floor.cells) {
@@ -75,6 +74,10 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   put_cave(sheet, floor, static_cast<double>(in.number()), 0, 0);
   const std::size_t ground = sheet.ground();
   if ((what & 1) != 0 && ground - sheet.drop_slabs().samples != sheet.ground()) std::abort();
+  if (const std::size_t left = sheet.ground(); (what & 8) != 0) {
+    const std::size_t marks = sheet.drop_marks(), gone = left - sheet.ground();
+    if (gone < marks || gone > marks * 127) std::abort();
+  }
   const std::uint32_t level = what >> 1 & 3;
   const auto tile = sheet.tile(level, 0, 0), beside = sheet.tile(level, 1, 0);
   if (tile.has_value() != (level < kHeightLevels) || beside.has_value() != tile.has_value()) std::abort();

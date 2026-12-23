@@ -60,7 +60,7 @@ class SheetHeights {
 
   // The game lays its sea out square by square, also where nobody ever sees it: far below a mountain, or behind a tree
   // that is painted on the map. In a relief such a square is a pit or a slab with straight sides. This takes away each
-  // level piece of half a tile or more that no ground touches, and of those under eight tiles each that is cut off along
+  // level piece that no ground touches. Of those between half a tile and eight it also takes each that is cut off along
   // the tiles' own edges for more than half of its border, with no ground beyond that is within a step of it. A lake has
   // the shores it has, and stays.
   struct Slabs {
@@ -68,6 +68,10 @@ class SheetHeights {
     std::uint64_t samples = 0;
   };
   Slabs drop_slabs();
+  // A tile without land of its own can still have a model of some metres at its very middle, up to 60 m across: a mark
+  // in the sea, or in nothing (y1.46). This takes away each piece of ground under 128 samples (some 2,000 square metres)
+  // that touches no other and has a sample within 16 m of a tile's middle, and says how many those were.
+  std::uint32_t drop_marks();
 
   [[nodiscard]] const SheetPlace& place() const noexcept { return place_; }
   [[nodiscard]] std::int16_t at(std::uint32_t column, std::uint32_t row) const noexcept {

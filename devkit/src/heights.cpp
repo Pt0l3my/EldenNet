@@ -14,6 +14,7 @@ constexpr double kWest = 27.5 * 256, kNorth = 64.5 * 256;
 
 constexpr std::size_t kTileSamples = std::size_t{kHeightSamples - 1} * (kHeightSamples - 1);
 constexpr std::size_t kLeastSlab = kTileSamples / 2, kLargeSlab = 8 * kTileSamples;
+constexpr std::size_t kMark = 128;
 constexpr int kLevel = 1, kMeets = 29;  // decimetres: what counts as level, and the step that WHY§94 has
 
 // Whether a sample lies on an edge between two tiles, or beside one.
@@ -96,14 +97,56 @@ SheetHeights::Slabs SheetHeights::drop_slabs() {
       look(row > 0, at - kSide, on_edge(row));
       look(row + 1 < kSide, at + kSide, on_edge(row));
     }
-    const bool slab = touched == 0 || (piece.size() < kLargeSlab && 2 * cut > border);
-    if (piece.size() < kLeastSlab || !slab) continue;
+    const bool cut_off = piece.size() >= kLeastSlab && piece.size() < kLargeSlab && 2 * cut > border;
+    if (touched != 0 && !cut_off) continue;
     ++out.pieces;
     out.samples += piece.size();
     dropped.insert(dropped.end(), piece.begin(), piece.end());
   }
   // Only now, so that no piece is judged by what became of its neighbour.
   for (const std::uint32_t at : dropped) samples_[at] = kNoGround;
+  return out;
+}
+
+std::uint32_t SheetHeights::drop_marks() {
+  constexpr std::uint32_t kTile = kHeightSamples - 1, kNear = 4;
+  enum : std::uint8_t { kNew, kHere, kLarge };  // not looked at, of the piece in hand, of one too large for a mark
+  std::vector<std::uint8_t> state(samples_.size(), kNew);
+  std::vector<std::uint32_t> piece;
+  // Gathers the piece of ground round a sample, where corners count as touching. False when it is too large.
+  const auto gather = [&](std::uint32_t start) {
+    piece.assign(1, start);
+    state[start] = kHere;
+    for (std::size_t i = 0; i < piece.size(); ++i) {
+      const std::uint32_t column = piece[i] % kSide, row = piece[i] / kSide;
+      for (std::uint32_t r = row - (row > 0 ? 1 : 0); r <= std::min(row + 1, kSide - 1); ++r) {
+        for (std::uint32_t c = column - (column > 0 ? 1 : 0); c <= std::min(column + 1, kSide - 1); ++c) {
+          const std::uint32_t at = r * kSide + c;
+          if (samples_[at] == kNoGround || state[at] == kHere) continue;
+          if (state[at] == kLarge || piece.size() + 1 >= kMark) return false;
+          state[at] = kHere;
+          piece.push_back(at);
+        }
+      }
+    }
+    return true;
+  };
+  std::uint32_t out = 0;
+  for (std::uint32_t tile = 0; tile < kHeightTiles * kHeightTiles; ++tile) {
+    const std::uint32_t row = tile / kHeightTiles * kTile + kTile / 2, column = tile % kHeightTiles * kTile + kTile / 2;
+    for (std::uint32_t r = row - kNear; r <= row + kNear; ++r) {
+      for (std::uint32_t c = column - kNear; c <= column + kNear; ++c) {
+        const std::uint32_t start = r * kSide + c;
+        if (samples_[start] == kNoGround || state[start] != kNew) continue;
+        const bool mark = gather(start);
+        for (const std::uint32_t at : piece) {
+          if (mark) samples_[at] = kNoGround;
+          state[at] = kLarge;
+        }
+        out += mark ? 1 : 0;
+      }
+    }
+  }
   return out;
 }
 
