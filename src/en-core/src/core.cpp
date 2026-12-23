@@ -438,6 +438,7 @@ void Core::take_content(ContentParts parts) {
   identity_ = std::move(parts.identity);
   identity_.set_gen(++content_gen_);
   shown_by_.assign(directory_.size(), ShownBy{});
+  turned_.assign(directory_.size(), false);
   pack_ = PackCheck{};
   pack_done_ = false;
   id_cache_.clear();
@@ -788,6 +789,7 @@ Outputs Core::step(CoreInput input, Mono now) {
   climb(at, out);
   out.ai_allowed = state_.gate_open && state_.level >= Level::L2;
   out.state = state_;
+  if (snapshot != nullptr) follow_turns(*snapshot);
   follow_bodies();
   run_augur(snapshot, lifecycle, now, out);
   if (snapshot != nullptr) {
@@ -920,6 +922,23 @@ void Core::check_identity(Mono now) {
   id_cache_.clear();
   if (pack_.state == PackCheck::State::Failed) {
     conversation_.notice(ToastClass::Degraded, proto::ToastLevel::Warning, std::string(kPackFailed), now);
+  }
+}
+
+// Who has turned in the fight (NPC §4.5's `[turn]`): for as long as their bar shows the second part's name, so a new try
+// begins at its first part again. A state of the fight, never a step of their story: no StageChanged tells it.
+void Core::follow_turns(const proto::WorldSnapshot& s) {
+  std::fill(turned_.begin(), turned_.end(), false);
+  for (const proto::BossBar& bar : s.boss.bars) {
+    if (bar.name_id <= 0) continue;
+    for (const proto::Chr& c : s.chars) {
+      if (c.handle != bar.handle) continue;
+      const auto b = directory_.index().resolve_bar(c, bar.name_id);
+      if (b && b->persona < turned_.size() &&
+          directory_.persona(b->persona).turn_bar == static_cast<std::uint32_t>(bar.name_id)) {
+        turned_[b->persona] = true;
+      }
+    }
   }
 }
 

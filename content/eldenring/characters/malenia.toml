@@ -1,5 +1,6 @@
-# Malenia: a swordswoman at the roots of the Haligtree. That she blooms, and the name she has then, are told by no
-# field; the library's lines on her are kept from her by the entry's own `about`. Her road lines are tracks.md §25's.
+# Malenia: a swordswoman at the roots of the Haligtree. That she blooms is told by her [turn] alone, which her prompts
+# read only while her bar shows the name she has then; the library's lines on her are kept from her by the entry's own
+# `about`. Her road lines are tracks.md §25's.
 id = "malenia"
 schema = 1
 drafted = "assisted"                # provenance (PL12): from our own notes (docs/authoring/lore/npcs/roster-batch-04.md)
@@ -37,6 +38,11 @@ low_hp      = ["I am awaited. I cannot fall.", "This body is used to failing. I 
 foe_fell    = ["Sleep. You fought well.", "Be still, now. It is over.", "You stood well. Rest."]
 player_fell = ["It is finished.", "Be still now. I keep my watch.", "There is honour in such an end."]
 answer      = ["I hear you.", "Let it be so.", "Say no more. Watch."]
+
+# Once her fight has turned, for as long as her bar shows her second name (tracks.md §25).
+[turn]
+bar  = 902120001
+road = "Beaten down once, you have risen again in a bloom of scarlet rot, and you turn the rot itself on this Tarnished."
 
 [awareness]
 home = ["haligtree"]

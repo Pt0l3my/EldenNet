@@ -39,6 +39,11 @@ foe_fell    = ["Down. It is safe.", "You should not have come.", "It stays. It s
 player_fell = ["Done. Let it be done.", "Hrr. No more of this.", "It is kept. It is kept."]
 answer      = ["Hrr. I hear.", "Say it quick.", "Yes. Yes."]
 
+# Once his fight has turned, for as long as his bar shows his second name (tracks.md §25).
+[turn]
+bar  = 902110001
+road = "You have cast off your guise and drawn the blade of death, and you fight now as its keeper, in earnest."
+
 [awareness]
 home = ["farum_azula"]
 news = "close"

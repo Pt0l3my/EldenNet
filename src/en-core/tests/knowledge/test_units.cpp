@@ -862,7 +862,7 @@ TEST_CASE("K1: a personal file names a persona or a character, and holds 16 KB a
   CHECK_MESSAGE(errors.empty(), joined(errors));
 }
 
-TEST_CASE("O216: the shipped great foes, Lore's forty-three, wait for verified bars, read on Lore's P20") {
+TEST_CASE("O216: the shipped great foes, Lore's forty-three, with the bars the names check gave, read on Lore's P20") {
   auto pack = load_content(builtin_content());
   REQUIRE(pack.has_value());
   auto k = Knowledge::build(*pack);
@@ -873,8 +873,9 @@ TEST_CASE("O216: the shipped great foes, Lore's forty-three, wait for verified b
   CHECK(files.foes_review == "P20-the-great-foes-file");
   REQUIRE(files.foes.size() == 43);
   std::size_t bosses = 0, regions = 0, personas = 0;
+  std::vector<std::string> unknown;  // no number holds their name, or two do and only one of them is theirs
   for (const KnowledgeFiles::Foe& f : files.foes) {
-    CHECK_MESSAGE(f.bars.empty(), f.key);  // no name id verified yet: each entry stands for a fight by its boss alone
+    if (f.bars.empty() && f.boss.empty()) unknown.push_back(f.key);
     CHECK_MESSAGE(!f.ground.empty(), f.key);
     bosses += f.boss.empty() ? 0 : 1;
     regions += f.region.empty() ? 0 : 1;
@@ -889,10 +890,24 @@ TEST_CASE("O216: the shipped great foes, Lore's forty-three, wait for verified b
       CHECK_MESSAGE(!f.faced.empty(), f.key);
     }
   }
+  CHECK(unknown == std::vector<std::string>{"gold_warrior", "gideon", "silver_double", "root_champions", "earth_shadow"});
   CHECK(bosses == 12);
-  CHECK(regions == 7);  // the two knights who share a name on their bars, and five names on other fights (P20)
+  CHECK(regions == 4);  // three names whose other fights' numbers are not told apart yet, and one shared in a pair's
   CHECK(personas == 1);
   CHECK(files.foes.front().key == "bridge_omen");
-  // Until a bar's id is verified only bosses.toml's bars name a great foe, and it gives none yet.
-  CHECK(k->foe_of(std::vector<std::int32_t>{904100}, "limgrave") == nullptr);
+  // Their bars, by the names check (WHY§1661): by the entry's own numbers, or by the boss bosses.toml gives a number.
+  // Where an entry names its region, only there: a region not known yet stands no step rather than a wrong one.
+  const auto key = [&](std::int32_t bar, std::string_view region) {
+    const KnowledgeFiles::Foe* f = k->foe_of(std::vector<std::int32_t>{bar}, region);
+    return f == nullptr ? std::string() : f->key;
+  };
+  CHECK(key(902130000, "") == "bridge_omen");
+  CHECK(key(904710000, "") == "manor_lord");  // the serpent's bar and the man's are one fight's
+  CHECK(key(904710001, "volcano_manor") == "manor_lord");
+  CHECK(key(902200000, "") == "within_erdtree");
+  CHECK(key(903570000, "volcano_manor") == "temple_one");
+  CHECK(key(903570000, "farum_azula").empty());
+  CHECK(key(904950600, "").empty());
+  CHECK(key(904950600, "limgrave") == "drowned_mariner");
+  CHECK(key(904100, "limgrave").empty());
 }

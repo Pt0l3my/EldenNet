@@ -34,6 +34,13 @@ when = "knows('castle_fallen')"  # once the news has reached him: an NPC's own f
 spoiler = 1
 text = "Word has come up the road that the castle on the cliffs has fallen."
 
+[turn]
+bar = 999000101
+road = "You have thrown the ledger off the bridge. What is owed is counted in blows now, and you mean to close the account."
+
+[turn.seed]
+struck_hard = ["The book is shut!", "No book holds this blow!", "Burn the book, then!"]
+
 [seed]
 engaged = ["The toll is due.", "Pay at the gate, or pay here.", "Another debtor at my bridge."]
 struck_hard = ["One. Noted.", "That goes on your account.", "Two. The sum grows."]

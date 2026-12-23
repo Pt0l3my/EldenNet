@@ -488,6 +488,7 @@ class Core {
   // The names of those in the snapshot who have one of ours to show (names.hpp).
   void check_identity(Mono now);
   void follow_bodies();
+  void follow_turns(const proto::WorldSnapshot& s);
   void run_names(const proto::WorldSnapshot& s, Mono now, Outputs& out);
   void run_met(const proto::WorldSnapshot& s, Mono now);
   void run_memory(Mono at, Outputs& out);
@@ -539,6 +540,7 @@ class Core {
     std::uint32_t bar = 0;
   };
   std::vector<ShownBy> shown_by_;  // by persona; empty before it was seen in this playthrough
+  std::vector<bool> turned_;       // by persona: its bar shows the name of its fight's second part (kTurnStage)
   MeetWatch meet_;
   bool mute_near_ = false;     // one with nothing to say in the talk key's reach, at the newest snapshot (NPC §5.1)
   std::size_t met_named_ = 0;  // how many of the journey's rows had their names asked for

@@ -63,7 +63,10 @@ inline constexpr std::string_view kPersonaIndexPath = "identity/personas.toml";
 inline constexpr std::string_view kCharacterIndexPath = "identity/characters.toml";
 inline constexpr std::string_view kCharacterFolder = "characters/";
 inline constexpr std::size_t kCharacterFileMaxBytes = 16 * 1024;
-inline constexpr std::string_view kCharacterStage = "base";  // the one stage a character has
+inline constexpr std::string_view kCharacterStage = "base";  // the one stage a character has, but for a fight's turn
+// The second stage of a character whose fight turns (NPC §4.5's `[turn]`): active while its boss bar shows the name of
+// the fight's second part, and never by a flag.
+inline constexpr std::string_view kTurnStage = "turned";
 inline constexpr std::string_view kDisablePath = "disable.toml";  // the overrides folder's (ARCH §11.6)
 
 // ---- identity/personas.toml (NPC §2.1) ----
@@ -310,6 +313,7 @@ struct Persona {
   // take its values, and resolved() renders its instructions and register. `record` stays as the file holds it.
   std::optional<PersonaLayer> layer;
   std::optional<CharacterFields> character;  // set for a character profile (NPC §4.5)
+  std::uint32_t turn_bar = 0;  // the name id its bar shows once its fight has turned (kTurnStage, its last stage); 0: none
 
   // The record for a dialogue prompt at stage `active` (prompt.hpp's DialogueContext::record), exactly what the
   // renderer reads (prompt.hpp's kRecordFields) as the file holds it: `stage` is the active stage with §3.2's

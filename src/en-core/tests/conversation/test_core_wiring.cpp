@@ -212,7 +212,9 @@ TEST_CASE("the built-in content loads in the game's realm: the shipped rows bind
   // Kalé, forty-two drafts (S14.1.b) and the test persona.
   CHECK(persona_rows(core.directory().pack().rows) == 44);
   std::size_t rows = 0;
-  for (const PersonaRow& r : core.directory().pack().rows) rows += r.test_only ? 0 : r.npc_params.size();
+  for (const PersonaRow& r : core.directory().pack().rows) {
+    rows += r.test_only ? 0 : r.npc_params.size() + r.entity_ids.size() + r.bars.size();
+  }
   CHECK(rows > 0);
   CHECK(core.directory().index().rows() == rows);
   std::vector<ContentFile> broken = builtin_content();

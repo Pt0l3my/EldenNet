@@ -37,6 +37,7 @@ std::optional<std::int64_t> pt_in(const proto::PersonaFacts& f, std::string_view
 }  // namespace
 
 std::size_t Core::persona_stage(std::size_t persona) const {
+  if (persona < turned_.size() && turned_[persona]) return directory_.persona(persona).stages.size() - 1;
   if (persona < known_.personas.size()) return known_.personas[persona].stage;
   if (persona >= directory_.size()) return 0;
   return directory_.active_stage(persona, predicates_, view_.facts);

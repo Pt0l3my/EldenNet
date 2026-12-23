@@ -836,6 +836,11 @@ std::optional<Card> persona_bark_card(const Persona& p) {
       const auto base = c.seed.find(key);
       if (base == c.seed.end() || base->second != three) own.emplace(std::string(key), three);
     }
+    if (const auto gloat = p.seed_at(i, "player_fell"); p.character && gloat.size() == 3) {  // once its fight has turned
+      const std::array<std::string, 3> three{gloat[0], gloat[1], gloat[2]};
+      const auto base = c.seed.find("player_fell");
+      if (base == c.seed.end() || base->second != three) own.emplace("player_fell", three);
+    }
     if (!own.empty()) c.variant_seed.emplace(p.stages[i].id, std::move(own));
   }
   c.review = Review::Pending;

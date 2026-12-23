@@ -50,7 +50,19 @@ constexpr std::array<Field, 13> kSeed = {
     list("status_warn", 3, 3, 12),  list("idle", 3, 3, 12),        list("addressed", 3, 3, 12),
     list("greet_npc", 3, 3, 12)};
 constexpr Spec kSeedSpec{kSeed};
-constexpr std::array<Field, 37> kCharacter = {
+// A fight that turns (NPC §4.5; tracks.md §25): the bar that shows its second part's name, what has become of them in
+// it, and the combat lines that no longer fit as they were.
+constexpr std::array<Field, 6> kTurnSeed = {
+    list("struck_hard", 3, 3, 12), list("low_hp", 3, 3, 12),      list("ally_fell", 3, 3, 12),
+    list("foe_fell", 3, 3, 12),    list("player_fell", 3, 3, 12), list("answer", 3, 3, 12)};
+constexpr Spec kTurnSeedSpec{kTurnSeed};
+constexpr std::array<Field, 3> kTurn = {
+    required(integer("bar", 100000, 999999999)),
+    required(text("road", 30)),
+    table("seed", &kTurnSeedSpec),
+};
+constexpr Spec kTurnSpec{kTurn};
+constexpr std::array<Field, 39> kCharacter = {
     required(text("id", 0, 32)),
     required(integer("schema", 1, 1)),
     choice("drafted", kDrafted),
@@ -70,6 +82,7 @@ constexpr std::array<Field, 37> kCharacter = {
     boolean("ambient"),
     choice("pronouns", kPronouns),
     text("identity", 40),
+    text("road", 30),  // how they stand towards the Tarnished where they are met, as a persona's stage says it
     text("allegiance", 20),
     text("home", 20),
     list("knows", 0, 6, 20),
@@ -86,6 +99,7 @@ constexpr std::array<Field, 37> kCharacter = {
     table("awareness", &kAwarenessSpec),
     table("companion", &kCompanionSpec),
     table("seed", &kSeedSpec),
+    table("turn", &kTurnSpec),
     moved("stages", kStages),
     moved("match", "is a card's key: a character is bound in identity/characters.toml alone"),
 };
@@ -101,7 +115,7 @@ constexpr std::array<std::string_view, 13> kSeen = {"id",     "schema",   "draft
 constexpr std::array<Field, 8> kBinding = {
     integer("param", 1, 0xFFFFFFFF),
     integer("entity", 1, 0xFFFFFFFF),
-    integer("bar", 900000000, 999999999),  // authored for each encounter in this band (ER05 §6.2)
+    integer("bar", 100000, 999999999),  // an encounter's own name, or a person's (below)
     text("form", 0, 32),
     integer("expect_name_id", 0, 0xFFFFFFFF),
     integer("expect_param", 1, 0xFFFFFFFF),
@@ -204,6 +218,11 @@ void read_character_index(const ContentFile& file, std::vector<PersonaRow>& rows
           }
           r.entity_ids.push_back(EntityRow{entity, verified});
         } else {
+          // A bar shows a name written for the encounter (ER05 §6.2), or a person's own, of six digits (WHY§1661): any
+          // other number is a param or an entity in the wrong place.
+          if (bar > 999999 && bar < 900000000) {
+            errors.add(file.path, line, "character.bindings.bar: is no name's number: six digits, or 900000000 and up");
+          }
           const std::uint32_t expect = u32_at(b, "expect_param");
           // A bar serves several encounters or phases, so two characters may share its name id when each names its
           // holder's row.
@@ -253,6 +272,14 @@ std::optional<Persona> read_character(const toml::table& t, const ContentFile& f
     }
   }
   const bool speaks = c.speech == CharacterSpeech::Barks;
+  if (const auto* turn = t["turn"].as_table()) {
+    p.turn_bar = u32_at(*turn, "bar");
+    // A row with no bar at all is unbound there (an index of the player's own may leave one so): it never turns.
+    const auto its_own = [&](const BarRow& b) { return b.name_id == p.turn_bar; };
+    if (!row.bars.empty() && std::none_of(row.bars.begin(), row.bars.end(), its_own)) {
+      errors.add(file.path, line_of(*turn), "turn.bar: is no bar of this character's row in the index");
+    }
+  }
   p.character = std::move(c);
   read_shared(t, file, row, kCharacterIndexPath, p, errors);
   const std::size_t top = line_of(*t.get("id"));
@@ -305,11 +332,24 @@ std::optional<Persona> read_character(const toml::table& t, const ContentFile& f
     aw->erase("hears");
   }
   if (!speaks) stage["chat"] = "mute";
-  if (const auto it = rec.find("identity"); it != rec.end()) {
-    stage["identity"] = *it;
+  for (const char* k : {"identity", "road"}) {
+    const auto it = rec.find(k);
+    if (it == rec.end()) continue;
+    stage[k] = *it;
     rec.erase(it);
   }
   rec["stages"] = nlohmann::json::array({stage});
+  if (p.turn_bar != 0) {
+    // The same person at the same place: only the road and the lines are the second part's.
+    nlohmann::json turned = stage;
+    turned["id"] = kTurnStage;
+    turned["when"] = "false";
+    for (const char* k : {"road", "seed"}) {
+      if (rec["turn"].contains(k)) turned[k] = rec["turn"][k];
+    }
+    rec["stages"].push_back(std::move(turned));
+    rec.erase("turn");
+  }
   PersonaStage s;
   s.id = std::string(kCharacterStage);
   s.when = "true";
@@ -319,7 +359,13 @@ std::optional<Persona> read_character(const toml::table& t, const ContentFile& f
   s.at = "here";
   s.shows = true;
   s.line = top;
-  p.stages.push_back(std::move(s));
+  p.stages.push_back(s);
+  if (p.turn_bar != 0) {
+    s.id = std::string(kTurnStage);
+    s.when = "false";  // no flag tells it: the core reads the bar (Core::persona_stage)
+    s.line = line_of(*t.get("turn"));
+    p.stages.push_back(std::move(s));
+  }
   return p;
 }
 

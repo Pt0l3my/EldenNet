@@ -40,6 +40,11 @@ foe_fell    = ["Well fought. No shame in it.", "A good death. There are worse.",
 player_fell = ["Thou gavest all. I ask no more.", "Ha... a good fight, that.", "Lie easy. It is well earned."]
 answer      = ["Aye!", "Good. Show me.", "Heard. Now hit something."]
 
+# Once his fight has turned, for as long as his bar shows his old name (tracks.md §25).
+[turn]
+bar  = 904720001
+road = "You have thanked and killed the beast that rode your back and held your fury down, and cast off your armour. You fight bare-handed now, under your old name."
+
 [awareness]
 home = ["leyndell"]
 news = "close"
