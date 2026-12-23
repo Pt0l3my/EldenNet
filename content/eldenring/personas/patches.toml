@@ -168,7 +168,7 @@ journey = "He came at the Tarnished as the master of a thieves' cave, and begged
 
 [[stages]]
 id = "lake"
-when = "flag('patches.lake')"       # +7
+when = "passed('patches.lake')"       # +7; kept, as +8 is no step of ours
 at = "liurnia"
 road = "You've set up shop on a quiet isle in the lake country, selling odds and ends and keeping your head down."
 where = "on a quiet isle in the shallows of Liurnia's lake"

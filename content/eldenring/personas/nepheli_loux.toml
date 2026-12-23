@@ -147,7 +147,7 @@ beckon = ["You. A word.", "Over here.", "Tarnished. Listen."]
 
 [[stages]]
 id = "lord_of_castle"
-when = "flag('nepheli.lord')"       # no lead yet (id 0; tracks.md §11)
+when = "flag('nepheli.lord')"         # LIKELY (B59; tracks.md §11)
 summary = "The lord of the storm castle, a steady warrior of few words, in its throne room."
 at = "stormveil"
 road = "You hold the storm castle's seat as its lord."

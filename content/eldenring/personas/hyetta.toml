@@ -104,7 +104,7 @@ journey = "She stood by a ruin on the lake's cliffs, blind, and asked the Tarnis
 
 [[stages]]
 id = "following"
-when = "flag('hyetta.first_fruit')" # no lead yet (id 0; tracks.md §12)
+when = "passed('hyetta.first_fruit')" # LIKELY (B59; tracks.md §12); kept (B59)
 road = "You follow a far light across the lake country, and need more of the fruit to go on."
 where = "on your way across Liurnia"
 mood = "hopeful, fragile"
@@ -142,7 +142,7 @@ journey = "She waited before the door of the Three Fingers, far beneath the capi
 
 [[stages]]
 id = "maiden"
-when = "flag('hyetta.maiden')"      # no lead yet (id 0; tracks.md §12)
+when = "flag('hyetta.maiden')"        # LIKELY (B59; tracks.md §12)
 road = "You are maiden to the bearer of the flame, with one last thing to say to them."
 where = "before the door far beneath Leyndell, the capital"
 mood = "serene, fulfilled"

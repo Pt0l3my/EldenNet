@@ -167,7 +167,7 @@ journey = "By night a witch sat on the wall of a ruined church in Limgrave, aske
 
 [[stages]]
 id = "in_tower"
-when = "flag('ranni.met_in_tower')"   # no lead yet (id 0; tracks.md §18): met at the top of her tower
+when = "passed('ranni.met_in_tower')" # LIKELY (B59; tracks.md §18): met at the top of her tower; kept (B59)
 identity = "You are Ranni."
 at = "liurnia"
 road = "You have received this Tarnished in your tower under your own name."
@@ -190,7 +190,7 @@ greet  = ["Thy errand is done here, Tarnished.", "Thou hast my answer.", "Still 
 
 [[stages]]
 id = "in_service"
-when = "flag('ranni.in_service')"     # no lead yet (id 0; tracks.md §18): she has taken the Tarnished into her service
+when = "passed('ranni.in_service')"   # LIKELY (B59; tracks.md §18): the Tarnished in her service; kept (B59)
 identity = "You are Ranni."
 road = "You wait in your tower while this Tarnished, now in your service, seeks the treasure of a hidden city under the earth."
 where = "at the top of your tower among the Three Sisters"
@@ -214,7 +214,7 @@ journey_on = "event"                  # the warning sets it, and no talk reaches
 
 [[stages]]
 id = "star_fallen"
-when = "flag('ranni.in_service') && world('star_fallen') && !flag('ranni.asleep')"   # her sleep wins while it lasts
+when = "passed('ranni.in_service') && world('star_fallen') && !flag('ranni.asleep')" # her sleep wins; kept (B59)
 identity = "You are Ranni."
 state = "awake"                       # her sleep, above, is over for every stage below
 road = "The general in the east has fallen and a star with him, and the way into the hidden city lies open. You wait in your tower for the treasure."

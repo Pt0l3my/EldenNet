@@ -163,7 +163,7 @@ journey = "He was wedged fast in a hole in the ground, and called for someone st
 
 [[stages]]
 id = "tunnel"
-when = "flag('alexander.tunnel')"   # +6, a lead (ER07 §4.7)
+when = "passed('alexander.tunnel')"   # +6, a lead (ER07 §4.7); kept, as +7 is no step of ours
 at = "caelid"                       # LIKELY (NPC §3.6)
 road = "Freed at last, you have set off for the festival of arms at Redmane Castle in Caelid, to test yourself against the strongest."
 where = "by the Gael Tunnel, on the border of Limgrave and Caelid"
@@ -173,7 +173,7 @@ journey = "He waited behind a tunnel on the edge of the rotted east, and spoke o
 
 [[stages]]                          # bridging (W10): freed, and the general fell; +6 says nothing of the festival
 id = "after_fall"
-when = "flag('alexander.tunnel') && world('general_fallen')"
+when = "passed('alexander.tunnel') && world('general_fallen')" # kept as tunnel is
 road = "The general is dead, and you are on the dunes below his castle, gathering up what the fallen left."
 where = "on the Wailing Dunes below Redmane Castle"
 mood = "restless, looking for the next trial"
@@ -201,7 +201,7 @@ journey = "After the general fell, he stayed on the dunes to gather up what the 
 
 [[stages]]
 id = "stuck_again"
-when = "flag('alexander.stuck_again')"  # no lead yet (id 0; tracks.md §9)
+when = "flag('alexander.stuck_again')" # LIKELY (B59; tracks.md §9)
 fights = false                      # no fight at this stage: no combat line, none prepared (K278)
 at = "liurnia"
 road = "You are stuck fast again, and wait for someone strong enough to knock you free."
@@ -212,7 +212,7 @@ journey = "He was stuck fast in a hole again, in the lake country, and asked to 
 
 [[stages]]
 id = "lava"
-when = "flag('alexander.lava')"     # no lead yet (id 0; tracks.md §9)
+when = "flag('alexander.lava')"       # LIKELY (B59; tracks.md §9)
 at = "gelmir"
 road = "You sit in the burning mountain's molten rock, hardening yourself for the battles ahead."
 where = "sitting in molten rock on Mount Gelmir"
@@ -222,7 +222,7 @@ journey = "He sat in molten rock on the mountain, to harden himself against crac
 
 [[stages]]
 id = "duel"
-when = "flag('alexander.duel')"     # no lead yet (id 0; tracks.md §9)
+when = "flag('alexander.duel')"       # LIKELY (B59; tracks.md §9)
 hears = "sky"                       # a city apart from the land: no word of the road, but open sky (W1 §1)
 at = "farum_azula"
 road = "You have come to the falling city for one last fight, and mean to have it."

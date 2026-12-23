@@ -106,7 +106,7 @@ journey = "Told that the knight was beaten, he owned himself in the Tarnished's 
 
 [[stages]]
 id = "at_fort"
-when = "flag('kenneth.at_fort')"    # no lead yet (id 0; tracks.md §12)
+when = "flag('kenneth.at_fort')"      # LIKELY (B59; tracks.md §12)
 road = "You are back in your fort, looking for a true lord for the grassland to serve."
 where = "in your fort, Fort Haight, in the south-east of Limgrave"
 mood = "restless, high-minded"
@@ -115,7 +115,7 @@ journey = "Back in his fort, he said he could knight no one until Limgrave had a
 
 [[stages]]
 id = "new_court"
-when = "flag('kenneth.in_court')"   # no lead yet (id 0; tracks.md §12)
+when = "flag('kenneth.in_court')"     # LIKELY (B59; tracks.md §12)
 summary = "A grand-spoken nobleman who stands behind the new lord's seat in the storm castle."
 at = "stormveil"
 road = "You have found the grassland's true lord, and you stand behind her seat in the storm castle."

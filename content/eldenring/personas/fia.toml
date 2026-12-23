@@ -130,7 +130,7 @@ journey = "She gave the Tarnished a worn dagger, and asked that it be returned t
 
 [[stages]]
 id = "farewell"
-when = "flag('fia.left_hold')"      # no lead yet (id 0): the hunter dead in the Hold (tracks.md §10)
+when = "passed('fia.left_hold')"      # LIKELY (B59; tracks.md §10): the hunter dead; kept (B59)
 road = "You are leaving the Roundtable Hold for good."
 where = "in the Roundtable Hold, on the point of leaving it"
 mood = "calm, unashamed"
@@ -139,7 +139,7 @@ journey = "She stood over the hunter of the dead, killed in the Hold with that d
 
 [[stages]]
 id = "at_the_roots"
-when = "flag('fia.at_roots')"       # no lead yet (id 0; tracks.md §10)
+when = "passed('fia.at_roots')"       # LIKELY (B59; tracks.md §10); kept (B59)
 hears = "none"                      # far under the earth; no word comes to the roots; later stages inherit it (W1 §1)
 at = "depths"
 road = "You keep beside the dead prince where he lies among the great roots."

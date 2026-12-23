@@ -127,7 +127,7 @@ greet  = ["Well met, warrior.", "Hah! There's a fighter.", "Good to see you stan
 
 [[stages]]
 id = "at_the_body"
-when = "flag('jerren.at_the_body')"          # no lead yet (id 0; tracks.md §29): he stands over the sorceress's body
+when = "passed('jerren.at_the_body')" # LIKELY (B59; tracks.md §29): over the sorceress's body; kept (B59)
 at = "weeping_peninsula"
 road = "You have left the castle, and hunt a witch."
 where = "in a cellar under the Witchbane Ruins, on the Weeping Peninsula, over a sorceress's body"
