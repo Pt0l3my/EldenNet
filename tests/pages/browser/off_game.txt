@@ -812,6 +812,9 @@ page tools.report:
   The dashboard's own log, with nothing personal in it.
   Docs
   EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.
+page tools.devkit: absent
+page tools.texts: absent
+page tools.map: absent
 page settings.interface: present
 page settings.developer:
   Developer
@@ -1645,6 +1648,9 @@ page tools.report:
   The dashboard's own log, with nothing personal in it.
   Docs
   EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.
+page tools.devkit: absent
+page tools.texts: absent
+page tools.map: absent
 page settings.interface: present
 page settings.developer:
   Developer
@@ -1673,3 +1679,842 @@ page setup#notices: present
 page setup#provider: present
 page setup#selftest: present
 page setup#ready: present
+== this PC's browser, debug.panel on
+rail: Home (icon home): home
+rail: AI (icon spark): ai.providers, ai.models, ai.selftest, ai.requests, ai.payloads
+rail: Characters (icon people): characters.journey, characters.playthrough, characters.named, characters.types
+rail: History (icon history): history.events, history.conversations, history.memories
+rail: Encyclopedia (icon lamp): encyclopedia
+rail: Behaviour (icon sliders): behaviour.conversation, behaviour.speaking, behaviour.combat, behaviour.awareness, behaviour.reactions, behaviour.pacing
+rail: System (icon pulse): system.status, system.logs
+rail: Tools (icon tools): tools.report, tools.devkit, tools.texts, tools.map
+rail: Settings (icon gear): settings.interface, settings.developer
+rail: Docs (icon book): docs
+rail: Content packs (icon cube): content
+page home:
+  Home
+  How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
+  STATUS
+  State
+  Game closed
+  Why
+  Elden Ring is closed: these pages show what EldenNet has saved.
+  EldenNet
+  0.1.0
+  GraceUI
+  0.2.12
+  Saved character
+  Slot 1, last played 27 November 2026, 14:05
+  PROBLEMS
+  No problems.
+  SAVED CHARACTERS
+  The characters EldenNet has kept memories of, the one played last first. Choose whose you look at in the header of Journey, Playthrough and the pages of History.
+  SAVE SLOT JOURNEY PLAY TIME LAST PLAYED NOW
+  Slot 1 Journey 2 2:40 27 November 2026, 14:05 Shown now
+  Slot 4 Journey 1 0:21 20 November 2026, 21:40
+  Slot 2 2 October 2026, 09:12 Opens after you next play it
+  Slot 3 14 September 2026, 18:00 Cannot be read
+  RELATED
+  Status
+  How EldenNet stands on this PC, and which versions are here.
+  Requests
+  The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
+  Logs
+  The dashboard's own log, with nothing personal in it.
+page ai.providers:
+  Providers
+  Add the preset's provider
+  List models
+  Where EldenNet's model calls go, with whose key, and whether each answers.
+  NOW
+  Conversation is ready for when you play. The self-test checks your provider now.
+  PROVIDERS
+  Each key is kept on this PC, sent to its provider alone, and never shown again.
+  PROVIDER KIND SERVER TYPE ADDRESS KEY REQUESTS AT ONCE JSON ANSWERS
+  ACTIONS
+  openrouter Cloud OpenAI-compatible https://router.example.invalid/api/v1
+  Set
+  Save
+  2 JSON schema Remove
+  lantern-box Local OpenAI-compatible http://127.0.0.1:1234/v1
+  Not needed
+  1 JSON schema Remove
+  Preset
+  Lives in Models
+  Cloud budget, on OpenRouter
+  Cloud, on NanoGPT
+  Custom
+  YOUR OWN PROVIDER
+  A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes no key.
+  Name
+  Base URL
+  Add
+  MODELS LISTED
+  Passed
+  openrouter
+  Lists 214 models, every job's model among them.
+  Passed
+  lantern-box
+  Lists 2 models, every job's model among them.
+  HEALTH
+  PROVIDER STATE LAST ANSWERED JOBS
+  openrouter Healthy 0:11:40 Conversation, Quick lines, Prepared lines, Self-test
+  lantern-box Healthy 0:11:45 Memory
+  RELATED
+  Models
+  Which model does each job, and the preset that sets them all.
+  Self-test
+  Does the model answer fast enough, and in the form EldenNet needs?
+page ai.models:
+  Models
+  Which model does each job, and the preset that sets them all.
+  NOW
+  Conversation is ready for when you play. The self-test checks your provider now.
+  PRESET
+  Preset
+  From the next request
+  Cloud budget, on OpenRouter
+  Cloud, on NanoGPT
+  Custom
+  CONVERSATION
+  dialogue
+  Ready
+  Replies when you talk to a character. Its limits are the same in every preset.
+  Conversation's provider
+  From the next request
+  Default
+  openrouter
+  lantern-box
+  Conversation's model
+  From the next request
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Conversation's fallback provider
+  From the next request
+  Default
+  openrouter
+  lantern-box
+  Conversation's fallback
+  From the next request
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Longest answer
+  140 tokens
+  Temperature
+  0.8
+  First token within
+  6 s, 10 s on a local server
+  Whole answer within
+  20 s
+  Retries
+  None
+  QUICK LINES
+  bark_live
+  Ready
+  Short lines said in the moment, such as the answer when you call out to someone. Its limits are the same in every preset.
+  Quick lines' provider
+  From the next request
+  Default
+  openrouter
+  lantern-box
+  Quick lines' model
+  From the next request
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Quick lines' fallback provider
+  From the next request
+  Default
+  openrouter
+  lantern-box
+  Quick lines' fallback
+  From the next request
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Longest answer
+  32 tokens
+  Temperature
+  0.9
+  First token within
+  1.5 s
+  Whole answer within
+  3 s
+  Retries
+  None
+  PREPARED LINES
+  bark_pool
+  Ready
+  Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow. Its limits are the same in every preset.
+  Prepared lines' provider
+  From the next request
+  Default
+  openrouter
+  lantern-box
+  Prepared lines' model
+  From the next request
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Prepared lines' fallback provider
+  From the next request
+  Default
+  openrouter
+  lantern-box
+  Prepared lines' fallback
+  From the next request
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Prepared-line batches per session
+  From the next request
+  60
+  Longest answer
+  600 tokens
+  Temperature
+  1
+  First token within
+  15 s
+  Whole answer within
+  60 s
+  Retries
+  1
+  MEMORY
+  memory
+  Ready
+  Writes what characters remember of what happened. Its limits are the same in every preset.
+  Memory's provider
+  From the next request
+  Default
+  openrouter
+  lantern-box
+  Memory's model
+  From the next request
+  Default
+  lantern-keeper
+  lantern-talker
+  Memory's fallback provider
+  From the next request
+  Default
+  openrouter
+  lantern-box
+  Memory's fallback
+  From the next request
+  Default
+  lantern-keeper
+  lantern-talker
+  Longest answer
+  500 tokens
+  Temperature
+  0.3
+  First token within
+  20 s
+  Whole answer within
+  60 s
+  Retries
+  2
+  SELF-TEST
+  selftest
+  Ready
+  What the self-test measures. Its limits are the same in every preset.
+  Self-test's provider
+  From the next request
+  Default
+  openrouter
+  lantern-box
+  Self-test's model
+  From the next request
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Self-test's fallback provider
+  From the next request
+  Default
+  openrouter
+  lantern-box
+  Self-test's fallback
+  From the next request
+  Default
+  talker-small
+  talker-large
+  pool-flash
+  keeper-large
+  keeper-small
+  Models
+  Same as Conversation
+  Longest answer
+  32 tokens
+  Temperature
+  0
+  First token within
+  10 s
+  Whole answer within
+  20 s
+  Retries
+  None
+  RELATED
+  Providers
+  Where EldenNet's model calls go, with whose key, and whether each answers.
+  Self-test
+  Does the model answer fast enough, and in the form EldenNet needs?
+page ai.selftest:
+  Self-test
+  Run self-test
+  Does the model answer fast enough, and in the form EldenNet needs?
+  NOW
+  Conversation is ready for when you play. The self-test checks your provider now.
+  VERDICT
+  Quick: the first words of a reply come in about 0.67 s.
+  STEPS
+  Passed
+  Reaches openrouter
+  Lists 214 models, every job's model among them.
+  Passed
+  A short reply
+  Answered and streamed its reply.
+  Passed
+  An answer in JSON
+  Answered with the object asked for.
+  FIGURES
+  Model
+  talker-small
+  Provider
+  openrouter
+  First token
+  0.42 s
+  Tokens per second
+  61
+  First page, estimated
+  0.67 s
+  JSON check
+  Passed
+  Run at
+  0:11:30
+  EARLIER RUNS THIS SESSION
+  TIME MODEL VERDICT
+  0:10:10 talker-small Acceptable
+  RELATED
+  Models
+  Which model does each job, and the preset that sets them all.
+  Providers
+  Where EldenNet's model calls go, with whose key, and whether each answers.
+page ai.requests:
+  Requests
+  The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
+  NOW
+  Conversation is ready for when you play. The self-test checks your provider now.
+  THIS SESSION
+  CALLS
+  5
+  TOKENS IN
+  184
+  TOKENS OUT
+  42
+  FAILURES
+  0
+  OWN-INITIATIVE THIS HOUR
+  0
+  In the last hour: no own-initiative calls, and 6 of the 600 requests EldenNet may send in an hour.
+  CALLS
+  Newest first. A reply's text shows here once it reached the screen; AI › Payloads shows each call whole.
+  Job
+  All
+  Self-test
+  Purpose
+  All
+  model list
+  self-test
+  Outcome
+  All
+  answered
+  Sort
+  Time
+  First token
+  Total
+  Tokens
+  ↓
+  DETAILS
+  TIME JOB PURPOSE SPEAKER PROVIDER AND MODEL FIRST TOKEN TOTAL TOKENS OUTCOME
+  0:11:45 model list lantern-box 0.14 s answered
+  0:11:45 model list openrouter 0.61 s answered
+  0:11:30 Self-test self-test talker-small on openrouter 0.38 s 1.02 s 120 answered
+  0:11:30 Self-test self-test talker-small on openrouter 0.42 s 0.59 s 106 answered
+  0:11:30 self-test openrouter 0.30 s answered
+  RELATED
+  Payloads
+  What each model call sent and what came back, word for word.
+  Models
+  Which model does each job, and the preset that sets them all.
+  Logs
+  The dashboard's own log, with nothing personal in it.
+page ai.payloads:
+  Payloads
+  What each model call sent and what came back, word for word.
+  CALLS
+  Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
+  Job
+  All
+  Self-test
+  How it ended
+  All
+  answered
+  Sort
+  Time
+  In all
+  First words
+  ↓
+  DETAILS
+  CALL SPEAKER MODEL FIRST WORDS IN ALL TOKENS ENDED TIME
+  self-test SELF-TEST talker-small 0.38 s 1.02 s 120 answered 0:11:30
+  self-test SELF-TEST talker-small 0.42 s 0.59 s 106 answered 0:11:30
+  RELATED
+  Requests
+  The model calls made from here, and what each cost. AI › Payloads shows what each one sent and received.
+page characters.journey:
+  Journey
+  The people you have met on this journey and what happened with them, each a chain along your play time.
+  YOUR JOURNEY
+  Drag to turn the graph; drag with the right button or Shift held to move it; the wheel zooms. On the focused graph: ← and → go through its things in time, ↑ and ↓ along the links of the one chosen, Enter opens it, + and − zoom, Q and E turn, Page Up and Page Down tilt, Home shows it whole.
+  Oswin the Lamplighter
+  2 steps
+  1
+  Fought beside Oswin the Lamplighter
+  2
+  Oswin the Lamplighter
+  Great foes
+  1 step
+  1
+  A sentinel at the old tower
+  Great foes still standing
+  1
+  Foes felled
+  0
+  Fought beside
+  1
+  Deaths seen
+  0
+  Quest steps
+  0
+  Talks
+  0
+  People met
+  1
+  From
+  to
+  11 min to 12 min of play
+  Zoom in
+  Zoom out
+  Turn left
+  Turn right
+  Whole graph
+  PICTURES
+  A picture of the game is taken at each step of a chain and kept on this PC. To take none, turn EldenNet's pictures off on GraceUI › Installed mods.
+  Pictures per journey
+  300
+  RELATED
+  Playthrough
+  The people you have met on this journey, and how they are as far as you have seen.
+  Named NPCs
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+page characters.playthrough:
+  Playthrough
+  The people you have met on this journey, and how they are as far as you have seen.
+  PEOPLE MET
+  Oswin the Lamplighter
+  Alive when last met
+  STATUS
+  Status
+  Alive when last met
+  Last met
+  At 0:12 of play
+  First met
+  At 0:12 of play
+  Times met
+  1
+  RELATED
+  Named NPCs
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Memories
+  What each character remembered of this journey when you last played.
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+page characters.named: present
+page characters.types: present
+page history.events:
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
+  WHAT HAPPENED
+  Newest first, the last 500 you saw or felt yourself. What people said is under Conversations.
+  Sort
+  All
+  Fights and deaths
+  Journey
+  Who
+  All
+  You
+  Oswin the Lamplighter
+  What
+  All
+  Left a great fight
+  Began a great fight
+  Fought beside you
+  Rested at a grace
+  WHO WHAT PLAY TIME SORT HOW SURE WHO ELSE KNOWS
+  You Left a great fight 0:11 Fights and deaths Certain Oswin the Lamplighter
+  You Began a great fight 0:11 Fights and deaths Certain Oswin the Lamplighter
+  Oswin the Lamplighter Fought beside you 0:11 Fights and deaths Likely
+  You Rested at a grace 0:10 Journey Certain
+  RELATED
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  Reactions
+  The moments people react to, and how long each waits before the next. Changes apply the next time you play.
+page history.conversations:
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  CONVERSATIONS
+  Oswin the Lamplighter
+  At 0:11 of play
+  WHAT WAS SAID
+  WHO LINE WHEN
+  You Is the lamp yours? 0:11
+  Oswin the Lamplighter It keeps me as I keep it. 0:11
+  RELATED
+  Memories
+  What each character remembered of this journey when you last played.
+  Named NPCs
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+page history.memories:
+  Memories
+  What each character remembered of this journey when you last played.
+  CHARACTERS
+  Oswin the Lamplighter
+  No keepsakes
+  THEIR JOURNAL
+  Their journal
+  Nothing written yet.
+  Last met
+  At 0:12 of play
+  First met
+  At 0:12 of play
+  Times met
+  1
+  KEEPSAKES
+  What they keep of this journey, at most eight; the protected one is never pushed out.
+  No keepsake yet.
+  MEMORY WORK
+  Memory work
+  One waiting
+  BACKUPS
+  Characters keep no diaries in this version.
+  Backups
+  3
+  Newest
+  27 November 2026, 14:05
+  Then
+  26 November 2026, 09:40
+  Then
+  25 November 2026, 21:02
+  What a backup holds
+  Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
+  RELATED
+  Conversations
+  Every conversation you had with a named character on this journey, as it was shown.
+  Named NPCs
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Playthrough
+  The people you have met on this journey, and how they are as far as you have seen.
+  Awareness
+  What people know of their own state, of you, and of the statuses they and others suffer. Changes apply the next time you play.
+page encyclopedia:
+  Encyclopedia
+  Show the whole book
+  What is known of the land, its people, its powers and its past, as far as this journey has come.
+  SUBJECTS
+  Theme
+  All
+  Travel
+  Danger
+  Power
+  War
+  Trade
+  Faith
+  Region
+  All
+  The low marsh
+  The far hills
+  PLACES
+  The marsh road
+  Travel, Danger · The low marsh
+  The old tower
+  Power, War · The low marsh, The far hills
+  PEOPLE
+  The lamplighter
+  Travel · The low marsh
+  PEOPLES AND ORDERS
+  The ferry folk
+  Trade, Faith
+  THINGS
+  The brass tally
+  Trade · The low marsh
+  EVENTS
+  The fall of the tower's keeper
+  Power · The far hills
+  WHAT IS KNOWN
+  The marsh road
+  A causeway of old stones crosses the marsh, and the lamps along it are lit every evening.
+  What people say
+  Whoever strays from it after dark is not seen again.
+  Later in the story
+  The road has gone under, and nobody walks it.
+  Travel, Danger · The low marsh
+  See also
+  The lamplighter
+  The brass tally
+  RELATED
+  Named NPCs
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Events
+  What you saw happen on this journey, as EldenNet recorded it.
+page behaviour.conversation: present
+page behaviour.speaking: present
+page behaviour.combat: present
+page behaviour.awareness: present
+page behaviour.reactions: present
+page behaviour.pacing: present
+page system.status:
+  Status
+  How EldenNet stands on this PC, and which versions are here.
+  HEALTH
+  COMPATIBILITY
+  HEALTH
+  State
+  Game closed
+  Why
+  Elden Ring is closed: these pages show what EldenNet has saved.
+  Game build, last played
+  3.14.15.0
+  ELDENNET'S PARTS
+  Passed
+  The log
+  Writing
+  Passed
+  GraceUI
+  Connected, version 0.2.12
+  RELATED
+  Logs
+  The dashboard's own log, with nothing personal in it.
+  Home
+  How EldenNet is set up, what needs putting right, and the characters it has kept memories of.
+page system.logs: present
+page tools.report:
+  Bug report
+  Write a bug report, see everything it holds, then copy it or save it.
+  WHAT HAPPENED
+  In your own words. Leave out personal details: your name, your accounts and where you live.
+  What happened
+  Add to the report
+  THE REPORT
+  Every field the report would hold, as it would be shared. Switch off a part to leave it out.
+  Versions
+  EldenNet
+  0.1.0
+  Build
+  0.1.0
+  GraceUI
+  0.2.12
+  GraceUI needed
+  0.2.12 or later
+  Game build, last played
+  3.14.15.0
+  State
+  State
+  Game closed
+  AI
+  Conversation is ready for when you play. The self-test checks your provider now.
+  The log
+  Writing
+  Settings
+  Included
+  Settings file
+  Read
+  Values
+  debug.panel = false
+  debug.record_sessions = false
+  debug.log_level = "info"
+  journey.pictures = 300
+  features.labels = true
+  chat.width = 46
+  chat.rows = 6
+  chat.text_size = "medium"
+  chat.opacity = 80
+  chat.times = true
+  ai.preset = "cloud-budget"
+  slots.dialogue.provider = ""
+  slots.dialogue.model = ""
+  slots.dialogue.fallback_provider = ""
+  slots.dialogue.fallback = ""
+  slots.bark_live.provider = ""
+  slots.bark_live.model = ""
+  slots.bark_live.fallback_provider = ""
+  slots.bark_live.fallback = ""
+  slots.bark_pool.provider = ""
+  slots.bark_pool.model = ""
+  slots.bark_pool.fallback_provider = ""
+  slots.bark_pool.fallback = ""
+  pools.max_jobs_per_session = 60
+  features.chat = true
+  features.callout = true
+  knowledge.lines = 10
+  safety.level = "faithful"
+  features.self_awareness = true
+  features.status_awareness = true
+  features.memory = true
+  features.speak_up = true
+  features.barks = true
+  features.npc_to_npc = true
+  autonomy.enabled = true
+  autonomy.period_s = 120
+  reactions.engaged.on = true
+  reactions.engaged.cooldown_s = 20
+  reactions.struck_hard.on = true
+  reactions.struck_hard.cooldown_s = 20
+  reactions.low_hp.on = true
+  reactions.low_hp.cooldown_s = 60
+  reactions.ally_fell.on = true
+  reactions.ally_fell.cooldown_s = 20
+  reactions.foe_fell.on = true
+  reactions.foe_fell.cooldown_s = 20
+  reactions.player_fell.on = true
+  reactions.player_fell.cooldown_s = 0
+  reactions.foe_fled.on = true
+  reactions.foe_fled.cooldown_s = 30
+  reactions.foe_healed.on = true
+  reactions.foe_healed.cooldown_s = 30
+  reactions.status_self.on = true
+  reactions.status_self.cooldown_s = 30
+  reactions.status_plea.on = true
+  reactions.status_plea.cooldown_s = 45
+  reactions.status_warn.on = true
+  reactions.status_warn.cooldown_s = 20
+  reactions.status_foe.on = true
+  reactions.status_foe.cooldown_s = 20
+  reactions.greet_player.on = true
+  reactions.greet_player.cooldown_s = 600
+  reactions.stage_talk.on = true
+  reactions.stage_talk.cooldown_s = 300
+  reactions.news.on = true
+  reactions.news.cooldown_s = 60
+  reactions.greet_npc.on = true
+  reactions.greet_npc.cooldown_s = 300
+  reactions.answer.on = true
+  reactions.answer.cooldown_s = 20
+  reactions.idle.on = true
+  reactions.idle.cooldown_s = 90
+  reactions.saw_kill.on = true
+  reactions.saw_kill.cooldown_s = 60
+  reactions.saw_victory.on = true
+  reactions.saw_victory.cooldown_s = 600
+  pacing.gap_s = 2.5
+  pacing.group_gap_s = 8
+  pacing.window_s = 60
+  pacing.fight_max = 6
+  pacing.idle_max = 2
+  pacing.talk_max = 4
+  range.talk_m = 8
+  range.hear_m = 20
+  range.fight_m = 40
+  slots.memory.provider = ""
+  slots.memory.model = ""
+  slots.memory.fallback_provider = ""
+  slots.memory.fallback = ""
+  slots.selftest.provider = ""
+  slots.selftest.model = ""
+  slots.selftest.fallback_provider = ""
+  slots.selftest.fallback = ""
+  Content
+  Included
+  Personas
+  2
+  Cards
+  3
+  Knowledge
+  Included
+  Event rules
+  Included
+  Your overrides
+  3 files: 2 loaded and 1 refused
+  Turned off
+  1 persona and 1 card
+  Loads this session
+  1; the last: Loaded, with 2 warnings
+  Your notes on characters
+  1 character
+  The last game's log
+  Included
+  Newest lines
+  0:00:00 boot pid=4242 dll=eldennet.dll
+  0:00:00 gate result=passed game=redacted ms=11
+  0:01:01 change what=phase to=in_world
+  0:20:00 tripped group=camera
+  Copy
+  Save
+  Say what happened first: write it above, then press Add to the report.
+  GRACEUI'S OWN LOG
+  GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
+  RELATED
+  Logs
+  The dashboard's own log, with nothing personal in it.
+  Docs
+  EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more.
+page tools.devkit: present
+page tools.texts: present
+page tools.map: present
+page settings.interface: present
+page settings.developer:
+  Developer
+  Options for testing EldenNet and reporting its problems. Changes apply the next time you play.
+  DEVELOPER
+  Developer views
+  At the next launch
+  On
+  Record sessions
+  At the next launch
+  Off
+  Log detail
+  Errors only
+  Warnings
+  Normal
+  Detailed
+  RELATED
+  Logs
+  The dashboard's own log, with nothing personal in it.
+  Status
+  How EldenNet stands on this PC, and which versions are here.
+page docs: present
+page content: present
