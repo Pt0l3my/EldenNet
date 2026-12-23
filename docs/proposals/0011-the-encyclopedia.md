@@ -1,7 +1,8 @@
 # Proposal 0011: The encyclopedia: one lore database, for the player and for the model
 
-**Status: proposed 2026-12-23 by the knowledge session. The owner has decided what is locked and that there is a
-switch (§1); the rest waits for the owner's word. Nothing is built but the labels (§3).**
+**Status: approved by the owner on 2026-12-23 ("Build the Encyclopedia"); proposed the same day by the knowledge
+session. The records are written and checked (§3). The page and the look-up are to be built (§8). One question is
+open: whether the secret itself goes with the tag of §6.1.**
 A bare §n is a section of this proposal; PAGES is docs/design/pages.md. Where this text and the designs differ, the
 designs hold.
 
@@ -47,10 +48,11 @@ source: a line corrected there is corrected everywhere.
 | `see` | Its cross-references, always both ways |
 | `opens` | From the start, in part, or shut until the story gets there (§4) |
 
-**The labels are written**: [the draft table](../lore/drafts/encyclopedia-labels.toml) holds 182 records and 349
-links. A script checks that every entry is in exactly one record, that every title and id is used once, that every
-theme is on the list, that every link runs both ways, and that no record is without one. The library's loader refuses
-fields it doesn't know, so the table stands beside the library until the engine reads it.
+**The labels are written**: `content/eldenring/encyclopedia/records.toml` holds 182 records and 349 links.
+`tools/encyclopedia/check.py` checks that every entry is in exactly one record, that every title and id is used once,
+that every theme and region is known, that every link runs both ways, that no record is without one, and that `opens`
+says what the library's own conditions say. What is written for the reader alone is a `note` of the record, with an id,
+a text, a spoiler level and conditions, in the grammar of a library part.
 
 ## 4. What is locked, and what opens it
 
@@ -72,6 +74,8 @@ A text is locked when it is of spoiler level 2 or 3, or when it hangs on an even
   the inventory, which it does not read today, and no table of creatures for this.
 - **The switch, "Show the whole book",** is off at first and asks once, saying that it holds the whole story. It touches
   this page alone.
+- **Where a line has versions**, the page shows the one that is true now, as the characters' pick does. With the switch
+  on, the versions still to come stand under a heading of their own, "Later in the story", and never as true today.
 - **A link can tell a secret too.** It shows only when the line it comes from is open and the record it leads to is
   open. What is shut leaves no trace: no grey row, no count, no "not yet" (SP5).
 
@@ -81,7 +85,9 @@ A text is locked when it is of spoiler level 2 or 3, or when it hangs on an even
   already has a list with a search and a chosen text beside it, with links (Docs; GraceUI D250, D251).
 - **A record** shows its title, its open lines as one short text, its themes, and See also. A person whom the player can
   find under Characters links there.
-- **Hearsay reads as hearsay.** What the library holds only as rumour or belief is marked, as "it is said". What only
+- **The search** looks at titles and at the text of open lines, and never at the search words of shut ones (SP9).
+- **Hearsay reads as hearsay.** What the library holds only as rumour or belief is marked, as "it is said". That is 61
+  texts, told by their audience alone, so it needs no field. What only
   the learned or some other few would know says so.
 - **Never shown:** lines written to a character about themselves, conditions, ids, and any claim that a character "told
   you this". The engine knows what a speaker had in mind and not what was said aloud.
@@ -102,6 +108,25 @@ A text is locked when it is of spoiler level 2 or 3, or when it hangs on an even
 - **Later, a question put to the book itself.** The player asks in free words, and a model answers from the open records
   alone and names them. It costs a model call, so it is a decision of its own.
 
+### 6.1 The tag on what is still locked
+
+The owner, 2026-12-23: "that's a great idea that EldenNet can look up entries by matching text, and then inject into
+prompt. this way not only the NPCs will get the knowledge they need but also get a spolier tag with it that the player
+hasn't unlocked this part of the story yet."
+
+So the look-up also says when there is more. If the player asks about a record, and the character would hold a locked
+line of it once the story got there, the prompt says that part of this matter lies ahead of the traveller. The character
+can then hold something back knowingly, where today it can only seem ignorant. It can go in two ways:
+
+| | What the prompt holds | For | Against |
+|---|---|---|---|
+| a | The open lines and the tag, without the secret | A model can't tell what it was not given (O86) | The hint stays general |
+| b | The open lines, the secret, and the tag on it | The character can hint at the right thing | One slip spoils the story, and it reverses O86 |
+
+**Recommended: (a)**, with both measured before anything ships: the same questions with nothing, with the tag, and with
+the secret and its tag. The bars are fixed before a reply is read. (b) needs 0 leaks on both models, C9's own bar.
+Either way the tag is a plain fact, as O36 asks, and no ban: that the traveller has not come to this part yet.
+
 ## 7. What goes in, and in what order
 
 1. **The library as it stands**: 182 records.
@@ -121,7 +146,8 @@ page's sake. Item names come from the player's own game at run time, and never f
 | Grace | The layout in both views, and whatever the page format lacks: whether a list can be filtered by two fields, and whether a link can lead to a page under Characters. |
 
 **Rules to amend, with the owner's approval of this proposal:** PAGES §4.8 SP1, where the encyclopedia becomes the
-named exception to "no knowledge text", and the player's page on spoilers, which says today that there is no spoiler setting.
+named exception to "no knowledge text", and the player's page on spoilers, which says today that there is no spoiler
+setting.
 SP3, SP5, SP6 and SP9 stay as they are.
 
 ## 9. How it is tested
