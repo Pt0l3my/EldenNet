@@ -566,3 +566,40 @@ TEST_CASE("0009: a text's `inside` is given to one who is in the thing, and to n
   }
 }
 
+TEST_CASE("e406: asked after their own people, the pick reads the lines the speaker holds from inside, and no others") {
+  const std::string base = "text    = \"A stone bridge crosses the gully east of the crossroads, and a toll is asked at its gate.\"\n";
+  const std::string own = "You keep the gate of the stone bridge, and its toll is yours to ask.";
+  const auto world = [&](const std::string& kin, bool keeper) {
+    return units_world_with([&](std::vector<ContentFile>& files) {
+      for (ContentFile& f : files) {
+        if (f.path == kAliasesPath) f.text = "schema = 1\n" + kin;
+      }
+      swap_text(files, "knowledge/lore/things/test_bridge.toml", base, base + "inside  = \"" + own + "\"\n");
+      if (!keeper) return;
+      std::string p = kWarden;
+      const std::string from = "when = [\"knows('castle_fallen')\"]";
+      REQUIRE(p.find(from) != std::string::npos);
+      p.replace(p.find(from), from.size(), "when = [\"true\"]\ninside = true");
+      derived(files, p);
+    });
+  };
+  const auto texts = [](const UnitsWorld& w, const std::string& npc, const std::vector<std::string>& player) {
+    const FlagState fs = units_state(w, "fresh");
+    TurnTalk talk;
+    talk.player = player;
+    std::vector<std::string> out;
+    for (const KnowledgeLine& l : w.knowledge.knowledge_lines(units_subject(w, npc), fs, w.knowledge.derive(fs), talk)) {
+      if (l.topic && l.score >= kPickNewest) out.push_back(l.text);
+    }
+    return out;
+  };
+  const std::string phrases = "kin = [\"your people\", \"your kind\"]\n";
+  const UnitsWorld w = world(phrases, true);
+  REQUIRE(w.knowledge.kin().size() == 2);
+  CHECK(texts(w, "test_tollwarden", {"What happened to your people?"}) == std::vector<std::string>{own});
+  CHECK(texts(w, "test_tollwarden", {"What a fine day."}).empty());
+  CHECK(texts(w, "test_tollwarden", {"What happened to your people?", "What a fine day."}).empty());  // the newest line alone
+  CHECK(texts(world("", true), "test_tollwarden", {"What happened to your people?"}).empty());
+  // One who holds the same bridge as others do is asked after nothing they know.
+  CHECK(texts(w, "test_stake", {"What happened to your people?"}).empty());
+}

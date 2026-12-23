@@ -45,6 +45,13 @@ answer      = ["Aye!", "Good. Show me.", "Heard. Now hit something."]
 bar  = 904720001
 road = "You have thanked and killed the beast that rode your back and held your fury down, and cast off your armour. You fight bare-handed now, under your old name."
 
+[turn.seed]
+struck_hard = ["Harder! I have hands left!", "Ha! That one I felt!", "Aye! One more like it!"]
+low_hp      = ["No axe, no crown. Still standing!", "Let it bleed! Come on!", "I will break before I kneel!"]
+foe_fell    = ["Down! Who is next?", "Broken. But brave.", "Lie there. Thou didst fight like a wolf."]
+player_fell = ["Down at last! Thou wert hard work.", "Thou stoodest up to my bare hands. Few do.", "Rest. Few arms have held me so."]
+answer      = ["Shout it louder!", "Words later. Hands now!", "Say it and swing!"]
+
 [awareness]
 home = ["leyndell"]
 news = "close"

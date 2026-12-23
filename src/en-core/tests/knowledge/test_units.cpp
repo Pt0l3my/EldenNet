@@ -576,7 +576,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool offers = v == "gideon_ofnir" || v == "sellen" || v == "yura" || v == "boggart" || v == "rya" ||
                         v == "bernahl" || v == "hyetta" || v == "gowry" || v == "ranni" || v == "blaidd" ||
                         v == "iji" || v == "d";
-    CHECK_MESSAGE(n.review == (offers    ? "B33-what-they-offer-to-tell"
+    // B54 (what no one knows) gave the finger reader her line on who broke the Ring.
+    CHECK_MESSAGE(n.review == (v == "enia" ? "B54-what-no-one-knows"
+                               : offers  ? "B33-what-they-offer-to-tell"
                                : holes   ? "R2-a-line-for-each-hole"
                                : swept   ? "P32-the-sweep-of-places"
                                : first   ? "P11-the-first-stage-tracks"
@@ -873,7 +875,7 @@ TEST_CASE("O216: the shipped great foes, Lore's forty-three, with the bars the n
   CHECK(files.foes_review == "P20-the-great-foes-file");
   REQUIRE(files.foes.size() == 43);
   std::size_t bosses = 0, regions = 0, personas = 0;
-  std::vector<std::string> unknown;  // no number holds their name, or two do and only one of them is theirs
+  std::vector<std::string> unknown;  // whose fight shows no bar
   for (const KnowledgeFiles::Foe& f : files.foes) {
     if (f.bars.empty() && f.boss.empty()) unknown.push_back(f.key);
     CHECK_MESSAGE(!f.ground.empty(), f.key);
@@ -890,13 +892,13 @@ TEST_CASE("O216: the shipped great foes, Lore's forty-three, with the bars the n
       CHECK_MESSAGE(!f.faced.empty(), f.key);
     }
   }
-  CHECK(unknown == std::vector<std::string>{"gold_warrior", "gideon", "silver_double", "root_champions", "earth_shadow"});
+  CHECK(unknown == std::vector<std::string>{"earth_shadow"});
   CHECK(bosses == 12);
-  CHECK(regions == 4);  // three names whose other fights' numbers are not told apart yet, and one shared in a pair's
+  CHECK(regions == 0);  // every fight has a number of its own (y1.56)
   CHECK(personas == 1);
   CHECK(files.foes.front().key == "bridge_omen");
   // Their bars, by the names check (WHY§1661): by the entry's own numbers, or by the boss bosses.toml gives a number.
-  // Where an entry names its region, only there: a region not known yet stands no step rather than a wrong one.
+  // A name that stands on several fights has a number for each, so no region is asked for.
   const auto key = [&](std::int32_t bar, std::string_view region) {
     const KnowledgeFiles::Foe* f = k->foe_of(std::vector<std::int32_t>{bar}, region);
     return f == nullptr ? std::string() : f->key;
@@ -905,9 +907,17 @@ TEST_CASE("O216: the shipped great foes, Lore's forty-three, with the bars the n
   CHECK(key(904710000, "") == "manor_lord");  // the serpent's bar and the man's are one fight's
   CHECK(key(904710001, "volcano_manor") == "manor_lord");
   CHECK(key(902200000, "") == "within_erdtree");
-  CHECK(key(903570000, "volcano_manor") == "temple_one");
-  CHECK(key(903570000, "farum_azula").empty());
-  CHECK(key(904950600, "").empty());
-  CHECK(key(904950600, "limgrave") == "drowned_mariner");
+  CHECK(key(904720002, "") == "gold_warrior");  // the likeness's; the first lord's own bars are his
+  CHECK(key(904720001, "") == "first_lord");
+  CHECK(key(903570000, "") == "temple_one");
+  CHECK(key(903575000, "") == "hooded_pair");
+  CHECK(key(904950600, "") == "drowned_mariner");
+  CHECK(key(904950601, "").empty());  // the lake country's, no step of the road
+  CHECK(key(132400, "") == "gideon");
+  CHECK(key(903320000, "") == "silver_double");
+  CHECK(key(132500, "") == "root_champions");  // under another's name, and it is their fight all the same
+  CHECK(key(902100301, "") == "catacomb_assassin");
+  CHECK(key(904340540, "") == "cellar_keeper");
+  CHECK(key(904340541, "").empty());
   CHECK(key(904100, "limgrave").empty());
 }

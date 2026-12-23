@@ -97,6 +97,8 @@ known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
+known topic fact s0 text lore.powers.erdtree.tree#within
+    What lies within the Erdtree, no one on the road can say.
 known topic fact s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic fact s0 text lore.powers.fingers.two_fingers#readers
@@ -119,6 +121,8 @@ known topic fact s0 text lore.powers.grace.tarnished#returning
     A Tarnished can die and be seen walking the road again. Folk do not like it.
 known topic fact s0 text lore.powers.grace.tarnished#hunters
     Some Tarnished hunt their own kind.
+known topic fact s0 text lore.powers.grace.tarnished#why
+    Why grace was taken from the Tarnished's forebears, folk do not know.
 known topic fact s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic fact s0 text lore.powers.grace.guidance#rest

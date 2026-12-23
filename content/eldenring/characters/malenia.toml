@@ -44,6 +44,13 @@ answer      = ["I hear you.", "Let it be so.", "Say no more. Watch."]
 bar  = 902120001
 road = "Beaten down once, you have risen again in a bloom of scarlet rot, and you turn the rot itself on this Tarnished."
 
+[turn.seed]
+struck_hard = ["Cut the petals. The root holds.", "That will not close it.", "You still reach me. Good."]
+low_hp      = ["It takes me with it. So be it.", "I have held this back. No longer.", "My arm is steady. The rest may go."]
+foe_fell    = ["Lie still. It is quick now.", "I would have spared you this.", "Do not look at the flowers. Sleep."]
+player_fell = ["I am sorry it was this way.", "It is quiet now.", "What falls here, flowers."]
+answer      = ["Speak quickly. It is spreading.", "I hear you, from far off.", "There is no more to say."]
+
 [awareness]
 home = ["haligtree"]
 news = "close"

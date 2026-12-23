@@ -92,7 +92,8 @@ std::optional<RegionMap> map_of(std::string_view name, std::size_t region) {
 // phrases that ask of the place the two stand in, which name nothing.
 constexpr std::array<Field, 2> kAlias = {required(list("says", 1, 8, 0, 32)), required(text("topic", 0, 32))};
 constexpr Spec kAliasSpec{kAlias};
-constexpr std::array<Field, 3> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 16, 0, 32),
+constexpr std::array<Field, 4> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 16, 0, 32),
+                                          list("kin", 0, 16, 0, 32),
                                            tables("alias", 0, 255, &kAliasSpec)};
 constexpr Spec kAliasesSpec{kAliases};
 
@@ -1001,8 +1002,10 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     if (auto t = parse(*f, kContentFileMaxBytes, errors)) {
       Checker(f->path, errors).check(*t, kAliasesSpec, "");
       if (errors.count() == before) {
-        for (const std::string& phrase : strings_at(*t, "here")) {
-          if (std::vector<std::string> words = topic_words(phrase); !words.empty()) k.here_.push_back(std::move(words));
+        for (auto [key, into] : {std::pair{"here", &k.here_}, std::pair{"kin", &k.kin_}}) {
+          for (const std::string& phrase : strings_at(*t, key)) {
+            if (std::vector<std::string> words = topic_words(phrase); !words.empty()) into->push_back(std::move(words));
+          }
         }
         if (const auto* as = (*t)["alias"].as_array()) {
           for (std::size_t i = 0; i < as->size(); ++i) {

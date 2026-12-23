@@ -1,0 +1,29 @@
+# patches's question of V18, on something they know nothing of (docs/lore/reviews/V18 on docs/lore), at a first
+# meeting. The reply is our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v18-patches"
+persona = "patches"
+overrides = "pilot-overrides"
+mock = "v18-patches.mock.toml"
+
+[world]
+param = 81408
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19p_lake"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who are the Numen?"
+
+[[step]]
+do = "wait"
+ms = 20000

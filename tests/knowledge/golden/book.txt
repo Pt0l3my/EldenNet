@@ -14,7 +14,7 @@
 @ fresh: 295 records, 0 locked texts open
 @ lake_no_rune: 295 records, 0 locked texts open
 @ two_runes: 295 records, 9 locked texts open
-= 582 texts open from the start, 105 locked
+= 589 texts open from the start, 105 locked
 
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned

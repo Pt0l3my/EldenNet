@@ -41,7 +41,7 @@ inside  = "You are of the nomadic merchants, who camp by the roads, each alone w
   [[entry.part]]
   id      = "buried"
   audience = ["faction:merchants", "kind:learned~rumour"]
-  topics  = ["great caravan", "what befell the merchants", "buried alive"]
+  topics  = ["great caravan", "what befell the merchants", "buried alive", "other merchants"]
   text    = "The road traders are what is left of one great caravan. It was charged with heresy, and its people were put under the ground living."
   inside  = "Your people are what is left of one great caravan. It was charged with heresy, and its people were put under the ground living."
 

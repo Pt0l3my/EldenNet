@@ -2828,6 +2828,7 @@ related = ["behaviour.speaking", "characters.named", "ai.models"]
 help.purpose = "Set how conversations with named characters work."
 help.steps = [
   "Turn conversations on or off, and set how close you must be.",
+  "Choose whether the talk key calls out to a soldier or passer-by when nobody else is there.",
   "Set how much of what a character knows goes into each reply.",
 ]
 

@@ -181,6 +181,21 @@ text    = "Malenia, a demigod and a swordswoman sworn as her twin brother's blad
   topics  = ["after the battle", "carried away", "where malenia went"]
   text    = "Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away."
 
+  # B55: an open question is said to be open (O237).
+  [[entry.part]]
+  id      = "where"
+  audience = ["home:caelid~rumour", "kind:warrior~rumour", "kind:learned~rumour"]
+  topics  = ["where is malenia", "where did malenia go", "malenia now"]
+  lexicon = ["Malenia"]
+  text    = "Where her knight carried Malenia, no one who tells the tale can say."
+
+  # B55: an open question is said to be open (O237).
+  [[entry.part]]
+  id      = "why"
+  topics  = ["why did malenia", "malenia fight radahn", "malenia attack", "malenia come against", "malenia march"]
+  lexicon = ["Malenia", "Radahn"]
+  text    = "Why Malenia came against Radahn was never made known."
+
 # B32: where those who hold a Great Rune are to be found, as the head of the Hold tells it in the game to a Tarnished who
 # has won one. It is his alone, by a tie that opens at that stage: the other entries still hold the names back until
 # their own level (WHY§945). The list is told as past, so that it holds after any of them has fallen; what is told of each

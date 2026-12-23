@@ -21,6 +21,7 @@
 
 #include "en/dk/bnd4.hpp"
 #include "en/dk/caves.hpp"
+#include "en/dk/fights.hpp"
 #include "en/dk/game_files.hpp"
 #include "en/dk/heights.hpp"
 #include "en/dk/install.hpp"
@@ -31,15 +32,24 @@
 #include "en/dk/pixels.hpp"
 #include "en/dk/placement.hpp"
 #include "en/dk/player_game.hpp"
+#include "en/dk/script.hpp"
 #include "en/dk/text.hpp"
 #include "en/dk/tile_mask.hpp"
 
 using namespace en::dk;
 
+// The script with the events that every map's may start. The reader's views are into `bytes`.
+struct SharedScript {
+  std::vector<std::byte> bytes;
+  std::optional<Script> script;
+  std::int32_t answer = EN_DK_OK;
+};
+
 struct en_dk_game {
   Install install;
   std::unique_ptr<Unpacker> oodle;  // none when the player's library can't be used
   std::optional<MapTiles> tiles;    // once one was asked for
+  std::unique_ptr<const SharedScript> shared;  // likewise
 };
 
 namespace {
@@ -90,7 +100,7 @@ std::int32_t open(const char* executable, en_dk_game** game, en_dk_about& about)
   about.archives = static_cast<std::uint32_t>(opened->install.archives());
   about.usable = static_cast<std::uint32_t>(opened->usable());
   about.oodle = static_cast<std::uint32_t>(opened->oodle_fault ? number_of(opened->oodle_fault->kind) : EN_DK_OK);
-  *game = new en_dk_game{std::move(opened->install), std::move(opened->oodle), std::nullopt};
+  *game = new en_dk_game{std::move(opened->install), std::move(opened->oodle), std::nullopt, nullptr};
   return EN_DK_OK;
 }
 
@@ -329,6 +339,56 @@ std::int32_t cave_floor(const en_dk_game& game, MapId map, en_dk_cell* cells, st
   return EN_DK_OK;
 }
 
+std::unique_ptr<const SharedScript> open_shared(const GameFiles& files) {
+  auto out = std::make_unique<SharedScript>();
+  auto bytes = files.read(kSharedScriptPath);
+  if (!bytes) {
+    out->answer = number_of(bytes.error().kind);
+    return out;
+  }
+  out->bytes = std::move(*bytes);
+  auto script = Script::open(out->bytes);
+  if (script) {
+    out->script = std::move(*script);
+  } else {
+    out->answer = number_of(script.error().kind);
+  }
+  return out;
+}
+
+std::int32_t fights(en_dk_game& game, std::uint32_t map, en_dk_take_fight take, void* context,
+                    en_dk_fight_count& count) {
+  const GameFiles files(game.install, game.oodle.get());
+  const auto bytes = files.read(map == EN_DK_NO_MAP ? std::string(kCommonScriptPath) : script_path(map_of(map)));
+  if (!bytes) return number_of(bytes.error().kind);
+  const auto script = Script::open(*bytes);
+  if (!script) {
+    const auto header = script_header(*bytes);
+    std::transform(header.begin(), header.end(), std::begin(count.header),
+                   [](std::uint64_t n) { return static_cast<std::uint32_t>(std::min<std::uint64_t>(n, 0xffff'ffff)); });
+    return number_of(script.error().kind);
+  }
+  if (!game.shared) game.shared = open_shared(files);
+  count.version = script->version();
+  count.events = static_cast<std::uint32_t>(script->events().size());
+  count.steps = static_cast<std::uint32_t>(script->steps().size());
+  count.amiss = script->amiss();
+  count.shared = static_cast<std::uint32_t>(game.shared->answer);
+  const Script* const shared = game.shared->script ? &*game.shared->script : nullptr;
+  if (shared != nullptr) count.shared_amiss = shared->amiss();
+  const Fights read = read_fights(*script, shared);
+  count.runs = read.runs, count.lost = read.lost, count.short_of = read.short_of, count.odd = read.odd;
+  count.nameless = read.nameless, count.hidden = read.hidden, count.falls = read.falls;
+  count.cut_short = read.cut_short ? 1 : 0;
+  for (const Fight& f : read.fights) {
+    const std::uint32_t what = f.what == Fight::What::Bar ? EN_DK_FIGHT_BAR : EN_DK_FIGHT_FALL;
+    const en_dk_fight out{what, f.kind, f.event, f.entity, f.number, f.after ? 1u : 0u};
+    ++count.given;
+    if (take(context, &out) != 0) return EN_DK_STOPPED;
+  }
+  return EN_DK_OK;
+}
+
 }  // namespace
 
 extern "C" {
@@ -427,6 +487,16 @@ std::int32_t en_dk_cave_floor(en_dk_game* game, std::uint32_t map, en_dk_cell* c
     return cave_floor(*game, map_of(map), cells, room, seen);
   });
   if (cave != nullptr) *cave = seen;
+  return answer;
+}
+
+std::int32_t en_dk_fights(en_dk_game* game, std::uint32_t map, en_dk_take_fight take, void* context,
+                          en_dk_fight_count* count) {
+  en_dk_fight_count seen{};
+  const bool right = game != nullptr && (map < 100'000'000 || map == EN_DK_NO_MAP) && take != nullptr;
+  const std::int32_t answer =
+      !right ? EN_DK_WRONG_CALL : guarded([&] { return fights(*game, map, take, context, seen); });
+  if (count != nullptr) *count = seen;
   return answer;
 }
 
