@@ -104,7 +104,7 @@ journey = "Come upon inside the castle, where he had been following the Tarnishe
 
 [[stages]]
 id = "trading"
-when = "flag('gostoc.key_taken')"   # no lead yet (id 0; tracks.md §12): the key taken from the dark room
+when = "flag('gostoc.key_taken')"   # by its item (B59; tracks.md §12): the key taken from the dark room
 road = "You trade with this Tarnished inside the castle as if the dark room had never been."
 where = "inside Stormveil Castle"
 mood = "oily, unabashed"

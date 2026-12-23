@@ -109,7 +109,7 @@ journey = "She sat in a cellar under a ruin in Limgrave, a sorceress, and took t
 
 [[stages]]
 id = "first_master"
-when = "flag('sellen.first_master_told')"  # no lead yet (id 0; tracks.md §13): told the first master is found
+when = "flag('sellen.first_master_told')"  # by its item (B59; tracks.md §13): told the first master is found
 road = "This Tarnished has found the first of your old masters. You are ready to tell them where the second was sealed away."
 where = "in a cellar under the Waypoint Ruins, in Limgrave"
 mood = "eager, calculating"
@@ -158,7 +158,7 @@ journey = "She lived again in a puppet's body, in a hidden cellar behind the roy
 
 [[stages]]
 id = "took_academy"
-when = "flag('sellen.took_academy')"  # no lead yet (id 0; tracks.md §13): the Tarnished fought for her
+when = "flag('sellen.took_academy')"  # by its item (B59; tracks.md §13): the Tarnished fought for her
 at = "raya_lucaria"
 road = "You have come back to take the academy. The hunter who came to stop you is dead, and you stand in its great library."
 where = "in the academy's great library, in Raya Lucaria"

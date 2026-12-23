@@ -245,7 +245,7 @@ journey_on = "event"                  # the handover sets it; she is not met aga
 
 [[stages]]
 id = "body_seen"
-when = "flag('ranni.body_seen')"      # no lead yet (id 0; tracks.md §18): the tower over the lake climbed
+when = "flag('ranni.body_seen')"      # LIKELY by its item (B59; tracks.md §18): the tower over the lake climbed
 identity = "You are Ranni."
 journey_title = "The body in the tower"
 journey = "The Tarnished climbed the tower over the lake by the means she gave, and found a body lying dead at its top, bearing death's brand."
@@ -276,7 +276,7 @@ journey = "Travelling as the doll, she told her past: marked out by Two Fingers 
 
 [[stages]]
 id = "shadow_dead"
-when = "flag('ranni.shadow_dead')"    # no lead yet (id 0; tracks.md §18): the shadow has fallen
+when = "flag('ranni.shadow_dead')"    # by its item (B59; tracks.md §18): the shadow has fallen
 identity = "You are Ranni."
 at = "underground"                    # gone from the doll (O242)
 road = "This Tarnished destroyed the shadow that waited under the earth. You thanked them, gave them a key, and left the doll to go on alone."

@@ -110,7 +110,7 @@ journey = "With the lake's dragon dead, he gave the Tarnished his respect, and t
 
 [[stages]]
 id = "after_gully"
-when = "flag('yura.after_gully')"   # no lead yet (id 0; tracks.md §17): the invader has come by the river
+when = "flag('yura.after_gully')"   # by its item (B59; tracks.md §17): the invader has come by the river
 road = "A Bloody Finger set on this Tarnished in the river gully. Hunting their kind is your business."
 where = "in the country about Agheel Lake and the river gully"
 mood = "courteous, grim"
@@ -119,7 +119,7 @@ journey = "A Bloody Finger set on the Tarnished in the river gully; he was found
 
 [[stages]]
 id = "at_gate"
-when = "flag('yura.at_gate')"       # no lead yet (id 0; tracks.md §17): the fight at the academy's gate won
+when = "flag('yura.at_gate')"       # LIKELY by its item (B59; tracks.md §17): the fight at the academy's gate won
 at = "liurnia"
 road = "This Tarnished came into your fight at the academy's gate and helped you bring down one of the Bloody Fingers you hunt. You owe them thanks."
 where = "near the gate of the academy of Raya Lucaria"

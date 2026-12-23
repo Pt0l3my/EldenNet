@@ -112,7 +112,7 @@ journey = "She kept a chamber of the Roundtable Hold, and offered the Tarnished 
 
 [[stages]]
 id = "clue"
-when = "flag('fia.clue')"           # no lead yet (id 0): the sorcerer's talk of the knives heard (tracks.md §10)
+when = "flag('fia.clue')"           # by its item (B59): the sorcerer's talk of the knives heard (tracks.md §10)
 road = "You keep to the Roundtable Hold as a companion to the dying, offering to hold a weary Tarnished a while."
 where = "at the Roundtable Hold"
 mood = "tender, watchful"
@@ -150,7 +150,7 @@ journey = "She had come down to the roots where Godwyn, the dead prince, lay, me
 
 [[stages]]
 id = "asleep"
-when = "flag('fia.asleep')"         # no lead yet (id 0): seen, never met (tracks.md §20)
+when = "flag('fia.asleep')"         # by its item (B59): seen, never met (tracks.md §20)
 chat = "refuse"
 journey_on = "seen"
 road = "You lie asleep beside the dead prince."

@@ -166,7 +166,7 @@ beckon = ["Kin... over here.", "Kin? Come and sit by me.", "Hello? Kin?"]
 
 [[stages]]
 id = "setting_out"
-when = "flag('jar_bairn.setting_out')"  # no lead yet (id 0; tracks.md §16): the great jar's innards given to it
+when = "flag('jar_bairn.setting_out')"  # by its item (B59; tracks.md §16): the great jar's innards given to it
 road = "This Tarnished brought you what was left inside the great warrior jar, and you have taken it in. You are setting out to become a warrior jar yourself."
 where = "in Jarburg, the hidden village of jars under the cliffs"
 mood = "brave, eager"

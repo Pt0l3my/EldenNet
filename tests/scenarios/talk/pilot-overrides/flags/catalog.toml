@@ -1607,7 +1607,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
-proved_by = ["ranni.past_told", "ranni.wolf_told"]
+proved_by = ["ranni.past_told", "ranni.wolf_told", "ranni.shadow_dead"]
 
 [[flag]]
 alias = "ranni.past_told"
