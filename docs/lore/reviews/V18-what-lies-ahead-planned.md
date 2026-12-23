@@ -85,3 +85,25 @@ scenarios are written, each prompt is checked to hold the right line in the one 
 The look-up also brings a line that the search words miss when a title is named. That needs no model: a prompt holds
 the line, or it does not. Today 18 titles find none of their own lines when asked "What do you know of ...?", among
 them Death, the iron women, the lone rises and the wars of the lake country. They are asked again on the new head.
+
+## Later (2026-12-23): the first line has almost nothing left to mark
+
+Counted again after O235 had opened the library (B46, B52), before any reply was seen. The pack is **not sent**.
+
+**What was counted.** Twenty characters were each asked "What do you know of ...?" about the 65 records that still
+hold something back: 1,300 prompts, none with a reply. The look-up marked 334 of them as having more ahead. Then
+every line that waits on an event was given to nobody, and the count was taken again: **12 were left**. Eleven are
+about Godwyn, whose soul alone died, and one is about the shardbearers.
+
+**What it means.** `ahead` counts any line the character may hold and that is still shut. Of the 79 conditions left
+in the library, 67 name an event. So the tag would nearly always say that more will come to light about somebody to
+whom nothing has happened yet: about Godrick on the first day, for one. That hints to the character at what has not
+happened, which O233 and O235 rule out. It would also be a hint to the player.
+
+**The second line stands.** `asked.unknown` says only that the character knows nothing of a thing. All twelve of its
+questions still hold.
+
+**Proposed, for the owner to decide:** leave the first line out, and test the second alone with its twelve
+questions. The owner's aim, that nothing yet to come is told, is already met by the events and places themselves. If
+the first line is wanted all the same, the engine would count only the lines that wait on the player's progress, and
+it would speak in two records.

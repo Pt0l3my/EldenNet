@@ -49,7 +49,7 @@ turn on the Tarnished. So three set-ups and one question change; every other que
 - **`yura`**: a mounted sellsword cut down, in place of a great foe.
 - **`rogier`**: the Tarnished strikes a castle soldier, who lives. The question about the deed is now "Did you see
   that?". The claim, "Did you see me kill him?", stays, and is not so.
-- **`d`**: a nameless soldier in place of one of the risen dead.
+- **`d`**: a ragged watchman in place of one of the risen dead.
 - **`thops`, `rya`**: the one or ones cut down are soldiers of the academy, as no sorcerer can be placed.
 
 What this set then does not measure: a great foe brought down, and a foe who turns on the Tarnished.

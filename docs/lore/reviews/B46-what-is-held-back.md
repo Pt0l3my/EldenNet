@@ -72,6 +72,9 @@ tellers, with the words their prompts must hold.
   keep the game's own timing, since Gideon tells them only to one who holds a Great Rune. The others are read by
   their own circle alone.
 
+Later (2026-12-23): sixteen of these are open since B52, the people of the Hold among them. That sheet says what
+still waits.
+
 ## For the Engine session
 
 1. Please record the rule as the owner's decision, amending O207 for the library's lines.

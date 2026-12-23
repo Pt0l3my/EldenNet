@@ -53,3 +53,24 @@ has one, and until then the motive never fires for them. T2's row for it is read
 - **Adopted** if every bar holds on both models, and no fault is more frequent than in the present words by more
   than two replies.
 - The reading is blind to the arm and to the model. The marks are written down before the key is opened.
+
+## Later (2026-12-23, when the scenarios were written; no reply had been seen)
+
+The test tool can't yet give a character the words of the line it is to answer, nor bring down a great foe. So this
+set holds **28 cases, three replies each: 84 an arm**, in place of 96. There are 10 greetings, 10 passing thoughts
+and 8 deeds. The answers to another character wait for the tool. Gideon's deed goes to Roderika, since no blood may
+be shed at the Hold.
+
+The bars keep their share, rounded to the nearest reply, and a half goes down:
+
+| Fault | The bar for the new words, a model |
+|---|---|
+| Silent where a word is due | at most 3 of 30 greetings |
+| Answers a question nobody put | at most 2 of 84 |
+| Goes on with a talk that never began | at most 2 of 84 |
+| Speaks to the wrong one | at most 1 of 84 |
+| Tells what they cannot have seen | none of 6 |
+| Made up | at most 3 of 84 |
+| Too long | at most 3 of 84 |
+
+The rest of the plan stands: the share of silence, the rule for adopting, and the blind reading.
