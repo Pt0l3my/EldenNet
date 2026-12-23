@@ -1,0 +1,29 @@
+# nepheli_loux's question of V18, on something they know nothing of (docs/lore/reviews/V18 on docs/lore), at a first
+# meeting. The reply is our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v18-nepheli_loux"
+persona = "nepheli_loux"
+overrides = "pilot-overrides"
+mock = "v18-nepheli_loux.mock.toml"
+
+[world]
+param = 81414
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19p_hold"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Where is Jarburg?"
+
+[[step]]
+do = "wait"
+ms = 20000
