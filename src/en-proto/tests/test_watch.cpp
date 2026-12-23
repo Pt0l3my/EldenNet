@@ -148,7 +148,8 @@ TEST_CASE("watch block: a moment's kind has our own label, and a number that is 
   CHECK(moment_label(kMomentSteady) == "steady");
   CHECK(moment_label(kMomentPress) == "press");
   CHECK(moment_label(kMomentNone) == "moment");
-  CHECK(moment_label(kMomentKinds) == "moment");
+  CHECK(moment_label(kMomentNote) == "note");  // the launcher's own, past the round's kinds
+  CHECK(moment_label(kMomentNote + 1) == "moment");
   CHECK(moment_label(0xFFFF'FFFFu) == "moment");
 }
 

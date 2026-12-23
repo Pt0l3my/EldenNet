@@ -844,6 +844,30 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
     MESSAGE("the foes watch at its fullest: " << most->size() << " bytes");
     CHECK(most->size() + (600u << 10) < lodestar::vocabulary().max_bytes);
     CHECK(report::lint(*most, known).has_value());
+    // And every list of a job beside it, each filled to its own cap with the widest numbers: the report is written whole.
+    // (Package 55's trial lost its report to one list: a field that changed at every look, past the 4096 items that an
+    // array was allowed then.)
+    const std::uint32_t widest = 0xFFFF'FFFFu;
+    lodestar::LayoutFound reads;
+    reads.stands.assign(9 * lodestar::LayoutWatch::kMaxStands, widest);
+    with.layout = reads;
+    with.small.emplace().events.assign(6 * lodestar::SmallWatch::kMaxEvents, widest);
+    lodestar::TablesFound& walk = with.tables.emplace();
+    walk.text.rows.assign(lodestar::TablesSeek::kRowColumns * lodestar::TablesSeek::kMaxTableRows, widest);
+    walk.params.rows = walk.text.rows;
+    walk.text_ranges.assign(3 * lodestar::TablesSeek::kMaxRangeRows, widest);
+    walk.names.emplace().answers.assign(8 * lodestar::TablesSeek::kMaxNameAnswers, widest);
+    const auto all = lodestar::write_report(with);
+    if (!all.has_value()) MESSAGE(report::describe(all.error()));
+    REQUIRE(all.has_value());
+    MESSAGE("and every list of a job at its cap: " << all->size() << " bytes");
+    CHECK(all->size() + (1u << 20) < lodestar::vocabulary().max_bytes);
+    CHECK(report::lint(*all, known).has_value());
+    // A list past what an array may hold refuses the report, and says which list it was.
+    with.layout->stands.assign(report::kMaxArrayItems + 1, widest);
+    const auto refused = lodestar::write_report(with);
+    REQUIRE_FALSE(refused.has_value());
+    CHECK(refused.error().where.starts_with("layout_reads.layout_stands["));
   }
   // Schema 2's promise: no key can carry a pattern (bytes) or a fraction; what is left is whole numbers, booleans,
   // fixed words, labels, and objects and arrays of those.

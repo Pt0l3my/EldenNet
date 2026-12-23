@@ -11,6 +11,8 @@
 #include "code.hpp"
 #include "en/gal/fd4.hpp"
 #include "en/gal/image_bytes.hpp"
+#include "en/gal/layout_look.hpp"
+#include "en/gal/lodestar_trial.hpp"
 #include "en/gal/resolve.hpp"
 #include "en/gal/roles.hpp"
 #include "en/gal/rtti.hpp"
@@ -1215,6 +1217,13 @@ constexpr auto kKeys = std::to_array<Key>({
 });
 
 constexpr report::Vocabulary kVocabulary{"lodestar", 45, kKeys, report::kMaxLargeReportBytes};
+
+// Each list that a round fills has a cap of its own, in rows; the report must hold it whole, for one item too many
+// refuses the report and all that the run gathered.
+constexpr bool fits_whole(std::size_t rows, std::size_t columns) { return rows * columns <= report::kMaxArrayItems; }
+static_assert(fits_whole(LayoutWatch::kMaxStands, 9) && fits_whole(LayoutWatch::kMaxFelled, 9));
+static_assert(fits_whole(TablesSeek::kMaxTableRows, TablesSeek::kRowColumns) && fits_whole(TablesSeek::kMaxRangeRows, 3) &&
+              fits_whole(TablesSeek::kMaxNameAnswers, 8) && fits_whole(SmallWatch::kMaxEvents, 6));
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);

@@ -114,6 +114,8 @@ std::uint64_t mono_ms() {
   return proto::watch::mono_ms(static_cast<std::uint64_t>(c.QuadPart), static_cast<std::uint64_t>(f.QuadPart));
 }
 
+std::uint64_t log_ms() { return mono_ms() - g_start_ms; }
+
 std::string local_stamp() {
   SYSTEMTIME t{};
   GetLocalTime(&t);

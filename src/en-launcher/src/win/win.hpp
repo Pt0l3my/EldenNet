@@ -17,6 +17,7 @@
 #include <vector>
 
 #include "en/launcher/config.hpp"
+#include "en/launcher/notes.hpp"
 #include "en/launcher/options.hpp"
 #include "en/launcher/record.hpp"
 #include "en/launcher/s0.hpp"
@@ -36,6 +37,7 @@ namespace fs = std::filesystem;
 [[nodiscard]] std::wstring widen(std::string_view utf8);
 [[nodiscard]] std::string narrow(std::wstring_view wide);
 [[nodiscard]] std::uint64_t mono_ms();    // QPC in ms: the snapshots' clock (watch.hpp's mono_ms)
+[[nodiscard]] std::uint64_t log_ms();     // ms since the launcher began: the `t=` of its lines
 [[nodiscard]] std::string local_stamp();  // YYYYMMDD-HHMMSS, local time
 
 // The launcher's lines: "LAUNCHER <event> key=value … t=<ms>", to standard output when there is one (a console, or a
@@ -208,8 +210,11 @@ class WatchBlock {
 };
 
 // The tester's panel (panel.cpp): a window of the launcher's own that lists a round's tasks, on top of the game's
-// window, never taking the keyboard. A click on its button posts kPanelConfirm to the thread that made it.
+// window, never taking the keyboard. A click on its button posts kPanelConfirm to the thread that made it, a click on
+// its line about notes kPanelNote.
 inline constexpr UINT kPanelConfirm = WM_APP + 0x45;
+inline constexpr UINT kPanelNote = WM_APP + 0x46;
+[[nodiscard]] HFONT panel_font(int points, int dpi, bool bold);  // the panel's and the note box's
 class TaskPanel {
  public:
   TaskPanel() = default;
@@ -223,13 +228,16 @@ class TaskPanel {
   [[nodiscard]] bool is_open() const noexcept { return hwnd_ != nullptr; }
   [[nodiscard]] HWND window() const noexcept { return hwnd_; }
   // What it shows: painted again only when it changes. `key_works`: the Pause key confirms (else only the click).
-  void show(const std::vector<TaskRow>& rows, std::string_view footer, bool key_works);
+  // `note`: the line about notes, or nothing where no note can be written; `asks`: it is a question.
+  void show(const std::vector<TaskRow>& rows, std::string_view footer, bool key_works, std::string_view note = {},
+            bool asks = false);
   void close();
 
   // For the window's own procedure.
   void paint(HDC dc);
   [[nodiscard]] int header_height() const noexcept;
   [[nodiscard]] bool in_button(int x, int y) const noexcept;
+  [[nodiscard]] bool in_note(int x, int y) const noexcept;
 
  private:
   int layout(HDC measure, HDC draw);
@@ -243,7 +251,49 @@ class TaskPanel {
   std::string said_;
   bool key_works_ = true;
   RECT button_{0, 0, 0, 0};
+  std::wstring note_;
+  bool asks_ = false;
+  RECT note_at_{0, 0, 0, 0};
 };
+
+#if defined(EN_LAUNCHER_SHOTS)
+// The note box (probe/note.cpp; only where the probe option is on): one line of the tester's, typed over the game.
+class NoteBox {
+ public:
+  // What a message meant for the box: not the box's, taken by it, Enter, or Escape.
+  enum class Said : std::uint8_t { NotMine, Nothing, Keep, Drop };
+
+  NoteBox() = default;
+  ~NoteBox();
+  NoteBox(const NoteBox&) = delete;
+  NoteBox& operator=(const NoteBox&) = delete;
+
+  // Makes the box under `panel` (on `game`'s monitor where there is no panel). It does not take the keyboard yet.
+  bool open(HWND panel, HWND game, std::string_view heading);
+  // Brings it to the front with the keyboard; false where the system refused: a click into it does the same.
+  bool to_front();
+  [[nodiscard]] bool is_open() const noexcept { return hwnd_ != nullptr; }
+  // A message of the launcher's thread: the box's own are handled here.
+  Said handle(const MSG& msg);
+  [[nodiscard]] std::string words() const;
+  // Closes it, and gives the front to `game` if the box had it.
+  void close(HWND game);
+  // The tests' hand (NoteHook): the words, then Enter or Escape through the thread's own queue.
+  void put(std::string_view words, bool keep);
+
+  // For the window's own procedure.
+  void paint(HDC dc);
+  void take_keys();
+
+ private:
+  HWND hwnd_ = nullptr;
+  HWND edit_ = nullptr;
+  HFONT title_font_ = nullptr;
+  HFONT text_font_ = nullptr;
+  std::wstring heading_;
+  RECT heading_at_{0, 0, 0, 0};
+};
+#endif
 
 // What the watch loop is asked to do beyond watching (a spike's run).
 struct WatchPlan {

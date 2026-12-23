@@ -1781,6 +1781,26 @@ TEST_CASE("backend: the summoned are read through the layout only where asked, a
   CHECK(two.summons->ones[1].handle == w.mem.get<std::uint64_t>(w.npcs[1] + 0x8));
   CHECK(two.summons->ones[2].handle == w.mem.get<std::uint64_t>(w.npcs[2] + 0x8));
   CHECK(two.summons->ones[2].pos.has_value());
+  // One who leaves the list while the look reads its characters is not told by what they became.
+  const std::uint32_t kind = w.mem.get<std::uint32_t>(w.npcs[2] + 0x68);
+  bool left = false;
+  w.sys->fake_copier().before_copy = [&](std::uint64_t address) {
+    if (!left && address == w.npcs[2]) {
+      left = true;
+      w.mem.put<std::uint64_t>(list + 0x40, 0);
+      w.mem.put<std::uint32_t>(w.npcs[2] + 0x68, kind + 1);
+    }
+  };
+  const WA leaving = backend.world_alone(gt);
+  w.sys->fake_copier().before_copy = nullptr;
+  w.mem.put<std::uint64_t>(list + 0x40, w.npcs[2]);
+  w.mem.put<std::uint32_t>(w.npcs[2] + 0x68, kind);
+  CHECK(left);
+  REQUIRE(leaving.summons.has_value());
+  CHECK_FALSE(leaving.summons->failed);
+  REQUIRE(leaving.summons->n == 2);  // the one at the start and the first summoned
+  CHECK(leaving.summons->ones[0].head);
+  CHECK(leaving.summons->ones[1].handle == w.mem.get<std::uint64_t>(w.npcs[1] + 0x8));
   // Something listed that is no character is counted, and the look goes on.
   const std::uint64_t other = w.mem.alloc(0x100);
   w.mem.put<std::uint64_t>(other, 0x1234);

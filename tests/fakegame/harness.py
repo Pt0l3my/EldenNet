@@ -12537,7 +12537,8 @@ def tape_roots(path):
 # What the round says of each step of the files in the fake game: 1 gathered, 2 not gathered. A 2 is right too: the
 # step asks for a change of an object that the fake game never changes (its game state, its settings, what its hero
 # wears, the HUD's number while the world stands), and the round must say so and go on.
-JOB_GATHERED = {"p54-names": [1] * 8, "p54-journey": [1, 2, 2],
+JOB_GATHERED = {"p55-journey": [1] * 4,
+                "p54-names": [1] * 8, "p54-journey": [1, 2, 2],
                 "p53-places": [1, 1, 1, 1, 1, 2, 2, 2, 1], "p53-holds": [1] * 8,
                 "p52-names": [1, 1, 2, 2, 1, 1, 1], "p52-fight": [1] * 8,
                 "p51-names": [1, 1, 1, 1, 2, 2, 1, 1], "p51-character": [1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 1, 2, 1],
@@ -12617,6 +12618,9 @@ def check_read_job(file, more):
         taped = bool(parsed.get("watch"))
         if taped:
             want_files.add("lodestar-tape.bin")
+        # A step that was not gathered is asked about; with nobody to answer, the notes' file names it.
+        if 2 in JOB_GATHERED[file]:
+            want_files.add("notes.txt")
         need(set(os.listdir(folder)) == want_files, "the job's folder: %s" % sorted(os.listdir(folder)), failures)
         code, out, _ = run_engine(result.args, result.env, ["lint", "--report", result.as_win(report)])
         need(code == 0, "lint --report: exit %s %s" % (code, out[-400:]), failures)
@@ -12838,6 +12842,16 @@ def job_journey(result, d, foes, pictured, folder):
     return failures
 
 
+def job_journey_read(result, d, foes, pictured, folder):
+    """The journey by EldenNet's own reader: each field of the file is read through the table, the journey's number the
+    first of them; it reads nothing throughout, since the fake game loads no other character."""
+    failures, stands = job_fields(d, PACKAGE.read_job("p55-journey")[0].decode())
+    need(pictured == [1, 2, 3, 4], "the presses' pictures: %s" % pictured, failures)
+    read = {s[7] for s in stands.get("save_data.ng_level", []) if s[5] == 3}
+    need(read == {0}, "the journey's number: %s" % stands.get("save_data.ng_level"), failures)
+    return failures
+
+
 def job_places(result, d, foes, pictured, folder):
     """The places: the fake game has none of the sheets that the file names, and the round says so of each; the player's
     map is read at every press, and the talk's line is asked for."""
@@ -12934,6 +12948,7 @@ JOB_GAME = ["--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors
 # new job file has a row here (what the fake game plays for it) and one in JOB_GATHERED (what each step is answered).
 # The world begins twelve seconds in; a job's marks come one pace apart, waits and tasks alike, from the title's row on.
 JOB_CASES = {
+    "p55-journey": ("5", [], 3600, job_journey_read),
     "p54-names": ("5", ["--kill-at-s", "31", "--struck-at", "36,0", "--throw-spans", "26,29"], 4200, job_names_true),
     "p54-journey": ("5", [], 3300, job_journey),
     "p53-places": ("5", ["--talk-spans", "50,54", "--talk-lines", "--talk-who", "0", "--voice", "--block-at-s", "32"], 4500,
@@ -13192,7 +13207,7 @@ def check_own_again(result):
     need(listed["job"] == "own-again" and listed["job_file_sha256"] == sha_of(OWN_JOB) and
          [r["folder"] for r in listed["runs"]] == ["job-own-again", "job-own-again/again-1"] and
          all(after.get(("again-1/" if r["folder"].endswith("again-1") else "") + x["name"]) == x["sha256"]
-             for r in listed["runs"] for x in r["files"]) and all(len(r["files"]) == 6 for r in listed["runs"]),
+             for r in listed["runs"] for x in r["files"]) and all(len(r["files"]) == 7 for r in listed["runs"]),
          "the runs' list: %s" % listed, failures)
     # And how each run ended (Engine's K478): the game's exit code, and the last line of EldenNet's own log.
     need(all(r["exit_code"] == "0x00000000" and r["end"] == "clean" and r.get("after_leaving_ms", -1) >= 0 and
@@ -13253,6 +13268,61 @@ def check_own_spoilt(result):
     return failures
 
 
+# The panel's rows are the wait at the title, the file's steps and its end: the file's step n is the panel's n + 1. A note
+# as the menu opens (row 3); the answer to the first question, which comes as row 7 begins (row 6 was not gathered); and a
+# box opened at row 8 and dropped. Rows 7 and 8 are asked about and not answered.
+NOTE_WORDS = ("By the gate, nothing strange.", "Nobody came  near me.")
+NOTE_HOOK = "3=%s|?=%s|8=" % NOTE_WORDS
+
+
+def check_own_notes(result):
+    """The tester's notes (the owner's request): a box opened while the job runs, its words kept in the run's folder with
+    the time, the step and the question they answer, and in no other file, log or line of the console; a question for
+    each step that was not gathered; the runs' list with the file's own hash; the round itself as without them."""
+    folder, failures = job_home(result.paths), []
+    failures += check_job_run(result, folder, OWN_JOB, OWN_GATHERED)
+    failures += any_line(result, "LAUNCHER", "notes", on=1)
+    said = result.events("LAUNCHER", "note")
+    opened, kept = [e for e in said if e.get("open") == "1"], [e for e in said if e.get("kept") == "1"]
+    need([(e["step"], e["about"]) for e in opened] == [("3", "0"), ("7", "6"), ("8", "0")], "the boxes: %s" % opened, failures)
+    need([(e["n"], e["step"], e["about"], e["wrote"]) for e in kept] == [("1", "3", "0", "1"), ("2", "7", "6", "1")],
+         "the notes kept: %s" % kept, failures)
+    failures += any_line(result, "LAUNCHER", "note", kept=0, step=8)
+    failures += any_line(result, "LAUNCHER", "notes", kept=2, unanswered=2, wrote=1)
+    path = os.path.join(folder, "notes.txt")
+    if not os.path.exists(path):
+        return failures + ["no notes.txt: %s" % sorted(os.listdir(folder))]
+    with open(path, encoding="utf-8", newline="") as f:
+        text = f.read()
+    got = re.findall(r"\r\n(\d+)\. ms=(\d+) step=(\d+) about=(\d+) picture=([01])\r\n([^\r\n]+)\r\n", text)
+    need([(g[0], g[2], g[3], g[5]) for g in got] == [("1", "3", "0", NOTE_WORDS[0]),
+                                                    ("2", "7", "6", " ".join(NOTE_WORDS[1].split()))] and
+         text.endswith("Not gathered, and no note about it: step 7, 8.\r\n"), "notes.txt: %r" % text, failures)
+    shots = os.listdir(os.path.join(folder, "shots"))
+    need(all(("shot-%09d-note.jpg" % int(g[1]) in shots) == (g[4] == "1") for g in got),
+         "the notes' pictures: %s of %s" % ([g[1:5] for g in got], sorted(n for n in shots if "note" in n)), failures)
+    # The words are nowhere else: not on the console, in a log, in the report, the tape or the runs' list.
+    probe = os.path.dirname(folder)
+    for at, _, names in os.walk(os.path.join(result.paths["appdata"], "EldenNet")):
+        for name in names:
+            other = os.path.join(at, name)
+            if other == path:
+                continue
+            with open(other, "rb") as f:
+                data = f.read()
+            for words in ("By the gate", "Nobody came"):
+                need(words.encode() not in data and words.encode("utf-16-le") not in data,
+                     "a note's words in %s" % os.path.relpath(other, probe), failures)
+    need(not [l for l in result.lines if "By the gate" in l or "Nobody came" in l], "a note's words on the console", failures)
+    with open(os.path.join(folder, "job-runs.json")) as f:
+        run = json.load(f)["runs"][0]
+    named = {x["name"]: x["sha256"] for x in run["files"]}
+    need(named.get("notes.txt") == files_under(folder)["notes.txt"] and run["others"] == 0, "the runs' list: %s" % run, failures)
+    failures += check_lines(("LAUNCHER", "end", {"kind": "clean"}))(result)
+    print("    notes: %d kept, pictured %s" % (len(got), [g[4] for g in got]))
+    return failures
+
+
 def with_own_job(text):
     def then(paths):
         job_leads(paths)
@@ -13275,7 +13345,8 @@ ranges = [20, 7, 5]
 small = ["menus", "hud"]
 fields = ["menus.open_kinds", "boss_bar.handle[0]", "boss_bar.name_id[0]", "hud.hud_state", "menus.screen_state",
           "character.handle", "character.last_hit_by", "player_data.level", "item_id.id[1]", "player_slot.chr[0]",
-          "view.fov", "save_data.boss_fight", "talk_record.speaker", "popup.talk_id", "hud_leads.hud_state"]
+          "view.fov", "save_data.boss_fight", "talk_record.speaker", "popup.talk_id", "hud_leads.hud_state",
+          "save_data.play_time"]
 
 [[watch]]
 object = "parts"
@@ -13384,6 +13455,9 @@ def check_own_fields(result):
     need(kinds["character.handle"] == {3} and kinds["player_slot.chr[0]"] == {1} and kinds["view.fov"] == {6} and
          kinds["boss_bar.handle[0]"] == {2, 4} and any(81000 <= v[2] <= 81700 for v in told["boss_bar.handle[0]"] if v[1] == 4),
          "whom the handles name: %s" % {n: k for n, k in kinds.items()}, failures)
+    # A field that changes at every look fills its share of the list, and the report is written all the same.
+    need(len(told["save_data.play_time"]) >= looks // 2, "the play time's stands: %d in %d looks" % (
+        len(told["save_data.play_time"]), looks), failures)
     tape = d.get("tape") or {}
     need(tape.get("tape_targets", 0) >= 45, "what stands behind the parts: %s targets" % tape.get("tape_targets"), failures)
     print("    fields: %d looks, %s us each on the average, %s at most; %d stands; tape's targets %s" % (
@@ -13401,6 +13475,10 @@ case("launcher-eldennet-read-own-again", own_job_args(OWN_JOB), exit=3, again=[o
      prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_own_job(OWN_JOB)),
      check=check_own_again,
      what="a job file run twice and then changed under its own id: " + " ".join(check_own_again.__doc__.split()))
+case("launcher-eldennet-read-own-notes", own_job_args(OWN_JOB), program="{launcher}", needs=EN_PICTURE_NEEDS,
+     toolchains=("clang-cl",), env=dict(EN_ENV, ELDENNET_TEST_NOTE=NOTE_HOOK), timeout=200,
+     prepare=install_eldennet(None, probe=True, gal_change=read_foes_gal, then=with_own_job(OWN_JOB)), check=check_own_notes,
+     what="a job with notes: " + " ".join(check_own_notes.__doc__.split()))
 case("launcher-eldennet-read-own-refused", own_job_args(OWN_CHANGED), exit=2, first_exit=2,
      again=[own_job_args(OWN_JOB, word=False), own_job_args(OWN_BROKEN), LBASE + ["--check-job", "{jobfile}", "--allow-sheet"]],
      between=refused_between, program="{launcher}", needs=EN_PROBE_NEEDS, toolchains=("clang-cl",), env=EN_ENV,
