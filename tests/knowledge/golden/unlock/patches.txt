@@ -361,6 +361,8 @@ known topic rumour s0 text lore.figures.as_found.iji
     courteously told strangers to keep away from the manor.
 known topic rumour s0 text lore.figures.as_found.rya
     A shy, kind girl has been seen standing alone out on Liurnia's lake, asking passers-by for help.
+known topic rumour s0 text lore.figures.road.alexander_jarburg
+    Alexander is a great living jar and a warrior, who went out into the world to test himself.
 known topic rumour s0 text lore.peoples.giants.trolls
     Trolls are the lesser kin of the giants: vast and slow, kept in chains by the hosts and yoked to their great
     carriages.

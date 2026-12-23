@@ -186,7 +186,7 @@ text    = "Diallos, a knight of House Hoslow, has come to Jarburg to tend its ja
 [[entry]]
 id      = "lore.figures.road.alexander_jarburg"
 about   = "alexander"
-audience = ["tie:lore.places.liurnia.jarburg"]
+audience = ["tie:lore.places.liurnia.jarburg", "kind:trader~rumour", "kind:traveller~rumour"]
 when    = ["true"]
 spoiler = 0
 topics  = ["alexander", "warrior jar", "big jar", "great jar"]
