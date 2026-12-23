@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 34,
+  "minor": 35,
   "categories": [
     {
       "id": "home",
@@ -192,6 +192,7 @@
           "id": "nearby",
           "title": "Nearby",
           "description": "The people you have met who are near you now.",
+          "column": 1,
           "blocks": [
             {
               "kind": "component",
@@ -207,6 +208,7 @@
           "id": "now",
           "title": "Happening now",
           "description": "What you have just seen or felt. Each goes once its moment has passed.",
+          "column": 1,
           "blocks": [
             {
               "kind": "component",
@@ -222,6 +224,7 @@
           "id": "events",
           "title": "Recent events",
           "description": "The last ten events you saw for yourself since you loaded in.",
+          "column": 2,
           "blocks": [
             {
               "kind": "component",
@@ -2039,7 +2042,7 @@
           "blocks": [
             {
               "kind": "component",
-              "component": "table",
+              "component": "transcript",
               "topic": "conversation",
               "props": {
                 "empty": "Reading this conversation…"

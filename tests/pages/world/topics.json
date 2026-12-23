@@ -670,30 +670,15 @@
     }
   },
   "conversation/12": {
-    "columns": [
+    "lines": [
       {
-        "id": "who",
-        "label": "Who"
-      },
-      {
-        "id": "line",
-        "label": "Line"
-      },
-      {
-        "id": "when",
-        "label": "When"
-      }
-    ],
-    "rows": [
-      {
-        "id": "1",
-        "line": "Is the lamp yours?",
+        "own": true,
+        "text": "Is the lamp yours?",
         "when": "11 min",
         "who": "You"
       },
       {
-        "id": "2",
-        "line": "It keeps me as I keep it.",
+        "text": "It keeps me as I keep it.",
         "when": "11 min",
         "who": "Oswin the Lamplighter"
       }

@@ -1,7 +1,7 @@
 {
   "space": "eldennet",
   "name": "EldenNet",
-  "minor": 34,
+  "minor": 35,
   "categories": [
     {
       "id": "home",
@@ -1737,7 +1737,7 @@
           "blocks": [
             {
               "kind": "component",
-              "component": "table",
+              "component": "transcript",
               "topic": "conversation",
               "props": {
                 "empty": "Reading this conversation…"

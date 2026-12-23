@@ -1055,6 +1055,7 @@ synonyms = ["reaction", "engaged", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.engaged.on"
+with = { key = "reactions.engaged.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.struck_hard.on"
@@ -1081,6 +1082,7 @@ synonyms = ["reaction", "struck hard", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.struck_hard.on"
+with = { key = "reactions.struck_hard.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.low_hp.on"
@@ -1107,6 +1109,7 @@ synonyms = ["reaction", "low hp", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.low_hp.on"
+with = { key = "reactions.low_hp.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.ally_fell.on"
@@ -1133,6 +1136,7 @@ synonyms = ["reaction", "ally fell", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.ally_fell.on"
+with = { key = "reactions.ally_fell.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.foe_fell.on"
@@ -1159,6 +1163,7 @@ synonyms = ["reaction", "foe fell", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.foe_fell.on"
+with = { key = "reactions.foe_fell.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.player_fell.on"
@@ -1185,6 +1190,7 @@ synonyms = ["reaction", "player fell", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.player_fell.on"
+with = { key = "reactions.player_fell.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.foe_fled.on"
@@ -1211,6 +1217,7 @@ synonyms = ["reaction", "foe fled", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.foe_fled.on"
+with = { key = "reactions.foe_fled.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.foe_healed.on"
@@ -1237,6 +1244,7 @@ synonyms = ["reaction", "foe healed", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.foe_healed.on"
+with = { key = "reactions.foe_healed.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.status_self.on"
@@ -1263,6 +1271,7 @@ synonyms = ["reaction", "status self", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "check:statuses"
+with = { key = "reactions.status_self.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.status_plea.on"
@@ -1289,6 +1298,7 @@ synonyms = ["reaction", "status plea", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "check:statuses"
+with = { key = "reactions.status_plea.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.status_warn.on"
@@ -1315,6 +1325,7 @@ synonyms = ["reaction", "status warn", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "check:statuses"
+with = { key = "reactions.status_warn.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.status_foe.on"
@@ -1341,6 +1352,7 @@ synonyms = ["reaction", "status foe", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "check:statuses"
+with = { key = "reactions.status_foe.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.greet_player.on"
@@ -1367,6 +1379,7 @@ synonyms = ["reaction", "greet player", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.greet_player.on"
+with = { key = "reactions.greet_player.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.stage_talk.on"
@@ -1393,6 +1406,7 @@ synonyms = ["reaction", "stage talk", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.stage_talk.on"
+with = { key = "reactions.stage_talk.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.news.on"
@@ -1419,6 +1433,7 @@ synonyms = ["reaction", "news", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.news.on"
+with = { key = "reactions.news.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.greet_npc.on"
@@ -1445,6 +1460,7 @@ synonyms = ["reaction", "greet npc", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.greet_npc.on"
+with = { key = "reactions.greet_npc.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.answer.on"
@@ -1471,6 +1487,7 @@ synonyms = ["reaction", "answer", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.answer.on"
+with = { key = "reactions.answer.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.idle.on"
@@ -1497,6 +1514,7 @@ synonyms = ["reaction", "idle", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "check:sleep"
+with = { key = "reactions.idle.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.saw_kill.on"
@@ -1523,6 +1541,7 @@ synonyms = ["reaction", "saw kill", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.saw_kill.on"
+with = { key = "reactions.saw_kill.on", label = "Wait" }
 
 [[setting]]
 key = "reactions.saw_victory.on"
@@ -1549,6 +1568,7 @@ synonyms = ["reaction", "saw victory", "cooldown", "how often", "wait"]
 home = "behaviour.reactions"
 effect = "next_moment"
 availability = "requires:reactions.saw_victory.on"
+with = { key = "reactions.saw_victory.on", label = "Wait" }
 
 # Behaviour › Pacing's nine (PAGES §4.6.6; NPC §9.4): settings.toml's `[pacing]` and `[range]`, behaviour keys the core
 # takes at its next step. Their bounds are en-core's (behaviour.hpp).
@@ -1811,6 +1831,7 @@ blocks = [{ kind = "component", component = "check_list", topic = "errors", prop
 id = "nearby"
 title = "Nearby"
 description = "The people you have met who are near you now."
+column = 1  # with Happening now, beside Recent events (GraceUI D426)
 
 [[page.sections.blocks]]
 kind = "component"
@@ -1824,6 +1845,7 @@ props = { empty = "Nobody you have met is near you now." }
 id = "now"
 title = "Happening now"
 description = "What you have just seen or felt. Each goes once its moment has passed."
+column = 1
 
 [[page.sections.blocks]]
 kind = "component"
@@ -1835,6 +1857,7 @@ props = { empty = "Nothing right now." }
 id = "events"
 title = "Recent events"
 description = "The last ten events you saw for yourself since you loaded in."
+column = 2
 
 [[page.sections.blocks]]
 kind = "component"
@@ -2575,7 +2598,7 @@ title = "What was said"
 
 [[page.sections.blocks]]
 kind = "component"
-component = "table"
+component = "transcript"
 topic = "conversation"
 props = { empty = "Reading this conversation…" }
 

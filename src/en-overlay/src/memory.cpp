@@ -1235,14 +1235,23 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
     if (!loaded || !n) return json::object();
     const auto it = f->transcripts.find(*n);
     if (it == f->transcripts.end()) return json::object();  // not read yet: absence is silent
-    json rows = json::array();
-    std::size_t i = 0;
+    // A transcript (GraceUI D427): the player's own lines marked so, and last, once it is over, how it ended, as a line of
+    // nobody's. Whom a line is said to is not named: there are the two of them.
+    json lines = json::array();
     for (const LineFacts& l : it->second) {
-      rows.push_back(json{{"id", std::to_string(++i)}, {"who", l.tarnished ? "You" : l.speaker}, {"line", l.text},
-                          {"when", play_clock(l.pt)}});
+      json line{{"who", l.tarnished ? "You" : l.speaker}, {"text", l.text}, {"when", play_clock(l.pt)}};
+      if (l.tarnished) line["own"] = true;
+      lines.push_back(std::move(line));
     }
-    return table(json::array({column("who", "Who"), column("line", "Line"), column("when", "When")}),
-                 std::move(rows));
+    for (const JourneyFacts& jf : f->journeys) {
+      for (const ConversationFacts& c : jf.conversations) {
+        if (c.id != *n || c.end_reason.empty() || lines.empty()) continue;
+        json line{{"text", std::string(end_word(c.end_reason)) + "."}};
+        if (c.ended_pt) line["when"] = play_clock(*c.ended_pt);
+        lines.push_back(std::move(line));
+      }
+    }
+    return json{{"lines", std::move(lines)}};
   }
   if (const auto j = member_of(topic, kMemoriesFamily)) {
     json rows = json::array();

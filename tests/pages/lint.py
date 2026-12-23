@@ -16,17 +16,17 @@ import pathlib
 import subprocess
 import sys
 
-COMMIT = "1fc5a8d"
+COMMIT = "1d4ba85"
 PINS = {
     # Its version, first: the files below often stay the same from one version to the next, and the preview and the
     # browser check, which take the same checkout, would go on with the old one unsaid.
-    "CMakeLists.txt": "d564277bf1a5c16a5de69e386245ddca9fd97ffbda9f9c484eb96704c96cecd8",
-    "tools/pages/build.py": "bd030becdbc81642c08247e0cd0953f4877761bfad19b7a9800fb279e450d0ad",
+    "CMakeLists.txt": "86394db0b3e5cd4e74fd9c4c9ce4250d46564e4c57aa41e5d1d846f730dca35e",
+    "tools/pages/build.py": "e7a07395a0ae55c3db41de6069473ff725856a4ed49a0d3fc08fa1809ad85918",
     "tools/protocol/generate.py": "56f07e5cfa331497e5294ff6dc4d08b884a4b0381289c1cac93a4402df6b79f7",
-    "src/grace-protocol/protocol.toml": "88d63c673f7b5ace2e430947191fb0682250fc4b1275b596787b976df4654814",
+    "src/grace-protocol/protocol.toml": "61c27b5b79c55a5e14c4eb7b0a6c2857eb6facd3501b63898bf83de2bf93126f",
     # The built-in spaces, which the lint reads for the pages other spaces may link to ("graceui/<page>").
     "src/grace-pages/spaces/graceui/space.toml": "4921b1465abff3e4640b067b5ba608dc2f664cfac00f75d36b0898b7fb314754",
-    "src/grace-pages/spaces/demo/space.toml": "2fdd0416e7944323321d44fdb019efcbb6baa81814e168a220d9eb105cbd1124",
+    "src/grace-pages/spaces/demo/space.toml": "cd62fbc7a93f33d3c719fd9e510131f58ec64a33be1e648ccd31a895d907e400",
 }
 
 

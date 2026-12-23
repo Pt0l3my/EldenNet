@@ -266,9 +266,24 @@ TEST_CASE("memory pages: Conversations by journey, keys as strings of digits, an
   for (const auto& [who, rows] : said) CHECK(rows.size() == 4);
   CHECK(twenty[0]["with"] == "Person 0");  // whom you last spoke with stands first
   const json t = MemoryPages::body("conversation/12", world());
-  REQUIRE(t["rows"].size() == 2);
-  CHECK(t["rows"][0]["who"] == "You");
-  CHECK(t["rows"][1]["line"] == "It keeps me as I keep it.");
+  REQUIRE(t["lines"].size() == 2);  // still open: no word of an end
+  CHECK(t["lines"][0]["who"] == "You");
+  CHECK(t["lines"][0]["own"] == true);
+  CHECK(t["lines"][1]["who"] == "Oswin the Lamplighter");
+  CHECK(t["lines"][1]["text"] == "It keeps me as I keep it.");
+  CHECK_FALSE(t["lines"][1].contains("own"));
+  // Once it is over, how it ended comes last, a line of nobody's.
+  MemoryFacts over = *world();
+  for (JourneyFacts& j : over.journeys) {
+    for (ConversationFacts& c : j.conversations) {
+      if (c.id != 12) continue;
+      c.end_reason = "travel";
+      c.ended_pt = 3'600'000;
+    }
+  }
+  const json ended = MemoryPages::body("conversation/12", &over)["lines"];
+  REQUIRE(ended.size() == 3);
+  CHECK(ended[2] == json{{"text", "You travelled."}, {"when", "1 h 00"}});
   CHECK(MemoryPages::body("conversation/7", world()).empty());  // not read yet: absence is silent
   CHECK(MemoryPages::body("conversation/x7", world()).empty());
   // A watched transcript the facts lack is asked of the DLL once.

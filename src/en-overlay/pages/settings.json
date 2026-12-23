@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "e4b24284c8757e2f"
+    "hash": "590343ece783b60b"
   },
   "settings": [
     {
@@ -765,7 +765,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.engaged.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.engaged.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.struck_hard.on",
@@ -803,7 +807,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.struck_hard.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.struck_hard.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.low_hp.on",
@@ -841,7 +849,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.low_hp.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.low_hp.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.ally_fell.on",
@@ -879,7 +891,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.ally_fell.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.ally_fell.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.foe_fell.on",
@@ -917,7 +933,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.foe_fell.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.foe_fell.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.player_fell.on",
@@ -955,7 +975,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.player_fell.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.player_fell.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.foe_fled.on",
@@ -993,7 +1017,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.foe_fled.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.foe_fled.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.foe_healed.on",
@@ -1031,7 +1059,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.foe_healed.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.foe_healed.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.status_self.on",
@@ -1069,7 +1101,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "check:statuses",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.status_self.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.status_plea.on",
@@ -1107,7 +1143,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "check:statuses",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.status_plea.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.status_warn.on",
@@ -1145,7 +1185,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "check:statuses",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.status_warn.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.status_foe.on",
@@ -1183,7 +1227,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "check:statuses",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.status_foe.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.greet_player.on",
@@ -1221,7 +1269,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.greet_player.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.greet_player.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.stage_talk.on",
@@ -1259,7 +1311,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.stage_talk.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.stage_talk.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.news.on",
@@ -1297,7 +1353,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.news.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.news.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.greet_npc.on",
@@ -1335,7 +1395,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.greet_npc.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.greet_npc.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.answer.on",
@@ -1373,7 +1437,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.answer.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.answer.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.idle.on",
@@ -1411,7 +1479,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "check:sleep",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.idle.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.saw_kill.on",
@@ -1449,7 +1521,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.saw_kill.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.saw_kill.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "reactions.saw_victory.on",
@@ -1487,7 +1563,11 @@
       "home": "behaviour.reactions",
       "effect": "next_moment",
       "availability": "requires:reactions.saw_victory.on",
-      "locked": false
+      "locked": false,
+      "with": {
+        "key": "reactions.saw_victory.on",
+        "label": "Wait"
+      }
     },
     {
       "key": "pacing.gap_s",
