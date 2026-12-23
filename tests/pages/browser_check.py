@@ -16,7 +16,7 @@ output, which since GraceUI 0.2.62 goes whole through a pipe (D269 (1); at 0.2.5
 the --golden file instead), and is kept in <work>/<name>.dump. Of the dump, the part this check holds to
 tests/pages/browser/<name>.txt (EN_UPDATE_GOLDENS=1 writes them anew): each view's rail, every page named present or
 absent in it, and the text whole of Home, the AI pages, Tools › Workshop (its gate first), Settings › Developer and,
-since v0.3, the memory pages (Characters › Playthrough, and History's Conversations, Memories and World).
+since v0.3, the memory pages (Characters › Named NPCs, and History's Conversations, Memories and World).
 Since 0.2.62 a page is read once its every topic has come (D269 (2)), so Home's and AI's pages, of many topics, hold
 still from run to run; the other pages' text is left to the in-game goldens. The folders:
 

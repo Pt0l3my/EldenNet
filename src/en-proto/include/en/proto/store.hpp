@@ -61,7 +61,7 @@ struct StoredEvent {
   std::string payload = "{}";
   std::vector<AudienceRow> audience;
   // The Tarnished perceived it (DESIGN §5.4; MEM §8.7's `seen`): Augur's audience rule for the Tarnished, which has no
-  // row of its own. The live views, History › Events and the Playthrough page's Fell read it.
+  // row of its own. The live views, History › Events and Fell on Named NPCs read it.
   bool seen = false;
   friend bool operator==(const StoredEvent&, const StoredEvent&) = default;
 };
