@@ -6,6 +6,7 @@
 //   library_check <library> <executable> tile <sheet, level, column and row, as 1 02 03 04 05> <pieces> [shrink] [what]
 //   library_check <library> <executable> heights <sheet> <level> <a map to put on it, or 0>
 //   library_check <library> <executable> cave <map> <room for so many cells>
+//   library_check <library> <executable> fights <map> 0 [stop after so many]
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -56,6 +57,13 @@ std::int32_t take_mask(void* context, const en_dk_mask* mask) {
 }
 static_assert(sizeof(en_dk_mask) == 24);
 
+std::int32_t take_fight(void* context, const en_dk_fight* fight) {
+  Seen& s = *static_cast<Seen*>(context);
+  s.add(fight, sizeof *fight);
+  return ++s.calls == s.stop_after ? 1 : 0;
+}
+static_assert(sizeof(en_dk_fight) == 24);
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -89,9 +97,10 @@ int main(int argc, char** argv) {
   const auto tile = reinterpret_cast<decltype(&en_dk_tile)>(call("en_dk_tile"));
   const auto heights = reinterpret_cast<decltype(&en_dk_heights)>(call("en_dk_heights"));
   const auto cave = reinterpret_cast<decltype(&en_dk_cave_floor)>(call("en_dk_cave_floor"));
+  const auto fights = reinterpret_cast<decltype(&en_dk_fights)>(call("en_dk_fights"));
   if (abi == nullptr || label == nullptr || open == nullptr || close == nullptr || text == nullptr ||
       places == nullptr || masks == nullptr || tile == nullptr || heights == nullptr ||
-      cave == nullptr) {
+      cave == nullptr || fights == nullptr) {
     return 4;
   }
   std::printf("abi %u label %s\n", abi(), label());
@@ -168,6 +177,17 @@ int main(int argc, char** argv) {
                                        cells.data(), static_cast<std::uint32_t>(cells.size()), &n);
       std::printf("cave %d cells %u seeds %u standing %u on top %u other way %u layers %u reached %u\n", answer, n.cells,
                   n.seeds, n.standing, n.on_top, n.other_way, n.layers, n.reached);
+      continue;
+    }
+    if (std::string_view(argv[3]) == "fights") {
+      en_dk_fight_count n{};
+      const std::int32_t answer =
+          fights(game, static_cast<std::uint32_t>(std::strtoul(argv[4], nullptr, 10)), take_fight, &seen, &n);
+      std::printf("fights %d version %u events %u steps %u amiss %u %u shared %u given %u runs %u lost %u short %u odd %u "
+                  "nameless %u hidden %u falls %u cut %u header %u calls %llu sum %016llx\n",
+                  answer, n.version, n.events, n.steps, n.amiss, n.shared_amiss, n.shared, n.given, n.runs, n.lost,
+                  n.short_of, n.odd, n.nameless, n.hidden, n.falls, n.cut_short, n.header[0],
+                  static_cast<unsigned long long>(seen.calls), static_cast<unsigned long long>(seen.sum));
       continue;
     }
     en_dk_text_count n{};

@@ -88,6 +88,60 @@ def placement(models, parts, version=73):
     return bytes(out)
 
 
+class Fight(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("what", "kind", "event", "entity", "number", "after")]
+
+
+class FightCount(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in (
+        "version", "events", "steps", "amiss", "shared", "shared_amiss", "given", "runs", "lost", "short_of", "odd",
+        "nameless", "hidden", "falls", "cut_short")] + [("header", ctypes.c_uint32 * 16)]
+
+    def numbers(self):
+        return tuple(int(getattr(self, n)) for n, _ in self._fields_[:-1])
+
+
+TAKE_FIGHT = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Fight))
+BAR, FALL, NO_MAP = 1, 2, 0x7FFFFFFF
+
+
+def script(events):
+    """An event script. An event is (number, steps, puts), a step (bank, kind, its numbers as they stand in the file), a
+    put (the step it goes into, to which place, from which, how many bytes)."""
+    steps = [s for _, all_, _ in events for s in all_]
+    puts = [p for _, _, all_ in events for p in all_]
+    data = b"".join(s[2] for s in steps)
+    at = 0x90
+    places = []
+    for size in (0x30 * len(events), 0x20 * len(steps), 0, 0, 0x20 * len(puts), 0, len(data), 0):
+        places.append(at)
+        at += size
+    counts = (len(events), len(steps), 0, 0, len(puts), 0, len(data), 0)
+    out = b"EVD\0" + struct.pack("<BBBBII", 0, 0xFF, 1, 0xFF, 0xCD, at)
+    out += b"".join(struct.pack("<QQ", *x) for x in zip(counts, places))
+    step = put = 0
+    for number, steps_, puts_ in events:
+        out += struct.pack("<QQQQQII", number, len(steps_), 0x20 * step, len(puts_), 0x20 * put if puts_ else MASK, 0, 0)
+        step, put = step + len(steps_), put + len(puts_)
+    at = 0
+    for bank, kind, numbers in steps:
+        out += struct.pack("<IIQIIQ", bank, kind, len(numbers), at if numbers else 0xFFFFFFFF, 0, MASK)
+        at += len(numbers)
+    return out + b"".join(struct.pack("<QQQII", *p, 0) for p in puts) + data
+
+
+# The map's first event starts one of its own, which shows a bar, and one that every map shares, which settles the death
+# of the character it is handed and sets a flag of the same number before it, and one of its own after it.
+SCRIPT = [(0, [(2000, 0, struct.pack("<3I", 0, 50, 800)), (2000, 6, struct.pack("<3I", 0, 90_000_100, 800)),
+               (2000, 0, struct.pack("<2I", 0, 51))], []),
+          (50, [(1001, 0, bytes(4)), (2003, 11, struct.pack("<IIII", 1, 9, 0, 904_000_001)),
+                (2003, 11, struct.pack("<IIII", 0, 9, 0, 904_000_001))], [(1, 4, 0, 4), (2, 4, 0, 4)])]
+SHARED = [(90_000_100, [(2003, 66, struct.pack("<III", 0, 1, 1)), (2003, 12, struct.pack("<II", 1, 0)),
+                        (2003, 69, struct.pack("<III", 0, 9_100, 1))], [(0, 4, 0, 4), (1, 0, 0, 4)])]
+FOUGHT = [(BAR, 11, 50, 800, 904_000_001, 0), (FALL, 66, 90_000_100, 800, 800, 0), (FALL, 69, 90_000_100, 800, 9_100, 1)]
+FOUGHT_COUNTS = (0xCD, 2, 6, 0, OK, 0, 3, 3, 1, 0, 0, 0, 1, 1, 0)
+
+
 class Mask(ctypes.Structure):
     _fields_ = [(n, ctypes.c_uint32) for n in ("sheet", "level", "column", "row", "exists", "pieces")]
 
@@ -226,6 +280,8 @@ def load(path):
                                   ctypes.POINTER(TileGround), ctypes.POINTER(Cave), ctypes.POINTER(Land)]
     lib.en_dk_cave_floor.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(Cell), ctypes.c_uint32,
                                      ctypes.POINTER(Cave)]
+    lib.en_dk_fights.argtypes = [ctypes.c_void_p, ctypes.c_uint32, TAKE_FIGHT, ctypes.c_void_p,
+                                 ctypes.POINTER(FightCount)]
     return lib
 
 
@@ -249,7 +305,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 8 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 9 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -311,6 +367,32 @@ def from_python(library, exe, wants, placed, masked, check):
                               (MAP, 0, WRONG_CALL)):
         got, rows, count = places(map_, types)
         check("no places %d %d: %d" % (map_, types, got), got == want and not rows and count.given == 0)
+
+    def fights(map_, stop_after=0):
+        rows, count = [], FightCount()
+
+        def take(_context, fight):
+            rows.append(tuple(int(getattr(fight.contents, n)) for n, _ in Fight._fields_))
+            return 1 if len(rows) == stop_after else 0
+
+        return lib.en_dk_fights(game, map_, TAKE_FIGHT(take), None, ctypes.byref(count)), rows, count
+
+    got, rows, count = fights(MAP)
+    check("fights: %d %s" % (got, rows), got == OK and rows == FOUGHT)
+    check("counts of fights: %s" % (count.numbers(),), count.numbers() == FOUGHT_COUNTS and not any(count.header))
+    got, rows, count = fights(NO_MAP)
+    check("the script of no map: %d %s" % (got, rows), got == OK and rows == [(FALL, 0, 0, 801, 0, 0)])
+    got, rows, count = fights(MAP, stop_after=1)
+    check("stops at a fight", got == STOPPED and rows == FOUGHT[:1] and count.given == 1)
+    # A script laid out in a way this reader doesn't know: its header's numbers alone, to see how it differs.
+    got, rows, count = fights(LATER_MAP)
+    check("another script: %d" % got, got == UNSUPPORTED and not rows and count.numbers() == (0,) * 15 and
+          list(count.header)[:3] == [2, 0x90, 6])
+    for map_, want in ((MAP + 1, NOT_FOUND), (BAD_MAP, MALFORMED), (100_000_000, WRONG_CALL)):
+        got, rows, count = fights(map_)
+        check("no fights %d: %d" % (map_, got), got == want and not rows and count.given == 0)
+    check("fights for nobody", lib.en_dk_fights(None, MAP, TAKE_FIGHT(lambda _c, _f: 0), None, None) == WRONG_CALL)
+
     def masks(stop_after=0):
         rows, count = [], MaskCount()
 
@@ -560,6 +642,11 @@ def main():
                  "/map/mapstudio/m12_05_00_00.msb.dcx": placement(models, parts, 75),
                  "/map/mapstudio/m12_07_00_00.msb.dcx": placement(models, parts[:3], 51),
                  "/map/mapstudio/m12_06_00_00.msb.dcx": b"MSB \2" + placement(models, parts)[5:],
+                 "/event/m60_43_39_00.emevd.dcx": script(SCRIPT),
+                 "/event/common_func.emevd.dcx": script(SHARED),
+                 "/event/common.emevd.dcx": script([(0, [(2003, 15, struct.pack("<I", 801))], [])]),
+                 "/event/m11_00_00_00.emevd.dcx": script(SCRIPT)[:-4],
+                 "/event/m12_05_00_00.emevd.dcx": b"EVD\0\1" + script(SCRIPT)[5:],
                  "/msg/engus/item_dlc01.msgbnd.dcx": b"no binder at all" * 9,
                  "/msg/engus/item_dlc02.msgbnd.dcx": h.dcx(h.binder([("A.fmg", h.text_table(first))]))}
         for path, content in {**LAND, **CAVE_FILES}.items():
@@ -596,7 +683,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 8 label 0."))
+            check("loads", lines[0].startswith("abi 9 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want
@@ -613,6 +700,9 @@ def main():
             (("places", MAP, 1 << 2 | 1 << 10), "places 0 version 73 parts 4 given 3 odd 0 through 1 models 3 "
              "characters 2 amiss 0 0 strange 1 calls 3 sum " +
              digest_bytes(data)),
+            (("fights", MAP, 0), "fights 0 version 205 events 2 steps 6 amiss 0 0 shared 0 given 3 runs 3 lost 1 short 0 "
+             "odd 0 nameless 0 hidden 1 falls 1 cut 0 header 0 calls 3 sum " +
+             digest_bytes(b"".join(struct.pack("<6I", *f) for f in FOUGHT))),
             (("masks", 0, 0), "masks 0 sheets 2 refused 1 why 4 given 3 calls 3 sum " +
              digest_bytes(b"".join(struct.pack("<6I", *m) for m in masked))),
             (("tile", 307, 5), "tile 6 then 0 size 8x8 bytes 256 seen 64 sum " + digest_bytes(whole)),
