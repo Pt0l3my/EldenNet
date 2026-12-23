@@ -9,7 +9,7 @@ id = "p55-journey"
 what = "the journey's number, by EldenNet's own reader"
 
 [seek]
-fields = ["save_data.ng_level", "save_data.play_time", "save_data.death_count", "menus.screen_state", "menus.open_kinds"]
+fields = ["save_data.ng_level", "save_data.death_count", "menus.screen_state", "menus.open_kinds"]
 
 [[watch]]
 object = "save_data"

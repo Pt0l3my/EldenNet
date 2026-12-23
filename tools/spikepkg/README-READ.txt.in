@@ -124,8 +124,8 @@ What it reads, and what goes into the files
 
 All of it is read-only, by guarded copies from a thread of EldenNet's own. You allowed values in the files on
 6 December ("Yes, values too"), pictures on 19 December ("Allow pictures"), and your character's sheet and the save
-data on 22 December ("Allow from now on"). This job reads the save data for the journey's number,
-the play time and the count of deaths.
+data on 22 December ("Allow from now on"). This job reads the save data for the journey's number
+and the count of deaths.
 
 As in the rounds before: which of the 217 places in the game's memory holds which of its main objects;
 your character and the characters near you, five times a second (health, distance, and the game's own two numbers for
