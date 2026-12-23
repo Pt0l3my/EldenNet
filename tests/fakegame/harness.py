@@ -884,7 +884,7 @@ def install_eldennet(settings="", probe=False, gal_change=None, copies=(), then=
         dll = os.path.join(folder, "eldennet.dll")
         shutil.copy2(paths["eldennet_probe" if probe else "eldennet"], dll)
         shutil.copytree(paths["galdir"], os.path.join(folder, "gal"))
-        with open(os.path.join(paths["work"], "gal-leads.toml")) as f:
+        with open(os.path.join(paths["case"], "gal-leads.toml")) as f:
             leads = f.read()
         with open(os.path.join(folder, "gal", "leads.toml"), "w") as f:
             f.write(leads)
@@ -5992,7 +5992,7 @@ def install_package(paths):
     shutil.copytree(paths["pkg"], pkg)
     shutil.rmtree(os.path.join(pkg, "gal"))
     shutil.copytree(paths["galdir"], os.path.join(pkg, "gal"))
-    shutil.copy2(os.path.join(paths["work"], "gal-leads.toml"), os.path.join(pkg, "gal", "leads.toml"))
+    shutil.copy2(os.path.join(paths["case"], "gal-leads.toml"), os.path.join(pkg, "gal", "leads.toml"))
     shutil.copytree(os.path.join(pkg, "GraceUI"), os.path.join(paths["gamedir"], "GraceUI"))
     cfg = os.path.join(paths["appdata"], "EldenNet", "config")
     os.makedirs(cfg)
@@ -6187,7 +6187,7 @@ def install_s0_package(drop):
         shutil.copytree(paths["pkg"], pkg)
         shutil.rmtree(os.path.join(pkg, "gal"))
         shutil.copytree(paths["galdir"], os.path.join(pkg, "gal"))
-        shutil.copy2(os.path.join(paths["work"], "gal-leads.toml"), os.path.join(pkg, "gal", "leads.toml"))
+        shutil.copy2(os.path.join(paths["case"], "gal-leads.toml"), os.path.join(pkg, "gal", "leads.toml"))
         paths["endir"] = pkg
         s0_table(drop)(paths)
         with_saves(paths)
@@ -11372,19 +11372,20 @@ def as_table(text, table):
     return "\n".join(out) + "\n"
 
 
-def make_gal(args, env, real=False):
+def make_gal(args, env, folder, real=False):
     """gal/ for fakegame.exe as the derivation round gives it: probe-exe --derive with the leads (decoys left out) and
     the AOB statics' slots (from --describe, standing in for the in-game round), then builds.toml, patterns.toml,
-    recipes.toml (the accessor as a shape) and layouts/fakegame.toml from derive.json and the template. Answers the folder and --describe's truth."""
+    recipes.toml (the accessor as a shape) and layouts/fakegame.toml from derive.json and the template. Answers the folder of gal/ and --describe's truth.
+    All of it goes into the case's own `folder`: lanes that share one work folder must not read each other's table."""
     truth = describe_truth(args, env)
     leads = read_leads(args.set_paths["leads"])
     as_win = lambda p: windows_path(p, args.native)
-    clean = os.path.join(args.work, "gal-leads.toml")
+    clean = os.path.join(folder, "gal-leads.toml")
     with open(args.set_paths["leads"]) as f:
         text = "".join(l for l in f if not re.match(r"^(duplicata|strayling|rockbound) ", l))
     with open(clean, "w") as f:
         f.write(text)
-    out = os.path.join(args.work, "gal-derive-%s.json" % args.toolchain)
+    out = os.path.join(folder, "gal-derive.json")
     statics = [a for a in truth["aob"] if a["kind"] == "static"]
     argv = ["probe-exe", as_win(args.exe), "--derive", "--out", as_win(out), "--leads", as_win(clean)]
     for (label, _), a in zip(STATIC_ITEMS, statics):
@@ -11394,7 +11395,7 @@ def make_gal(args, env, real=False):
         raise ValueError("probe-exe --derive: exit %s" % code)
     with open(out) as f:
         d = json.load(f)
-    gal = os.path.join(args.work, "gal-%s" % args.toolchain)
+    gal = os.path.join(folder, "gal")
     os.makedirs(os.path.join(gal, "layouts"), exist_ok=True)
     img = d["image"]
     version = ".".join(str(v) for v in img["file_version"])
@@ -11475,7 +11476,7 @@ def launcher_setup(args, env, c, paths):
     paths.update(case=case_dir, game=game_exe, gamedir=game_dir, appdata=appdata)
     truth = None
     if "gallayout" in c.needs:
-        paths["galdir"], truth = make_gal(args, env)
+        paths["galdir"], truth = make_gal(args, env, case_dir)
         paths["truth"] = truth  # for a prepare that writes the build's table (s0_table)
     else:
         paths["galdir"] = write_builds(os.path.join(case_dir, "gal"), args.exe)
@@ -11685,7 +11686,10 @@ def cmd_run(args, rerun=False):
     if c.name.startswith("gal-"):
         args.set_paths = paths
         try:
-            paths["galdir"], truth = make_gal(args, env, c.name.endswith("-as-table"))
+            folder = os.path.join(args.work, "%s-%s" % (args.toolchain, c.name))
+            shutil.rmtree(folder, ignore_errors=True)
+            os.makedirs(folder)
+            paths["galdir"], truth = make_gal(args, env, folder, c.name.endswith("-as-table"))
         except (OSError, ValueError, KeyError, IndexError) as e:
             print("case %s: making gal/ failed: %r" % (c.name, e))
             print("FAILED")
