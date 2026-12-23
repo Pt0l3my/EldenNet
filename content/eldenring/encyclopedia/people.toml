@@ -92,7 +92,7 @@ kind = "people"
 title = "The Land of Reeds"
 themes = ["war", "blood"]
 entries = ["lore.peoples.homelands.land_of_reeds"]
-see = ["person.okina", "people.badlands", "people.kaiden", "person.yura"]
+see = ["person.okina", "people.badlands", "people.kaiden", "person.yura", "place.lands_between"]
 opens = "start"
 
 [[record]]
@@ -101,7 +101,7 @@ kind = "people"
 title = "The badlands"
 themes = ["war"]
 entries = ["lore.peoples.homelands.badlands"]
-see = ["people.land_of_reeds", "people.numen"]
+see = ["people.land_of_reeds", "people.numen", "place.lands_between"]
 opens = "start"
 
 [[record]]

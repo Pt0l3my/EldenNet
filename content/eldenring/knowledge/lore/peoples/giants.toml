@@ -28,7 +28,7 @@ inside  = "You are a troll, of the lesser kin of the giants. The hosts keep your
   # Old history of the far north, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]
   id      = "side"
-  topics  = ["giants' war", "war of the giants", "mountain giants"]
+  topics  = ["giants' war", "war of the giants", "mountain giants", "old tale"]
   text    = "The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its hosts since."
   inside  = "The giants of the mountains were broken in an old war. Your people took the Erdtree's side in it, and have served its hosts since."
 
@@ -61,5 +61,5 @@ inside  = "You are a troll, of the lesser kin of the giants. The hosts keep your
   [[entry.part]]
   id      = "god"
   audience = ["kind:learned~rumour"]
-  topics  = ["giants' god", "god of fire", "god in the giant", "fell god", "outer god"]
+  topics  = ["giants' god", "god of fire", "god in the giant", "fell god", "outer god", "old tale"]
   text    = "The giants are said to have had their fire from a dark god, and the tale puts that god in the last of them."

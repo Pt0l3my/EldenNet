@@ -75,11 +75,10 @@ to     = "lore.peoples.albinaurics.made_folk"
 when   = ["true"]
 inside = true
 
-[[belongs.tie]]                     # his people's haven, from inside, when its own line opens (the part's own criteria; sheet I2)
+[[belongs.tie]]                     # his people's haven, from inside; it waits on nothing since B46 (sheet I2)
 to      = "lore.peoples.albinaurics.made_folk#haven"
-when    = ["runes >= 2 && reached('altus')"]
+when    = ["true"]
 inside  = true
-spoiler = 2
 
 [[stages]]
 id = "in_hiding"

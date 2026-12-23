@@ -23,7 +23,7 @@ text    = "Crucible knights go in old red-gold armour, and sprout a tail or wing
   [[entry.part]]
   id      = "source"
   audience = ["kind:learned~rumour"]
-  topics  = ["what the crucible is", "first life", "mark of the crucible"]
+  topics  = ["what the crucible is", "first life", "mark of the crucible", "old tale"]
   text    = "The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held to come of it, and the Golden Order came to count them a taint."
 
   # B38: whom they served; left out for want of a source.

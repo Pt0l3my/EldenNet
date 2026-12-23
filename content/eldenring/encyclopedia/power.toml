@@ -79,7 +79,7 @@ see = [
   "place.haligtree", "place.leyndell_the_royal_capital", "place.roundtable_hold", "place.rivers_under_the_earth",
   "place.volcano_manor", "power.crucible_and_its_knights", "power.ancient_dragons", "power.golden_order",
   "power.tarnished", "power.grace", "material.dull_yellow_flowers", "material.sunflowers", "material.root_resin",
-  "material.fireflies", "person.melina",
+  "material.fireflies", "person.melina", "power.greater_will",
 ]
 opens = "part"
 
@@ -92,7 +92,7 @@ regions = ["roundtable"]
 entries = ["lore.powers.fingers.two_fingers"]
 see = [
   "person.enia", "people.people_of_the_night", "place.roundtable_hold", "power.tarnished", "power.grace",
-  "thing.remembrances",
+  "thing.remembrances", "power.greater_will",
 ]
 opens = "part"
 
@@ -174,6 +174,7 @@ entries = ["lore.powers.ring_and_runes.ring"]
 see = [
   "custom.runes_as_coin", "person.queen_marika", "person.godwyn", "person.shardbearers", "person.radagon",
   "event.shattering", "place.leyndell_the_royal_capital", "power.death_sealed_away", "power.tarnished",
+  "power.greater_will",
 ]
 opens = "start"
 
@@ -234,4 +235,22 @@ see = [
   "beast.spirit_beasts", "beast.risen_dead", "person.roderika", "power.tarnished", "person.ranni",
   "person.aureliette", "person.niall",
 ]
+opens = "start"
+
+[[record]]
+id = "power.greater_will"
+kind = "power"
+title = "The Greater Will"
+themes = ["faith"]
+entries = ["lore.powers.gods.greater_will"]
+see = ["power.two_fingers", "power.erdtree", "power.elden_ring", "power.outer_gods"]
+opens = "start"
+
+[[record]]
+id = "power.outer_gods"
+kind = "power"
+title = "The gods outside the world"
+themes = ["faith"]
+entries = ["lore.powers.gods.outer"]
+see = ["power.greater_will"]
 opens = "start"

@@ -9,7 +9,7 @@ id      = "lore.peoples.homelands.land_of_reeds"
 audience = ["kind:far", "kind:learned~rumour", "kind:traveller~rumour", "kind:trader~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["land of reeds", "reedland", "over the sea", "beyond the sea", "across the sea"]
+topics  = ["land of reeds", "reedland", "over the sea", "beyond the sea", "across the sea", "other land", "other country", "samurai"]
 src     = ["lore-note:peoples.homelands.land_of_reeds"]
 lexicon = ["Land", "Reeds"]
 content = "base"
@@ -23,7 +23,7 @@ id      = "lore.peoples.homelands.badlands"
 audience = ["kind:learned~rumour", "kind:traveller~rumour", "kind:trader~rumour"]
 when    = ["true"]
 spoiler = 0
-topics  = ["badlands", "chieftain"]
+topics  = ["badlands", "chieftain", "other land", "other country"]
 src     = ["lore-note:peoples.homelands.badlands"]
 content = "base"
 drafted = "assisted"
@@ -43,3 +43,30 @@ content = "base"
 drafted = "assisted"
 review  = "B41-people-powers-and-old-days"
 text    = "The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one of them."
+
+# B48: the land as a whole, for whoever asks what it is called and what lies further off (the owner, 2026-12-23).
+[[entry]]
+id      = "lore.peoples.homelands.this_land"
+audience = ["all"]
+when    = ["true"]
+spoiler = 0
+topics  = ["lands between", "land called", "name of this land"]
+src     = ["lore-note:peoples.homelands.this_land"]
+lexicon = ["Lands", "Between"]
+content = "base"
+drafted = "assisted"
+review  = "B48-the-wide-world"
+text    = "The whole of this land, from sea to sea, is called the Lands Between."
+
+  [[entry.part]]
+  id      = "lie"
+  audience = ["kind:traveller", "kind:trader", "kind:tarnished", "kind:warrior", "kind:soldier", "kind:hunter", "kind:learned", "kind:folk~rumour"]
+  topics  = ["lands between", "limgrave", "beyond limgrave", "north of here", "east of here", "lie of the land", "other region"]
+  lexicon = ["Limgrave", "Liurnia", "Altus", "Plateau", "Caelid"]
+  text    = "Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with the capital. Caelid lies east."
+
+  [[entry.part]]
+  id      = "over_sea"
+  topics  = ["other land", "other country", "beyond the sea", "across the sea", "over the sea", "outlander"]
+  lexicon = []
+  text    = "There are other lands over the sea, and whoever comes from them is an outlander here."

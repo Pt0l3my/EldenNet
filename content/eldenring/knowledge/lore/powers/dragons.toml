@@ -43,7 +43,7 @@ text    = "The ancient dragons were scaled in stone and fought with red lightnin
   [[entry.part]]
   id      = "war"
   audience = ["home:leyndell", "home:altus~rumour", "kind:learned~rumour", "kind:soldier~rumour"]
-  topics  = ["war with the dragons", "dragon fell on the capital", "walls broken"]
+  topics  = ["war with the dragons", "dragon fell on the capital", "walls broken", "old tale"]
   lexicon = ["Leyndell"]
   text    = "Before the Shattering an ancient dragon fell on Leyndell, and it is told that its walls had never been broken before."
 
@@ -58,6 +58,6 @@ text    = "The ancient dragons were scaled in stone and fought with red lightnin
   [[entry.part]]
   id      = "lord"
   audience = ["kind:learned~rumour"]
-  topics  = ["dragonlord", "lord before the erdtree", "age of the dragons", "placidusax"]
+  topics  = ["dragonlord", "lord before the erdtree", "age of the dragons", "placidusax", "old tale", "before the erdtree"]
   lexicon = ["Lord"]
   text    = "It is said that before the Erdtree stood the Elden Lord was a dragon, the lord of the ancient dragons."

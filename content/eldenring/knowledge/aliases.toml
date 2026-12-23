@@ -192,3 +192,20 @@ topic = "stargazer"
 [[alias]]
 says  = ["catapult", "bolt-thrower"]
 topic = "ballista"
+
+# B48: the widest questions, as a newcomer asks them.
+[[alias]]
+says  = ["old stories", "tell me a story", "me a tale", "old legend", "about the past", "olden days"]
+topic = "old tale"
+
+[[alias]]
+says  = ["happened to this land", "happened to the land", "happened to this world"]
+topic = "shattering"
+
+[[alias]]
+says  = ["who is the king", "is there a king", "rules in leyndell", "ruler of leyndell", "rules the capital", "rules over the capital"]
+topic = "who rules leyndell"
+
+[[alias]]
+says  = ["dead rise", "dead walk", "dead get up", "rise from the dead", "dead come back"]
+topic = "undead"

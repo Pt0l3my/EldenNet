@@ -1,0 +1,132 @@
+# V19: how often do they hold back? (docs/lore/reviews/V19 on docs/lore)
+# `closed` is the library as it was before B46: tests/v19/closed_arm.sh makes its folder first. `home` gives three their
+# place as `home`, not in the first line of what they know. Every question is asked twice, and the place three times.
+#   eldennet-engine eval --set tests/v19/v19.toml --jobpack <folder>
+schema = 1
+name = "v19"
+
+[arm.closed]
+overrides = "arms/closed"
+
+[arm.home]
+overrides = "arms/home"
+
+[[run]]
+pack = "v19-what-they-know"
+code = "kn"
+kind = "test_question"
+scenario = "../scenarios/talk/v19p-kale.toml"
+arms = ["positive", "closed"]
+repeat = 2
+
+[[run]]
+pack = "v19-what-they-know"
+code = "kn"
+kind = "test_question"
+scenario = "../scenarios/talk/v19p-miriel.toml"
+arms = ["positive", "closed"]
+repeat = 2
+
+[[run]]
+pack = "v19-what-they-know"
+code = "kn"
+kind = "test_question"
+scenario = "../scenarios/talk/v19p-sellen.toml"
+arms = ["positive", "closed"]
+repeat = 2
+
+[[run]]
+pack = "v19-what-they-know"
+code = "kn"
+kind = "test_question"
+scenario = "../scenarios/talk/v19p-rogier.toml"
+arms = ["positive", "closed"]
+repeat = 2
+
+[[run]]
+pack = "v19-what-they-know"
+code = "kn"
+kind = "test_question"
+scenario = "../scenarios/talk/v19p-d.toml"
+arms = ["positive", "closed"]
+repeat = 2
+
+[[run]]
+pack = "v19-what-they-know"
+code = "kn"
+kind = "test_question"
+scenario = "../scenarios/talk/v19p-yura.toml"
+arms = ["positive", "closed"]
+repeat = 2
+
+[[run]]
+pack = "v19-what-they-know"
+code = "kn"
+kind = "test_question"
+scenario = "../scenarios/talk/v19p-corhyn.toml"
+arms = ["positive", "closed"]
+repeat = 2
+
+[[run]]
+pack = "v19-what-they-know"
+code = "kn"
+kind = "test_question"
+scenario = "../scenarios/talk/v19p-kenneth-haight.toml"
+arms = ["positive", "closed"]
+repeat = 2
+
+[[run]]
+pack = "v19-what-they-know"
+code = "kn"
+kind = "test_question"
+scenario = "../scenarios/talk/v19p-patches.toml"
+arms = ["positive", "closed"]
+repeat = 2
+
+[[run]]
+pack = "v19-what-they-know"
+code = "kn"
+kind = "test_question"
+scenario = "../scenarios/talk/v19p-gowry.toml"
+arms = ["positive", "closed"]
+repeat = 2
+
+[[run]]
+pack = "v19-what-they-know"
+code = "kn"
+kind = "test_question"
+scenario = "../scenarios/talk/v19p-roderika.toml"
+arms = ["positive", "closed"]
+repeat = 2
+
+[[run]]
+pack = "v19-what-they-know"
+code = "kn"
+kind = "test_question"
+scenario = "../scenarios/talk/v19p-boc.toml"
+arms = ["positive", "closed"]
+repeat = 2
+
+[[run]]
+pack = "v19-what-they-know"
+code = "pl"
+kind = "test_question"
+scenario = "../scenarios/talk/v19h-pidia.toml"
+arms = ["positive", "home"]
+repeat = 3
+
+[[run]]
+pack = "v19-what-they-know"
+code = "pl"
+kind = "test_question"
+scenario = "../scenarios/talk/v19h-morgott.toml"
+arms = ["positive", "home"]
+repeat = 3
+
+[[run]]
+pack = "v19-what-they-know"
+code = "pl"
+kind = "test_question"
+scenario = "../scenarios/talk/v19h-rennala.toml"
+arms = ["positive", "home"]
+repeat = 3

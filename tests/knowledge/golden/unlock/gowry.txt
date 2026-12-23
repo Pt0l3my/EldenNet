@@ -134,6 +134,13 @@ known topic fact s0 text lore.peoples.demi_humans.packs#speakers
     A few demi-humans learn speech and a trade, and are mocked for it by their own kind and by men alike.
 known topic fact s0 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
+known topic fact s0 text lore.peoples.homelands.this_land
+    The whole of this land, from sea to sea, is called the Lands Between.
+known topic fact s0 text lore.peoples.homelands.this_land#lie
+    Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
+    the capital. Caelid lies east.
+known topic fact s0 text lore.peoples.homelands.this_land#over_sea
+    There are other lands over the sea, and whoever comes from them is an outlander here.
 known topic fact s0 text lore.peoples.misbegotten.servants
     The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
 known topic fact s0 text lore.peoples.misbegotten.servants#punishment
@@ -205,6 +212,9 @@ known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
     Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
+known topic fact s0 text lore.powers.gods.greater_will
+    The Greater Will is held to be the power behind the Erdtree and its Order. No one has seen it: it speaks through the
+    Fingers alone.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.golden_order.order#scorn
@@ -654,6 +664,14 @@ known topic rumour s0 text lore.powers.frenzy.yellow_madness#teaching
 known topic rumour s0 text lore.powers.frenzy.yellow_madness#first_man
     It is told that the yellow madness had a first sufferer: a slanderer whose eyes were put out in punishment, and whom
     no one has forgiven.
+known topic rumour s0 text lore.powers.gods.greater_will#star
+    The oldest prayers of the Erdtree's faith tell that the Elden Ring was not made in this land, but fell from the sky
+    as a star.
+known topic rumour s0 text lore.powers.gods.outer
+    There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
+    them.
+known topic rumour s0 text lore.powers.gods.outer#kinds
+    The rot, the giants' fire and the oldest rites of the dead are each said to have a god of their own behind them.
 known topic rumour s0 text lore.powers.golden_order.order#hunters
     Hunters of the Golden Order go after those who live in death, whom it holds to be a stain.
 known topic rumour s0 text lore.powers.golden_order.order#school

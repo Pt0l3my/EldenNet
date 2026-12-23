@@ -632,3 +632,12 @@ regions = ["weeping_peninsula"]
 entries = ["lore.places.weeping_peninsula.headland"]
 see = ["people.misbegotten", "place.roads_of_limgrave", "person.edgar", "person.irina", "place.limgrave"]
 opens = "start"
+
+[[record]]
+id = "place.lands_between"
+kind = "place"
+title = "The Lands Between"
+themes = ["road"]
+entries = ["lore.peoples.homelands.this_land"]
+see = ["people.land_of_reeds", "people.badlands"]
+opens = "start"
