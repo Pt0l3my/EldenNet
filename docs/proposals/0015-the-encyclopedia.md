@@ -152,6 +152,11 @@ spoilers so the LLM isn't given a chance to spoil".
 time." With the land's past open, few lines are left for the tag to speak of. It is measured for this too: a tag
 that makes characters coy does not ship (V18).
 
+**Decided (2026-12-23): no tag.** Asked whether to drop it, the owner answered: "Drop the tag". Counted again (V18),
+it would nearly always have pointed at something that hadn't happened yet, and a hint at what a character can't tell
+invites a model to invent (O237). Point 1 stands: the spoiler-free versions do the work. The line for a subject the
+character knows nothing of is measured alone, and what is locked in the player's own book stays as it is.
+
 **How far the versions reach.** Of the 128 texts locked on the morning of 2026-12-23, 13 were the later version of a
 line that has an open one, 72 stood beside open lines on the same subject, and 43, on 28 subjects, had nothing open.
 Batch B42 gave 22 of the 28 a general line. Six have none, since there the subject itself is the secret. On those the
