@@ -439,6 +439,7 @@ class Core {
   [[nodiscard]] OwnHost own_host() const;
 
  private:
+  void place_in(proto::WorldSnapshot& s) const;
   void on_flags(const proto::WorldSnapshot& s);
   void forget_flags();
   void on_snapshot(const proto::WorldSnapshot& s, Outputs& out);

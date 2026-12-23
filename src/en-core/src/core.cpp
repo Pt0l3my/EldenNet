@@ -474,6 +474,18 @@ void Core::forget_flags() {
   journey_frame_.reset();  // the next first frame says where the journey stood (speak.hpp)
 }
 
+// The region the Tarnished stands in, from the map they are on (regions.toml's `maps`), where the snapshot names none
+// (a scenario may). A map no region names leaves a place without one, so that the last region doesn't stay on in the
+// open world: unknown refuses nobody (O219), a wrong one would. With no map read, as in a load, nothing is noted.
+void Core::place_in(proto::WorldSnapshot& s) const {
+  if (!s.player || s.player->block.packed == 0 || s.player->block.packed == 0xFFFFFFFF) return;
+  if (!s.place) s.place.emplace();
+  const std::uint8_t area = s.player->block.area();
+  s.place->legacy = area < 30;
+  s.place->overworld = area == 60 || area == 61;
+  if (s.place->region.empty()) (void)s.place->region.try_assign(knowledge_.region_at(s.player->block));
+}
+
 // MEM §6.6: the flag state from the newest processed frame of the current watch list; the view only when it changes.
 void Core::on_flags(const proto::WorldSnapshot& s) {
   // O207's latch, whether or not flags are read yet: in the world, the region of regions.toml the Tarnished stands in
@@ -679,6 +691,7 @@ Outputs Core::step(CoreInput input, Mono now) {
                    if (s) {
                      at = s->mono_ms;
                      snapshot = s.get();
+                     place_in(*s);
                      on_snapshot(*s, out);
                      if (state_.phase == Phase::InWorld || state_.phase == Phase::Loading) on_flags(*s);
                    }

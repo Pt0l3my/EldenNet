@@ -62,10 +62,31 @@ constexpr std::array<Field, 3> kCatalogue = {required(integer("schema", 1, 1)), 
                                              tables("flag", 0, 0, &kFlagSpec)};
 constexpr Spec kCatalogueSpec{kCatalogue};
 
-constexpr std::array<Field, 3> kRegion = {required(text("key", 0, 32)), text("name", 0, 40), required(boolean("sky"))};
+constexpr std::array<Field, 4> kRegion = {required(text("key", 0, 32)), text("name", 0, 40), required(boolean("sky")),
+                                          list("maps", 1, 16, 1, 6)};
 constexpr Spec kRegionSpec{kRegion};
 constexpr std::array<Field, 2> kRegions = {required(integer("schema", 1, 1)), tables("region", 0, 64, &kRegionSpec)};
 constexpr Spec kRegionsSpec{kRegions};
+
+// A map as regions.toml names it: "m13", an area, or "m11_10", one block of it. Nothing for any other word, and for
+// the open world's (m60, m61), whose maps hold parts of several regions.
+std::optional<RegionMap> map_of(std::string_view name, std::size_t region) {
+  const auto two = [&](std::size_t at) -> std::optional<std::uint8_t> {
+    if (name.size() < at + 2) return std::nullopt;
+    const char a = name[at], b = name[at + 1];
+    if (a < '0' || a > '9' || b < '0' || b > '9') return std::nullopt;
+    return static_cast<std::uint8_t>((a - '0') * 10 + (b - '0'));
+  };
+  const bool block = name.size() == 6 && name[3] == '_';
+  if (name.empty() || name[0] != 'm' || (name.size() != 3 && !block)) return std::nullopt;
+  RegionMap m;
+  const auto area = two(1);
+  if (!area || *area >= 60) return std::nullopt;
+  m.area = *area;
+  if (block && !(m.block = two(4))) return std::nullopt;
+  m.region = region;
+  return m;
+}
 
 // knowledge/aliases.toml (MEM §5.4): `[[alias]]` tables, each the words that stand for one topic word; and `here`, the
 // phrases that ask of the place the two stand in, which name nothing.
@@ -954,6 +975,19 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             r.sky = rt["sky"].value_or(false);
             if (!is_region(r.key)) errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) + ".key: must be a region key");
             if (b.region_index(r.key)) errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) + ".key: is not unique");
+            for (const std::string& name : strings_at(rt, "maps")) {
+              const auto map = map_of(name, k.regions_.size());
+              if (!map) {
+                errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) +
+                                                              ".maps: each is a map of the game's below m60, as m13 or m11_10");
+              } else if (std::any_of(k.region_maps_.begin(), k.region_maps_.end(), [&](const RegionMap& m) {
+                           return m.area == map->area && m.block == map->block;
+                         })) {
+                errors.add(f->path, line_of(*rs->get(i)), at_index("region", i) + ".maps: a map belongs to one region");
+              } else {
+                k.region_maps_.push_back(*map);
+              }
+            }
             k.regions_.push_back(std::move(r));
           }
         }
@@ -1853,6 +1887,15 @@ WatchList Knowledge::watch(Realm realm, std::uint32_t version) const {
     w.flags.push_back(i);
   }
   return w;
+}
+
+std::string_view Knowledge::region_at(proto::BlockId block) const noexcept {
+  const RegionMap* found = nullptr;
+  for (const RegionMap& m : region_maps_) {
+    if (m.area != block.area() || (m.block && *m.block != block.block())) continue;
+    if (found == nullptr || m.block) found = &m;
+  }
+  return found != nullptr ? std::string_view(regions_[found->region].key) : std::string_view();
 }
 
 FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& frame, Realm realm,

@@ -1,7 +1,11 @@
 # Our region keys (NPC §9.5) and the Sky column: whether a persona whose stage `at` is that region has the sky over it,
 # which gives it the Sky path of world news (MEM §12.5). `name` is what the Encyclopedia calls it (proposal 0015 §5),
-# as its record there is titled. Our own slugs. The map from PlaceName ids and map areas to keys,
-# and each region's short phrase for prompts, join once S2 and the place group verify them (NPC §9.5; ER04 §3.1).
+# as its record there is titled. Our own slugs.
+# `maps` are the game's maps that lie wholly in the region, an area (m13) or one block of it (m11_10, which goes before
+# its area's): the core reads the region from the map the Tarnished is on. Each was checked against the owner's data: the
+# people whose stages name the region stand on it (WHY§1648). A map in no list leaves the region unknown, which refuses
+# nobody (O219): the open world's, until the place's own number is read; every cave, catacomb and tunnel (m30 to m34,
+# m39), since the people met in one count with the land above it; and the chapel, the graveyard and the expansion.
 schema = 1
 
 [[region]]
@@ -23,6 +27,7 @@ sky = true
 key = "stormveil"
 name = "Stormveil Castle"
 sky = true
+maps = ["m10_00"]
 
 [[region]]
 key = "liurnia"
@@ -33,6 +38,7 @@ sky = true
 key = "raya_lucaria"
 name = "The Academy of Raya Lucaria"
 sky = true
+maps = ["m14"]
 
 [[region]]
 key = "caelid"
@@ -58,6 +64,7 @@ sky = true
 key = "leyndell"
 name = "Leyndell, the royal capital"
 sky = true
+maps = ["m11_00", "m11_05"]
 
 [[region]]
 key = "mountaintops"
@@ -73,11 +80,13 @@ sky = true
 key = "haligtree"
 name = "The Haligtree"
 sky = true
+maps = ["m15"]
 
 [[region]]
 key = "farum_azula"
 name = "Crumbling Farum Azula"
 sky = true
+maps = ["m13"]
 
 [[region]]
 key = "shadow"
@@ -91,18 +100,22 @@ sky = true
 key = "volcano_manor"
 name = "Volcano Manor"
 sky = false
+maps = ["m16"]
 
 [[region]]
 key = "roundtable"
 name = "The Roundtable Hold"
 sky = false
+maps = ["m11_10"]
 
 [[region]]
 key = "underground"
 name = "The rivers under the earth"
 sky = false
+maps = ["m12"]
 
 [[region]]                            # with the capital's sewers above the roots (the Lore session's e81: the gate's
 key = "depths"                        # row counts them as one region)
 name = "The Deeproot Depths"
 sky = false
+maps = ["m12_03", "m35"]

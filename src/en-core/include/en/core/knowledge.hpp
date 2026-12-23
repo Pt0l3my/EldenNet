@@ -109,6 +109,14 @@ struct Region {
   bool gated = false;
 };
 
+// One of a region's `maps` in regions.toml: a whole area of the game's maps ("m13"), or one block of it ("m11_10"),
+// which goes before its area's.
+struct RegionMap {
+  std::uint8_t area = 0;
+  std::optional<std::uint8_t> block;
+  std::size_t region = 0;  // its place in regions()
+};
+
 enum class Reach : std::uint8_t { Everywhere, Region, Linked };
 enum class Certainty : std::uint8_t { Fact, Rumour, Belief };  // the strongest first
 enum class Path : std::uint8_t { Own, Kept, Tie, Sky, Near, Word };  // a tie between certainties is broken in this order
@@ -506,6 +514,9 @@ class Knowledge {
 
   [[nodiscard]] const Catalogue& catalogue() const noexcept { return catalogue_; }
   [[nodiscard]] std::span<const Region> regions() const noexcept { return regions_; }
+  // The region a map block belongs to (regions.toml's `maps`); empty for a map none names, which is every map of the
+  // open world: one of those holds parts of several regions.
+  [[nodiscard]] std::string_view region_at(proto::BlockId block) const noexcept;
   [[nodiscard]] std::span<const WorldStage> stages() const noexcept { return stages_; }
   [[nodiscard]] std::span<const Track> tracks() const noexcept { return tracks_; }
   [[nodiscard]] std::size_t personas() const noexcept { return personas_.size(); }
@@ -741,6 +752,7 @@ class Knowledge {
 
   Catalogue catalogue_;
   std::vector<Region> regions_;
+  std::vector<RegionMap> region_maps_;
   std::vector<WorldStage> stages_;
   std::vector<Track> tracks_;
   std::vector<std::vector<KnowledgeOp>> programs_;           // compiled predicates, by id

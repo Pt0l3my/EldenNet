@@ -598,6 +598,7 @@ struct PilotSession {
   std::map<std::string, bool> flags;  // the fixture's aliases, read by the watch list's ids
   proto::Meter hp{100, 100};
   std::optional<std::string> region;  // the snapshot's place, by its region key (O198); none: no place block
+  proto::BlockId block;               // the map the Tarnished is on; nothing until a test sets one
 
   Outputs feed(CoreInput in) {
     last = core.step(std::move(in), t);
@@ -610,6 +611,7 @@ struct PilotSession {
     proto::WorldSnapshot s = test::world(t);
     s.player->handle = proto::ChrHandle{1};
     s.player->hp = proto::Meter{400, 400};
+    s.player->block = block;
     s.ui.hud = proto::HudState::Default;
     proto::Chr c;
     c.handle = proto::ChrHandle{0x600};
@@ -738,6 +740,69 @@ TEST_CASE("through the core: the flag state stands in the snapshot's region (O19
   s.region = "limgrave";
   s.world(1);
   CHECK(s.core.flags().region == std::optional<std::string>("limgrave"));
+}
+
+TEST_CASE("regions.toml's maps: a block of one goes before its area; no other map, and none of the open world's") {
+  const std::string path = "regions.toml", academy = "maps = [\"m14\"]";
+  for (const char* bad : {"m1", "10", "m60", "m61_40", "m11-10", "m11_1", "M11"}) {
+    CAPTURE(bad);
+    const auto errors = build_errors(path, academy, "maps = [\"" + std::string(bad) + "\"]");
+    CHECK(errors.size() == 1);
+    CHECK(has_part(errors, "region[5].maps: each is a map of the game's below m60, as m13 or m11_10"));
+  }
+  const auto twice = build_errors(path, academy, "maps = [\"m14\", \"m11_05\"]");  // the city's already
+  CHECK(twice.size() == 1);
+  CHECK(has_part(twice, "maps: a map belongs to one region"));
+  CHECK(build_errors(path, academy, "maps = [\"m14\", \"m11\"]").empty());          // the rest of the city's area
+
+  // The shipped table: every map of it, and maps it must leave alone.
+  PilotSession s;
+  REQUIRE(s.core.load_content(with_pilot_overrides(), Realm::Eval).empty());
+  const Knowledge& k = s.core.knowledge();
+  const auto at = [&](int area, int block) {
+    return std::string(k.region_at(proto::BlockId::of(static_cast<std::uint8_t>(area), static_cast<std::uint8_t>(block), 0, 0)));
+  };
+  CHECK(at(10, 0) == "stormveil");
+  CHECK(at(11, 0) == "leyndell");
+  CHECK(at(11, 5) == "leyndell");
+  CHECK(at(11, 10) == "roundtable");
+  CHECK(at(12, 2) == "underground");
+  CHECK(at(12, 3) == "depths");
+  CHECK(at(13, 0) == "farum_azula");
+  CHECK(at(14, 0) == "raya_lucaria");
+  CHECK(at(15, 0) == "haligtree");
+  CHECK(at(16, 0) == "volcano_manor");
+  CHECK(at(35, 0) == "depths");
+  for (const auto& [area, block] : {std::pair{10, 1}, {18, 0}, {19, 0}, {31, 0}, {39, 20}, {60, 42}, {61, 48}, {0, 0}}) {
+    CAPTURE(area);
+    CHECK(at(area, block).empty());
+  }
+}
+
+TEST_CASE("through the core: the region comes from the map the Tarnished is on, and goes in the open world") {
+  PilotSession s;
+  REQUIRE(s.core.load_content(with_pilot_overrides(), Realm::Eval).empty());
+  (void)s.feed(in(data_ready()));
+  REQUIRE(s.watch.has_value());
+  (void)s.feed(in(playthrough_ready()));
+  s.world(4);
+  REQUIRE(s.core.flags().have_frame);
+  s.block = proto::BlockId::of(14, 0, 0, 0);
+  s.world(1);
+  CHECK(s.core.flags().region == std::optional<std::string>("raya_lucaria"));
+  s.block = {};  // no map read, as in a load: the last region stays
+  s.world(1);
+  CHECK(s.core.flags().region == std::optional<std::string>("raya_lucaria"));
+  s.block = proto::BlockId::of(60, 42, 36, 0);  // the open world's: unknown, which refuses nobody
+  s.world(1);
+  CHECK_FALSE(s.core.flags().region.has_value());
+  // Where they have stood stays known (O207's latch).
+  const Knowledge& k = s.core.knowledge();
+  CHECK(k.eval("reached('raya_lucaria')", s.core.flags(), k.derive(s.core.flags())) == Tri::T);
+  s.region = "liurnia";  // a snapshot that names a region is believed
+  s.block = proto::BlockId::of(14, 0, 0, 0);
+  s.world(1);
+  CHECK(s.core.flags().region == std::optional<std::string>("liurnia"));
 }
 
 TEST_CASE("through the core: a bloodied pilot says so in block 9, unless self-awareness is off; chat off opens nothing") {
