@@ -16,6 +16,8 @@ are the burial customs' entry (`customs/burial`).
 - **Versions:** none in B6. The tree's burning is a world stage and a later batch's version.
 - **Leaves out:** the thorns that close it and what passing them costs (level 2 and 3); what the tree was before
   it was golden (powers: crucible); whose sap and seeds are prized and why.
+- **Later (2026-12-23, B55):** the part `within` says that no one on the road can say what lies in the tree. It
+  tells nothing of the thorns.
 - **Test questions:** how the Erdtree is entered; whether it can burn; what guards a Minor Erdtree.
 - **Lexicon:** Minor (with Erdtree, a map name: O191).
 

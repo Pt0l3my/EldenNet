@@ -13,6 +13,8 @@ against the library's search words. 62 found no line. 33 still find none, and th
 | `things.arms.storied` | fighters, crafters; soldiers, nobles and Tarnished by hearsay | Three blades with a tale of their own |
 | `peoples.homelands.eochaid` | the learned; crafters, fighters and nobles by hearsay | A small realm long gone, and its swords |
 | `peoples.ancients.clay_priests` | the learned, sorcerers, hunters, the death-wise: all by hearsay | An old dynasty, and what became of its priests |
+| `peoples.homelands.land_of_reeds#fighters` | those from afar; fighters, the learned, travellers and traders by hearsay | Their armour and their blades |
+| `#blood` | the same, by hearsay | The saying that the long war has driven the country mad |
 | `powers.sorcery.glintstone#beginning` | sorcerers and the academy; the learned by hearsay | An astrologer, and a current behind the stars |
 
 All are level 0 and open from the start. The five entries have a record each in the Encyclopedia.
@@ -50,3 +52,6 @@ should be: a scholar can talk about it, and a soldier says that they would not k
 Please look at three things: whether "song" and "law" are everyday words that would bring their line in too often;
 whether the storied arms give away a place the player should find (it names the houses the blades come from, not
 where they are); and whether the food line is one a Tarnished would say.
+
+Later (2026-12-23, after V20): the lines on the priests of clay and on how sorcery began were reworded, so that they
+use the words of the question: "men of clay" and "the primeval current".

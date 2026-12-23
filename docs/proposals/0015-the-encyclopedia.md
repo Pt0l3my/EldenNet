@@ -60,7 +60,7 @@ A text is locked when it is of spoiler level 2 or 3, or when it hangs on an even
 
 | | Texts | Records |
 |---|---|---|
-| Open from the start | 574 | 251 wholly, 44 with some lines still to come |
+| Open from the start | 576 | 251 wholly, 44 with some lines still to come |
 | Locked | 103 | 20 wholly |
 
 Counted on 2026-12-23 with batches B42 (§6.1), B43, B44 (§7), B46 to B50 in, over the library's 228 entries, 72 notes
@@ -151,6 +151,11 @@ spoilers so the LLM isn't given a chance to spoil".
 **Later (B46, 2026-12-23).** The owner, the same day: "it may come of rather weird of NPCs keep holding back every
 time." With the land's past open, few lines are left for the tag to speak of. It is measured for this too: a tag
 that makes characters coy does not ship (V18).
+
+**Decided (2026-12-23): no tag.** Asked whether to drop it, the owner answered: "Drop the tag". Counted again (V18),
+it would nearly always have pointed at something that hadn't happened yet, and a hint at what a character can't tell
+invites a model to invent (O237). Point 1 stands: the spoiler-free versions do the work. The line for a subject the
+character knows nothing of is measured alone, and what is locked in the player's own book stays as it is.
 
 **How far the versions reach.** Of the 128 texts locked on the morning of 2026-12-23, 13 were the later version of a
 line that has an open one, 72 stood beside open lines on the same subject, and 43, on 28 subjects, had nothing open.

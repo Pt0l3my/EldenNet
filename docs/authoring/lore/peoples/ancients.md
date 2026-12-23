@@ -20,6 +20,7 @@ places are `places/underground`'s; the horned folk of the rivers are told there 
 - **Leaves out:** the people's name (the cities' names are the map's and are the places' lines); what the offence
   was, and the blade (the editors' reading only, and one character's road); whether they are of the queen's own
   stock (not told); the star-beast and the city it razed (level 3, one road); the assassins said to come of them.
+- **Later (2026-12-23, B55):** the part `offence` says that the tale does not tell what the offence was.
 - **Test questions:** what they did to be sent below; what the blade is; who their lord will be.
 - **Lexicon:** Greater, Will (the power's name, as `powers/fingers` already has it).
 

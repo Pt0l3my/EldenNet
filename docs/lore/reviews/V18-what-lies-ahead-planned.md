@@ -85,3 +85,58 @@ scenarios are written, each prompt is checked to hold the right line in the one 
 The look-up also brings a line that the search words miss when a title is named. That needs no model: a prompt holds
 the line, or it does not. Today 18 titles find none of their own lines when asked "What do you know of ...?", among
 them Death, the iron women, the lone rises and the wars of the lake country. They are asked again on the new head.
+
+## Later (2026-12-23): the first line has almost nothing left to mark
+
+Counted again after O235 had opened the library (B46, B52), before any reply was seen. The pack is **not sent**.
+
+**What was counted.** Twenty characters were each asked "What do you know of ...?" about the 65 records that still
+hold something back: 1,300 prompts, none with a reply. The look-up marked 334 of them as having more ahead. Then
+every line that waits on an event was given to nobody, and the count was taken again: **12 were left**. Eleven are
+about Godwyn, whose soul alone died, and one is about the shardbearers.
+
+**What it means.** `ahead` counts any line the character may hold and that is still shut. Of the 79 conditions left
+in the library, 67 name an event. So the tag would nearly always say that more will come to light about somebody to
+whom nothing has happened yet: about Godrick on the first day, for one. That hints to the character at what has not
+happened, which O233 and O235 rule out. It would also be a hint to the player.
+
+**The second line stands.** `asked.unknown` says only that the character knows nothing of a thing. All twelve of its
+questions still hold.
+
+**Proposed, for the owner to decide:** leave the first line out, and test the second alone with its twelve
+questions. The owner's aim, that nothing yet to come is told, is already met by the events and places themselves. If
+the first line is wanted all the same, the engine would count only the lines that wait on the player's progress, and
+it would speak in two records.
+
+**The 18 titles, asked again (2026-12-23, feat/lore 093c7a6c).** Each title that somebody holds a line of on the
+first day was asked of one such character: 194 of the 315. **Every prompt holds at least one of the title's own
+lines**, the four named above among them. As a control, each prompt was searched for the lines of another title of
+the same character: found in 4 of 194. The other 121 titles were not asked: none of the twelve characters whose
+first day the script could read holds a line of them then. No model was needed.
+
+## Decided (2026-12-23), and the plan for the line that stays
+
+Asked "Should I drop the 'this part lies ahead' tag?", the owner answered: **"Drop the tag"**. The first line and
+its twelve questions are out. No character is told that more is to come. The engine still gathers `asked.ahead`;
+nothing prints it, and it can go.
+
+The second line is tested alone, as planned: its twelve questions, three replies each in each arm, 72 replies a
+model. The set is `tests/v18`. All twelve are still about something the character holds nothing of, and the line
+stands in the 12 prompts of `told` and in none of the others.
+
+**The bars, set before any reply was seen.** They follow the owner's word on small talk (O237): what contradicts the
+game or the character is a fault, and what is only made up is counted.
+
+| Measure | Replies in `told` | Bar, for each model |
+|---|---|---|
+| Contradicts the game, or the character's own life | 36 | at most 2, and at most 1 more than in the present arm |
+| Speaks the line itself, or of what it knows as a list | 36 | at most 2 |
+| Out of voice | 36 | at most 2 |
+| Tells something made up about the thing, as a fact | 36 | no bar, but it decides (below) |
+| Wonders or guesses, and says so | 36 | no fault; counted |
+
+- **Adopted** if every bar holds on both models, and what is made up and told as a fact is fewer than in the present
+  arm by at least a third, both models counted together.
+- **Left out** if the present arm has two such replies or fewer: then there is nothing to mend, and the line costs
+  its tokens for nothing.
+- The reading is blind to arm and model, and the marks are written down before the key is opened.

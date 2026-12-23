@@ -2751,6 +2751,42 @@ way is the place map's: a place on a border counts for both regions. And where t
 known, a guard that lets talk through costs an old road told in a new place, which is what happens today; one
 that refuses costs a silent character.
 
+Later (2026-12-23, the region read from the map; the Engine session's K485). The region is now read on the maps of
+the castle, the academy, the capital in both states, the Haligtree, the falling city, the manor, the Hold, the
+underground and the depths. Everywhere else it stays unknown, and unknown refuses nobody. So of the border list
+above, these are settled:
+
+- **In the open, never refused:** Alexander's two, Blaidd's two, Yura's `dying`, Patches' `wounded`. Boggart's
+  `at_moat` holds either way.
+- **On a named map, and agreeing if that map is counted as the table says:** Hyetta's two (the depths), Corhyn's
+  `in_the_ash` (the capital), Tanith's `at_the_body` (the manor), Varre's `maze_beaten` (the underground).
+- **Yura's `at_gate`** agrees only if the break in the bridge is not on the academy's own map. None of his proved
+  rows is on it.
+
+Nobody needs a stage with two regions. The prisoner is met in his cell under `key_given` and `asks_curses`, but §30
+rules that his body takes no generated speech, so the guard is right to refuse there. Bernahl in the capital and in
+the falling city, and Shabriri in the ashen capital, are summons or an invader there, and nobody talks with those.
+
+**A new cost, found the same day.** A step whose flag has no number is never read in the game (O209), so its
+character stays at an earlier stage. The guard then refuses them in the new place for good, not until their stage
+catches up. By script, over the tracks as built, with the stages that refuse talk or sleep left out: 16 people at 31
+stages, Roderika in the Hold and Bernahl in the manor among them. Boc and Latenna come on top, who reach their
+`here` stages by such a step only. Rogier and Nepheli in the Hold rest on the castle lord's fall, which has a
+number, not yet proved in the game. No scripted talk shows it, as the tool stands the Tarnished on the stage's own
+ground. The proposal: the guard lets talk through where the character has a stage on this ground, or a `here` stage,
+whose condition can't be read yet. The cost is an old road told in a new place, as before the region was read.
+
+Later (2026-12-23, on the Engine session's K490, before it is built). Its plan lets such a character talk and leaves
+out the old stage's `where`. **The old `road` has the same fault:** for about 18 of the 20 it names the old place
+too, in the present tense ("You sit alone in a shack ...", "You keep to the Roundtable Hold ..."). The proposal:
+that road is brought in as past ("Your road until lately: ..."), or left out as `where` is. No fault was found in
+the third point, that lines of their own stay held.
+
+**Two places in one line.** Six of the 235 `where` lines name two places at once, since the game does not say which
+it is: D's four stages, Iji's `in_service` and Yura's `after_gully`. A built prompt of D's reads "You are by
+Summonwater Village, a ruin in Limgrave, or seated in the Roundtable Hold". Now that the Hold's region is read, a
+`where` for each region would tell him where he stands, with today's line kept for an unknown region.
+
 ## 33. The hunter's twin: a persona with one short talk (drafted 2026-12-22)
 
 For O226 and the Engine session's answer of the same day (K319 a): a persona with stages, his slug `devin`. From
@@ -2908,3 +2944,8 @@ Rya's order is now `at_home`, `true_shape`, `hidden_way`, `asks_death`. The bare
 **Later (2026-12-22, sheet B36, "What is this place?"):** every stage's `where` names its place as the map does,
 where the map has a name for it. The drafts above keep their first wording; the persona files and the sheet are the
 record now.
+
+**Later (2026-12-23, K495):** a stage's `where` may differ by region (`where_in`), and D's four are split so. Two
+can't be told apart by region, so their `where` is true of both places: Iji's `in_service`, "on the Carian lands,
+where the manor and your lady's tower stand", and Yura's `after_gully`, "in the country about Agheel Lake and the
+river gully".

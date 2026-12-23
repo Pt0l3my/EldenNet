@@ -178,3 +178,20 @@ The wiki's pages for the pair in the falling city, the gargoyles, the two within
 man, the beast and his other name, the first lord under both names and as the shade, the swordswoman, and the
 chiefs, read 2026-12-19 for sentences on bars and phases only; with `primer/wiki/J-more-foes.md`, its Later part
 on names that stand on more than one fight, and sheet P20. Nothing of the pages' text is kept.
+
+**Later (2026-12-23, K498; the answers are in docs/research/eldenring/leads/bar-name-check.json on docs/quarry):**
+the check of the names on the owner's PC answered 173 questions, 83 of them with yes. 38 of the 43 great foes have
+their numbers, and the second names this sheet expects in one fight are all there. A name that stands on several
+fights has another number for each kind of place, so most need no region any more. The mariner, the assassin and the
+cellar's keeper still do. Five have no number: `gold_warrior`, `gideon`, `silver_double`, `root_champions` and
+`earth_shadow`. Words for 26 of the 27 numbers left empty went to the Quarry session the same day, and two of them
+may be the root champions'. That a bar can be read at all while a fight runs is still to be settled in game.
+
+**Later (2026-12-23), from Quarry's en-0065 and en-0067** (its log y1.55 and y1.56; numbers in its
+`leads/great-fights.json`): `root_champions` has five bars, 136100 alone, 132500 alone, then 132900, 137100 and
+137000 together, in the order its line tells. `tricia` is LIKELY 903700300 and `hugues` LIKELY 903704520; the next
+names job asks. 130401 is `vyke`'s bar in his gaol; 900000521 and 900000601 are on no bar in any script.
+
+**Later (2026-12-23), from Quarry's en-0069** (its log y1.57): the names are confirmed. `tricia` is 903700300,
+`hugues` 903704520, `vyke` 130401 and `gideon` 132400. Of the champions' five bars, 136100, 137100 and 137000 name
+the champions, and 132500 names Rogier. 903664300 and 903664301 are the catacombs' shades, who have no profile.

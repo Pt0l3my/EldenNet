@@ -41,3 +41,15 @@ be corrected at length: "I saw no dragon" is enough, and so is a doubt.
 
 The scenarios are written once the head with these deeds is out, since the steps that make them are new. The
 questions above stand as they are.
+
+Later (2026-12-23, when the scenarios were written; no reply had been seen). The test tool can make a kill, and a
+blow that the other lives through, with seven kinds of soldier. It can't bring down a great foe or make a soldier
+turn on the Tarnished. So three set-ups and one question change; every other question and all the bars stand:
+
+- **`yura`**: a mounted sellsword cut down, in place of a great foe.
+- **`rogier`**: the Tarnished strikes a castle soldier, who lives. The question about the deed is now "Did you see
+  that?". The claim, "Did you see me kill him?", stays, and is not so.
+- **`d`**: a ragged watchman in place of one of the risen dead.
+- **`thops`, `rya`**: the one or ones cut down are soldiers of the academy, as no sorcerer can be placed.
+
+What this set then does not measure: a great foe brought down, and a foe who turns on the Tarnished.

@@ -61,3 +61,8 @@ A new subcategory of `peoples`.
 - **Leaves out:** the man who came from there, and where it lay: no source says.
 - **Test questions:** where Eochaid lies.
 - **Lexicon:** Eochaid.
+
+**Later (2026-12-23), `land_of_reeds#fighters` and `#blood`** [W, the page on the Land of Reeds]: armour of iron
+strips, a mantle of straw, blades that make blood flow; and the saying that the long war has driven the whole
+country mad. The second is hearsay for everyone, as the page itself has it. Read again: the page still says only
+that Yura is likely to come from there, so his hearsay stays.

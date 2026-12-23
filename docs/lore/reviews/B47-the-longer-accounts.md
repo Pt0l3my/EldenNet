@@ -67,3 +67,8 @@ A note may hold 700 characters now (300 before), and a record's title counts as 
 
 Later (2026-12-23, with B50): the account of the Night of the Black Knives lost its last clause, that people count
 the bad years from it. No source says so: it was our own invention. It holds 78 words now.
+
+Later again (2026-12-23): the same account said that the killers struck all over the land, in many places at once.
+The reference says only that Godwyn was the first of the demigods to fall and that others followed. It now says
+that, and that he was buried at the roots of the Erdtree. It holds 87 words. The other 55 notes of the Encyclopedia
+were read again for claims of our own invention, and none was found.

@@ -153,3 +153,9 @@ lord has fallen.
 Lint: 216 entries, 0 errors, 0 warnings. All 69 test programs and the five parts pass, 181 of 181 question files
 run, and `check.py` finds no fault in 301 records with 605 links. Its five tests pass, one of them new, for the
 field.
+
+Later (2026-12-23, the Engine session's K486). A subject links to its person's page only through a profile, or where
+the list says the same name. So eight more records have theirs. Tragoth, Therolina, Lionel and Okina: the profile
+replaces the note `as_found`, which told the same look. Corhyn and Ensha: open. Malenia: level 2, with the Haligtree
+reached. Godfrey: level 3, with the capital in ashes. Left without: Radagon, whose look gives away the end, and Iji
+and the Twin Maidens, whose own lines say the same thing already, so that the page would say it twice.

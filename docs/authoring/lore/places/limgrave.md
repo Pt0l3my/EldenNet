@@ -42,6 +42,9 @@ For `knowledge/lore/places/limgrave.toml` (B2, the grassland). Rests on the prim
 - **Versions:** on `castle_fallen` [GK s1]: the castle is masterless, and the road north lies open. An NPC is given
   this version only when it has the news (`world('castle_fallen')` reads as its own `knows`).
 - **Leaves out:** the lord's name before the game shows it; who the warden is (s3); what lies beneath the castle.
+- **Later (2026-12-23):** `castle#warden` says he is gone from the bridge as soon as his own fall is recorded
+  (`boss.margit`), not only when the castle has fallen. Quarry found in the game's scripts that the fall of the
+  capital's king records the warden's too, met or not. So the line says neither who beat him nor that anyone did.
 - **Test questions:** who the warden really is; what the lord does with those who serve him, in detail.
 - **Lexicon:** none in the first version; a later one may introduce the lord's name behind its own criterion.
 
