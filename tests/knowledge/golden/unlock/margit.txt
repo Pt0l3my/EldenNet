@@ -70,6 +70,12 @@ known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic fact s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic fact s0 text lore.places.limgrave.castle
     Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
 known topic fact s0 v0 lore.places.limgrave.castle#lord

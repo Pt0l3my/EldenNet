@@ -17,6 +17,12 @@ known topic fact s0 text lore.beasts.grazers.herds
     Sheep, deer and boar run wild over the open country, and no one herds them.
 known topic fact s0 text lore.beasts.grazers.herds#wary
     The herds scatter at the sound of a rider, but a boar will turn and charge.
+known topic fact s0 text lore.beasts.horrors.basilisks
+    Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays
+    in it.
+known topic fact s0 text lore.beasts.horrors.star_beasts
+    Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
+    them without a touch.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
@@ -97,6 +103,9 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
     Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
     to.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
+    The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
+    at anything.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
@@ -153,6 +162,9 @@ known topic rumour s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
 known topic rumour s0 text lore.beasts.dragons.dragons
     Dragons still live in the land, and each keeps a hunting ground of its own.
+known topic rumour s0 text lore.beasts.horrors.deathbirds
+    On some nights a Deathbird walks the lonely places, a huge, wasted bird with a long iron rod in its grip. By day it
+    is gone.
 known topic rumour s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
@@ -160,6 +172,9 @@ known topic rumour s0 text lore.beasts.the_dead.risen#shades
     Pale shades linger where people died, murmuring. They answer no one and harm no one.
 known topic rumour s0 text lore.beasts.vermin.scarabs
     Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught.
+known topic rumour s0 text lore.customs.burial.rites#watchdogs
+    The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
+    them.
 known topic rumour s0 text lore.customs.law.gaols
     An Evergaol is a ring of old stone in a lonely place: a prison without walls, whose prisoner is held there without
     end.
@@ -180,6 +195,9 @@ known topic rumour s0 text lore.peoples.giants.trolls
     carriages.
 known topic rumour s0 text lore.peoples.giants.trolls#wild
     Trolls that serve no one wander the hills and the high country, and are best seen from far off.
+known topic rumour s0 text lore.peoples.homelands.land_of_reeds
+    The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its
+    neighbours know little of it.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
@@ -196,6 +214,12 @@ known topic rumour s0 text lore.peoples.nobles.wandering
     Nobles in faded finery walk the roads in slow files, as lost as the common folk.
 known topic rumour s0 text lore.peoples.nobles.wandering#houses
     A few noble houses still keep a name and a claim to land. Most keep only the claim.
+known topic rumour s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic rumour s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -253,6 +277,9 @@ known topic rumour s0 text lore.things.wayside.golems
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
@@ -353,6 +380,9 @@ known topic rumour s0 text lore.things.wayside.golems
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -474,6 +504,9 @@ known topic rumour s0 text lore.things.wayside.golems
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -587,6 +620,9 @@ known topic rumour s0 text lore.things.wayside.golems
     and the academy put them out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -816,6 +852,9 @@ known topic rumour s0 text lore.things.wayside.golems
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -929,6 +968,9 @@ known topic rumour s0 text lore.things.wayside.golems
     and the academy put them out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -1126,6 +1168,9 @@ known topic rumour s0 text lore.things.wayside.golems
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
@@ -1228,6 +1273,9 @@ known topic rumour s0 text lore.things.wayside.golems
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -1403,6 +1451,9 @@ known topic rumour s0 text lore.things.wayside.golems
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1508,6 +1559,9 @@ known topic rumour s0 text lore.things.wayside.golems
     and the academy put them out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -1682,6 +1736,9 @@ known topic rumour s0 text lore.things.wayside.golems
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1799,6 +1856,9 @@ known topic rumour s0 text lore.things.wayside.golems
     and the academy put them out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -2063,6 +2123,9 @@ known topic rumour s0 text lore.things.wayside.golems
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -2173,6 +2236,9 @@ known topic rumour s0 text lore.things.wayside.golems
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -2361,6 +2427,9 @@ known topic rumour s0 text lore.things.wayside.golems
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -2478,6 +2547,9 @@ known topic rumour s0 text lore.things.wayside.golems
     and the academy put them out.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -2728,6 +2800,9 @@ known topic rumour s0 text lore.things.wayside.golems
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -2828,6 +2903,9 @@ known topic rumour s0 text lore.things.wayside.golems
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
@@ -3026,6 +3104,9 @@ known topic rumour s0 text lore.things.wayside.golems
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -3126,6 +3207,9 @@ known topic rumour s0 text lore.things.wayside.golems
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic rumour s1 text lore.beasts.dragons.dragons#hearts
     Some warriors eat a dragon's heart to take its power, and are said to lose their own shape for it in the end.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting

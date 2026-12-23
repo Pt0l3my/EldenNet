@@ -9,6 +9,9 @@
 == moongrum @ fresh
 known topic fact s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
+known topic fact s0 text lore.beasts.horrors.star_beasts
+    Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
+    them without a touch.
 known topic fact s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
@@ -68,11 +71,20 @@ known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic fact s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk
     The academy trains sorcerers, and its gates are shut to strangers.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
     Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
     to.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
+    The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
+    at anything.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
@@ -137,6 +149,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ after_godrick
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -241,6 +256,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ after_mohg
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -368,6 +386,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ after_morgott
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -486,6 +507,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ after_radahn
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -601,6 +625,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ after_rykard
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -715,6 +742,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == moongrum @ ashen
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -846,6 +876,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ capital_reached
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -957,6 +990,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == moongrum @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -1088,6 +1124,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ festival
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left
@@ -1258,6 +1297,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == moongrum @ two_runes
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.figures.carian.rennala#left

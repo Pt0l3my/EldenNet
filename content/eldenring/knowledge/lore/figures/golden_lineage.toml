@@ -108,7 +108,7 @@ id      = "lore.figures.golden_lineage.godwyn"
 audience = ["kind:death_wise", "kind:learned"]
 when    = ["runes >= 1"]
 spoiler = 1
-topics  = ["godwyn", "black knives", "first to die"]
+topics  = ["godwyn", "black knives", "black knife", "first to die"]
 see     = ["lore.history.shattering.war"]
 src     = ["lore-note:figures.golden_lineage.godwyn"]
 lexicon = ["Godwyn", "Night", "Black", "Knives"]

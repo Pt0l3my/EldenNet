@@ -104,6 +104,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     Ring was broken.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic rumour s0 text lore.peoples.homelands.land_of_reeds
+    The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its
+    neighbours know little of it.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest

@@ -68,6 +68,12 @@ known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic fact s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -114,6 +120,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ after_godrick
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -143,6 +152,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ after_mohg
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s2 text lore.figures.manor.tanith
     Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
     guard.
@@ -191,6 +203,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ after_morgott
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s2 text lore.figures.manor.tanith
     Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
     guard.
@@ -239,6 +254,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ after_radahn
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -277,6 +295,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ after_rykard
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s2 text lore.figures.manor.tanith
     Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
     guard.
@@ -321,6 +342,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == tanith_knight @ ashen
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s2 text lore.figures.manor.tanith
     Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
     guard.
@@ -371,6 +395,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ capital_reached
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -405,6 +432,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == tanith_knight @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s2 text lore.figures.manor.tanith
     Tanith is the lady of Volcano Manor, gracious to its guests and certain of its cause, with a silent knight for her
     guard.
@@ -455,6 +485,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ festival
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -489,6 +522,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == tanith_knight @ two_runes
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.

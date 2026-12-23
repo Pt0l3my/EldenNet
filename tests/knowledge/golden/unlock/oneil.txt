@@ -77,6 +77,12 @@ known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic fact s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic fact s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic fact s0 text lore.places.caelid.rot_country#beasts
@@ -226,6 +232,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
@@ -310,6 +322,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -411,6 +429,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -512,6 +536,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -597,6 +627,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -691,6 +727,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -787,6 +829,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -886,6 +934,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -984,6 +1038,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled
@@ -1068,6 +1128,12 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Before the arena in the north of Caelid sits a jar of huge size, and whoever greets it is put to the proof.
 + known topic fact s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s1 text lore.peoples.jars.living_jars#filled

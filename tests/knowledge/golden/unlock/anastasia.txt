@@ -7,6 +7,21 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == anastasia @ fresh
+known topic rumour s0 text lore.beasts.horrors.tree_serpents
+    Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
+    sores.
+known topic rumour s0 text lore.places.roundtable.hold
+    The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
+known topic rumour s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
+known topic rumour s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic rumour s0 text lore.places.stormveil.within
+    Within its gate, Stormveil Castle climbs the cliff in walls, towers and wind-scoured walks, and its garrison holds
+    them.
+known topic rumour s0 text lore.places.stormveil.within#gate
+    The main gate of Stormveil Castle is covered by great bolt-throwers, and a broken side way goes round it along the
+    cliff.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
@@ -20,6 +35,9 @@ known topic fact s0 text lore.customs.burial.rites#catacombs
     lie still.
 known topic fact s0 text lore.customs.burial.rites#unrest
     Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.burial.rites#watchdogs
+    The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
+    them.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#priests
@@ -50,11 +68,20 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic fact s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk
     The academy trains sorcerers, and its gates are shut to strangers.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
     Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
     to.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
+    The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
+    at anything.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
@@ -140,21 +167,51 @@ known topic fact s0 text lore.things.wayside.updraughts
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
-known topic rumour s0 text lore.places.roundtable.hold
-    The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
-known topic rumour s0 text lore.places.roundtable.hold#peace
-    No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
-known topic rumour s0 text lore.places.roundtable.hold#folk
-    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
-known topic rumour s0 text lore.places.stormveil.within
-    Within its gate, Stormveil Castle climbs the cliff in walls, towers and wind-scoured walks, and its garrison holds
-    them.
-known topic rumour s0 text lore.places.stormveil.within#gate
-    The main gate of Stormveil Castle is covered by great bolt-throwers, and a broken side way goes round it along the
-    cliff.
 
 == anastasia @ after_godrick
 = as @ fresh
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.figures.carian.rennala#left
+    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
+    of it.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
+    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
+    There are those who hunt the bloody fingers in turn.
++ known topic rumour s1 text lore.places.altus.plateau
+    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
+    villages and old battlefields.
++ known topic rumour s1 text lore.places.altus.plateau#ways
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
++ known topic rumour s1 text lore.places.stormveil.within#stitched
+    Things stitched together out of many arms and legs walk Stormveil's halls.
++ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
+    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
+    draw its power out.
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -226,48 +283,61 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk
-    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
-    The Golden Order counts no albinauric as living rightly.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
-    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
-    the use of their legs.
-+ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
-    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic rumour s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic rumour s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.stormveil.within#stitched
-    Things stitched together out of many arms and legs walk Stormveil's halls.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == anastasia @ after_mohg
 = as @ fresh
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.figures.carian.rennala#left
+    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
+    of it.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
+    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
+    There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
++ known topic rumour s1 text lore.places.altus.plateau
+    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
+    villages and old battlefields.
++ known topic rumour s1 text lore.places.altus.plateau#ways
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
++ known topic rumour s1 text lore.places.stormveil.within#stitched
+    Things stitched together out of many arms and legs walk Stormveil's halls.
++ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
+    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
+    draw its power out.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -341,58 +411,61 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon
-    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
-    Godfrey was sent away.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
-    Where Radagon has been since the Elden Ring was broken, no one can say.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk
-    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
-    The Golden Order counts no albinauric as living rightly.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
-    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
-    the use of their legs.
-+ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
-    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic rumour s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic rumour s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
-    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.stormveil.within#stitched
-    Things stitched together out of many arms and legs walk Stormveil's halls.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == anastasia @ after_morgott
 = as @ fresh
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.figures.carian.rennala#left
+    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
+    of it.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
+    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
+    There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
++ known topic rumour s1 text lore.places.altus.plateau
+    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
+    villages and old battlefields.
++ known topic rumour s1 text lore.places.altus.plateau#ways
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
++ known topic rumour s1 text lore.places.stormveil.within#stitched
+    Things stitched together out of many arms and legs walk Stormveil's halls.
++ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
+    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
+    draw its power out.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -466,14 +539,15 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+
+== anastasia @ after_radahn
+= as @ fresh
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon
-    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
-    Godfrey was sent away.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
-    Where Radagon has been since the Elden Ring was broken, no one can say.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk
     Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
 + known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
@@ -515,9 +589,6 @@ known topic rumour s0 text lore.places.stormveil.within#gate
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
-
-== anastasia @ after_radahn
-= as @ fresh
 + known topic fact s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -591,6 +662,12 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+
+== anastasia @ after_rykard
+= as @ fresh
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -635,9 +712,6 @@ known topic rumour s0 text lore.places.stormveil.within#gate
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
-
-== anastasia @ after_rykard
-= as @ fresh
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -711,54 +785,62 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk
-    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
-    The Golden Order counts no albinauric as living rightly.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
-    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
-    the use of their legs.
-+ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
-    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic rumour s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic rumour s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
-    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.stormveil.within#stitched
-    Things stitched together out of many arms and legs walk Stormveil's halls.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == anastasia @ ashen
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.figures.carian.rennala#left
+    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
+    of it.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
+    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
+    There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
++ known topic rumour s1 text lore.places.altus.plateau
+    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
+    villages and old battlefields.
++ known topic rumour s1 text lore.places.altus.plateau#ways
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
++ known topic rumour s1 text lore.places.stormveil.within#stitched
+    Things stitched together out of many arms and legs walk Stormveil's halls.
++ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
+    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
+    draw its power out.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -836,6 +918,12 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+
+== anastasia @ capital_reached
+= as @ fresh
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
@@ -885,9 +973,6 @@ known topic rumour s0 text lore.places.stormveil.within#gate
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
-
-== anastasia @ capital_reached
-= as @ fresh
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -961,59 +1046,62 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon
-    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
-    Godfrey was sent away.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
-    Where Radagon has been since the Elden Ring was broken, no one can say.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk
-    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
-    The Golden Order counts no albinauric as living rightly.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
-    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
-    the use of their legs.
-+ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
-    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic rumour s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic rumour s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
-    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.stormveil.within#stitched
-    Things stitched together out of many arms and legs walk Stormveil's halls.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == anastasia @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.figures.carian.rennala#left
+    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
+    of it.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
+    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
+    There are those who hunt the bloody fingers in turn.
++ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
+    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
+    in it.
++ known topic rumour s1 text lore.places.altus.plateau
+    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
+    villages and old battlefields.
++ known topic rumour s1 text lore.places.altus.plateau#ways
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
++ known topic rumour s1 text lore.places.stormveil.within#stitched
+    Things stitched together out of many arms and legs walk Stormveil's halls.
++ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
+    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
+    draw its power out.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s2 text lore.figures.carian.rennala#children
@@ -1091,58 +1179,53 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon
-    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
-    Godfrey was sent away.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
-    Where Radagon has been since the Elden Ring was broken, no one can say.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk
-    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
-    The Golden Order counts no albinauric as living rightly.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
-    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
-    the use of their legs.
-+ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
-    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s2 text lore.peoples.invaders.bloody_fingers#lord
-    The bloody fingers have sworn themselves to a lord of blood, who promised them a dynasty of his own and a knighthood
-    in it.
-+ known topic rumour s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic rumour s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic rumour s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
-    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.stormveil.within#stitched
-    Things stitched together out of many arms and legs walk Stormveil's halls.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == anastasia @ festival
 = as @ fresh
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.figures.carian.rennala#left
+    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
+    of it.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
+    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
+    There are those who hunt the bloody fingers in turn.
++ known topic rumour s1 text lore.places.altus.plateau
+    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
+    villages and old battlefields.
++ known topic rumour s1 text lore.places.altus.plateau#ways
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
++ known topic rumour s1 text lore.places.stormveil.within#stitched
+    Things stitched together out of many arms and legs walk Stormveil's halls.
++ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
+    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
+    draw its power out.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -1214,50 +1297,13 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk
-    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
-    The Golden Order counts no albinauric as living rightly.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
-    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
-    the use of their legs.
-+ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
-    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic rumour s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic rumour s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
-    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.stormveil.within#stitched
-    Things stitched together out of many arms and legs walk Stormveil's halls.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
 
 == anastasia @ lake_no_rune
 = as @ fresh
++ known topic rumour s1 text lore.places.liurnia.jarburg
+    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
+    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
 + known topic fact s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic fact s1 text lore.places.liurnia.manor#knights
@@ -1320,13 +1366,53 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 + known topic fact s1 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
+
+== anastasia @ two_runes
+= as @ fresh
++ known topic rumour s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
++ known topic rumour s1 text lore.figures.carian.rennala#left
+    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
+    of it.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk
+    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
+    The Golden Order counts no albinauric as living rightly.
++ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
+    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
+    the use of their legs.
++ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
+    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
+    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
++ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
+    There are those who hunt the bloody fingers in turn.
++ known topic rumour s1 text lore.places.altus.plateau
+    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
+    villages and old battlefields.
++ known topic rumour s1 text lore.places.altus.plateau#ways
+    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
+    cliffs north of Liurnia's lake.
++ known topic rumour s1 text lore.places.altus.plateau#dominula
+    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
+    warned away.
++ known topic rumour s1 text lore.places.altus.plateau#second_church
+    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
++ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
+    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
 + known topic rumour s1 text lore.places.liurnia.jarburg
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
-
-== anastasia @ two_runes
-= as @ fresh
++ known topic rumour s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
++ known topic rumour s1 text lore.places.stormveil.within#stitched
+    Things stitched together out of many arms and legs walk Stormveil's halls.
++ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
+    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
+    draw its power out.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
@@ -1398,44 +1484,3 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic rumour s1 text lore.figures.carian.rennala#left
-    The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
-    of it.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk
-    Albinaurics are people made by hand, not born. The older kind lose the use of their legs.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk#scorned
-    The Golden Order counts no albinauric as living rightly.
-+ known topic rumour s1 text lore.peoples.albinaurics.made_folk#younger
-    The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
-    the use of their legs.
-+ known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
-    The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers
-    Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
-+ known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
-    There are those who hunt the bloody fingers in turn.
-+ known topic rumour s1 text lore.places.altus.plateau
-    The Altus Plateau lies above Liurnia's northern cliffs: golden country close under the Erdtree, with windmill
-    villages and old battlefields.
-+ known topic rumour s1 text lore.places.altus.plateau#ways
-    Besides the lift, a hard way climbs to the Altus Plateau: the Ruin-Strewn Precipice, by old mine workings in the
-    cliffs north of Liurnia's lake.
-+ known topic rumour s1 text lore.places.altus.plateau#dominula
-    Dominula is a windmill village in the north of the Altus Plateau, where the folk dance without end. Strangers are
-    warned away.
-+ known topic rumour s1 text lore.places.altus.plateau#second_church
-    The Second Church of Marika stands in the Altus Plateau, a little way off the road that runs north.
-+ known topic rumour s2 text lore.places.liurnia.albinauric_village#fate
-    The Village of the Albinaurics has been put to the sword, and almost none of its people are left.
-+ known topic rumour s1 text lore.places.liurnia.jarburg
-    Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
-+ known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
-    A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
-+ known topic rumour s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic rumour s1 text lore.places.stormveil.within#stitched
-    Things stitched together out of many arms and legs walk Stormveil's halls.
-+ known topic rumour s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.

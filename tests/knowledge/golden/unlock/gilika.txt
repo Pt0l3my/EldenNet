@@ -7,6 +7,9 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == gilika @ fresh
+known topic fact s0 text lore.beasts.horrors.star_beasts
+    Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
+    them without a touch.
 known topic fact s0 text lore.customs.burial.rites
     The dead of the faith are laid in catacombs dug down to the Erdtree's roots, so that they may return to it.
 known topic fact s0 text lore.customs.burial.rites#catacombs
@@ -55,6 +58,9 @@ known topic fact s0 text lore.peoples.sorcerers.academy_folk
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
     Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
     to.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
+    The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
+    at anything.
 known topic fact s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic fact s0 text lore.places.liurnia.lake_country#academy
@@ -104,6 +110,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == gilika @ after_godrick
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -131,6 +139,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     brings both halves of its medallion.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -215,6 +226,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == gilika @ after_mohg
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -242,6 +255,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     brings both halves of its medallion.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -353,6 +369,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == gilika @ after_morgott
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -380,6 +398,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     brings both halves of its medallion.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -482,6 +503,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == gilika @ after_radahn
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -509,6 +532,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     brings both halves of its medallion.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
     Rennala is the queen who keeps to the great library of the lake's academy.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -595,6 +621,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == gilika @ after_rykard
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -622,6 +650,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     brings both halves of its medallion.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -715,6 +746,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == gilika @ ashen
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -744,6 +777,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -855,6 +891,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == gilika @ capital_reached
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -882,6 +920,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     brings both halves of its medallion.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -979,6 +1020,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == gilika @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1008,6 +1051,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stood still while a great general lived, and move again now he is dead.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1119,6 +1165,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == gilika @ festival
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1146,6 +1194,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     brings both halves of its medallion.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1295,6 +1346,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == gilika @ two_runes
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1322,6 +1375,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     brings both halves of its medallion.
 + known topic fact s1 v0 lore.powers.moon_and_stars.stars#stilled
     It is said the stars stand still, held there by a great general's strength.
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left

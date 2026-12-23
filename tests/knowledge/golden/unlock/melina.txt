@@ -9,6 +9,61 @@
 == melina @ fresh
 self - - s0 text first_manner
     What you want at the tree's foot you keep for another time: for now you speak of the accord alone.
+known topic rumour s0 text lore.beasts.horrors.basilisks
+    Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays
+    in it.
+known topic rumour s0 text lore.beasts.horrors.star_beasts
+    Not every fallen star is dead stone. Some are beasts, four-legged and cased in crystal, that can pull a man towards
+    them without a touch.
+known topic rumour s0 text lore.beasts.horrors.tree_serpents
+    Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
+    sores.
+known topic rumour s0 text lore.beasts.the_dead.risen
+    In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
+    stir.
+known topic rumour s0 text lore.beasts.the_dead.risen#shades
+    Pale shades linger where people died, murmuring. They answer no one and harm no one.
+known topic rumour s0 text lore.customs.war.arenas
+    A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
+known topic rumour s0 text lore.customs.war.arenas#rite
+    The fights once held in the great arenas were a rite as much as a contest.
+known topic rumour s0 text lore.peoples.homelands.land_of_reeds
+    The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its
+    neighbours know little of it.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
+known topic rumour s0 text lore.places.caelid.rot_country#beasts
+    What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
+known topic rumour s0 text lore.places.caelid.rot_country#fire
+    Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
+known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
+known topic rumour s0 v0 lore.places.limgrave.castle#warden
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
+known topic rumour s0 text lore.places.liurnia.lake_country
+    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
+known topic rumour s0 text lore.places.liurnia.lake_country#academy
+    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
+known topic rumour s0 text lore.places.liurnia.lake_country#road
+    The only road into Liurnia runs through Stormveil Castle.
+known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
+    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
+known topic rumour s0 text lore.places.raya_lucaria.academy
+    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
+    academy's key.
+known topic rumour s0 text lore.powers.moon_and_stars.stars
+    Sorcerers watch the stars, and hold that what is to come can be read there.
+known topic rumour s0 text lore.powers.rot.scarlet_rot
+    The scarlet rot is a sickness that takes land, beast and people alike. What it takes swells and reddens, and does
+    not heal.
+known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
+    Those the rot touches sicken by degrees. Fire holds it back for a while; nothing is known to end it.
+known topic rumour s0 text lore.powers.sorcery.glintstone
+    Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
+    Lucaria.
 known topic fact s0 text lore.beasts.spirit_beasts.spirits
     Pale jellyfish drift in the air over old graveyards and ruins, and leave alone whoever leaves them alone.
 known topic fact s0 text lore.beasts.spirit_beasts.spirits#steed
@@ -22,6 +77,9 @@ known topic fact s0 text lore.customs.burial.rites#catacombs
     lie still.
 known topic fact s0 text lore.customs.burial.rites#unrest
     Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.burial.rites#watchdogs
+    The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
+    them.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#priests
@@ -54,11 +112,20 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic fact s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk
     The academy trains sorcerers, and its gates are shut to strangers.
 known topic fact s0 text lore.peoples.sorcerers.academy_folk#crowns
     Many of the academy's sorcerers wear a great stone crown over the head, after the school within it that they belong
     to.
+known topic fact s0 text lore.peoples.sorcerers.academy_folk#jointed_guards
+    The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes
+    at anything.
 known topic fact s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -143,90 +210,15 @@ known topic fact s0 text lore.things.wayside.updraughts
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
-known topic rumour s0 text lore.beasts.the_dead.risen
-    In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
-    stir.
-known topic rumour s0 text lore.beasts.the_dead.risen#shades
-    Pale shades linger where people died, murmuring. They answer no one and harm no one.
-known topic rumour s0 text lore.customs.war.arenas
-    A great round arena stands in the north of Limgrave, and there are others in the lands beyond.
-known topic rumour s0 text lore.customs.war.arenas#rite
-    The fights once held in the great arenas were a rite as much as a contest.
-known topic rumour s0 text lore.places.caelid.rot_country
-    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
-known topic rumour s0 text lore.places.caelid.rot_country#beasts
-    What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
-known topic rumour s0 text lore.places.caelid.rot_country#fire
-    Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
-known topic rumour s0 text lore.places.limgrave.castle
-    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
-known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
-known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
-known topic rumour s0 text lore.places.liurnia.lake_country
-    North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
-known topic rumour s0 text lore.places.liurnia.lake_country#academy
-    An academy of sorcerers stands on a rock in the middle of Liurnia's lake, and its gates are shut.
-known topic rumour s0 text lore.places.liurnia.lake_country#road
-    The only road into Liurnia runs through Stormveil Castle.
-known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
-    A broken path under the cliffs of Stormveil lets a traveller on foot pass the castle by.
-known topic rumour s0 text lore.places.raya_lucaria.academy
-    The academy on Liurnia's lake is named Raya Lucaria. Its gates are sealed, and open only to one who carries the
-    academy's key.
-known topic rumour s0 text lore.powers.moon_and_stars.stars
-    Sorcerers watch the stars, and hold that what is to come can be read there.
-known topic rumour s0 text lore.powers.rot.scarlet_rot
-    The scarlet rot is a sickness that takes land, beast and people alike. What it takes swells and reddens, and does
-    not heal.
-known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
-    Those the rot touches sicken by degrees. Fire holds it back for a while; nothing is known to end it.
-known topic rumour s0 text lore.powers.sorcery.glintstone
-    Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
-    Lucaria.
 
 == melina @ after_godrick
 = as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.customs.burial.rites#old_rites
-    Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.figures.golden_lineage.godfrey
-    Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
-    of them.
-+ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
-    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
-+ known topic fact s1 text lore.figures.golden_lineage.godwyn
-    Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
-+ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
-    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
-    they bore.
-+ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
-    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
-    The capital's gates are sealed against anyone who does not hold two Great Runes.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic fact s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
@@ -344,12 +336,6 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
-
-== melina @ after_mohg
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -366,16 +352,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
-+ known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
-    In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
-    honour dragons after it.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
-+ known topic fact s2 text lore.figures.golden_lineage.radagon
-    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
-    Godfrey was sent away.
-+ known topic fact s2 text lore.figures.golden_lineage.radagon#since
-    Where Radagon has been since the Elden Ring was broken, no one can say.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -386,11 +364,6 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
-+ known topic fact s2 text lore.powers.erdtree.tree#barred
-    When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
-    foot.
-+ known topic fact s2 text lore.powers.fingers.two_fingers#still
-    The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -398,6 +371,15 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
+
+== melina @ after_mohg
+= as @ fresh
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -606,12 +588,6 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
-
-== melina @ after_morgott
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -660,6 +636,15 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
+
+== melina @ after_morgott
+= as @ fresh
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -850,12 +835,6 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
-
-== melina @ after_radahn
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -872,8 +851,16 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
+    In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
+    honour dragons after it.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic fact s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -884,6 +871,11 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic fact s2 text lore.powers.erdtree.tree#barred
+    When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
+    foot.
++ known topic fact s2 text lore.powers.fingers.two_fingers#still
+    The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -891,6 +883,15 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
+
+== melina @ after_radahn
+= as @ fresh
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v0 lore.figures.carian.rennala#queen
@@ -1056,12 +1057,6 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
-
-== melina @ after_rykard
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1097,6 +1092,15 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
+
+== melina @ after_rykard
+= as @ fresh
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1263,13 +1267,6 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
-
-== melina @ ashen
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1286,16 +1283,8 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
-+ known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
-    In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
-    honour dragons after it.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
-+ known topic fact s2 text lore.figures.golden_lineage.radagon
-    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
-    Godfrey was sent away.
-+ known topic fact s2 text lore.figures.golden_lineage.radagon#since
-    Where Radagon has been since the Elden Ring was broken, no one can say.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1306,17 +1295,6 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
-+ known topic fact s2 text lore.places.roundtable.hold#burning
-    The Roundtable Hold has burned from within since the Erdtree began to burn.
-+ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
-+ known topic fact s2 text lore.powers.erdtree.tree#barred
-    When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
-    foot.
-+ known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 text lore.powers.fingers.two_fingers#still
-    The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -1324,6 +1302,16 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
+
+== melina @ ashen
+= as @ fresh
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1567,12 +1555,6 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
-
-== melina @ capital_reached
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1609,6 +1591,17 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic fact s2 text lore.places.roundtable.hold#burning
+    The Roundtable Hold has burned from within since the Erdtree began to burn.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 text lore.powers.erdtree.tree#barred
+    When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
+    foot.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s2 text lore.powers.fingers.two_fingers#still
+    The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -1616,6 +1609,15 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
+
+== melina @ capital_reached
+= as @ fresh
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -1793,13 +1795,6 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
-
-== melina @ erdtree_burned
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -1836,17 +1831,6 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
-+ known topic fact s2 text lore.places.roundtable.hold#burning
-    The Roundtable Hold has burned from within since the Erdtree began to burn.
-+ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
-+ known topic fact s2 text lore.powers.erdtree.tree#barred
-    When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
-    foot.
-+ known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 text lore.powers.fingers.two_fingers#still
-    The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -1854,6 +1838,16 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
+
+== melina @ erdtree_burned
+= as @ fresh
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -2083,12 +2077,6 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
-
-== melina @ festival
-= as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#lord
-- known topic rumour s0 v0 lore.places.limgrave.castle#warden
 + known topic fact s1 text lore.customs.burial.rites#old_rites
     Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
@@ -2105,8 +2093,16 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
+    In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
+    honour dragons after it.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#son
     Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic fact s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2117,6 +2113,17 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.places.roundtable.hold#errand
     The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
     after the rest.
++ known topic fact s2 text lore.places.roundtable.hold#burning
+    The Roundtable Hold has burned from within since the Erdtree began to burn.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 text lore.powers.erdtree.tree#barred
+    When the capital's king fell the Erdtree still let no one within: its way was barred even to the Tarnished at its
+    foot.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s2 text lore.powers.fingers.two_fingers#still
+    The Two Fingers have gone still, and their reader has said they may not stir again for a very long time.
 + known topic fact s1 text lore.powers.ring_and_runes.ring#capital
     The capital's gates are sealed against anyone who does not hold two Great Runes.
 + known topic fact s1 text lore.powers.spirits.ashes#tuner
@@ -2124,6 +2131,15 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
+
+== melina @ festival
+= as @ fresh
+- known topic rumour s0 v0 lore.places.limgrave.castle#lord
+- known topic rumour s0 v0 lore.places.limgrave.castle#warden
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -2243,6 +2259,41 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic fact s1 text lore.customs.burial.rites#old_rites
+    Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey
+    Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
+    of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn
+    Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
++ known topic fact s1 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic fact s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
++ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
+    The capital's gates are sealed against anyone who does not hold two Great Runes.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic fact s1 text lore.things.keys_and_tokens.remembrances
+    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
+    draw its power out.
 
 == melina @ lake_no_rune
 = as @ fresh
@@ -2252,44 +2303,12 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
 
 == melina @ two_runes
 = as @ fresh
-- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.customs.burial.rites#old_rites
-    Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
-+ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
-    Godrick, the demigod who was lord of Stormveil Castle, is dead.
-+ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
-    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
-+ known topic fact s1 text lore.figures.golden_lineage.godfrey
-    Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
-    of them.
-+ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
-    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
-+ known topic fact s1 text lore.figures.golden_lineage.godwyn
-    Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
-+ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
-    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
-    they bore.
-+ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
-    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
-+ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
-    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
-    queen.
-+ known topic fact s1 text lore.history.shattering.caelid_battle
-    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
-+ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
-    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
-+ known topic fact s1 text lore.places.roundtable.hold#errand
-    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
-    after the rest.
-+ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
-    The capital's gates are sealed against anyone who does not hold two Great Runes.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
-+ known topic fact s1 text lore.things.keys_and_tokens.remembrances
-    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
-    draw its power out.
+- known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic rumour s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -2409,3 +2428,38 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     It is said the stars stand still, held there by a great general's strength.
 + known topic rumour s1 text lore.powers.rot.scarlet_rot#coming
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
++ known topic fact s1 text lore.customs.burial.rites#old_rites
+    Older rites of death are kept at the land's edges, with pale flame and bird-headed keepers of graves.
++ known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
+    Godrick, the demigod who was lord of Stormveil Castle, is dead.
++ known topic fact s1 text lore.figures.golden_lineage.godrick#blood
+    Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey
+    Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
+    of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn
+    Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
+    Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
+    they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s1 text lore.history.age_of_the_tree.lake_wars
+    Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
+    queen.
++ known topic fact s1 text lore.history.shattering.caelid_battle
+    In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
++ known topic fact s1 text lore.peoples.sorcerers.academy_folk#shut
+    The academy shut its gates when the war began, and its own knights fought the royal house of the lake.
++ known topic fact s1 text lore.places.roundtable.hold#errand
+    The Two Fingers of the Roundtable Hold have never received a Tarnished without a Great Rune, and have sent each one
+    after the rest.
++ known topic fact s1 text lore.powers.ring_and_runes.ring#capital
+    The capital's gates are sealed against anyone who does not hold two Great Runes.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic fact s1 text lore.things.keys_and_tokens.remembrances
+    The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
+    draw its power out.

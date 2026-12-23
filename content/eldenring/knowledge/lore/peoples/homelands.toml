@@ -1,0 +1,18 @@
+# The library: peoples / homelands (proposal 0006 §3; B39). Lands over the sea, as far as anyone here has heard of them.
+# Our own words, from the research note docs/authoring/lore/peoples/homelands.md. Reviewed by Lore, as the owner
+# delegated (O194).
+schema = 1
+
+# That a given swordsman comes from there is his own to say.
+[[entry]]
+id      = "lore.peoples.homelands.land_of_reeds"
+audience = ["kind:far", "kind:learned~rumour", "kind:traveller~rumour", "kind:trader~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["land of reeds", "reedland", "over the sea"]
+src     = ["lore-note:peoples.homelands.land_of_reeds"]
+lexicon = ["Land", "Reeds"]
+content = "base"
+drafted = "assisted"
+review  = "B39-what-walks-by-night"
+text    = "The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its neighbours know little of it."

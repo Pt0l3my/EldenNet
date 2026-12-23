@@ -31,3 +31,10 @@ text    = "The academy trains sorcerers, and its gates are shut to strangers."
   spoiler = 1
   topics  = ["academy's knights", "royal house of the lake", "why the academy shut"]
   text    = "The academy shut its gates when the war began, and its own knights fought the royal house of the lake."
+
+  # B39: the puppets of the academy, not those of the manor.
+  [[entry.part]]
+  id      = "jointed_guards"
+  audience = ["kind:sorcery", "kind:learned", "home:liurnia", "home:raya_lucaria"]
+  topics  = ["marionette", "puppet soldier", "jointed puppet", "jointed soldier"]
+  text    = "The academy makes jointed puppets to fight for its sorcerers. They are falling to pieces, and a damaged one strikes at anything."

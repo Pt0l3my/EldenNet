@@ -7,6 +7,62 @@
 # shut for a stranger, and shown here as it stands when every memory term reads in its favour.
 
 == nerijus @ fresh
+known topic rumour s0 text lore.beasts.horrors.tree_serpents
+    Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
+    sores.
+known topic rumour s0 text lore.places.caelid.rot_country
+    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
+known topic rumour s0 text lore.places.caelid.rot_country#beasts
+    What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
+known topic rumour s0 text lore.places.caelid.rot_country#fire
+    Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
+known topic rumour s0 text lore.places.limgrave.roads#dragon
+    A dragon is said to hunt over Agheel Lake.
+known topic rumour s0 text lore.places.limgrave.castle
+    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
+known topic rumour s0 v0 lore.places.limgrave.castle#lord
+    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
+    him do not come down whole.
+known topic rumour s0 v0 lore.places.limgrave.castle#warden
+    A horned warden has long barred the bridge to Stormveil Castle against all comers.
+known topic rumour s0 text lore.places.roundtable.hold
+    The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
+known topic rumour s0 text lore.places.roundtable.hold#peace
+    No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
+known topic rumour s0 text lore.places.roundtable.hold#folk
+    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
+known topic rumour s0 text lore.places.stormhill.hill
+    North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
+known topic rumour s0 text lore.places.stormhill.hill#shack
+    The Stormhill Shack stands by the road a little way past the Stormgate, and travellers shelter there from the gale.
+known topic rumour s0 text lore.places.stormhill.hill#wolves
+    Wolves come down on the Stormhill road in packs when the wind is up.
+known topic rumour s0 text lore.places.stormhill.hill#giant
+    A troll keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
+known topic rumour s0 text lore.places.stormhill.hill#carriages
+    Great carriages are hauled along the Stormhill road by chained trolls, under guard.
+known topic rumour s0 text lore.places.stormhill.hill#warmaster
+    The Warmaster's Shack stands on Stormhill, east of the castle, and is known as a place to learn the arts of war.
+known topic rumour s0 text lore.places.stormhill.tower
+    The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken
+    in the middle.
+known topic rumour s0 text lore.places.stormhill.tower#reach
+    No one on the road can say how the Divine Tower is reached.
+known topic rumour s0 text lore.places.weeping_peninsula.headland
+    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
+    villages.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
+    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
+    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
+    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
+    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
+    On the cliffs at the north end of the Weeping Peninsula stands the Church of Pilgrimage, open to the rain.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
+    The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison.
 known topic fact s0 text lore.beasts.vermin.scarabs
     Beetles that roll a shining ball before them flee from travellers, and leave something of worth behind when caught.
 known topic fact s0 text lore.customs.burial.rites
@@ -16,6 +72,9 @@ known topic fact s0 text lore.customs.burial.rites#catacombs
     lie still.
 known topic fact s0 text lore.customs.burial.rites#unrest
     Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.burial.rites#watchdogs
+    The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
+    them.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#priests
@@ -46,6 +105,12 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic fact s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic fact s0 text lore.places.limgrave.roads
     One old road runs north from the coast, through the Stormgate, to Stormveil Castle on the cliffs.
 known topic fact s0 text lore.places.limgrave.roads#lie
@@ -165,68 +230,11 @@ known topic fact s0 text lore.things.wayside.updraughts
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
-known topic rumour s0 text lore.places.caelid.rot_country
-    East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
-known topic rumour s0 text lore.places.caelid.rot_country#beasts
-    What lives in Caelid is swollen and savage: the dogs, the crows, the things in the swamp.
-known topic rumour s0 text lore.places.caelid.rot_country#fire
-    Soldiers in red hold the roads of Caelid, and burn the rot back with fire.
-known topic rumour s0 text lore.places.limgrave.roads#dragon
-    A dragon is said to hunt over Agheel Lake.
-known topic rumour s0 text lore.places.limgrave.castle
-    Stormveil Castle stands on the storm-beaten cliffs north of the Stormgate, and the road runs up to its gate.
-known topic rumour s0 v0 lore.places.limgrave.castle#lord
-    The lord of Stormveil is of the old golden line, and is feared, not loved. It is said that those who go up to serve
-    him do not come down whole.
-known topic rumour s0 v0 lore.places.limgrave.castle#warden
-    A horned warden has long barred the bridge to Stormveil Castle against all comers.
-known topic rumour s0 text lore.places.roundtable.hold
-    The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
-known topic rumour s0 text lore.places.roundtable.hold#peace
-    No blood may be shed in the Roundtable Hold: rivals have long sat at one table there.
-known topic rumour s0 text lore.places.roundtable.hold#folk
-    Some at the Roundtable Hold guide, some trade or smith, and some have given up the road.
-known topic rumour s0 text lore.places.stormhill.hill
-    North of the Stormgate the road climbs through Stormhill, bare and windy, to Stormveil Castle on the cliffs.
-known topic rumour s0 text lore.places.stormhill.hill#shack
-    The Stormhill Shack stands by the road a little way past the Stormgate, and travellers shelter there from the gale.
-known topic rumour s0 text lore.places.stormhill.hill#wolves
-    Wolves come down on the Stormhill road in packs when the wind is up.
-known topic rumour s0 text lore.places.stormhill.hill#giant
-    A troll keeps watch above the Stormgate with the soldiers, and comes down on those who force it.
-known topic rumour s0 text lore.places.stormhill.hill#carriages
-    Great carriages are hauled along the Stormhill road by chained trolls, under guard.
-known topic rumour s0 text lore.places.stormhill.hill#warmaster
-    The Warmaster's Shack stands on Stormhill, east of the castle, and is known as a place to learn the arts of war.
-known topic rumour s0 text lore.places.stormhill.tower
-    The Divine Tower of Limgrave stands apart, east of Stormveil Castle, at the far end of a long bridge that is broken
-    in the middle.
-known topic rumour s0 text lore.places.stormhill.tower#reach
-    No one on the road can say how the Divine Tower is reached.
-known topic rumour s0 text lore.places.weeping_peninsula.headland
-    South of the long bridge lies the Weeping Peninsula, where it rains more days than not: a poor country of small
-    villages.
-known topic rumour s0 text lore.places.weeping_peninsula.headland#bridge
-    The long bridge is the only road onto the Weeping Peninsula, and soldiers have been seen holding it.
-known topic rumour s0 text lore.places.weeping_peninsula.headland#tomb
-    A great tomb of stone walks the peninsula on legs of its own, tolling a bell, and headless knights keep near it.
-known topic rumour s0 text lore.places.weeping_peninsula.headland#castle
-    Castle Morne stands at the far tip of the Weeping Peninsula, where the land ends.
-known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
-    The misbegotten servants of Castle Morne have risen against their masters, and hold it.
-known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
-    On the cliffs at the north end of the Weeping Peninsula stands the Church of Pilgrimage, open to the rain.
-known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
-    The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison.
 
 == nerijus @ after_godrick
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -275,17 +283,15 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ after_mohg
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.places.limgrave.east_woods#crater
-    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -338,17 +344,17 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ after_morgott
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.places.limgrave.east_woods#crater
-    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -401,17 +407,17 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ after_radahn
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.places.limgrave.east_woods#crater
-    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -464,15 +470,17 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ after_rykard
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -521,22 +529,16 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ ashen
 = as @ fresh
-- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.places.limgrave.east_woods#crater
-    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
-+ known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -589,15 +591,21 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ capital_reached
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -646,22 +654,16 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ erdtree_burned
 = as @ fresh
-- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.places.limgrave.east_woods#crater
-    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
-+ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
-    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
-+ known topic fact s2 text lore.powers.erdtree.tree#burning
-    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
+- known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -714,15 +716,21 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.places.limgrave.east_woods#crater
+    A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
++ known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
+    The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
++ known topic fact s2 text lore.powers.erdtree.tree#burning
+    The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ festival
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -773,6 +781,10 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.
 
 == nerijus @ lake_no_rune
 = as @ fresh
@@ -781,10 +793,6 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
 = as @ fresh
 - known topic rumour s0 v0 lore.places.limgrave.castle#lord
 - known topic rumour s0 v0 lore.places.limgrave.castle#warden
-+ known topic fact s1 text lore.places.limgrave.east_woods#well
-    An old well in the Mistwood goes down further than a well should.
-+ known topic fact s1 text lore.powers.spirits.ashes#tuner
-    A spirit tuner can strengthen such ashes. The craft is rare.
 + known topic rumour s1 text lore.peoples.recusants.hunters_of_kin
     Recusants are Tarnished who have turned on their own kind and hunt them, having sworn themselves to the Volcano
     Manor.
@@ -833,3 +841,7 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
 + known topic rumour s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic fact s1 text lore.places.limgrave.east_woods#well
+    An old well in the Mistwood goes down further than a well should.
++ known topic fact s1 text lore.powers.spirits.ashes#tuner
+    A spirit tuner can strengthen such ashes. The craft is rare.

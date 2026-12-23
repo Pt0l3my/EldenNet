@@ -9,6 +9,15 @@
 == devin @ fresh
 known topic fact s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
+known topic fact s0 text lore.beasts.horrors.basilisks
+    Basilisks live in deep, wet places: crawling things with great bulging eyes. Their dark breath kills whoever stays
+    in it.
+known topic fact s0 text lore.beasts.horrors.deathbirds
+    On some nights a Deathbird walks the lonely places, a huge, wasted bird with a long iron rod in its grip. By day it
+    is gone.
+known topic fact s0 text lore.beasts.horrors.tree_serpents
+    Tree spirits keep to old graves and to the roots of lesser Erdtrees. They are like great snakes of wood, covered in
+    sores.
 known topic fact s0 text lore.beasts.the_dead.risen
     In graveyards and catacombs the bones of the dead get up and fight, and get up again unless struck down as they
     stir.
@@ -23,6 +32,9 @@ known topic fact s0 text lore.customs.burial.rites#catacombs
     lie still.
 known topic fact s0 text lore.customs.burial.rites#unrest
     Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.burial.rites#watchdogs
+    The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
+    them.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#priests
@@ -72,6 +84,12 @@ known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic fact s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic fact s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -219,6 +237,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -320,6 +340,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -454,6 +476,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -581,6 +605,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -695,6 +721,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -810,6 +838,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -946,6 +976,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -1066,6 +1098,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -1193,6 +1227,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood
@@ -1287,6 +1323,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.things.keys_and_tokens.remembrances
     The greatest of the fallen leave behind a memory of themselves, and the finger reader of the Roundtable Hold can
     draw its power out.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#blood

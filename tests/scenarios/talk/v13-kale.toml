@@ -35,3 +35,61 @@ state = "open"
 npc_lines = 1
 failures = 0
 prompt_has = ["A Tree Sentinel"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v13_kale_start2"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is the great bird I saw at night?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["a Deathbird walks the lonely places"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v13_kale_start3"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What do you know of the Land of Reeds?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["far over the sea"]

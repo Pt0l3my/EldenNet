@@ -132,7 +132,7 @@ text    = "Liurnia's lake is shallow enough to wade or ride across almost anywhe
   # B28: a landmark.
   [[entry.part]]
   id      = "boilprawn"
-  topics  = ["prawn", "boilprawn", "shack in the lake"]
+  topics  = ["prawn", "boilprawn", "shack in the lake", "food"]
   lexicon = ["Boilprawn", "Shack"]
   text    = "The Boilprawn Shack stands out in the shallows in the south of Liurnia's lake, and is known for its prawns."
 

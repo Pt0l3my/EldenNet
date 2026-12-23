@@ -285,6 +285,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // B32, where the shardbearers are to be found, as the head of the Hold tells it.
     const bool b32 = e.id == "lore.figures.golden_lineage.shardbearers";
     // B38, the queen's house again: the second consort, whose name opens with the capital (level 2).
+    // B39, what walks by night: things neither beast nor man, and a land over the sea.
+    const bool b39 = in(".horrors.") || in(".homelands.") || e.id == "lore.peoples.soldiery.kaiden" ||
+                     e.id == "lore.peoples.soldiery.helmed";
     const bool b38 = e.id == "lore.figures.golden_lineage.radagon";
     const bool b30_court = e.id == "lore.figures.road.nepheli_court" || e.id == "lore.figures.road.kenneth" ||
                            e.id == "lore.figures.road.gostoc";
@@ -325,6 +328,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const char* sheet = a1    ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
+                        : b39 ? "B39-what-walks-by-night"
                         : b38 ? "B38-the-queens-house-again"
                         : b37 ? "B37-the-ground-they-stand-on"
                         : b32 ? "B32-the-shardbearers"
@@ -375,7 +379,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   }
   CHECK(ids == std::vector<std::string>{
                    "lore.beasts.bears.bears", "lore.beasts.birds.birds", "lore.beasts.dragons.dragons",
-                   "lore.beasts.grazers.herds", "lore.beasts.shore_and_marsh.shallows",
+                   "lore.beasts.grazers.herds", "lore.beasts.horrors.basilisks", "lore.beasts.horrors.deathbirds", "lore.beasts.horrors.iron_women", "lore.beasts.horrors.star_beasts", "lore.beasts.horrors.stone_gargoyles", "lore.beasts.horrors.tree_serpents", "lore.beasts.horrors.worm_faces", "lore.beasts.shore_and_marsh.shallows",
                    "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
                    "lore.beasts.vermin.scarabs",
                    "lore.beasts.wolves_and_hounds.wolves", "lore.customs.burial.rites",
@@ -407,12 +411,14 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.ancients.night_folk",
                    "lore.peoples.clergy.fire_monks", "lore.peoples.clergy.perfumers", "lore.peoples.clergy.godskins",
                    "lore.peoples.commoners.folk", "lore.peoples.demi_humans.packs", "lore.peoples.giants.trolls",
+                   "lore.peoples.homelands.land_of_reeds",
                    "lore.peoples.invaders.bloody_fingers", "lore.peoples.jars.living_jars",
                    "lore.peoples.merchants.road_traders",
                    "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering",
                    "lore.peoples.nobles.hoslow",
                    "lore.peoples.omens.horned",
                    "lore.peoples.recusants.hunters_of_kin", "lore.peoples.soldiery.hosts",
+                   "lore.peoples.soldiery.kaiden", "lore.peoples.soldiery.helmed",
                    "lore.peoples.sorcerers.academy_folk", "lore.places.altus.plateau",
                    "lore.places.altus.shaded_castle",
                    "lore.places.caelid.rot_country", "lore.places.caelid.swamp", "lore.places.caelid.sellia",

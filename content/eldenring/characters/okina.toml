@@ -90,6 +90,10 @@ to     = "lore.peoples.invaders.bloody_fingers"
 when   = ["false"]
 inside = true
 
+# His own homeland, which he knows and has not only heard of (B39).
+[[belongs.tie]]
+to = "lore.peoples.homelands.land_of_reeds"
+
 # The festival is told to them by their own lines while it is on.
 [[belongs.tie]]
 to     = "lore.places.caelid.redmane_castle#festival"

@@ -68,6 +68,12 @@ known topic fact s0 text lore.peoples.soldiery.hosts
     Each lord's soldiers still wear his colours and hold his ground, long after the war that set them there.
 known topic fact s0 text lore.peoples.soldiery.hosts#masterless
     Knights who lost their lords wander as swords for hire, or keep forgotten forts as their own.
+known topic fact s0 text lore.peoples.soldiery.kaiden
+    The Kaiden are horsemen from the cold north who fight for pay, with long curved blades made to bring down other
+    riders.
+known topic fact s0 text lore.peoples.soldiery.helmed
+    There are huge madmen who go about with the whole head locked in a great round helm. They are quiet enough until a
+    fight is near.
 known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
     The Erdtree, the great golden tree, stands whole over the far capital and can be seen from nearly every road.
 known topic fact s0 text lore.powers.erdtree.tree#faith
@@ -114,6 +120,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == godfrey @ after_godrick
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic fact s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
@@ -148,6 +157,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic fact s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
@@ -174,6 +185,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == godfrey @ after_mohg
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic fact s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
@@ -225,6 +239,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.powers.dragons.ancient#cult
     After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
     shape taught them as a priestess.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
@@ -264,6 +280,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == godfrey @ after_morgott
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic fact s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
@@ -315,6 +334,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.powers.dragons.ancient#cult
     After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
     shape taught them as a priestess.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
@@ -354,6 +375,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == godfrey @ after_radahn
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic fact s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
@@ -388,6 +412,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic fact s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -421,6 +447,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == godfrey @ after_rykard
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic fact s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
@@ -455,6 +484,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic fact s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
@@ -484,6 +515,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == godfrey @ ashen
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic fact s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
@@ -541,6 +575,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
@@ -580,6 +616,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == godfrey @ capital_reached
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic fact s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
@@ -631,6 +670,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s2 text lore.powers.dragons.ancient#cult
     After the war with the dragons the capital's knights took up the ancient dragons' lightning, and a dragon in human
     shape taught them as a priestess.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
@@ -663,6 +704,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == godfrey @ erdtree_burned
 = as @ fresh
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic fact s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
@@ -718,6 +762,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
@@ -757,6 +803,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == godfrey @ festival
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic fact s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
@@ -791,6 +840,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic fact s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
@@ -822,6 +873,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == godfrey @ two_runes
 = as @ fresh
++ known topic fact s1 text lore.beasts.horrors.stone_gargoyles
+    Gargoyles stand about the royal capital, huge things of stone that wake and fight. Many have been broken and patched
+    together again.
 + known topic fact s1 text lore.peoples.clergy.perfumers
     Perfumers carry cases of bottles, and what they scatter from them burns or poisons. They are met on the Altus
     Plateau and about the capital.
@@ -856,6 +910,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A great dead dragon, grey as stone, lies across Leyndell's roofs.
 + known topic fact s1 text lore.places.leyndell.capital#towers
     Two Divine Towers stand outside Leyndell, one to the west of its walls and one far to the east.
++ known topic rumour s1 text lore.beasts.horrors.worm_faces
+    On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general

@@ -106,6 +106,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == tanith @ after_godrick
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -118,6 +121,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == tanith @ after_mohg
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -137,6 +143,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == tanith @ after_morgott
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -156,6 +165,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == tanith @ after_radahn
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -175,6 +187,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Nothing will move you from him.
 + news - fact s2 text manor_lord_own
     Inside the burning mountain, the one the manor served has been slain.
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic fact s2 text lore.figures.manor.rya
@@ -195,6 +210,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     deals out, and raised the house against it, heresy or no.
 + news - fact s2 text manor_lord_own
     Inside the burning mountain, the one the manor served has been slain.
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
     Godrick came far down the golden line, no child of Marika's own, and was held the least of the demigods.
 + known topic fact s2 text lore.figures.manor.rya
@@ -214,6 +232,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == tanith @ capital_reached
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -229,6 +250,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -250,6 +274,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == tanith @ festival
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
@@ -265,6 +292,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 == tanith @ two_runes
 = as @ fresh
 - known topic fact s0 v0 lore.figures.golden_lineage.godrick#lord
++ known topic fact s1 text lore.beasts.horrors.iron_women
+    Great hollow women of iron roll through some halls on wheels, with blades at the ends of their arms. They can shut a
+    man up inside them.
 + known topic rumour s1 v1 lore.figures.golden_lineage.godrick#lord
     Godrick, the demigod who was lord of Stormveil Castle, is dead.
 + known topic fact s1 text lore.figures.golden_lineage.godrick#blood
