@@ -239,11 +239,11 @@ known topic rumour s0 text lore.places.limgrave.church#fire
 known topic rumour s0 text lore.places.limgrave.river
     A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic rumour s0 text lore.places.limgrave.river#waylaid
-    Travellers have been waylaid in a cave on the river, and come out the lighter for it.
+    Travellers have been waylaid in Murkwater Cave, on the river, and come out the lighter for it.
 known topic rumour s0 text lore.places.limgrave.shore
     West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
 known topic rumour s0 text lore.places.limgrave.shore#dens
-    Demi-humans den in the shore caves and come up towards the road at dusk.
+    Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk.
 known topic rumour s0 text lore.places.limgrave.summonwater
     Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there.
 known topic rumour s0 text lore.places.limgrave.summonwater#boatman
@@ -255,6 +255,16 @@ known topic rumour s0 text lore.places.limgrave.burnt_ruins
 known topic rumour s0 text lore.places.limgrave.third_church
     The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
     in it.
+known topic rumour s0 text lore.places.limgrave.sentinel_road
+    A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and is no
+    friend to Tarnished.
+known topic rumour s0 text lore.places.limgrave.sentinel_road#first_step
+    At the First Step, a little south of the Church of Elleh, Tarnished come up out of an old graveyard and into
+    Limgrave.
+known topic rumour s0 text lore.places.limgrave.waypoint_ruins
+    The Waypoint Ruins lie east of Agheel Lake: broken houses, with great poison flowers grown up among them.
+known topic rumour s0 text lore.places.limgrave.south_gaol
+    The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave.
 known topic rumour s0 text lore.places.liurnia.lake_country
     North beyond Stormveil Castle lies Liurnia, a drowned lake country of mist and fallen towers.
 known topic rumour s0 text lore.places.liurnia.lake_country#academy
@@ -292,6 +302,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 known topic rumour s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
+known topic rumour s0 text lore.things.wayside.golems
+    Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
+    stranger comes close.
 
 == roderika @ after_godrick
 = as @ fresh

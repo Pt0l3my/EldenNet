@@ -227,6 +227,9 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -471,6 +474,9 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -510,6 +516,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Far down the Ainsel lies a red lake that rots whatever stands in it.
 + known topic rumour s2 text lore.places.underground.rivers#second_city
     A second old city stands on the main reach of the Ainsel, above the red lake.
++ known topic rumour s2 text lore.places.underground.rivers#aqueduct
+    The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
@@ -754,6 +762,9 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1015,6 +1026,9 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1259,6 +1273,9 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1552,6 +1569,9 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1606,6 +1626,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Far down the Ainsel lies a red lake that rots whatever stands in it.
 + known topic rumour s2 text lore.places.underground.rivers#second_city
     A second old city stands on the main reach of the Ainsel, above the red lake.
++ known topic rumour s2 text lore.places.underground.rivers#aqueduct
+    The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
@@ -1844,6 +1866,9 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -2134,6 +2159,9 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -2188,6 +2216,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Far down the Ainsel lies a red lake that rots whatever stands in it.
 + known topic rumour s2 text lore.places.underground.rivers#second_city
     A second old city stands on the main reach of the Ainsel, above the red lake.
++ known topic rumour s2 text lore.places.underground.rivers#aqueduct
+    The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
@@ -2397,6 +2427,9 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -2529,6 +2562,9 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -2652,6 +2688,9 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic rumour s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.

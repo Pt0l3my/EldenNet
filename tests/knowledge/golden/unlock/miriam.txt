@@ -158,6 +158,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -260,6 +263,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -376,6 +382,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -483,6 +492,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -587,6 +599,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -695,6 +710,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -815,6 +833,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -920,6 +941,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1040,6 +1064,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1135,6 +1162,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.
@@ -1208,6 +1238,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.places.liurnia.highways#study_hall
     The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine
     Tower of Liurnia.
++ known topic fact s1 text lore.places.liurnia.highways#wayside_church
+    Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers
+    camped near it.
 + known topic fact s1 text lore.places.liurnia.church_of_vows
     The Church of Vows stands on the heights east of Liurnia's lake, and its pastor gives absolution to one who has
     wronged another.

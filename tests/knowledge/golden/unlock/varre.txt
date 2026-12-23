@@ -118,11 +118,11 @@ known topic fact s0 text lore.places.limgrave.church#fire
 known topic fact s0 text lore.places.limgrave.river
     A shallow river runs out of Agheel Lake in a gorge, between rock walls with caves in them.
 known topic fact s0 text lore.places.limgrave.river#waylaid
-    Travellers have been waylaid in a cave on the river, and come out the lighter for it.
+    Travellers have been waylaid in Murkwater Cave, on the river, and come out the lighter for it.
 known topic fact s0 text lore.places.limgrave.shore
     West of the road the land ends in cliffs, with a wet shore below them and caves that the tide reaches.
 known topic fact s0 text lore.places.limgrave.shore#dens
-    Demi-humans den in the shore caves and come up towards the road at dusk.
+    Demi-humans den in the Coastal Cave, down on the shore, and come up towards the road at dusk.
 known topic fact s0 text lore.places.limgrave.summonwater
     Summonwater Village, in the north-east of Limgrave, lies in ruins under shallow water, and the dead rise there.
 known topic fact s0 text lore.places.limgrave.summonwater#boatman
@@ -134,6 +134,16 @@ known topic fact s0 text lore.places.limgrave.burnt_ruins
 known topic fact s0 text lore.places.limgrave.third_church
     The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
     in it.
+known topic fact s0 text lore.places.limgrave.sentinel_road
+    A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and is no
+    friend to Tarnished.
+known topic fact s0 text lore.places.limgrave.sentinel_road#first_step
+    At the First Step, a little south of the Church of Elleh, Tarnished come up out of an old graveyard and into
+    Limgrave.
+known topic fact s0 text lore.places.limgrave.waypoint_ruins
+    The Waypoint Ruins lie east of Agheel Lake: broken houses, with great poison flowers grown up among them.
+known topic fact s0 text lore.places.limgrave.south_gaol
+    The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave.
 known topic fact s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -302,6 +312,8 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
     The misbegotten servants of Castle Morne have risen against their masters, and hold it.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     On the cliffs at the north end of the Weeping Peninsula stands the Church of Pilgrimage, open to the rain.
+known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
+    The Witchbane Ruins lie overgrown in the west of the Weeping Peninsula, with poisonous pools among the stones.
 known topic rumour s0 text lore.powers.moon_and_stars.stars
     Sorcerers watch the stars, and hold that what is to come can be read there.
 known topic rumour s0 text lore.powers.rot.scarlet_rot
@@ -314,6 +326,9 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Lucaria.
 known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+known topic rumour s0 text lore.things.wayside.golems
+    Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
+    stranger comes close.
 
 == varre @ after_godrick
 = as @ fresh
@@ -437,12 +452,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.leyndell.capital
@@ -658,6 +678,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -666,6 +689,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s2 text lore.places.depths.roots
@@ -720,6 +745,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Far down the Ainsel lies a red lake that rots whatever stands in it.
 + known topic rumour s2 text lore.places.underground.rivers#second_city
     A second old city stands on the main reach of the Ainsel, above the red lake.
++ known topic rumour s2 text lore.places.underground.rivers#aqueduct
+    The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below.
 + known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -941,6 +968,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -949,6 +979,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -1198,6 +1230,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -1206,6 +1241,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.leyndell.capital
@@ -1427,12 +1464,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s2 text lore.places.gelmir.mountain#war
@@ -1691,6 +1733,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -1699,6 +1744,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s2 text lore.places.depths.roots
@@ -1780,6 +1827,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Far down the Ainsel lies a red lake that rots whatever stands in it.
 + known topic rumour s2 text lore.places.underground.rivers#second_city
     A second old city stands on the main reach of the Ainsel, above the red lake.
++ known topic rumour s2 text lore.places.underground.rivers#aqueduct
+    The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below.
 + known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -1991,12 +2040,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.leyndell.capital
@@ -2269,6 +2323,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -2277,6 +2334,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v1 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s2 text lore.places.depths.roots
@@ -2346,6 +2405,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Far down the Ainsel lies a red lake that rots whatever stands in it.
 + known topic rumour s2 text lore.places.underground.rivers#second_city
     A second old city stands on the main reach of the Ainsel, above the red lake.
++ known topic rumour s2 text lore.places.underground.rivers#aqueduct
+    The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below.
 + known topic rumour s1 text lore.places.weeping_peninsula.headland#ailing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
@@ -2552,6 +2613,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
@@ -2560,6 +2624,8 @@ known topic rumour s0 text lore.powers.spirits.ashes
     his battle there.
 + known topic rumour s2 v0 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.leyndell.capital
@@ -2744,12 +2810,17 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The Smoldering Church stands in the north-west of Caelid, close to the border of Limgrave.
 + known topic rumour s1 text lore.places.caelid.highway#fort
     Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it.
++ known topic rumour s1 text lore.places.caelid.highway#tunnel
+    The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens
+    only from within.
 + known topic rumour s1 text lore.places.caelid.redmane_castle
     Redmane Castle stands at the south-east end of Caelid, beyond the Impassable Greatbridge, and the soldiers in red
     hold it.
 + known topic rumour s1 text lore.places.caelid.redmane_castle#host
     The soldiers in red are the Redmanes, the general Radahn's own host, and they have held Caelid against the rot since
     his battle there.
++ known topic rumour s1 text lore.places.caelid.redmane_castle#dunes
+    Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought.
 + known topic rumour s1 text lore.places.caelid.cathedral
     The Cathedral of Dragon Communion stands in ruins on Caelid's south coast.
 + known topic rumour s1 text lore.places.leyndell.capital

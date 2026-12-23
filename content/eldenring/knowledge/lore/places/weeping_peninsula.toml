@@ -55,3 +55,10 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   topics  = ["ailing village", "sick village", "mad villagers"]
   lexicon = ["Ailing", "Village"]
   text    = "North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes."
+
+  # B37: the ruins in the west; what lies under them is not said.
+  [[entry.part]]
+  id      = "witchbane"
+  topics  = ["witchbane ruins", "witchbane"]
+  lexicon = ["Witchbane", "Ruins"]
+  text    = "The Witchbane Ruins lie overgrown in the west of the Weeping Peninsula, with poisonous pools among the stones."

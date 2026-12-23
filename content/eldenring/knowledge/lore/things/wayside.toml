@@ -89,3 +89,25 @@ content = "base"
 drafted = "assisted"
 review  = "B14-arts-and-signs"
 text    = "Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff."
+
+# B37: the stone men by the road; who made them is not said.
+[[entry]]
+id      = "lore.things.wayside.golems"
+audience = ["kind:traveller", "kind:tarnished", "kind:soldier", "kind:warrior", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["golem", "golems", "stone giant", "stone man", "men of stone"]
+src     = ["lore-note:things.wayside.golems"]
+lexicon = ["Golems"]
+content = "base"
+drafted = "assisted"
+review  = "B37-the-ground-they-stand-on"
+text    = "Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a stranger comes close."
+
+  # B37: the one at the headland's castle.
+  [[entry.part]]
+  id      = "archer"
+  audience = ["home:weeping_peninsula"]
+  topics  = ["golem with a bow", "archer at the gate", "great arrows"]
+  lexicon = ["Castle", "Morne"]
+  text    = "A golem with a great bow has long watched Castle Morne's gate, and shoots at whoever comes up the road."

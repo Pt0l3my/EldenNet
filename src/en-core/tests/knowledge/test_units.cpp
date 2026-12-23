@@ -269,6 +269,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.places.limgrave.burnt_ruins" ||
                      e.id == "lore.places.limgrave.third_church" ||
                      e.id == "lore.places.liurnia.frenzy_tower";
+    // B37, the ground they stand on: four new entries, and parts on older ones.
+    const bool b37 = e.id == "lore.places.limgrave.waypoint_ruins" ||
+                     e.id == "lore.places.limgrave.sentinel_road" ||
+                     e.id == "lore.places.limgrave.south_gaol" || e.id == "lore.things.wayside.golems";
     // B29, the people beside them: what those who share a roof can say of one another, twenty new entries. The
     // Hold's are level 1 with parts of level 2; the manor's and the royal house's have nothing to say below level 2.
     const bool b29_hold = in(".the_hold.");
@@ -319,6 +323,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const char* sheet = a1    ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
+                        : b37 ? "B37-the-ground-they-stand-on"
                         : b32 ? "B32-the-shardbearers"
                         : b31 ? "B31-the-names-they-say"
                         : b30 ? "B30-people-met-on-the-road"
@@ -424,6 +429,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.limgrave.fort_haight",
                    "lore.places.limgrave.burnt_ruins",
                    "lore.places.limgrave.third_church",
+                   "lore.places.limgrave.sentinel_road",
+                   "lore.places.limgrave.waypoint_ruins",
+                   "lore.places.limgrave.south_gaol",
                    "lore.places.liurnia.lake_country", "lore.places.liurnia.manor", "lore.places.liurnia.lift",
                    "lore.places.liurnia.shallows", "lore.places.liurnia.highways",
                    "lore.places.liurnia.church_of_vows", "lore.places.liurnia.albinauric_village",
@@ -453,7 +461,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.things.keys_and_tokens.remembrances",
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
-                   "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts"});
+                   "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts",
+                   "lore.things.wayside.golems"});
   // Forty-three files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
   // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch

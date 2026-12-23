@@ -59,6 +59,15 @@ text    = "Two rivers, the Siofra and the Ainsel, run deep under the land, and o
   topics  = ["nokstella", "second city", "city on the ainsel"]
   text    = "A second old city stands on the main reach of the Ainsel, above the red lake."
 
+  # B37: the waterfall under the earth. Level 2, as the city is.
+  [[entry.part]]
+  id      = "aqueduct"
+  when    = ["runes >= 2 && reached('underground')"]
+  spoiler = 2
+  topics  = ["siofra aqueduct", "aqueduct", "waterfall"]
+  lexicon = ["Aqueduct", "Nokron"]
+  text    = "The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below."
+
 # B25: the palace by the lake of blood (O207: its lord fallen, which is its own event seen; the underground reached
 # would open it at the first well). Level 3: it bears no name, since the palace's name holds its lord's. Hearsay to
 # hunters only.

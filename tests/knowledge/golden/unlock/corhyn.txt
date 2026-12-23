@@ -177,6 +177,9 @@ known topic fact s0 text lore.things.wayside.walking_tombs
     Great stone tombs walk the land on legs of their own, tolling a bell as they go.
 known topic fact s0 text lore.things.wayside.updraughts
     Here and there a wind rises out of the ground, strong enough to carry a steed and its rider up a cliff.
+known topic fact s0 text lore.things.wayside.golems
+    Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
+    stranger comes close.
 
 == corhyn @ after_godrick
 = as @ fresh
@@ -519,6 +522,8 @@ known topic fact s0 text lore.things.wayside.updraughts
     Far down the Ainsel lies a red lake that rots whatever stands in it.
 + known topic rumour s2 text lore.places.underground.rivers#second_city
     A second old city stands on the main reach of the Ainsel, above the red lake.
++ known topic rumour s2 text lore.places.underground.rivers#aqueduct
+    The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
@@ -1593,6 +1598,8 @@ known topic fact s0 text lore.things.wayside.updraughts
     Far down the Ainsel lies a red lake that rots whatever stands in it.
 + known topic rumour s2 text lore.places.underground.rivers#second_city
     A second old city stands on the main reach of the Ainsel, above the red lake.
++ known topic rumour s2 text lore.places.underground.rivers#aqueduct
+    The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.
@@ -2166,6 +2173,8 @@ known topic fact s0 text lore.things.wayside.updraughts
     Far down the Ainsel lies a red lake that rots whatever stands in it.
 + known topic rumour s2 text lore.places.underground.rivers#second_city
     A second old city stands on the main reach of the Ainsel, above the red lake.
++ known topic rumour s2 text lore.places.underground.rivers#aqueduct
+    The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below.
 + known topic rumour s2 text lore.powers.blood.mother
     The power over blood of those sworn to the lord of blood comes from the Formless Mother, a god said to favour those
     who wound her.

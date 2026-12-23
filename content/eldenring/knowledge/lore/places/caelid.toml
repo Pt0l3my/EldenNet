@@ -97,6 +97,13 @@ text    = "A highway runs east through the south of Caelid, along the southern e
   lexicon = ["Fort", "Gael", "Redmanes", "Limgrave"]
   text    = "Fort Gael stands in the west of Caelid, by the border of Limgrave, and the Redmanes hold it."
 
+  # B37: the mine at the border.
+  [[entry.part]]
+  id      = "tunnel"
+  topics  = ["gael tunnel", "old mine", "mine on the border"]
+  lexicon = ["Gael", "Tunnel"]
+  text    = "The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens only from within."
+
 [[entry]]
 id      = "lore.places.caelid.redmane_castle"
 subjects = ["boss:radahn", "w:general_fallen"]
@@ -131,6 +138,13 @@ text    = "Redmane Castle stands at the south-east end of Caelid, beyond the Imp
     [[entry.part.version]]
     when    = ["world('general_fallen')"]
     text    = "A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death."
+
+  # B37: the ground below the castle. Who wanders there is not said (level 2).
+  [[entry.part]]
+  id      = "dunes"
+  topics  = ["wailing dunes", "dunes", "old battlefield"]
+  lexicon = ["Wailing", "Dunes", "Radahn", "Malenia"]
+  text    = "Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought."
 
 [[entry]]
 id      = "lore.places.caelid.cathedral"

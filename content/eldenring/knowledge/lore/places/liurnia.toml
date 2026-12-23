@@ -171,6 +171,13 @@ text    = "A highway follows the east shore of Liurnia's lake north from the cli
   lexicon = ["Carian", "Study", "Hall", "Divine", "Tower"]
   text    = "The Carian Study Hall stands on the heights east of Liurnia's lake. Beyond it, over a long bridge, rises the Divine Tower of Liurnia."
 
+  # B37: a landmark.
+  [[entry.part]]
+  id      = "wayside_church"
+  topics  = ["bellum church", "church by the highway"]
+  lexicon = ["Bellum", "Church", "Highway"]
+  text    = "Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers camped near it."
+
 [[entry]]
 id      = "lore.places.liurnia.church_of_vows"
 when    = ["runes >= 1", "region('liurnia')"]
