@@ -768,3 +768,29 @@ en-0058; DataPiler S114
 - **One end of the reader's process with the code 1 in place of 3,** once, under Wine, in a run of its test. The child gives 1
   only after it has said why, and it had said nothing; 2,819 more starts of the same case under Wine and 2,052 on Linux all
   gave 3. LIKELY it was Wine's own. The test now prints what came with such an end.
+
+### y1.46 A turned piece goes with the clock; seven castles have floors; the relief gets a height everywhere
+
+`2026-12-23` · FACT (what the third run showed), LIKELY (the filled gaps and the sea's slopes on the real files, until the
+next run) · `#devkit` `#map` `#graceui` `#datapiler` · refs: WHY§92, WHY§94, y1.45; 0013§14; en-0059; DataPiler S114, S115;
+Engine's K466
+
+- **A turn about the vertical goes with the clock, seen from above** (x' = x·cos + z·sin, z' = z·cos − x·sin). en-0059 asked
+  the characters of the six maps that have turned pieces: 183 stand on the floors turned so and 5 on the others, and the one
+  map that said otherwise has a single such piece and one character. That closes what WHY§92 left open. It is a rule now
+  and the asking is gone.
+- **Two castles of y1.45 have a floor after all,** `m21_00` and `m21_01`: it is made of turned pieces, which the second run
+  left out. So my LIKELY that they are built of assets was wrong for these two. Four stay without: `m18_00`, `m20_00` and
+  `m28_00`, asked again, and `m20_01`, which wasn't.
+- **A check by touch can be held up by rubbish.** A square of sea of some 1.5 km² on the expansion had passed for ground,
+  because a speck of some metres touched it. With the specks left out it went by itself.
+- **Marks of up to 60 m were left at the very middle of tiles without land,** about ten on the base map. They are the
+  squares' own models of more than 32 m, so width alone doesn't find them; that they touch nothing, are small and lie at a
+  tile's middle does.
+- **A relief shows what a height map hides.** Tried on the owner's pictures before it was written: a gap left as a hole, and
+  the sea ending at a tile's edge, are straight black lines in the light. A fill that is even over the whole sheet has no
+  lines, and the sea has to give way for a kilometre; cutting it off there and filling moves the line, and blending two
+  heights by the distance leaves creases. What works is one pull that fades with the distance, in the same reckoning that
+  fills the gaps.
+- **A sample with a height no longer means that ground was read there.** So whose ground it is goes beside the heights, and
+  what asks whether a character stands on the ground goes by that.
