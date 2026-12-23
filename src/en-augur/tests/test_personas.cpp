@@ -196,6 +196,33 @@ TEST_CASE("personas: a death is witnessed within 30 m, the dead persona never pe
   CHECK(audience_of(died[0]) == std::vector<std::pair<std::uint32_t, How>>{{1, How::Witnessed}});
 }
 
+TEST_CASE("personas: whose hand a death was at is the death's own mark, not the last blow's") {
+  // Of a persona (PersonaDied) and of a soldier a persona saw fall (KilledNear): struck last by `hit`, felled by `by`.
+  const auto by_player = [](std::uint32_t hit, std::uint32_t by) {
+    Rig rig;
+    rig.ctx.persona(kKale, 0);
+    rig.ctx.persona(kKeeper, 1);
+    auto kale = chr(kKale, {3, 0, 0}, 1);
+    auto soldier = chr(kSoldier, {4, 0, 0}, 6);
+    const auto keeper = chr(kKeeper, {3, 5, 0}, 1);
+    Mono t = 0;
+    for (; t <= 1000; t += 250) rig.step(with(t, {kale, soldier, keeper}));
+    for (proto::Chr* c : {&kale, &soldier}) {
+      c->dead = true;
+      c->hp = {0, 1000};
+      c->last_hit_by = ChrHandle{hit};
+      c->felled_by = ChrHandle{by};
+    }
+    rig.step(with(t, {kale, soldier, keeper}));
+    const auto died = rig.of<PersonaDied>();
+    REQUIRE(died.size() == 1);
+    CHECK(rig.of<KilledNear>().size() == (std::get<PersonaDied>(died[0].kind).by_player ? 1 : 0));
+    return std::get<PersonaDied>(died[0].kind).by_player;
+  };
+  CHECK(by_player(kKeeper, test::kPlayer));
+  CHECK_FALSE(by_player(test::kPlayer, kKeeper));
+}
+
 TEST_CASE("personas: a phantom of one called to a fight falls: no death of theirs, and no place they were last seen") {
   const auto run = [](std::uint8_t kind) {
     Rig rig;

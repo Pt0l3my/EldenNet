@@ -87,6 +87,11 @@ TEST_CASE("seen_event: the actors, a persona by its id, a card by its own words,
   CHECK(hit->who == SeenActor{SeenActor::Kind::Tarnished, "", ""});
   CHECK(hit->other == SeenActor{SeenActor::Kind::Other, "", "Marsh guard"});
   CHECK(hit->hard);
+  CHECK_FALSE(hit->unseen);
+  s.att.reset();
+  CHECK_FALSE(seen_event(event(s, true, augur::Class::K), rig.cast(), c)->unseen);  // not known who
+  s.unseen = true;
+  CHECK(seen_event(event(s, true, augur::Class::K), rig.cast(), c)->unseen);
 
   augur::Engaged g{persona(wren), augur::ActorRef::mute(proto::ChrHandle{0x900}), {}, 0};
   const auto fight = seen_event(event(g, true, augur::Class::K), rig.cast(), c);

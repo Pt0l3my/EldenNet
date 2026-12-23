@@ -331,7 +331,10 @@ TEST_CASE("memory pages: the event cards' words, their bounds, and the open jour
     return e;
   };
   proto::SeenEvent e = ev(SeenKind::Struck, me);
+  CHECK(told(e) == "You: Were hurt");  // no one named: not known, or no one at all
+  e.unseen = true;
   CHECK(told(e) == "Something unseen: Struck you");
+  e.unseen = false;
   e.hard = true;
   e.other = keeper;
   CHECK(told(e) == "Oswin the Lamplighter: Struck you hard");

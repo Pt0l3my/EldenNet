@@ -106,6 +106,8 @@ std::pair<std::string, std::string> seen_words(const proto::SeenEvent& e, const 
   switch (e.kind) {
     case Kind::Struck:
       if (e.who.kind == Actor::Tarnished) {
+        // Who struck is told only where it was read: a build may not say, and a fall has no one behind it.
+        if (e.other.kind == Actor::None && !e.unseen) return {who, e.hard ? "Were hurt badly" : "Were hurt"};
         return {e.other.kind == Actor::None ? "Something unseen" : seen_name(e.other, journey),
                 e.hard ? "Struck you hard" : "Struck you"};
       }
