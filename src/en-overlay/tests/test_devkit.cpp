@@ -349,7 +349,8 @@ TEST_CASE("devkit: the pages are off game's alone, on this PC, behind Developer 
       std::string text;
       for (const json& s : sections) {
         for (const json& b : s["blocks"]) {
-          if (b["component"] == "statement") text += (text.empty() ? "" : " ") + b["props"]["text"].get<std::string>();
+          if (b.value("component", "") != "statement") continue;
+          text += (text.empty() ? "" : " ") + b["props"]["text"].get<std::string>();
         }
       }
       CHECK(text == safe_use);
