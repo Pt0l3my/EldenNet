@@ -1142,3 +1142,12 @@ of stages back, LIKELY just before. So each is on only while someone stands ther
 - **`ranni.bell_given`** (1042369411) is set by event 1042360711 on m60_42_36 and taken back by 3759, the event of Ranni's own
   block. It can't tell later that the bell was given.
 - **`ranni.in_service`** (1034509416) is set by event 1034500733 on m60_34_50, and no script takes it back.
+
+### y1.63 An item without a number is found by its name's words, not by guessing numbers
+
+`2026-12-23` · METHOD · `#datapiler` `#quests` · refs: y1.62; DP47, DP49; 0013§15.10; B59
+
+Lore named 20 more steps that come with an item. With the nine left from en-0072 and two gestures that makes 31 items, and only
+eight flags to ask about. Within DP47 the others could only be guessed at, number by number. That would have shared rows that no
+step needs, and a miss would have meant nothing. The owner allowed a question of words alone instead (DP49). Not found then means
+that no lot has such an item, as far as the item's kind has names that DataPiler could check.

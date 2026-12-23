@@ -869,3 +869,14 @@ both checks.
   the job's own words.
 - **Two jobs,** so that one can't cost the other its result: en-0071 looks for the 49 flags in the event scripts, and en-0072
   asks about the 38 flags of Lore's rows and about 20 item numbers, one of them LIKELY the medallion's.
+
+### 15.10 The run, and an item found by its name's words (DataPiler 0.2.63 and 0.2.64, DP49)
+
+en-0071 took 47 seconds and en-0072 took 46 (game 2.7.2.0). The scripts were understood as in 15.7. Nine of the 21 item numbers
+hold and twelve don't. All 24 stage numbers are taken back as a whole range by the event of their block. The log's y1.62 has the
+tables.
+
+For the items that are still missing nobody has a number, and 20 more steps wait for one. On 2026-12-23 the owner allowed a
+question of words alone (DP49): DataPiler tells the lots of the items whose names hold them, or none when more than four items do.
+The reader doesn't change for it. en-0073 asks for the items in the lots that are handed over or picked up, and first about eight
+flags that are leads; en-0074 asks for them among what is dropped.
