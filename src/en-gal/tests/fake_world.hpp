@@ -24,6 +24,9 @@ struct WorldOptions {
   bool far_roster = false;  // the roster is a large object with its fields 0x10000 bytes in (the layout's far fields)
   bool clock_bits = false;  // the clock is one 64-bit word: the hour 5 bits from bit 34, the minute 6 from bit 39
   bool strikers = true;     // the layout has a place for last_hit_by
+  bool role = true, my_world = true, lobby = true;  // and for the three that say whether play is solo (O230)
+  bool place_id = true;     // and for the area's own number of the place's name
+  bool place_rows = false;  // and for the two tables of places, which the param store then holds beside the other
   std::uint32_t param_rows = 3;  // the rows of the one it holds, and the layout's word of them
   std::uint32_t text_groups = 1;  // the groups of text table 5 (two ids each, from 7001 on, ten apart)
 };
@@ -71,6 +74,18 @@ class FakeWorld {
   std::uint64_t near = 0;      // the near list's array
   // Another copy of the param table's block, its header, references and rows all as they should be.
   std::uint64_t make_params(std::uint32_t rows);
+  // A table of places' block, and its place in the store's list: entry 5 the points, entry 6 the graces.
+  struct Spot {
+    std::uint32_t flag = 0;
+    std::uint32_t map = 0;  // as the character has it
+    std::array<float, 3> pos{};
+    std::int32_t name = 0;
+    std::int32_t area = 0;  // a grace's
+  };
+  std::uint64_t make_spots(std::span<const Spot> rows, std::string_view name);
+  void put_table(std::uint32_t entry, std::uint64_t block);
+  // Where the player stands in the map, with [place_rows].
+  void stand(std::uint32_t map, const std::array<float, 3>& pos);
 
   std::uint64_t vault = 0, param_holder = 0, param_block = 0;  // the param store, the second word on, the one block
   std::uint64_t text_list = 0, text_block = 0;  // what the text store's word leads to; and text table 5

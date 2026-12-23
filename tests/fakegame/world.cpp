@@ -287,7 +287,7 @@ FG::PhraseTable* make_phrase_table(std::span<const std::pair<std::int32_t, std::
   const std::size_t entries_at = sizeof(FG::PhraseTable) + sizeof(FG::PhraseGroup) * groups.size();
   const std::size_t size = entries_at + 8 * std::size_t{ids} + strings;
   auto* base = static_cast<std::byte*>(alloc_block(size));
-  auto** entries = reinterpret_cast<const char16_t**>(base + entries_at);
+  auto* entries = reinterpret_cast<std::uint64_t*>(base + entries_at);
   auto* table = new (base) FG::PhraseTable{
       0, static_cast<std::uint32_t>(size), 0, static_cast<std::uint32_t>(groups.size()), ids, 0, entries, 0};
   std::byte* at = base + entries_at + 8 * std::size_t{ids};
@@ -299,7 +299,7 @@ FG::PhraseTable* make_phrase_table(std::span<const std::pair<std::int32_t, std::
     for (std::int32_t id = first; id < first + n; ++id, ++index) {
       const std::u16string s = text_of(id);
       if (s.empty()) continue;
-      entries[index] = reinterpret_cast<const char16_t*>(at);
+      entries[index] = static_cast<std::uint64_t>(at - base);
       std::memcpy(at, s.data(), 2 * s.size());
       at += 2 * (s.size() + 1);
     }
@@ -384,7 +384,8 @@ FG::TableVaultImp* make_table_vault() {
   put(FG::kNpcSheetSlot, npcs);
   // Two that a job's sheets are searched in. The resting places: a flag's number (the first six are of a group the
   // game keeps, and 7005 is set in the world), a text's (table 12), the map as the four bytes of its number, the
-  // highest first, and where each stands, fifteen metres apart on a line through the player's ground. And the lines,
+  // highest first, and where each stands, fifteen metres apart on a line through the player's ground; and a number of
+  // their area's name, one to eight of them, which no table of text has. And the lines,
   // each with the number of its text (table 20).
   constexpr std::uint32_t kPlaces = 64, kPlaceBytes = 0x30, kLineRows = 700, kLineBytes = 0x10;
   const auto rows_of = [](std::uint8_t* block, std::uint32_t n) {
@@ -400,6 +401,8 @@ FG::TableVaultImp* make_table_vault() {
     std::memcpy(row + 0x08, &text, 4);
     std::memcpy(row + 0x10, map, 4);
     std::memcpy(row + 0x14, at, sizeof at);
+    const std::uint32_t area = 3'000'000 + i / 8;
+    std::memcpy(row + 0x20, &area, 4);
   }
   put(4, places);
   std::uint32_t last_line = 0;

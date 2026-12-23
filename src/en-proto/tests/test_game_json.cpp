@@ -68,6 +68,7 @@ ReadHealth sample_health() {
   h.task_us_last = 187;
   h.task_us_p99 = 412;
   h.strikers_known = false;
+  h.player_striker_known = true;
   return h;
 }
 
@@ -91,6 +92,7 @@ Player sample_player() {
   p.last_hit_by = handle(3);
   p.felled_by = handle(4);
   p.throw_state = 4;
+  p.reels = true;
   p.roundtable = true;
   p.statuses = bit_of(Status::Frostbite) | bit_of(Status::DeathBlight);
   p.block = BlockId::of(97, 44, 41, 3);
@@ -114,6 +116,7 @@ Chr sample_chr(std::uint32_t n) {
   if (n % 4 == 1) c.felled_by = handle(n + 1);
   c.recv_dmg_type = -static_cast<std::int32_t>(n);
   c.throw_state = static_cast<std::uint8_t>(n % 6);
+  c.reels = n % 3 == 1;
   c.dist_m = 0.5f * static_cast<float>(n);
   c.bearing_deg = -179.75f + static_cast<float>(n);
   c.on_screen = n % 2 == 0;
@@ -194,6 +197,9 @@ TEST_CASE("every snapshot type survives a round trip, every field away from its 
   round_trip(Life{true, Screen::Title, std::nullopt});
   round_trip(sample_player());
   round_trip(Place{std::nullopt, RegionKey{}, false, true});
+  round_trip(Place{501u, RegionKey{}, false, true, PlaceKind::Grace, 12.5f, 701u, 990.0f});
+  // What the reader does not know of a place is not said, so an older record reads as it did.
+  CHECK(json(Place{501u, RegionKey{}, false, true}).size() == 4);
   round_trip(sample_chr(9));
   round_trip(sample_camera());
   round_trip(sample_snapshot());

@@ -184,6 +184,60 @@ TEST_CASE("the foes watch: the dead bit fells, a look that read nothing ends eve
   CHECK(out->episodes[1].gone_ms == 3000);
 }
 
+TEST_CASE("the foes watch: the dead bit on a foe with health left fells nothing, and is told apart") {
+  auto out = std::make_unique<WorldFoes>();
+  FoesWatch watch;
+  FoesLook::Hit up = hit_of(kFoe, 0x10, 700);
+  up.dead = true;
+  FoesLook first = look_of({up});
+  first.dead_health = {1, 20, 3, 1};
+  const auto odd = [](std::uint64_t handle, bool dead, std::uint32_t hp, std::uint16_t dm) {
+    FoesLook::Odd o;
+    o.handle = handle;
+    o.entity = 14000800;
+    o.param = 47100038;
+    o.dead = dead;
+    o.hp = hp;
+    o.hp_max = 1000;
+    o.dist_dm = dm;
+    return o;
+  };
+  first.odd[0] = odd(kFoe, true, 700, 900);
+  first.odd[1] = odd(kOther, false, 0, FoesLook::kNoDistance);
+  first.odd_n = 2;
+  watch.look(first, self_of(500), 1000, *out);
+  FoesLook second = look_of({});
+  second.dead_health = {0, 21, 3, 1};
+  second.odd[0] = odd(kFoe, true, 650, 850);
+  second.odd_n = 1;
+  watch.look(second, self_of(500), 1200, *out);
+  watch.look(look_of({}), self_of(500), 1400, *out);
+  REQUIRE(out->episode_n == 1);
+  CHECK(out->episodes[0].dead_seen);
+  CHECK(out->episodes[0].outcome == WorldFoes::kLeft);
+  CHECK(out->dead_health == std::array<std::uint64_t, 4>{1, 41, 6, 2});
+  REQUIRE(out->odd_dead_n == 2);
+  const WorldFoes::OddDead& foe = out->odd_dead[0];
+  CHECK(foe.dead);
+  CHECK(foe.looks == 2);
+  CHECK(foe.first_ms == 1000);
+  CHECK(foe.last_ms == 1200);
+  CHECK(foe.hp_first == 700);
+  CHECK(foe.hp_last == 650);
+  CHECK(foe.dist_dm == 850);
+  CHECK_FALSE(out->odd_dead[1].dead);
+  CHECK(out->odd_dead[1].dist_dm == FoesLook::kNoDistance);
+  // More characters than there are rows: their looks are counted.
+  for (std::uint64_t k = 0; k < 3 * FoesLook::kOdd; ++k) {
+    FoesLook l = look_of({});
+    l.odd[0] = odd(kFoe + 100 + k, true, 1, 5);
+    l.odd_n = 1;
+    watch.look(l, self_of(500), 2000 + k, *out);
+  }
+  CHECK(out->odd_dead_n == WorldFoes::kOddDead);
+  CHECK(out->odd_dead_more == 3 * FoesLook::kOdd + 2 - WorldFoes::kOddDead);
+}
+
 TEST_CASE("the foes watch: every cap counts what it dropped") {
   auto out = std::make_unique<WorldFoes>();
   FoesWatch watch;

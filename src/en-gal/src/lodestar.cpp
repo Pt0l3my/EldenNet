@@ -1141,6 +1141,9 @@ constexpr auto kKeys = std::to_array<Key>({
     U("gap_most_ms"), U("gaps_half_s"), U("gaps_one_s"), U("gaps_away"),
     U("episodes_dropped"), AO("foe_places"),
     B("in_head"), U("behind"), U("at"), W("named_by", kFoeNamedBy), U("episodes_kept"), U("dropped"),
+    // Since schema 44: every near character's dead bit beside its health, counted (foes.hpp's DeadHealth: none left
+    // without the bit, some left without it, none with it, some with it), and a row for each whose two don't agree.
+    AU("dead_health"), AO("odd_dead"), B("dead_bit"), U("odd_looks"), U("nearest_dm"), U("odd_dead_more"),
     AO("foe_episodes"), U("place"), U("gone_ms"), U("looks_found"), U("hp_first"), U("hp_last"), U("hp_least"),
     U("hp_most"), U("hp_gone"), B("dead_seen"), U("self_hp_gone"), B("self_zero_seen"), U("block_id"), U("hour"),
     U("minute"), U("hour_gone"), U("minute_gone"), W("outcome", kFoeOutcome), AU("near_words"), U("words_have"),
@@ -1205,10 +1208,13 @@ constexpr auto kKeys = std::to_array<Key>({
     // the columns): how far each proof came and why it stopped, and by a kind near or a foe's bar the number of its
     // name, the table that has it and its string's length. And a param table's row ends with the mark of its own name.
     O("store_reads"), U("store_ticks"), AU("store_proofs"), AU("store_names"), U("store_names_more"),
+    // Since package 54 (schema 45): where the player stood, by the same reader: the number of the place's name and how far
+    // off it is, that name's table and its text's length, and the number of the area's name.
+    AU("store_places"), U("store_places_more"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 43, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 45, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2949,6 +2955,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     numbers(w, "store_proofs", f.proofs);
     numbers(w, "store_names", f.names);
     w.number("store_names_more", f.names_more);
+    numbers(w, "store_places", f.places);
+    w.number("store_places_more", f.places_more);
     w.end_object();
   }
   if (found.tables) {
@@ -3090,6 +3098,27 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("places_dropped", f.places_dropped);
     w.number("episodes_dropped", f.episodes_dropped);
     w.number("held_over", f.held_over);
+    w.begin_array("dead_health");
+    for (const std::uint64_t v : f.dead_health) w.number(v);
+    w.end_array();
+    w.begin_array("odd_dead");
+    for (std::uint32_t i = 0; i < f.odd_dead_n && i < f.odd_dead.size(); ++i) {
+      const WorldFoes::OddDead& o = f.odd_dead[i];
+      w.begin_object();
+      w.number("entity_id", o.entity);
+      w.number("kind_number", o.param);
+      w.boolean("dead_bit", o.dead);
+      w.number("odd_looks", o.looks);
+      w.number("first_ms", o.first_ms);
+      w.number("last_ms", o.last_ms);
+      w.number("hp_first", o.hp_first);
+      w.number("hp_last", o.hp_last);
+      w.number("hp_most", o.hp_max);
+      if (o.dist_dm != FoesLook::kNoDistance) w.number("nearest_dm", o.dist_dm);
+      w.end_object();
+    }
+    w.end_array();
+    w.number("odd_dead_more", f.odd_dead_more);
     w.begin_array("foe_places");
     for (std::uint32_t i = 0; i < f.place_n && i < f.places.size(); ++i) {
       const WorldFoes::Place& p = f.places[i];

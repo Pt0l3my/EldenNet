@@ -110,6 +110,7 @@ constexpr std::array kHuds = {HudState::Unknown, HudState::HideAll, HudState::Sh
 constexpr std::array kBodies = {BodyType::Unknown, BodyType::A, BodyType::B};
 constexpr std::array kStatuses = {Status::Frostbite,  Status::Poison,  Status::ScarletRot, Status::Sleep,
                                   Status::Hemorrhage, Status::Madness, Status::DeathBlight};
+constexpr std::array kPlaceKinds = {PlaceKind::Point, PlaceKind::Grace};
 constexpr std::array kParamKinds = {ParamKind::NpcParam, ParamKind::BonfireWarpParam, ParamKind::WorldMapPlaceNameParam,
                                     ParamKind::SpEffectParam};
 constexpr std::array kGroups = {Group::Session, Group::World, Group::Combat, Group::Player, Group::Flags, Group::Text,
@@ -124,6 +125,7 @@ void read(const json& j, const At& at, HudState& out) { read_enum(j, at, kHuds, 
 void read(const json& j, const At& at, BodyType& out) { read_enum(j, at, kBodies, out); }
 void read(const json& j, const At& at, Status& out) { read_enum(j, at, kStatuses, out); }
 void read(const json& j, const At& at, ParamKind& out) { read_enum(j, at, kParamKinds, out); }
+void read(const json& j, const At& at, PlaceKind& out) { read_enum(j, at, kPlaceKinds, out); }
 void read(const json& j, const At& at, Group& out) { read_enum(j, at, kGroups, out); }
 void read(const json& j, const At& at, GroupState& out) { read_enum(j, at, kGroupStates, out); }
 
@@ -182,7 +184,7 @@ void read(const json& j, const At& at, std::array<GroupHealth, kGroupCount>& out
 void read(const json& j, const At& at, ReadHealth& out) {
   out = ReadHealth{};
   Fields(j, at)("groups", out.groups)("task_us_last", out.task_us_last)("task_us_p99", out.task_us_p99)(
-      "strikers_known", out.strikers_known).done();
+      "strikers_known", out.strikers_known)("player_striker_known", out.player_striker_known).done();
 }
 
 void read(const json& j, const At& at, Capabilities& out) {
@@ -230,8 +232,8 @@ void read(const json& j, const At& at, Player& out) {
   Fields(j, at)("handle", out.handle)("level", out.level)("archetype", out.archetype)("body", out.body)("hp", out.hp)(
       "fp", out.fp)("stamina", out.stamina)("runes_held", out.runes_held)("deaths", out.deaths)(
       "play_time_ms", out.play_time_ms)("ng_lvl", out.ng_lvl)("save_slot", out.save_slot)("dead", out.dead)(
-      "riding", out.riding)("locked_on", out.locked_on)("last_hit_by", out.last_hit_by)("felled_by", out.felled_by)("throw_state", out.throw_state)(
-      "roundtable", out.roundtable)("statuses", out.statuses)("block", out.block)("pos", out.pos)("gear", out.gear)(
+      "riding", out.riding)("locked_on", out.locked_on)("last_hit_by", out.last_hit_by)("felled_by", out.felled_by)(
+      "throw_state", out.throw_state)("reels", out.reels)("roundtable", out.roundtable)("statuses", out.statuses)("block", out.block)("pos", out.pos)("gear", out.gear)(
       "boss_flag", out.boss_flag)
       .done();
 }
@@ -245,7 +247,8 @@ bool region_key_ok(std::string_view key) {
 
 void read(const json& j, const At& at, Place& out) {
   out = Place{};
-  Fields(j, at)("place_id", out.place_id)("region", out.region)("legacy", out.legacy)("overworld", out.overworld)
+  Fields(j, at)("place_id", out.place_id)("region", out.region)("legacy", out.legacy)("overworld", out.overworld)(
+      "place_kind", out.place_kind)("place_m", out.place_m)("area_id", out.area_id)("area_m", out.area_m)
       .done();
   if (!region_key_ok(out.region.view())) {
     fail(At{&at, "region", 0}, "must hold lower-case letters, digits and _ only");
@@ -278,7 +281,7 @@ void read(const json& j, const At& at, Chr& out) {
   out = Chr{};
   Fields(j, at)("handle", out.handle)("param", out.param)("model", out.model)("entity", out.entity)("kind", out.kind)(
       "team", out.team)("hp", out.hp)("dead", out.dead)("last_hit_by", out.last_hit_by)("felled_by", out.felled_by)(
-      "recv_dmg_type", out.recv_dmg_type)("throw_state", out.throw_state)("dist_m", out.dist_m)(
+      "recv_dmg_type", out.recv_dmg_type)("throw_state", out.throw_state)("reels", out.reels)("dist_m", out.dist_m)(
       "bearing_deg", out.bearing_deg)("on_screen", out.on_screen)("statuses", out.statuses)("asleep", out.asleep)(
       "block", out.block)("pos", out.pos)
       .done();
@@ -530,6 +533,7 @@ void to_json(json& j, const ReadHealth& v) {
        {"task_us_last", v.task_us_last},
        {"task_us_p99", v.task_us_p99},
        {"strikers_known", v.strikers_known}};
+  if (v.player_striker_known) j["player_striker_known"] = true;  // said only where it is so
 }
 void from_json(const json& j, ReadHealth& v) { detail::read_root(j, "ReadHealth", v); }
 
@@ -603,11 +607,17 @@ void to_json(json& j, const Player& v) {
        {"pos", numbers(v.pos)},
        {"gear", json(v.gear)},
        {"boss_flag", v.boss_flag}};
+  if (v.reels) j["reels"] = true;  // said only while it does
 }
 void from_json(const json& j, Player& v) { detail::read_root(j, "Player", v); }
 
 void to_json(json& j, const Place& v) {
   j = {{"place_id", or_null(v.place_id)}, {"region", text(v.region)}, {"legacy", v.legacy}, {"overworld", v.overworld}};
+  // Said only where they are known.
+  if (v.place_kind) j["place_kind"] = to_string(*v.place_kind);
+  if (v.place_m) j["place_m"] = *v.place_m;
+  if (v.area_id) j["area_id"] = *v.area_id;
+  if (v.area_m) j["area_m"] = *v.area_m;
 }
 void from_json(const json& j, Place& v) { detail::read_root(j, "Place", v); }
 
@@ -647,6 +657,7 @@ void to_json(json& j, const Chr& v) {
        {"asleep", or_null(v.asleep)},
        {"block", json(v.block)},
        {"pos", numbers(v.pos)}};
+  if (v.reels) j["reels"] = true;  // said only while it does
 }
 void from_json(const json& j, Chr& v) { detail::read_root(j, "Chr", v); }
 

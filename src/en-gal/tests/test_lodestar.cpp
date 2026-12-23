@@ -329,7 +329,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   }
   CHECK(linted.has_value());
   CHECK(text->find("\"report\": \"lodestar\"") != std::string::npos);
-  CHECK(text->find("\"schema\": 43") != std::string::npos);
+  CHECK(text->find("\"schema\": 45") != std::string::npos);
   CHECK(text->size() < report::kMaxReportBytes);
   // The read round's report may be large (the owner's words, 2026-11-24 and O211): with the sheet scan's numbers at
   // their most, two objects of 2,048 each and every number as long as it can be, it is far past 256 KiB, is
@@ -491,6 +491,13 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
     felled.words_still = 0x0002'0000u;
     felled.words_out = 0x0000'0300u;
     foes->words_unguarded = 5;
+    foes->dead_health = {1, 200, 30, 2};
+    foes->odd_dead_n = 1;
+    foes->odd_dead[0].handle = 0x1234'5678'9ABC'DEF0ull;
+    foes->odd_dead[0].param = 47100038;
+    foes->odd_dead[0].dead = true;
+    foes->odd_dead[0].looks = 2;
+    foes->odd_dead[0].dist_dm = 870;
     foes->look_us = 91;
     foes->look_most_us = 92;
     foes->look_bytes = 93;
@@ -842,7 +849,7 @@ TEST_CASE("the report is numbers, words and labels: it lints clean, and its voca
   // fixed words, labels, and objects and arrays of those.
   const report::Vocabulary& v = lodestar::vocabulary();
   CHECK(v.kind == "lodestar");
-  CHECK(v.schema == 43);
+  CHECK(v.schema == 45);
   for (const report::Key& k : v.keys) {
     CAPTURE(k.name);
     CHECK(k.type != report::Type::Pattern);

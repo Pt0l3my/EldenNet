@@ -175,6 +175,10 @@ bool Layout::has_leads() const noexcept {
   const auto lead_field = [&](const std::vector<FieldLayout>& fields) {
     return std::any_of(fields.begin(), fields.end(), [&](const FieldLayout& f) { return f.status && lead(*f.status); });
   };
+  if (place_rows_ && (lead(place_rows_->points.status) || lead_field(place_rows_->points.fields) ||
+                      lead(place_rows_->graces.status) || lead_field(place_rows_->graces.fields))) {
+    return true;
+  }
   return std::any_of(classes_.begin(), classes_.end(),
                      [&](const ClassLayout& c) { return lead(c.status) || lead_field(c.fields); }) ||
          std::any_of(params_.begin(), params_.end(),
@@ -1084,6 +1088,34 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
       layout.params_.push_back(std::move(p));
     }
   }
+  if (const toml::table* rows = root.table("place_rows", false)) {
+    Table r(*rows, "place_rows", errors);
+    PlaceRowsLayout out;
+    for (const auto& [key, table] : {std::pair{"points", &out.points}, std::pair{"graces", &out.graces}}) {
+      const toml::table* t = r.table(key, true);
+      if (t == nullptr) continue;
+      const std::string path = std::string("place_rows.") + key;
+      read_param(*t, key, path, errors, *table);
+      constexpr std::array<std::pair<std::string_view, FieldType>, 5> kFields{{{"map", FieldType::U32},
+                                                                               {"pos", FieldType::Vec3f},
+                                                                               {"name", FieldType::I32},
+                                                                               {"flag", FieldType::U32},
+                                                                               {"area", FieldType::I32}}};
+      const bool graces = table == &out.graces;
+      const auto want = std::span(kFields).first(graces ? 5 : 4);
+      bool all = table->fields.size() == want.size();
+      for (const auto& [name, type] : want) {
+        const auto f = std::find_if(table->fields.begin(), table->fields.end(), [&](const FieldLayout& x) { return x.name == name; });
+        all = all && f != table->fields.end() && f->type == type && !f->is_far;
+      }
+      if (!all) {
+        errors.add(path + ".fields", graces ? "must be map (u32), pos (vec3f), name (i32), flag (u32) and area (i32)"
+                                            : "must be map (u32), pos (vec3f), name (i32) and flag (u32)");
+      }
+    }
+    r.done();
+    layout.place_rows_ = std::move(out);
+  }
   if (const toml::table* fmg = root.table("fmg", false)) {
     Table f(*fmg, "fmg", errors);
     FmgLayout out;
@@ -1118,6 +1150,11 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     layout.param_list_ = std::move(out);
     for (const ParamLayout& p : layout.params_) {
       if (p.slot >= layout.param_list_->len) errors.add("param." + p.name + ".slot", "is past the end of param_list");
+    }
+    if (layout.place_rows_) {
+      for (const ParamLayout* p : {&layout.place_rows_->points, &layout.place_rows_->graces}) {
+        if (p->slot >= layout.param_list_->len) errors.add("place_rows." + p->name + ".slot", "is past the end of param_list");
+      }
     }
   }
   if (const toml::table* dlrf = root.table("dlrf", false)) {
@@ -1246,6 +1283,15 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
         refuse("param." + p.name);
       } else {
         refuse_fields("param." + p.name, p.fields);
+      }
+    }
+    if (layout.place_rows_) {
+      for (const ParamLayout* p : {&layout.place_rows_->points, &layout.place_rows_->graces}) {
+        if (p->status == LayoutStatus::Lead) {
+          refuse("place_rows." + p->name);
+        } else {
+          refuse_fields("place_rows." + p->name, p->fields);
+        }
       }
     }
     for (const ItemEntry& i : layout.items_) {

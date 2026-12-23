@@ -116,6 +116,23 @@ struct StoreName {
   friend bool operator==(const StoreName&, const StoreName&) = default;
 };
 
+// Where the player stands, by EldenNet's own reader (place_rows.hpp), as a round's look finds it.
+struct PlaceSeen {
+  enum State : std::uint8_t {
+    kUnplaced = 0,  // the build's table does not place the two tables of places, or a group it needs is off
+    kLater = 1,     // the tables are not proved yet
+    kNowhere = 2,   // no player, or no place in a map
+    kNone = 3,      // no found place within reach
+    kFound = 4,
+  };
+  std::uint8_t state = kUnplaced;
+  bool grace = false;               // kFound: a grace's name, not a point's
+  StoreName name;                   // kFound: by the number, the table and the length of its text; never the text
+  std::uint32_t decimetres = 0;     // kFound: how far off
+  std::int32_t area = 0;            // kNone and kFound: the area's name's number at the nearest grace; 0: none
+  std::uint32_t area_decimetres = 0;
+};
+
 namespace lodestar {
 
 // What StoresWatch tells (the report's `store_reads`). `proofs`: 6 numbers, the text's state, miss and table and the
@@ -125,13 +142,20 @@ struct StoresFound {
   std::uint32_t ticks = 0;
   std::vector<std::uint32_t> proofs, names;
   std::uint32_t names_more = 0;  // names asked beyond the watch's room
+  // Where the player stood, 13 numbers a stand, a new one at each press and each change: milliseconds of its first and
+  // its last look since the watch's first; the presses passed; its looks; PlaceSeen::State; 1 a point of the map, 2 a
+  // grace, 0 none; the name's number; how that was answered (StoreName::State), its table and its text's length; how
+  // far off it was at the first look, in decimetres; the area's name's number at the nearest grace, lit or not; and how
+  // far off that was.
+  std::vector<std::uint32_t> places;
+  std::uint32_t places_more = 0;  // stands beyond the watch's room
 };
 
 // The names a job's round asks EldenNet's own reader for. The reading thread's, but for found().
 class StoresWatch {
  public:
-  static constexpr std::size_t kMaxNames = 128;
-  static constexpr std::uint64_t kEveryUs = 50'000;
+  static constexpr std::size_t kMaxNames = 128, kMaxPlaces = 512;
+  static constexpr std::uint64_t kEveryUs = 50'000, kPlaceEveryUs = 500'000;
   struct Ask {
     std::size_t row = 0;
     bool bar = false;
@@ -146,6 +170,9 @@ class StoresWatch {
   [[nodiscard]] std::optional<Ask> next() const noexcept;
   void ticked(std::uint64_t now_us, const StoreProofs& proofs) noexcept;
   void answer(std::size_t row, const StoreName& name) noexcept;
+  // The look for the player's place: due at each press and twice a second; and what one found.
+  [[nodiscard]] bool place_due(std::uint64_t now_us, std::uint32_t presses) const noexcept;
+  void place(std::uint64_t now_us, std::uint32_t presses, const PlaceSeen& seen) noexcept;
   [[nodiscard]] StoresFound found() const;
 
  private:
@@ -156,7 +183,15 @@ class StoresWatch {
     std::uint32_t ticks = 0;
   };
   void want(const Row& row) noexcept;
+  struct Stand {
+    std::uint32_t from_ms = 0, to_ms = 0, presses = 0, looks = 0;
+    PlaceSeen seen;  // as at its first look, but for the name's answer
+  };
   std::array<Row, kMaxNames> rows_{};
+  std::array<Stand, kMaxPlaces> places_{};
+  std::size_t places_n_ = 0;
+  std::uint32_t places_more_ = 0, place_presses_ = 0;
+  std::uint64_t place_began_us_ = 0, place_due_us_ = 0;
   std::size_t n_ = 0;
   std::uint32_t more_ = 0, ticks_ = 0;
   std::uint64_t due_us_ = 0;

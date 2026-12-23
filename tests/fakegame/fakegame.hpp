@@ -827,7 +827,7 @@ struct PhraseTable {
   std::uint32_t group_count;     // 0x0C
   std::uint32_t id_count;        // 0x10
   std::uint32_t spare1;          // 0x14
-  const char16_t** entries;      // 0x18
+  std::uint64_t* entries;        // 0x18: their address; each entry a string's place in the block, or nothing
   std::uint64_t spare2;          // 0x20
 };
 static_assert(sizeof(PhraseTable) == 0x28);

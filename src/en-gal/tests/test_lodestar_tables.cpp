@@ -97,9 +97,10 @@ std::uint64_t text_other(FakeWorld& w, const std::vector<Group>& groups) {
   return at;
 }
 
-// The game's own shape, as package 51 showed it: `text_other`'s header and groups, but the header's word at 0x18 is
-// the address of the list of strings, and each of its entries is a string's address or nothing.
-std::uint64_t text_loaded(FakeWorld& w, const std::vector<Group>& groups, std::int32_t skip) {
+// The game's own shape, as packages 51 to 53 showed it: `text_other`'s header and groups, but the header's word at 0x18
+// is the address of the list of strings, and each of its entries is a string's place in the table, or nothing.
+// `addresses`: another shape the survey is to tell from it, with each string's address there.
+std::uint64_t text_loaded(FakeWorld& w, const std::vector<Group>& groups, std::int32_t skip, bool addresses = false) {
   const std::uint64_t at = text_other(w, groups);
   const std::uint64_t list = at + w.mem.get<std::uint64_t>(at + 0x18);
   w.mem.put<std::uint64_t>(at + 0x18, list);
@@ -108,7 +109,7 @@ std::uint64_t text_loaded(FakeWorld& w, const std::vector<Group>& groups, std::i
     for (std::int32_t id = g.first; id <= g.last; ++id, ++index) {
       const std::uint64_t entry = list + std::uint64_t{index} * 8;
       const bool none = skip != 0 && id % skip == 0;
-      w.mem.put<std::uint64_t>(entry, none ? 0 : at + w.mem.get<std::uint64_t>(entry));
+      w.mem.put<std::uint64_t>(entry, none ? 0 : (addresses ? at : 0) + w.mem.get<std::uint64_t>(entry));
     }
   }
   return at;
@@ -737,7 +738,10 @@ TEST_CASE("the tables' survey: the names' search finds a name's field from the r
   CHECK(plain.found().text_ranges.empty());
 }
 
-TEST_CASE("the tables' survey: the game's own shape: a list of one entry, tables that hold addresses") {
+TEST_CASE("the tables' survey: the game's own shape: a list of one entry, tables whose entries are places, or addresses") {
+  bool by_address = false;
+  SUBCASE("places in the table: the game's") {}
+  SUBCASE("addresses") { by_address = true; }
   Walk k;
   FakeWorld& w = k.w;
   w.world();
@@ -753,7 +757,7 @@ TEST_CASE("the tables' survey: the game's own shape: a list of one entry, tables
   for (const std::uint32_t slot : slots) {
     const auto from = static_cast<std::int32_t>(1000 * slot);
     w.mem.put<std::uint64_t>(list + slot * 8ull,
-                             text_loaded(w, {{from, from + 9}, {from + 20, from + 20}, {from + 30, from + 49}}, 7));
+                             text_loaded(w, {{from, from + 9}, {from + 20, from + 20}, {from + 30, from + 49}}, 7, by_address));
   }
   Seek::Options o = k.options("st_menus", "");
   o.names = {429, 18};
@@ -793,12 +797,13 @@ TEST_CASE("the tables' survey: the game's own shape: a list of one entry, tables
       if (v[0] == Seek::kStoredListAt && v[1] == 0x18 && v[2] == 8) list_stored = v[3] == 9;
       if (v[0] == Seek::kStoredEntries && v[1] == 1) addresses = v[3] == 9;
       if (v[0] == Seek::kStoredLength && v[1] == 0x4) length = v[3] == 9;
-      if (v[0] == Seek::kStoredOffsets || (v[0] == Seek::kStoredEntries && v[1] == 0)) places = true;
+      if (v[0] == Seek::kStoredEntries && v[1] == 0) places = v[3] == 9;
+      CHECK(v[0] != Seek::kStoredOffsets);
     }
     CHECK(list_stored);
-    CHECK(addresses);
+    CHECK(addresses == by_address);
+    CHECK(places != by_address);
     CHECK(length);
-    CHECK_FALSE(places);
     std::vector<std::uint32_t> found_at;
     for (const auto& r : rows_of(f.text.rows, Seek::kRowColumns)) {
       if (r[3] != Seek::kTable) continue;
@@ -817,7 +822,7 @@ TEST_CASE("the tables' survey: the game's own shape: a list of one entry, tables
       CHECK(r[8] == from + 49);
     }
     CHECK(found_at == std::vector<std::uint32_t>(std::begin(slots), std::end(slots)));
-    // The look-ups, by the strings' addresses: their lengths are right.
+    // The look-ups, by either form: their lengths are right.
     std::uint32_t looked = 0;
     for (const auto& t : rows_of(f.text_lookups, 6)) {
       REQUIRE(t[1] != Seek::kNoPlace);
@@ -884,11 +889,13 @@ TEST_CASE("the tables' survey: the sheets' search tells which fields hold texts 
   w.mem.put<std::uint32_t>(row(1, 59) + 0x04, 123'456'789);
   Seek::Options o = k.options("st_menus", "st_hud");
   o.sheets = {1, 2, 9};
+  bool dark = false;
   std::uint32_t asked = 0;
   o.flags = [&](const en::proto::GameThread&, std::uint32_t group, std::span<std::byte, 125> states) {
     ++asked;
     if (group != 7000) return 0;
     std::fill(states.begin(), states.end(), std::byte{0});
+    if (dark) return 1;
     states[0] = std::byte{0xC0};  // the first two are set
     states[1] = std::byte{0x10};  // and 7,000,011
     return 1;
@@ -996,6 +1003,15 @@ TEST_CASE("the tables' survey: the sheets' search tells which fields hold texts 
   CHECK(one.answers == other.answers);
   CHECK(one.flags == other.flags);
   CHECK(one.lit == other.lit);
+  // Another character is loaded, who has lit no grace: at the same place the row's flag is told as it is by then.
+  dark = true;
+  seek.want_place(6, 0x3C292500u, {-78.0F, 9.0F, 31.0F});
+  k.run(seek);
+  for (int i = 0; i < 40 && seek.found().sheets->left != 0; ++i) k.run(seek);
+  const auto later = rows_of(seek.found().sheets->lit, 5);
+  const auto told = [&](const std::vector<std::uint32_t>& want) { return std::find(later.begin(), later.end(), want) != later.end(); };
+  CHECK(told({3, 1, 710'110, 0x00, 1}));
+  CHECK(told({6, 1, 710'110, 0x00, 0}));
 }
 
 TEST_CASE("the tables' survey: a store that is not there, or holds no table, is told as that, with what its words are") {

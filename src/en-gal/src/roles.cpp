@@ -105,14 +105,19 @@ constexpr std::array<FieldSpec, kFldCount> kFields = {{
     {Cls::PlayerData, "keepsake", Kind::Int, kPlayer, false},
     {Cls::PlayerData, "runes", Kind::Int, kPlayer, false},
     {Cls::PlayerData, "name", Kind::Text, kPlayer, false},
-    {Cls::PlayerData, "multiplay_role", Kind::Int, kSession, false},
-    {Cls::PlayerData, "is_my_world", Kind::Int, kSession, false},
+    // Solo play (O230): these two and the lobby's state must read as solo where the layout carries them, and are not
+    // asked where it doesn't; the player set, which must hold one, always is. One the layout carries and cannot be read
+    // by (another kind) is no absence: its group has a gap (Bound::gap).
+    {Cls::PlayerData, "multiplay_role", Kind::Int, kSession, true},
+    {Cls::PlayerData, "is_my_world", Kind::Int, kSession, true},
     {Cls::PlayerData, "gear", Kind::Array, kPlayer, true},
     {Cls::ItemId, "id", Kind::Int, kPlayer, true},
     {Cls::GameState, "save_slot", Kind::Int, kPlayer, false},
     {Cls::GameState, "talk_cam_id", Kind::Int, kUi, true},
-    {Cls::FieldArea, "place_id", Kind::Int, kPlace, false},
-    {Cls::Session, "lobby_state", Kind::Int, kSession, false},
+    // The place's name by the area's own number. No build's table has it: the nearest row of the place names' sheet, or
+    // the nearest lit grace, is to say it instead (Engine's K439). Without it the group reads the time of day alone.
+    {Cls::FieldArea, "place_id", Kind::Int, kPlace, true},
+    {Cls::Session, "lobby_state", Kind::Int, kSession, true},
     {Cls::Hud, "hud_state", Kind::Int, kUi, false},
     {Cls::Hud, "banner_id", Kind::Int, kUi, true},  // without it no banner is known: nothing waits for one to pass
     {Cls::Hud, "boss_bars", Kind::Array, kUi, false},
@@ -373,6 +378,11 @@ Bound::Bound(const Layout& layout) noexcept
   }
 }
 
+bool Bound::carries(Fld f) const noexcept {
+  const ClassLayout* c = cls(spec(f).cls);
+  return c != nullptr && c->field(spec(f).name) != nullptr;
+}
+
 std::uint32_t Bound::size_of(Cls c) const noexcept {
   const ClassLayout* k = cls(c);
   if (k == nullptr) return 0;
@@ -399,7 +409,9 @@ std::optional<Bound::Gap> Bound::gap(Group g) const noexcept {
   if (g == Group::Status) return Gap{"status", "is off until S8 verifies it (O40)"};
   for (std::size_t f = 0; f < kFldCount; ++f) {
     const FieldSpec& s = kFields[f];
-    if (s.use.boot || s.use.group != g || s.optional) continue;
+    if (s.use.boot || s.use.group != g) continue;
+    // Of the session's fields one the layout carries has to be read, optional or not: it says whether play is solo.
+    if (s.optional && !(g == Group::Session && carries(static_cast<Fld>(f)))) continue;
     if (auto gap = check_field(*this, static_cast<Fld>(f))) return gap;
   }
   for (const Fld f : also_of(g)) {
