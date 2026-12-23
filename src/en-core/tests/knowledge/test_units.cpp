@@ -591,8 +591,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                                : sixteen ? "P25-batches-sixteen-and-seventeen"
                                          : "P26-the-witch-the-guide-and-the-voice"),
                   n.npc);
-    // A step's own flag beside its `since`, where a later stage can follow without it: the persona's own flags only.
-    const std::string own_flag = "flag('" + n.npc.substr(0, n.npc.find('_')) + ".";
+    // A step's own flag beside its `since`, where a later stage can follow without it, or a step passed: the persona's own
+    // steps only.
+    const std::string own_step = "('" + n.npc.substr(0, n.npc.find('_')) + ".";
     std::size_t derived = 0, own = 0;
     for (const Segment& s : n.segments) {
       if (s.derived) {
@@ -605,7 +606,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
       const std::string at = n.npc + "." + s.id;
       CHECK_MESSAGE(s.block != UnitBlock::Known, at);
       const bool tracked = std::all_of(s.when.source.begin(), s.when.source.end(), [&](const std::string& c) {
-        return c.rfind("during('", 0) == 0 || c.rfind("since('", 0) == 0 || c.rfind(own_flag, 0) == 0;
+        return c.rfind("during('", 0) == 0 || c.rfind("since('", 0) == 0 || c.rfind("flag" + own_step, 0) == 0 ||
+               c.rfind("passed" + own_step, 0) == 0;
       });
       // A tie to a world stage held at every stage (Varré's castle, Gideon's three falls, W1 §3): the world stage gates it.
       const bool world_tie = s.block == UnitBlock::News && s.news && !s.news->own && s.news->item.rfind("w:", 0) == 0 &&
