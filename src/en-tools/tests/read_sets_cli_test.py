@@ -3,10 +3,11 @@ and the prepared lines (eval_pool.hpp; NPC §9.5).
 
 For each: `eval --set FILE --jobpack` writes one jobpack, twice the same bytes, which passes Jobrunner's own rules
 (x1_cli_test.py's mirror of them); results made here (never from a real run) are imported to a sheet and a summary that
-name no server and no model and print no reply; the sheet as it was written is not scored; answered, it is.
+name no server and no model and print no reply; the sheet as it was written is not scored; answered, it is. The prepared
+lines' results also give the taste test's lines (`--taste`), of which tools/taste makes its page; no other set's do.
 
 Run: python3 -I read_sets_cli_test.py --engine <eldennet-engine> --callout <q9.toml> --pool <small.toml>
-     --mirror <x1_cli_test.py> --work <folder>
+     --mirror <x1_cli_test.py> --taste <tools/taste/taste.py> --work <folder>
 """
 import argparse
 import csv
@@ -83,9 +84,27 @@ def one_set(engine, path, kind, reply, answers, mirror, work, check):
     return len(items), len(rows) - 1
 
 
+def taste_of(engine, shouts, pool, tool, work, check):
+    """The page of the lines one_set imported for the pool set, and the refusal of a set that prepares none."""
+    lines, page, key = (os.path.join(work, n) for n in ("taste.json", "sheet.html", "key.json"))
+    results = os.path.join(work, "results.jsonl")
+    r = run(engine, "eval", "--set", pool, "--jobrunner-results", results, "--taste", lines)
+    check(r.returncode == 0 and LINES[0] not in r.stdout, "taste: the lines are written and none is printed")
+    r = run(sys.executable, "-I", tool, "make", lines, "--model", "invented", "--out", page, "--key", key)
+    check(r.returncode == 0, "taste: the page is made: " + (r.stdout + r.stderr).strip()[:200])
+    if r.returncode == 0:
+        with open(page, encoding="utf-8") as f:
+            text = f.read()
+        check("slot1" not in text and "invented" not in text, "taste: the page names no server and no model")
+        with open(key, encoding="utf-8") as f:
+            check(LINES[0] not in f.read(), "taste: the key holds no line")
+    for args in (("--set", shouts, "--jobrunner-results", results), ("--set", pool, "--jobpack", work)):
+        check(run(engine, "eval", *args, "--taste", lines).returncode == 2, "taste: not with " + args[2])
+
+
 def main():
     ap = argparse.ArgumentParser()
-    for a in ("--engine", "--callout", "--pool", "--mirror", "--work"):
+    for a in ("--engine", "--callout", "--pool", "--mirror", "--taste", "--work"):
         ap.add_argument(a, required=True)
     a = ap.parse_args()
     spec = importlib.util.spec_from_file_location("x1_cli_test", a.mirror)
@@ -106,6 +125,7 @@ def main():
         work = os.path.join(a.work, kind.split()[0])
         os.makedirs(work)
         counts.append(one_set(a.engine, path, kind, reply, answers, mirror, work, check))
+    taste_of(a.engine, a.callout, a.pool, a.taste, os.path.join(a.work, "prepared"), check)
     if failures:
         for f in failures:
             print("FAIL: " + f)

@@ -10,7 +10,7 @@
 //   eldennet-engine eval --set <c11.toml | c14.toml> --score <sheet.csv> [--no-arms]
 //   eldennet-engine eval --set <q9.toml | pool.toml> --jobpack <folder>
 //   eldennet-engine eval --set <q9.toml | pool.toml> --jobrunner-results <results.jsonl> [...] [--sheet FILE]
-//                        [--summary FILE]
+//                        [--summary FILE] [--taste FILE]
 //   eldennet-engine eval --set <q9.toml | pool.toml> --jobrunner-results <results.jsonl> [...] --score <sheet.csv>
 //   eldennet-engine eval --barks <folder> [--seeds N]
 //   eldennet-engine mockllm --script <mock.toml> [--requests N]
@@ -84,7 +84,7 @@ void eval_usage() {
       "       eldennet-engine eval --set <c11.toml|c14.toml> --score <sheet.csv> [--no-arms]\n"
       "       eldennet-engine eval --set <q9.toml|pool.toml> --jobpack <folder>\n"
       "       eldennet-engine eval --set <q9.toml|pool.toml> --jobrunner-results <results.jsonl> [...]\n"
-      "                            [--sheet FILE] [--summary FILE] | --score <sheet.csv>\n"
+      "                            [--sheet FILE] [--summary FILE] [--taste FILE] | --score <sheet.csv>\n"
       "       eldennet-engine eval --barks <folder> [--seeds N]\n"
       "  --llm mock      the scenario's scripted model (its `mock` script; mockllm)\n"
       "  --llm recorded  the scenario's recorded model events (its `recorded` file)\n"
@@ -95,6 +95,7 @@ void eval_usage() {
       "  --jobrunner-results FILE  a results.jsonl from a Jobrunner zip, read back through the speech\n"
       "  --summary FILE  the numbers-only summary; --questions FILE the test questions' replies with their prompts\n"
       "  --sheet FILE    a probe set's judging sheet (CSV): it holds the replies, so keep it local\n"
+      "  --taste FILE    a pool set's kept lines beside the written ones, for tools/taste (JSON; keep it local)\n"
       "  --score FILE    a probe set's sheet, labelled: each metric with its n and Wilson 95% interval\n"
       "  --no-arms       a probe set's wording as it ships alone, its arms left out (the same in all three)\n"
       "  --barks DIR     the core-mode scenarios there over their seeds: C7, C8 and their expectations\n"
@@ -339,7 +340,8 @@ int run_shouts(const std::string& text, const std::optional<std::string>& jobpac
 // A set of prepared lines: its jobpack, its reading sheet, or its numbers.
 int run_pool(const std::string& text, const std::optional<std::string>& jobpack,
              const std::vector<std::string>& results, const std::optional<std::string>& sheet,
-             const std::optional<std::string>& summary, const std::optional<std::string>& score) {
+             const std::optional<std::string>& summary, const std::optional<std::string>& score,
+             const std::optional<std::string>& taste) {
   const auto set = en::tools::parse_pool_set(text);
   if (!set) {
     std::fprintf(stderr, "eval: %s\n", set.error().c_str());
@@ -365,7 +367,8 @@ int run_pool(const std::string& text, const std::optional<std::string>& jobpack,
   }
   const en::tools::PoolSheet out = en::tools::pool_sheet(*set, *asks, import);
   std::fputs(out.printed.c_str(), stdout);
-  if ((sheet && !write_file(*sheet, out.sheet)) || (summary && !write_file(*summary, out.summary.dump(1) + "\n"))) {
+  if ((sheet && !write_file(*sheet, out.sheet)) || (summary && !write_file(*summary, out.summary.dump(1) + "\n")) ||
+      (taste && !write_file(*taste, en::tools::pool_taste(*set, *asks, import).dump(1) + "\n"))) {
     std::fputs("eval: an output cannot be written\n", stderr);
     return 2;
   }
@@ -373,7 +376,7 @@ int run_pool(const std::string& text, const std::optional<std::string>& jobpack,
 }
 
 int run_eval(int argc, char** argv) {
-  std::optional<std::string> scenario, llm, report, arm, set, jobpack, summary, questions, sheet, score, barks;
+  std::optional<std::string> scenario, llm, report, arm, set, jobpack, summary, questions, sheet, score, taste, barks;
   std::optional<std::size_t> seeds;
   std::vector<std::string> results;
   bool no_arms = false;
@@ -404,6 +407,8 @@ int run_eval(int argc, char** argv) {
       sheet = argv[++i];
     } else if (a == "--score" && more && !score) {
       score = argv[++i];
+    } else if (a == "--taste" && more && !taste) {
+      taste = argv[++i];
     } else if (a == "--no-arms" && !no_arms) {
       no_arms = true;
     } else if (a == "--barks" && more && !barks) {
@@ -424,7 +429,7 @@ int run_eval(int argc, char** argv) {
   }
   if (barks || seeds) {
     if (!barks || scenario || llm || arm || set || report || jobpack || !results.empty() || summary || questions ||
-        sheet || score || no_arms) {
+        sheet || score || taste || no_arms) {
       eval_usage();
       return 2;
     }
@@ -434,6 +439,10 @@ int run_eval(int argc, char** argv) {
     const bool single = scenario || llm || arm;
     const auto text = en::tools::read_file(*set, 256 * 1024);
     const bool pool = text && en::tools::is_pool_set(*text);
+    if (taste && (!pool || results.empty() || score)) {  // the taste test's lines come of a pool set's results alone
+      eval_usage();
+      return 2;
+    }
     if (pool || (text && en::tools::is_callout_set(*text))) {
       // Shouts or prepared lines: --jobpack alone, or the results with either their sheet and summary or the score.
       const bool pack_alone = jobpack && results.empty() && !sheet && !summary && !score;
@@ -442,7 +451,8 @@ int run_eval(int argc, char** argv) {
         eval_usage();
         return 2;
       }
-      return (pool ? run_pool : run_shouts)(*text, jobpack, results, sheet, summary, score);
+      return pool ? run_pool(*text, jobpack, results, sheet, summary, score, taste)
+                  : run_shouts(*text, jobpack, results, sheet, summary, score);
     }
     if (text && en::tools::probe_set_kind(*text)) {
       // A probe set: exactly one of --jobpack, --jobrunner-results and --score; the sheet and summary with the import.
@@ -462,7 +472,7 @@ int run_eval(int argc, char** argv) {
     }
     return run_x1(*set, jobpack, results, report, summary, questions);
   }
-  if (jobpack || !results.empty() || summary || questions || sheet || score || no_arms) {
+  if (jobpack || !results.empty() || summary || questions || sheet || score || taste || no_arms) {
     eval_usage();
     return 2;
   }

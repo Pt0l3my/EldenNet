@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -282,4 +283,68 @@ TEST_CASE("Pool set: every set beside the small one can still be asked on the sh
     ++sets;
   }
   CHECK(sets >= 2);
+}
+
+TEST_CASE("the taste test's set (X2): three common fighters, four moments of a fight, and a greeting and its answer at rest") {
+  const auto text = read_file(EN_TOOLS_POOL "/x2.toml", 64 * 1024);
+  REQUIRE(text.has_value());
+  const PoolSet set = parsed(*text);
+  const PoolAsks asks = made(set);
+  REQUIRE(asks.items().size() == 18);
+  std::map<std::string, std::set<std::string>> moments;  // the speaker, and the moments asked for
+  for (const X1Item& i : asks.items()) {
+    moments[i.persona].insert(i.code);
+    const bool rest = i.code == "greet_npc" || i.code == "answer:greet_npc";
+    CHECK(i.state == (rest ? "own" : "tarnished"));
+    CHECK(i.id.ends_with(rest ? "-n" : "-t"));
+  }
+  CHECK(moments.size() == 3);
+  for (const auto& [who, of] : moments) CHECK(of.size() == 6);
+  const std::string greeting = prompt_of(asks.items()[index_of(asks, "x2-demi_human-scrapper-greet_npc-n")]);
+  CHECK(greeting.find("one of the speaker's own side has just come near") != std::string::npos);
+  const std::string answer = prompt_of(asks.items()[index_of(asks, "x2-demi_human-scrapper-answer_greet_npc-n")]);
+  CHECK(answer.find("greeted the speaker, and the speaker answers") != std::string::npos);
+
+  // What is said at rest is said to one's own side, by a common fighter alone, and never in a fight.
+  CHECK(unmade("card = \"godrick_soldier\"\nvariant = \"veteran\"\nmoments = [\"greet_npc\"]")
+            .find("no lines are prepared for greet_npc against the Tarnished") != std::string::npos);
+  CHECK(unmade("card = \"godrick_soldier\"\nvariant = \"veteran\"\nmoments = [\"engaged\"]\nagainst = [\"own\"]")
+            .find("no lines are prepared for engaged to its own side") != std::string::npos);
+  CHECK(unmade("who = [\"istvan\"]\nmoments = [\"greet_npc\"]\nagainst = [\"own\"]")
+            .find("no lines are prepared for greet_npc to its own side") != std::string::npos);
+  // One who does not mutter has none; one who does, the job's three with none named.
+  CHECK(unmade("card = \"nameless_soldier\"\nvariant = \"plain\"\nmoments = [\"greet_npc\"]\nagainst = [\"own\"]")
+            .find("to its own side") != std::string::npos);
+  const PoolAsks all = made(parsed(
+      "schema = 1\nname = \"t\"\nkind = \"pool\"\npack = \"t\"\n[[ask]]\ncard = \"godrick_soldier\"\nvariant = "
+      "\"veteran\"\nagainst = [\"own\"]\n"));
+  std::vector<std::string> codes;
+  for (const X1Item& i : all.items()) codes.push_back(i.code);
+  CHECK(codes == std::vector<std::string>{"greet_npc", "answer:idle", "answer:greet_npc"});
+}
+
+TEST_CASE("the taste test's lines: what a model wrote and the job would keep, each once, beside the card's own") {
+  const PoolSet set = parsed(small_text());
+  const PoolAsks asks = made(set);
+  const std::size_t soldier = index_of(asks, "small-godrick_soldier-veteran-ally_fell-t");
+  std::vector<std::string> ten = kTen;
+  ten[3] = "Again, Tarnished?";  // a memory no common fighter has: refused, so no rater reads it
+  const X1Import in = import_of(set, asks, [&](int model, std::size_t) { return reply_of(model == 0 ? kTen : ten); });
+  const json taste = pool_taste(set, asks, in);
+  CHECK(taste["set"] == "small");
+  REQUIRE(taste["keys"].size() == asks.items().size());
+  const json& k = taste["keys"][soldier];
+  CHECK(k["id"] == "small-godrick_soldier-veteran-ally_fell-t");
+  CHECK(k["label"] == "Castle soldier");
+  CHECK_FALSE(k["manner"].get<std::string>().empty());
+  CHECK(k["moment"] == "ally_fell");
+  CHECK(k["written"].size() == 3);
+  std::map<std::string, std::vector<std::string>> by_model;
+  for (const json& p : k["prepared"]) by_model[p["model"]].push_back(p["line"]);
+  // Both runs of a model gave the same ten: each line stands once.
+  CHECK(by_model["invented-a.gguf"] == kTen);
+  CHECK(by_model["invented-b.gguf"].size() == 9);
+  CHECK(std::count(by_model["invented-b.gguf"].begin(), by_model["invented-b.gguf"].end(), ten[3]) == 0);
+  // A fighter of the roster has written lines of its own at its stage.
+  CHECK(taste["keys"][index_of(asks, "small-istvan-engaged-t")]["written"].size() == 3);
 }

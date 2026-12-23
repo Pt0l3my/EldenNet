@@ -1,0 +1,49 @@
+# X2, the taste test's lines (NPC §12.3; O165): three common fighters of three registers, each asked for the four moments
+# of a fight that X2 names, and for what they say to their own side at rest. Nobody answers a line in a fight (NPC §9.8),
+# so the exchange is a greeting and its answer, the two the pool's job prepares. The raters' sheet is made of the kept
+# lines and the cards' own (tools/taste), after the owner has read those (O166).
+schema = 1
+name   = "x2"
+kind   = "pool"
+pack   = "x2-taste-test"
+seed   = 20261223
+seeds  = 2
+
+[[ask]]
+card    = "vulgar_militia"
+variant = "cutthroat"
+moments = ["engaged", "struck_hard", "ally_fell", "player_fell"]
+note    = "colloquial and low"
+
+[[ask]]
+card    = "vulgar_militia"
+variant = "cutthroat"
+moments = ["greet_npc", "answer:greet_npc"]
+against = ["own"]
+note    = "at rest, to their own"
+
+[[ask]]
+card    = "leyndell_soldier"
+variant = "proud"
+moments = ["engaged", "struck_hard", "ally_fell", "player_fell"]
+note    = "formal"
+
+[[ask]]
+card    = "leyndell_soldier"
+variant = "proud"
+moments = ["greet_npc", "answer:greet_npc"]
+against = ["own"]
+note    = "at rest, to their own"
+
+[[ask]]
+card    = "demi_human"
+variant = "scrapper"
+moments = ["engaged", "struck_hard", "ally_fell", "player_fell"]
+note    = "broken speech"
+
+[[ask]]
+card    = "demi_human"
+variant = "scrapper"
+moments = ["greet_npc", "answer:greet_npc"]
+against = ["own"]
+note    = "at rest, to their own"

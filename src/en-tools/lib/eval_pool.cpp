@@ -31,7 +31,13 @@ constexpr std::array<const char*, 9> kColumns = {"no",      "code",   "who",  "m
                                                  "note",    "line",   "kept", "right (yes|no)"};
 constexpr std::size_t kCode = 1, kRight = 8;
 
-std::string opponent_of(const core::PoolKey& key) { return key.vs_other() ? "other" : "tarnished"; }
+std::string opponent_of(const core::PoolKey& key) {
+  return key.ctx == core::kCalmCtx ? "own" : key.vs_other() ? "other" : "tarnished";
+}
+// As a refusal says it: "against another foe".
+const char* against_in_words(std::string_view against) {
+  return against == "own" ? "to its own side" : against == "other" ? "against another foe" : "against the Tarnished";
+}
 
 // One batch as read, in the sheet's order: by its key, then by its code.
 struct Row {
@@ -171,9 +177,9 @@ proto::Expected<PoolSet, std::string> parse_pool_set(std::string_view text) {
       return proto::Unexpected{at_line(n, "ask.note: one line of at most 300 characters")};
     }
     if (!list("moments", 40, line, a.moments)) return proto::Unexpected{at_line(n, "ask.moments: a list, each once")};
-    const auto side = [](const std::string& v) { return v == "tarnished" || v == "other"; };
-    if (!list("against", 2, side, a.against)) {
-      return proto::Unexpected{at_line(n, "ask.against: tarnished, other or both")};
+    const auto side = [](const std::string& v) { return v == "tarnished" || v == "other" || v == "own"; };
+    if (!list("against", 3, side, a.against)) {
+      return proto::Unexpected{at_line(n, "ask.against: tarnished, other or own, each once")};
     }
     if (a.against.empty()) a.against = {"tarnished"};
     if (!list("recent", core::kPoolRecentLines, line, a.recent)) {
@@ -244,7 +250,10 @@ proto::Expected<PoolAsks, std::string> PoolAsks::make(const PoolSet& set) {
         return proto::Unexpected{where + s.id + (s.persona != nullptr ? " has no such stage to fight at"
                                                                       : " has no such variant")};
       }
-      const std::vector<core::PoolKey> keys = core::pool_keys(*s.card, s.variant, content.triggers, {}, s.persona);
+      std::vector<core::PoolKey> keys = core::pool_keys(*s.card, s.variant, content.triggers, {}, s.persona);
+      if (s.persona == nullptr) {
+        for (core::PoolKey& k : core::calm_keys(*s.card, s.variant, content.triggers)) keys.push_back(std::move(k));
+      }
       std::vector<std::string> moments = a.moments;
       for (const core::PoolKey& k : keys) {
         if (a.moments.empty() && std::find(moments.begin(), moments.end(), k.trigger) == moments.end()) {
@@ -258,8 +267,8 @@ proto::Expected<PoolAsks, std::string> PoolAsks::make(const PoolSet& set) {
           });
           if (k == keys.end()) {
             if (a.moments.empty()) continue;  // every key there is: one met by the Tarnished alone has no other
-            return proto::Unexpected{where + s.id + ": no lines are prepared for " + moment + " against " +
-                                     (against == "other" ? "another foe" : "the Tarnished")};
+            return proto::Unexpected{where + s.id + ": no lines are prepared for " + moment + " " +
+                                     against_in_words(against)};
           }
           core::PoolPromptInput in;
           in.card = s.card;
@@ -271,7 +280,7 @@ proto::Expected<PoolAsks, std::string> PoolAsks::make(const PoolSet& set) {
           if (!messages) return proto::Unexpected{where + messages.error()};
           X1Item item;
           item.id = set.name + "-" + s.id + (a.stage.empty() && s.persona != nullptr ? "" : "-" + s.variant) + "-" +
-                    moment + (against == "other" ? "-o" : "-t");
+                    moment + (against == "own" ? "-n" : against == "other" ? "-o" : "-t");
           std::replace(item.id.begin(), item.id.end(), ':', '_');
           item.pack = set.pack;
           item.kind = "pool";
@@ -327,6 +336,19 @@ PoolAsks::Read PoolAsks::read(std::size_t item, std::string_view reply) const {
   return out;
 }
 
+PoolAsks::Written PoolAsks::written(std::size_t item) const {
+  const Impl::One& one = impl_->keys.at(item);
+  Written out;
+  out.label = one.card->label_fallback;
+  for (const core::CardVariant& v : one.card->variants) {
+    if (v.id == one.key.variant) out.manner = v.temperament;
+  }
+  if (const auto* seeds = one.card->seed_of(one.key.variant, one.key.base())) {
+    out.lines.assign(seeds->begin(), seeds->end());
+  }
+  return out;
+}
+
 proto::Expected<X1Jobpack, std::string> pool_jobpack(const PoolSet& set, const PoolAsks& asks) {
   const llm::SlotBudget b = llm::default_budget(proto::kBarkPool);
   X1Sampling s;
@@ -349,6 +371,36 @@ proto::Expected<X1Jobpack, std::string> pool_jobpack(const PoolSet& set, const P
       "to every server that is up. Sampling as the game's own: " +
       sampling + ".\nLoad the candidate models in your servers, then press Start.";
   return make_jobpack(set.pack, d, list, s);
+}
+
+// ---- The taste test's lines ----
+
+json pool_taste(const PoolSet& set, const PoolAsks& asks, const X1Import& import) {
+  json keys = json::array();
+  std::map<std::size_t, std::size_t> at;  // the item, and its place in `keys`
+  std::set<std::tuple<std::size_t, std::string, std::string, std::string>> seen;
+  for (std::size_t i = 0; i < asks.items().size(); ++i) {
+    const X1Item& item = asks.items()[i];
+    PoolAsks::Written w = asks.written(i);
+    at.emplace(i, keys.size());
+    keys.push_back({{"id", item.id},
+                    {"who", item.persona},
+                    {"variant", item.register_name},
+                    {"label", w.label},
+                    {"manner", w.manner},
+                    {"moment", item.code},
+                    {"against", item.state},
+                    {"written", std::move(w.lines)},
+                    {"prepared", json::array()}});
+  }
+  for (const Row& r : rows_of(asks, import)) {
+    for (const PoolAsks::Read::Line& l : r.read.lines) {
+      if (!l.refused.empty() || !seen.emplace(r.item, r.line->server, r.line->model, l.text).second) continue;
+      keys[at.at(r.item)]["prepared"].push_back(
+          {{"server", r.line->server}, {"model", r.line->model}, {"line", l.text}});
+    }
+  }
+  return {{"schema", 1}, {"set", set.name}, {"keys", std::move(keys)}};
 }
 
 // ---- The sheet ----

@@ -810,6 +810,31 @@ written line would replace. Three replies to each on every server: one jobpack, 
 server and no model and is read by hand first; the score joins the two and holds each model to seven bars set before
 any reply was seen. `lib/eval_callout.hpp` has the set's schema.
 
+## eval --set: prepared lines, and the bark taste test (`tests/pool/*.toml`, `tools/taste`; NPC §9.5, §12.3)
+
+```sh
+eldennet-engine eval --set tests/pool/x2.toml --jobpack <folder>
+eldennet-engine eval --set tests/pool/x2.toml --jobrunner-results <results.jsonl> [--sheet <local.csv>] [--taste <local.json>]
+python3 -I tools/taste/taste.py make <local.json> --model <part of its name> --out <sheet.html> --key <key.json>
+python3 -I tools/taste/taste.py score <key.json> <choices-*.json> [...] [--cleared 4,17]
+```
+
+A set with `kind = "pool"` asks for the batches the game prepares ahead: the job's own keys, prompts and sampling, each
+line read back as the job reads it, so a line the sheet marks as refused is one no player would hear. Each `[[ask]]`
+names a persona or a card with its variant, the moments, and whom they are against: `tarnished`, `other` (another foe) or
+`own` (at rest, to one's own side). `lib/eval_pool.hpp` has the schema. `small.toml` is the tests', `roster29.toml` asks
+whether great foes' voices stay apart, and `x2.toml` makes the lines of X2.
+
+X2 asks whether prepared lines are as good as written ones. `--taste` writes, for each key, the card's own three lines
+and the lines each model gave that the game would keep. `make` pairs them into one page, 54 questions with three pairs a
+key, that five raters or more open in a browser of their own: two lines, which fits better, and two boxes (sounds as if
+they had met before; wrong time or place). The page asks no server for anything, never says which line was written, and
+saves a file of choices without a name. `score` holds the files to the design's bar and prints numbers alone: preferred
+in at least half of the choices, no prepared line that sounds as if the two had met, and none in a fight that speaks of
+the wrong time or place. A line a rater flagged for either counts until somebody has read it and named its question with
+`--cleared`. The sheet and the JSON hold model text: they are never committed or uploaded. `en_tools_taste` runs the
+tool's own tests on invented lines.
+
 ## speed: how soon a cloud preset's models answer (O88, O229; ARCH §11.4; DESIGN §1.4)
 
 ```

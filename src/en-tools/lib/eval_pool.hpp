@@ -17,12 +17,13 @@
 //   # variant = "veteran"
 //   stage = "found"                        # one `who` alone: a stage it fights at; default its first
 //   moments = ["engaged", "low_hp"]        # the job's own keys; default every one the speaker has
-//   against = ["tarnished", "other"]       # default ["tarnished"]
+//   against = ["tarnished", "other"]       # default ["tarnished"]; ["own"] for what a common fighter says to its
+//                                          #   own side at rest: greet_npc, answer:idle, answer:greet_npc
 //   recent = ["..."]                       # lines the key holds already, at most 6
 //   note = "..."                           # for the reader
 //
-// A moment the job would never fill for that speaker, or never against that opponent, is refused: pool_keys says
-// which there are. A mutter's keys (`idle`) and what a card says to its own at rest are not asked for here.
+// A moment the job would never fill for that speaker, or never against that opponent, is refused: pool_keys and
+// calm_keys say which there are. A mutter's keys (`idle`), which name a place and an hour, are not asked for here.
 //
 // The import writes a reading sheet (CSV), one row per line of every batch, with no server or model in it, so that it
 // is read blind: a kept line is one the game would keep, and the reader answers it yes or no; a refused one names the
@@ -87,6 +88,12 @@ class PoolAsks {
     [[nodiscard]] bool enough() const noexcept { return kept >= core::kPoolBatchAcceptMin; }
   };
   [[nodiscard]] Read read(std::size_t item, std::string_view reply) const;
+  // The written lines the item's batch stands in for, and who says them: the card's label and the variant's temper.
+  struct Written {
+    std::string label, manner;
+    std::vector<std::string> lines;
+  };
+  [[nodiscard]] Written written(std::size_t item) const;
 
  private:
   struct Impl;
@@ -102,6 +109,11 @@ struct PoolSheet {
   std::string printed;     // numbers and the models' bounded names
 };
 [[nodiscard]] PoolSheet pool_sheet(const PoolSet& set, const PoolAsks& asks, const X1Import& import);
+
+// What the taste test (NPC §12.3, X2; tools/taste) makes its pairs of, for each key the set asks for: who speaks and
+// their manner in our words, the moment, the card's own written lines, and each model's kept lines, each line once. The
+// file holds model text and names the models, so it stays local, and no rater sees it.
+[[nodiscard]] nlohmann::json pool_taste(const PoolSet& set, const PoolAsks& asks, const X1Import& import);
 
 struct PoolScore {
   struct Model {

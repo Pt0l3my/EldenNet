@@ -245,6 +245,24 @@ std::vector<PoolKey> pool_keys(const Card& card, std::string_view variant, const
   return out;
 }
 
+std::vector<PoolKey> calm_keys(const Card& card, std::string_view variant, const Triggers& triggers) {
+  std::vector<PoolKey> out;
+  if (!card.ambient) return out;
+  const auto live = [&](Reaction r) {
+    const Trigger* t = triggers.find(to_string(r));
+    return t != nullptr && t->lines == LineSource::LiveThenSeed;
+  };
+  const auto add = [&](std::string_view trigger) {
+    out.push_back(PoolKey{card.id, card.hash, std::string(variant), std::string(trigger), std::string(kCalmCtx)});
+  };
+  if (live(Reaction::GreetNpc)) add(to_string(Reaction::GreetNpc));
+  if (live(Reaction::Answer)) {
+    add(answer_key(motive_of(Reaction::Idle)));
+    if (live(Reaction::GreetNpc)) add(answer_key(motive_of(Reaction::GreetNpc)));
+  }
+  return out;
+}
+
 std::string PoolPath::running() const { return run_ ? run_->key.text() : std::string(); }
 
 std::optional<PoolKey> PoolPath::next_key(Mono at, const PoolJobInput& in) const {
@@ -263,24 +281,16 @@ std::optional<PoolKey> PoolPath::next_key(Mono at, const PoolJobInput& in) const
     for (PoolKey& k : pool_keys(*card, v.variant, *in.triggers, in.idle_ctx, persona)) {
       if (wanted(k.text())) return std::move(k);
     }
-    // Then what a card says to its own at rest (NPC §9.8): a greeting, and an answer once the line it answers has
-    // lines of its own (a mutter's in any place or hour).
-    if (persona != nullptr || !card->ambient) continue;
-    const auto live = [&](Reaction r) {
-      const Trigger* t = in.triggers->find(to_string(r));
-      return t != nullptr && t->lines == LineSource::LiveThenSeed;
-    };
-    const auto calm = [&](std::string_view trigger) {
-      return PoolKey{v.card, v.hash, v.variant, std::string(trigger), std::string(kCalmCtx)};
-    };
-    const PoolKey greet = calm(to_string(Reaction::GreetNpc));
-    if (live(Reaction::GreetNpc) && wanted(greet.text())) return greet;
-    if (!live(Reaction::Answer)) continue;
-    const std::string idle = variant_prefix(v.card, v.hash, v.variant) + "idle/";
-    const PoolKey to_idle = calm(answer_key(motive_of(Reaction::Idle)));
-    if (cache_.counts(idle).first != 0 && wanted(to_idle.text())) return to_idle;
-    const PoolKey to_greet = calm(answer_key(motive_of(Reaction::GreetNpc)));
-    if (!cache_.lines(greet.text()).empty() && wanted(to_greet.text())) return to_greet;
+    // Then what a card says to its own at rest: an answer once the line it answers has lines of its own (a mutter's in
+    // any place or hour).
+    if (persona != nullptr) continue;
+    const std::string prefix = variant_prefix(v.card, v.hash, v.variant);
+    for (PoolKey& k : calm_keys(*card, v.variant, *in.triggers)) {
+      if (k.base() == to_string(Reaction::Answer)) {
+        if (cache_.counts(prefix + std::string(k.detail()) + "/").first == 0) continue;
+      }
+      if (wanted(k.text())) return std::move(k);
+    }
   }
   return std::nullopt;
 }

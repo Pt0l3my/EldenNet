@@ -143,7 +143,7 @@ if(EN_BUILD_TESTS AND NOT WIN32)
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/read_sets_cli_test.py
         --engine $<TARGET_FILE:eldennet-engine> --callout ${PROJECT_SOURCE_DIR}/tests/q9/q9.toml
         --pool ${PROJECT_SOURCE_DIR}/tests/pool/small.toml --mirror ${CMAKE_CURRENT_SOURCE_DIR}/tests/x1_cli_test.py
-        --work ${CMAKE_CURRENT_BINARY_DIR}/read_sets_cli)
+        --taste ${PROJECT_SOURCE_DIR}/tools/taste/taste.py --work ${CMAKE_CURRENT_BINARY_DIR}/read_sets_cli)
     # The speed test of a cloud preset's models (O88, O229), against a stand-in provider of the test's own.
     add_test(NAME en_tools_speed
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/speed_cli_test.py
@@ -161,6 +161,9 @@ if(EN_BUILD_TESTS AND NOT WIN32)
       COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/encyclopedia/check.py)
     add_test(NAME en_tools_encyclopedia_check
       COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/encyclopedia/test_check.py)
+    # The bark taste test's sheet and its scoring (X2; tools/taste), on invented lines.
+    add_test(NAME en_tools_taste
+      COMMAND ${Python3_EXECUTABLE} -I ${PROJECT_SOURCE_DIR}/tools/taste/test_taste.py)
     # The knowledge files (proposal 0006): the fixtures' lints and unlock golden, the shipped content's lints, a slip
     # and a changed criterion on copies of the fixtures.
     add_test(NAME en_tools_knowledge
