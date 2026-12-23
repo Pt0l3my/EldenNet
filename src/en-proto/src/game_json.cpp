@@ -110,6 +110,7 @@ constexpr std::array kHuds = {HudState::Unknown, HudState::HideAll, HudState::Sh
 constexpr std::array kBodies = {BodyType::Unknown, BodyType::A, BodyType::B};
 constexpr std::array kStatuses = {Status::Frostbite,  Status::Poison,  Status::ScarletRot, Status::Sleep,
                                   Status::Hemorrhage, Status::Madness, Status::DeathBlight};
+constexpr std::array kPlaceKinds = {PlaceKind::Point, PlaceKind::Grace};
 constexpr std::array kParamKinds = {ParamKind::NpcParam, ParamKind::BonfireWarpParam, ParamKind::WorldMapPlaceNameParam,
                                     ParamKind::SpEffectParam};
 constexpr std::array kGroups = {Group::Session, Group::World, Group::Combat, Group::Player, Group::Flags, Group::Text,
@@ -124,6 +125,7 @@ void read(const json& j, const At& at, HudState& out) { read_enum(j, at, kHuds, 
 void read(const json& j, const At& at, BodyType& out) { read_enum(j, at, kBodies, out); }
 void read(const json& j, const At& at, Status& out) { read_enum(j, at, kStatuses, out); }
 void read(const json& j, const At& at, ParamKind& out) { read_enum(j, at, kParamKinds, out); }
+void read(const json& j, const At& at, PlaceKind& out) { read_enum(j, at, kPlaceKinds, out); }
 void read(const json& j, const At& at, Group& out) { read_enum(j, at, kGroups, out); }
 void read(const json& j, const At& at, GroupState& out) { read_enum(j, at, kGroupStates, out); }
 
@@ -245,7 +247,8 @@ bool region_key_ok(std::string_view key) {
 
 void read(const json& j, const At& at, Place& out) {
   out = Place{};
-  Fields(j, at)("place_id", out.place_id)("region", out.region)("legacy", out.legacy)("overworld", out.overworld)
+  Fields(j, at)("place_id", out.place_id)("region", out.region)("legacy", out.legacy)("overworld", out.overworld)(
+      "place_kind", out.place_kind)("place_m", out.place_m)("area_id", out.area_id)("area_m", out.area_m)
       .done();
   if (!region_key_ok(out.region.view())) {
     fail(At{&at, "region", 0}, "must hold lower-case letters, digits and _ only");
@@ -610,6 +613,11 @@ void from_json(const json& j, Player& v) { detail::read_root(j, "Player", v); }
 
 void to_json(json& j, const Place& v) {
   j = {{"place_id", or_null(v.place_id)}, {"region", text(v.region)}, {"legacy", v.legacy}, {"overworld", v.overworld}};
+  // Said only where they are known.
+  if (v.place_kind) j["place_kind"] = to_string(*v.place_kind);
+  if (v.place_m) j["place_m"] = *v.place_m;
+  if (v.area_id) j["area_id"] = *v.area_id;
+  if (v.area_m) j["area_m"] = *v.area_m;
 }
 void from_json(const json& j, Place& v) { detail::read_root(j, "Place", v); }
 

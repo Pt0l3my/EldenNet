@@ -1208,10 +1208,13 @@ constexpr auto kKeys = std::to_array<Key>({
     // the columns): how far each proof came and why it stopped, and by a kind near or a foe's bar the number of its
     // name, the table that has it and its string's length. And a param table's row ends with the mark of its own name.
     O("store_reads"), U("store_ticks"), AU("store_proofs"), AU("store_names"), U("store_names_more"),
+    // Since package 54 (schema 45): where the player stood, by the same reader: the number of the place's name and how far
+    // off it is, that name's table and its text's length, and the number of the area's name.
+    AU("store_places"), U("store_places_more"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 44, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 45, kKeys, report::kMaxLargeReportBytes};
 
 std::string_view status_word(derive::Status s) {
   const auto i = static_cast<std::size_t>(s);
@@ -2952,6 +2955,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     numbers(w, "store_proofs", f.proofs);
     numbers(w, "store_names", f.names);
     w.number("store_names_more", f.names_more);
+    numbers(w, "store_places", f.places);
+    w.number("store_places_more", f.places_more);
     w.end_object();
   }
   if (found.tables) {

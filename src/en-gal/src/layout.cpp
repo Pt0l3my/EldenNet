@@ -1096,14 +1096,22 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
       if (t == nullptr) continue;
       const std::string path = std::string("place_rows.") + key;
       read_param(*t, key, path, errors, *table);
-      constexpr std::array<std::pair<std::string_view, FieldType>, 4> kFields{
-          {{"map", FieldType::U32}, {"pos", FieldType::Vec3f}, {"name", FieldType::I32}, {"flag", FieldType::U32}}};
-      bool all = table->fields.size() == kFields.size();
-      for (const auto& [name, type] : kFields) {
+      constexpr std::array<std::pair<std::string_view, FieldType>, 5> kFields{{{"map", FieldType::U32},
+                                                                               {"pos", FieldType::Vec3f},
+                                                                               {"name", FieldType::I32},
+                                                                               {"flag", FieldType::U32},
+                                                                               {"area", FieldType::I32}}};
+      const bool graces = table == &out.graces;
+      const auto want = std::span(kFields).first(graces ? 5 : 4);
+      bool all = table->fields.size() == want.size();
+      for (const auto& [name, type] : want) {
         const auto f = std::find_if(table->fields.begin(), table->fields.end(), [&](const FieldLayout& x) { return x.name == name; });
         all = all && f != table->fields.end() && f->type == type && !f->is_far;
       }
-      if (!all) errors.add(path + ".fields", "must be map (u32), pos (vec3f), name (i32) and flag (u32)");
+      if (!all) {
+        errors.add(path + ".fields", graces ? "must be map (u32), pos (vec3f), name (i32), flag (u32) and area (i32)"
+                                            : "must be map (u32), pos (vec3f), name (i32) and flag (u32)");
+      }
     }
     r.done();
     layout.place_rows_ = std::move(out);

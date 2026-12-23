@@ -384,7 +384,8 @@ FG::TableVaultImp* make_table_vault() {
   put(FG::kNpcSheetSlot, npcs);
   // Two that a job's sheets are searched in. The resting places: a flag's number (the first six are of a group the
   // game keeps, and 7005 is set in the world), a text's (table 12), the map as the four bytes of its number, the
-  // highest first, and where each stands, fifteen metres apart on a line through the player's ground. And the lines,
+  // highest first, and where each stands, fifteen metres apart on a line through the player's ground; and a number of
+  // their area's name, one to eight of them, which no table of text has. And the lines,
   // each with the number of its text (table 20).
   constexpr std::uint32_t kPlaces = 64, kPlaceBytes = 0x30, kLineRows = 700, kLineBytes = 0x10;
   const auto rows_of = [](std::uint8_t* block, std::uint32_t n) {
@@ -400,6 +401,8 @@ FG::TableVaultImp* make_table_vault() {
     std::memcpy(row + 0x08, &text, 4);
     std::memcpy(row + 0x10, map, 4);
     std::memcpy(row + 0x14, at, sizeof at);
+    const std::uint32_t area = 3'000'000 + i / 8;
+    std::memcpy(row + 0x20, &area, 4);
   }
   put(4, places);
   std::uint32_t last_line = 0;

@@ -991,6 +991,11 @@ class Body final : public en::gal::TaskBody {
           stores->answer(ask->row, ask->bar ? backend->number_name(gt, ask->number) : backend->kind_name(gt, ask->kind));
         }
       }
+      // And where the player stands, by the same reader (K439, K478): at each press, and twice a second.
+      if (auto* stores = stores_.load(std::memory_order_acquire); stores != nullptr) {
+        const std::uint32_t presses = world_marks_.load(std::memory_order_acquire);
+        if (stores->place_due(frame.qpc_now_us, presses)) stores->place(frame.qpc_now_us, presses, backend->place_look(gt));
+      }
     }
     // This step's time at work, by our own clock, added to the thread's sum.
     busy_us_ += quiet_.now_us() - step_began;

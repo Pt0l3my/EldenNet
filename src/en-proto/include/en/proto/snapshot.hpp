@@ -234,11 +234,22 @@ struct Player {
   friend constexpr bool operator==(const Player&, const Player&) = default;
 };
 
+// What a place's name is of: a point of the map, or a grace.
+enum class PlaceKind : std::uint8_t { Point, Grace };
+
 struct Place {
-  std::optional<std::uint32_t> place_id;  // empty when 0 or less
+  // The number of the place's name: of the nearest point of the map within reach that the character has found, else of
+  // the nearest lit grace within reach (Engine's K439 and K478). Empty: neither is near; never a guess.
+  std::optional<std::uint32_t> place_id;
   RegionKey region;                       // regions.toml's key; the core's (see RegionKey)
   bool legacy = false;                    // area < 30
   bool overworld = false;                 // area 60 or 61
+  std::optional<PlaceKind> place_kind{};  // with place_id, where the reader knows it
+  std::optional<float> place_m{};         // likewise: how far off it is, m
+  // The number of the area's name at the nearest grace on the same map, lit or not, and how far off that grace is,
+  // whatever the distance. A key for the core from the game's numbers to regions.toml's: never shown, never a place found.
+  std::optional<std::uint32_t> area_id{};
+  std::optional<float> area_m{};
 
   friend constexpr bool operator==(const Place&, const Place&) = default;
 };
@@ -379,6 +390,7 @@ const char* to_string(HudState v) noexcept;
 const char* to_string(BodyType v) noexcept;
 const char* to_string(Status v) noexcept;
 const char* to_string(ParamKind v) noexcept;
+const char* to_string(PlaceKind v) noexcept;  // "point", "grace"
 const char* to_string(Group v) noexcept;  // lower case, as the design writes them: "session", "world", ...
 const char* to_string(GroupState v) noexcept;
 

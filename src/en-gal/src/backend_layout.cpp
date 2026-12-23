@@ -263,7 +263,7 @@ StoreProofs ErBackend::stores_proof(const GameThread& gt, const StoreProofs& bef
   return now;
 }
 
-StoreName ErBackend::name_of(const GameThread& gt, std::int32_t number) {
+StoreName ErBackend::name_of(const GameThread& gt, std::int32_t number, bool place) {
   StoreName n;
   n.number = number;
   if (number <= 0) {
@@ -272,7 +272,7 @@ StoreName ErBackend::name_of(const GameThread& gt, std::int32_t number) {
   }
   const auto& fmg = d_.layout().fmg();
   if (!fmg || !book_.live(Group::Text)) return n;
-  for (const std::uint32_t t : fmg->npc_names) {
+  for (const std::uint32_t t : place ? fmg->place_names : fmg->npc_names) {
     proto::TextEntry e;
     if (!text_lookup(gt, t, static_cast<std::uint32_t>(number), e)) return n;  // a later tick's
     if (!e.text) continue;
@@ -295,6 +295,38 @@ StoreName ErBackend::number_name(const GameThread& gt, std::int32_t number) {
   tick_.fill(kUnread);
   read_statics(gt);
   return name_of(gt, number);
+}
+
+PlaceSeen ErBackend::place_look(const GameThread& gt) {
+  PlaceSeen seen;
+  if (inert_ || places_.empty() || !book_.live(Group::Params) || !book_.live(Group::Flags)) return seen;
+  reader_.begin_tick();
+  book_.begin_tick();
+  tick_.fill(kUnread);
+  read_statics(gt);
+  const auto chars = item_object(gt, Group::World, Item::Characters);
+  const std::uint64_t self = chars ? chars->ptr(b_.field(Fld::MainPlayer)).value_or(0) : 0;
+  seen.state = PlaceSeen::kNowhere;
+  if (self == 0) return seen;
+  place_known_ = false;  // the round's own pace, not a snapshot's
+  switch (find_place(gt, self)) {
+    case PlaceSeen::kUnplaced: seen.state = PlaceSeen::kUnplaced; return seen;
+    case PlaceSeen::kLater: seen.state = PlaceSeen::kLater; return seen;
+    case PlaceSeen::kNowhere: return seen;
+    default: break;
+  }
+  const auto decimetres = [](float m) { return static_cast<std::uint32_t>(std::min(m * 10.0f, 4.0e9f)); };
+  seen.state = near_place_ ? PlaceSeen::kFound : PlaceSeen::kNone;
+  if (near_area_) {
+    seen.area = near_area_->name;
+    seen.area_decimetres = decimetres(near_area_->metres);
+  }
+  if (near_place_) {
+    seen.grace = near_place_->kind == PlaceKind::Grace;
+    seen.decimetres = decimetres(near_place_->metres);
+    seen.name = name_of(gt, near_place_->name, true);
+  }
+  return seen;
 }
 
 StoreName ErBackend::kind_name(const GameThread& gt, std::uint32_t kind) {

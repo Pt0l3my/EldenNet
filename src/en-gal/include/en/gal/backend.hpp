@@ -426,6 +426,10 @@ class ErBackend final : public proto::GameBackend {
   // (Set once, on the game thread; any thread may read them.)
   // The place as the last snapshot in the world found it by [place_rows]: its name's number, its kind and how far off.
   [[nodiscard]] const std::optional<NearPlace>& near_place() const noexcept { return near_place_; }
+  [[nodiscard]] const std::optional<NearArea>& near_area() const noexcept { return near_area_; }
+  // A round's own look for the place (layout_look.hpp's PlaceSeen), outside a snapshot: the same search, and the length
+  // of the name found by its number.
+  [[nodiscard]] PlaceSeen place_look(const proto::GameThread& gt);
   [[nodiscard]] ParamMiss param_miss() const noexcept {
     return static_cast<ParamMiss>(param_miss_.load(std::memory_order_relaxed) & 0xFF);
   }
@@ -475,7 +479,8 @@ class ErBackend final : public proto::GameBackend {
                   std::int32_t* recv_dmg, std::uint8_t* throw_state, bool* reels, proto::Meter* fp, proto::Meter* stamina);
   // Text and params (readers.cpp).
   bool text_lookup(const proto::GameThread& gt, std::uint32_t table, std::uint32_t id, proto::TextEntry& out);
-  StoreName name_of(const proto::GameThread& gt, std::int32_t number);  // in the layout's tables of names, in their order
+  StoreName name_of(const proto::GameThread& gt, std::int32_t number,
+                    bool place = false);  // in the layout's tables of names, or of places', in their order
   // Where a text table stands: nothing on a fault of the read, 0 where there is none (yet), or none of that number.
   std::optional<std::uint64_t> text_table(const proto::GameThread& gt, std::uint32_t table);
   // A text table's header, its places as addresses. Nothing where it is not one, or on a fault of the read: `read` says which.
@@ -502,7 +507,8 @@ class ErBackend final : public proto::GameBackend {
   PhaseA prove_rows(const proto::GameThread& gt, ParamProof& p, std::uint32_t& read, ParamMiss& miss);
   // The place by the rows of [place_rows] (place_rows.hpp): the tables' own proofs, then the nearest found, once a second.
   bool place_rows_ready(const proto::GameThread& gt);
-  void find_place(const proto::GameThread& gt);
+  // `self`: the main player's object. Whether a place is near, or why it cannot be said.
+  PlaceSeen::State find_place(const proto::GameThread& gt, std::uint64_t self);
   // A table's block, down the layout's path: nothing on a fault of the read, 0 where it is not there (yet).
   std::optional<std::uint64_t> param_block(const proto::GameThread& gt, const ParamLayout& pl);
   bool text_phase_b(const proto::GameThread& gt);
@@ -608,13 +614,14 @@ class ErBackend final : public proto::GameBackend {
   std::vector<ParamProof> params_;  // one a table, in the layout's order
   struct PlaceTable {
     ParamProof proof;
-    const FieldLayout *map = nullptr, *pos = nullptr, *name = nullptr, *flag = nullptr;
+    const FieldLayout *map = nullptr, *pos = nullptr, *name = nullptr, *flag = nullptr, *area = nullptr;
     std::vector<PlaceRow> rows;  // what the place needs of each, once the table is proved
     bool refused = false;        // it failed its proof: let be
   };
   std::vector<PlaceTable> places_;  // the points, then the graces; empty: the layout has no [place_rows]
   std::optional<NearPlace> near_place_;
-  bool place_known_ = false;  // near_place_ holds for place_map_ as of place_ms_, none included
+  std::optional<NearArea> near_area_;
+  bool place_known_ = false;  // near_place_ and near_area_ hold for place_map_ as of place_ms_, none included
   std::uint32_t place_map_ = 0;
   std::uint64_t place_ms_ = 0;
   PhaseA miss_param(std::size_t table, ParamMiss miss) noexcept;  // Failed, with the reason kept

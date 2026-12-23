@@ -479,6 +479,7 @@ std::uint64_t FakeWorld::make_spots(std::span<const Spot> rows, std::string_view
     for (std::uint32_t b = 0; b < 4; ++b) mem.put<std::uint8_t>(at + 0x8 + b, static_cast<std::uint8_t>(rows[i].map >> (24 - 8 * b)));
     for (std::uint32_t c = 0; c < 3; ++c) mem.put<float>(at + 0xC + 4 * c, rows[i].pos[c]);
     mem.put<std::int32_t>(at + 0x18, rows[i].name);
+    mem.put<std::int32_t>(at + 0x1C, rows[i].area);
   }
   mem.put<std::uint16_t>(block + 0x6, static_cast<std::uint16_t>(n));
   mem.put<std::uint32_t>(block + 0x14, data);
@@ -648,9 +649,10 @@ void FakeWorld::build_image(const WorldOptions& options) {
         "map_id = { off = 0xA4, ty = \"u32\", group = \"player\" }\n");
     constexpr std::string_view kFields =
         "row_size = 0x20\nstatus = \"confirmed\"\nfields = { flag = { off = 0x4, ty = \"u32\" }, "
-        "map = { off = 0x8, ty = \"u32\" }, pos = { off = 0xC, ty = \"vec3f\" }, name = { off = 0x18, ty = \"i32\" } }\n\n";
+        "map = { off = 0x8, ty = \"u32\" }, pos = { off = 0xC, ty = \"vec3f\" }, name = { off = 0x18, ty = \"i32\" }";
     const std::string rows = "[place_rows.points]\nslot = 5\nrows = 3\ntype_mark = 0xB2C7A60B\n" + std::string(kFields) +
-                             "[place_rows.graces]\nslot = 6\nrows = 2\ntype_mark = 0xE5551AE1\n" + std::string(kFields);
+                             " }\n\n[place_rows.graces]\nslot = 6\nrows = 2\ntype_mark = 0xE5551AE1\n" + std::string(kFields) +
+                             ", area = { off = 0x1C, ty = \"i32\" } }\n\n";
     layout.insert(layout.find("[fmg]\n"), rows);
   }
   if (options.param_rows != 3) {

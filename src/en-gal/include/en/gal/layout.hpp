@@ -143,7 +143,7 @@ struct ParamLayout {
 // The two tables of rows by which the reader names the place the player stands at (Engine's K439; place_rows.hpp): the
 // map's points and the graces. `[place_rows.points]` and `[place_rows.graces]`, each as a `[param.*]` with these four
 // fields: map, the row's square, byte by byte; pos, its place in it; name, its name's number; flag, the event flag set
-// once it is found. They are proved apart from the tables of `[param.*]`: one that fails costs the place's number alone.
+// once it is found; and of the graces a fifth, area, the number of the area's name. They are proved apart from the tables of `[param.*]`: one that fails costs the place's number alone.
 struct PlaceRowsLayout {
   ParamLayout points, graces;
 };

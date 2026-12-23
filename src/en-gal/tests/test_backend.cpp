@@ -771,7 +771,8 @@ void put_places(FakeWorld& w) {
   const std::array<FakeWorld::Spot, 3> points{{{1234010, kSquareHere, {30, 0, 0}, 501},
                                                {1234011, kSquareEast, {-126, 0, 0}, 502},
                                                {1234012, kSquareHere, {0, 0, 200}, 503}}};
-  const std::array<FakeWorld::Spot, 2> graces{{{1234020, kSquareHere, {5, 0, 0}, 601}, {5000020, kSquareHere, {8, 0, 0}, 602}}};
+  const std::array<FakeWorld::Spot, 2> graces{{{1234020, kSquareHere, {5, 0, 0}, 601, 701},
+                                               {5000020, kSquareHere, {8, 0, 0}, 602, 702}}};
   w.put_table(5, w.make_spots(points, "SPOT_ROWS_ST"));
   w.put_table(6, w.make_spots(graces, "REST_ROWS_ST"));
 }
@@ -794,12 +795,19 @@ TEST_CASE("backend: the place is the nearest found point's, else the nearest lit
     return r.io.last().place->place_id;
   };
   // Nothing found: nothing told, though five rows lie near, and though the area's own number is there to read.
+  // (The area's number is told all the same, by the nearest grace, lit or not: a key, and no place found.)
   CHECK_FALSE(place().has_value());
+  CHECK(r.io.last().place->area_id == std::optional(701u));
+  CHECK(r.io.last().place->area_m == std::optional(5.0f));
+  CHECK_FALSE(r.io.last().place->place_kind);
+  CHECK_FALSE(r.io.last().place->place_m);
   // A lit grace; then a found point, which comes first though it lies farther off.
   r.w.set_flag(5000020, true);
   CHECK(place() == std::optional(602u));
   CHECK(r.task.backend().near_place()->kind == PlaceKind::Grace);
   CHECK(r.task.backend().near_place()->metres == 8.0f);
+  CHECK(r.io.last().place->place_kind == std::optional(PlaceKind::Grace));
+  CHECK(r.io.last().place->place_m == std::optional(8.0f));
   r.w.set_flag(1234010, true);
   CHECK(place() == std::optional(501u));
   CHECK(r.task.backend().near_place()->kind == PlaceKind::Point);
@@ -812,8 +820,10 @@ TEST_CASE("backend: the place is the nearest found point's, else the nearest lit
   // Out of reach of all, and on a map of its own.
   r.w.stand(kSquareHere, {0, 0, -110});
   CHECK_FALSE(place().has_value());
+  CHECK(r.io.last().place->area_id == std::optional(701u));  // however far
   r.w.stand(0x1F050000, {0, 0, 0});
   CHECK_FALSE(place().has_value());
+  CHECK_FALSE(r.io.last().place->area_id);
 }
 
 TEST_CASE("backend: a table of places that fails its proof is let be, and the other, the names and the clock go on") {

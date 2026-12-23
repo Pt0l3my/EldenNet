@@ -92,7 +92,7 @@ ErBackend::ErBackend(SysLayer& sys, const Discovery& discovery, const BackendOpt
         return f == p->fields.end() ? nullptr : &*f;  // (the layout's reader has made sure of the four)
       };
       places_.push_back(PlaceTable{ParamProof{p, 0, 0, std::vector<std::uint32_t>(p->rows), 0}, field("map"), field("pos"),
-                                   field("name"), field("flag"), {}, false});
+                                   field("name"), field("flag"), field("area"), {}, false});
       places_.back().rows.reserve(p->rows);
     }
   }
@@ -891,8 +891,16 @@ void ErBackend::read_place(const GameThread& gt, proto::WorldSnapshot& out) {
     place.place_id = static_cast<std::uint32_t>(*id);
   }
   if (!places_.empty()) {
-    find_place(gt);
-    if (near_place_) place.place_id = static_cast<std::uint32_t>(near_place_->name);
+    (void)find_place(gt, main_player_);
+    if (near_place_) {
+      place.place_id = static_cast<std::uint32_t>(near_place_->name);
+      place.place_kind = near_place_->kind;
+      place.place_m = near_place_->metres;
+    }
+    if (near_area_) {
+      place.area_id = static_cast<std::uint32_t>(near_area_->name);
+      place.area_m = near_area_->metres;
+    }
   }
   out.place = place;  // the region, legacy and overworld are the core's, from the block (regions.toml)
   if (book_.state(Group::Place) == proto::GroupState::Untested) book_.set_ok(Group::Place);

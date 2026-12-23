@@ -678,6 +678,7 @@ bool ErBackend::place_rows_ready(const GameThread& gt) {
         for (std::uint32_t c = 0; c < 3; ++c) r.pos[c] = row.f32(t.pos, c).value_or(std::numeric_limits<float>::quiet_NaN());
         r.name = static_cast<std::int32_t>(row.integer(t.name).value_or(0));
         r.flag = static_cast<std::uint32_t>(row.integer(t.flag).value_or(0));
+        if (t.area != nullptr) r.area_name = static_cast<std::int32_t>(row.integer(t.area).value_or(0));
         t.rows.push_back(r);
       }
     }
@@ -685,28 +686,31 @@ bool ErBackend::place_rows_ready(const GameThread& gt) {
   return true;
 }
 
-void ErBackend::find_place(const GameThread& gt) {
-  if (places_.empty() || !book_.live(Group::Params) || !book_.live(Group::Flags)) {
+PlaceSeen::State ErBackend::find_place(const GameThread& gt, std::uint64_t self) {
+  const auto none = [this](PlaceSeen::State why) {
+    place_known_ = false;
     near_place_.reset();
-    return;
-  }
-  const auto me = object(gt, Group::Player, Cls::PlayerCharacter, main_player_, kPlayer, nullptr, false);
-  const auto map = me ? me->integer(b_.field(Fld::MapId)) : std::nullopt;
+    near_area_.reset();
+    return why;
+  };
+  if (places_.empty() || !book_.live(Group::Params) || !book_.live(Group::Flags)) return none(PlaceSeen::kUnplaced);
+  const auto me = object(gt, Group::Player, Cls::PlayerCharacter, self, kPlayer, nullptr, false);
+  if (!me) return none(PlaceSeen::kNowhere);
+  const auto map = me->integer(b_.field(Fld::MapId));
   const FieldLayout* const at = b_.field(Fld::MapPos);
-  const auto x = me ? me->f32(at, 0) : std::nullopt, y = me ? me->f32(at, 1) : std::nullopt, z = me ? me->f32(at, 2) : std::nullopt;
-  if (!map || !x || !y || !z) {
-    near_place_.reset();
-    return;
-  }
+  const auto x = me->f32(at, 0), y = me->f32(at, 1), z = me->f32(at, 2);
+  // (Nothing or all ones is no map: a loading screen, the title.)
+  if (!map || *map == 0 || *map == 0xFFFF'FFFF || !x || !y || !z) return none(PlaceSeen::kNowhere);
   // Once a second, and at once on another map: the flags' way down their tree is long, and nobody walks far in one.
   const auto here = static_cast<std::uint32_t>(*map);
   const std::uint64_t now = now_ms();
-  if (place_known_ && here == place_map_ && now - place_ms_ < kPlaceEveryMs) return;
-  place_known_ = false;
-  near_place_.reset();
-  if (!place_rows_ready(gt)) return;
+  if (place_known_ && here == place_map_ && now - place_ms_ < kPlaceEveryMs) {
+    return near_place_ ? PlaceSeen::kFound : PlaceSeen::kNone;
+  }
+  (void)none(PlaceSeen::kLater);
+  if (!place_rows_ready(gt)) return PlaceSeen::kLater;
   const auto flags = item_object(gt, Group::Flags, Item::EventFlags);
-  if (!flags || flags->integer(b_.field(Fld::Divisor)) != std::optional<std::int64_t>(kFlagDivisor)) return;
+  if (!flags || flags->integer(b_.field(Fld::Divisor)) != std::optional<std::int64_t>(kFlagDivisor)) return PlaceSeen::kLater;
 
   class Asked final : public PlaceFlags {
    public:
@@ -731,13 +735,12 @@ void ErBackend::find_place(const GameThread& gt) {
   } asked(*this, gt, *flags);
 
   near_place_ = nearest_place(places_[0].rows, places_[1].rows, here, {*x, *y, *z}, asked);
-  if (reader_.spent()) {
-    near_place_.reset();
-    return;
-  }
+  near_area_ = nearest_area(places_[1].rows, here, {*x, *y, *z});
+  if (reader_.spent()) return none(PlaceSeen::kLater);
   place_known_ = true;
   place_map_ = here;
   place_ms_ = now;
+  return near_place_ ? PlaceSeen::kFound : PlaceSeen::kNone;
 }
 
 // ---- The core's look-ups, within the per-tick caps ----

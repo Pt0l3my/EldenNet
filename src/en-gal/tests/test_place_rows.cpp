@@ -99,3 +99,27 @@ TEST_CASE("place rows: a row with no name or no flag is never told, and few flag
   CHECK_FALSE(nearest_place(many, {}, kCave, {0, 0, 0}, flags));
   CHECK(flags.asked == std::vector<std::uint32_t>{1039, 1038, 1037, 1036, 1035, 1034});
 }
+
+TEST_CASE("place rows: the area's name is the nearest grace's on the same map, however far, and no flag is asked for it") {
+  const auto grace = [](std::uint32_t map, float x, std::int32_t area) {
+    PlaceRow r = row(map, x, 0, 9, 9);
+    r.area_name = area;
+    return r;
+  };
+  const std::vector<PlaceRow> graces{grace(kOpen, 90, 701), grace(kOpen, 20, 0), grace(0x3C2F2400, 0, 702), grace(kCave, 3, 703),
+                                     grace(0x3D2A2400, 1, 704)};
+  auto got = nearest_area(graces, kOpen, {0, 0, 0});
+  REQUIRE(got);
+  CHECK(got->name == 701);  // the nearer one names no area
+  CHECK(got->metres == 90.0F);
+  // Five squares east, and nearer to it than to any other: no two squares' bound here.
+  got = nearest_area(graces, 0x3C302400, {-100, 0, 0});
+  REQUIRE(got);
+  CHECK(got->name == 702);
+  CHECK(got->metres == 156.0F);
+  got = nearest_area(graces, kCave, {0, 0, 0});
+  REQUIRE(got);
+  CHECK(got->name == 703);
+  CHECK_FALSE(nearest_area(graces, 0x1F060000, {0, 0, 0}));
+  CHECK_FALSE(nearest_area({}, kOpen, {0, 0, 0}));
+}

@@ -41,7 +41,8 @@ struct JobRun {
                                                                 const CheckedJob& checked);
 
 // job-runs.json written anew from what lies in `job-<id>`: each run's files by our own names, with their sizes and
-// hashes, its pictures by their count, and anything else by its count alone. False: it could not be written.
+// hashes, its pictures by their count, and anything else by its count alone; and how the run ended, by its own two logs:
+// the game's exit code, and the last line that EldenNet wrote (Engine's K478). False: it could not be written.
 bool write_job_summary(const std::filesystem::path& probe, std::string_view id);
 
 // What --check-job prints of a file that is good: its marks, waits, watches and hash.

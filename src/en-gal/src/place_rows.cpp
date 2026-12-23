@@ -6,13 +6,14 @@
 
 namespace en::gal {
 
-std::optional<float> place_distance(const PlaceRow& row, std::uint32_t map, const std::array<float, 3>& pos) noexcept {
+std::optional<float> place_distance(const PlaceRow& row, std::uint32_t map, const std::array<float, 3>& pos,
+                                    int squares) noexcept {
   const int area = static_cast<int>(map >> 24), east = static_cast<int>(map >> 16 & 0xFF), north = static_cast<int>(map >> 8 & 0xFF);
   const int x = row.east - east, z = row.north - north;
   if (row.area != area) return std::nullopt;
   if (x != 0 || z != 0) {
     // Elsewhere than in the open country the third byte is nothing, and another second byte is another map.
-    if (row.north == 0 || north == 0 || std::abs(x) > 2 || std::abs(z) > 2) return std::nullopt;
+    if (row.north == 0 || north == 0 || std::abs(x) > squares || std::abs(z) > squares) return std::nullopt;
   }
   const float dx = row.pos[0] + kPlaceSquare * static_cast<float>(x) - pos[0];
   const float dy = row.pos[1] - pos[1];
@@ -56,6 +57,17 @@ std::optional<NearPlace> nearest_place(std::span<const PlaceRow> points, std::sp
                                        const std::array<float, 3>& pos, PlaceFlags& flags, float reach) {
   if (const auto point = nearest_of(points, PlaceKind::Point, map, pos, flags, reach)) return point;
   return nearest_of(graces, PlaceKind::Grace, map, pos, flags, reach);
+}
+
+std::optional<NearArea> nearest_area(std::span<const PlaceRow> graces, std::uint32_t map,
+                                     const std::array<float, 3>& pos) noexcept {
+  std::optional<NearArea> out;
+  for (const PlaceRow& row : graces) {
+    if (row.area_name <= 0) continue;
+    const auto far = place_distance(row, map, pos, 0xFF);
+    if (far && (!out || *far < out->metres)) out = NearArea{row.area_name, *far};
+  }
+  return out;
 }
 
 }  // namespace en::gal

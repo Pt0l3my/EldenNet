@@ -991,7 +991,7 @@ fields = { name_id = { off = 0xC, ty = "i32" } }
 # THE PLACES (Engine's K439): two more tables of the same list, the map's points and the graces, each row with its square
 # (the map's number byte by byte), its place in it, the number of its name and an event flag's number. LEADS of round 41:
 # the point's name was the one on the screen, 2 of 2 by its length; the graces' flags were set at the graces the
-# character had lit, 4 of 4. What the points' flag means on a place not yet found is still to be seen.
+# character had lit, 4 of 4; a grace's area is the number of the large title that a new part of the land shows. What the points' flag means on a place not yet found is still to be seen.
 [place_rows.points]
 slot = 87
 rows = 472
@@ -1015,6 +1015,7 @@ flag = { off = 0x4, ty = "u32" }
 map = { off = 0x20, ty = "u32" }
 pos = { off = 0x24, ty = "vec3f" }
 name = { off = 0x30, ty = "i32" }
+area = { off = 0x14, ty = "i32" }
 
 # THE TABLES OF TEXT (Engine's K387): the store's word leads to a list of one, whose
 # entry is the list of 512 tables. A table's word for its strings' entries is an address, and each entry is the string's

@@ -446,7 +446,9 @@ TEST_CASE("the two tables of places keep to their form: both of them, each with 
   const std::string fields = "fields = { map = { off = 0x8, ty = \"u32\" }, pos = { off = 0xC, ty = \"vec3f\" }, "
                              "name = { off = 0x18, ty = \"i32\" }, flag = { off = 0x4, ty = \"u32\" } }\n";
   const auto table = [&](const std::string& key, const std::string& slot, const std::string& with) {
-    return "[place_rows." + key + "]\nslot = " + slot + "\nrows = 9\nrow_size = 0x20\nstatus = \"confirmed\"\n" + with;
+    std::string all = with;
+    if (key == "graces") all.insert(all.find(" }\n"), ", area = { off = 0x1C, ty = \"i32\" }");
+    return "[place_rows." + key + "]\nslot = " + slot + "\nrows = 9\nrow_size = 0x20\nstatus = \"confirmed\"\n" + all;
   };
   const auto with = [](const std::string& rows) { return changed("[param_list]\n", rows + "[param_list]\n"); };
   const auto both = load_layout(gated(), with(table("points", "2", fields) + table("graces", "3", fields)), kNeeds,
@@ -455,7 +457,7 @@ TEST_CASE("the two tables of places keep to their form: both of them, each with 
   REQUIRE(both->place_rows().has_value());
   CHECK(both->place_rows()->points.slot == 2);
   CHECK(both->place_rows()->graces.slot == 3);
-  CHECK(both->place_rows()->graces.fields.size() == 4);
+  CHECK(both->place_rows()->graces.fields.size() == 5);
   CHECK_FALSE(both->has_leads());
   CHECK(has_error(refusal(with(table("points", "2", fields))), "layout.toml: place_rows.graces", "is missing"));
   CHECK(has_error(refusal(with(table("points", "2", fields) + table("graces", "5", fields))),

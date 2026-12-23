@@ -66,6 +66,49 @@ bool empty_folder(const fs::path& p) {
   return none && !ec;
 }
 
+// The last line of a run's log that begins with `head`, without its end; empty: none.
+std::string last_line(const fs::path& file, std::string_view head) {
+  std::ifstream in(file, std::ios::binary);
+  std::string line, last;
+  while (std::getline(in, line)) {
+    while (!line.empty() && (line.back() == '\r' || line.back() == ' ')) line.pop_back();
+    if (line.rfind(head, 0) == 0) last = line;
+  }
+  return last;
+}
+
+// The value of `key` in a line of our logs' form (`key=value`, no blank in it); empty: it has none.
+std::string value_of(std::string_view line, std::string_view key) {
+  const std::string want = " " + std::string(key) + "=";
+  const std::size_t at = line.find(want);
+  if (at == std::string_view::npos) return {};
+  const std::size_t from = at + want.size();
+  return std::string(line.substr(from, line.find(' ', from) - from));
+}
+
+// How the run ended (Engine's K478): the process's exit code, and what the launcher called the end; the milliseconds
+// from the round's leaving, after which nothing of EldenNet's works any more, to that end; and the last line of
+// EldenNet's own log. All of it from the run's two logs, which the launcher checked as it kept them.
+std::string end_text(const fs::path& folder) {
+  const auto plain = [](std::string_view text) {
+    std::string out;
+    for (const char c : text.substr(0, 400)) {
+      if (c >= 0x20 && c < 0x7F && c != '"' && c != '\\') out += c;
+    }
+    return "\"" + out + "\"";
+  };
+  const auto ms = [](const std::string& line) -> std::optional<long long> {
+    const std::string t = value_of(line, "t");
+    if (t.empty() || t.size() > 15 || t.find_first_not_of("0123456789") != std::string::npos) return std::nullopt;
+    return std::stoll(t);
+  };
+  const std::string end = last_line(folder / "launcher.log", "LAUNCHER end ");
+  const auto left_ms = ms(last_line(folder / "launcher.log", "LAUNCHER round left ")), end_ms = ms(end);
+  std::string out = "\"exit_code\": " + plain(value_of(end, "exit_code")) + ", \"end\": " + plain(value_of(end, "kind"));
+  if (left_ms && end_ms && *end_ms >= *left_ms) out += ", \"after_leaving_ms\": " + std::to_string(*end_ms - *left_ms);
+  return out + ", \"last_line\": " + plain(last_line(folder / "eldennet.log", "ELDENNET "));
+}
+
 // One run of the summary.
 std::optional<std::string> run_text(const fs::path& folder, std::string_view name, bool first) {
   std::string files;
@@ -93,7 +136,7 @@ std::optional<std::string> run_text(const fs::path& folder, std::string_view nam
     if (ec) return std::nullopt;
   }
   return "\n  {\"folder\": \"" + std::string(name) + "\", \"pictures\": " + std::to_string(shots) +
-         ", \"others\": " + std::to_string(others) + ", \"files\": [" + files + "]}";
+         ", \"others\": " + std::to_string(others) + ", " + end_text(folder) + ", \"files\": [" + files + "]}";
 }
 
 }  // namespace
@@ -168,7 +211,7 @@ bool write_job_summary(const fs::path& probe, std::string_view id) {
     if (!is_file(home / again / kJobCopy)) continue;  // a run whose folder was moved away leaves a gap, not an end
     if (!add(home / again, name + "/" + again, false)) return false;
   }
-  return put(home / kJobSummary, "{\"schema\": 1, \"job\": \"" + std::string(id) + "\", \"job_file_sha256\": \"" +
+  return put(home / kJobSummary, "{\"schema\": 2, \"job\": \"" + std::string(id) + "\", \"job_file_sha256\": \"" +
                                      hex(kept->sha256) + "\", \"runs\": [" + runs + "\n]}\n");
 }
 

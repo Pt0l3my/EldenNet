@@ -80,6 +80,7 @@ class FakeWorld {
     std::uint32_t map = 0;  // as the character has it
     std::array<float, 3> pos{};
     std::int32_t name = 0;
+    std::int32_t area = 0;  // a grace's
   };
   std::uint64_t make_spots(std::span<const Spot> rows, std::string_view name);
   void put_table(std::uint32_t entry, std::uint64_t block);
