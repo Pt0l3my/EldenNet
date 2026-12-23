@@ -634,3 +634,33 @@ WHY§24, WHY§1265, y1.20, y1.22; Lodestar's message 5
   a message's number (WHY§24). The field that holds it can be found without anybody's layout: it is the one whose
   values are ids of the talk table (number 1, 59,587 numbers) in all rows but one.
 - The devkit can't do that step from the files: it doesn't read the data tables (0013 §12.1).
+
+### y1.40 The table of 35 ids is there: the game loads the files' text tables and one more
+
+`2026-12-23` · FACT (the counts), LIKELY (that the ids themselves are the same) · `#devkit` `#lodestar` `#talk` · refs:
+y1.39; Lodestar's message 6
+
+- y1.39 left it open whether the 129 tables in the game's memory are the 128 of the files and one more. Lodestar looked
+  for a table with the 35 ids between: exactly one of the 129 has 35, number 300 of the game's list. The talk table is
+  number 1 in both, with 59,587 numbers, 51,300 of them without a text, in both.
+- 130,957 and 35 make 130,992. The ids themselves were not compared, only counted.
+- So a text that a tool reads from the files is the text that the game has loaded, for this version of the game.
+
+### y1.41 The devkit's reader runs in a process of its own for the dashboard
+
+`2026-12-23` · FACT (what the tests show), LIKELY (Windows' own part, until the owner's PC has shown it) · `#devkit`
+`#dashboard` · refs: O73, O75, O78, 0013§13, proposal 0014; Engine's K437, K440, K443; d44871dd
+
+- **Built:** `eldennet-devkit.exe` (1.0 MB) and `en_dk_messages`, the messages for both sides. It answers a self-test, which
+  maps there are, one tile, a binder's text tables and one text, on invented games on Linux and with both Windows
+  compilers under Wine.
+- **A closed pipe is told in two ways.** Windows fails the read (`ERROR_BROKEN_PIPE`); Wine lets it succeed with 0 bytes,
+  which on Windows means that the other side wrote nothing in one call. A loop that goes on after 0 bytes never ends
+  under Wine. So 0 bytes count as closed on both, and whoever writes to the child must not make an empty write.
+- **Setting the rights lower and having them lower are two things.** Wine answers "done" to the call and changes nothing.
+  So the child reads its level back from the system and says in `ready` what it found.
+- **A child that waits must go on reading.** It learns that its input closed only by reading, so it can't stop at 16
+  waiting questions: the 17th breaks the rules and ends it.
+- **One way to write a head** (the alphabet's order, no spaces) makes "a field given twice" and "a number written
+  otherwise" one check: the head is written again and compared. The fuzz target holds the same for whole messages.
+- **Left for the owner's PC,** with the first page: whether the archives and Oodle open with the lowered rights.
