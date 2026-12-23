@@ -199,63 +199,63 @@ stroke  edge         1296, 198   28x28   r14 w2 clip1
 text    ink.faint    1306, 200    8x25   clip1 glyphs 1 "6"
 text    ink.faint    1334, 201   48x22   clip1 glyphs 5 "Ready"
 line    rule          340, 235 1540x1    clip1
-fill    ground.2      340, 260 1540x361  r5 clip1
-stroke  rule          340, 260 1540x361  r5 w1 clip1
+fill    ground.2      340, 260 1540x344  r5 clip1
+stroke  rule          340, 260 1540x344  r5 w1 clip1
 text    gold          365, 280  259x20   clip1 glyphs 23 "Choose where the model runs"
 text    ink.mute      365, 305 1477x25   clip1 glyphs 143 "Characters speak through an AI model, which runs at a provider: a service on the internet, or a program on your own PC. Choose a preset, press Add the preset's provider, then "
 text    ink.mute      365, 330  186x25   clip1 glyphs 18 "paste your key for it."
-text    ink.body      365, 378 1481x28   clip1 glyphs 129 "Cloud budget suits most players: it runs on OpenRouter, with a key of your own. A dollar there pays for roughly a thousand replies, at the prices of December "
-text    ink.body      365, 406   47x28   clip1 glyphs 5 "2026."
-line    rule          365, 453 1490x1    clip1
-text    ink.hi        365, 469   56x28   clip1 glyphs 6 "Preset"
-text    ink.mute      365, 503 1468x25   clip1 glyphs 145 "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its "
-text    ink.mute      365, 528  397x25   clip1 glyphs 41 "key goes. Default: Cloud budget, on OpenRouter."
-stroke  edge         1342, 464  513x38   r3 w1 clip1
-fill    ground.3     1343, 465  256x36   r3 clip1
-text    gold.hi      1357, 471  228x25   clip1 glyphs 24 "Cloud budget, on OpenRouter"
-text    ink.mute     1615, 471  143x25   clip1 glyphs 15 "Cloud, on NanoGPT"
-text    ink.mute     1789, 471   51x25   clip1 glyphs 6 "Custom"
-fill    gold         1614, 565  241x35   r3 clip1
-text    on.gold      1629, 570  211x25   clip1 glyphs 22 "Add the preset's provider"
-fill    ground.2      340, 641 1540x273  r5 clip1
-stroke  rule          340, 641 1540x273  r5 w1 clip1
-text    gold          365, 661  134x20   clip1 glyphs 12 "Paste your key"
-text    ink.mute      365, 686 1485x25   clip1 glyphs 146 "A key is made on the provider's own site: OpenRouter's at openrouter.ai/keys, NanoGPT's at nano-gpt.com/api. You pay the provider for what you use. The key is kept on this PC, "
-text    ink.mute      365, 711  430x25   clip1 glyphs 43 "sent to that provider alone, and never shown again."
-text    ink.mute      390, 754   68x25   clip1 glyphs 8 "Provider"
-text    ink.mute      862, 754   25x25   clip1 glyphs 3 "Key"
-text    ink.mute      962, 754  110x25   clip1 glyphs 11 "How it stands"
-text    ink.mute     1087, 754   34x25   clip1 glyphs 4 "Jobs"
-line    rule          365, 784 1490x1    clip1
-segment ink.mute      370, 805    4x4    w2 clip1 v
-segment ink.mute      374, 805    4x4    r1 w2 clip1 ^
-text    ink.hi        390, 793   94x28   clip1 glyphs 10 "openrouter"
-stroke  edge         1774, 789   81x35   r3 w1 clip1
-text    ink.hi       1789, 794   51x25   clip1 glyphs 6 "Change"
-text    ink.body      862, 794   25x25   clip1 glyphs 3 "Set"
-text    moss          962, 794   59x25   clip1 glyphs 7 "Answers"
-text    ink.body     1087, 794  354x25   clip1 glyphs 38 "Conversation, Quick lines, Prepared lines,"
-text    ink.body     1087, 819   76x25   clip1 glyphs 9 "Self-test"
-line    rule          365, 854 1490x1    clip1
-segment ink.mute      370, 875    4x4    w2 clip1 v
-segment ink.mute      374, 875    4x4    r1 w2 clip1 ^
-text    ink.hi        390, 863  103x28   clip1 glyphs 11 "lantern-box"
-text    ink.body      862, 864   84x25   clip1 glyphs 9 "Not needed"
-text    moss          962, 864   59x25   clip1 glyphs 7 "Answers"
-text    ink.body     1087, 864   51x25   clip1 glyphs 6 "Memory"
-fill    ground.2      340, 934 1540x120  r5 clip1
-stroke  rule          340, 934 1540x120  r5 w1 clip1
-text    gold          365, 954  259x20   clip1 glyphs 21 "Or use a server of your own"
-segment ink.mute     1843, 962    4x4    w2 clip1 v
-segment ink.mute     1847, 962    4x4    r1 w2 clip1 ^
-text    ink.mute      365, 979 1418x25   clip1 glyphs 135 "Any server that speaks the OpenAI API, on this PC or on another PC of your home network by its private address: it takes no key. Add it, press List models, then choose "
-text    ink.mute      365,1004  287x25   clip1 glyphs 31 "Conversation's provider and model."
-stroke  edge          340,1074   78x45   r3 w1 clip1
-text    ink.hi        360,1083   38x28   clip1 glyphs 4 "Back"
-fill    gold         1802,1074   78x45   r3 clip1
-text    on.gold      1822,1083   38x28   clip1 glyphs 4 "Next"
-stroke  edge         1710,1074   78x45   r3 w1 clip1
-text    ink.hi       1730,1083   38x28   clip1 glyphs 4 "Skip"
+text    ink.body      365, 370 1481x28   clip1 glyphs 129 "Cloud budget suits most players: it runs on OpenRouter, with a key of your own. A dollar there pays for roughly a thousand replies, at the prices of December "
+text    ink.body      365, 398   47x28   clip1 glyphs 5 "2026."
+line    rule          365, 436 1490x1    clip1
+text    ink.hi        365, 452   56x28   clip1 glyphs 6 "Preset"
+text    ink.mute      365, 486 1468x25   clip1 glyphs 145 "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its "
+text    ink.mute      365, 511  397x25   clip1 glyphs 41 "key goes. Default: Cloud budget, on OpenRouter."
+stroke  edge         1342, 447  513x38   r3 w1 clip1
+fill    ground.3     1343, 448  256x36   r3 clip1
+text    gold.hi      1357, 454  228x25   clip1 glyphs 24 "Cloud budget, on OpenRouter"
+text    ink.mute     1615, 454  143x25   clip1 glyphs 15 "Cloud, on NanoGPT"
+text    ink.mute     1789, 454   51x25   clip1 glyphs 6 "Custom"
+fill    gold         1614, 548  241x35   r3 clip1
+text    on.gold      1629, 553  211x25   clip1 glyphs 22 "Add the preset's provider"
+fill    ground.2      340, 624 1540x273  r5 clip1
+stroke  rule          340, 624 1540x273  r5 w1 clip1
+text    gold          365, 644  134x20   clip1 glyphs 12 "Paste your key"
+text    ink.mute      365, 669 1485x25   clip1 glyphs 146 "A key is made on the provider's own site: OpenRouter's at openrouter.ai/keys, NanoGPT's at nano-gpt.com/api. You pay the provider for what you use. The key is kept on this PC, "
+text    ink.mute      365, 694  430x25   clip1 glyphs 43 "sent to that provider alone, and never shown again."
+text    ink.mute      390, 737   68x25   clip1 glyphs 8 "Provider"
+text    ink.mute      862, 737   25x25   clip1 glyphs 3 "Key"
+text    ink.mute      962, 737  110x25   clip1 glyphs 11 "How it stands"
+text    ink.mute     1087, 737   34x25   clip1 glyphs 4 "Jobs"
+line    rule          365, 767 1490x1    clip1
+segment ink.mute      370, 788    4x4    w2 clip1 v
+segment ink.mute      374, 788    4x4    r1 w2 clip1 ^
+text    ink.hi        390, 776   94x28   clip1 glyphs 10 "openrouter"
+stroke  edge         1774, 772   81x35   r3 w1 clip1
+text    ink.hi       1789, 777   51x25   clip1 glyphs 6 "Change"
+text    ink.body      862, 777   25x25   clip1 glyphs 3 "Set"
+text    moss          962, 777   59x25   clip1 glyphs 7 "Answers"
+text    ink.body     1087, 777  354x25   clip1 glyphs 38 "Conversation, Quick lines, Prepared lines,"
+text    ink.body     1087, 802   76x25   clip1 glyphs 9 "Self-test"
+line    rule          365, 837 1490x1    clip1
+segment ink.mute      370, 858    4x4    w2 clip1 v
+segment ink.mute      374, 858    4x4    r1 w2 clip1 ^
+text    ink.hi        390, 846  103x28   clip1 glyphs 11 "lantern-box"
+text    ink.body      862, 847   84x25   clip1 glyphs 9 "Not needed"
+text    moss          962, 847   59x25   clip1 glyphs 7 "Answers"
+text    ink.body     1087, 847   51x25   clip1 glyphs 6 "Memory"
+fill    ground.2      340, 917 1540x120  r5 clip1
+stroke  rule          340, 917 1540x120  r5 w1 clip1
+text    gold          365, 937  259x20   clip1 glyphs 21 "Or use a server of your own"
+segment ink.mute     1843, 945    4x4    w2 clip1 v
+segment ink.mute     1847, 945    4x4    r1 w2 clip1 ^
+text    ink.mute      365, 962 1418x25   clip1 glyphs 135 "Any server that speaks the OpenAI API, on this PC or on another PC of your home network by its private address: it takes no key. Add it, press List models, then choose "
+text    ink.mute      365, 987  287x25   clip1 glyphs 31 "Conversation's provider and model."
+stroke  edge          340,1057   78x45   r3 w1 clip1
+text    ink.hi        360,1066   38x28   clip1 glyphs 4 "Back"
+fill    gold         1802,1057   78x45   r3 clip1
+text    on.gold      1822,1066   38x28   clip1 glyphs 4 "Next"
+stroke  edge         1710,1057   78x45   r3 w1 clip1
+text    ink.hi       1730,1066   38x28   clip1 glyphs 4 "Skip"
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -268,5 +268,5 @@ fill    ground.well   477,1044   42x28   r3
 stroke  edge          477,1044   42x28   r3 w1
 text    ink.body      485,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     527,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi      1339, 461  519x44   r5 w3 clip1
+stroke  gold.hi      1339, 444  519x44   r5 w3 clip1
 # 264 items, 11556 vertices, 32940 indices, 4 commands; check_draw_list: passes

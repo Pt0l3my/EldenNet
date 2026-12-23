@@ -179,49 +179,49 @@ text    ink.hi        340,  86  258x45   clip1 glyphs 12 "Content packs"
 text    ink.mute      340, 136  641x25   clip1 glyphs 64 "What content EldenNet runs: its own, and the files of your overrides folder."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201 1540x155  r5 clip1
-stroke  rule          340, 201 1540x155  r5 w1 clip1
+fill    ground.2      340, 201 1540x135  r5 clip1
+stroke  rule          340, 201 1540x135  r5 w1 clip1
 text    gold          365, 221  134x20   clip1 glyphs 13 "Your overrides"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 text    ink.mute      365, 246  810x25   clip1 glyphs 80 "Each file of your overrides folder, by its path there: it replaces EldenNet's file of that path."
-text    ink.mute      365, 296  346x25   clip1 glyphs 34 "No file of yours in the overrides folder."
-fill    ground.2      340, 376 1540x155  r5 clip1
-stroke  rule          340, 376 1540x155  r5 w1 clip1
-text    gold          365, 396   96x20   clip1 glyphs 9 "Turned off"
-segment ink.mute     1843, 404    4x4    w2 clip1 ^
-segment ink.mute     1847, 404    4x4    r1 w2 clip1 v
-text    ink.mute      365, 421  447x25   clip1 glyphs 46 "What disable.toml in your overrides folder turns off."
-text    ink.mute      365, 471  186x25   clip1 glyphs 19 "Nothing is turned off."
-fill    ground.2      340, 551 1540x155  r5 clip1
-stroke  rule          340, 551 1540x155  r5 w1 clip1
-text    gold          365, 571   67x20   clip1 glyphs 7 "Reloads"
-segment ink.mute     1843, 579    4x4    w2 clip1 ^
-segment ink.mute     1847, 579    4x4    r1 w2 clip1 v
-text    ink.mute      365, 596  548x25   clip1 glyphs 56 "Each time EldenNet loaded its content this session, newest first."
-text    ink.mute      365, 646  338x25   clip1 glyphs 34 "EldenNet has not loaded its content yet."
-fill    ground.2      340, 726 1540x130  r5 clip1
-stroke  rule          340, 726 1540x130  r5 w1 clip1
-text    gold          365, 746  144x20   clip1 glyphs 14 "Shipped content"
-segment ink.mute     1843, 754    4x4    w2 clip1 ^
-segment ink.mute     1847, 754    4x4    r1 w2 clip1 v
-text    ink.mute      365, 796  363x25   clip1 glyphs 37 "Shown once EldenNet has loaded its content."
-fill    ground.2      340, 876 1540x163  r5 clip1
-stroke  rule          340, 876 1540x163  r5 w1 clip1
-text    gold          365, 896   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 926  730x1    clip1
-text    ink.hi        380, 936   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      380, 964  683x25   clip1 glyphs 65 "You, the named characters who can talk with you and the people you have met: how "
-text    ink.mute      380, 989  278x25   clip1 glyphs 27 "they are, and your notes on each."
-segment gold         1063, 950   14x0    w2 clip1 v
-segment gold         1072, 945    5x5    w2 clip1 v
-segment gold         1072, 950    5x5    r1 w2 clip1 ^
-line    rule         1125, 926  730x1    clip1
-text    ink.hi       1140, 936   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute     1140, 964  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-segment gold         1823, 950   14x0    w2 clip1 v
-segment gold         1832, 945    5x5    w2 clip1 v
-segment gold         1832, 950    5x5    r1 w2 clip1 ^
+text    ink.mute      365, 286  346x25   clip1 glyphs 34 "No file of yours in the overrides folder."
+fill    ground.2      340, 356 1540x135  r5 clip1
+stroke  rule          340, 356 1540x135  r5 w1 clip1
+text    gold          365, 376   96x20   clip1 glyphs 9 "Turned off"
+segment ink.mute     1843, 384    4x4    w2 clip1 ^
+segment ink.mute     1847, 384    4x4    r1 w2 clip1 v
+text    ink.mute      365, 401  447x25   clip1 glyphs 46 "What disable.toml in your overrides folder turns off."
+text    ink.mute      365, 441  186x25   clip1 glyphs 19 "Nothing is turned off."
+fill    ground.2      340, 511 1540x135  r5 clip1
+stroke  rule          340, 511 1540x135  r5 w1 clip1
+text    gold          365, 531   67x20   clip1 glyphs 7 "Reloads"
+segment ink.mute     1843, 539    4x4    w2 clip1 ^
+segment ink.mute     1847, 539    4x4    r1 w2 clip1 v
+text    ink.mute      365, 556  548x25   clip1 glyphs 56 "Each time EldenNet loaded its content this session, newest first."
+text    ink.mute      365, 596  338x25   clip1 glyphs 34 "EldenNet has not loaded its content yet."
+fill    ground.2      340, 666 1540x110  r5 clip1
+stroke  rule          340, 666 1540x110  r5 w1 clip1
+text    gold          365, 686  144x20   clip1 glyphs 14 "Shipped content"
+segment ink.mute     1843, 694    4x4    w2 clip1 ^
+segment ink.mute     1847, 694    4x4    r1 w2 clip1 v
+text    ink.mute      365, 726  363x25   clip1 glyphs 37 "Shown once EldenNet has loaded its content."
+fill    ground.2      340, 796 1540x163  r5 clip1
+stroke  rule          340, 796 1540x163  r5 w1 clip1
+text    gold          365, 816   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 846  730x1    clip1
+text    ink.hi        380, 856   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      380, 884  683x25   clip1 glyphs 65 "You, the named characters who can talk with you and the people you have met: how "
+text    ink.mute      380, 909  278x25   clip1 glyphs 27 "they are, and your notes on each."
+segment gold         1063, 870   14x0    w2 clip1 v
+segment gold         1072, 865    5x5    w2 clip1 v
+segment gold         1072, 870    5x5    r1 w2 clip1 ^
+line    rule         1125, 846  730x1    clip1
+text    ink.hi       1140, 856   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute     1140, 884  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+segment gold         1823, 870   14x0    w2 clip1 v
+segment gold         1832, 865    5x5    w2 clip1 v
+segment gold         1832, 870    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1

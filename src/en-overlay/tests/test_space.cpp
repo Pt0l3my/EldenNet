@@ -2699,9 +2699,10 @@ TEST_CASE("space: the session's model calls in figures, over Payloads' list and 
   CHECK(usage["tiles"][2] == json{{"label", "Tokens out"}, {"value", "1,322"}});
   CHECK(usage["tiles"][3] == json{{"label", "Failures"}, {"value", "3"}});
   CHECK(usage["tiles"][4] ==
-        json{{"label", "Cost, in the provider's unit"}, {"value", "0.0187"}, {"unit", "for 19 calls"}});
+        json{{"label", "Cost"}, {"value", "0.0187"}, {"unit", "for 19 calls"}});
   CHECK(usage["sentence"] ==
-        "In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.");
+        "In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour. The "
+        "cost is in the provider's own unit.");
   // Home's one line: how many calls, and whether any failed.
   CHECK(usage["home"]["sentence"] == "31 calls to a model this session, 3 failed.");
   const auto home_of = [&](std::uint64_t made, std::uint64_t failed) {

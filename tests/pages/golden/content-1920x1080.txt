@@ -197,7 +197,7 @@ line    rule          365, 364 1490x1    clip1
 text    ink.hi        365, 373  112x28   clip1 glyphs 12 "disable.toml"
 text    ink.body      862, 374   51x25   clip1 glyphs 6 "Loaded"
 text    ink.body     1038, 374   51x25   clip1 glyphs 5 "Line 3"
-text    ink.body     1205, 374  481x25   clip1 glyphs 48 "cards[1]: names no shipped card, so nothing is turned off"
+text    ink.body     1205, 374  481x25   clip1 glyphs 48 "cards[1] names no shipped card, so nothing is turned off."
 line    rule          365, 409 1490x1    clip1
 text    ink.hi        365, 418  244x28   clip1 glyphs 26 "layers/persona-weaver.toml"
 text    ink.body      862, 419   51x25   clip1 glyphs 6 "Loaded"
@@ -226,28 +226,28 @@ line    rule          365, 812 1490x1    clip1
 text    ink.hi        365, 821   66x28   clip1 glyphs 7 "0:00:06"
 text    ink.body      862, 822  287x25   clip1 glyphs 30 "Shipped content and your overrides"
 text    ink.body     1404, 822  194x25   clip1 glyphs 20 "Loaded, with 2 warnings"
-fill    ground.2      340, 892 1540x130  r5 clip1
-stroke  rule          340, 892 1540x130  r5 w1 clip1
+fill    ground.2      340, 892 1540x110  r5 clip1
+stroke  rule          340, 892 1540x110  r5 w1 clip1
 text    gold          365, 912  144x20   clip1 glyphs 14 "Shipped content"
 segment ink.mute     1843, 920    4x4    w2 clip1 ^
 segment ink.mute     1847, 920    4x4    r1 w2 clip1 v
-text    ink.body      365, 962  987x25   clip1 glyphs 97 "EldenNet 0.1.0 brings 2 personas, 3 cards, what characters know and the event rules, written for it in its own words."
-fill    ground.2      340,1042 1540x163  r5 clip1
-stroke  rule          340,1042 1540x163  r5 w1 clip1
-text    gold          365,1062   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1092  730x1    clip1
-text    ink.hi        380,1102   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      380,1130  683x25   clip1 glyphs 65 "You, the named characters who can talk with you and the people you have met: how "
-text    ink.mute      380,1155  278x25   clip1 glyphs 27 "they are, and your notes on each."
-segment gold         1063,1116   14x0    w2 clip1 v
-segment gold         1072,1111    5x5    w2 clip1 v
-segment gold         1072,1116    5x5    r1 w2 clip1 ^
-line    rule         1125,1092  730x1    clip1
-text    ink.hi       1140,1102   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute     1140,1130  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-segment gold         1823,1116   14x0    w2 clip1 v
-segment gold         1832,1111    5x5    w2 clip1 v
-segment gold         1832,1116    5x5    r1 w2 clip1 ^
+text    ink.body      365, 952  987x25   clip1 glyphs 97 "EldenNet 0.1.0 brings 2 personas, 3 cards, what characters know and the event rules, written for it in its own words."
+fill    ground.2      340,1022 1540x163  r5 clip1
+stroke  rule          340,1022 1540x163  r5 w1 clip1
+text    gold          365,1042   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1072  730x1    clip1
+text    ink.hi        380,1082   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      380,1110  683x25   clip1 glyphs 65 "You, the named characters who can talk with you and the people you have met: how "
+text    ink.mute      380,1135  278x25   clip1 glyphs 27 "they are, and your notes on each."
+segment gold         1063,1096   14x0    w2 clip1 v
+segment gold         1072,1091    5x5    w2 clip1 v
+segment gold         1072,1096    5x5    r1 w2 clip1 ^
+line    rule         1125,1072  730x1    clip1
+text    ink.hi       1140,1082   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute     1140,1110  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+segment gold         1823,1096   14x0    w2 clip1 v
+segment gold         1832,1091    5x5    w2 clip1 v
+segment gold         1832,1096    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -258,4 +258,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 243 items, 8736 vertices, 26544 indices, 4 commands; check_draw_list: passes
+# 245 items, 8832 vertices, 26970 indices, 4 commands; check_draw_list: passes

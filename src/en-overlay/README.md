@@ -9,14 +9,14 @@ moved it to GraceUI 0.2.5's ABI 1.2 (§19, §23, §24, §26 to §29, §33, §34 
 C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §33, §47 to §50): the lower third, the chat
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
-It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 3e6b743, GraceUI
+It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 6b20a33, GraceUI
 0.2.159, ABI 1.22, protocol 1.36, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
 page keys, D306, desktop of windows, G46, and capture bytes, D373, it does not use; its log, D323, its set_panel_bounds,
 D350 (one set of panels for the session, moved in place at each display), its pictures, D369, its pointer, D374
 (the box's mouse, proposal 0012 §3.7), its open_page, D375 (the box's sheet opening its settings' page, §3.6), its
 menu key in a notice, D393 (the setup's invitation), and its browser view's state and end, D408 (the dashboard with the
 game closed, O76), it calls behind their has_cap;
-built and tested against GraceUI 0.2.159, 3e6b743; its floor,
+built and tested against GraceUI 0.2.159, 6b20a33; its floor,
 0.2.159, for a page of a journey and a person at once: a family's `of`, a list while no journey is in view and a tab
 that is there only for whom it has something (D429 to D432, protocol 1.36), which an older registration refuses, with
 0.2.158's wait in its reaction's row, two columns and transcript (D425 to D427, protocol 1.35), with 0.2.154's settings file that the game and the dashboard's program share (D413), with 0.2.153's list
@@ -489,10 +489,10 @@ On GraceUI 0.2.46's quick switches and live pages (D252, protocol 1.13) and 0.2.
 AI as the core holds it (`SpaceFacts::ai_paused`, `ai_paused()`). AI › Requests, the record's own page until O239, is
 gone: AI › Payloads (below) has each call, and over its list the session's figures:
 
-- **`usage`**, published once a second: tiles (Calls, Tokens in, Tokens out, Failures, Unasked lines, this hour, and
-  Cost, by the provider only once a provider's reply reported one, D18, "for N calls"), the hour's line, calls for
-  unasked lines and every request the client sent in the last hour against `budget.requests_per_hour`, which counts
-  them all, and `home`, Home's one line.
+- **`usage`**, published once a second: tiles (Calls, Tokens in, Tokens out, Failures, and Cost, only once a
+  provider's reply reported one, D18, "for N calls"), the hour's line, calls for unasked lines and every request the
+  client sent in the last hour against `budget.requests_per_hour`, which counts them all, with the cost's unit said
+  after it when there is one, and `home`, Home's one line.
 - **Home** (live): How it stands, one sentence, in which a pause leads at L2 when not dormant ("AI is paused for this
   session.", en-proto's kAiPausedStatus, and how to end it) and comes last otherwise; and, at the page's end, Model
   calls, one line from `usage`'s `home` member: how many calls this session, and whether any failed. Its header has

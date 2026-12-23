@@ -187,68 +187,68 @@ text    on.gold      1468,  95  234x28   clip1 glyphs 22 "Add the preset's provi
 text    ink.mute      340, 136  624x25   clip1 glyphs 63 "Where EldenNet's model calls go, with whose key, and whether each answers."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201 1540x130  r5 clip1
-stroke  rule          340, 201 1540x130  r5 w1 clip1
+fill    ground.2      340, 201 1540x110  r5 clip1
+stroke  rule          340, 201 1540x110  r5 w1 clip1
 text    gold          365, 221   29x20   clip1 glyphs 3 "Now"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
-text    ink.body      365, 271  641x25   clip1 glyphs 63 "No provider yet: on Providers, add the preset's provider or one of your own."
-fill    ground.2      340, 351 1540x265  r5 clip1
-stroke  rule          340, 351 1540x265  r5 w1 clip1
-text    gold          365, 371   86x20   clip1 glyphs 9 "Providers"
-segment ink.mute     1843, 379    4x4    w2 clip1 ^
-segment ink.mute     1847, 379    4x4    r1 w2 clip1 v
-text    ink.mute      365, 396  667x25   clip1 glyphs 64 "Each key is kept on this PC, sent to its provider alone, and never shown again."
-line    rule          365, 431 1490x1    clip1
-text    ink.mute      365, 446  582x25   clip1 glyphs 57 "No provider yet: add the preset's provider, or one of your own below."
-line    rule          365, 491 1490x1    clip1
-text    ink.hi        365, 507   56x28   clip1 glyphs 6 "Preset"
-text    ink.mute      365, 541 1468x25   clip1 glyphs 145 "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its "
-text    ink.mute      365, 566  397x25   clip1 glyphs 41 "key goes. Default: Cloud budget, on OpenRouter."
-text    gold         1185, 509  127x25   clip1 glyphs 13 "Lives in Models"
-stroke  edge         1342, 502  513x38   r3 w1 clip1
-fill    ground.3     1343, 503  256x36   r3 clip1
-text    gold.hi      1357, 509  228x25   clip1 glyphs 24 "Cloud budget, on OpenRouter"
-text    ink.mute     1615, 509  143x25   clip1 glyphs 15 "Cloud, on NanoGPT"
-text    ink.mute     1789, 509   51x25   clip1 glyphs 6 "Custom"
-fill    ground.2      340, 636 1540x305  r5 clip1
-stroke  rule          340, 636 1540x305  r5 w1 clip1
-text    gold          365, 656  163x20   clip1 glyphs 15 "Your own provider"
-segment ink.mute     1843, 664    4x4    w2 clip1 ^
-segment ink.mute     1847, 664    4x4    r1 w2 clip1 v
-text    ink.mute      365, 681 1485x25   clip1 glyphs 142 "A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes "
-text    ink.mute      365, 706   59x25   clip1 glyphs 6 "no key."
-line    rule          365, 741 1490x1    clip1
-text    ink.hi        365, 757   38x28   clip1 glyphs 4 "Name"
-fill    ground.well  1155, 754  700x35   r3 clip1
-stroke  edge         1155, 754  700x35   r3 w1 clip1
-line    rule          365, 801 1490x1    clip1
-text    ink.hi        365, 817   75x28   clip1 glyphs 7 "Base URL"
-fill    ground.well  1155, 814  700x35   r3 clip1
-stroke  edge         1155, 814  700x35   r3 w1 clip1
-fill    gold         1787, 874   68x40   r3 clip1
-text    on.gold      1807, 880   28x28   clip1 glyphs 3 "Add"
-fill    ground.2      340, 961 1540x130  r5 clip1
-stroke  rule          340, 961 1540x130  r5 w1 clip1
-text    gold          365, 981  125x20   clip1 glyphs 12 "Models listed"
-segment ink.mute     1843, 989    4x4    w2 clip1 ^
-segment ink.mute     1847, 989    4x4    r1 w2 clip1 v
-text    ink.mute      365,1031  456x25   clip1 glyphs 45 "Press List models to ask each provider for its models."
-fill    ground.2      340,1111 1540x138  r5 clip1
-stroke  rule          340,1111 1540x138  r5 w1 clip1
-text    gold          365,1131   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1161  730x1    clip1
-text    ink.hi        380,1171   56x28   clip1 glyphs 6 "Models"
-text    ink.mute      380,1199  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
-segment gold         1063,1185   14x0    w2 clip1 v
-segment gold         1072,1180    5x5    w2 clip1 v
-segment gold         1072,1185    5x5    r1 w2 clip1 ^
-line    rule         1125,1161  730x1    clip1
-text    ink.hi       1140,1171   84x28   clip1 glyphs 9 "Self-test"
-text    ink.mute     1140,1199  557x25   clip1 glyphs 55 "Does the model answer fast enough, and in the form EldenNet needs?"
-segment gold         1823,1185   14x0    w2 clip1 v
-segment gold         1832,1180    5x5    w2 clip1 v
-segment gold         1832,1185    5x5    r1 w2 clip1 ^
+text    ink.body      365, 261  641x25   clip1 glyphs 63 "No provider yet: on Providers, add the preset's provider or one of your own."
+fill    ground.2      340, 331 1540x265  r5 clip1
+stroke  rule          340, 331 1540x265  r5 w1 clip1
+text    gold          365, 351   86x20   clip1 glyphs 9 "Providers"
+segment ink.mute     1843, 359    4x4    w2 clip1 ^
+segment ink.mute     1847, 359    4x4    r1 w2 clip1 v
+text    ink.mute      365, 376  667x25   clip1 glyphs 64 "Each key is kept on this PC, sent to its provider alone, and never shown again."
+line    rule          365, 411 1490x1    clip1
+text    ink.mute      365, 426  582x25   clip1 glyphs 57 "No provider yet: add the preset's provider, or one of your own below."
+line    rule          365, 471 1490x1    clip1
+text    ink.hi        365, 487   56x28   clip1 glyphs 6 "Preset"
+text    ink.mute      365, 521 1468x25   clip1 glyphs 145 "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its "
+text    ink.mute      365, 546  397x25   clip1 glyphs 41 "key goes. Default: Cloud budget, on OpenRouter."
+text    gold         1185, 489  127x25   clip1 glyphs 13 "Lives in Models"
+stroke  edge         1342, 482  513x38   r3 w1 clip1
+fill    ground.3     1343, 483  256x36   r3 clip1
+text    gold.hi      1357, 489  228x25   clip1 glyphs 24 "Cloud budget, on OpenRouter"
+text    ink.mute     1615, 489  143x25   clip1 glyphs 15 "Cloud, on NanoGPT"
+text    ink.mute     1789, 489   51x25   clip1 glyphs 6 "Custom"
+fill    ground.2      340, 616 1540x305  r5 clip1
+stroke  rule          340, 616 1540x305  r5 w1 clip1
+text    gold          365, 636  163x20   clip1 glyphs 15 "Your own provider"
+segment ink.mute     1843, 644    4x4    w2 clip1 ^
+segment ink.mute     1847, 644    4x4    r1 w2 clip1 v
+text    ink.mute      365, 661 1485x25   clip1 glyphs 142 "A server that speaks the OpenAI API: a cloud service at an https:// address, a server on this PC, or one on another PC of your home network by its private address, which takes "
+text    ink.mute      365, 686   59x25   clip1 glyphs 6 "no key."
+line    rule          365, 721 1490x1    clip1
+text    ink.hi        365, 737   38x28   clip1 glyphs 4 "Name"
+fill    ground.well  1155, 734  700x35   r3 clip1
+stroke  edge         1155, 734  700x35   r3 w1 clip1
+line    rule          365, 781 1490x1    clip1
+text    ink.hi        365, 797   75x28   clip1 glyphs 7 "Base URL"
+fill    ground.well  1155, 794  700x35   r3 clip1
+stroke  edge         1155, 794  700x35   r3 w1 clip1
+fill    gold         1787, 854   68x40   r3 clip1
+text    on.gold      1807, 860   28x28   clip1 glyphs 3 "Add"
+fill    ground.2      340, 941 1540x110  r5 clip1
+stroke  rule          340, 941 1540x110  r5 w1 clip1
+text    gold          365, 961  125x20   clip1 glyphs 12 "Models listed"
+segment ink.mute     1843, 969    4x4    w2 clip1 ^
+segment ink.mute     1847, 969    4x4    r1 w2 clip1 v
+text    ink.mute      365,1001  456x25   clip1 glyphs 45 "Press List models to ask each provider for its models."
+fill    ground.2      340,1071 1540x138  r5 clip1
+stroke  rule          340,1071 1540x138  r5 w1 clip1
+text    gold          365,1091   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1121  730x1    clip1
+text    ink.hi        380,1131   56x28   clip1 glyphs 6 "Models"
+text    ink.mute      380,1159  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
+segment gold         1063,1145   14x0    w2 clip1 v
+segment gold         1072,1140    5x5    w2 clip1 v
+segment gold         1072,1145    5x5    r1 w2 clip1 ^
+line    rule         1125,1121  730x1    clip1
+text    ink.hi       1140,1131   84x28   clip1 glyphs 9 "Self-test"
+text    ink.mute     1140,1159  557x25   clip1 glyphs 55 "Does the model answer fast enough, and in the form EldenNet needs?"
+segment gold         1823,1145   14x0    w2 clip1 v
+segment gold         1832,1140    5x5    w2 clip1 v
+segment gold         1832,1145    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -265,5 +265,5 @@ fill    ground.well   687,1044   42x28   r3
 stroke  edge          687,1044   42x28   r3 w1
 text    ink.body      695,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     736,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi      1339, 499  519x44   r5 w3 clip1
+stroke  gold.hi      1339, 479  519x44   r5 w3 clip1
 # 252 items, 9556 vertices, 28914 indices, 4 commands; check_draw_list: passes

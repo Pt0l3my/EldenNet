@@ -183,126 +183,126 @@ text    ink.hi        340,  86  119x45   clip1 glyphs 6 "Models"
 text    ink.mute      340, 136  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201 1540x130  r5 clip1
-stroke  rule          340, 201 1540x130  r5 w1 clip1
+fill    ground.2      340, 201 1540x110  r5 clip1
+stroke  rule          340, 201 1540x110  r5 w1 clip1
 text    gold          365, 221   29x20   clip1 glyphs 3 "Now"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
-text    ink.body      365, 271  987x25   clip1 glyphs 95 "AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again."
-fill    ground.2      340, 351 1540x180  r5 clip1
-stroke  rule          340, 351 1540x180  r5 w1 clip1
-text    gold          365, 371   58x20   clip1 glyphs 6 "Preset"
-segment ink.mute     1843, 379    4x4    w2 clip1 ^
-segment ink.mute     1847, 379    4x4    r1 w2 clip1 v
-line    rule          365, 406 1490x1    clip1
-text    ink.hi        365, 422   56x28   clip1 glyphs 6 "Preset"
-text    ink.mute      365, 456 1468x25   clip1 glyphs 145 "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its "
-text    ink.mute      365, 481  397x25   clip1 glyphs 41 "key goes. Default: Cloud budget, on OpenRouter."
-stroke  edge         1342, 417  513x38   r3 w1 clip1
-fill    ground.3     1343, 418  256x36   r3 clip1
-text    gold.hi      1357, 424  228x25   clip1 glyphs 24 "Cloud budget, on OpenRouter"
-text    ink.mute     1615, 424  143x25   clip1 glyphs 15 "Cloud, on NanoGPT"
-text    ink.mute     1789, 424   51x25   clip1 glyphs 6 "Custom"
-fill    ground.2      340, 551 1540x205  r5 clip1
-stroke  rule          340, 551 1540x205  r5 w1 clip1
-text    gold          365, 571  115x20   clip1 glyphs 12 "Conversation"
-segment ink.mute     1843, 579    4x4    w2 clip1 ^
-segment ink.mute     1847, 579    4x4    r1 w2 clip1 v
-text    ink.body     1719, 568  101x25   clip1 glyphs 11 "Cooling down"
-circle  ember        1699, 576   10x10   clip1
-text    ink.mute      365, 596  312x25   clip1 glyphs 31 "Replies when you talk to a character."
-text    ink.body      365, 646  456x25   clip1 glyphs 48 "talker-small on openrouter; if it fails, talker-large."
-line    rule          365, 691 1490x1    clip1
-text    gold          365, 706   93x25   clip1 glyphs 9 "Advanced  +"
-fill    ground.2      340, 776 1540x205  r5 clip1
-stroke  rule          340, 776 1540x205  r5 w1 clip1
-text    gold          365, 796  106x20   clip1 glyphs 10 "Quick lines"
-segment ink.mute     1843, 804    4x4    w2 clip1 ^
-segment ink.mute     1847, 804    4x4    r1 w2 clip1 v
-text    ink.body     1719, 793  101x25   clip1 glyphs 11 "Cooling down"
-circle  ember        1699, 801   10x10   clip1
-text    ink.mute      365, 821  675x25   clip1 glyphs 65 "Short lines said in the moment, such as the answer when you call out to someone."
-text    ink.body      365, 871  228x25   clip1 glyphs 25 "talker-small on openrouter."
-line    rule          365, 916 1490x1    clip1
-text    gold          365, 931   93x25   clip1 glyphs 9 "Advanced  +"
-fill    ground.2      340,1001 1540x541  r5 clip1
-stroke  rule          340,1001 1540x541  r5 w1 clip1
-text    gold          365,1030  134x20   clip1 glyphs 13 "Prepared lines"
-segment ink.mute     1843,1038    4x4    w2 clip1 ^
-segment ink.mute     1847,1038    4x4    r1 w2 clip1 v
-text    ink.body     1719,1028  101x25   clip1 glyphs 11 "Cooling down"
-circle  ember        1699,1035   10x10   clip1
-stroke  edge         1500,1023  173x35   r3 w1 clip1
-text    ink.hi       1515,1028  143x25   clip1 glyphs 15 "Prepare lines now"
-text    ink.mute      365,1064 1468x25   clip1 glyphs 142 "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character "
-text    ink.mute      365,1089  270x25   clip1 glyphs 26 "reacts to, such as a heavy blow."
-text    ink.body      365,1139  211x25   clip1 glyphs 23 "pool-flash on openrouter."
-line    rule          365,1184 1490x1    clip1
-text    ink.hi        365,1200  309x28   clip1 glyphs 30 "Prepared-line batches per session"
-text    ink.body     1822,1202   18x25   clip1 glyphs 2 "60"
-fill    ground.well  1520,1212  240x5    r2 clip1
-fill    gold         1520,1212   24x5    r2 clip1
-circle  gold.hi      1535,1205   18x18   clip1
-text    ink.body      365,1259 1063x25   clip1 glyphs 103 "Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour."
-text    ink.mute      365,1312  143x25   clip1 glyphs 15 "Kind of character"
-text    ink.mute     1296,1312  110x25   clip1 glyphs 12 "Moments ready"
-text    ink.mute     1796,1312   42x25   clip1 glyphs 5 "Lines"
-line    rule          365,1342 1490x1    clip1
-text    ink.hi        365,1351  103x28   clip1 glyphs 10 "Gate warden"
-text    ink.body     1397,1352    8x25   clip1 glyphs 1 "2"
-text    ink.body     1822,1352   17x25   clip1 glyphs 2 "18"
-line    rule          365,1387 1490x1    clip1
-text    ink.hi        365,1396  112x28   clip1 glyphs 11 "Lamp pilgrim"
-text    ink.body     1397,1397    8x25   clip1 glyphs 1 "1"
-text    ink.body     1830,1397    8x25   clip1 glyphs 1 "9"
-line    rule          365,1432 1490x1    clip1
-text    ink.hi        365,1441  131x28   clip1 glyphs 13 "Reed scavenger"
-text    ink.body     1237,1442  169x25   clip1 glyphs 17 "Not met this session"
-line    rule          365,1477 1490x1    clip1
-text    gold          365,1492   93x25   clip1 glyphs 9 "Advanced  +"
-fill    ground.2      340,1562 1540x205  r5 clip1
-stroke  rule          340,1562 1540x205  r5 w1 clip1
-text    gold          365,1582   58x20   clip1 glyphs 6 "Memory"
-segment ink.mute     1843,1590    4x4    w2 clip1 ^
-segment ink.mute     1847,1590    4x4    r1 w2 clip1 v
-text    ink.body     1719,1579  101x25   clip1 glyphs 11 "Cooling down"
-circle  ember        1699,1587   10x10   clip1
-text    ink.mute      365,1607  413x25   clip1 glyphs 43 "Writes what characters remember of what happened."
-text    ink.body      365,1657  228x25   clip1 glyphs 25 "keeper-large on openrouter."
-line    rule          365,1702 1490x1    clip1
-text    gold          365,1717   93x25   clip1 glyphs 9 "Advanced  +"
-fill    ground.2      340,1787 1540x205  r5 clip1
-stroke  rule          340,1787 1540x205  r5 w1 clip1
-text    gold          365,1807   86x20   clip1 glyphs 9 "Self-test"
-segment ink.mute     1843,1815    4x4    w2 clip1 ^
-segment ink.mute     1847,1815    4x4    r1 w2 clip1 v
-text    ink.body     1719,1804  101x25   clip1 glyphs 11 "Cooling down"
-circle  ember        1699,1812   10x10   clip1
-text    ink.mute      365,1832  236x25   clip1 glyphs 25 "What the self-test measures."
-text    ink.body      365,1882  599x25   clip1 glyphs 63 "As Conversation: talker-small on openrouter; if it fails, talker-large."
-line    rule          365,1927 1490x1    clip1
-text    gold          365,1942   93x25   clip1 glyphs 9 "Advanced  +"
-fill    ground.2      340,2012 1540x95   r5 clip1
-stroke  rule          340,2012 1540x95   r5 w1 clip1
-text    gold          365,2032   58x20   clip1 glyphs 6 "Limits"
-segment ink.mute     1843,2040    4x4    w2 clip1 v
-segment ink.mute     1847,2040    4x4    r1 w2 clip1 ^
-text    ink.mute      365,2057  886x25   clip1 glyphs 85 "How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset."
-fill    ground.2      340,2127 1540x138  r5 clip1
-stroke  rule          340,2127 1540x138  r5 w1 clip1
-text    gold          365,2147   67x20   clip1 glyphs 7 "Related"
-line    rule          365,2177  730x1    clip1
-text    ink.hi        380,2187   84x28   clip1 glyphs 9 "Providers"
-text    ink.mute      380,2215  624x25   clip1 glyphs 63 "Where EldenNet's model calls go, with whose key, and whether each answers."
-segment gold         1063,2201   14x0    w2 clip1 v
-segment gold         1072,2196    5x5    w2 clip1 v
-segment gold         1072,2201    5x5    r1 w2 clip1 ^
-line    rule         1125,2177  730x1    clip1
-text    ink.hi       1140,2187   84x28   clip1 glyphs 9 "Self-test"
-text    ink.mute     1140,2215  557x25   clip1 glyphs 55 "Does the model answer fast enough, and in the form EldenNet needs?"
-segment gold         1823,2201   14x0    w2 clip1 v
-segment gold         1832,2196    5x5    w2 clip1 v
-segment gold         1832,2201    5x5    r1 w2 clip1 ^
+text    ink.body      365, 261  987x25   clip1 glyphs 95 "AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again."
+fill    ground.2      340, 331 1540x180  r5 clip1
+stroke  rule          340, 331 1540x180  r5 w1 clip1
+text    gold          365, 351   58x20   clip1 glyphs 6 "Preset"
+segment ink.mute     1843, 359    4x4    w2 clip1 ^
+segment ink.mute     1847, 359    4x4    r1 w2 clip1 v
+line    rule          365, 386 1490x1    clip1
+text    ink.hi        365, 402   56x28   clip1 glyphs 6 "Preset"
+text    ink.mute      365, 436 1468x25   clip1 glyphs 145 "Which models do the jobs. Cloud budget, on OpenRouter, suits most players; Custom keeps what your providers file says. A new preset adds its provider to Providers, where its "
+text    ink.mute      365, 461  397x25   clip1 glyphs 41 "key goes. Default: Cloud budget, on OpenRouter."
+stroke  edge         1342, 397  513x38   r3 w1 clip1
+fill    ground.3     1343, 398  256x36   r3 clip1
+text    gold.hi      1357, 404  228x25   clip1 glyphs 24 "Cloud budget, on OpenRouter"
+text    ink.mute     1615, 404  143x25   clip1 glyphs 15 "Cloud, on NanoGPT"
+text    ink.mute     1789, 404   51x25   clip1 glyphs 6 "Custom"
+fill    ground.2      340, 531 1540x185  r5 clip1
+stroke  rule          340, 531 1540x185  r5 w1 clip1
+text    gold          365, 551  115x20   clip1 glyphs 12 "Conversation"
+segment ink.mute     1843, 559    4x4    w2 clip1 ^
+segment ink.mute     1847, 559    4x4    r1 w2 clip1 v
+text    ink.body     1719, 548  101x25   clip1 glyphs 11 "Cooling down"
+circle  ember        1699, 556   10x10   clip1
+text    ink.mute      365, 576  312x25   clip1 glyphs 31 "Replies when you talk to a character."
+text    ink.body      365, 616  456x25   clip1 glyphs 48 "talker-small on openrouter; if it fails, talker-large."
+line    rule          365, 651 1490x1    clip1
+text    gold          365, 666   93x25   clip1 glyphs 9 "Advanced  +"
+fill    ground.2      340, 736 1540x185  r5 clip1
+stroke  rule          340, 736 1540x185  r5 w1 clip1
+text    gold          365, 756  106x20   clip1 glyphs 10 "Quick lines"
+segment ink.mute     1843, 764    4x4    w2 clip1 ^
+segment ink.mute     1847, 764    4x4    r1 w2 clip1 v
+text    ink.body     1719, 753  101x25   clip1 glyphs 11 "Cooling down"
+circle  ember        1699, 761   10x10   clip1
+text    ink.mute      365, 781  675x25   clip1 glyphs 65 "Short lines said in the moment, such as the answer when you call out to someone."
+text    ink.body      365, 821  228x25   clip1 glyphs 25 "talker-small on openrouter."
+line    rule          365, 856 1490x1    clip1
+text    gold          365, 871   93x25   clip1 glyphs 9 "Advanced  +"
+fill    ground.2      340, 941 1540x509  r5 clip1
+stroke  rule          340, 941 1540x509  r5 w1 clip1
+text    gold          365, 970  134x20   clip1 glyphs 13 "Prepared lines"
+segment ink.mute     1843, 978    4x4    w2 clip1 ^
+segment ink.mute     1847, 978    4x4    r1 w2 clip1 v
+text    ink.body     1719, 968  101x25   clip1 glyphs 11 "Cooling down"
+circle  ember        1699, 975   10x10   clip1
+stroke  edge         1500, 963  173x35   r3 w1 clip1
+text    ink.hi       1515, 968  143x25   clip1 glyphs 15 "Prepare lines now"
+text    ink.mute      365,1004 1468x25   clip1 glyphs 142 "Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character "
+text    ink.mute      365,1029  270x25   clip1 glyphs 26 "reacts to, such as a heavy blow."
+text    ink.body      365,1069  211x25   clip1 glyphs 23 "pool-flash on openrouter."
+line    rule          365,1104 1490x1    clip1
+text    ink.hi        365,1120  309x28   clip1 glyphs 30 "Prepared-line batches per session"
+text    ink.body     1822,1122   18x25   clip1 glyphs 2 "60"
+fill    ground.well  1520,1132  240x5    r2 clip1
+fill    gold         1520,1132   24x5    r2 clip1
+circle  gold.hi      1535,1125   18x18   clip1
+text    ink.body      365,1177 1063x25   clip1 glyphs 103 "Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour."
+text    ink.mute      365,1220  143x25   clip1 glyphs 15 "Kind of character"
+text    ink.mute     1296,1220  110x25   clip1 glyphs 12 "Moments ready"
+text    ink.mute     1796,1220   42x25   clip1 glyphs 5 "Lines"
+line    rule          365,1250 1490x1    clip1
+text    ink.hi        365,1259  103x28   clip1 glyphs 10 "Gate warden"
+text    ink.body     1397,1260    8x25   clip1 glyphs 1 "2"
+text    ink.body     1822,1260   17x25   clip1 glyphs 2 "18"
+line    rule          365,1295 1490x1    clip1
+text    ink.hi        365,1304  112x28   clip1 glyphs 11 "Lamp pilgrim"
+text    ink.body     1397,1305    8x25   clip1 glyphs 1 "1"
+text    ink.body     1830,1305    8x25   clip1 glyphs 1 "9"
+line    rule          365,1340 1490x1    clip1
+text    ink.hi        365,1349  131x28   clip1 glyphs 13 "Reed scavenger"
+text    ink.body     1237,1350  169x25   clip1 glyphs 17 "Not met this session"
+line    rule          365,1385 1490x1    clip1
+text    gold          365,1400   93x25   clip1 glyphs 9 "Advanced  +"
+fill    ground.2      340,1470 1540x185  r5 clip1
+stroke  rule          340,1470 1540x185  r5 w1 clip1
+text    gold          365,1490   58x20   clip1 glyphs 6 "Memory"
+segment ink.mute     1843,1498    4x4    w2 clip1 ^
+segment ink.mute     1847,1498    4x4    r1 w2 clip1 v
+text    ink.body     1719,1487  101x25   clip1 glyphs 11 "Cooling down"
+circle  ember        1699,1495   10x10   clip1
+text    ink.mute      365,1515  413x25   clip1 glyphs 43 "Writes what characters remember of what happened."
+text    ink.body      365,1555  228x25   clip1 glyphs 25 "keeper-large on openrouter."
+line    rule          365,1590 1490x1    clip1
+text    gold          365,1605   93x25   clip1 glyphs 9 "Advanced  +"
+fill    ground.2      340,1675 1540x185  r5 clip1
+stroke  rule          340,1675 1540x185  r5 w1 clip1
+text    gold          365,1695   86x20   clip1 glyphs 9 "Self-test"
+segment ink.mute     1843,1703    4x4    w2 clip1 ^
+segment ink.mute     1847,1703    4x4    r1 w2 clip1 v
+text    ink.body     1719,1692  101x25   clip1 glyphs 11 "Cooling down"
+circle  ember        1699,1700   10x10   clip1
+text    ink.mute      365,1720  236x25   clip1 glyphs 25 "What the self-test measures."
+text    ink.body      365,1760  599x25   clip1 glyphs 63 "As Conversation: talker-small on openrouter; if it fails, talker-large."
+line    rule          365,1795 1490x1    clip1
+text    gold          365,1810   93x25   clip1 glyphs 9 "Advanced  +"
+fill    ground.2      340,1880 1540x95   r5 clip1
+stroke  rule          340,1880 1540x95   r5 w1 clip1
+text    gold          365,1900   58x20   clip1 glyphs 6 "Limits"
+segment ink.mute     1843,1908    4x4    w2 clip1 v
+segment ink.mute     1847,1908    4x4    r1 w2 clip1 ^
+text    ink.mute      365,1925  886x25   clip1 glyphs 85 "How long each job's answer may be, and how long EldenNet waits for it. They are the same in every preset."
+fill    ground.2      340,1995 1540x138  r5 clip1
+stroke  rule          340,1995 1540x138  r5 w1 clip1
+text    gold          365,2015   67x20   clip1 glyphs 7 "Related"
+line    rule          365,2045  730x1    clip1
+text    ink.hi        380,2055   84x28   clip1 glyphs 9 "Providers"
+text    ink.mute      380,2083  624x25   clip1 glyphs 63 "Where EldenNet's model calls go, with whose key, and whether each answers."
+segment gold         1063,2069   14x0    w2 clip1 v
+segment gold         1072,2064    5x5    w2 clip1 v
+segment gold         1072,2069    5x5    r1 w2 clip1 ^
+line    rule         1125,2045  730x1    clip1
+text    ink.hi       1140,2055   84x28   clip1 glyphs 9 "Self-test"
+text    ink.mute     1140,2083  557x25   clip1 glyphs 55 "Does the model answer fast enough, and in the form EldenNet needs?"
+segment gold         1823,2069   14x0    w2 clip1 v
+segment gold         1832,2064    5x5    w2 clip1 v
+segment gold         1832,2069    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1
@@ -319,5 +319,5 @@ fill    ground.well   576,1044   42x28   r3
 stroke  edge          576,1044   42x28   r3 w1
 text    ink.body      584,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     626,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi      1339, 414  519x44   r5 w3 clip1
-# 250 items, 9020 vertices, 28038 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi      1339, 394  519x44   r5 w3 clip1
+# 254 items, 9756 vertices, 29304 indices, 4 commands; check_draw_list: passes

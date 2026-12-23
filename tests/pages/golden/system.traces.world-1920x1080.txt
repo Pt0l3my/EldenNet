@@ -185,8 +185,8 @@ text    ink.hi        340,  86  119x45   clip1 glyphs 6 "Traces"
 text    ink.mute      340, 136  472x25   clip1 glyphs 46 "How long each line took, from its request to the screen."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201 1540x235  r5 clip1
-stroke  rule          340, 201 1540x235  r5 w1 clip1
+fill    ground.2      340, 201 1540x223  r5 clip1
+stroke  rule          340, 201 1540x223  r5 w1 clip1
 text    gold          365, 221  115x20   clip1 glyphs 11 "This session"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
@@ -203,97 +203,97 @@ fill    ground.3     1493, 264  361x90   r3 clip1
 text    ink.mute     1508, 274  152x25   clip1 glyphs 16 "Lines this session"
 text    ink.hi       1508, 299   29x35   clip1 glyphs 2 "21"
 text    ink.mute     1544, 306   93x25   clip1 glyphs 9 "of 24 shown"
-text    ink.body      365, 376 1097x25   clip1 glyphs 103 "With a cloud model EldenNet aims to show half the lines within 1.6 s, and 9 in 10 within 3.0 s. It does the first, not the second."
-fill    ground.2      340, 456 1540x448  r5 clip1
-stroke  rule          340, 456 1540x448  r5 w1 clip1
-text    gold          365, 476   48x20   clip1 glyphs 5 "Lines"
-segment ink.mute     1843, 484    4x4    w2 clip1 ^
-segment ink.mute     1847, 484    4x4    r1 w2 clip1 v
-text    ink.mute      365, 501  835x25   clip1 glyphs 81 "Newest first, each time from the line's request; Queue is its wait to leave. No text is ever shown."
-text    ink.mute      365, 544   34x25   clip1 glyphs 4 "Time"
-text    ink.mute      862, 544   34x25   clip1 glyphs 4 "Kind"
-text    ink.mute      968, 544   25x25   clip1 glyphs 3 "Job"
-text    ink.mute     1189, 544   42x25   clip1 glyphs 5 "Queue"
-text    ink.mute     1295, 544   93x25   clip1 glyphs 10 "First token"
-text    ink.mute     1451, 544  135x25   clip1 glyphs 14 "First page shown"
-text    ink.mute     1657, 544   42x25   clip1 glyphs 5 "Total"
-text    ink.mute     1730, 544   59x25   clip1 glyphs 7 "Verdict"
-line    rule          365, 574 1490x1    clip1
-text    ink.hi        365, 583   66x28   clip1 glyphs 7 "1:05:05"
-text    ink.body      862, 584   42x25   clip1 glyphs 5 "reply"
-text    ink.body      968, 584  101x25   clip1 glyphs 12 "Conversation"
-line    rule          365, 619 1490x1    clip1
-text    ink.hi        365, 628   66x28   clip1 glyphs 7 "1:00:55"
-text    ink.body      862, 629   42x25   clip1 glyphs 5 "reply"
-text    ink.body      968, 629  101x25   clip1 glyphs 12 "Conversation"
-text    ink.body     1181, 629   51x25   clip1 glyphs 5 "0.04 s"
-text    ink.body     1337, 629   51x25   clip1 glyphs 5 "0.64 s"
-text    ink.body     1535, 629   51x25   clip1 glyphs 5 "1.18 s"
-text    ink.body     1649, 629   51x25   clip1 glyphs 5 "1.72 s"
-text    moss         1730, 629   42x25   clip1 glyphs 5 "quick"
-line    rule          365, 664 1490x1    clip1
-text    ink.hi        365, 673   66x28   clip1 glyphs 7 "1:00:42"
-text    ink.body      862, 674   42x25   clip1 glyphs 5 "reply"
-text    ink.body      968, 674  101x25   clip1 glyphs 12 "Conversation"
-text    ink.body     1181, 674   51x25   clip1 glyphs 5 "0.04 s"
-text    ink.body     1337, 674   51x25   clip1 glyphs 5 "2.95 s"
-text    ink.body     1535, 674   51x25   clip1 glyphs 5 "3.42 s"
-text    ink.body     1649, 674   51x25   clip1 glyphs 5 "4.10 s"
-text    rot          1730, 674   34x25   clip1 glyphs 4 "slow"
-line    rule          365, 709 1490x1    clip1
-text    ink.hi        365, 718   66x28   clip1 glyphs 7 "1:00:10"
-text    ink.body      862, 719   42x25   clip1 glyphs 5 "reply"
-text    ink.body      968, 719  101x25   clip1 glyphs 12 "Conversation"
-text    ink.body     1181, 719   51x25   clip1 glyphs 5 "0.03 s"
-text    ink.body     1337, 719   51x25   clip1 glyphs 5 "0.70 s"
-text    ink.body     1535, 719   51x25   clip1 glyphs 5 "1.45 s"
-text    ink.body     1649, 719   51x25   clip1 glyphs 5 "1.30 s"
-text    moss         1730, 719   42x25   clip1 glyphs 5 "quick"
-line    rule          365, 754 1490x1    clip1
-text    ink.hi        365, 763   66x28   clip1 glyphs 7 "0:59:50"
-text    ink.body      862, 764   42x25   clip1 glyphs 5 "reply"
-text    ink.body      968, 764  101x25   clip1 glyphs 12 "Conversation"
-text    ink.body     1181, 764   51x25   clip1 glyphs 5 "0.03 s"
-text    ink.body     1649, 764   51x25   clip1 glyphs 5 "6.00 s"
-line    rule          365, 799 1490x1    clip1
-text    ink.hi        365, 808   66x28   clip1 glyphs 7 "0:58:20"
-text    ink.body      862, 809   42x25   clip1 glyphs 5 "reply"
-text    ink.body      968, 809  101x25   clip1 glyphs 12 "Conversation"
-text    ink.body     1181, 809   51x25   clip1 glyphs 5 "0.02 s"
-text    ink.body     1649, 809   51x25   clip1 glyphs 5 "2.20 s"
-line    rule          365, 844 1490x1    clip1
-text    ink.hi        365, 853   66x28   clip1 glyphs 7 "0:58:00"
-text    ink.body      862, 854   42x25   clip1 glyphs 5 "reply"
-text    ink.body      968, 854  101x25   clip1 glyphs 12 "Conversation"
-text    ink.body     1181, 854   51x25   clip1 glyphs 5 "0.03 s"
-text    ink.body     1337, 854   51x25   clip1 glyphs 5 "0.61 s"
-text    ink.body     1535, 854   51x25   clip1 glyphs 5 "1.09 s"
-text    ink.body     1649, 854   51x25   clip1 glyphs 5 "1.54 s"
-text    moss         1730, 854   42x25   clip1 glyphs 5 "quick"
-fill    ground.2      340, 924 1540x163  r5 clip1
-stroke  rule          340, 924 1540x163  r5 w1 clip1
-text    gold          365, 944   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 974  476x1    clip1
-text    ink.hi        380, 984   75x28   clip1 glyphs 8 "Payloads"
-text    ink.mute      380,1012  422x25   clip1 glyphs 41 "What this session's model calls came to, and what "
-text    ink.mute      380,1037  354x25   clip1 glyphs 34 "each one sent and got back, word for word."
-segment gold          809, 998   14x0    w2 clip1 v
-segment gold          818, 993    5x5    w2 clip1 v
-segment gold          818, 998    5x5    r1 w2 clip1 ^
-line    rule          871, 974  476x1    clip1
-text    ink.hi        886, 984   84x28   clip1 glyphs 9 "Self-test"
-text    ink.mute      886,1012  430x25   clip1 glyphs 41 "Does the model answer fast enough, and in the form "
-text    ink.mute      886,1037  127x25   clip1 glyphs 14 "EldenNet needs?"
-segment gold         1315, 998   14x0    w2 clip1 v
-segment gold         1324, 993    5x5    w2 clip1 v
-segment gold         1324, 998    5x5    r1 w2 clip1 ^
-line    rule         1377, 974  476x1    clip1
-text    ink.hi       1392, 984   84x28   clip1 glyphs 9 "Developer"
-text    ink.mute     1392,1012  397x25   clip1 glyphs 40 "Options for testing EldenNet and reporting its "
-text    ink.mute     1392,1037   76x25   clip1 glyphs 9 "problems."
-segment gold         1821, 998   14x0    w2 clip1 v
-segment gold         1830, 993    5x5    w2 clip1 v
-segment gold         1830, 998    5x5    r1 w2 clip1 ^
+text    ink.body      365, 374 1097x25   clip1 glyphs 103 "With a cloud model EldenNet aims to show half the lines within 1.6 s, and 9 in 10 within 3.0 s. It does the first, not the second."
+fill    ground.2      340, 444 1540x448  r5 clip1
+stroke  rule          340, 444 1540x448  r5 w1 clip1
+text    gold          365, 464   48x20   clip1 glyphs 5 "Lines"
+segment ink.mute     1843, 472    4x4    w2 clip1 ^
+segment ink.mute     1847, 472    4x4    r1 w2 clip1 v
+text    ink.mute      365, 489  835x25   clip1 glyphs 81 "Newest first, each time from the line's request; Queue is its wait to leave. No text is ever shown."
+text    ink.mute      365, 532   34x25   clip1 glyphs 4 "Time"
+text    ink.mute      862, 532   34x25   clip1 glyphs 4 "Kind"
+text    ink.mute      968, 532   25x25   clip1 glyphs 3 "Job"
+text    ink.mute     1189, 532   42x25   clip1 glyphs 5 "Queue"
+text    ink.mute     1295, 532   93x25   clip1 glyphs 10 "First token"
+text    ink.mute     1451, 532  135x25   clip1 glyphs 14 "First page shown"
+text    ink.mute     1657, 532   42x25   clip1 glyphs 5 "Total"
+text    ink.mute     1730, 532   59x25   clip1 glyphs 7 "Verdict"
+line    rule          365, 562 1490x1    clip1
+text    ink.hi        365, 571   66x28   clip1 glyphs 7 "1:05:05"
+text    ink.body      862, 572   42x25   clip1 glyphs 5 "reply"
+text    ink.body      968, 572  101x25   clip1 glyphs 12 "Conversation"
+line    rule          365, 607 1490x1    clip1
+text    ink.hi        365, 616   66x28   clip1 glyphs 7 "1:00:55"
+text    ink.body      862, 617   42x25   clip1 glyphs 5 "reply"
+text    ink.body      968, 617  101x25   clip1 glyphs 12 "Conversation"
+text    ink.body     1181, 617   51x25   clip1 glyphs 5 "0.04 s"
+text    ink.body     1337, 617   51x25   clip1 glyphs 5 "0.64 s"
+text    ink.body     1535, 617   51x25   clip1 glyphs 5 "1.18 s"
+text    ink.body     1649, 617   51x25   clip1 glyphs 5 "1.72 s"
+text    moss         1730, 617   42x25   clip1 glyphs 5 "quick"
+line    rule          365, 652 1490x1    clip1
+text    ink.hi        365, 661   66x28   clip1 glyphs 7 "1:00:42"
+text    ink.body      862, 662   42x25   clip1 glyphs 5 "reply"
+text    ink.body      968, 662  101x25   clip1 glyphs 12 "Conversation"
+text    ink.body     1181, 662   51x25   clip1 glyphs 5 "0.04 s"
+text    ink.body     1337, 662   51x25   clip1 glyphs 5 "2.95 s"
+text    ink.body     1535, 662   51x25   clip1 glyphs 5 "3.42 s"
+text    ink.body     1649, 662   51x25   clip1 glyphs 5 "4.10 s"
+text    rot          1730, 662   34x25   clip1 glyphs 4 "slow"
+line    rule          365, 697 1490x1    clip1
+text    ink.hi        365, 706   66x28   clip1 glyphs 7 "1:00:10"
+text    ink.body      862, 707   42x25   clip1 glyphs 5 "reply"
+text    ink.body      968, 707  101x25   clip1 glyphs 12 "Conversation"
+text    ink.body     1181, 707   51x25   clip1 glyphs 5 "0.03 s"
+text    ink.body     1337, 707   51x25   clip1 glyphs 5 "0.70 s"
+text    ink.body     1535, 707   51x25   clip1 glyphs 5 "1.45 s"
+text    ink.body     1649, 707   51x25   clip1 glyphs 5 "1.30 s"
+text    moss         1730, 707   42x25   clip1 glyphs 5 "quick"
+line    rule          365, 742 1490x1    clip1
+text    ink.hi        365, 751   66x28   clip1 glyphs 7 "0:59:50"
+text    ink.body      862, 752   42x25   clip1 glyphs 5 "reply"
+text    ink.body      968, 752  101x25   clip1 glyphs 12 "Conversation"
+text    ink.body     1181, 752   51x25   clip1 glyphs 5 "0.03 s"
+text    ink.body     1649, 752   51x25   clip1 glyphs 5 "6.00 s"
+line    rule          365, 787 1490x1    clip1
+text    ink.hi        365, 796   66x28   clip1 glyphs 7 "0:58:20"
+text    ink.body      862, 797   42x25   clip1 glyphs 5 "reply"
+text    ink.body      968, 797  101x25   clip1 glyphs 12 "Conversation"
+text    ink.body     1181, 797   51x25   clip1 glyphs 5 "0.02 s"
+text    ink.body     1649, 797   51x25   clip1 glyphs 5 "2.20 s"
+line    rule          365, 832 1490x1    clip1
+text    ink.hi        365, 841   66x28   clip1 glyphs 7 "0:58:00"
+text    ink.body      862, 842   42x25   clip1 glyphs 5 "reply"
+text    ink.body      968, 842  101x25   clip1 glyphs 12 "Conversation"
+text    ink.body     1181, 842   51x25   clip1 glyphs 5 "0.03 s"
+text    ink.body     1337, 842   51x25   clip1 glyphs 5 "0.61 s"
+text    ink.body     1535, 842   51x25   clip1 glyphs 5 "1.09 s"
+text    ink.body     1649, 842   51x25   clip1 glyphs 5 "1.54 s"
+text    moss         1730, 842   42x25   clip1 glyphs 5 "quick"
+fill    ground.2      340, 912 1540x163  r5 clip1
+stroke  rule          340, 912 1540x163  r5 w1 clip1
+text    gold          365, 932   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 962  476x1    clip1
+text    ink.hi        380, 972   75x28   clip1 glyphs 8 "Payloads"
+text    ink.mute      380,1000  422x25   clip1 glyphs 41 "What this session's model calls came to, and what "
+text    ink.mute      380,1025  354x25   clip1 glyphs 34 "each one sent and got back, word for word."
+segment gold          809, 986   14x0    w2 clip1 v
+segment gold          818, 981    5x5    w2 clip1 v
+segment gold          818, 986    5x5    r1 w2 clip1 ^
+line    rule          871, 962  476x1    clip1
+text    ink.hi        886, 972   84x28   clip1 glyphs 9 "Self-test"
+text    ink.mute      886,1000  430x25   clip1 glyphs 41 "Does the model answer fast enough, and in the form "
+text    ink.mute      886,1025  127x25   clip1 glyphs 14 "EldenNet needs?"
+segment gold         1315, 986   14x0    w2 clip1 v
+segment gold         1324, 981    5x5    w2 clip1 v
+segment gold         1324, 986    5x5    r1 w2 clip1 ^
+line    rule         1377, 962  476x1    clip1
+text    ink.hi       1392, 972   84x28   clip1 glyphs 9 "Developer"
+text    ink.mute     1392,1000  397x25   clip1 glyphs 40 "Options for testing EldenNet and reporting its "
+text    ink.mute     1392,1025   76x25   clip1 glyphs 9 "problems."
+segment gold         1821, 986   14x0    w2 clip1 v
+segment gold         1830, 981    5x5    w2 clip1 v
+segment gold         1830, 986    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1

@@ -1091,11 +1091,14 @@ json usage_body(const SpaceFacts& f) {
   json tiles = json::array({tile("Calls", grouped(u.calls)), tile("Tokens in", grouped(u.tokens_in)),
                             tile("Tokens out", grouped(u.tokens_out)), tile("Failures", grouped(u.failures))});
   if (u.cost_calls != 0) {  // D18: only what a provider's reply reported, whose unit it does not say
-    json cost = tile("Cost, in the provider's unit", cost_of(u.cost));
+    json cost = tile("Cost", cost_of(u.cost));
     cost["unit"] = u.cost_calls == 1 ? std::string("for 1 call") : "for " + grouped(u.cost_calls) + " calls";
     tiles.push_back(std::move(cost));
   }
-  return json{{"tiles", std::move(tiles)}, {"sentence", hour_words(u)}, {"home", {{"sentence", calls_words(u)}}}};
+  // The unit is said below the tiles: a tile's caption and unit keep to a few words, for a phone and the game's menu.
+  std::string under = hour_words(u);
+  if (u.cost_calls != 0) under += " The cost is in the provider's own unit.";
+  return json{{"tiles", std::move(tiles)}, {"sentence", std::move(under)}, {"home", {{"sentence", calls_words(u)}}}};
 }
 
 // ---- System › Performance and System › Traces (space.hpp): EldenNet's own figures alone, in our words and numbers.

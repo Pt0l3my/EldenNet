@@ -188,49 +188,49 @@ diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.3      340, 201 1540x55   r3 clip1
 fill    ember         340, 201    4x55   clip1
 text    ink.hi        360, 215  534x28   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
-fill    ground.2      340, 276 1540x130  r5 clip1
-stroke  rule          340, 276 1540x130  r5 w1 clip1
+fill    ground.2      340, 276 1540x110  r5 clip1
+stroke  rule          340, 276 1540x110  r5 w1 clip1
 text    gold          365, 296   29x20   clip1 glyphs 3 "Now"
 segment ink.mute     1843, 304    4x4    w2 clip1 ^
 segment ink.mute     1847, 304    4x4    r1 w2 clip1 v
-text    ink.body      365, 346  481x25   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
-fill    ground.2      340, 426 1540x190  r5 clip1
-stroke  rule          340, 426 1540x190  r5 w1 clip1
-text    gold          365, 446  115x20   clip1 glyphs 10 "The last run"
-segment ink.mute     1843, 454    4x4    w2 clip1 ^
-segment ink.mute     1847, 454    4x4    r1 w2 clip1 v
-text    ink.mute      365, 496  363x25   clip1 glyphs 37 "Press Run self-test to check your provider."
-text    ink.mute      365, 556  422x25   clip1 glyphs 42 "Each step appears here once the self-test has run."
-fill    ground.2      340, 636 1540x130  r5 clip1
-stroke  rule          340, 636 1540x130  r5 w1 clip1
-text    gold          365, 656  240x20   clip1 glyphs 22 "Earlier runs this session"
-segment ink.mute     1843, 664    4x4    w2 clip1 ^
-segment ink.mute     1847, 664    4x4    r1 w2 clip1 v
-text    ink.mute      365, 706  236x25   clip1 glyphs 24 "No earlier run this session."
-fill    ground.2      340, 786 1540x163  r5 clip1
-stroke  rule          340, 786 1540x163  r5 w1 clip1
-text    gold          365, 806   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 836  476x1    clip1
-text    ink.hi        380, 846   56x28   clip1 glyphs 6 "Models"
-text    ink.mute      380, 874  439x25   clip1 glyphs 42 "Which model does each job, and the preset that sets "
-text    ink.mute      380, 899   76x25   clip1 glyphs 8 "them all."
-segment gold          809, 860   14x0    w2 clip1 v
-segment gold          818, 855    5x5    w2 clip1 v
-segment gold          818, 860    5x5    r1 w2 clip1 ^
-line    rule          871, 836  476x1    clip1
-text    ink.hi        886, 846   84x28   clip1 glyphs 9 "Providers"
-text    ink.mute      886, 874  447x25   clip1 glyphs 44 "Where EldenNet's model calls go, with whose key, and "
-text    ink.mute      886, 899  177x25   clip1 glyphs 19 "whether each answers."
-segment gold         1315, 860   14x0    w2 clip1 v
-segment gold         1324, 855    5x5    w2 clip1 v
-segment gold         1324, 860    5x5    r1 w2 clip1 ^
-line    rule         1377, 836  476x1    clip1
-text    ink.hi       1392, 846   56x28   clip1 glyphs 6 "Traces"
-text    ink.mute     1392, 874  413x25   clip1 glyphs 39 "How long each line took, from its request to the "
-text    ink.mute     1392, 899   59x25   clip1 glyphs 7 "screen."
-segment gold         1821, 860   14x0    w2 clip1 v
-segment gold         1830, 855    5x5    w2 clip1 v
-segment gold         1830, 860    5x5    r1 w2 clip1 ^
+text    ink.body      365, 336  481x25   clip1 glyphs 50 "EldenNet inactive: game build 3.14.15.0 not supported yet"
+fill    ground.2      340, 406 1540x158  r5 clip1
+stroke  rule          340, 406 1540x158  r5 w1 clip1
+text    gold          365, 426  115x20   clip1 glyphs 10 "The last run"
+segment ink.mute     1843, 434    4x4    w2 clip1 ^
+segment ink.mute     1847, 434    4x4    r1 w2 clip1 v
+text    ink.mute      365, 466  363x25   clip1 glyphs 37 "Press Run self-test to check your provider."
+text    ink.mute      365, 514  422x25   clip1 glyphs 42 "Each step appears here once the self-test has run."
+fill    ground.2      340, 584 1540x110  r5 clip1
+stroke  rule          340, 584 1540x110  r5 w1 clip1
+text    gold          365, 604  240x20   clip1 glyphs 22 "Earlier runs this session"
+segment ink.mute     1843, 612    4x4    w2 clip1 ^
+segment ink.mute     1847, 612    4x4    r1 w2 clip1 v
+text    ink.mute      365, 644  236x25   clip1 glyphs 24 "No earlier run this session."
+fill    ground.2      340, 714 1540x163  r5 clip1
+stroke  rule          340, 714 1540x163  r5 w1 clip1
+text    gold          365, 734   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 764  476x1    clip1
+text    ink.hi        380, 774   56x28   clip1 glyphs 6 "Models"
+text    ink.mute      380, 802  439x25   clip1 glyphs 42 "Which model does each job, and the preset that sets "
+text    ink.mute      380, 827   76x25   clip1 glyphs 8 "them all."
+segment gold          809, 788   14x0    w2 clip1 v
+segment gold          818, 783    5x5    w2 clip1 v
+segment gold          818, 788    5x5    r1 w2 clip1 ^
+line    rule          871, 764  476x1    clip1
+text    ink.hi        886, 774   84x28   clip1 glyphs 9 "Providers"
+text    ink.mute      886, 802  447x25   clip1 glyphs 44 "Where EldenNet's model calls go, with whose key, and "
+text    ink.mute      886, 827  177x25   clip1 glyphs 19 "whether each answers."
+segment gold         1315, 788   14x0    w2 clip1 v
+segment gold         1324, 783    5x5    w2 clip1 v
+segment gold         1324, 788    5x5    r1 w2 clip1 ^
+line    rule         1377, 764  476x1    clip1
+text    ink.hi       1392, 774   56x28   clip1 glyphs 6 "Traces"
+text    ink.mute     1392, 802  413x25   clip1 glyphs 39 "How long each line took, from its request to the "
+text    ink.mute     1392, 827   59x25   clip1 glyphs 7 "screen."
+segment gold         1821, 788   14x0    w2 clip1 v
+segment gold         1830, 783    5x5    w2 clip1 v
+segment gold         1830, 788    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -240,5 +240,5 @@ fill    ground.well   466,1044   42x28   r3
 stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi       352, 443 1516x26   r5 w3 clip1
+stroke  gold.hi       352, 423 1516x26   r5 w3 clip1
 # 242 items, 8264 vertices, 26598 indices, 4 commands; check_draw_list: passes

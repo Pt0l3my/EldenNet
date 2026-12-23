@@ -181,11 +181,9 @@ page ai.payloads:
   1,322
   FAILURES
   3
-  UNASKED LINES, THIS HOUR
-  0
-  COST, BY THE PROVIDER
+  COST
   0.0187 for 19 calls
-  In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.
+  In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour. The cost is in the provider's own unit.
   CALLS
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
@@ -621,11 +619,9 @@ page ai.payloads:
   1,322
   FAILURES
   3
-  UNASKED LINES, THIS HOUR
-  0
-  COST, BY THE PROVIDER
+  COST
   0.0187 for 19 calls
-  In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.
+  In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour. The cost is in the provider's own unit.
   CALLS
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job
@@ -1068,11 +1064,9 @@ page ai.payloads:
   1,322
   FAILURES
   3
-  UNASKED LINES, THIS HOUR
-  0
-  COST, BY THE PROVIDER
+  COST
   0.0187 for 19 calls
-  In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.
+  In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour. The cost is in the provider's own unit.
   CALLS
   Open a call for the request as EldenNet sent it, with keys hidden, and the answer as it came, before EldenNet cut or checked anything.
   Job

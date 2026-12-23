@@ -187,13 +187,13 @@ segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 text    ink.mute      365, 246  810x25   clip1 glyphs 80 "Each file of your overrides folder, by its path there: it replaces EldenNet's file of that path."
 text    ink.mute      365, 289   34x25   clip1 glyphs 4 "File"
 text    ink.mute      862, 289   42x25   clip1 glyphs 5 "State"
-text    ink.mute     1237, 289   42x25   clip1 glyphs 5 "Where"
-text    ink.mute     1368, 289   59x25   clip1 glyphs 7 "Problem"
+text    ink.mute     1226, 289   42x25   clip1 glyphs 5 "Where"
+text    ink.mute     1346, 289   59x25   clip1 glyphs 7 "Problem"
 line    rule          365, 319 1490x1    clip1
 text    ink.hi        365, 328  206x28   clip1 glyphs 22 "personas/ferryman.toml"
 text    ink.body      862, 329   59x25   clip1 glyphs 7 "Refused"
-text    ink.body     1237, 329   59x25   clip1 glyphs 6 "Line 12"
-text    ink.body     1368, 329  321x25   clip1 glyphs 33 "voice.cadence: is longer than 60 words"
+text    ink.body     1226, 329   59x25   clip1 glyphs 6 "Line 12"
+text    ink.body     1346, 329  321x25   clip1 glyphs 33 "voice.cadence is longer than 60 words."
 line    rule          365, 364 1490x1    clip1
 text    ink.hi        365, 373  112x28   clip1 glyphs 12 "disable.toml"
 text    ink.body      862, 374  304x25   clip1 glyphs 31 "Not loaded: another file was refused"
@@ -206,7 +206,7 @@ text    ink.body      862, 464  304x25   clip1 glyphs 31 "Not loaded: another fi
 line    rule          365, 499 1490x1    clip1
 text    ink.hi        365, 508  150x28   clip1 glyphs 16 "drafts/old/a/b/c"
 text    ink.body      862, 509   68x25   clip1 glyphs 7 "Not read"
-text    ink.body     1368, 509  413x25   clip1 glyphs 40 "is a folder nested too deep: four levels are read"
+text    ink.body     1346, 509  447x25   clip1 glyphs 44 "This folder is nested too deep: four levels are read."
 fill    ground.2      340, 579 1540x185  r5 clip1
 stroke  rule          340, 579 1540x185  r5 w1 clip1
 text    gold          365, 599   96x20   clip1 glyphs 9 "Turned off"
@@ -236,28 +236,28 @@ line    rule          365, 947 1490x1    clip1
 text    ink.hi        365, 956   66x28   clip1 glyphs 7 "0:00:06"
 text    ink.body      862, 957  287x25   clip1 glyphs 30 "Shipped content and your overrides"
 text    ink.body     1244, 957  194x25   clip1 glyphs 20 "Loaded, with 2 warnings"
-fill    ground.2      340,1027 1540x130  r5 clip1
-stroke  rule          340,1027 1540x130  r5 w1 clip1
+fill    ground.2      340,1027 1540x110  r5 clip1
+stroke  rule          340,1027 1540x110  r5 w1 clip1
 text    gold          365,1047  144x20   clip1 glyphs 14 "Shipped content"
 segment ink.mute     1843,1055    4x4    w2 clip1 ^
 segment ink.mute     1847,1055    4x4    r1 w2 clip1 v
-text    ink.body      365,1097  987x25   clip1 glyphs 97 "EldenNet 0.1.0 brings 2 personas, 3 cards, what characters know and the event rules, written for it in its own words."
-fill    ground.2      340,1177 1540x163  r5 clip1
-stroke  rule          340,1177 1540x163  r5 w1 clip1
-text    gold          365,1197   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1227  730x1    clip1
-text    ink.hi        380,1237   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      380,1265  683x25   clip1 glyphs 65 "You, the named characters who can talk with you and the people you have met: how "
-text    ink.mute      380,1290  278x25   clip1 glyphs 27 "they are, and your notes on each."
-segment gold         1063,1251   14x0    w2 clip1 v
-segment gold         1072,1246    5x5    w2 clip1 v
-segment gold         1072,1251    5x5    r1 w2 clip1 ^
-line    rule         1125,1227  730x1    clip1
-text    ink.hi       1140,1237   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute     1140,1265  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-segment gold         1823,1251   14x0    w2 clip1 v
-segment gold         1832,1246    5x5    w2 clip1 v
-segment gold         1832,1251    5x5    r1 w2 clip1 ^
+text    ink.body      365,1087  987x25   clip1 glyphs 97 "EldenNet 0.1.0 brings 2 personas, 3 cards, what characters know and the event rules, written for it in its own words."
+fill    ground.2      340,1157 1540x163  r5 clip1
+stroke  rule          340,1157 1540x163  r5 w1 clip1
+text    gold          365,1177   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1207  730x1    clip1
+text    ink.hi        380,1217   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      380,1245  683x25   clip1 glyphs 65 "You, the named characters who can talk with you and the people you have met: how "
+text    ink.mute      380,1270  278x25   clip1 glyphs 27 "they are, and your notes on each."
+segment gold         1063,1231   14x0    w2 clip1 v
+segment gold         1072,1226    5x5    w2 clip1 v
+segment gold         1072,1231    5x5    r1 w2 clip1 ^
+line    rule         1125,1207  730x1    clip1
+text    ink.hi       1140,1217   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute     1140,1245  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+segment gold         1823,1231   14x0    w2 clip1 v
+segment gold         1832,1226    5x5    w2 clip1 v
+segment gold         1832,1231    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -268,4 +268,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 249 items, 8920 vertices, 26658 indices, 4 commands; check_draw_list: passes
+# 249 items, 8936 vertices, 26682 indices, 4 commands; check_draw_list: passes

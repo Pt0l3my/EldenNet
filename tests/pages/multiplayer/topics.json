@@ -6122,7 +6122,7 @@
     "home": {
       "sentence": "31 calls to a model this session, 3 failed."
     },
-    "sentence": "In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour.",
+    "sentence": "In the last hour: no calls for unasked lines, and 24 of the 600 requests EldenNet may send in an hour. The cost is in the provider's own unit.",
     "tiles": [
       {
         "label": "Calls",
@@ -6141,7 +6141,7 @@
         "value": "3"
       },
       {
-        "label": "Cost, in the provider's unit",
+        "label": "Cost",
         "unit": "for 19 calls",
         "value": "0.0187"
       }
