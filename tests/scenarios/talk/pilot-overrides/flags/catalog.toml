@@ -560,6 +560,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["varre.knighted"]
 
 [[flag]]
 alias = "varre.great_rune"
@@ -683,6 +684,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+proved_by = ["fia.asleep"]
 
 [[flag]]
 alias = "fia.asleep"
@@ -815,6 +817,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["corhyn.in_capital", "corhyn.riddle_answered", "corhyn.in_snow", "corhyn.draught_offered", "corhyn.in_ash", "corhyn.lost"]
 
 [[flag]]
 alias = "corhyn.in_capital"
@@ -824,6 +827,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["corhyn.riddle_answered"]
 
 [[flag]]
 alias = "corhyn.riddle_answered"
@@ -833,6 +837,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["corhyn.in_snow"]
 
 [[flag]]
 alias = "corhyn.in_snow"
@@ -842,6 +847,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+proved_by = ["corhyn.draught_offered", "corhyn.lost"]
 
 [[flag]]
 alias = "gostoc.key_taken"
@@ -869,6 +875,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["kenneth.at_fort"]
 
 [[flag]]
 alias = "kenneth.at_fort"
@@ -878,6 +885,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["kenneth.in_court"]
 
 [[flag]]
 alias = "kenneth.in_court"
@@ -932,6 +940,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["hyetta.told"]
 
 [[flag]]
 alias = "hyetta.told"
@@ -951,6 +960,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["hyetta.at_door"]
 
 [[flag]]
 alias = "hyetta.at_door"
@@ -960,6 +970,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+proved_by = ["hyetta.maiden"]
 
 [[flag]]
 alias = "hyetta.maiden"
@@ -996,6 +1007,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["sellen.in_puppet"]
 
 [[flag]]
 alias = "sellen.in_puppet"
@@ -1005,6 +1017,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["sellen.took_academy", "sellen.changed"]
 
 [[flag]]
 alias = "sellen.took_academy"
@@ -1161,6 +1174,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["bernahl.hunt_done"]
 
 [[flag]]
 alias = "bernahl.hunt_done"
@@ -1233,6 +1247,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["gowry.girl_healed"]
 
 [[flag]]
 alias = "gowry.girl_healed"
@@ -1242,6 +1257,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["gowry.back", "gowry.weeping", "millicent.healed"]
 
 [[flag]]
 alias = "gowry.back"
@@ -1278,6 +1294,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 1
+proved_by = ["millicent.at_shack", "millicent.on_plateau", "millicent.armed", "millicent.at_windmill", "millicent.in_snows", "millicent.at_tree", "millicent.sisters_beaten"]
 
 [[flag]]
 alias = "millicent.at_shack"
@@ -1569,6 +1586,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["ranni.body_seen", "ranni.doll_found"]
 
 [[flag]]
 alias = "ranni.body_seen"
@@ -1588,7 +1606,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
-proved_by = ["ranni.doll_answered"]
+proved_by = ["ranni.doll_answered", "ranni.shadow_dead"]
 
 [[flag]]
 alias = "ranni.doll_answered"
@@ -1626,6 +1644,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+proved_by = ["ranni.pledged"]
 
 [[flag]]
 alias = "ranni.pledged"
@@ -1727,6 +1746,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["seluvis.pupil"]
 
 [[flag]]
 alias = "seluvis.pupil"
@@ -1763,6 +1783,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+proved_by = ["seluvis.draught_made"]
 
 [[flag]]
 alias = "seluvis.draught_made"
@@ -1844,6 +1865,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["jerren.hunt_done"]
 
 [[flag]]
 alias = "jerren.hunt_done"
@@ -1898,6 +1920,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["tanith.first_letter"]
 
 [[flag]]
 alias = "tanith.first_letter"
@@ -1907,6 +1930,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["tanith.lord_told", "tanith.audience_offered"]
 
 [[flag]]
 alias = "tanith.lord_told"
@@ -1916,6 +1940,7 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 2
+proved_by = ["tanith.audience_offered"]
 
 [[flag]]
 alias = "tanith.audience_offered"

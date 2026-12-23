@@ -125,7 +125,7 @@ journey = "She said the letter waiting on the table set out the house's task, th
 
 [[stages]]
 id = "lord_told"
-when = "flag('tanith.lord_told')"            # no lead yet (id 0; tracks.md §29): after the second hunt
+when = "flag('tanith.lord_told')"            # by its item (B59; tracks.md §29): after the second hunt
 where = "in the great hall of Volcano Manor"
 mood = "gracious, fervent"
 journey_title = "Her lord"
@@ -133,7 +133,7 @@ journey = "After the second hunt she told the Tarnished who truly ruled the hous
 
 [[stages]]
 id = "audience_offered"
-when = "flag('tanith.audience_offered')"     # no lead yet (id 0; tracks.md §29): the house's three hunts done
+when = "flag('tanith.audience_offered')"     # by its item (B59; tracks.md §29): the house's three hunts done
 road = "This Tarnished has done the three hunts you set them. You have offered to bring them before your lord."
 where = "in the great hall of Volcano Manor"
 mood = "gracious, intent"

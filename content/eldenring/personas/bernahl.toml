@@ -113,8 +113,8 @@ journey = "At the Volcano Manor he was one of its recusants, of long standing am
 
 [[stages]]
 id = "hunt_offered"
-when = "flag('bernahl.hunt_offered')"  # no lead yet (id 0; tracks.md §14): two of the house's requests done
-road = "You are ready to offer this Tarnished a hunt of your own: two Tarnished in the capital, you and they together against the pair."
+when = "flag('bernahl.hunt_offered')"  # by its item (B59; tracks.md §14): two of the house's requests done
+road = "You have offered this Tarnished a hunt of your own: two Tarnished in the capital, you and they together against the pair."
 where = "in the Volcano Manor"
 mood = "eager, blunt"
 journey_title = "The hunt offered"
@@ -122,7 +122,7 @@ journey = "He offered the Tarnished a hunt of his own: two Tarnished in the capi
 
 [[stages]]
 id = "hunt_done"
-when = "flag('bernahl.hunt_done')"   # no lead yet (id 0; tracks.md §14)
+when = "flag('bernahl.hunt_done')"   # by its item (B59; tracks.md §14)
 road = "You and this Tarnished have hunted two Tarnished in the capital, side by side."
 where = "in the Volcano Manor"
 mood = "satisfied, gruff"

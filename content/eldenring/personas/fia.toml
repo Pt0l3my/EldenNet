@@ -121,7 +121,7 @@ journey = "She gave the Tarnished a map to where a mark of the black knives lay,
 
 [[stages]]
 id = "dagger_given"
-when = "flag('fia.dagger_given')"   # no lead yet (id 0; tracks.md §10)
+when = "flag('fia.dagger_given')"   # by its item (B59; tracks.md §10)
 road = "You keep to the Roundtable Hold as a companion to the dying, offering to hold a weary Tarnished a while."
 where = "at the Roundtable Hold"
 mood = "tender, earnest"

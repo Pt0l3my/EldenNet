@@ -132,7 +132,7 @@ where = "asleep in Jarburg, the hidden village of jars"
 
 [[stages]]
 id = "keeper_come"
-when = "flag('jar_bairn.keeper_come')"   # no lead yet (id 0; tracks.md §16): the young knight has come to the village
+when = "flag('jar_bairn.keeper_come') || passed('diallos.in_jarburg')" # read from the knight's own step (K548)
 state = "awake"
 road = "The village has someone to tend it now, a young knight. You would have liked a big, strong one."
 where = "in Jarburg, the hidden village of jars under the cliffs"
@@ -142,7 +142,7 @@ journey = "The village had someone to tend it, a young knight, though they said 
 
 [[stages]]
 id = "raided"
-when = "flag('jar_bairn.raided')"    # no lead yet (id 0; tracks.md §16): the village attacked, the knight wounded
+when = "flag('jar_bairn.raided') || (passed('diallos.dying') && world('general_fallen'))" # as his own stage is (K548)
 road = "Poachers attacked the village. The knight who tended it fought them, and lies badly hurt."
 where = "in Jarburg, the hidden village of jars under the cliffs"
 mood = "frightened, anxious"

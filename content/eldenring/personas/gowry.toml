@@ -107,7 +107,7 @@ journey = "He sat in a shack in the rotted east, an old man who asked the Tarnis
 
 [[stages]]
 id = "needle_mended"
-when = "flag('gowry.needle_in')"     # no lead yet (id 0; tracks.md §15): the broken needle handed to him
+when = "flag('gowry.needle_in')"     # by its item (B59; tracks.md §15): the broken needle handed to him
 road = "This Tarnished brought you the broken needle. You told them the sealed town's secret in return, and mended the needle for the sick girl in the church above it."
 where = "in your shack near Sellia, on Caelid's rotted ground"
 mood = "kindly, grateful"
@@ -116,7 +116,7 @@ journey = "Brought the broken needle, he told the secret of the sealed town in r
 
 [[stages]]
 id = "girl_healed"
-when = "flag('gowry.girl_healed')"   # no lead yet (id 0; tracks.md §15): the girl has the mended needle
+when = "flag('gowry.girl_healed') || passed('millicent.healed')" # read from the girl's own step (K548)
 road = "The girl has the mended needle, and you are grateful to this Tarnished. You call her one of your daughters, a foundling of the rot's swamp."
 where = "in your shack near Sellia, on Caelid's rotted ground"
 mood = "grateful, warm"
