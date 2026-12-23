@@ -132,6 +132,8 @@ known topic fact s0 text lore.figures.golden_lineage.godwyn
 known topic fact s0 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
+known topic fact s0 text lore.figures.golden_lineage.godwyn#sender
+    Who sent the assassins against Godwyn was never made known.
 known topic fact s0 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
@@ -142,6 +144,8 @@ known topic fact s0 text lore.figures.golden_lineage.radagon
     Godfrey was sent away.
 known topic fact s0 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
+known topic fact s0 text lore.figures.golden_lineage.radagon#why
+    Why Radagon left Rennala, no one has ever learnt.
 known topic fact s0 text lore.figures.golden_lineage.radagon_champion
     Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
@@ -155,6 +159,8 @@ known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic fact s0 text lore.history.shattering.war#queen
     Of Marika, the queen whose Ring it was, folk say only that she is gone.
+known topic fact s0 text lore.history.shattering.war#breaker
+    No one on the road can say who broke the Elden Ring, or why.
 known topic fact s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 known topic fact s0 text lore.peoples.commoners.folk

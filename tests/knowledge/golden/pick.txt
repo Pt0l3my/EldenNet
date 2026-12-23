@@ -197,11 +197,11 @@ always  fact    trade
 =4      fact    lore.figures.golden_lineage.radagon
 =4      fact    lore.figures.golden_lineage.radagon#since
 =4      rumour  lore.figures.golden_lineage.radagon#statue
+=4      fact    lore.figures.golden_lineage.radagon#why
 =4      fact    lore.figures.golden_lineage.radagon_champion
 =3      fact    lore.figures.carian.rennala#children
 =3      fact    lore.figures.carian.rennala#left
 =3      fact    lore.figures.carian.rennala#queen
-=3      fact    lore.places.liurnia.church_of_vows
 
 == gideon_asked_of_the_second_lift: gideon_ofnir at after_morgott
 =4      rumour  lore.places.mountaintops.snows#way

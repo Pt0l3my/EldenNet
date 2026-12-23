@@ -118,6 +118,13 @@ text    = "Godwyn was the first of the demigods to die. The night he died is cal
   topics  = ["assassins", "who killed godwyn", "black knives"]
   text    = "Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives they bore."
 
+  # B54: the hand behind them is found out in the game, by those who follow it.
+  [[entry.part]]
+  id      = "sender"
+  topics  = ["who sent the assassins", "sent the assassins", "had godwyn killed", "wanted godwyn dead", "behind godwyn's death"]
+  lexicon = ["Godwyn"]
+  text    = "Who sent the assassins against Godwyn was never made known."
+
   # B19: how he died, as those who know the dead hold it and the learned have heard, once the journey is well on.
   # Level 2: where his body lies, what it became and what spreads from it are level 3 and are not here.
   [[entry.part]]
@@ -308,6 +315,13 @@ text    = "Radagon, a red-haired champion of the Golden Order, wed Rennala, then
   topics  = ["where is radagon", "what became of radagon", "radagon now"]
   lexicon = ["Radagon"]
   text    = "Where Radagon has been since the Elden Ring was broken, no one can say."
+
+  # B54: the pastor calls it a mystery to any visitor.
+  [[entry.part]]
+  id      = "why"
+  topics  = ["why did radagon leave", "why radagon left", "radagon leave rennala", "radagon left rennala"]
+  lexicon = ["Radagon", "Rennala"]
+  text    = "Why Radagon left Rennala, no one has ever learnt."
 
   # B46: the pastor speaks of it to any visitor, and what it is stays untold.
   [[entry.part]]
