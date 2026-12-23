@@ -70,7 +70,7 @@ std::optional<std::string> check_behaviour(const Behaviour& b) {
   if (whole_out(b.pacing.idle_max, Pacing::kIdleMax)) return std::string("pacing.idle_max");
   if (whole_out(b.pacing.talk_max, Pacing::kTalkMax)) return std::string("pacing.talk_max");
   for (std::size_t i = 0; i < kReactionCount; ++i) {
-    if (whole_out(b.reactions.by_id[i].cooldown_s, Reactions::kCooldown)) {
+    if (whole_out(b.reactions.by_id[i].cooldown_s, Reactions::cooldown(static_cast<Reaction>(i)))) {
       return "reactions." + std::string(kReactionIds[i]) + ".cooldown_s";
     }
   }

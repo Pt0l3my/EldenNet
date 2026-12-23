@@ -128,7 +128,7 @@ inline constexpr std::array<std::string_view, kReactionCount> kReactionIds = {
 
 struct ReactionSetting {
   bool on = true;
-  std::uint32_t cooldown_s = 0;  // seconds of play, 0 to 1,800
+  std::uint32_t cooldown_s = 0;  // seconds of play, within Reactions::cooldown(id)
 
   friend constexpr bool operator==(const ReactionSetting&, const ReactionSetting&) = default;
 };
@@ -141,8 +141,12 @@ struct Reactions {
       {true, 300}, {true, 20}, {true, 300}, {true, 60}, {true, 60}, {true, 600},
   }};
 
-  static constexpr WholeBounds kCooldown{0, 1800};
-  static constexpr std::uint32_t kCooldownOnce = 21600;  // the most until 2026-12-23: a file's wait above 1,800 is that
+  // A wait is 1,800 s at most, and 300 s for what a fight or a status brings: whoever wants one of those rarer than that
+  // turns it off, and a slider to 1,800 keeps its 20 to 60 s at the very foot.
+  [[nodiscard]] static constexpr WholeBounds cooldown(Reaction r) noexcept {
+    return {0, r <= Reaction::StatusFoe ? 300u : 1800u};
+  }
+  static constexpr std::uint32_t kCooldownOnce = 21600;  // the most until 2026-12-23: a file's wait above its most is that
 
   [[nodiscard]] const ReactionSetting& at(Reaction r) const noexcept { return by_id[static_cast<std::size_t>(r)]; }
   [[nodiscard]] ReactionSetting& at(Reaction r) noexcept { return by_id[static_cast<std::size_t>(r)]; }
