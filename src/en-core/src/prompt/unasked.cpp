@@ -52,6 +52,8 @@ std::string motive_line(OwnMotive m, std::string_view beckon, std::string_view s
 UnaskedTask unasked_task(OwnMotive m, std::string_view beckon, std::string_view subject,
                          std::uint32_t reply_words_max, std::string_view speaker, std::string_view to) {
   UnaskedTask t;
+  t.motive = to_string(m);
+  t.about = m == OwnMotive::StageTalk ? beckon : m == OwnMotive::Autonomy ? subject : speaker;
   t.motive_line = motive_line(m, beckon, subject, speaker);
   if (m == OwnMotive::Answer || m == OwnMotive::GreetNpc || m == OwnMotive::SawKill || m == OwnMotive::SawVictory) {
     const std::string_view whom = to.empty() ? speaker : to;

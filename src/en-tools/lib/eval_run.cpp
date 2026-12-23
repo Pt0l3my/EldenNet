@@ -44,9 +44,10 @@ bool inside(const fs::path& p) {
   return true;
 }
 
-constexpr std::array<std::string_view, 18> kStepKinds = {
+constexpr std::array<std::string_view, 19> kStepKinds = {
     "open",        "say",    "wait",    "esc",    "skip", "move", "expect", "flags",    "restart",
-    "native_talk", "strike", "ng_plus", "reload", "kill", "load", "choose", "wait_jobs", "slay"};
+    "native_talk", "strike", "ng_plus", "reload", "kill", "load", "choose", "wait_jobs", "slay",
+    "unasked"};
 
 }  // namespace
 
@@ -121,12 +122,12 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
   if (s.param == 0) return proto::Unexpected{std::string("world.param, the persona's invented row, is needed")};
   const toml::array* steps = root["step"].as_array();
   if (steps == nullptr || !steps->is_array_of_tables()) return proto::Unexpected{std::string("the scenario needs [[step]]s")};
-  constexpr std::array<std::string_view, 27> kStep = {
+  constexpr std::array<std::string_view, 31> kStep = {
       "do",       "text",          "ms",           "distance_m",  "state",    "box",    "ended",
       "last_npc", "toast",         "npc_lines",    "player_lines", "failures", "deflections",
       "regenerations", "cancels",  "note",         "at",          "flags",    "prompt_has",
       "prompt_lacks",  "name_prefixes", "who",     "pt",          "choice",   "mode",   "fact",
-      "audience"};
+      "audience", "motive",        "subject",      "other",       "to"};
   for (std::size_t i = 0; i < steps->size(); ++i) {
     const toml::table& t = *steps->get(i)->as_table();
     const std::string where = "step[" + std::to_string(i) + "]";
@@ -140,7 +141,7 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
     if (k == kStepKinds.end()) {
       return proto::Unexpected{
           at(t, where + ".do: must be one of open, say, wait, esc, skip, move, expect, flags, restart, native_talk, "
-                        "strike, ng_plus, reload, kill, load, choose, wait_jobs, slay")};
+                        "strike, ng_plus, reload, kill, load, choose, wait_jobs, slay, unasked")};
     }
     st.kind = static_cast<EvalStep::Kind>(k - kStepKinds.begin());
     st.text = t["text"].value_or(std::string());
@@ -178,6 +179,24 @@ proto::Expected<EvalScenario, std::string> parse_eval_scenario(std::string_view 
       return proto::Unexpected{at(t, where + ".choice: must be forget, keep or new")};
     }
     if (st.kind == EvalStep::Kind::NativeTalk && st.ms == 0) st.ms = 3000;
+    if (st.kind == EvalStep::Kind::Unasked) {
+      const std::string motive = t["motive"].value_or(std::string());
+      std::size_t m = 0;
+      while (m < core::kOwnMotiveCount && motive != core::to_string(static_cast<core::OwnMotive>(m))) ++m;
+      if (m == core::kOwnMotiveCount) {
+        return proto::Unexpected{at(t, where + ".motive: must be one of greet_player, stage_talk, autonomy, answer, "
+                                               "greet_npc, saw_kill, saw_victory")};
+      }
+      st.motive = static_cast<core::OwnMotive>(m);
+      st.subject = static_cast<std::size_t>(std::max<std::int64_t>(0, t["subject"].value_or(std::int64_t{1})));
+      st.other = t["other"].value_or(std::string());
+      st.to = t["to"].value_or(std::string());
+      const bool names = st.motive == core::OwnMotive::Answer || st.motive == core::OwnMotive::GreetNpc;
+      if (names == st.other.empty()) {
+        return proto::Unexpected{at(t, where + ".other: an answer and greet_npc need the other's name, and no other "
+                                               "motive takes one")};
+      }
+    }
     if (const auto m = t["mode"].value<std::string>()) st.mode = *m;
     if (const toml::table* f = t["fact"].as_table()) {
       st.fact = EvalStep::Fact{(*f)["persona"].value_or(std::string()), (*f)["key"].value_or(std::string()),
@@ -745,6 +764,53 @@ class Runner {
 
   void ui(proto::UiEvent e) { feed(core::CoreInput{std::move(e)}); }
 
+  // The prompt of a line said unasked, rendered as the scheduler would ask for it (own_lines.cpp's request) and kept:
+  // nothing is sent. What the persona could not be asked for in its stage fails the run.
+  void unasked(const EvalStep& st) {
+    const auto fail = [&](const char* what) {
+      run_.failed.push_back("line " + std::to_string(st.line) + ": unasked: " + what);
+    };
+    const auto who = core_->directory().find(s_.persona);
+    if (!who) return fail("no such persona");
+    const core::Persona& p = core_->directory().persona(*who);
+    const core::OwnHost host = core_->own_host();
+    std::string beckon, subject;
+    if (st.motive == core::OwnMotive::StageTalk) {
+      const auto stages = p.record.find("stages");
+      const std::size_t at = host.stage(*who);
+      if (stages != p.record.end() && stages->is_array() && at < stages->size()) {
+        beckon = (*stages)[at].value("beckon", std::string());
+      }
+      if (beckon.empty()) return fail("the active stage has no beckon");
+    } else if (st.motive == core::OwnMotive::Autonomy) {
+      const auto subjects = p.record.find("subjects");
+      if (subjects == p.record.end() || !subjects->is_array() || st.subject == 0 || st.subject > subjects->size()) {
+        return fail("the persona has no such subject");
+      }
+      subject = (*subjects)[st.subject - 1].get<std::string>();
+    }
+    const core::UnaskedTask task = core::unasked_task(st.motive, beckon, subject, p.reply_words_max, st.other, st.to);
+    auto prompt = host.prompt(*who, kPartner, task);
+    if (!prompt) return fail("its prompt does not render");
+    EvalUnasked u;
+    u.motive = task.motive;
+    u.about = task.about;
+    u.flags = flags_name_;
+    const core::OwnReading read = core::own_reading(p, p.display_name_fallback);
+    u.context.names = read.self;
+    u.context.self_names = read.self;
+    u.context.lint_names = read.names;
+    u.context.tics = read.tics;
+    u.context.tic_max = read.tic_max;
+    u.context.openers = p.openers;
+    u.context.archaic = p.reg == core::Register::ArchaicRegal;
+    u.context.words_max = read.words;
+    last_prompt_.clear();
+    for (const proto::Message& m : prompt->messages) last_prompt_ += m.joined() + "\n";
+    u.prompt = std::move(prompt->messages);
+    run_.unasked.push_back(std::move(u));
+  }
+
   void do_step(const EvalStep& st) {
     switch (st.kind) {
       case EvalStep::Kind::Open:
@@ -817,6 +883,9 @@ class Runner {
       }
       case EvalStep::Kind::Expect:
         expect(st);
+        return;
+      case EvalStep::Kind::Unasked:
+        unasked(st);
         return;
       case EvalStep::Kind::Restart:  // run() starts the fresh core
         return;

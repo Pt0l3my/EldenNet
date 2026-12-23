@@ -131,6 +131,21 @@ void OwnLines::fall_back(const Directory& personas, Pacer& pacer, Mono now, std:
   l.ready_at = now;
 }
 
+OwnReading own_reading(const Persona& p, std::string_view shown_name) {
+  OwnReading r;
+  for (const std::string_view n : {shown_name, std::string_view(p.display_name_fallback)}) {
+    if (!n.empty() && std::find(r.self.begin(), r.self.end(), n) == r.self.end()) r.self.emplace_back(n);
+  }
+  r.names = r.self;
+  for (const std::string& a : p.address_forms) r.names.push_back(a);
+  for (const Tic& t : p.tics) {
+    r.tics.push_back(t.text);
+    r.tic_max.push_back(t.max_per_conversation);
+  }
+  r.words = static_cast<std::uint16_t>(std::min<std::uint32_t>(kUnaskedWordsMax, p.reply_words_max));
+  return r;
+}
+
 void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, Mono now, OwnOut& out) {
   Line& l = *line_;
   const proto::RequestId request = l.request;  // its row on the Requests page, for a light catch's note
@@ -146,30 +161,19 @@ void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, 
     return;
   }
   const Persona& p = personas.persona(l.persona);
-  std::vector<std::string> self;
-  for (const std::string& n : {l.name, p.display_name_fallback}) {
-    if (!n.empty() && std::find(self.begin(), self.end(), n) == self.end()) self.push_back(n);
-  }
+  const OwnReading read = own_reading(p, l.name);
   std::vector<Sentence> sentences;
-  auto stream = in.parts->sanitizer.open(SanitizeContext{self});
+  auto stream = in.parts->sanitizer.open(SanitizeContext{read.self});
   stream->feed(l.raw, sentences);
   stream->finish(sentences);
-  std::vector<std::string> tics;
-  std::vector<std::uint8_t> tic_max;
-  for (const Tic& t : p.tics) {
-    tics.push_back(t.text);
-    tic_max.push_back(t.max_per_conversation);
-  }
-  std::vector<std::string> names = self;
-  for (const std::string& a : p.address_forms) names.push_back(a);
   LintContext lc;
   lc.safety = in.safety;
   lc.archaic = p.reg == Register::ArchaicRegal;
   lc.openers = p.openers;
-  lc.tics = tics;
-  lc.names = names;
-  lc.self_names = self;
-  lc.tic_max = tic_max;
+  lc.tics = read.tics;
+  lc.names = read.names;
+  lc.self_names = read.self;
+  lc.tic_max = read.tic_max;
   lc.light = l.light;
   auto lint = in.parts->lint.open(lc);
   std::vector<Sentence> kept;
@@ -196,8 +200,7 @@ void OwnLines::finish(const OwnIn& in, const Directory& personas, Pacer& pacer, 
     fall_back(personas, pacer, now, "failed", out);
     return;
   }
-  const std::uint32_t words = std::min<std::uint32_t>(kUnaskedWordsMax, p.reply_words_max);
-  auto pager = in.parts->pager.open(PageContext{static_cast<std::uint16_t>(words)});
+  auto pager = in.parts->pager.open(PageContext{read.words});
   for (Sentence& s : kept) {
     if (pager->push(std::move(s)) != Take::Kept) break;
   }

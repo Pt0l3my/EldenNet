@@ -408,7 +408,8 @@ proto::Expected<json, PromptError> dialogue_data(const DialogueContext& context)
   // The own-initiative task (unasked.hpp; NPC §7.8): its names always present, empty for a reply.
   const UnaskedTask none;
   const UnaskedTask& u = context.unasked != nullptr ? *context.unasked : none;
-  d["unasked"] = {{"motive_line", u.motive_line}, {"to_whom", u.to_whom}, {"words", context.unasked ? u.words : 0}};
+  d["unasked"] = {{"motive", u.motive},           {"about", u.about}, {"motive_line", u.motive_line},
+                  {"to_whom", u.to_whom}, {"words", context.unasked ? u.words : 0}};
   return d;
 }
 

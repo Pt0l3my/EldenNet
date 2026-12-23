@@ -1,0 +1,5 @@
+# The scripted model for unasked-kale.toml (mockllm): never asked, since the scenario says nothing.
+schema = 1
+
+[[reply]]
+text = "Nothing to say."

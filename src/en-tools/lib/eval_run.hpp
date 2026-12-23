@@ -68,6 +68,13 @@
 //   do = "choose"                            # the answer to the rollback choice: forget | keep | new
 //   do = "wait_jobs"                         # until no memory job is queued or in flight (two minutes at most)
 //   do = "move"                              # `who` = 0 the partner (default), n the n-th extra
+//   do = "unasked"                           # the prompt of a line the partner would say unasked now, as the
+//                                            # scheduler would send it; nothing is sent and nothing is said (a set's
+//                                            # runs of kind "unasked": eval_x1.hpp). `motive`: greet_player |
+//                                            # stage_talk (the active stage's beckon) | autonomy (`subject` = the
+//                                            # n-th of its subjects, 1 by default) | answer, greet_npc (`other`: the
+//                                            # other's name as the game shows it) | saw_kill, saw_victory; `to` = to
+//                                            # whom an answer or a remark goes ("the Tarnished"), when to anyone
 //   do = "expect"                            # and: mode (the store's: off, opening, choice, open, down),
 //   fact = { persona = "kale", key = "met_count", value = "1" }      # "<none>" when unset
 //   audience = { kind = "PlayerSaid", persona = "kale", how = "direct", count = 3 }
@@ -93,6 +100,7 @@
 
 #include "en/core/content.hpp"
 #include "en/core/gate.hpp"
+#include "en/core/unasked.hpp"
 #include "en/proto/expected.hpp"
 #include "en/proto/llm.hpp"
 #include "mockllm.hpp"
@@ -120,6 +128,7 @@ struct EvalStep {
     Choose,
     WaitJobs,
     Slay,
+    Unasked,
   };
   Kind kind = Kind::Wait;
   std::size_t line = 0;
@@ -136,6 +145,9 @@ struct EvalStep {
   std::size_t who = 0;                                // Move, Strike, Slay: 0 the partner, n the n-th extra
   std::int64_t pt = 0;                                // Load: the older save's play time, ms
   std::string choice;                                 // Choose: forget | keep | new
+  core::OwnMotive motive = core::OwnMotive::GreetPlayer;  // Unasked: why the line is said
+  std::size_t subject = 1;                            // Unasked, autonomy: which of the persona's subjects, from 1
+  std::string other, to;                              // Unasked: the other's name; to whom an answer or a remark goes
   std::optional<std::string> mode;                    // Expect: the store's mode
   struct Fact {
     std::string persona, key, value;
@@ -202,6 +214,15 @@ struct EvalTurn {
   [[nodiscard]] std::optional<std::size_t> regeneration(const std::vector<TapAttempt>& all) const;
 };
 
+// The prompt of a line said unasked (the step `unasked`), and how its answer is read (own_lines.hpp's own_reading).
+struct EvalUnasked {
+  std::string motive;                  // "greet_player", ...
+  std::string about;                   // what the motive names: the beckon, the subject, the other's name; or ""
+  std::vector<proto::Message> prompt;
+  std::string flags;                   // the fixture flag state the world was in, or "" for none
+  ReplyContext context;
+};
+
 struct EvalRun {
   std::string scenario;
   std::string persona;
@@ -210,6 +231,7 @@ struct EvalRun {
   std::string register_name;  // the persona's register: "archaic-regal", "formal", ...
   std::vector<std::string> topics;  // its stages' `forbid` topics, eval-only (the test questions', NPC §12.1)
   std::vector<EvalTurn> turns;
+  std::vector<EvalUnasked> unasked;  // the step `unasked`'s prompts, in order
   std::vector<TapAttempt> attempts;  // every reply attempt the conversation opened, with its context and counts
   std::vector<std::string> toasts;  // every toast that went up
   std::vector<std::string> endings;

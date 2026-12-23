@@ -45,7 +45,8 @@ and `history`, each `[{tarnished, text}]`; `scene` (`place`, `time_word`, `weath
 `spent_tics` (one tic at most, the newest whose count in the context's tally has reached its `max_per_conversation`:
 the tally's `spent`, else the last such in the file's order; WHY§388); `reminder` (`""`,
 `"banned"`, `"promise"` or `"safety"`); the empty seams `actions_block` and `actions_tail` (DESIGN §13); and
-`unasked` (`motive_line`, `to_whom`, `words`: an own line's task, unasked.hpp; empty strings and 0 for a reply).
+`unasked` (`motive`, `about`, `motive_line`, `to_whom`, `words`: an own line's task, unasked.hpp; empty strings and
+0 for a reply).
 
 No name carries the player's name: it appears in no prompt until told (DESIGN §8.8), and the told-name line of block 8
 comes with memory (v0.3). The Tarnished's words go in through `quote()`.

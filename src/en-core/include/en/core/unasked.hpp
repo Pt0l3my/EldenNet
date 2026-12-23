@@ -27,6 +27,8 @@ inline constexpr std::uint32_t kUnaskedWordsMax = 20;  // n = min(20, reply_word
 
 // The task block's data (`unasked` in the template's names): empty outside an own line.
 struct UnaskedTask {
+  std::string motive;       // its motive's name (to_string), for a prompt that words the motives itself
+  std::string about;        // what the motive line names: the beckon, the subject, the other's name; empty for none
   std::string motive_line;
   std::string to_whom;  // " to the Tarnished" for a line addressed to it, " to <name>" for an answer; empty for a remark
   std::uint32_t words = kUnaskedWordsMax;

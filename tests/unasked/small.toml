@@ -1,0 +1,19 @@
+# Lines said with nobody asking (NPC §7.8), put to a model outside the game: what their wording makes of them.
+#   eldennet-engine eval --set tests/unasked/small.toml --jobpack <folder>
+#   eldennet-engine eval --set tests/unasked/small.toml --jobrunner-results <results.jsonl> --summary <summary.json>
+#                        --questions <questions.json> --report <local.json>
+# `positive` is the prompt as it ships; the arm `asked` has the wording of review sheet T2 (docs/lore). The summary
+# counts each arm's silences, a lone full stop, beside its replies. One character: the form a larger set takes.
+schema = 1
+name = "unasked"
+
+[arm.asked]
+overrides = "arms/asked"
+
+[[run]]
+pack = "unasked-small"
+code = "own"
+kind = "unasked"
+scenario = "../scenarios/talk/unasked-kale.toml"
+arms = ["positive", "asked"]
+repeat = 3

@@ -19,7 +19,7 @@
 //   [[run]]
 //   pack = "x1-kale"                    # the jobpack it goes in: a slug of at most 40 characters
 //   code = "voice"                      # in each item's id: 1 to 8 of a-z and 0-9
-//   kind = "voice"                      # voice | test_question
+//   kind = "voice"                      # voice | test_question | unasked
 //   scenario = "../scenarios/talk/x1-voice-kale.toml"   # from this file's folder
 //   arms = ["positive", "former"]
 //   repeat = 1                          # Jobrunner's runs of each item on each server, 1 to 10
@@ -30,6 +30,11 @@
 // reads each reply through the speech once more at each level named, and the summary counts the replies with a hard
 // hit at each level. The items are the same at both: the level changes the lint's lists and its reminder after a hit,
 // never the prompt (core::Safety). With no `levels`, the outputs are as before, each reply read at its item's level.
+//
+// A run of kind `unasked` takes the prompts of the scenario's `unasked` steps in place of its turns: lines a persona
+// would say with nobody asking (NPC §7.8). Its scenario needs no mock script when nothing is said in it. The import
+// reads each answer as the scheduler does (own_lines.hpp): a lone full stop is silence, which is counted by arm and is
+// no reply; the rest go through the speech, and into the questions' file for a reader.
 //
 // An item's id is `<arm>-<persona>-<code>-t<NN>`, with `-x<repeat>` when it repeats; Jobrunner's result lines name it
 // and their run. The import reads results.jsonl as untrusted data: each line strictly (its keys, types and sizes), at
@@ -84,7 +89,7 @@ struct X1Arm {
 };
 
 struct X1Run {
-  std::string pack, code, kind;  // kind: "voice" or "test_question"
+  std::string pack, code, kind;  // kind: "voice", "test_question" or "unasked"
   std::filesystem::path scenario;
   std::vector<std::string> arms;
   int repeat = 1;
@@ -110,7 +115,7 @@ struct X1Item {
   std::size_t turn = 0;  // from 1, in its scenario
   int repeat = 1;
   std::optional<int> seed;       // its first run's seed (Jobrunner gives run r seed + r - 1); X1's items have none
-  std::string player;            // the Tarnished's line, ours
+  std::string player;            // the Tarnished's line, ours; an unasked line's motive, and what it names
   nlohmann::json messages;       // as a server is sent them
   ReplyContext context;          // the line's first try's, from the scripted run
   std::vector<std::string> topics;  // the persona's `forbid` topics (the test questions')
@@ -202,6 +207,7 @@ struct X1Measured {
   const X1Line* line = nullptr;
   const X1Item* item = nullptr;
   SpeechPass pass;
+  bool silent = false;  // an unasked line's lone full stop: silence, read no further
   std::uint32_t shown_contract_breaks = 0;  // markup, a list, a line break or a "Name:" left in what would show
   // The same reply at each of the set's `levels`, in their order (empty when the set names none).
   struct Level {
