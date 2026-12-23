@@ -15,8 +15,14 @@ again. Sixteen of them had no such reason and are open now; eleven still wait.
 - **Three people of the lake country**, to their own circle: Sellen to the academy's people, and Jar-Bairn and
   Alexander to the village of the jars.
 
-The audiences are as they were, so nobody else hears these lines. What happens to these people later still waits for
-its event.
+What happens to these people later still waits for its event.
+
+**One gap, found in the goldens.** 0009 lets a character of the kind `far` hear every line of level 0 as the talk of
+the road. A line that is always open must be of level 0 (KN5), so Kalé now holds these lines as rumour, the smith's
+chain and Gideon's daughter among them. Gideon, the other of that kind, hears of Sellen and the two jars the same
+way, which suits him. No line read only by a circle (`faction:` or `tie:` alone) had been at level 0 before; now 16
+are. **Proposed to the Engine session:** such a line is not road talk, so `far` leaves it out. Nothing in it is a
+spoiler; it is only more than a merchant would know.
 
 ## One new line
 
