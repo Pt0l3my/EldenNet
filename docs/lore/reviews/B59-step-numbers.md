@@ -59,7 +59,7 @@ the catalogue is told in the last section.
 | `fia.dagger_given` | 400331 | LIKELY | the worn blade; the second |
 | `fia.left_hold` | 4127 | LIKELY | the stage after the hold; the next step |
 | `fia.at_roots` | 4128 | LIKELY | before the fight with the champions at the prince's side in the order |
-| `gowry.needle_in` | 400310 | SPECULATION | the mended needle handed back, which comes a little later than the broken one given |
+| `gowry.needle_in` | 400310 | SPECULATION | the mended needle handed back, a little after the broken one is given; or the note he hands over before, which would be too early |
 | `gowry.girl_healed` | 4167 | SPECULATION | the next step after the needle |
 | `millicent.healed` | 4186 | LIKELY | the first stage after the needle |
 | `millicent.sisters_beaten` | 400323 | SPECULATION | one of the two last items; which is which, the order does not say |
@@ -85,7 +85,8 @@ without a number is Unknown, and its lines stay silent. With a wrong number they
 
 ## What to mind
 
-- **An item's number says that the item was handed over.** It can come a moment after the step, never before it.
+- **An item's number says that the item was handed over.** It can come a moment after
+  the step, never before it, except where the item is only picked up.
 - **A stage's number says where someone stands now.** The next one takes it back. So lines that tell what has
   happened keep asking `passed()`.
 - **`melina.burnt`** is worked out in y1.60 from two flags in the catalogue: 118 set and 108 not. The wiki's page on
@@ -100,6 +101,48 @@ without a number is Unknown, and its lines stay silent. With a wrong number they
    last point). It would settle the 21 rows here that rest on items.
 2. **The watch in the owner's game.** If it notes when any of the 171 numbers changes, playing a quest confirms its
    steps in passing, and shows which are taken back.
+
+## Words for the items (for Quarry, before any run)
+
+The owner has not answered yet whether such a run may be made (Quarry's DP47); this is only made ready. Each word is
+a whole word that the item's English name should hold. **Please ask every number of a row for every set of words in
+it**, not only the one that this sheet guesses: the whole order of a road is then settled at once, and a wrong guess
+shows itself.
+
+| Whose | Numbers | Words | What a match settles |
+|---|---|---|---|
+| Ranni | 400391, 400394, 400393 | inverted, statue | `ranni.blade_given` |
+|  | the same | palace, key | `ranni.shadow_dead` |
+|  | the same | moon, greatsword | `ranni.pledged` |
+| Tanith | 400090, 400072 to 400078, 400293 | drawing, key | `tanith.joined` |
+|  | the same | letter, volcano | the first letter picked up, a little before `tanith.first_letter` |
+|  | the same | magma, shot | the first hunt's reward, which proves `tanith.first_letter` |
+|  | the same | serpentbone | `tanith.lord_told` |
+|  | the same | cameo | `tanith.audience_offered` |
+|  | the same | tonic | `tanith.draught_given`, which has no number so far |
+| Varré | 400030, 400031, 400032, 400033, 400037 | medal | `varre.knighted` |
+|  | the same | favor | `varre.last_trial` |
+| Sellen | 400100, 400430, 400440, 400107 | sealbreaker | `sellen.first_master_told` |
+|  | the same | primal, glintstone | `sellen.stone_given` |
+|  | the same | glintstone, kris | `sellen.took_academy` |
+| Seluvis | 400140, 400143, 400145, 400148 | potion | `seluvis.potion_given` |
+|  | the same | introduction | `seluvis.letter_given` |
+|  | the same | amber, draught | `seluvis.draught_made` |
+| Patches | 400181, 400182, 400189 | letter, patches | `patches.contract` |
+| Bernahl | 400290, 400291, 400294 | letter, bernahl | `bernahl.hunt_offered` |
+|  | the same | fury | `bernahl.hunt_done` |
+| Fia | 400333, 400331 | knifeprint, clue | `fia.clue` |
+|  | the same | weathered, dagger | `fia.dagger_given` |
+| Gowry and Millicent | 400310, 400312, 400320, 400323, 400324 | secret | the note, given before `gowry.needle_in`: no use for that step |
+|  | the same | unalloyed, needle | `gowry.needle_in`, or the needle given back at the very end |
+|  | the same | heirloom | proves `millicent.healed` |
+|  | the same | insignia | `millicent.sisters_beaten` |
+|  | the same | prosthesis | the other end of her road: it must not be read as `sisters_beaten` |
+| Melina | not known | rold, medallion | `melina.token_given` |
+
+**Two items are picked up and not handed over.** The sword of `ranni.pledged` lies where she stood, and the letters
+of the manor lie on a table. So the sword's number can come long after the ring, or never, if the Tarnished walks
+past it.
 
 ## What went in (2026-12-23, feat/lore 6b24d5eb)
 
