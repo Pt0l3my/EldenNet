@@ -10,22 +10,29 @@ questions that describe a beast or a thing were put to six characters' built pro
 the same things in other words. The second set was written and measured before anything was changed. A question
 counts as found when a line of the expected entry stands in the prompt.
 
-| | First set | Second set, in other words |
-|---|---|---|
-| Before | 22 of 48 | 9 of 48 |
-| With the synonyms (in the engine) | 37 of 48 | 20 of 48 |
-| With the synonyms and the rule (by simulation) | 44 of 48 | 35 of 48 |
+A third set of 50 on peoples, powers and customs was written after the rule and after the first eleven synonyms. Its
+first two figures were taken with those eleven in, and they were chosen for beasts and things only.
 
-The synonyms were chosen after both sets had been read, so their gain on the second set flatters them a little. The
-rule was not fitted to either set: its simple form, without the synonyms, took the second set from 7 to 28 in the
-simulation.
+| | First set | Second set, in other words | Third set: peoples, powers, customs |
+|---|---|---|---|
+| Before | 22 of 48 | 9 of 48 | 18 of 50 |
+| The rule alone (by simulation) | 36 of 48 | 28 of 48 | 25 of 50 |
+| The synonyms alone (in the engine) | 39 of 48 | 26 of 48 | 46 of 50 |
+| Both (by simulation) | 45 of 48 | 37 of 48 | 46 of 50 |
+
+**How to read it.** The synonyms were chosen after the questions had been read, so their figures say how well a
+known question is mended, not how well a new one will do. The rule was fixed before the third set was written, so
+its 25 of 50 there is a fair test. New questions will do worse than the last row.
 
 ## The synonyms
 
-Eleven new rows and one longer one in `knowledge/aliases.toml`: frog and toad for basilisk, insect and bug for
-beetle, a door full of fog, a treasure chest, charm and pendant for talisman, plants and leaves for herb, hurt and
-wounded for heal, a metal woman, a huge hand, a glowing gate, a weapon made stronger, and the strongest sword. Lint
-finds no word that stands for two topics.
+43 new rows and three longer ones in `knowledge/aliases.toml`: toad for basilisk, charm for talisman, a treasure
+chest, a glowing gate, a red ghost for an invader, glass people for the crystal folk, writing on the ground for a
+summon sign, and the like. Lint finds no word that stands for two topics.
+
+A plural's ending is set aside, so "leaves" would have caught "Leave me alone". That word, "gather" and plain "hurt"
+were made longer. The new rows were then tried on 55 lines of everyday talk, "Did I hurt you?" among them: none is
+caught.
 
 ## The rule proposed
 
@@ -43,7 +50,7 @@ It opens nothing: it chooses among what is open to the speaker already, as every
 
 ## What it costs
 
-- About 1.3 lines more for a question it applies to, within the block's ten lines and its cap.
+- About one and a half lines more for a question it applies to, within the block's ten lines and its cap.
 - **Small talk stays clean.** Thirty small-talk lines were put to three characters. Without the limit on "you", the
   rule brought 0.47 unrelated lines each (thanks for help brought a tale of a girl by the lake). With the limit it
   brought none, and no description was lost by it.
@@ -100,3 +107,26 @@ questions.
 - `sellen`: What was that monster with purple lightning? Did that crater come from a star? What kind of beast comes
   out of the sky?
 - `jerren`: What is that huge beast flying overhead? My skin is rotting, what do I do?
+
+### Third set
+
+- `kale`: What are those huge men pulling the wagon? Who are those little creatures with tails? Who are those people
+  in fine clothes walking in a line? Why does everyone here look half dead? Who are those riders in black armour?
+  What is that round stone thing with the glowing floor? What is that big pot that walks? Who was that red ghost
+  that attacked me? What is that giant with a pumpkin on his head? Who are the men with swords from the east? What
+  is that enormous glowing tree? What country is this? How do I pay you? Where does the money come from in this
+  land? What do people here pray to? Why are all the churches empty? What is that big round building with the closed
+  doors? Who painted this? What is that blue magic they throw? Why am I called an outsider?
+- `rogier`: What is that golden writing on the ground? Can I ask someone to help me in a fight? Who was the red man
+  who broke into my world? Who was that knight with a tail and wings? Why do some knights throw lightning? What is
+  that black plant with eyes? Can death be stolen? Who tells the Tarnished what to do?
+- `thops`: Who are those glittering people made of glass? Who are those pale people who can't walk? Why are those
+  people's eyes burning yellow? Can someone teach me a spell? What do scholars see in the night sky? Who are the
+  students with stone heads?
+- `miriel`: Who are those masked men who throw powder? Who are those monks with fire? Why do some babies have horns?
+  Who are the fat men in white skin? Is there a god besides the Erdtree's? What is the ring that was broken? Who are
+  the people with animal faces? Who made the laws of this land? Is there a saint of sleep? Do people here worship
+  dragons?
+- `kenneth_haight`: Who are the animal men you keep as servants? Why do the lords still fight? Who are the horsemen
+  by the lake? Is there a prison around here?
+- `jerren`: What makes the skin of the people here fall off? Who are those that hunt their own kind?
