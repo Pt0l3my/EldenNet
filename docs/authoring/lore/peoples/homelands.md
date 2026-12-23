@@ -1,0 +1,39 @@
+# Research note: peoples / homelands
+
+For `knowledge/lore/peoples/homelands.toml` (B39). Lands over the sea, as far as anyone here has heard of them.
+Grounded on the wiki's page on the land (O206), read on 2026-12-23. Ids are `lore-note:peoples.homelands.<section>`.
+A new subcategory of `peoples`.
+
+### land_of_reeds: the Land of Reeds
+- **Held to be so:**
+  - [W, the page on it] A land far away, long at war with itself and cut off from its neighbours.
+- **Who would know it, and from when:** kind:far, kind:learned~rumour, kind:traveller~rumour, kind:trader~rumour;
+  from the start.
+- **Versions:** none.
+- **Leaves out:** what the war has made of its people, as hearsay has it; who comes from there. The wiki holds only
+  that Yura is likely to, so his is hearsay like any traveller's. Okina comes from there and has it as fact, by a
+  tie.
+- **Test questions:** where it is; what it is like.
+- **Lexicon:** Land, Reeds.
+
+### badlands: the badlands (B41)
+- **Held to be so:**
+  - [W, the pages on the hero and on the champions' armour] A country with chieftains, whose bravest wear their
+    killing as proof of it. [L] That it lies outside this land: those said to descend from it are Tarnished.
+- **Who would know it, and from when:** kind:learned~rumour, kind:traveller~rumour, kind:trader~rumour; from the
+  start.
+- **Versions:** none.
+- **Leaves out:** who the best known of those chieftains was, and what he became (level 3).
+- **Test questions:** what the badlands are.
+- **Lexicon:** none.
+
+### numen: the Numen (B41)
+- **Held to be so:**
+  - [W, the pages on the queen and on a rune named for them] A people from outside this land, long-lived and seldom
+    born, and the queen's own stock.
+- **Who would know it, and from when:** kind:learned~rumour; one Great Rune held.
+- **Versions:** none.
+- **Leaves out:** where they lived and what befell them, which is the later land's story; the rumour that ties the
+  knives of one night to them (level 2).
+- **Test questions:** what the Numen are; where the queen came from.
+- **Lexicon:** Numen, Marika.

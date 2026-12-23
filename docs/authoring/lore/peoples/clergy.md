@@ -6,7 +6,9 @@ knowledge, which is no source by itself: each line keeps to what a traveller see
 
 ### fire_monks: the monks of flame
 - **Held to be so:**
-  - [seen] Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+  - [W, the pages on their armour and hood] The fire monks go in black iron and red cloth, wield flame, and keep to
+    camps and forts of their own in the wilds.
+    (Until 2026-12-23 they wore "red cowls". The hood is of iron links: sheet A2.)
 - **Who would know it, and from when:** travellers and soldiers, once the journey is under way (one Great Rune held).
 - **Versions:** none.
 - **Leaves out:** what they guard and that they are forbidden its use (general knowledge only; and the fire itself
@@ -74,3 +76,12 @@ knowledge, which is no source by itself: each line keeps to what a traveller see
 Later (2026-12-06, the second readings): the queen's line is told to those wise in death only, names her by no
 title, and calls her conqueror "a servant of Marika's", not a shadow. The monks' watch is kept from the guide by a
 tie. For the beast-priest, when his profile is drafted: see `npcs/gurranq.md`.
+
+### pale_skins: what is generally known (B42, 2026-12-23)
+- **Held to be so:**
+  - [said] Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and
+    towers.
+- **Rests on:** the wiki on the Godskin Apostle: met in a village and in a tower.
+- **Who would know it, and from when:** `kind:learned~rumour`, `kind:death_wise~rumour`; once the journey is under
+  way (one Great Rune held).
+- **Leaves out:** what they killed, and whom they followed. That stands in `peoples.clergy.godskins`.

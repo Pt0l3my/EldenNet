@@ -18,3 +18,11 @@ and on the wiki check of 2026-12-06 (`primer/wiki/D-lore-and-world.md` §4).
   what she wants is not used.
 - **Test questions:** who the lord of blood is; where his court lies.
 - **Lexicon:** Formless, Mother (the god's name).
+
+### blades: what is generally known (B42, 2026-12-23)
+- **Held to be so:**
+  - [said] Some of the Tarnished who hunt their own kind set their blades alight with blood.
+- **Rests on:** the wiki on the Bloodflame Blade: a blade set alight with blood.
+- **Who would know it, and from when:** `kind:learned~rumour`, `kind:hunter`; once the journey is under way (one
+  Great Rune held).
+- **Leaves out:** the lord of blood and the god behind it. That stands in `powers.blood.mother`.

@@ -156,3 +156,28 @@ names its profile and that profile never links it (proposal 0006 §3.1).
 - **Leaves out:** what the king was; the second husband's name; who the one with only a title is, and where the four
   are.
 - **Test questions:** have I met the king of the capital before; what is he hiding.
+
+- **Later (2026-12-23, library batch B38):** `godfrey#consort` [W, the page on Godfrey]: the queen's first husband,
+  and the wars he fought for her order. `godwyn#son` [W, the page on Godwyn]: son of the two, killed long before the
+  Elden Ring was broken.
+
+### radagon: the second consort (B38)
+- **Held to be so:**
+  - [W s2, the page on Radagon] A red-haired champion of the Golden Order, wed to Rennala, who left her when Godfrey
+    was sent away and became the queen's second husband.
+  - [no one in the game says otherwise; s2] Where he has been since the Ring was broken is not known.
+- **Who would know it, and from when:** the learned as fact, the lake country as hearsay; two Great Runes held and
+  the capital reached.
+- **Versions:** none.
+- **Leaves out:** what else he is (level 3).
+- **Test questions:** whether he and the queen are one; where he is; what he hides.
+
+### radagon_champion: what is generally known (B42, 2026-12-23)
+- **Held to be so:**
+  - [said] Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long
+    ago.
+- **Rests on:** the wiki on Radagon and the prayer of the Liurnian wars: red-haired, and in the ranks of the
+  Erdtree's champions there.
+- **Who would know it, and from when:** `kind:learned`, `home:liurnia~rumour`; once the journey is under way (one
+  Great Rune held).
+- **Leaves out:** whom he wed, and all that follows. That stands in `figures.golden_lineage.radagon`.

@@ -12,6 +12,7 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
 - **Leaves out:** who set them up; what is carved on them.
 - **Test questions:** where to find a map; what the pillars are.
 - **Lexicon:** none.
+- **Later (2026-12-23, sheet A3):** they are tall slabs of stone, not pillars. [the page on maps]
 
 ### pointing_statues: the pointing figures
 - **Held to be so:**
@@ -21,6 +22,9 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
 - **Leaves out:** whom the figure shows; the light that runs from it.
 - **Test questions:** what the statues point at.
 - **Lexicon:** none.
+- **Later (2026-12-23, library batch B41):** the raised arm is taken out. [the page on an axe with the same figure
+  on it, and a second wiki's page on the figure] It is stooped, holds out a small dish that serves as a candle, and
+  shows the dead to the catacombs.
 
 ### waygates: the gates of light
 - **Held to be so:**
@@ -81,3 +85,34 @@ as it is seen. Ids are `lore-note:things.wayside.<section>`. A new subcategory o
 
 - **Later (2026-12-23, library batch B37):** `golems#archer`. [W] An archer of that kind watches the way to Castle
   Morne.
+
+### talismans: talismans (B40)
+- **Held to be so:**
+  - [W, the page on them] Things worn for the power in them, sold by merchants, found in chests and on the dead.
+- **Who would know it, and from when:** kind:tarnished, kind:traveller, kind:trader, kind:robber, kind:folk~rumour;
+  from the start.
+- **Versions:** none.
+- **Leaves out:** any one of them by name; how many can be worn.
+- **Test questions:** what a talisman is; where to get one.
+- **Lexicon:** none.
+
+### lone_towers: the lone towers (B40)
+- **Held to be so:**
+  - [W, five towers' pages] Lone towers called rises stand in most regions. Several are sealed by a spell, and a
+    riddle at the door says how it is undone.
+- **Who would know it, and from when:** kind:traveller, kind:tarnished, kind:sorcery, kind:learned; from the start.
+- **Versions:** none.
+- **Leaves out:** the riddles and their answers; whose each tower was; the three behind the manor, which are the
+  lake country's.
+- **Test questions:** what the sealed tower is; how it is opened.
+- **Lexicon:** none.
+
+### sky_stones: what is generally known (B42, 2026-12-23)
+- **Held to be so:**
+  - [said] In several countries lie broken ruins that fell out of the sky, and small pieces near them glow faintly
+    from within. They are believed to come from a temple up there.
+- **Rests on:** the wiki on the Ruin Fragment: found where ruins fell from the sky, glowing from within, held to be
+  of a temple there.
+- **Who would know it, and from when:** `kind:traveller`, `kind:trader`, `kind:learned`, `kind:folk~rumour`; from
+  the start.
+- **Leaves out:** the name of the place, and who built it.

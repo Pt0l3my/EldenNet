@@ -17,12 +17,12 @@ hour and nobody could speak of: the knight in gold by the Church of Elleh, and t
 | Unit | Held by, of 128 | Text |
 |---|---|---|
 | `places.limgrave.sentinel_road#first_step` | 34 | At the First Step, a little south of the Church of Elleh, Tarnished come up out of an old graveyard and into Limgrave. |
-| `places.limgrave.sentinel_road` | 34 | A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and is no friend to Tarnished. |
+| `places.limgrave.sentinel_road` | 34 | A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never been a friend to Tarnished. |
 | `places.limgrave.waypoint_ruins` | 34 | The Waypoint Ruins lie east of Agheel Lake: broken houses, with great poison flowers grown up among them. |
 | `places.limgrave.south_gaol` | 34 | The Forlorn Hound Evergaol, a ring of old stone, stands in the far south of Limgrave. |
 | `places.caelid.highway#tunnel` | 29 | The Gael Tunnel, an old mine, runs under the border between Caelid and Limgrave. Its door on Limgrave's side opens only from within. |
 | `places.caelid.redmane_castle#dunes` | 29 | Below Redmane Castle, by the sea, lie the Wailing Dunes, the old battlefield where Radahn and Malenia fought. |
-| `places.weeping_peninsula.headland#witchbane` | 18 | The Witchbane Ruins lie overgrown in the west of the Weeping Peninsula, with poisonous pools among the stones. |
+| `places.weeping_peninsula.headland#witchbane` | 18 | The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison. |
 | `places.liurnia.highways#wayside_church` | 40 | Bellum Church stands by the Bellum Highway, above the north-east of Liurnia's lake, with the academy's soldiers camped near it. |
 | `places.underground.rivers#aqueduct` | 14 | The Siofra Aqueduct, a ruin of old Nokron, carries water through the dark and lets it fall towards the river below. |
 | `things.wayside.golems` | 70 | Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a stranger comes close. |
@@ -41,8 +41,6 @@ hour and nobody could speak of: the knight in gold by the Church of Elleh, and t
 
 - The door far beneath Leyndell, where Hyetta ends; Tanith beside her lord's remains; Patches at the foot of a cliff
   on Mount Gelmir. Each is the end of a story, and its own stage tells it.
-- Alexander, stuck fast. His stage says "in the north of Stormhill" and its `at` says Limgrave, so Stormhill's lines
-  don't count as his own ground. Asked of the Engine session.
 
 ## Checks
 
@@ -53,7 +51,9 @@ line on the black riders when he was asked for the talk of the road. They have a
 "road" among its search words, and the recorded prompt is unchanged. Last, lines of equal weight go by the order of
 their ids, so three ids were chosen to stand behind the older lines of their region.
 
-**For the second reader:** whether any line tells who or what is met there; whether the knight's line is right for
-Varré and Kalé, who stand beside his road; and whether "no friend to Tarnished" says too much or too little.
+**The second reading (the Engine session, K448):** the lines stand, with two changes. The knight in gold "has never
+been a friend to Tarnished", so that both halves hold after his fall. The Witchbane Ruins' line was checked against
+its page once more: the page speaks of poisonous pools and of poison blooms gathered there, and the line now says it
+in words further from the page's. Alexander's `at` is Stormhill now, in his profile and in `tracks.md`.
 
 Sources: the wiki's pages on each place, on Tree Sentinels and on golems (read on 2026-12-23; our own words).

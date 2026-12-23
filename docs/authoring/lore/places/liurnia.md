@@ -176,3 +176,6 @@ What stays behind progress alone, standing by the lake or not: the queen's name 
 - **Later (2026-12-23, library batch B37):** `highways#wayside_church`. [W] A church in the north of Liurnia, with
   the academy's hired knights about it. Left out: who comes there; the rider by night has a line already
   (`customs.roads`).
+
+- **Later (2026-12-23, library batch B38):** `manor#seat` [W, the page on Rennala]: the manor is the royal house's,
+  and the house is hers.

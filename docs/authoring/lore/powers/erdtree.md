@@ -43,3 +43,6 @@ are the burial customs' entry (`customs/burial`).
 
 - **Later (2026-12-22, V11):** the entry's own sentence is now the part `at_the_capital`, which says "stands whole"
   while the tree doesn't burn, by the flag and not by the news. "Sky so red" finds `burning`.
+
+- **Later (2026-12-23, library batch B41):** "each has a guardian" became "most have a guardian". The wiki lists no
+  foe at the one in the Mistwood, which is the first a Tarnished comes to.
