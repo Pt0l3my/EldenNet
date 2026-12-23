@@ -6,6 +6,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -235,7 +236,8 @@ Game cave_game() {
   s.parts = {{.type = 0, .model = 0, .position = {100, 0, 0}, .scale = {1, 1, 1}},
              {.type = 0, .model = 1, .scale = {1, 1, 1}},                      // seen from afar
              {.type = 0, .model = 2, .scale = {1, 1, 1}},                      // a backdrop
-             {.type = 0, .model = 3, .turn = {0, 42, 0}, .scale = {1, 1, 1}},  // turned
+             {.type = 0, .model = 3, .turn = {0, 90, 0}, .scale = {1, 1, 1}},  // turned, and nobody is on it
+             {.type = 0, .model = 3, .turn = {1, 0, 0}, .scale = {1, 1, 1}},   // tilted
              {.type = 0, .model = 4, .scale = {1, 1, 1}},                      // not there
              {.type = 2, .model = 5, .position = {105, 1, 5}, .scale = {1, 1, 1}},
              {.type = 4, .model = 5, .position = {110, 1, 5}, .scale = {1, 1, 1}},
@@ -244,8 +246,8 @@ Game cave_game() {
   g.put(placement_path(kCave), invented::placement(s));
   g.put_piece(kCave, "m000100", spec(Shape{}.add(0, 0, 20, 20, 1, 1).add(0, 0, 20, 20, 30, 30).add(60, 0, 80, 20, 3, 3)));
   g.put_piece(kCave, "m900000", spec(Shape{}.add(0, 0, 400, 400, 2, 2)));
-  g.put_piece(kCave, "m000200", spec(Shape{}.add(-1'100, -1'100, 1'100, 1'100, 2, 2)));
-  g.put_piece(kCave, "m000300", spec(Shape{}.add(0, 0, 400, 400, 2, 2)));
+  g.put_piece(kCave, "m000200", spec(Shape{}.add(-550, -520, 550, 520, 2, 2)));
+  g.put_piece(kCave, "m000300", spec(Shape{}.add(0, 0, 400, 400, 200, 200)));
   return g;
 }
 
@@ -258,18 +260,20 @@ TEST_CASE("caves: a map read whole, its characters and the caller's places for s
   REQUIRE(cave);
   CHECK(cave->seeds == 3);
   CHECK(cave->found.standing == 2);
-  CHECK(cave->found.layers == 300);
+  CHECK(cave->found.layers == 300 + 200 * 200);
   CHECK(cave->found.reached == 100);
   CHECK(at(cave->found.floor, 105, 5) == 1);
   CHECK(at(cave->found.floor, 165, 5) == CaveFloor::kNone);
   CHECK(cave->backdrops == 1);
-  CHECK(cave->widest == 400);  // turned as it is, it was read
-  CHECK(cave->narrowest_backdrop == 2'200);
+  CHECK(cave->widest == 400);
+  CHECK(cave->narrowest_backdrop == 1'100);
   CHECK(cave->coarse == 1);
   CHECK(cave->pieces.pieces == 3);
   CHECK(cave->pieces.pieces_refused == 1);
-  CHECK(cave->pieces.placed == 2);
+  CHECK(cave->pieces.placed == 3);
   CHECK(cave->pieces.left_out == 1);
+  CHECK(cave->turned == 1);
+  CHECK(cave->tilted == 1);
   CHECK_FALSE(cave->cut_short);
 
   const std::vector<Point> places{{165, 3, 5}};
@@ -284,6 +288,75 @@ TEST_CASE("caves: a map read whole, its characters and the caller's places for s
   CHECK(read_cave(files, kCave, {}, stop).error().kind == FaultKind::Stopped);
   Game other = cave_game();
   CHECK(read_cave(other.open(false), kCave, {}).error().kind == FaultKind::NoOodle);
+}
+
+TEST_CASE("caves: a turn goes with the clock, seen from above") {
+  // A hall 40 m to the east and 10 m to the north, a step that climbs from it at its far end, and rock over it.
+  Shape hall;
+  hall.add(0, 0, 40, 10, 1, 1).add(40, 0, 60, 10, 3, 3).add(0, 0, 60, 10, 20, 20);
+  // By hand: a quarter with the clock takes a place x east and z north to z east and -x north.
+  const std::vector<Point> seeds{{105, 11, 195}, {107, 11, 179}, {105, 13, 150}};
+  for (const double turn : {90.0, -270.0, 450.0}) {
+    CAPTURE(turn);
+    CaveLayers layers;
+    REQUIRE(layers.add(hall.m, {100, 10, 200}, turn));
+    const CaveLayers::Found f = layers.find(seeds);
+    CHECK(f.against_the_clock);
+    CHECK(f.standing == 3);
+    CHECK(f.floor.cells.size() == 150);
+    CHECK(at(f.floor, 105, 161) == 11);
+    CHECK(at(f.floor, 105, 159) == 13);
+    CHECK(at(f.floor, 105, 139) == CaveFloor::kNone);
+    CHECK(at(f.floor, 95, 195) == CaveFloor::kNone);
+    CHECK(at(f.floor, 111, 195) == CaveFloor::kNone);
+  }
+  // Any angle, scaled first: a place a along the hall and b across it.
+  {
+    CaveLayers layers;
+    REQUIRE(layers.add(hall.m, {0, 0, 0, {2, 1, 1}}, 30));
+    const double sine = 0.5, cosine = std::sqrt(0.75);
+    const auto place = [&](double a, double b) { return std::pair{a * cosine + b * sine, b * cosine - a * sine}; };
+    const auto [x, z] = place(50, 5);
+    const CaveLayers::Found f = layers.find(std::vector<Point>{{static_cast<float>(x), 1, static_cast<float>(z)}});
+    CHECK(f.standing == 1);
+    for (const auto& [a, b, height] : {std::tuple{4.0, 5.0, 1.0f}, {76.0, 5.0, 1.0f}, {84.0, 5.0, 3.0f},
+                                       {116.0, 5.0, 3.0f}, {126.0, 5.0, CaveFloor::kNone}, {50.0, 14.0, CaveFloor::kNone},
+                                       {50.0, -4.0, CaveFloor::kNone}}) {
+      CAPTURE(a);
+      const auto [east, north] = place(a, b);
+      CHECK(at(f.floor, east, north) == height);
+    }
+  }
+  CaveLayers odd;
+  CHECK(odd.add(hall.m, {}, static_cast<double>(kNan)));
+  CHECK(odd.find(seeds).layers == 0);
+}
+
+TEST_CASE("caves: a map's turned pieces are put where they belong") {
+  Game g;
+  invented::PlacementSpec s;
+  s.models = {{0, "m000100"}, {0, "m000200"}, {1, "c0000"}};
+  s.parts = {{.type = 0, .model = 0, .scale = {1, 1, 1}},
+             {.type = 0, .model = 1, .position = {20, 2, 0}, .turn = {0, 90, 0}, .scale = {1, 1, 1}},
+             {.type = 0, .model = 1, .position = {60, 2, 0}, .turn = {0, 0.04f, 0}, .scale = {1, 1, 1}},  // as good as none
+             {.type = 0, .model = 1, .position = {90, 2, 0}, .turn = {180, 90, 180}, .scale = {1, 1, 1}},
+             {.type = 0, .model = 1, .position = {90, 2, 0}, .turn = {0, kNan, 0}, .scale = {1, 1, 1}},
+             {.type = 2, .model = 2, .position = {5, 0, 5}, .scale = {1, 1, 1}},
+             {.type = 2, .model = 2, .position = {25, 2, -15}, .scale = {1, 1, 1}}};
+  g.put(placement_path(kCave), invented::placement(s));
+  g.put_piece(kCave, "m000100", spec(Shape{}.add(0, -20, 20, 20, 0, 0)));
+  g.put_piece(kCave, "m000200", spec(Shape{}.add(0, 0, 30, 10, 0, 0)));
+  const auto cave = read_cave(g.open(), kCave, {});
+  REQUIRE(cave);
+  CHECK(cave->turned == 1);
+  CHECK(cave->tilted == 1);
+  CHECK(cave->pieces.placed == 5);
+  CHECK(cave->pieces.left_out == 2);
+  CHECK(cave->found.standing == 2);
+  CHECK(at(cave->found.floor, 25, -25) == 2);
+  CHECK(at(cave->found.floor, 31, -25) == CaveFloor::kNone);
+  CHECK(at(cave->found.floor, 15, 25) == CaveFloor::kNone);
+  CHECK(at(cave->found.floor, 65, 5) == CaveFloor::kNone);  // it is there, and nobody gets to it
 }
 
 TEST_CASE("caves: maps put on a sheet show where they are the highest") {

@@ -46,8 +46,10 @@ class CaveLayers {
   explicit CaveLayers(std::size_t most_layers = kMostLayers) : most_(most_layers) {}
 
   // False once there are too many: what follows is then left out. What lies farther than 8 km from the map's origin is
-  // left out as well.
-  bool add(const Model& model, const Stand& stand);
+  // left out as well. `turn` is how many degrees the model is turned about the vertical, before it is moved: with the
+  // clock, seen from above. The characters say so: on six maps 183 stand on a floor that is turned that way, and 5 on
+  // one turned the other way (y1.46).
+  bool add(const Model& model, const Stand& stand, double turn = 0);
 
   struct Found {
     CaveFloor floor;
@@ -65,6 +67,7 @@ class CaveLayers {
     std::uint32_t cell = 0;  // the row's number and the column's, 13 bits each; above them, the way its corners go
     float height = 0;
   };
+
   std::vector<Layer> layers_;
   std::size_t most_;
   std::uint64_t work_left_ = 1ull << 30;
@@ -72,9 +75,11 @@ class CaveLayers {
 
 struct Cave {
   CaveLayers::Found found;
-  PieceTally pieces;            // `left_out` holds the turned ones alone
+  PieceTally pieces;            // `left_out` holds the tilted
+  std::uint32_t turned = 0;     // parts turned about the vertical alone
+  std::uint32_t tilted = 0;     // and those turned in any other way
   std::uint32_t backdrops = 0;  // pieces wider than any hall: kilometres of rock or of water round everything
-  float widest = 0;             // metres of the widest piece taken, and of the narrowest backdrop; 0 for none
+  float widest = 0;             // metres of the widest piece taken, and of the smallest backdrop; 0 for none
   float narrowest_backdrop = 0;
   std::uint32_t coarse = 0;     // pieces that stand for others from afar
   std::uint32_t seeds = 0;      // characters that stand somewhere, and the caller's own

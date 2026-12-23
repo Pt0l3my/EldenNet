@@ -12,6 +12,7 @@ constexpr double kSquare = 1'024;  // metres of a large square's side
 // The small tiles are centred on their numbers, so a square of four by four begins half a tile before its own number.
 constexpr double kBefore = 128;
 constexpr double kReach = 256;     // how far a piece may reach past its square: up to 133 m was seen (WHY§92)
+constexpr float kLeastPiece = 32;  // metres of a square's narrowest piece that is land
 constexpr std::uint8_t kLarge = 2, kFar = 99, kFarKind = 90;
 
 double middle(std::uint8_t square) noexcept { return square * kSquare - kBefore + kSquare / 2; }
@@ -32,7 +33,7 @@ std::optional<Land> bare_land(std::uint32_t sheet) {
   const auto place = sheet_place(sheet);
   if (!place) return std::nullopt;
   constexpr std::size_t kAll = std::size_t{SheetHeights::kSide} * SheetHeights::kSide;
-  return Land{SheetHeights(*place), {}, {}, std::vector<GroundOf>(kAll, GroundOf::None), {}, false};
+  return Land{SheetHeights(*place), {}, {}, std::vector<GroundOf>(kAll, GroundOf::None), {}, 0, 0, false};
 }
 
 GroundTally count_ground(const Land& land) {
@@ -94,10 +95,14 @@ proto::Expected<Land, Fault> read_land(const GameFiles& files, std::uint32_t she
       const bool whole = pieces::each(
           files, map, *placement, stop, out.squares, [](std::string_view) { return true; },
           [&](const Placement::Model&, const Model& model, std::span<const Placement::Part* const> parts) {
+            if (pieces::width(model) < kLeastPiece) {
+              ++out.specks;
+              return true;
+            }
             for (const Placement::Part* const part : parts) {
               ++out.squares.placed;
               auto stand = pieces::stand(*part);
-              if (!stand) {
+              if (!stand || pieces::turn(*part) != pieces::Turn::None) {
                 ++out.squares.left_out;
                 continue;
               }
@@ -111,6 +116,7 @@ proto::Expected<Land, Fault> read_land(const GameFiles& files, std::uint32_t she
     }
   }
   if (out.squares.maps == 0) return proto::Unexpected{out.squares.fault.value_or(Fault{FaultKind::NotFound})};
+  out.marks = out.heights.drop_marks();  // before the far view, whose sea they would stand in
   mark(GroundOf::Squares);
 
   // One piece for each large square, centred on it: 90, then the square's column and row (WHY§92). The pieces of the

@@ -255,6 +255,8 @@ en_dk_cave numbers_of(const Cave& cave, std::uint64_t cells) noexcept {
           metres(cave.widest),
           metres(cave.narrowest_backdrop),
           cave.cut_short ? 1u : 0u,
+          cave.turned,
+          cave.tilted,
           tally(cave.pieces)};
 }
 
@@ -264,8 +266,8 @@ MapId map_of(std::uint32_t number) noexcept {
 }
 
 std::int32_t heights(const en_dk_game& game, std::uint32_t sheet, std::uint32_t level, std::span<const en_dk_put> puts,
-                     std::int16_t* samples, std::uint32_t room, en_dk_tile_ground* tiles, en_dk_cave* floors,
-                     en_dk_land& out) {
+                     std::int16_t* samples, std::uint32_t room, std::uint8_t* whose, en_dk_tile_ground* tiles,
+                     en_dk_cave* floors, en_dk_land& out) {
   out.side = SheetHeights::side(level);
   out.bytes = out.side * out.side * static_cast<std::uint32_t>(sizeof(std::int16_t));
   const auto place = sheet_place(sheet);
@@ -295,11 +297,21 @@ std::int32_t heights(const en_dk_game& game, std::uint32_t sheet, std::uint32_t 
   out.from_maps = static_cast<std::uint32_t>(tallied.maps);
   out.slabs = land->slabs.pieces;
   out.slab_samples = static_cast<std::uint32_t>(land->slabs.samples);
+  out.specks = land->specks;
+  out.marks = land->marks;
   out.cut_short = land->cut_short ? 1 : 0;
   out.squares = tally(land->squares);
   out.afar = tally(land->afar);
+  const Evened evened = land->heights.even_out();
+  out.filled = static_cast<std::uint32_t>(evened.filled);
+  out.sloped = static_cast<std::uint32_t>(evened.sloped);
   for (std::uint32_t row = 0; row < out.side; ++row) {
-    for (std::uint32_t column = 0; column < out.side; ++column) *samples++ = land->heights.sample(level, column, row);
+    for (std::uint32_t column = 0; column < out.side; ++column) {
+      *samples++ = land->heights.sample(level, column, row);
+      if (whose != nullptr) {
+        *whose++ = static_cast<std::uint8_t>(land->of[(std::size_t{row} * SheetHeights::kSide + column) << level]);
+      }
+    }
   }
   if (tiles != nullptr) {
     for (const TileGround& t : tallied.tiles) *tiles++ = {t.squares, t.afar, t.maps, t.none};
@@ -389,7 +401,7 @@ std::int32_t en_dk_tile(en_dk_game* game, std::uint32_t sheet, std::uint32_t lev
 }
 
 std::int32_t en_dk_heights(en_dk_game* game, std::uint32_t sheet, std::uint32_t level, const en_dk_put* puts,
-                           std::uint32_t put_count, std::int16_t* samples, std::uint32_t room,
+                           std::uint32_t put_count, std::int16_t* samples, std::uint32_t room, std::uint8_t* whose,
                            en_dk_tile_ground* tiles, en_dk_cave* floors, en_dk_land* land) {
   en_dk_land seen{};
   const bool listed = put_count <= EN_DK_PUTS_MAX && (puts != nullptr || put_count == 0);
@@ -402,7 +414,7 @@ std::int32_t en_dk_heights(en_dk_game* game, std::uint32_t sheet, std::uint32_t 
                      });
   const std::int32_t answer =
       !right ? EN_DK_WRONG_CALL
-             : guarded([&] { return heights(*game, sheet, level, maps, samples, room, tiles, floors, seen); });
+             : guarded([&] { return heights(*game, sheet, level, maps, samples, room, whose, tiles, floors, seen); });
   if (land != nullptr) *land = seen;
   return answer;
 }

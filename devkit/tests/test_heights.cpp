@@ -321,8 +321,9 @@ TEST_CASE("heights: a slab of sea that nobody sees goes, and ground stays") {
           level(h, 128, 128, 192, 192, -80);
           level(h, 193, 128, 256, 192, -79);
         }).pieces == 2);
-  // Less than half a tile is no slab.
-  CHECK(dropped([](SheetHeights& h) { level(h, 128, 128, 172, 172, 5); }).pieces == 0);
+  // Less than half a tile goes when it touches nothing, and stays beside any ground.
+  CHECK(dropped([](SheetHeights& h) { level(h, 128, 128, 172, 172, 5); }).samples == 45 * 45);
+  CHECK(dropped([](SheetHeights& h) { level(h, 128, 128, 172, 172, 5), level(h, 173, 150, 174, 150, 9); }).pieces == 0);
   // A sea of eight tiles stays however steep its shore is, and goes when it has none.
   const auto sea = [](SheetHeights& h) { level(h, 128, 128, 383, 255, -80); };
   CHECK(dropped(sea).samples == 256 * 128);
@@ -358,17 +359,19 @@ Game land_game() {
   invented::PlacementSpec s;
   // Tile 42 by 36 is a square's third column and its first row; its middle lies half a tile east of the square's own.
   s.models = {{0, "m24423600"}, {0, "m24423601"}, {0, "m24423602"}, {0, "m24423603"}, {0, "m24423604"},
-              {0, "odd"},       {1, "c0000"},     {0, "m24423605"}};
+              {0, "odd"},       {1, "c0000"},     {0, "m24423605"}, {0, "m24423606"}};
   s.parts = {{.type = 0, .model = 0, .position = {128, 0, -384}, .scale = {1, 1, 1}},
              {.type = 0, .model = 1, .position = {128, 10, -384}, .scale = {1, 1, 1}},
              {.type = 0, .model = 1, .position = {-128, 20, -384}, .scale = {1, 1, 1}},   // the same piece twice
              {.type = 0, .model = 2, .position = {128, 90, -384}, .turn = {0, 1, 0}, .scale = {1, 1, 1}},
              {.type = 0, .model = 3, .position = {128, 90, -384}, .scale = {1, 1, 1}},    // no such file
              {.type = 0, .model = 5, .position = {128, 90, -384}, .scale = {1, 1, 1}},
-             {.type = 2, .model = 6, .position = {128, 90, -384}, .scale = {1, 1, 1}}};
+             {.type = 2, .model = 6, .position = {128, 90, -384}, .scale = {1, 1, 1}},
+             {.type = 0, .model = 8, .position = {128, 90, -384}, .scale = {1, 1, 1}}};  // a speck
   g.put(placement_path(kSquare), invented::placement(s));
   g.put_piece(kSquare, "m24423600", square(256, 1));
-  g.put_piece(kSquare, "m24423601", square(16, 2));
+  g.put_piece(kSquare, "m24423601", square(32, 2));
+  g.put_piece(kSquare, "m24423606", square(31, 2));
   g.put_piece(kSquare, "m24423602", square(256, 3));
   // The square east of it, of the later version, whose one piece reaches back over the border.
   invented::PlacementSpec next;
@@ -394,6 +397,142 @@ Game land_game() {
 
 }  // namespace
 
+TEST_CASE("heights: a mark at the middle of a tile goes, and nothing else does") {
+  using Gone = std::pair<std::uint32_t, std::size_t>;
+  const auto dropped = [](const auto& make) {
+    SheetHeights h(*sheet_place(0));
+    make(h);
+    const std::size_t before = h.ground();
+    const std::uint32_t marks = h.drop_marks();
+    return Gone{marks, before - h.ground()};
+  };
+  // The middle of tile 2 by 3 is its sample 160 by 224. 127 samples are a mark, and 128 are ground.
+  const auto patch = [](std::uint32_t last) {
+    return [last](SheetHeights& h) { level(h, 155, 220, 165, 230, 5), level(h, 155, 231, last, 231, 5); };
+  };
+  CHECK(dropped(patch(160)) == Gone{1, 127});
+  CHECK(dropped(patch(161)) == Gone{0, 0});
+  // Of any height and shape, its corners touching; in the sheet's first tile and its last.
+  CHECK(dropped([](SheetHeights& h) {
+          for (std::uint32_t i = 0; i < 20; ++i) level(h, 150 + i, 214 + i, 150 + i, 214 + i, 3.0 * i);
+        }) == Gone{1, 20});
+  CHECK(dropped([](SheetHeights& h) {
+          level(h, 32, 32, 32, 32, 5);
+          level(h, 2'592, 2'592, 2'593, 2'592, 5);
+        }) == Gone{2, 3});
+  // Two in one tile; one that just reaches within 16 m of the middle, and one that doesn't.
+  CHECK(dropped([](SheetHeights& h) {
+          level(h, 157, 224, 158, 224, 5);
+          level(h, 162, 224, 163, 224, 5);
+        }) == Gone{2, 4});
+  CHECK(dropped([](SheetHeights& h) { level(h, 164, 228, 170, 228, 5); }) == Gone{1, 7});
+  CHECK(dropped([](SheetHeights& h) { level(h, 165, 224, 170, 224, 5); }) == Gone{0, 0});
+  // Joined to other ground by a corner: a road that ends at the middle.
+  CHECK(dropped([](SheetHeights& h) {
+          level(h, 160, 224, 161, 225, 5);
+          level(h, 162, 226, 300, 230, 5);
+        }) == Gone{0, 0});
+  // Large ground met from many sides, and nothing at all.
+  CHECK(dropped([](SheetHeights& h) { level(h, 0, 0, 2'624, 2'624, 5); }) == Gone{0, 0});
+  CHECK(dropped([](SheetHeights& h) {
+          level(h, 100, 210, 300, 211, 5);
+          for (std::uint32_t c = 156; c <= 164; c += 2) level(h, c, 212, c, 228, 5);
+        }) == Gone{0, 0});
+  CHECK(dropped([](SheetHeights&) {}) == Gone{0, 0});
+}
+
+TEST_CASE("heights: a gap is filled evenly from the ground round it, over tiles and whole sheets") {
+  const auto same = [](const Evened& a, std::uint64_t filled, std::uint64_t sloped) {
+    CHECK(a.filled == filled);
+    CHECK(a.sloped == sloped);
+  };
+  constexpr std::uint64_t kAll = std::uint64_t{SheetHeights::kSide} * SheetHeights::kSide;
+  {
+    SheetHeights h(*sheet_place(0));
+    same(h.even_out(), 0, 0);  // no ground at all: none is made up
+    CHECK(h.ground() == 0);
+    h.raise(1'000, 700, 12.3);  // one sample: all the others are like it
+    same(h.even_out(), kAll - 1, 0);
+    CHECK(h.ground() == kAll);
+    CHECK(h.at(0, 0) == 123);
+    CHECK(h.at(2'624, 2'624) == 123);
+    same(h.even_out(), 0, 0);  // and with that nothing is left to do
+  }
+  // A grid of any size; one that isn't what its side says is left alone.
+  std::vector<std::int16_t> small(9, kNoGround);
+  small[4] = -70;
+  same(even_out(small, 3), 8, 0);
+  CHECK(small == std::vector<std::int16_t>(9, -70));
+  small[0] = kNoGround;
+  for (const std::uint32_t side : {0u, 2u, 4u, 65'536u, SheetHeights::kSide}) same(even_out(small, side), 0, 0);
+  CHECK(small[0] == kNoGround);
+  // Two walls 610 samples apart, 10 m and 71 m high: between them the ground climbs a metre in ten samples. They stand
+  // off the tiles' edges, so neither is a sea that ends there.
+  SheetHeights h(*sheet_place(0));
+  level(h, 980, 0, 1'000, 2'624, 10);
+  level(h, 1'610, 0, 1'630, 2'624, 71);
+  same(h.even_out(), kAll - std::uint64_t{42} * SheetHeights::kSide, 0);
+  double worst = 0;
+  for (std::uint32_t row = 0; row < SheetHeights::kSide; row += 97) {
+    for (std::uint32_t c = 1'000; c <= 1'610; ++c) worst = std::max(worst, std::abs(h.at(c, row) + 900.0 - c));
+  }
+  MESSAGE("off by at most " << worst << " dm");
+  CHECK(worst < 30);
+  CHECK(h.at(990, 1'300) == 100);  // the ground there was is as it was
+  CHECK(h.at(1'620, 1'300) == 710);
+  CHECK(std::abs(h.at(100, 1'300) - 100) <= 2);  // and beyond it goes on level
+  CHECK(std::abs(h.at(2'600, 1'300) - 710) <= 2);
+  for (std::uint32_t lod = 0; lod < kHeightLevels; ++lod) {
+    const auto left = h.tile(lod, 4, 3), right = h.tile(lod, 5, 3);
+    REQUIRE(left);
+    REQUIRE(right);
+    for (std::size_t y = 0; y < kHeightSamples; ++y) {
+      CHECK((*left)[y * kHeightSamples + kHeightSamples - 1] == (*right)[y * kHeightSamples]);
+    }
+  }
+}
+
+TEST_CASE("heights: where the sea ends as straight as a tile it slopes over, and a shore stays a shore") {
+  // How far apart two samples side by side lie at most, along one row.
+  const auto steepest = [](const SheetHeights& h, std::uint32_t row, std::uint32_t from, std::uint32_t to) {
+    int most = 0;
+    for (std::uint32_t c = from; c < to; ++c) most = std::max(most, std::abs(h.at(c + 1, row) - h.at(c, row)));
+    return most;
+  };
+  // Two planes of sea with a step of 30 m between them, along the edge at sample 1,280.
+  SheetHeights h(*sheet_place(0));
+  level(h, 640, 640, 1'280, 1'920, 0);
+  level(h, 1'281, 640, 1'920, 1'920, -30);
+  const std::size_t ground = h.ground();
+  const Evened evened = h.even_out();
+  CHECK(evened.filled == std::size_t{SheetHeights::kSide} * SheetHeights::kSide - ground);
+  CHECK(evened.sloped > 0);
+  CHECK(evened.sloped < ground);
+  MESSAGE("the step is now " << steepest(h, 1'280, 900, 1'700) << " dm at most");
+  CHECK(steepest(h, 1'280, 900, 1'700) <= 8);
+  CHECK(std::abs(h.at(1'280, 1'280) + 150) < 40);  // half-way at the step itself
+  CHECK(h.at(1'024 - 60, 1'280) == 0);             // and more than a kilometre away from every end as it was
+  CHECK(h.at(1'600, 1'280) == -300);
+
+  // The same step off the tiles' edges is a shore, and so is one along less than half a tile.
+  const auto sloped = [](const auto& make) {
+    SheetHeights one(*sheet_place(0));
+    level(one, 0, 0, 2'624, 2'624, 20);
+    make(one);
+    return one.even_out().sloped;
+  };
+  CHECK(sloped([](SheetHeights&) {}) == 0);
+  SheetHeights lake(*sheet_place(0));
+  level(lake, 300, 300, 500, 500, -5);
+  level(lake, 0, 0, 2'624, 299, 20), level(lake, 0, 501, 2'624, 2'624, 20);
+  level(lake, 0, 300, 299, 500, 20), level(lake, 501, 300, 2'624, 500, 20);
+  const Evened shores = lake.even_out();
+  CHECK(shores.filled == 0);
+  CHECK(shores.sloped == 0);
+  CHECK(lake.at(300, 400) == -50);
+  CHECK(lake.at(299, 400) == 200);
+}
+
 TEST_CASE("land: each piece lies where its square's placement file puts it, and the far view fills what is left") {
   Game g = land_game();
   const auto land = read_land(g.open(), 0);
@@ -403,8 +542,8 @@ TEST_CASE("land: each piece lies where its square's placement file puts it, and 
   CHECK(at_world(h, kX + 60, kZ + 60) == 10);
   CHECK(at_world(h, kX - 120, kZ - 120) == 10);
   CHECK(at_world(h, kX, kZ) == 120);        // the smaller piece on it
-  CHECK(at_world(h, kX - 256, kZ) == 220);  // and once more a tile to the west
-  CHECK(at_world(h, kX - 256, kZ + 60) == -10);  // round that one only the far view
+  CHECK(at_world(h, kX - 256, kZ) == -10);  // once more a tile to the west: alone at its middle, where it is a mark
+  CHECK(at_world(h, kX - 256, kZ + 60) == -10);
   CHECK(at_world(h, kX + 2 * 256, kZ) == 70);
   CHECK(at_world(h, kX + 2 * 256 - 140, kZ) == 70);  // over the border
   CHECK(at_world(h, kX + 2 * 256, kZ + 200) == -20);
@@ -412,7 +551,9 @@ TEST_CASE("land: each piece lies where its square's placement file puts it, and 
 
   CHECK(land->squares.maps == 2);
   CHECK(land->squares.maps_refused == 1);
-  CHECK(land->squares.pieces == 4);
+  CHECK(land->squares.pieces == 5);
+  CHECK(land->specks == 1);
+  CHECK(land->marks == 1);
   CHECK(land->squares.pieces_refused == 2);
   CHECK(land->squares.placed == 5);
   CHECK(land->squares.left_out == 1);
@@ -443,9 +584,9 @@ TEST_CASE("land: each piece lies where its square's placement file puts it, and 
     }
   }
   // The world's tile 42 by 36 is one of the sheet's own, 14 across and 28 down, to the last sample; the one west of it
-  // has the small piece alone, and the far view round that.
+  // has its edge alone, and the far view.
   CHECK(ground.tiles[28 * 41 + 14].squares == 65 * 65);
-  CHECK(ground.tiles[28 * 41 + 13].squares == 5 * 5 + 65);
+  CHECK(ground.tiles[28 * 41 + 13].squares == 65);
   CHECK(ground.tiles[28 * 41 + 13].none == 0);
   CHECK(squares >= ground.squares);  // a sample on an edge counts for both sides
   CHECK(afar >= ground.afar);

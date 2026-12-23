@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <numeric>
 #include <utility>
 
@@ -16,7 +17,9 @@ constexpr float kStep = 2.9f;          // metres that a step from one cell to th
 constexpr float kStands = 2;           // metres between a seed and the surface it stands on
 constexpr float kSame = 0.05f;         // two surfaces of one cell as near as this are one
 constexpr double kBeside = 0.05 / kCaveCell;
-constexpr float kWidest = 2'048;       // metres of a piece that is no backdrop: whole maps are a kilometre across
+// Metres of a piece that is no backdrop. Ten of the twelve maps measured have none wider than 657 m; the other two have
+// one of 1,169 m, which passed for a castle's floor and is the land round it, and one of 1,380 (y1.45).
+constexpr float kWidest = 1'024;
 
 // A layer's cell: the way its corners go, its row and its column, each counted from 8 km before the map's origin.
 constexpr std::uint32_t kBits = 13, kMask = (1u << kBits) - 1, kRow = 1u << kBits;
@@ -48,21 +51,6 @@ class Joined {
   std::vector<std::uint32_t> up_;
 };
 
-float width(const Model& model) {
-  float low_x = 0, high_x = 0, low_z = 0, high_z = 0;
-  bool first = true;
-  for (const Model::Mesh& mesh : model.meshes) {
-    for (const Point& p : mesh.corners) {
-      low_x = first ? p.x : std::min(low_x, p.x);
-      high_x = first ? p.x : std::max(high_x, p.x);
-      low_z = first ? p.z : std::min(low_z, p.z);
-      high_z = first ? p.z : std::max(high_z, p.z);
-      first = false;
-    }
-  }
-  return std::max(high_x - low_x, high_z - low_z);
-}
-
 }  // namespace
 
 float CaveFloor::at(std::int64_t column, std::int64_t row) const noexcept {
@@ -75,15 +63,17 @@ float CaveFloor::at(std::int64_t column, std::int64_t row) const noexcept {
   return cell != cells.end() && cell->row == row && cell->column == column ? cell->height : kNone;
 }
 
-bool CaveLayers::add(const Model& model, const Stand& stand) {
+bool CaveLayers::add(const Model& model, const Stand& stand, double turn) {
+  const double angle = turn * std::numbers::pi / 180, sine = std::sin(angle), cosine = std::cos(angle);
   std::vector<raster::Corner> corners;
   bool room = true;
   for (const Model::Mesh& mesh : model.meshes) {
     corners.clear();
     corners.reserve(mesh.corners.size());
     for (const Point& p : mesh.corners) {
-      const double x = static_cast<double>(p.x) * static_cast<double>(stand.scale.x) + stand.x;
-      const double z = static_cast<double>(p.z) * static_cast<double>(stand.scale.z) + stand.z;
+      const double east = static_cast<double>(p.x) * static_cast<double>(stand.scale.x);
+      const double north = static_cast<double>(p.z) * static_cast<double>(stand.scale.z);
+      const double x = east * cosine + north * sine + stand.x, z = north * cosine - east * sine + stand.z;
       // In cells from the middle of the first one.
       corners.push_back({x / kCaveCell + kHalf - 0.5, z / kCaveCell + kHalf - 0.5,
                          static_cast<double>(p.y) * static_cast<double>(stand.scale.y) + stand.y});
@@ -117,32 +107,38 @@ CaveLayers::Found CaveLayers::find(std::span<const Point> seeds) {
     return a.cell != b.cell ? a.cell < b.cell : a.height < b.height;
   });
   all.erase(std::unique(all.begin(), all.end(),
-                        [](const Layer& a, const Layer& b) { return a.cell == b.cell && b.height - a.height <= kSame; }),
+                        [](const Layer& a, const Layer& b) {
+                          return a.cell == b.cell && b.height - a.height <= kSame;
+                        }),
             all.end());
-  const auto first_of = [&](std::uint32_t cell) {
-    return static_cast<std::size_t>(
-        std::lower_bound(all.begin(), all.end(), cell, [](const Layer& l, std::uint32_t c) { return l.cell < c; }) -
-        all.begin());
+  const auto first_of = [&all](std::uint32_t cell) {
+    return static_cast<std::size_t>(std::lower_bound(all.begin(), all.end(), cell,
+                                                     [](const Layer& l, std::uint32_t c) { return l.cell < c; }) -
+                                    all.begin());
   };
-  // The surface that each seed stands on, the one way and the other.
-  std::vector<std::uint32_t> stood_on[2];
-  for (const Point& seed : seeds) {
-    if (!finite(seed)) continue;
-    const auto cell = cell_at(seed.x, seed.z);
-    if (!cell) continue;
-    for (const std::uint32_t way : {0u, kAgainst}) {
+  // The surfaces of one way that seeds stand on: the nearest to each.
+  const auto stood_on = [&](std::uint32_t way) {
+    std::vector<std::uint32_t> found;
+    for (const Point& seed : seeds) {
+      if (!finite(seed)) continue;
+      const auto cell = cell_at(seed.x, seed.z);
+      if (!cell) continue;
       std::optional<std::size_t> nearest;
       for (std::size_t i = first_of(way | *cell); i < all.size() && all[i].cell == (way | *cell); ++i) {
         const float off = std::abs(all[i].height - seed.y);
         if (off <= kStands && (!nearest || off < std::abs(all[*nearest].height - seed.y))) nearest = i;
       }
-      if (nearest) stood_on[way == 0 ? 0 : 1].push_back(static_cast<std::uint32_t>(*nearest));
+      if (nearest) found.push_back(static_cast<std::uint32_t>(*nearest));
     }
-  }
-  out.against_the_clock = stood_on[1].size() > stood_on[0].size();
-  const std::vector<std::uint32_t>& stood = stood_on[out.against_the_clock ? 1 : 0];
+    return found;
+  };
+  const std::vector<std::uint32_t> with = stood_on(0), against = stood_on(kAgainst);
+  // Every map with enough people in it has its floors against the clock (y1.43, y1.46), so that is what holds where
+  // nobody tells.
+  out.against_the_clock = against.size() >= with.size();
+  const std::vector<std::uint32_t>& stood = out.against_the_clock ? against : with;
   out.standing = static_cast<std::uint32_t>(stood.size());
-  out.other_way = static_cast<std::uint32_t>(stood_on[out.against_the_clock ? 0 : 1].size());
+  out.other_way = static_cast<std::uint32_t>((out.against_the_clock ? with : against).size());
 
   const std::size_t border = first_of(kAgainst);
   const std::size_t from = out.against_the_clock ? border : 0, to = out.against_the_clock ? all.size() : border;
@@ -215,7 +211,7 @@ proto::Expected<Cave, Fault> read_cave(const GameFiles& files, MapId map, std::s
         return !afar;
       },
       [&](const Placement::Model&, const Model& model, std::span<const Placement::Part* const> parts) {
-        const float wide = width(model);
+        const float wide = pieces::width(model);
         if (!(wide <= kWidest)) {
           out.narrowest_backdrop = out.backdrops == 0 ? wide : std::min(out.narrowest_backdrop, wide);
           ++out.backdrops;
@@ -225,11 +221,15 @@ proto::Expected<Cave, Fault> read_cave(const GameFiles& files, MapId map, std::s
         for (const Placement::Part* const part : parts) {
           ++out.pieces.placed;
           const auto stand = pieces::stand(*part);
-          if (!stand) {
+          const pieces::Turn turn = pieces::turn(*part);
+          if (!stand || turn == pieces::Turn::Tilted) {
             ++out.pieces.left_out;
+            out.tilted += stand ? 1 : 0;
             continue;
           }
-          out.cut_short = !layers.add(model, *stand) || out.cut_short;
+          const bool upright = turn == pieces::Turn::Upright;
+          out.turned += upright ? 1 : 0;
+          out.cut_short = !layers.add(model, *stand, upright ? static_cast<double>(part->turn.y) : 0) || out.cut_short;
         }
         return true;
       });
