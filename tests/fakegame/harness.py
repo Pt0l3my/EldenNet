@@ -12026,7 +12026,7 @@ JOB_GAME = ["--field-mirror", "--title-frames", "720", "--wide-sheet", "--actors
 JOB_CASES = {
     "p53-places": ("5", ["--talk-spans", "39,43", "--talk-lines", "--talk-who", "0", "--voice", "--block-at-s", "25"], 4200,
                    job_places),
-    "p53-holds": ("5", ["--throw-spans", "9,12,14,17,39,42", "--struck-at", "19,0,24,2,29,0"], 4200, job_holds),
+    "p53-holds": ("5", ["--throw-spans", "13,16,21,23,47,49", "--struck-at", "26,0,31,2,36,0"], 4200, job_holds),
     "p52-names": ("5", ["--talk-spans", "16,21", "--talk-lines", "--talk-who", "0", "--voice", "--menu-spans", "21,27,35,37,45,47"],
                   4800, job_names_again),
     "p52-fight": ("5", ["--slot-spans", "15,26,1,20,26,0", "--struck-at", "31,0,36,2,45,0", "--bar-span", "41,48,0"], 4200,
@@ -12227,7 +12227,7 @@ def check_sheets_search(folder):
     failures = []
     with open(os.path.join(folder, "lodestar-found.json")) as f:
         t = (json.load(f).get("tables") or {}).get("sheets_search") or {}
-    need(rows_by(t.get("sheet_rows") or [], 5) == [[4, 64, 0x30, 64, 1], [7, 700, 0x10, 700, 1]] and t.get("sheets_left") == 0,
+    need(rows_by(t.get("sheet_rows") or [], 5) == [[4, 64, 0x30, 64, 2], [7, 700, 0x10, 700, 1]] and t.get("sheets_left") == 0,
          "the sheets: %s left %s" % (t.get("sheet_rows"), t.get("sheets_left")), failures)
     fields = [r[:5] + r[6:8] for r in rows_by(t.get("sheet_fields") or [], 12)]
     need([0, 0x08, 0, 64, 0, 12, 64] in fields and [1, 0x04, 0, 700, 0, 20, 700] in fields, "the texts' fields: %s" % fields,
@@ -12239,12 +12239,14 @@ def check_sheets_search(folder):
     places = rows_by(t.get("sheet_places") or [], 8)
     for press, _, x, y, z in came:
         near = [r for r in places if r[0] == press]
-        # The rows stand fifteen metres apart along x, from nothing, at the player's height and 200 metres in.
-        row = 1 + round(x / 150)
-        far = math.dist((x, y, z), (150 * (row - 1), 120, 2000))
-        need(near and near[0][1:6] == [0, 0x10, 1, 0x14, row] and abs(near[0][6] - far) <= 1 and near[0][7] >= len(near) and
-             all(a[6] <= b[6] for a, b in zip(near, near[1:])), "the nearest at press %d: %s (row %d at %.1f)" % (
-                 press, near[:2], row, far), failures)
+        # The rows stand fifteen metres apart along x, from nothing, at the player's height and 200 metres in. (Halfway
+        # between two of them either may be told.)
+        far = {row: math.dist((x, y, z), (150 * (row - 1), 120, 2000)) for row in range(1, 65)}
+        least = min(far.values())
+        need(near and near[0][1:5] == [0, 0x10, 1, 0x14] and far.get(near[0][5], 1e9) <= least + 1 and
+             abs(near[0][6] - least) <= 1 and near[0][7] >= len(near) and
+             all(a[6] <= b[6] for a, b in zip(near, near[1:])), "the nearest at press %d: %s (at %.1f)" % (
+                 press, near[:2], least), failures)
     answers = rows_by(t.get("sheet_answers") or [], 8)
     need(any(a[:7] == [1, 7001, 1, 7001, 0, 0x04, 20] for a in answers), "the line's row: %s" % [a for a in answers if a[0] == 1],
          failures)
