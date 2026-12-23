@@ -492,8 +492,9 @@ On the map's page and the texts' page, beside the disclosure (O75):
 
 ## 14. How high the ground lies (S7.9.c, the file half)
 
-*Built 2026-12-23, and run on the owner's files the same day (§14.7). Its rules are the log's (WHY§90 to §94, y1.43), and
-the tiles' form is GraceUI's (WHY§734). What the first run changed is LIKELY until the second.*
+*Built 2026-12-23, and run twice on the owner's files the same day (§14.7). Its rules are the log's (WHY§90 to §94, y1.43,
+y1.45), and the tiles' form is GraceUI's (WHY§734). What the second run changed is LIKELY until the third: the turned
+pieces, the specks and the bound for a backdrop.*
 
 EldenNet's map is shown in relief when GraceUI gets a tile of heights for a tile of the picture. The files hold no such
 tile: the ground is models. The reader lays a grid over them and takes the topmost surface under each point.
@@ -525,19 +526,27 @@ ground round it, the nearer the heavier, so two tiles agree along their edge at 
   more than half of its border runs along the tiles' own edges and meets no ground within a step of 2.9 m. On the
   pictures of the first run that takes the eight squares of the base map and the two pieces of the expansion that the eye
   picks out, and leaves every lake and the open sea.
-- **Left out and counted:** a model that is turned, as which way a turn goes is not settled (WHY§92); one that can't be read.
+- **Specks go too.** A square that is all sea has a model of some metres in the middle or at the corner of a tile, which
+  is no land. Models of the squares under 32 m across are left out and counted.
+- **Left out and counted:** a model that can't be read, and one that is turned; of the 1,273 pieces of both open worlds
+  none is.
 
 ### 14.3 The caves
 
 WHY§94's rule: of every floor no steeper than 50°, in cells of 2 m, those joined by steps of at most 2.9 m to a floor that
-a character stands on; and of these the topmost in each cell. Models wider than 2,048 m are the rock or
+a character stands on; and of these the topmost in each cell. Models wider than 1,024 m are the rock or
 the water round everything and are left out, as are the kinds 90 and 91. The bound was 4 km until the first run, where a
-level plane some 3 km long passed for a floor of `m12_02`; no cave is wider than about a kilometre. The answer says how
-wide the widest model taken is, and the narrowest left out.
+level plane some 3 km long passed for a floor of `m12_02`, and 2 km until the second, where a square of land 1,169 m wide
+passed for one of `m16_00`. Of twelve maps whose widths are known, ten have no piece wider than 657 m; the other two are
+`m16_00` and `m22_00`, with one of 1,380 m. The answer says how wide the widest model taken is, and the narrowest left out.
 
 - **Which way a floor faces is found, not assumed.** The two sides of a surface differ in the way its corners go round. The
   reader gathers both, and takes for a floor the way that most characters stand on. The answer says how many stand on the
-  one and on the other. All eight caves gave the same way, against the clock seen from above; the castles are asked next.
+  one and on the other. All eight caves gave the same way, against the clock seen from above, and so did the five castles
+  with enough people on their floors. Where nobody tells, that way holds.
+- **Which way a turn goes is asked in the same manner.** Many pieces of the castles are turned about the vertical, 85 of
+  the 315 of `m10_00`. Their surfaces are gathered both ways round, and the way that more characters stand on is taken; with
+  as many on each they are left out. A piece turned in any other way is left out, and counted by itself.
 - **The seeds** are the map's own characters, from its placement file. The caller may add places it knows: the resting
   places, whose rows are game data that the devkit doesn't read.
 - **Where a cave lies under the world** is the caller's to say as well. EldenNet reads the rows of
@@ -557,7 +566,7 @@ piece of sheet 1. The reader knows nothing of a player.
 `eldennet.dll` links nothing of the devkit but its messages (§13.1). So the heights that the map needs in the game come from
 the reader's process, as the tiles do, and EldenNet keeps them in its cache. The questions for them join §13.4's with the
 Map page (S17.1.d); until then only DataPiler's library asks (`en_dk_heights`, `en_dk_cave_floor`; its interface's number
-is 6).
+is 7).
 
 ### 14.6 What it costs beside the game
 
@@ -607,13 +616,26 @@ What the pictures showed that no count had: the squares of sea and the plane in 
 land that the map draws and the game has no ground for. That is mostly the mountains in the north, which nobody reaches,
 and the places of the castles.
 
-**The second run** (DataPiler 0.2.54, en-0058): the same two sheets as they are now; sheet 1 with its eight caves under the
-map of the underground, which tests the conversion and the frame at once; and both open worlds with the castles on them.
+**The second run** (DataPiler 0.2.55, en-0058; 18 seconds): the same two sheets as they were then; sheet 1 with its caves
+under the map of the underground, which tests the conversion and the frame at once; and both open worlds with the castles on
+them.
+
+| Question | Answer |
+|---|---|
+| Does each map lie on its ground now? | Yes, within a pixel of 8 m. Base map: 0 m across and 5 m down, over 29 windows a median of 0 and 3. Expansion: 1 m and 5 m, over 11 windows 1 and 5. The underground, measured by how much lighter the drawn halls are than the rock round them: all caves together agree best where they lie; of five places taken apart four agree within 20 m, and the fifth, drawn pale round a dark floor, misleads the measure and fits by eye |
+| Do the conversion rows put the caves right? | Six of the eight maps lie on their drawings. `m12_08` and `m12_09` have no row that leads to the sheet and are missing |
+| Are the squares of sea gone? | Yes: seven pieces on the base map, two on the expansion's, and the plane in `m12_02`. Left were specks of some metres and the land round `m16_00`, mended since (§14.2, §14.3) |
+| Have the castles a floor? | Five have: `m10_00`, `m11_00`, `m14_00`, `m16_00` and `m22_00`, with 82%, 35%, 87%, 88% and 44% of their characters on it. `m18_00`, `m20_00`, `m20_01`, `m21_00`, `m21_01` and `m28_00` have next to none: at most six pieces each, ten of the sixteen turned. LIKELY they are built of the assets that the placement file puts, which the reader doesn't read |
+| Which are left out? | `m13_00`, `m15_00` and `m25_00`: their rows put parts of them in places 0.9 to 3.7 km from each other. `m10_01` has no row |
+| What does it cost? | Base map with its castles 3.6 s and 85 MB, expansion 1.3 s and 94 MB, underground 1.1 s and 88 MB |
+
+**The third** (0.2.56, en-0059): the floors of ten castles and four caves with their turned pieces, and both open worlds
+without the specks. It needs no Smithbox.
 
 ### 14.8 Where a sheet lies in the world
 
 Map x = X − 7,040 and map y = 16,512 − Z, in metres, on the sheets 0, 1 and 10 alike. WHY§78's numbers were 1 m and 176 m
-off on the base map, and 80 m and 172 m on the expansion's. How that was found is y1.43's.
+off on the base map, and 80 m and 172 m on the expansion's. How that was found is y1.43's. The second run measured it on all three (§14.7).
 
 These are edges of the world's own tiles of 256 m, which are centred on their numbers: 27.5 and 64.5 times 256. So a tile
 of the sheet's level 0 is one tile of the world, column c and row r counted from the north-west being the world's 28 + c

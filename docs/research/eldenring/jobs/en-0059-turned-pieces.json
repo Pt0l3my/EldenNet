@@ -1,0 +1,89 @@
+{
+  "format": "datapiler-job/1",
+  "id": "en-0059-turned-pieces",
+  "title": "The castles' floors, with their turned pieces",
+  "about": "Draws the floors of ten castles and four caves, one picture each. Many of their pieces are turned, and until now those were left out: the reader now tries both ways round and keeps the one that more of the game's characters stand on. Then it draws the ground of the two maps above the ground once more, without the specks in the sea. It needs EldenNet's devkit only: Smithbox can stay closed. The pictures stay on your PC; the log has counts alone.",
+  "needs": "0.2.56",
+  "ops": [
+    {
+      "op": "draw_floor",
+      "name": "floor-m10-00",
+      "map": "m10_00_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m11-00",
+      "map": "m11_00_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m14-00",
+      "map": "m14_00_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m16-00",
+      "map": "m16_00_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m18-00",
+      "map": "m18_00_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m20-00",
+      "map": "m20_00_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m21-00",
+      "map": "m21_00_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m21-01",
+      "map": "m21_01_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m22-00",
+      "map": "m22_00_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m28-00",
+      "map": "m28_00_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m12-01",
+      "map": "m12_01_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m12-02",
+      "map": "m12_02_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m12-03",
+      "map": "m12_03_00_00"
+    },
+    {
+      "op": "draw_floor",
+      "name": "floor-m12-07",
+      "map": "m12_07_00_00"
+    },
+    {
+      "op": "draw_heights",
+      "name": "base-ground",
+      "sheet": 0
+    },
+    {
+      "op": "draw_heights",
+      "name": "expansion-ground",
+      "sheet": 10
+    }
+  ]
+}
