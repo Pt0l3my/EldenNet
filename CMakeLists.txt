@@ -21,6 +21,20 @@ option(EN_WITH_CURL "Build the libcurl transport (Linux and test builds)" ON)
 # are downloaded at configure time from their original projects, pinned by SHA-256, into the build tree, so that the
 # repository holds no third-party author's contact details (the privacy sweep's rule).
 set(EN_DEPS ${CMAKE_BINARY_DIR}/_deps)
+# A site turns a request away now and then: up to three tries, a little apart. `out` is the last one's status, for the
+# caller to judge; its first item is 0 when the file came.
+function(en_download url file out)
+  foreach(wait 5 15 0)
+    file(DOWNLOAD ${url} ${file} TLS_VERIFY ON STATUS st)
+    list(GET st 0 code)
+    if(code EQUAL 0 OR wait EQUAL 0)
+      break()
+    endif()
+    message(STATUS "${url} did not come (${st}): asked again in ${wait} s")
+    execute_process(COMMAND ${CMAKE_COMMAND} -E sleep ${wait})
+  endforeach()
+  set(${out} "${st}" PARENT_SCOPE)
+endfunction()
 function(en_fetch url path sha256)
   # A file kept from an earlier configure is used only if it still has its hash: a failed download can leave an empty
   # or partial file behind, which the next configure would otherwise keep (WHY§500).
@@ -33,7 +47,7 @@ function(en_fetch url path sha256)
   endif()
   if(NOT EXISTS ${EN_DEPS}/${path})
     # Checked here rather than by EXPECTED_HASH, which stops the configure before a failed file can be removed.
-    file(DOWNLOAD ${url} ${EN_DEPS}/${path} TLS_VERIFY ON STATUS st)
+    en_download(${url} ${EN_DEPS}/${path} st)
     list(GET st 0 code)
     if(NOT code EQUAL 0)
       file(REMOVE ${EN_DEPS}/${path})
