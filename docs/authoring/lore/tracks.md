@@ -872,7 +872,9 @@ Later (2026-12-23, O242, proposal 0016). The stage `doll` opens on her first ans
 and no longer on the doll's finding: until the Tarnished has tried several times she keeps silent, and the first
 answer can come at any of three graces under the earth. `past_told` and `wolf_told` prove it (`proved_by`), and it
 proves `doll_found`. From that answer she can be talked to anywhere, until the shadow falls, and again after the
-ring.
+ring. Her place follows: `at` is `here` and `where` is the doll, at `doll`, `past_told` and `pledged` (§26, P26
+before). Melina's `door_refused` and `at_forge` take `here` and "beside this Tarnished, at grace" as well, and her
+greetings from `accord` on suit a Tarnished who only walks by.
 
 Later (2026-12-11, Melina's page read again ahead of the batch; second reading, batch 18). Four things the
 searches had not returned (wiki/A, her Later note). **On the plateau** she tells who set her task and what she
