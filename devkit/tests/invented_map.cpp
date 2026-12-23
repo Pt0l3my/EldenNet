@@ -303,4 +303,48 @@ Bytes text_table(const std::vector<TextGroup>& groups) {
   return o.b;
 }
 
+Bytes numbers(std::initializer_list<Wide> list) {
+  Out o;
+  for (const Wide& n : list) o.round(n.bytes), o.num(n.value, n.bytes);
+  o.round(4);
+  return o.b;
+}
+
+Bytes script(const std::vector<ScriptEvent>& events) {
+  std::size_t steps = 0, puts = 0, bytes = 0;
+  for (const ScriptEvent& e : events) {
+    steps += e.steps.size(), puts += e.puts.size();
+    for (const ScriptStep& s : e.steps) bytes += s.numbers.size();
+  }
+  constexpr std::size_t kHeader = 0x90, kEvent = 0x30, kRow = 0x20;
+  const std::size_t steps_at = kHeader + events.size() * kEvent, puts_at = steps_at + steps * kRow;
+  const std::size_t bytes_at = puts_at + puts * kRow, end = bytes_at + bytes;
+  Out o;
+  o.letters("EVD"), o.num(0, 1), o.num(0, 1), o.num(0xff, 1), o.num(1, 1), o.num(0xff, 1), o.u32(0xcd), o.u32(end);
+  const auto table = [&](std::size_t count, std::size_t at) { o.u64(count), o.u64(at); };
+  table(events.size(), kHeader), table(steps, steps_at), table(0, puts_at), table(0, puts_at), table(puts, puts_at);
+  table(0, bytes_at), table(bytes, bytes_at), table(0, end);
+  std::size_t step = 0, put = 0;
+  for (const ScriptEvent& e : events) {
+    o.u64(e.number), o.u64(e.steps.size()), o.u64(step * kRow), o.u64(e.puts.size());
+    o.u64(e.puts.empty() ? ~std::uint64_t{0} : put * kRow), o.u32(1), o.u32(0);
+    step += e.steps.size(), put += e.puts.size();
+  }
+  std::size_t at = 0;
+  for (const ScriptEvent& e : events) {
+    for (const ScriptStep& s : e.steps) {
+      o.u32(s.bank), o.u32(s.kind), o.u64(s.numbers.size());
+      o.u32(s.numbers.empty() ? 0xffff'ffffu : at), o.u32(0), o.u64(~std::uint64_t{0});
+      at += s.numbers.size();
+    }
+  }
+  for (const ScriptEvent& e : events) {
+    for (const auto& p : e.puts) o.u64(p.step), o.u64(p.to), o.u64(p.from), o.u32(p.bytes), o.u32(0);
+  }
+  for (const ScriptEvent& e : events) {
+    for (const ScriptStep& s : e.steps) append(o.b, s.numbers);
+  }
+  return o.b;
+}
+
 }  // namespace invented
