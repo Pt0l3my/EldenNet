@@ -221,10 +221,11 @@ TEST_CASE("passed() holds once a step has shown this journey, for the game takes
   CHECK(value(w, "test_stake", 0, state("unproved = [\"blaidd.darriwil\"]\npassed = [\"blaidd.darriwil\"]\n")) == U);
 
   // In the game's frames: a step set is told by its number, and that number, kept, says it has passed.
+  // (The fixtures' flags are test aliases, read in the eval's realm alone.)
   const auto at = w.knowledge.catalogue().find("blaidd.darriwil"), next = w.knowledge.catalogue().find("blaidd.sworn");
   REQUIRE((at && next));
   const std::string key = "f" + std::to_string(w.knowledge.catalogue().flags[*at].id);
-  const WatchList watch = w.knowledge.watch(Realm::Game, 1);
+  const WatchList watch = w.knowledge.watch(Realm::Eval, 1);
   const auto frame = [&](std::size_t alias) {
     proto::FlagFrame f;
     f.watch_version = 1;
@@ -234,19 +235,25 @@ TEST_CASE("passed() holds once a step has shown this journey, for the game takes
     f.bits[static_cast<std::size_t>(id - watch.ids.begin())] = true;
     return f;
   };
-  const FlagState first = w.knowledge.from_frame(watch, frame(*at), Realm::Game, 1);
+  const FlagState first = w.knowledge.from_frame(watch, frame(*at), Realm::Eval, 1);
   CHECK(w.knowledge.steps_set(first) == std::vector<std::string>{key});
   const std::vector<std::string> kept = {"caelid", key};
-  const FlagState later = w.knowledge.from_frame(watch, frame(*next), Realm::Game, 1, {}, kept);
+  const FlagState later = w.knowledge.from_frame(watch, frame(*next), Realm::Eval, 1, {}, kept);
   CHECK(values(later) == std::vector<Tri>{T, F, F});
   CHECK(w.knowledge.steps_set(later) == std::vector<std::string>{"f" + std::to_string(w.knowledge.catalogue().flags[*next].id)});
-  CHECK(values(w.knowledge.from_frame(watch, frame(*next), Realm::Game, 1)) == std::vector<Tri>{F, T, F});
+  CHECK(values(w.knowledge.from_frame(watch, frame(*next), Realm::Eval, 1)) == std::vector<Tri>{F, T, F});
   CHECK(value(w, "test_stake", 3, later) == U);  // never read, so never known
 
   // A later step proves the ones it can only come after, for a journey not seen from its start (`proved_by`).
   CHECK(value(w, "test_stake", 3, state("[flags]\n\"corhyn.in_snow\" = true\n")) == T);
   CHECK(value(w, "test_stake", 3, state("unproved = [\"corhyn.left_hold\"]\n[flags]\n\"corhyn.in_snow\" = true\n")) == T);
   CHECK(value(w, "test_stake", 3, state("[flags]\n\"blaidd.sworn\" = true\n")) == F);
+  const FlagState last = state("[flags]\n\"diallos.dying\" = true\n");
+  for (const char* step : {"diallos.in_jarburg", "diallos.joined"}) {  // through the step between, which is not set either
+    CAPTURE(step);
+    CHECK(last.past(*w.knowledge.catalogue().find(step)) == T);
+    CHECK(last.flag(*w.knowledge.catalogue().find(step)) == F);
+  }
 
   // An outcome stays set, so it is asked with flag(); an alias the catalogue lacks is none.
   auto bad = probe_errors("test_stake", {"[\"passed('boss.godrick')\"]"});
