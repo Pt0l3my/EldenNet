@@ -25,8 +25,12 @@
 #include <vector>
 
 #ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX  // MinGW's C++ headers set it themselves
 #define NOMINMAX
+#endif
 #include <windows.h>
 #else
 #include <termios.h>
