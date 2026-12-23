@@ -8,7 +8,7 @@
 
 == niall @ fresh
 known topic fact s0 text lore.beasts.birds.birds
-    Eagles nest on the sea cliffs and the high crags, and will stoop on a traveller caught on open ground.
+    Eagles perch on the sea cliffs and the high crags, and take wing when anyone comes near.
 known topic fact s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
 known topic fact s0 text lore.beasts.the_dead.risen

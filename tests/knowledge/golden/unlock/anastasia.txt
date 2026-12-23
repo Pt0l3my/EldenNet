@@ -23,7 +23,7 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     The main gate of Stormveil Castle is covered by great bolt-throwers, and a broken side way goes round it along the
     cliff.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows
-    Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
+    Great crabs keep to the shallows of lakes and shores, and go for whoever wades too close.
 known topic fact s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
 known topic fact s0 text lore.beasts.vermin.scarabs

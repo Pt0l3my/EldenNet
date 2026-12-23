@@ -256,7 +256,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
     the use of their legs.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
@@ -430,7 +431,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
     Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
@@ -695,7 +697,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
     Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
@@ -942,7 +945,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
     Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
@@ -1148,7 +1152,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
     Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
@@ -1362,7 +1367,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
     Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
@@ -1665,7 +1671,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
     Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
@@ -1898,7 +1905,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
 + known topic rumour s2 text lore.peoples.albinaurics.made_folk#haven
     Albinaurics tell of a haven raised far off for those the Erdtree never blessed, and they seek it.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s2 text lore.peoples.clergy.fire_monks#turned
@@ -2177,7 +2185,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
     the use of their legs.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.clergy.perfumers
@@ -2346,7 +2355,8 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
     the use of their legs.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks
-    Monks in red cowls wield flame, and keep to camps and forts of their own in the wilds.
+    The fire monks go in black iron and red cloth and wield flame, and keep to camps and forts of their own in the
+    wilds.
 + known topic rumour s1 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 + known topic rumour s1 text lore.peoples.clergy.perfumers

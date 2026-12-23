@@ -43,7 +43,7 @@ known topic fact s0 text lore.history.shattering.war#wake
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
 known topic fact s0 text lore.peoples.demi_humans.packs
-    Demi-humans are small, tailed folk who live in packs in caves and woods. Most will set on a traveller.
+    Demi-humans are small folk who live in packs in caves and woods. Most will set on a traveller.
 known topic fact s0 text lore.peoples.demi_humans.packs#chiefs
     A demi-human pack follows its biggest: a chief, or in some places a tall queen.
 known topic fact s0 text lore.peoples.demi_humans.packs#dark
