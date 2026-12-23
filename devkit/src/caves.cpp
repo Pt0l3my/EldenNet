@@ -66,9 +66,9 @@ float width(const Model& model) {
 }  // namespace
 
 float CaveFloor::at(std::int64_t column, std::int64_t row) const noexcept {
+  if (column < -kHalf || column >= kHalf || row < -kHalf || row >= kHalf) return kNone;
   const auto key = [](std::int64_t r, std::int64_t c) { return r * (std::int64_t{1} << 32) + c; };
   const std::int64_t wanted = key(row, column);
-  if (column < -kHalf || column >= kHalf || row < -kHalf || row >= kHalf) return kNone;
   const auto cell = std::lower_bound(cells.begin(), cells.end(), wanted, [&](const Cell& c, std::int64_t w) {
     return key(c.row, c.column) < w;
   });
@@ -185,6 +185,10 @@ CaveLayers::Found CaveLayers::find(std::span<const Point> seeds) {
       return static_cast<std::int16_t>(static_cast<std::int32_t>(n & kMask) - kHalf);
     };
     out.floor.cells.push_back({number(last >> kBits), number(last), all[i].height});
+  }
+  for (const std::uint32_t i : stood) {
+    const auto number = [](std::uint32_t n) { return static_cast<std::int64_t>(n & kMask) - kHalf; };
+    out.on_top += out.floor.at(number(all[i].cell), number(all[i].cell >> kBits)) == all[i].height ? 1 : 0;
   }
   return out;
 }

@@ -17,8 +17,11 @@
 #include <utility>
 
 #include "en/dk/bnd4.hpp"
+#include "en/dk/caves.hpp"
 #include "en/dk/game_files.hpp"
+#include "en/dk/heights.hpp"
 #include "en/dk/install.hpp"
+#include "en/dk/land.hpp"
 #include "en/dk/map_area.hpp"
 #include "en/dk/map_tiles.hpp"
 #include "en/dk/paths.hpp"
@@ -225,6 +228,55 @@ std::int32_t tile(en_dk_game& game, const TileName& name, bool whole, std::uint3
   return EN_DK_OK;
 }
 
+en_dk_pieces tally(const PieceTally& t) noexcept {
+  return {t.maps,   t.maps_refused, t.pieces, t.pieces_refused, t.meshes_refused, t.placed, t.left_out,
+          static_cast<std::uint32_t>(t.fault ? number_of(t.fault->kind) : EN_DK_OK)};
+}
+
+std::int32_t heights(const en_dk_game& game, std::uint32_t sheet, std::uint32_t level, std::int16_t* samples,
+                     std::uint32_t room, en_dk_tile_ground* tiles, en_dk_land& out) {
+  out.side = SheetHeights::side(level);
+  out.bytes = out.side * out.side * static_cast<std::uint32_t>(sizeof(std::int16_t));
+  if (room < out.bytes) return EN_DK_TOO_LARGE;
+  const GameFiles files(game.install, game.oodle.get());
+  const auto land = read_land(files, sheet);
+  if (!land) return number_of(land.error().kind);
+  out.from_squares = static_cast<std::uint32_t>(land->from_squares);
+  out.from_afar = static_cast<std::uint32_t>(land->from_afar);
+  out.cut_short = land->cut_short ? 1 : 0;
+  out.squares = tally(land->squares);
+  out.afar = tally(land->afar);
+  for (std::uint32_t row = 0; row < out.side; ++row) {
+    for (std::uint32_t column = 0; column < out.side; ++column) *samples++ = land->heights.sample(level, column, row);
+  }
+  if (tiles != nullptr) {
+    for (const TileGround& t : land->tiles) *tiles++ = {t.squares, t.afar, t.none};
+  }
+  return EN_DK_OK;
+}
+
+std::int32_t cave_floor(const en_dk_game& game, MapId map, en_dk_cell* cells, std::uint32_t room, en_dk_cave& out) {
+  const GameFiles files(game.install, game.oodle.get());
+  const auto cave = read_cave(files, map, {});
+  if (!cave) return number_of(cave.error().kind);
+  const CaveLayers::Found& f = cave->found;
+  out = {static_cast<std::uint32_t>(f.floor.cells.size()),
+         cave->seeds,
+         f.standing,
+         f.on_top,
+         f.other_way,
+         f.against_the_clock ? 1u : 0u,
+         static_cast<std::uint32_t>(f.layers),
+         static_cast<std::uint32_t>(f.reached),
+         cave->backdrops,
+         cave->coarse,
+         cave->cut_short ? 1u : 0u,
+         tally(cave->pieces)};
+  if (room < out.cells) return EN_DK_TOO_LARGE;
+  for (const CaveFloor::Cell& c : f.floor.cells) *cells++ = {c.row, c.column, c.height};
+  return EN_DK_OK;
+}
+
 }  // namespace
 
 extern "C" {
@@ -293,6 +345,31 @@ std::int32_t en_dk_tile(en_dk_game* game, std::uint32_t sheet, std::uint32_t lev
     return tile(*game, name, what == EN_DK_TILE_WHOLE, shrink, pixels, room, seen);
   });
   if (picture != nullptr) *picture = seen;
+  return answer;
+}
+
+std::int32_t en_dk_heights(en_dk_game* game, std::uint32_t sheet, std::uint32_t level, std::int16_t* samples,
+                           std::uint32_t room, en_dk_tile_ground* tiles, en_dk_land* land) {
+  en_dk_land seen{};
+  const bool right =
+      game != nullptr && sheet <= 99 && level < kHeightLevels && (samples != nullptr || room == 0);
+  const std::int32_t answer =
+      !right ? EN_DK_WRONG_CALL
+             : guarded([&] { return heights(*game, sheet, level, samples, room, tiles, seen); });
+  if (land != nullptr) *land = seen;
+  return answer;
+}
+
+std::int32_t en_dk_cave_floor(en_dk_game* game, std::uint32_t map, en_dk_cell* cells, std::uint32_t room,
+                              en_dk_cave* cave) {
+  en_dk_cave seen{};
+  const bool right = game != nullptr && map < 100'000'000 && (cells != nullptr || room == 0);
+  const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
+    const MapId id{static_cast<std::uint8_t>(map / 1'000'000), static_cast<std::uint8_t>(map / 10'000 % 100),
+                   static_cast<std::uint8_t>(map / 100 % 100), static_cast<std::uint8_t>(map % 100)};
+    return cave_floor(*game, id, cells, room, seen);
+  });
+  if (cave != nullptr) *cave = seen;
   return answer;
 }
 

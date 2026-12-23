@@ -310,13 +310,13 @@ Game land_game() {
   g.put_piece(kBeside, "m04443600", square(300, 7));
   g.put(placement_path(kBroken), invented::Bytes(40));
 
-  invented::PlacementSpec far;
-  far.models = {{0, "m901009"}, {0, "m911009"}, {0, "m900000"}, {0, "m901109"}};
-  far.parts = {{.type = 0, .model = 0, .position = {5, 5, 5}, .scale = {1, 1, 1}},
+  invented::PlacementSpec view;
+  view.models = {{0, "m901009"}, {0, "m911009"}, {0, "m900000"}, {0, "m901109"}};
+  view.parts = {{.type = 0, .model = 0, .position = {5, 5, 5}, .scale = {1, 1, 1}},
                {.type = 0, .model = 1, .scale = {1, 1, 1}},
                {.type = 0, .model = 2, .scale = {1, 1, 1}},
                {.type = 0, .model = 3, .scale = {1, 1, 1}}};
-  g.put(placement_path(kBehind), invented::placement(far));
+  g.put(placement_path(kBehind), invented::placement(view));
   g.put_piece(kBehind, "m901009", square(1'024, -4));
   g.put_piece(kBehind, "m911009", square(1'024, 200));
   g.put_piece(kBehind, "m901109", square(1'024, -5));
@@ -341,43 +341,43 @@ TEST_CASE("land: each piece lies where its square's placement file puts it, and 
   CHECK(at_world(h, kX + 2 * 256, kZ + 200) == -50);
   CHECK(at_world(h, kX + 3 * 1'024, kZ) == kNoGround);
 
-  CHECK(land->near.maps == 2);
-  CHECK(land->near.maps_refused == 1);
-  CHECK(land->near.pieces == 4);
-  CHECK(land->near.pieces_refused == 2);
-  CHECK(land->near.placed == 5);
-  CHECK(land->near.left_out == 1);
-  REQUIRE(land->near.fault);
-  CHECK(land->near.fault->kind == FaultKind::NotFound);
-  CHECK(land->far.maps == 1);
-  CHECK(land->far.pieces == 2);  // neither the other kind nor a square off the sheet
-  CHECK(land->far.placed == 2);
-  CHECK_FALSE(land->far.fault);
+  CHECK(land->squares.maps == 2);
+  CHECK(land->squares.maps_refused == 1);
+  CHECK(land->squares.pieces == 4);
+  CHECK(land->squares.pieces_refused == 2);
+  CHECK(land->squares.placed == 5);
+  CHECK(land->squares.left_out == 1);
+  REQUIRE(land->squares.fault);
+  CHECK(land->squares.fault->kind == FaultKind::NotFound);
+  CHECK(land->afar.maps == 1);
+  CHECK(land->afar.pieces == 2);  // neither the other kind nor a square off the sheet
+  CHECK(land->afar.placed == 2);
+  CHECK_FALSE(land->afar.fault);
   CHECK_FALSE(land->cut_short);
-  CHECK(land->from_near + land->from_far == h.ground());
-  CHECK(land->from_far > 100'000);
-  CHECK(land->from_near > 4'000);
+  CHECK(land->from_squares + land->from_afar == h.ground());
+  CHECK(land->from_afar > 100'000);
+  CHECK(land->from_squares > 4'000);
   // The sheet's tile 14 across and 29 down: the piece reaches over 64 of its columns and 45 of its rows, the far view
   // over the last column as well, and both end at their square's southern edge.
   REQUIRE(land->tiles.size() == 41 * 41);
-  std::uint64_t near = 0, far = 0;
+  std::uint64_t squares = 0, afar = 0;
   for (std::uint32_t row = 0; row < 41; ++row) {
     for (std::uint32_t column = 0; column < 41; ++column) {
       const TileGround& t = land->tiles[row * 41 + column];
-      CHECK(t.near + t.far + t.none == 65 * 65);
+      CHECK(t.squares + t.afar + t.none == 65 * 65);
       const auto tile = h.tile(0, column, row);
       REQUIRE(tile);
       CHECK(std::count(tile->begin(), tile->end(), kNoGround) == t.none);
-      near += t.near;
-      far += t.far;
+      squares += t.squares;
+      afar += t.afar;
     }
   }
-  CHECK(land->tiles[29 * 41 + 14].near == 64 * 45);
-  CHECK(land->tiles[29 * 41 + 14].far == 45);
+  CHECK(land->tiles[29 * 41 + 14].squares == 64 * 45);
+  CHECK(land->tiles[29 * 41 + 14].afar == 45);
   CHECK(land->tiles[29 * 41 + 14].none == 65 * 20);
-  CHECK(near >= land->from_near);  // a sample on an edge counts for both sides
-  CHECK(far >= land->from_far);
-  CHECK(near + far < (land->from_near + land->from_far) * 11 / 10);
+  CHECK(squares >= land->from_squares);  // a sample on an edge counts for both sides
+  CHECK(afar >= land->from_afar);
+  CHECK(squares + afar < (land->from_squares + land->from_afar) * 11 / 10);
 }
 
 TEST_CASE("land: a sheet that is none, a game without land, one that can't be unpacked, and a wish to stop") {

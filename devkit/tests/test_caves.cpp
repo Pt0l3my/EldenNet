@@ -61,6 +61,7 @@ TEST_CASE("caves: the floor someone stands on, not the rock's top, whichever way
     const CaveLayers::Found f = found(s.m, {{3, 1.5f, 3}, {5, 1, 5}, {9, 12, 9}, {900, 0, 0}, {kNan, 0, 0}, {0, 6, 0}});
     CHECK(f.standing == 2);
     CHECK(f.other_way == 1);  // one hangs from the ceiling
+    CHECK(f.on_top == 2);
     CHECK(f.against_the_clock != mirrored);
     CHECK(f.layers == 2 * 20 * 20);
     CHECK(f.reached == 20 * 20);
@@ -97,7 +98,10 @@ TEST_CASE("caves: a ramp leads up, a step may be 2.9 m high, and what is steeper
   CHECK(at(f.floor, 95, 5) == CaveFloor::kNone);
   // Where the way leads over itself, the upper floor shows.
   s.add(50, 10, 62, 20, 40, 40).add(0, 10, 50, 20, 40, 40).add(0, 0, 20, 10, 40, 40);
-  const CaveLayers::Found over = found(s.m, {{5, 0, 5}});
+  const CaveLayers::Found over = found(s.m, {{5, 0, 5}, {31, 11, 5}});
+  CHECK(f.on_top == 1);
+  CHECK(over.standing == 2);
+  CHECK(over.on_top == 1);
   CHECK(at(over.floor, 5, 5) == 40);
   CHECK(at(over.floor, 31, 25) == 40);
 }

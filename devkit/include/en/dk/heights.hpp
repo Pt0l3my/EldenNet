@@ -67,8 +67,14 @@ class SheetHeights {
   [[nodiscard]] static constexpr std::uint32_t tiles(std::uint32_t level) noexcept {
     return level < kHeightLevels ? (kHeightTiles + (1u << level) - 1) >> level : 0;
   }
-  // The column counts from the west and the row from the north. A coarser sample is the mean of the ground round it, the
-  // nearer the heavier, so two tiles agree along their edge at every level. None past the level's last tile.
+  // How many samples a level has across, and down: 2,625, 1,313 and 657.
+  [[nodiscard]] static constexpr std::uint32_t side(std::uint32_t level) noexcept {
+    return level < kHeightLevels ? ((kSide - 1) >> level) + 1 : 0;
+  }
+  // A level's sample, the column counted from the west and the row from the north. A coarser one is the mean of the
+  // ground round it, the nearer the heavier.
+  [[nodiscard]] std::int16_t sample(std::uint32_t level, std::uint32_t column, std::uint32_t row) const noexcept;
+  // Two tiles agree along their edge at every level. None past the level's last tile.
   [[nodiscard]] std::optional<HeightTile> tile(std::uint32_t level, std::uint32_t column, std::uint32_t row) const;
 
  private:

@@ -53,6 +53,7 @@ class CaveLayers {
     CaveFloor floor;
     std::uint32_t standing = 0;      // seeds with a floor under them, of the way that counts as a floor's
     std::uint32_t other_way = 0;     // and those with a surface of the other way
+    std::uint32_t on_top = 0;        // of those standing, the ones whose own floor is what shows
     bool against_the_clock = false;  // which way that is: seen from above, from corner to corner
     std::uint64_t layers = 0, reached = 0;  // of the floor's way
   };

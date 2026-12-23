@@ -61,32 +61,33 @@ std::size_t SheetHeights::ground() const noexcept {
   return samples_.size() - static_cast<std::size_t>(std::count(samples_.begin(), samples_.end(), kNoGround));
 }
 
+std::int16_t SheetHeights::sample(std::uint32_t level, std::uint32_t column, std::uint32_t row) const noexcept {
+  if (level == 0) return at(column, row);
+  if (level >= kHeightLevels || column > kSide || row > kSide) return kNoGround;
+  const std::int32_t step = 1 << level;
+  const auto x = static_cast<std::int32_t>(column << level), y = static_cast<std::int32_t>(row << level);
+  std::int64_t sum = 0, weights = 0;
+  for (std::int32_t dy = 1 - step; dy < step; ++dy) {
+    for (std::int32_t dx = 1 - step; dx < step; ++dx) {
+      if (x + dx < 0 || y + dy < 0) continue;
+      const std::int16_t one = at(static_cast<std::uint32_t>(x + dx), static_cast<std::uint32_t>(y + dy));
+      if (one == kNoGround) continue;
+      const std::int64_t weight = (step - std::abs(dx)) * (step - std::abs(dy));
+      sum += one * weight;
+      weights += weight;
+    }
+  }
+  if (weights == 0) return kNoGround;
+  return static_cast<std::int16_t>(std::lround(static_cast<double>(sum) / static_cast<double>(weights)));
+}
+
 std::optional<HeightTile> SheetHeights::tile(std::uint32_t level, std::uint32_t column, std::uint32_t row) const {
   if (level >= kHeightLevels || column >= tiles(level) || row >= tiles(level)) return std::nullopt;
-  const std::int64_t step = std::int64_t{1} << level;
-  const auto sample = [&](std::int64_t x, std::int64_t y) -> std::int16_t {
-    if (step == 1) return at(static_cast<std::uint32_t>(x), static_cast<std::uint32_t>(y));
-    std::int64_t sum = 0, weights = 0;
-    for (std::int64_t dy = 1 - step; dy < step; ++dy) {
-      for (std::int64_t dx = 1 - step; dx < step; ++dx) {
-        if (x + dx < 0 || y + dy < 0) continue;
-        const std::int16_t one = at(static_cast<std::uint32_t>(x + dx), static_cast<std::uint32_t>(y + dy));
-        if (one == kNoGround) continue;
-        const std::int64_t weight = (step - std::abs(dx)) * (step - std::abs(dy));
-        sum += one * weight;
-        weights += weight;
-      }
-    }
-    if (weights == 0) return kNoGround;
-    return static_cast<std::int16_t>(std::lround(static_cast<double>(sum) / static_cast<double>(weights)));
-  };
+  constexpr std::uint32_t kSteps = kHeightSamples - 1;
   HeightTile out{};
   std::size_t next = 0;
-  for (std::uint32_t y = 0; y < kHeightSamples; ++y) {
-    for (std::uint32_t x = 0; x < kHeightSamples; ++x) {
-      out[next++] = sample((std::int64_t{column} * (kHeightSamples - 1) + x) * step,
-                           (std::int64_t{row} * (kHeightSamples - 1) + y) * step);
-    }
+  for (std::uint32_t y = 0; y <= kSteps; ++y) {
+    for (std::uint32_t x = 0; x <= kSteps; ++x) out[next++] = sample(level, column * kSteps + x, row * kSteps + y);
   }
   return out;
 }

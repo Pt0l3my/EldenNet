@@ -29,13 +29,13 @@ struct PieceTally {
 
 // What a tile's samples are made of, at level 0: 65 by 65 of them, the edges shared with the tiles beside it.
 struct TileGround {
-  std::uint16_t near = 0, far = 0, none = 0;  // the squares' own ground, the far view's, and neither
+  std::uint16_t squares = 0, afar = 0, none = 0;  // the squares' own ground, the far view's, and neither
 };
 
 struct Land {
   SheetHeights heights;
-  PieceTally near, far;
-  std::uint64_t from_near = 0, from_far = 0;  // samples with ground
+  PieceTally squares, afar;  // the 1 km squares' own pieces, and the far view's
+  std::uint64_t from_squares = 0, from_afar = 0;  // samples with ground, at level 0
   std::vector<TileGround> tiles;              // of every tile of the sheet, row by row from the north
   bool cut_short = false;                     // more triangles than a sheet of the game has: some were left out
 };
