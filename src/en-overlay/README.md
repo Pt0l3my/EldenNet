@@ -351,7 +351,7 @@ NPC §5.8's menu read, is the HUD's pop-up menu state, in a world. The game's ow
   the frame's copy of the value overwritten, and the poll buffer's after each command). An argument of the wrong type is refused as `invalid_value`.
 - **What it publishes and when**: nothing for a topic nobody watches; a state topic when it is watched (again for each
   new watch) and when its body changes, no oftener than its rate (`status`, `providers` and `selftest` 4 a second,
-  `calls` and `traces` twice a second, `system.status`, `system.performance` and `usage` once a second, the
+  `payloads` and `traces` twice a second, `system.status`, `system.performance` and `usage` once a second, the
   rest on change); the logs stream
   from its oldest row held, in batches of 100, then each new row once a second.
 
