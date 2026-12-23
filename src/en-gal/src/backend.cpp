@@ -754,7 +754,6 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
     ch.team = static_cast<std::uint8_t>(c->integer(b_.field(Fld::ChrTeam)).value_or(0));
     ch.block = proto::BlockId{static_cast<std::uint32_t>(c->integer(b_.field(Fld::ChrBlock)).value_or(0))};
     ch.on_screen = c->bit(b_.field(Fld::ChrOnScreen)).value_or(false);
-    ch.dead = c->bit(b_.field(Fld::ChrDead)).value_or(false);
     if (const auto h = c->u64(b_.field(Fld::ChrFelledBy)); h && is_handle(*h)) ch.felled_by = proto::ChrHandle{*h};
     if (combat) {
       if (const auto h = c->u64(b_.field(Fld::ChrLastHit)); h && is_handle(*h)) ch.last_hit_by = proto::ChrHandle{*h};
@@ -771,6 +770,8 @@ void ErBackend::read_world(const GameThread& gt, proto::WorldSnapshot& out) {
       soft(Group::World);
       continue;
     }
+    // Dead by both: the bit alone stood on a foe that fought on (round 41), and every foe that fell had both at once.
+    ch.dead = ch.hp.cur == 0 && c->bit(b_.field(Fld::ChrDead)).value_or(false);
     ch.recv_dmg_type = recv;
     ch.throw_state = thr;
     ch.dist_m = out.player ? distance(ch.pos, out.player->pos) : *dist;

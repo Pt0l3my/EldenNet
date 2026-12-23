@@ -287,7 +287,7 @@ FG::PhraseTable* make_phrase_table(std::span<const std::pair<std::int32_t, std::
   const std::size_t entries_at = sizeof(FG::PhraseTable) + sizeof(FG::PhraseGroup) * groups.size();
   const std::size_t size = entries_at + 8 * std::size_t{ids} + strings;
   auto* base = static_cast<std::byte*>(alloc_block(size));
-  auto** entries = reinterpret_cast<const char16_t**>(base + entries_at);
+  auto* entries = reinterpret_cast<std::uint64_t*>(base + entries_at);
   auto* table = new (base) FG::PhraseTable{
       0, static_cast<std::uint32_t>(size), 0, static_cast<std::uint32_t>(groups.size()), ids, 0, entries, 0};
   std::byte* at = base + entries_at + 8 * std::size_t{ids};
@@ -299,7 +299,7 @@ FG::PhraseTable* make_phrase_table(std::span<const std::pair<std::int32_t, std::
     for (std::int32_t id = first; id < first + n; ++id, ++index) {
       const std::u16string s = text_of(id);
       if (s.empty()) continue;
-      entries[index] = reinterpret_cast<const char16_t*>(at);
+      entries[index] = static_cast<std::uint64_t>(at - base);
       std::memcpy(at, s.data(), 2 * s.size());
       at += 2 * (s.size() + 1);
     }

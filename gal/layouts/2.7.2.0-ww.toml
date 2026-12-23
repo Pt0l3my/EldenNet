@@ -578,6 +578,9 @@ chr_type = { off = 0x68, ty = "i32", group = "world", status = "confirmed" }
 team = { off = 0x6C, ty = "u8", group = "world", status = "confirmed" }
 parts = { off = 0x190, ty = "ptr", group = "world", status = "confirmed" }
 on_screen = { off = 0x1C4, ty = "bit", bit = 4, group = "world", status = "confirmed" }
+# LEAD. In rounds 40 and 41 it stood on every foe that fell, from the look in which its health reached nothing; but
+# in three looks of round 41 it stood on a foe far off with most of its health left, which fought on. So the reader
+# takes a character for dead by both, and the next report counts the two beside each other.
 dead = { off = 0x1C6, ty = "bit", bit = 0, group = "world" }
 # Who felled the character, its killer's handle (Engine's K351: a field of its own). CONFIRMED by round 39: none while
 # it lived, the player on all twelve foes the player felled, the great foe on the player, and none again when the same
@@ -605,31 +608,34 @@ motion = { off = 0x68, ty = "ptr", group = "world", status = "confirmed" }
 # Of rounds 31 and 32 (Lodestar's 172, 173; WHY§1262, WHY§1265), CONFIRMED by round 34 (Engine's K211): the tenth
 # part, as the tape numbers the parts, which names whom the character speaks to (the class `speech`, below).
 speech = { off = 0x50, ty = "ptr", group = "world", status = "confirmed" }
-# LEADS from package 50's third job (a hit taken, a backstab): the second part, where a number went from nothing to
-# one at each hit taken, and the eighteenth, which named the victim while a backstab ran.
-reaction = { off = 0x8, ty = "ptr", group = "combat" }
-grip = { off = 0x88, ty = "ptr", group = "combat" }
+# From package 50's third job, CONFIRMED by round 41 (below): the second part and the eighteenth.
+reaction = { off = 0x8, ty = "ptr", group = "combat", status = "confirmed" }
+grip = { off = 0x88, ty = "ptr", group = "combat", status = "confirmed" }
 
-# LEAD, as above. By the tapes of rounds 38 and 39 the number is one for as long as the player reels from a hit (each
-# of eleven hits, half a second to four seconds long, whoever struck), and nothing otherwise: no kind of a hit, so it
-# has a name of its own (Engine's K446), and the older name, recv_dmg_type, has no place.
+# The number is one for as long as a character reels from a hit, and nothing otherwise: no kind of a hit, so it has a
+# name of its own (Engine's K446), and the older name, recv_dmg_type, has no place. CONFIRMED by round 41, where
+# EldenNet's own reader saw it on the player, and the tape on the player and the four nearest alike: 35 of the player's
+# 37 reels began as the health fell.
 [class.reaction]
 copy_size = 0x40
 status = "lead"
 [class.reaction.fields]
-reels = { off = 0x30, ty = "i32", group = "combat" }
+reels = { off = 0x30, ty = "i32", group = "combat", status = "confirmed" }
 
-# LEADS of round 39's tape: the part leads to an object that holds the throw's state: 1, 3 and 5 in turn while the
-# player's backstab ran, nothing in every other look of ten minutes.
+# The part leads to an object that holds the throw's state. CONFIRMED by round 41 on both sides of four holds
+# (three critical hits of the player's, and a foe's grasp of the player): 1, 3 and 5 on the one who does it,
+# 2, 4 and 6 on the one it is done to, both in the same look, and nothing otherwise; 5 and 6 are the blow and its end,
+# and the grasp had neither. The state of a foe that died in the hold stays at 6. EldenNet's own reader saw the
+# player's side of all four.
 [class.grip]
 copy_size = 0x40
 status = "lead"
-fields = { node = { off = 0x10, ty = "ptr", group = "combat" } }
+fields = { node = { off = 0x10, ty = "ptr", group = "combat", status = "confirmed" } }
 
 [class.grip_node]
 copy_size = 0x80
 status = "lead"
-fields = { throw_state = { off = 0x68, ty = "i32", group = "combat" } }
+fields = { throw_state = { off = 0x68, ty = "i32", group = "combat", status = "confirmed" } }
 
 [class.vitals]
 copy_size = 0x160
@@ -820,7 +826,8 @@ status = "lead"
 [class.player_data.fields]
 level = { off = 0x68, ty = "u32", group = "player", range = [1, 713], status = "confirmed" }
 runes = { off = 0x6C, ty = "u32", group = "player", status = "confirmed" }
-name = { off = 0x9C, ty = "utf16[16]", group = "player" }
+# CONFIRMED by round 41: EldenNet's own reader told as many letters as the character's name has.
+name = { off = 0x9C, ty = "utf16[16]", group = "player", status = "confirmed" }
 # From package 50's fourth job, CONFIRMED by round 39 with two characters, and by all 21 changes of gear that its tape
 # saw. The body's number may be the one at 0xC6 instead: both told the characters apart. The gear's places: 0, 2 and 4
 # the left hand's three slots, 1, 3 and 5 the right hand's, 6 to 9 arrows and bolts, 12 to 15 the head, the chest, the
@@ -982,8 +989,9 @@ status = "lead"
 fields = { name_id = { off = 0xC, ty = "i32" } }
 
 # THE TABLES OF TEXT (Engine's K387): the store's word leads to a list of one, whose
-# entry is the list of 512 tables; every place a table gives is an address. The header and the groups were alike in the
-# two tables sampled, and the entries are read from one: a lead, which the reader proves table by table before a look-up.
+# entry is the list of 512 tables. A table's word for its strings' entries is an address, and each entry is the string's
+# place in its table: so in 127 of the 129 tables of rounds 40 and 41, all that hold a string; the table's own length
+# stands beside. A lead until EldenNet's own reader has read a name by it, which it proves table by table first.
 # Three tables of characters' names and three of places', in the order EldenNet looks (Engine's K345).
 [class.messages]
 copy_size = 0x18
@@ -996,6 +1004,7 @@ count = { off = 0x14, ty = "u32", group = "text" }
 copy_size = 0x28
 status = "lead"
 [class.fmg.fields]
+size = { off = 0x4, ty = "u32", group = "text" }
 group_count = { off = 0xC, ty = "u32", group = "text" }
 offsets_off = { off = 0x18, ty = "u64", group = "text" }
 

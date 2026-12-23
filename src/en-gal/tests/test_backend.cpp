@@ -484,7 +484,7 @@ TEST_CASE("backend: the main player's death is its health at nothing; the dead b
   r.w.mem.put<std::int32_t>(vitals + 0x0, before);
   r.run(0.5, 60);
   CHECK_FALSE(r.io.last().player->dead);
-  // A character of the world: dead by the bit, whatever its health reads; and not dead without it at no health.
+  // A character of the world: dead by the bit and its health at nothing, and by neither alone.
   const std::uint64_t npc = r.w.npcs[0];
   const std::uint64_t npc_parts = r.w.mem.get<std::uint64_t>(npc + 0x30);
   const std::uint64_t npc_vitals = r.w.mem.get<std::uint64_t>(npc_parts + 0x0);
@@ -498,9 +498,13 @@ TEST_CASE("backend: the main player's death is its health at nothing; the dead b
   r.w.mem.put<std::uint8_t>(npc + 0x21, static_cast<std::uint8_t>(r.w.mem.get<std::uint8_t>(npc + 0x21) | 0x20));
   r.run(0.5, 60);
   REQUIRE(of() != nullptr);
+  CHECK(of()->hp.cur != 0);
+  CHECK_FALSE(of()->dead);
+  r.w.mem.put<std::int32_t>(npc_vitals + 0x0, 0);
+  r.run(0.5, 60);
+  REQUIRE(of() != nullptr);
   CHECK(of()->dead);
   r.w.mem.put<std::uint8_t>(npc + 0x21, static_cast<std::uint8_t>(r.w.mem.get<std::uint8_t>(npc + 0x21) & ~0x20));
-  r.w.mem.put<std::int32_t>(npc_vitals + 0x0, 0);
   r.run(0.5, 60);
   REQUIRE(of() != nullptr);
   CHECK_FALSE(of()->dead);
@@ -626,8 +630,16 @@ TEST_CASE("backend: the text tables are proved to be the layout's before the fir
   off(TextMiss::Order, put32(kGroups + 299 * kStep + 4, 7001 + 2980));  // the last group's first id, among the ones before
   off(TextMiss::Order, put32(kGroups + 299 * kStep, 599));              // its first entry is not the next one
   off(TextMiss::Order, put32(kGroups + 8, 7000));                       // a last id below the first
-  off(TextMiss::Strings, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + entries, entries + 0x1000); });
-  off(TextMiss::Strings, [&](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + entries, t + entries + 0x20); });
+  const auto entry = [&](std::uint64_t place) {
+    return [=](FakeWorld& w, std::uint64_t t) { w.mem.put<std::uint64_t>(t + entries, place); };
+  };
+  off(TextMiss::Strings, entry(entries + 0x20));                // among the entries
+  off(TextMiss::Strings, entry(entries + 16 * kMany + 1));      // an odd place
+  off(TextMiss::Strings, entry(entries + 16 * kMany + 0x1000));  // past the table's end
+  // Its own string's address, which is no place in the table (package 53's reader took it for the game's form).
+  off(TextMiss::Strings, [&](FakeWorld& w, std::uint64_t t) {
+    w.mem.put<std::uint64_t>(t + entries, t + entries + 16 * kMany);
+  });
   off(TextMiss::Count, [](FakeWorld& w, std::uint64_t) { w.mem.put<std::int32_t>(w.mem.get<std::uint64_t>(w.at("st_messages")) + 0x10, 3); }, 0);
   // A table that is not there is passed over: the names' other tables hold. None there at all is not another form.
   {
@@ -653,7 +665,7 @@ TEST_CASE("backend: the text tables are proved to be the layout's before the fir
     CHECK(text_of(*r, 1, 7101) == "");
     CHECK(state_of(*r, Group::Text) != GroupState::Tripped);
   };
-  // Package 52's: one string alone, which lies in memory of its own.
+  // A string which lies in memory of its own, named by its address.
   without(TextMiss::Strings, [](FakeWorld& w, std::uint64_t t) {
     const std::uint64_t away = w.mem.alloc(0x40);
     w.mem.put_utf16(away, u"Elsewhere");
@@ -2254,6 +2266,22 @@ TEST_CASE("backend: the foes watch's look finds where the HUD's object, or an ob
   CHECK(look->watched[0].hp_read);
   CHECK(look->watched[0].hp == 0);
   CHECK_FALSE(look->watched[1].nearby);
+  // Every one near, by its dead bit and its health: one is dead, and the two agree of all.
+  CHECK(look->dead_health == std::array<std::uint32_t, 4>{0, static_cast<std::uint32_t>(w.npcs.size()) - 1, 1, 0});
+  CHECK(look->odd_n == 0);
+  // The bit on one with health left is told apart, with where it stood.
+  const std::uint8_t bits = w.mem.get<std::uint8_t>(w.npcs[0] + 0x21);
+  w.mem.put<std::uint8_t>(w.npcs[0] + 0x21, static_cast<std::uint8_t>(bits | 0x20));
+  auto odd = std::make_unique<FoesLook>();
+  backend.foes_look(gt, backend.world_alone(gt, true), {}, *odd);
+  CHECK(odd->dead_health == std::array<std::uint32_t, 4>{0, static_cast<std::uint32_t>(w.npcs.size()) - 2, 1, 1});
+  REQUIRE(odd->odd_n == 1);
+  CHECK(odd->odd[0].handle == w.mem.get<std::uint64_t>(w.npcs[0] + 0x8));
+  CHECK(odd->odd[0].dead);
+  CHECK(odd->odd[0].hp > 0);
+  CHECK(odd->odd[0].hp <= odd->odd[0].hp_max);
+  CHECK(odd->odd[0].dist_dm != FoesLook::kNoDistance);
+  w.mem.put<std::uint8_t>(w.npcs[0] + 0x21, bits);
 
   // Nothing of it charged a group, and nothing is read where the walk read no fields (no character to name).
   CHECK_FALSE(backend.inert());

@@ -104,7 +104,7 @@ enum class TextMiss : std::uint8_t {
   Count,   // the store's count of tables is out of all bounds
   Head,    // a table's count of groups is, or its strings' entries don't lie behind its groups and within its length
   Order,   // the groups' ids don't rise, or a group's first entry is not the one after the last group's
-  Strings  // the first entry that is there is not the address of a string behind the entries and within the length
+  Strings  // the first entry that is there is not the place of a string behind the entries and within the length
 };
 [[nodiscard]] const char* to_string(TextMiss m) noexcept;  // "none", "count", "head", "order", "strings"
 
@@ -478,7 +478,7 @@ class ErBackend final : public proto::GameBackend {
   // A text table's header, its places as addresses. Nothing where it is not one, or on a fault of the read: `read` says which.
   struct TextHead {
     std::int64_t groups = 0;
-    std::uint64_t groups_at = 0, entries_at = 0, end = 0;  // `end`: nothing of the table lies there or behind
+    std::uint64_t at = 0, groups_at = 0, entries_at = 0, end = 0;  // `end`: nothing of the table lies there or behind
   };
   std::optional<TextHead> text_head(const proto::GameThread& gt, std::uint64_t at, bool& read);
   // A row's fields. False on a fault of the read. `seen` says whether the game's table has the row, or that nothing

@@ -771,7 +771,7 @@ void FakeWorld::build_heap(const WorldOptions& options) {
   if (options.texts) {
     const std::uint64_t tables = mem.alloc(24 * 8);
     // One table: its length at +4, groups of two ids from +0x28, sixteen bytes each, and behind them an entry an id. The
-    // header's word at +0x18 and the entries are addresses; the first id of a group has a string, the second none.
+    // header's word at +0x18 is the entries' address, an entry a string's place in the table; a group's second id has none.
     const auto put = [&](std::uint32_t table, std::uint32_t first, std::u16string_view text, std::uint32_t groups = 1) {
       const std::uint64_t entries = 0x28 + 0x10 * std::uint64_t{groups}, strings = entries + 0x10 * std::uint64_t{groups};
       const std::uint64_t f = mem.alloc(strings + 0x100);
@@ -782,7 +782,7 @@ void FakeWorld::build_heap(const WorldOptions& options) {
         mem.put<std::int32_t>(f + 0x28 + g * 0x10ull, static_cast<std::int32_t>(2 * g));
         mem.put<std::int32_t>(f + 0x28 + g * 0x10ull + 4, static_cast<std::int32_t>(first + 10 * g));
         mem.put<std::int32_t>(f + 0x28 + g * 0x10ull + 8, static_cast<std::int32_t>(first + 10 * g + 1));
-        mem.put<std::uint64_t>(f + entries + g * 0x10ull, f + strings);
+        mem.put<std::uint64_t>(f + entries + g * 0x10ull, strings);
       }
       mem.put_utf16(f + strings, text);
       mem.put<std::uint64_t>(tables + 8ull * table, f);

@@ -27,9 +27,12 @@ constexpr std::uint32_t kProofCopies = 96;
 constexpr std::uint64_t kMaxTextBlock = 0x7FFF'FFFF;  // a text table is shorter, where the layout has no place for its length
 constexpr std::int64_t kMaxGroups = 1 << 20;
 
-// Whether a text table's entry may be a string's address: at an even place, from `from` on, with room for its end.
-bool a_string(std::uint64_t from, std::uint64_t end, std::uint64_t entry) noexcept {
-  return entry % 2 == 0 && entry >= from && entry < end && end - entry >= 2;
+// The address of the string that a text table's entry names, or 0 where it can name none: the entry is the string's
+// place in its table (by 127 of the game's 129 tables, all that hold a string: rounds 40 and 41), an even one, from
+// `from` on, with room for its end before `end`.
+std::uint64_t string_at(std::uint64_t table, std::uint64_t from, std::uint64_t end, std::uint64_t entry) noexcept {
+  if (entry % 2 != 0 || entry >= end - table || end - table - entry < 2 || table + entry < from) return 0;
+  return table + entry;
 }
 
 // UTF-16 to sanitised UTF-8 (R13's spirit): printable characters only, surrogate pairs joined, a lone surrogate dropped.
@@ -233,7 +236,7 @@ std::optional<ErBackend::TextHead> ErBackend::text_head(const GameThread& gt, st
   const auto entries = static_cast<std::uint64_t>(fmg->integer(b_.field(Fld::FmgOffsetsOff)).value_or(0));
   const std::uint64_t behind = form->groups_at + static_cast<std::uint64_t>(*groups) * stride;
   if (entries % 8 != 0 || entries < at + behind || entries - at > size) return std::nullopt;
-  return TextHead{*groups, at + form->groups_at, entries, at + size};
+  return TextHead{*groups, at, at + form->groups_at, entries, at + size};
 }
 
 bool ErBackend::text_lookup(const GameThread& gt, std::uint32_t table, std::uint32_t id, proto::TextEntry& out) {
@@ -281,11 +284,11 @@ bool ErBackend::text_lookup(const GameThread& gt, std::uint32_t table, std::uint
     return false;
   }
   if (*entry == 0) return true;  // no text
-  if (!a_string(head->entries_at + 8, head->end, *entry)) {
+  const std::uint64_t at = string_at(head->at, head->entries_at + 8, head->end, *entry);
+  if (at == 0) {
     fault(Group::Text);
     return false;
   }
-  const std::uint64_t at = *entry;
   // The string, copied a page at a time at most (a string near a page's end must not make a copy run past it), up to
   // its NUL, at most 512 bytes.
   const std::span<std::byte> buf = scratch_->text();
@@ -334,7 +337,7 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
   std::uint32_t read = 0;
   bool any = texts_.empty();
   // A table that is not in the form turns the text off where it is the game's own. An expansion's is left out alone, and
-  // told: package 52 met one there with a single string, which does not lie in the table.
+  // told.
   const auto miss = [&](TextProof& p, TextMiss why) {
     (void)miss_text(p.table, why);
     p.refused = !p.base;
@@ -390,7 +393,7 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
       if (miss(p, order ? TextMiss::Head : TextMiss::Order)) continue;
       return PhaseA::Failed;
     }
-    // The first of its entries that is there, among the first 64: the address of a string behind them all.
+    // The first of its entries that is there, among the first 64: the place of a string behind them all.
     if (reader_.bytes() + kProofSpare > opts_.budget.bytes || reader_.copies() + kProofCopies > opts_.budget.copies) {
       return PhaseA::Running;
     }
@@ -403,7 +406,7 @@ PhaseA ErBackend::prove_text(const GameThread& gt) {
     const std::uint64_t behind = head->entries_at + 8 * static_cast<std::uint64_t>(p.entries);
     std::uint64_t entry = 0;
     for (std::size_t i = 0; entry == 0 && i < n; ++i) std::memcpy(&entry, firsts.data() + i * 8, 8);
-    if (entry != 0 && !a_string(behind, head->end, entry)) {
+    if (entry != 0 && string_at(head->at, behind, head->end, entry) == 0) {
       if (miss(p, TextMiss::Strings)) continue;
       return PhaseA::Failed;
     }

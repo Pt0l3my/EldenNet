@@ -245,6 +245,26 @@ void ErBackend::foes_look(const GameThread& gt, const WorldAlone& world, std::sp
     search(child_room.first(have), static_cast<std::int32_t>(off));
   }
 
+  // Every near character's dead bit beside its health.
+  for (std::size_t i = 0; i < ones && !reader_.spent(); ++i) {
+    const WorldAlone::NearOne& one = world.near_ones[i];
+    if (one.handle == 0 || one.handle == ~std::uint64_t{0}) continue;
+    const Health& h = health_of(i);
+    if (h.state != 1 || h.most == 0) continue;
+    ++out.dead_health[(one.dead ? 2u : 0u) + (h.hp != 0 ? 1u : 0u)];
+    if (one.dead == (h.hp == 0) || out.odd_n >= FoesLook::kOdd) continue;
+    FoesLook::Odd& odd = out.odd[out.odd_n++];
+    odd.handle = one.handle;
+    odd.entity = one.entity;
+    odd.param = one.param;
+    odd.dead = one.dead;
+    odd.hp = h.hp;
+    odd.hp_max = h.most;
+    if (one.distance >= 0.0f) {
+      odd.dist_dm = static_cast<std::uint16_t>(std::min(one.distance * 10.0f, FoesLook::kNoDistance - 1.0f));
+    }
+  }
+
   // The text rule, the tape's own, before a hit's words leave this call: runs of text, the main player's name and
   // the account's number are zeroed in them, and the hit says which words went. The rule spares one field, as it
   // spares the tape's named ones (Engine's K81): the hit's own word, which is a near character's handle, address or
