@@ -107,3 +107,9 @@ questions still hold.
 questions. The owner's aim, that nothing yet to come is told, is already met by the events and places themselves. If
 the first line is wanted all the same, the engine would count only the lines that wait on the player's progress, and
 it would speak in two records.
+
+**The 18 titles, asked again (2026-12-23, feat/lore 093c7a6c).** Each title that somebody holds a line of on the
+first day was asked of one such character: 194 of the 315. **Every prompt holds at least one of the title's own
+lines**, the four named above among them. As a control, each prompt was searched for the lines of another title of
+the same character: found in 4 of 194. The other 121 titles were not asked: none of the twelve characters whose
+first day the script could read holds a line of them then. No model was needed.
