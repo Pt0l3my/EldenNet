@@ -302,7 +302,7 @@ json log_check(const SpaceFacts& f) {
 // waits, then one line that counts the rest, which stand in the folded section below (`passed`).
 void put_parts(json& body, json parts) {
   json checks = json::array(), passed = json::array();
-  for (const std::string_view state : {std::string_view("fail"), std::string_view("warn"), std::string_view("wait")}) {
+  for (const char* state : {"fail", "warn", "wait"}) {
     for (const json& c : parts) {
       if (c["state"] == state) checks.push_back(c);
     }
