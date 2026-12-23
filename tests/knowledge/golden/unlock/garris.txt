@@ -127,6 +127,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone
     Lucaria.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.powers.sorcery.glintstone#beginning
+    Sorcery is held to have begun with an astrologer, long ago, who caught sight of a current running behind the stars.
 known topic fact s0 text lore.powers.sorcery.teachers
     Sorceries and incantations are learned from those who teach them, for a price in runes.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
@@ -165,6 +167,9 @@ known topic rumour s0 text lore.peoples.ancients.night_folk#dragonkin
 known topic rumour s0 text lore.peoples.ancients.night_tale
     There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for
     it.
+known topic rumour s0 text lore.peoples.ancients.clay_priests
+    There was a dynasty here once, so old that little is told of it. Its priests went looking for a revelation, and walk
+    by the rivers underground still, slow and grown like clay.
 known topic rumour s0 text lore.places.gelmir.mountain
     Mount Gelmir is a burnt mountain west of the Altus Plateau, its slopes strewn with the wreck of a war.
 known topic rumour s0 text lore.places.gelmir.mountain#war

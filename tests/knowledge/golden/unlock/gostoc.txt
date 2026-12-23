@@ -34,6 +34,9 @@ known topic fact s0 text lore.customs.burial.rites#catacombs
     lie still.
 known topic fact s0 text lore.customs.burial.rites#unrest
     Since the Ring broke the dead find no rest: graves lie open, and few keep the rites.
+known topic fact s0 text lore.customs.daily.food
+    Food is what the land still gives: prawns and crabs boiled by the water, hunted meat, a turtle's neck. The poor
+    pickle birds' feet and pick them clean.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#priests
@@ -445,6 +448,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
 known topic rumour s0 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
+known topic rumour s0 text lore.things.arms.storied
+    A few arms have a tale of their own: the sword of Castle Morne, made of a whole clan's blades; the headsman's sword
+    of House Marais; one hewn from a ruin that fell out of the sky.
 known topic rumour s0 text lore.things.crafts.poison_cure
     Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
 known topic rumour s0 text lore.things.from_the_land.berries

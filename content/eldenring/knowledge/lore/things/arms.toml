@@ -1,0 +1,16 @@
+# Things: arms with a name of their own (research note: docs/authoring/lore/things/arms.md).
+schema = 1
+
+# B50: three whose tale is told and whose place is no secret.
+[[entry]]
+id      = "lore.things.arms.storied"
+audience = ["kind:warrior", "kind:crafter", "kind:soldier~rumour", "kind:noble~rumour", "kind:tarnished~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["famous sword", "legendary weapon", "legendary sword", "storied blade", "best sword", "greatest sword", "great weapon"]
+src     = ["lore-note:things.arms.storied"]
+lexicon = ["Castle", "Morne", "House", "Marais"]
+content = "base"
+drafted = "assisted"
+review  = "B50-the-wider-world"
+text    = "A few arms have a tale of their own: the sword of Castle Morne, made of a whole clan's blades; the headsman's sword of House Marais; one hewn from a ruin that fell out of the sky."

@@ -22,7 +22,7 @@ kind = "people"
 title = "The people of the night"
 themes = ["stars"]
 entries = ["lore.peoples.ancients.night_tale", "lore.peoples.ancients.night_folk"]
-see = ["place.rivers_under_the_earth", "power.two_fingers"]
+see = ["place.rivers_under_the_earth", "power.two_fingers", "people.clay_priests"]
 opens = "start"
 
 [[record]]
@@ -92,7 +92,7 @@ kind = "people"
 title = "The Land of Reeds"
 themes = ["war", "blood"]
 entries = ["lore.peoples.homelands.land_of_reeds"]
-see = ["person.okina", "people.badlands", "people.kaiden", "person.yura", "place.lands_between"]
+see = ["person.okina", "people.badlands", "people.kaiden", "person.yura", "place.lands_between", "people.eochaid"]
 opens = "start"
 
 [[record]]
@@ -101,7 +101,7 @@ kind = "people"
 title = "The badlands"
 themes = ["war"]
 entries = ["lore.peoples.homelands.badlands"]
-see = ["people.land_of_reeds", "people.numen", "place.lands_between"]
+see = ["people.land_of_reeds", "people.numen", "place.lands_between", "people.eochaid"]
 opens = "start"
 
 [[record]]
@@ -240,4 +240,22 @@ title = "The Crystalians"
 themes = ["sorcery", "danger"]
 entries = ["lore.peoples.sorcerers.crystal_folk"]
 see = ["people.sorcerers_of_the_academy", "power.glintstone_sorcery"]
+opens = "start"
+
+[[record]]
+id = "people.eochaid"
+kind = "people"
+title = "Eochaid"
+themes = ["rule"]
+entries = ["lore.peoples.homelands.eochaid"]
+see = ["people.land_of_reeds", "people.badlands", "place.lands_between"]
+opens = "start"
+
+[[record]]
+id = "people.clay_priests"
+kind = "people"
+title = "The priests of clay"
+themes = ["faith"]
+entries = ["lore.peoples.ancients.clay_priests"]
+see = ["place.rivers_under_the_earth", "people.people_of_the_night"]
 opens = "start"

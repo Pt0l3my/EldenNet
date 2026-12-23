@@ -122,6 +122,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone
     Lucaria.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.powers.sorcery.glintstone#beginning
+    Sorcery is held to have begun with an astrologer, long ago, who caught sight of a current running behind the stars.
 known topic fact s0 text lore.powers.sorcery.teachers
     Sorceries and incantations are learned from those who teach them, for a price in runes.
 known topic fact s0 text lore.powers.sorcery.teachers#scrolls
@@ -136,6 +138,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
 known topic rumour s0 text lore.beasts.horrors.creeping_hands
     About Caria Manor, and in other lonely places, great severed hands go about on their own fingers. The small ones
     come in numbers, and the largest could hold a man.
+known topic rumour s0 text lore.peoples.ancients.clay_priests
+    There was a dynasty here once, so old that little is told of it. Its priests went looking for a revelation, and walk
+    by the rivers underground still, slow and grown like clay.
 known topic rumour s0 text lore.powers.gods.outer
     There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
     them.

@@ -1,14 +1,9 @@
-# The witch met by night at the church on the grassland, a v0.5 persona (S14.1.b): original text, written from our own
-# spec and research notes (ER04 §1, §2.2, §7; Lore's note docs/authoring/lore/npcs/ranni.md), never from the game's
-# text. Its id is the roster's; every field is the stranger's: a regal, aloof witch with a gift for the Tarnished who
-# rides the horned steed, met under the name she gives at that meeting (ER04 §1, §2.2), which is her display name. An
-# unbound draft: the persona index gives her no NpcParam row yet, so nothing resolves her in game until S1 captures her
-# rows and S6 reads her block (her stage track came with S14.1.c, 2026-12-11). Only what a stranger meets at the first
-# meeting is here: who she is, what she is and what she means to do wait for the stage that shows them, as one `self`
-# segment of her knowledge file (WHY§978), and the library's lines that would point at them stay unlinked until then
-# (Lore's note). No race tag until her stage and S6's look at her row (WHY§975). Her title is the one our research holds
-# for that first meeting (ER04 §7: the display name's "Witch"; O196). What she is and whom she serves are Lore's values,
-# verbatim (O193). Read field by field on Lore's P5 sheet (O194).
+# The witch met by night at the church on the grassland (S14.1.b): original text, from our own spec and notes (ER04
+# §1, §2.2, §7; docs/authoring/lore/npcs/ranni.md), never the game's text. The fields are what a stranger meets, under
+# the name she gives at that meeting. Who she is, what she is and what she means to do wait for the stage that shows
+# them, as one `self` segment of her knowledge file (WHY§978); the library's lines that would point at them stay
+# unlinked until then. An unbound draft: no NpcParam row yet (S1, S6), and no race tag until then (WHY§975). Her title
+# is O196's; what she is and whom she serves are Lore's values, verbatim (O193). Read on sheet P5 (O194).
 id = "ranni"
 schema = 1
 drafted = "assisted"                # provenance (PL12): drafted with AI help from our own notes, then edited

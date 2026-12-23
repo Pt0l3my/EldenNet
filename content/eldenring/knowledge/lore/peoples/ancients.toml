@@ -43,3 +43,16 @@ content = "base"
 drafted = "assisted"
 review  = "B42-without-the-spoiler"
 text    = "There is an old tale of a people of the night, who angered the Greater Will and were driven from the open sky for it."
+
+# B50: what they looked for is told nowhere.
+[[entry]]
+id      = "lore.peoples.ancients.clay_priests"
+audience = ["kind:learned~rumour", "kind:sorcery~rumour", "kind:hunter~rumour", "kind:death_wise~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["men of clay", "clay priest", "clayman", "claymen", "ancient dynasty", "old dynasty", "old tale"]
+src     = ["lore-note:peoples.ancients.clay_priests"]
+content = "base"
+drafted = "assisted"
+review  = "B50-the-wider-world"
+text    = "There was a dynasty here once, so old that little is told of it. Its priests went looking for a revelation, and walk by the rivers underground still, slow and grown like clay."

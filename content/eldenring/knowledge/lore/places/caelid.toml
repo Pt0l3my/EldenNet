@@ -127,7 +127,7 @@ text    = "Redmane Castle stands at the south-east end of Caelid, beyond the Imp
   [[entry.part]]
   id      = "festival"
   audience = ["home:caelid", "home:dragonbarrow~rumour", "home:limgrave~rumour", "kind:warrior~rumour", "kind:far~rumour"]
-  topics  = ["festival", "festival of arms", "radahn festival", "champions gathered"]
+  topics  = ["festival", "festival of arms", "radahn festival", "champions gathered", "feast day"]
   lexicon = ["Radahn"]
     [[entry.part.version]]
     when    = ["true"]

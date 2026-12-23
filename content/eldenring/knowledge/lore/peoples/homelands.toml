@@ -67,6 +67,20 @@ text    = "The whole of this land, from sea to sea, is called the Lands Between.
 
   [[entry.part]]
   id      = "over_sea"
-  topics  = ["other land", "other country", "beyond the sea", "across the sea", "over the sea", "outlander"]
+  topics  = ["other land", "other country", "beyond the sea", "across the sea", "over the sea", "outlander", "cross the sea", "sail", "beyond the fog", "other countries"]
   lexicon = []
   text    = "There are other lands over the sea, and whoever comes from them is an outlander here."
+
+# B50: the realm, not the man from it.
+[[entry]]
+id      = "lore.peoples.homelands.eochaid"
+audience = ["kind:learned", "kind:crafter~rumour", "kind:warrior~rumour", "kind:noble~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["eochaid", "lost kingdom", "vanished kingdom", "other land", "other country"]
+src     = ["lore-note:peoples.homelands.eochaid"]
+lexicon = ["Eochaid"]
+content = "base"
+drafted = "assisted"
+review  = "B50-the-wider-world"
+text    = "Eochaid was a small realm that is long gone. Its swords are told of still: they left the hand, and fought by their owner's will alone."
