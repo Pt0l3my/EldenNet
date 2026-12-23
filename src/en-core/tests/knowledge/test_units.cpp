@@ -351,6 +351,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : i1  ? "I1-the-first-inside-texts"
                         : b43 ? "B43-what-the-land-gives"
                         : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
+                        : e.id == "lore.places.roundtable.company" ? "B52-the-hold-knows-its-own"
                         : b50 ? "B50-the-wider-world"
                         : b49 ? "B49-the-later-regions"
                         : b48 ? "B48-the-wide-world"
@@ -485,7 +486,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.places.liurnia.frenzy_tower",
                    "lore.places.mountaintops.snows",
                    "lore.places.mountaintops.hidden_field", "lore.places.raya_lucaria.academy",
-                   "lore.places.roundtable.hold", "lore.places.stormhill.hill",
+                   "lore.places.roundtable.hold", "lore.places.roundtable.company", "lore.places.stormhill.hill",
                    "lore.places.stormhill.tower", "lore.places.stormveil.within", "lore.places.underground.rivers",
                    "lore.places.underground.blood_palace", "lore.places.volcano_manor.house",
                    "lore.places.weeping_peninsula.headland", "lore.powers.blood.mother", "lore.powers.blood.blades",

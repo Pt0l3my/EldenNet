@@ -1,0 +1,34 @@
+# gideon_ofnir's lines of V17 that no one asked for (docs/lore/reviews/V17 on docs/lore). Our own scenario, invented data; the
+# reply is our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v17-gideon-ofnir"
+persona = "gideon_ofnir"
+overrides = "pilot-overrides"
+mock = "v17-gideon-ofnir.mock.toml"
+
+[world]
+param = 81403
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v19p_hold"
+walk = true
+meet = true
+
+[[step]]
+do = "wait"
+ms = 2000
+
+[[step]]
+do = "unasked"
+motive = "greet_player"
+
+[[step]]
+do = "expect"
+prompt_has = ["has just come near"]
+
+[[step]]
+do = "unasked"
+motive = "autonomy"

@@ -48,6 +48,8 @@ known topic fact s0 v1 lore.figures.redmane.radahn#general
 known topic fact s0 text lore.figures.redmane.radahn#horse
     It is told that Radahn, grown too huge for any horse to bear, learnt the sorcery of gravity sooner than give up the
     horse he rode.
+known topic fact s0 text lore.figures.road.sellen
+    Sellen was the most gifted sorceress the academy had in her day. It cast her out under a foul charge.
 known topic fact s0 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -294,8 +296,6 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic fact s1 text lore.figures.road.sellen
-    Sellen was the most gifted sorceress the academy had in her day. It cast her out under a foul charge.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -316,8 +316,6 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic fact s1 text lore.figures.road.sellen
-    Sellen was the most gifted sorceress the academy had in her day. It cast her out under a foul charge.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -337,8 +335,6 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic fact s1 text lore.figures.road.sellen
-    Sellen was the most gifted sorceress the academy had in her day. It cast her out under a foul charge.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic rumour s1 v1 lore.powers.moon_and_stars.stars#stilled
@@ -349,8 +345,6 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 == hugues @ after_rykard
 = as @ after_godrick
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
-+ known topic fact s1 text lore.figures.road.sellen
-    Sellen was the most gifted sorceress the academy had in her day. It cast her out under a foul charge.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 
@@ -366,8 +360,6 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic fact s1 text lore.figures.road.sellen
-    Sellen was the most gifted sorceress the academy had in her day. It cast her out under a foul charge.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -382,8 +374,6 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 == hugues @ capital_reached
 = as @ after_godrick
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
-+ known topic fact s1 text lore.figures.road.sellen
-    Sellen was the most gifted sorceress the academy had in her day. It cast her out under a foul charge.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 
@@ -399,8 +389,6 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 + known topic rumour s2 text lore.figures.redmane.radahn#fate
     The rot of his great battle took Radahn's mind, and he roamed the dunes beyond his castle until the festival that
     ended him.
-+ known topic fact s1 text lore.figures.road.sellen
-    Sellen was the most gifted sorceress the academy had in her day. It cast her out under a foul charge.
 + known topic rumour s2 v2 lore.places.caelid.redmane_castle#festival
     A festival of arms was held at Redmane Castle, where champions gathered to give Radahn a warrior's death.
 + known topic fact s0 v0 lore.powers.erdtree.tree#at_the_capital
@@ -416,8 +404,6 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 = as @ after_godrick
 - known topic fact s0 v0 lore.places.caelid.redmane_castle#festival
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
-+ known topic fact s1 text lore.figures.road.sellen
-    Sellen was the most gifted sorceress the academy had in her day. It cast her out under a foul charge.
 + known topic fact s2 v1 lore.places.caelid.redmane_castle#festival
     Fighters from every road are gathering at Redmane Castle for a festival of arms, to give Radahn his last battle.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -428,13 +414,9 @@ known topic rumour s0 text lore.powers.sorcery.cast_out
 
 == hugues @ lake_no_rune
 = as @ after_godrick
-+ known topic fact s1 text lore.figures.road.sellen
-    Sellen was the most gifted sorceress the academy had in her day. It cast her out under a foul charge.
 
 == hugues @ two_runes
 = as @ after_godrick
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
-+ known topic fact s1 text lore.figures.road.sellen
-    Sellen was the most gifted sorceress the academy had in her day. It cast her out under a foul charge.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.

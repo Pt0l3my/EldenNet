@@ -1519,7 +1519,11 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
           }
           const auto always = [&] { return std::find_if(got.begin(), got.end(), [](const Got& x) { return x.opens == nullptr; }); };
           const bool level0 = std::max(e.spoiler, part.spoiler) == 0;
-          if (!held_back && always() == got.end() && wanders_far && level0 && (place || !audience.empty())) {
+          // What only a faction or a bond holds stays among them: it is no talk of the road.
+          const bool among_them = !audience.empty() && std::all_of(audience.begin(), audience.end(), [](const Audience& a) {
+            return a.who == Audience::Who::Faction || a.who == Audience::Who::Tie;
+          });
+          if (!held_back && always() == got.end() && wanders_far && level0 && !among_them && (place || !audience.empty())) {
             offer(Certainty::Rumour, kFar, nullptr, "far");
           }
           // The always-open path gives the unit; a membership's path gives it once more only where it is surer, so a

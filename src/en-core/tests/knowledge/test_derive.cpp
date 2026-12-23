@@ -397,6 +397,24 @@ TEST_CASE("0009: one who wanders far takes the level-0 lines no other path gives
   CHECK(std::any_of(n.paths.begin(), n.paths.end(), [](const DerivedPath& p) { return p.by == "tie" && p.gate == "belongs.tie[0]"; }));
 }
 
+TEST_CASE("0009: what only a faction or a bond holds is no talk of the road, and far leaves it out") {
+  const auto rumour_of_the_bridge = [](const std::string& audience) {
+    std::string far = kWarden;
+    const std::string from = "kinds = [\"tollkeeper\"]";
+    far.replace(far.find(from), from.size(), "kinds = [\"far\"]");
+    const UnitsWorld w = units_world_with([&](std::vector<ContentFile>& files) {
+      derived(files, far);
+      swap_text(files, "knowledge/lore/things/test_bridge.toml", "audience = [\"kind:tollkeeper\"]", "audience = " + audience);
+    });
+    const std::vector<std::string> got = given(w);
+    return std::find(got.begin(), got.end(), "rumour things.test_bridge.toll_bridge#base") != got.end();
+  };
+  CHECK(rumour_of_the_bridge("[\"kind:tollkeeper\"]"));
+  CHECK_FALSE(rumour_of_the_bridge("[\"faction:roundtable\"]"));
+  CHECK_FALSE(rumour_of_the_bridge("[\"faction:roundtable\", \"tie:lore.peoples.tollfolk.wardens/keeper\"]"));
+  CHECK(rumour_of_the_bridge("[\"faction:roundtable\", \"kind:tollkeeper~rumour\"]"));  // others hold it too
+}
+
 TEST_CASE("0009: a place's own audience stands in the place rule's stead") {
   const UnitsWorld w = units_world_with([](std::vector<ContentFile>& files) {
     derived(files);

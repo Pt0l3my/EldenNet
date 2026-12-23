@@ -7,14 +7,14 @@
 @ after_morgott: 298 records, 30 locked texts open
 @ after_radahn: 295 records, 16 locked texts open
 @ after_rykard: 297 records, 15 locked texts open
-@ ashen: 315 records, 70 locked texts open
+@ ashen: 315 records, 72 locked texts open
 @ capital_reached: 297 records, 14 locked texts open
 @ erdtree_burned: 311 records, 53 locked texts open
 @ festival: 295 records, 16 locked texts open
 @ fresh: 295 records, 0 locked texts open
 @ lake_no_rune: 295 records, 0 locked texts open
 @ two_runes: 295 records, 9 locked texts open
-= 576 texts open from the start, 103 locked
+= 579 texts open from the start, 105 locked
 
 beast.astel@astel place: after_mohg, ashen, erdtree_burned
 beast.astel@astel_dark place: ashen, erdtree_burned
@@ -38,8 +38,10 @@ lore.figures.golden_lineage.godrick#lord~1 event: after_godrick, after_mohg, aft
     ashen, capital_reached, erdtree_burned, festival, two_runes
 person.godrick#fall event: after_godrick, after_mohg, after_morgott, after_radahn, after_rykard, ashen, capital_reached,
     erdtree_burned, festival, two_runes
+person.godfrey@godfrey event: ashen
 lore.figures.golden_lineage.godwyn#soul place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
     capital_reached, erdtree_burned
+person.malenia@malenia place: ashen
 person.malenia#fall event: -
 lore.figures.golden_lineage.shardbearers#godrick~1 event: after_godrick, after_mohg, after_morgott, after_radahn,
     after_rykard, ashen, capital_reached, erdtree_burned, festival, two_runes

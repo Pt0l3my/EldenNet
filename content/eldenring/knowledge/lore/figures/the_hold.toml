@@ -9,9 +9,9 @@ schema = 1
 id      = "lore.figures.the_hold.hewg"
 about   = "hewg"
 audience = ["faction:roundtable"]
-when    = ["reached('roundtable')"]
-spoiler = 1
-topics  = ["hewg", "smith", "smithing master", "who else", "people here", "others here"]
+when    = ["true"]
+spoiler = 0
+topics  = ["hewg", "smith", "smithing master"]
 see     = ["lore.places.roundtable.hold", "lore.things.crafts.smithing"]
 src     = ["lore-note:figures.the_hold.hewg"]
 lexicon = ["Hewg", "Roundtable", "Hold"]
@@ -29,9 +29,9 @@ text    = "Hewg is the Roundtable Hold's smith, one of the misbegotten. He is ro
 id      = "lore.figures.the_hold.enia"
 about   = "enia"
 audience = ["faction:roundtable"]
-when    = ["reached('roundtable')"]
-spoiler = 1
-topics  = ["enia", "finger reader", "old woman", "who else", "people here", "others here"]
+when    = ["true"]
+spoiler = 0
+topics  = ["enia", "finger reader", "old woman"]
 see     = ["lore.places.roundtable.hold", "lore.powers.fingers.two_fingers"]
 src     = ["lore-note:figures.the_hold.enia"]
 lexicon = ["Enia", "Two", "Fingers", "Great", "Rune", "Tarnished", "Roundtable", "Hold"]
@@ -44,9 +44,9 @@ text    = "Enia is the Roundtable Hold's finger reader, who speaks for the Two F
 id      = "lore.figures.the_hold.corhyn"
 about   = "corhyn"
 audience = ["faction:roundtable"]
-when    = ["reached('roundtable')"]
-spoiler = 1
-topics  = ["corhyn", "teacher of prayers", "man of the faith", "cleric", "who else", "people here", "others here"]
+when    = ["true"]
+spoiler = 0
+topics  = ["corhyn", "teacher of prayers", "man of the faith", "cleric"]
 see     = ["lore.places.roundtable.hold", "lore.powers.golden_order.order"]
 src     = ["lore-note:figures.the_hold.corhyn"]
 lexicon = ["Corhyn", "Golden", "Order", "Erdtree", "Tarnished", "Roundtable", "Hold"]
@@ -57,7 +57,7 @@ text    = "Corhyn is a man of the Golden Order, warm and patient, and a teacher 
 
   [[entry.part]]
   id      = "left"
-  when    = ["runes >= 2 && reached('roundtable') && flag('corhyn.left_hold')"]
+  when    = ["reached('roundtable') && flag('corhyn.left_hold')"]
   spoiler = 2
   topics  = ["corhyn gone", "where corhyn went"]
   text    = "Corhyn has left the Roundtable Hold."
@@ -66,9 +66,9 @@ text    = "Corhyn is a man of the Golden Order, warm and patient, and a teacher 
 id      = "lore.figures.the_hold.gideon"
 about   = "gideon_ofnir"
 audience = ["faction:roundtable"]
-when    = ["reached('roundtable')"]
-spoiler = 1
-topics  = ["gideon", "ofnir", "all-knowing", "who leads", "in charge", "who else", "people here", "others here"]
+when    = ["true"]
+spoiler = 0
+topics  = ["gideon", "ofnir", "all-knowing", "who leads", "in charge"]
 see     = ["lore.places.roundtable.hold"]
 src     = ["lore-note:figures.the_hold.gideon"]
 lexicon = ["Gideon", "Ofnir", "Roundtable", "Hold"]
@@ -88,9 +88,9 @@ text    = "Gideon Ofnir leads the Roundtable Hold. He gathers word of every corn
 id      = "lore.figures.the_hold.fia"
 about   = "fia"
 audience = ["faction:roundtable"]
-when    = ["reached('roundtable')"]
-spoiler = 1
-topics  = ["fia", "companion to the dying", "woman who holds people", "woman in black", "who else", "people here", "others here"]
+when    = ["true"]
+spoiler = 0
+topics  = ["fia", "companion to the dying", "woman who holds people", "woman in black"]
 see     = ["lore.places.roundtable.hold"]
 src     = ["lore-note:figures.the_hold.fia"]
 lexicon = ["Fia", "Tarnished", "Roundtable", "Hold"]
@@ -101,7 +101,7 @@ text    = "Fia is a companion to the dying, known for holding a weary Tarnished 
 
   [[entry.part]]
   id      = "left"
-  when    = ["runes >= 2 && reached('roundtable') && flag('fia.left_hold')"]
+  when    = ["reached('roundtable') && flag('fia.left_hold')"]
   spoiler = 2
   topics  = ["fia gone", "where fia went"]
   text    = "Fia has gone from the Roundtable Hold."
@@ -110,8 +110,8 @@ text    = "Fia is a companion to the dying, known for holding a weary Tarnished 
 id      = "lore.figures.the_hold.d"
 about   = "d"
 audience = ["faction:roundtable"]
-when    = ["reached('roundtable')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["d", "hunter of the dead", "man in gold and silver"]
 see     = ["lore.places.roundtable.hold", "lore.powers.golden_order.order"]
 src     = ["lore-note:figures.the_hold.d"]
@@ -123,7 +123,7 @@ text    = "D is the name of the man in gold and silver armour: a strict and earn
 
   [[entry.part]]
   id      = "killed"
-  when    = ["runes >= 2 && reached('roundtable') && flag('fia.left_hold')"]
+  when    = ["reached('roundtable') && flag('fia.left_hold')"]
   spoiler = 2
   topics  = ["murder", "killed here", "died here", "found dead"]
   text    = "D has been found dead in the Roundtable Hold, where no blood may be shed."
@@ -132,8 +132,8 @@ text    = "D is the name of the man in gold and silver armour: a strict and earn
 id      = "lore.figures.the_hold.rogier"
 about   = "rogier"
 audience = ["faction:roundtable"]
-when    = ["reached('roundtable')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["rogier", "sorcerer here", "sorcerer in the hall"]
 see     = ["lore.places.roundtable.hold"]
 src     = ["lore-note:figures.the_hold.rogier"]
@@ -154,8 +154,8 @@ text    = "Rogier is a sorcerer among the Tarnished, good company and curious ab
 id      = "lore.figures.the_hold.nepheli"
 about   = "nepheli_loux"
 audience = ["faction:roundtable"]
-when    = ["reached('roundtable')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["nepheli", "loux", "with the axes", "with two axes"]
 see     = ["lore.places.roundtable.hold"]
 src     = ["lore-note:figures.the_hold.nepheli"]
@@ -167,15 +167,13 @@ text    = "Nepheli Loux is a Tarnished warrior with a pair of axes, steady and s
 
   [[entry.part]]
   id      = "ward"
-  when    = ["runes >= 1"]
-  spoiler = 1
   topics  = ["nepheli's father", "gideon's daughter", "your daughter"]
   text    = "Gideon Ofnir took Nepheli Loux in as his daughter."
   inside  = "You took Nepheli Loux in as your daughter."
 
   [[entry.part]]
   id      = "heartsick"
-  when    = ["runes >= 2 && reached('roundtable') && flag('nepheli.heartsick') && !flag('nepheli.restored')"]
+  when    = ["reached('roundtable') && flag('nepheli.heartsick') && !flag('nepheli.restored')"]
   spoiler = 2
   topics  = ["what ails nepheli", "nepheli sad"]
   text    = "Nepheli Loux has lost all heart since she came back to the Roundtable Hold."
@@ -191,8 +189,8 @@ text    = "Nepheli Loux is a Tarnished warrior with a pair of axes, steady and s
 id      = "lore.figures.the_hold.diallos"
 about   = "diallos"
 audience = ["faction:roundtable"]
-when    = ["reached('roundtable')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["diallos", "young knight", "hoslow"]
 see     = ["lore.places.roundtable.hold", "lore.peoples.nobles.hoslow"]
 src     = ["lore-note:figures.the_hold.diallos"]
@@ -204,7 +202,7 @@ text    = "Diallos is a young knight of House Hoslow, earnest and unsure of hims
 
   [[entry.part]]
   id      = "left"
-  when    = ["runes >= 2 && reached('roundtable') && flag('diallos.joined')"]
+  when    = ["reached('roundtable') && flag('diallos.joined')"]
   spoiler = 2
   topics  = ["diallos gone", "where diallos went"]
   text    = "Diallos has left the Roundtable Hold."
@@ -239,8 +237,8 @@ review  = "B29-the-people-beside-them"
 id      = "lore.figures.the_hold.twin_maidens"
 about   = "twin_maidens"
 audience = ["faction:roundtable"]
-when    = ["reached('roundtable')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["twin maidens", "two old women", "shopkeepers", "shop", "husks"]
 see     = ["lore.places.roundtable.hold"]
 src     = ["lore-note:figures.the_hold.twin_maidens"]
@@ -254,8 +252,8 @@ text    = "The Twin Maidens keep the Roundtable Hold's stores and sell from them
 id      = "lore.figures.the_hold.ensha"
 about   = "ensha"
 audience = ["faction:roundtable"]
-when    = ["reached('roundtable')"]
-spoiler = 1
+when    = ["true"]
+spoiler = 0
 topics  = ["ensha", "bone armour", "armour of bone", "silent guard", "silent man"]
 see     = ["lore.places.roundtable.hold"]
 src     = ["lore-note:figures.the_hold.ensha"]
@@ -267,7 +265,7 @@ text    = "Ensha is Gideon Ofnir's man, in armour of bone and gold, and has neve
 
   [[entry.part]]
   id      = "gone"
-  when    = ["runes >= 2 && reached('roundtable') && flag('gideon.ambush_done')"]
+  when    = ["reached('roundtable') && flag('gideon.ambush_done')"]
   spoiler = 2
   topics  = ["ensha gone", "where ensha went"]
   text    = "Ensha is gone from the Roundtable Hold."

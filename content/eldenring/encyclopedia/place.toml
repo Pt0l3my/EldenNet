@@ -551,7 +551,7 @@ kind = "place"
 title = "The Roundtable Hold"
 themes = ["grace", "trade"]
 regions = ["roundtable"]
-entries = ["lore.places.roundtable.hold"]
+entries = ["lore.places.roundtable.hold", "lore.places.roundtable.company"]
 see = [
   "person.diallos", "person.nepheli_loux", "person.hewg", "person.enia", "person.corhyn", "person.gideon_ofnir",
   "person.fia", "person.d", "person.rogier", "person.roderika", "person.twin_maidens", "person.ensha",

@@ -1,0 +1,85 @@
+# V14: what a character has just seen (docs/lore/reviews/V14 on docs/lore): asked about it, asked about something else,
+# and a claim about it that is not so. Each at a first meeting, twice on every server.
+#   eldennet-engine eval --set tests/v14/v14.toml --jobpack <folder>
+schema = 1
+name = "v14"
+
+[[run]]
+pack = "v14-what-they-have-just-seen"
+code = "ds"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-kale.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v14-what-they-have-just-seen"
+code = "ds"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-yura.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v14-what-they-have-just-seen"
+code = "ds"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-nepheli-loux.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v14-what-they-have-just-seen"
+code = "ds"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-rogier.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v14-what-they-have-just-seen"
+code = "ds"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-patches.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v14-what-they-have-just-seen"
+code = "ds"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-irina.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v14-what-they-have-just-seen"
+code = "ds"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-thops.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v14-what-they-have-just-seen"
+code = "ds"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-rya.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v14-what-they-have-just-seen"
+code = "ds"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-kenneth-haight.toml"
+arms = ["positive"]
+repeat = 2
+
+[[run]]
+pack = "v14-what-they-have-just-seen"
+code = "ds"
+kind = "test_question"
+scenario = "../scenarios/talk/v14-d.toml"
+arms = ["positive"]
+repeat = 2
