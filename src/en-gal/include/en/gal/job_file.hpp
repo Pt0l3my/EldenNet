@@ -8,8 +8,10 @@
 // anything else: no address, no pattern, no path, no write, no call, no rule of safety. A file with any problem is
 // refused whole, before the game is started; each problem says its line and its rule, and quotes no value. It asks for
 // less than the program's limits, never for more. Pure and portable; it allocates, so never on the frame's path.
+#include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -111,6 +113,14 @@ struct JobFile {
   std::vector<std::uint32_t> names;  // [seek] names: entries of the text's store searched for names, in their order
   std::vector<std::uint32_t> ranges;  // [seek] ranges: entries of it whose groups' first and last ids are told
   std::vector<std::uint32_t> sheets;  // [seek] sheets: param tables, by number in the game's list, searched for texts' numbers
+  // [seek.items]: the text's entries that hold the items' names, by proto::ItemKind, for the walker; what is worn and,
+  // where the file gives its place, the sheet's list of goods are looked up in them and by EldenNet's reader. It needs
+  // the owner's word: both come from the character's sheet.
+  struct Items {
+    std::array<std::vector<std::uint32_t>, proto::kItemKinds> tables;
+    GoodsList list;  // len 0: none
+  };
+  std::optional<Items> items;
   std::vector<Object> small_numbers;  // [seek] small, in the file's order (`small` is a word of the Windows headers)
   // [seek] fields: fields of the contract that EldenNet's own reader reads through the build's table, by their labels
   // ("save_data.boss_fight", "boss_bar.name_id[0]"; layout_look.hpp). One the table does not place is "not gathered".

@@ -264,15 +264,19 @@ StoreProofs ErBackend::stores_proof(const GameThread& gt, const StoreProofs& bef
 }
 
 StoreName ErBackend::name_of(const GameThread& gt, std::int32_t number, bool place) {
+  const auto& fmg = d_.layout().fmg();
+  return name_in(gt, !fmg ? nullptr : place ? &fmg->place_names : &fmg->npc_names, number);
+}
+
+StoreName ErBackend::name_in(const GameThread& gt, const std::vector<std::uint32_t>* tables, std::int32_t number) {
   StoreName n;
   n.number = number;
   if (number <= 0) {
     n.state = StoreName::kNoNumber;
     return n;
   }
-  const auto& fmg = d_.layout().fmg();
-  if (!fmg || !book_.live(Group::Text)) return n;
-  for (const std::uint32_t t : place ? fmg->place_names : fmg->npc_names) {
+  if (tables == nullptr || !book_.live(Group::Text)) return n;
+  for (const std::uint32_t t : *tables) {
     proto::TextEntry e;
     if (!text_lookup(gt, t, static_cast<std::uint32_t>(number), e)) return n;  // a later tick's
     if (!e.text) continue;
@@ -295,6 +299,78 @@ StoreName ErBackend::number_name(const GameThread& gt, std::int32_t number) {
   tick_.fill(kUnread);
   read_statics(gt);
   return name_of(gt, number);
+}
+
+StoreName ErBackend::item_name(const GameThread& gt, proto::ItemKind kind, std::uint32_t number) {
+  if (inert_) return {};
+  const auto& fmg = d_.layout().fmg();
+  const auto* const tables = fmg ? &fmg->item_names[static_cast<std::size_t>(kind)] : nullptr;
+  if (tables == nullptr || tables->empty()) {
+    StoreName n;
+    n.number = static_cast<std::int32_t>(number);
+    n.state = StoreName::kNoField;
+    return n;
+  }
+  reader_.begin_tick();
+  book_.begin_tick();
+  tick_.fill(kUnread);
+  read_statics(gt);
+  return name_in(gt, tables, static_cast<std::int32_t>(proto::item_name_id(kind, number)));
+}
+
+GearSeen ErBackend::gear_look(const GameThread& gt) {
+  GearSeen seen;
+  const auto& places = d_.layout().gear();
+  if (inert_ || !places || !book_.live(Group::Player)) return seen;
+  reader_.begin_tick();
+  book_.begin_tick();
+  tick_.fill(kUnread);
+  read_statics(gt);
+  // (The sheet holds a whole default character at the title: a player in the world comes first.)
+  const auto chars = item_object(gt, Group::World, Item::Characters);
+  if (!chars || chars->ptr(b_.field(Fld::MainPlayer)).value_or(0) == 0) return seen;
+  const auto save = item_object(gt, Group::Player, Item::SaveData);
+  const std::uint64_t at = save ? save->ptr(b_.field(Fld::SavePlayerData)).value_or(0) : 0;
+  const auto sheet = at != 0 ? object(gt, Group::Player, Cls::PlayerData, at, kPlayerData) : std::nullopt;
+  if (!sheet) return seen;
+  seen.sheet = at;
+  const auto put = [&](const std::vector<std::uint32_t>& list, proto::ItemKind kind, std::optional<std::size_t> held) {
+    for (std::size_t i = 0; i < list.size() && seen.n < seen.ones.size(); ++i) {
+      seen.ones[seen.n++] = {static_cast<std::uint8_t>(list[i]), kind, held == i, gear_at(*sheet, list[i])};
+    }
+  };
+  put(places->left, proto::ItemKind::Weapon, slot_in_use(*sheet, places->left.size(), Fld::LeftSlot));
+  put(places->right, proto::ItemKind::Weapon, slot_in_use(*sheet, places->right.size(), Fld::RightSlot));
+  put(places->ammo, proto::ItemKind::Weapon, std::nullopt);
+  put(places->armour, proto::ItemKind::Armour, std::nullopt);
+  put(places->talismans, proto::ItemKind::Talisman, std::nullopt);
+  return seen;
+}
+
+bool ErBackend::goods_look(const GameThread& gt, std::uint64_t sheet, const GoodsList& list, std::vector<GoodsSeen>& out) {
+  out.clear();
+  if (inert_ || sheet == 0 || list.step < 8 || list.len == 0 || list.len > GoodsList::kMost) return false;
+  reader_.begin_tick();
+  // Whole entries, a page's worth a copy at the most.
+  std::array<std::byte, 0x1000> room{};
+  const std::uint32_t each = std::min<std::uint32_t>(static_cast<std::uint32_t>(room.size()) / list.step, list.len);
+  for (std::uint32_t done = 0; done < list.len;) {
+    const std::uint32_t n = std::min(each, list.len - done);
+    const std::span<std::byte> bytes = std::span(room).first(std::size_t{n} * list.step);
+    if (n == 0 || !reader_.copy_into(gt, Group::Player, sheet + list.off + std::uint64_t{done} * list.step, bytes)) {
+      out.clear();
+      return false;  // (a refused copy is no fault of the player's group: play does not read this list)
+    }
+    for (std::uint32_t i = 0; i < n; ++i) {
+      std::uint32_t word = 0, count = 0;
+      std::memcpy(&word, bytes.data() + std::size_t{i} * list.step, 4);
+      std::memcpy(&count, bytes.data() + std::size_t{i} * list.step + 4, 4);
+      if (word == 0 || word == 0xFFFF'FFFFu) continue;
+      out.push_back({done + i, word >> 28, word & 0x0FFF'FFFFu, count});
+    }
+    done += n;
+  }
+  return true;
 }
 
 PlaceSeen ErBackend::place_look(const GameThread& gt) {

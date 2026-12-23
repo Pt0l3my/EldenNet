@@ -410,6 +410,81 @@ TEST_CASE("stores: the reader proves the two stores alone, and finds a name by i
   CHECK(r.backend->kind_name(r.gt, 4300).state == StoreName::kNoRow);
 }
 
+TEST_CASE("items: a name by kind and number, a weapon's level no part of it, and the leads never in the way") {
+  Rig r;
+  CHECK(proved(r).text.state == StoreProofs::kPassed);
+  using K = en::proto::ItemKind;
+  CHECK(r.backend->item_name(r.gt, K::Goods, 300) == StoreName{StoreName::kFound, 300, 2, 11});
+  CHECK(r.backend->item_name(r.gt, K::Goods, 310) == StoreName{StoreName::kFound, 310, 3, 10});  // the second table's
+  CHECK(r.backend->item_name(r.gt, K::Goods, 311).state == StoreName::kNoText);                  // in a group, no string
+  CHECK(r.backend->item_name(r.gt, K::Goods, 1001000).state == StoreName::kNoText);              // a weapon's number
+  CHECK(r.backend->item_name(r.gt, K::Weapon, 1001000) == StoreName{StoreName::kFound, 1001000, 4, 3});
+  CHECK(r.backend->item_name(r.gt, K::Weapon, 1001025) == StoreName{StoreName::kFound, 1001000, 4, 3});
+  CHECK(r.backend->item_name(r.gt, K::Armour, 300).state == StoreName::kNoField);  // the layout names no such tables
+  CHECK(r.backend->item_name(r.gt, K::Goods, 0).state == StoreName::kNoNumber);
+  // An item's table that is not in the form is left out alone: the characters' names go on.
+  Rig odd;
+  const std::uint64_t tables = odd.w.mem.get<std::uint64_t>(odd.w.text_list + 0x8);
+  odd.w.mem.put<std::uint32_t>(odd.w.mem.get<std::uint64_t>(tables + 8 * 3) + 0xC, 0x7FFF'FFFF);
+  CHECK(proved(odd).text == StoreProofs::One{StoreProofs::kPassed, static_cast<std::uint8_t>(TextMiss::Head), 3});
+  CHECK(odd.backend->number_name(odd.gt, 7001).state == StoreName::kFound);
+  CHECK(odd.backend->item_name(odd.gt, K::Goods, 300).state == StoreName::kFound);
+  CHECK(odd.backend->item_name(odd.gt, K::Goods, 310).state == StoreName::kNoText);
+}
+
+TEST_CASE("gear: six places by the layout's own, the weapon in hand by the slot in use, and a job's look at all of them") {
+  Rig r({{"len = 6, stride = 4, group = \"player\" }",
+          "len = 10, stride = 4, group = \"player\" }\nleft_slot = { off = 0x70, ty = \"u32\", group = \"player\" }\n"
+          "right_slot = { off = 0x74, ty = \"u32\", group = \"player\" }"},
+         {"right = [0]\nleft = [1]\narmour = [2, 3, 4, 5]",
+          "left = [0, 2]\nright = [1, 3]\nammo = [8]\narmour = [4, 5, 6, 7]\ntalismans = [9]\nbare = [77, 5700]"}});
+  FakeWorld& w = r.w;
+  const std::uint64_t save = w.mem.get<std::uint64_t>(w.at("st_save_data"));
+  const std::uint64_t sheet = w.mem.get<std::uint64_t>(save + 0x20);
+  for (std::uint32_t i = 0; i < 10; ++i) w.mem.put<std::uint32_t>(sheet + 0x48 + 4 * i, 5000 + 100 * i);
+  w.mem.put<std::uint32_t>(sheet + 0x48 + 4 * 6, 0xFFFF'FFFF);  // nothing on the arms
+  w.mem.put<std::uint32_t>(sheet + 0x70, 1);
+  w.mem.put<std::uint32_t>(sheet + 0x74, 0);
+  auto s = std::make_unique<en::proto::WorldSnapshot>();
+  REQUIRE(r.backend->snapshot(r.gt, *s).has_value());
+  REQUIRE(s->player.has_value());
+  CHECK(s->player->gear == en::proto::Gear{5100, 5200, 5400, 5500, 0, 0});  // (the legs' number is that of bare legs)
+  const GearSeen seen = r.backend->gear_look(r.gt);
+  CHECK(seen.sheet == sheet);
+  REQUIRE(seen.n == 10);
+  using K = en::proto::ItemKind;
+  const auto is = [&](std::size_t i, std::uint8_t place, K kind, bool held, std::uint32_t number) {
+    const GearSeen::One& one = seen.ones[i];
+    return one.place == place && one.kind == kind && one.held == held && one.number == number;
+  };
+  CHECK((is(0, 0, K::Weapon, false, 5000) && is(1, 2, K::Weapon, true, 5200)));
+  CHECK((is(2, 1, K::Weapon, true, 5100) && is(3, 3, K::Weapon, false, 5300)));
+  CHECK((is(4, 8, K::Weapon, false, 5800) && is(5, 4, K::Armour, false, 5400) && is(7, 6, K::Armour, false, 0)));
+  CHECK((is(8, 7, K::Armour, false, 5700) && is(9, 9, K::Talisman, false, 5900)));  // the look tells a bare place's too
+  // A slot past the hand's own names no weapon; and the job's list of goods, its empty entries left out.
+  w.mem.put<std::uint32_t>(sheet + 0x70, 3);
+  REQUIRE(r.backend->snapshot(r.gt, *s).has_value());
+  CHECK(s->player->gear.left_weapon == 0);
+  CHECK(s->player->gear.right_weapon == 5100);
+  const std::uint64_t held = w.mem.alloc(0x100);
+  w.mem.put<std::uint32_t>(held + 0x10, 0x4000'012C);
+  w.mem.put<std::uint32_t>(held + 0x14, 7);
+  w.mem.put<std::uint32_t>(held + 0x40, 0xFFFF'FFFF);
+  w.mem.put<std::uint32_t>(held + 0x58, 0x1000'0005);
+  w.mem.put<std::uint32_t>(held + 0x5C, 1);
+  std::vector<GoodsSeen> goods;
+  CHECK(r.backend->goods_look(r.gt, held, {0x10, 24, 5}, goods));
+  CHECK(goods == std::vector<GoodsSeen>{{0, 4, 300, 7}, {3, 1, 5, 1}});
+  CHECK_FALSE(r.backend->goods_look(r.gt, 0, {0x10, 24, 5}, goods));
+  CHECK(goods.empty());
+  // A layout that does not say which place is which gives no gear, and never a wrong one.
+  Rig none({{"[gear]\nright = [0]\nleft = [1]\narmour = [2, 3, 4, 5]\n", ""}});
+  REQUIRE(none.backend->snapshot(none.gt, *s).has_value());
+  REQUIRE(s->player.has_value());
+  CHECK(s->player->gear == en::proto::Gear{});
+  CHECK(none.backend->gear_look(none.gt).n == 0);
+}
+
 TEST_CASE("stores: a store that is not as the layout says is refused with its reason, and the other goes on") {
   {
     Rig r;
@@ -484,6 +559,43 @@ TEST_CASE("stores watch: names wait for the proofs, are answered once each, and 
                                               2, 4000, 4, 7002, 0, 0, 2});
   for (std::uint32_t i = 0; i < lodestar::StoresWatch::kMaxNames; ++i) w.want_kind(10'000 + i);
   CHECK(w.found().names_more == 3);
+}
+
+TEST_CASE("stores watch: the gear at each press and change, the goods at each press, and their names once each") {
+  lodestar::StoresWatch w;
+  using K = en::proto::ItemKind;
+  GearSeen gear;
+  w.gear(0, gear);  // no sheet: nothing is kept
+  gear.sheet = 0x1000;
+  gear.ones[0] = {1, K::Weapon, true, 1001003};
+  gear.ones[1] = {12, K::Armour, false, 0};
+  gear.n = 2;
+  w.gear(0, gear);
+  w.gear(0, gear);
+  gear.ones[0].number = 1001004;  // another level: a change, and the same name
+  w.gear(0, gear);
+  w.gear(1, gear);
+  const std::vector<GoodsSeen> goods{{0, 4, 300, 7}, {3, 1, 5, 1}};
+  w.goods(0, goods);
+  w.goods(0, goods);
+  w.goods(1, goods);
+  w.ticked(1, {{StoreProofs::kPassed, 0, 0}, {StoreProofs::kLater, 0, 0}});
+  auto next = w.next();
+  REQUIRE(next.has_value());
+  CHECK((next->item && next->kind == 1 && next->number == 1001000));
+  w.answer(next->row, {StoreName::kFound, 1001000, 4, 3});
+  next = w.next();
+  REQUIRE(next.has_value());
+  CHECK((next->item && next->kind == 0 && next->number == 300));
+  w.answer(next->row, {StoreName::kFound, 300, 2, 11});
+  CHECK_FALSE(w.next().has_value());
+  const lodestar::StoresFound f = w.found();
+  CHECK(f.names == std::vector<std::uint32_t>{3, 1, 5, 1001000, 4, 3, 1, 3, 0, 5, 300, 2, 11, 1});
+  CHECK(f.gear == std::vector<std::uint32_t>{0, 1, 1, 1, 1001003, 0, 12, 2, 0, 0,  //
+                                             0, 1, 1, 1, 1001004, 0, 12, 2, 0, 0,  //
+                                             1, 1, 1, 1, 1001004, 1, 12, 2, 0, 0});
+  CHECK(f.goods == std::vector<std::uint32_t>{0, 0, 4, 300, 7, 0, 3, 1, 5, 1, 1, 0, 4, 300, 7, 1, 3, 1, 5, 1});
+  CHECK((f.gear_looks == 4 && f.goods_looks == 3 && f.items_more == 0));
 }
 
 TEST_CASE("place look: a round's own look tells the place, or why there is none, and its name's length alone") {

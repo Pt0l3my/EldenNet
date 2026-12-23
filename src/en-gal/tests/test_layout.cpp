@@ -508,6 +508,27 @@ TEST_CASE("the task, the provenance and the self-test ids keep to their forms") 
     CHECK(has_error(refusal(changed("indexing = \"loaded\"", std::string("indexing = \"") + other + "\"")),
                     "layout.toml: fmg.indexing", "must be loaded"));
   }
+  // The items' tables (K465): a list a kind, each a lead where the layout says so.
+  const std::string places = "place_names = [41]\n";
+  {
+    const std::string goods = places + "goods_names = [50, 51]\nash_names = [52]\n";
+    const auto layout = load_layout(gated(), changed(places, goods), kNeeds, LayoutMode::Release);
+    REQUIRE(layout.has_value());
+    CHECK(layout->fmg()->item_names[0] == std::vector<std::uint32_t>{50, 51});
+    CHECK(layout->fmg()->item_names[1].empty());
+    CHECK(layout->fmg()->item_names[4] == std::vector<std::uint32_t>{52});
+    CHECK_FALSE(layout->has_leads());
+    const std::string lead = changed(places, goods + "leads = [\"ash_names\"]\n");
+    CHECK(has_error(refusal(lead), "layout.toml: fmg.ash_names", "is a lead, which a release build refuses"));
+    const auto dev = load_layout(gated(), lead, kNeeds, LayoutMode::Dev);
+    REQUIRE(dev.has_value());
+    CHECK(dev->fmg()->item_leads == std::array<bool, 5>{false, false, false, false, true});
+    CHECK(dev->has_leads());
+    CHECK(has_error(refusal(changed(places, goods + "leads = [\"weapon_names\"]\n")), "layout.toml: fmg.leads[0]",
+                    "names no list of items' names that is here"));
+    CHECK(has_error(refusal(changed(places, places + "goods_names = [1, 2, 3, 4, 5, 6, 7, 8, 9]\n")),
+                    "layout.toml: fmg.goods_names", "has more than 8 tables"));
+  }
   const std::string way = "hops = [0x0]\ngroups_at = 0x28\n";
   CHECK(has_error(refusal(changed(way, "groups_at = 0x28\n")), "layout.toml: fmg.hops", "is missing"));
   CHECK(has_error(refusal(changed(way, "hops = [0]\n")), "layout.toml: fmg.groups_at", "is missing"));

@@ -12,6 +12,7 @@
 // groups need present with its type, each enum table total over the range of the fields that use it and naming only
 // the snapshot enum's values, and, in a release build, no entry still a `lead`. Nothing here knows the game: what the
 // groups need comes from the caller (LayoutNeeds), and the numbers from the derivation round (O89).
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -184,7 +185,21 @@ struct FmgLayout {
   std::uint32_t group_stride = 0;
   std::vector<std::uint32_t> npc_names;    // the tables of NPC names, in the order they are searched (ARCH §6.9)
   std::vector<std::uint32_t> place_names;  // the tables of place names, likewise
+  // The tables of the items' names, by proto::ItemKind, likewise (K465); a kind the layout does not name has none. A
+  // kind among `leads` is one: a release build refuses it. None of them can turn the text off: a table that is not in
+  // the form is left out alone.
+  std::array<std::vector<std::uint32_t>, proto::kItemKinds> item_names;
+  std::array<bool, proto::kItemKinds> item_leads{};
   LayoutStatus status = LayoutStatus::Lead;
+};
+
+// Which of the places of the player's sheet's gear (class.player_data's array) is what (K351, 5): each hand's slots in
+// their order, of which left_slot and right_slot say the one in use; the arrows and bolts; the head, the chest, the arms
+// and the legs; and the talismans. A layout without it gives no gear. `bare`: the numbers that the game keeps where
+// nothing is held or worn (a fist, a bare head and so on): items to the game, and nothing to EldenNet.
+struct GearPlaces {
+  std::vector<std::uint32_t> left, right, ammo, armour, talismans;
+  std::vector<std::uint32_t> bare;
 };
 
 // The way to the game's param tables (package 50; Engine's K351), all of it the build's: a list that stands in the store
@@ -335,6 +350,7 @@ class Layout {
   [[nodiscard]] const std::vector<EnumTable>& enums() const noexcept { return enums_; }
   [[nodiscard]] const std::vector<ParamLayout>& params() const noexcept { return params_; }
   [[nodiscard]] const std::optional<FmgLayout>& fmg() const noexcept { return fmg_; }
+  [[nodiscard]] const std::optional<GearPlaces>& gear() const noexcept { return gear_; }
   [[nodiscard]] const std::optional<ParamList>& param_list() const noexcept { return param_list_; }
   [[nodiscard]] const std::optional<PlaceRowsLayout>& place_rows() const noexcept { return place_rows_; }
   [[nodiscard]] const std::optional<DlrfLayout>& dlrf() const noexcept { return dlrf_; }
@@ -385,6 +401,7 @@ class Layout {
   std::vector<BitsTable> bits_;
   std::vector<ParamLayout> params_;
   std::optional<FmgLayout> fmg_;
+  std::optional<GearPlaces> gear_;
   std::optional<ParamList> param_list_;
   std::optional<PlaceRowsLayout> place_rows_;
   std::optional<DlrfLayout> dlrf_;

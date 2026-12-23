@@ -66,6 +66,51 @@ TEST_CASE("names: a row's name id, then its text, each asked once") {
   CHECK(r.names.of_id(0).empty());
 }
 
+TEST_CASE("item names: by kind and number, each asked once, table by table; a weapon's level is no part of it") {
+  ItemNames names;
+  Game game;
+  Mono t = 1000;
+  NameTables tables;
+  tables.items[0] = {40, 41};
+  tables.items[1] = {50};
+  names.set_tables(tables);
+  using K = proto::ItemKind;
+  CHECK(names.readable(K::Goods));
+  CHECK_FALSE(names.readable(K::Ash));
+  game.texts = {{40, 300, "Tin Whistle"}, {41, 310, "Bent Spoon"}, {50, 300, "Oar"}, {50, 1001000, "Long Oar"},
+                {40, 320, "<b>Odd</b>"}};
+  const auto step = [&](int n) {
+    for (int i = 0; i < n; ++i) {
+      const proto::WorldSnapshot s = game.next;
+      game.next = proto::WorldSnapshot{};
+      std::vector<proto::GameCommand> out;
+      names.step(s, t, out);
+      game.take(out);
+      t += 100;
+    }
+  };
+  for (const std::uint32_t goods : {300u, 310u, 320u, 330u, 300u, 0u}) names.want(K::Goods, goods);
+  names.want(K::Weapon, 300);
+  names.want(K::Weapon, 1001012);
+  names.want(K::Weapon, 1001000);
+  names.want(K::Ash, 300);
+  CHECK(names.of(K::Goods, 300).empty());
+  step(8);
+  CHECK(names.of(K::Goods, 300) == "Tin Whistle");
+  CHECK(names.of(K::Weapon, 300) == "Oar");  // one number, two kinds
+  CHECK(names.of(K::Goods, 310) == "Bent Spoon");
+  CHECK(names.of(K::Goods, 320).empty());  // the game's own markup is no name to say
+  CHECK(names.of(K::Goods, 330).empty());
+  CHECK(names.of(K::Weapon, 1001012) == "Long Oar");
+  CHECK(names.of(K::Weapon, 1001000) == "Long Oar");
+  CHECK(names.of(K::Ash, 300).empty());
+  CHECK(game.asked_texts == 9);  // 300 once; 310, 320 and 330 in both; the two weapons once each
+  step(200);
+  CHECK(game.asked_texts == 9);
+  names.set_tables(NameTables{});
+  CHECK(names.of(K::Goods, 300).empty());
+}
+
 TEST_CASE("names: no answer is asked for again, three times in all, and a row with no name keeps none") {
   Rig r;
   r.game.off = true;

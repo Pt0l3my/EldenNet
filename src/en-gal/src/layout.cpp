@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
+#include <functional>
 #include <limits>
 
 #include "en/gal/roles.hpp"
@@ -168,7 +169,7 @@ const ItemEntry* Layout::find_item(std::uint32_t id) const noexcept {
 bool Layout::has_leads() const noexcept {
   const auto lead = [](LayoutStatus s) { return s == LayoutStatus::Lead; };
   if (task_ && lead(task_->status)) return true;
-  if (fmg_ && lead(fmg_->status)) return true;
+  if (fmg_ && (lead(fmg_->status) || std::ranges::any_of(fmg_->item_leads, std::identity{}))) return true;
   if (param_list_ && lead(param_list_->status)) return true;
   if (dlrf_ && lead(dlrf_->status)) return true;
   // A field's own status counts where it states one: a lead field in a confirmed class is a lead all the same.
@@ -593,6 +594,31 @@ std::vector<std::uint32_t> read_ids(Table& t, std::string_view key, Errors& erro
             toml_read::integer_of(*ids->get(i), toml_read::indexed(t.where(key), i), errors, 0, 0xFFFFFFFFLL)) {
       out.push_back(static_cast<std::uint32_t>(*id));
     }
+  }
+  return out;
+}
+
+// The key in [fmg] of the tables of a kind of item's names, by proto::ItemKind.
+constexpr std::array<std::string_view, proto::kItemKinds> kItemNames{"goods_names", "weapon_names", "armour_names",
+                                                                     "talisman_names", "ash_names"};
+
+// Places of the gear, each below the array's length and none named twice.
+std::vector<std::uint32_t> read_places(Table& t, std::string_view key, bool required, std::size_t most,
+                                       std::vector<std::uint32_t>& taken, Errors& errors) {
+  std::vector<std::uint32_t> out;
+  const toml::array* const list = t.array(key, required);
+  if (list == nullptr) return out;
+  if (list->empty() || list->size() > most) {
+    errors.add(t.where(key), "must be 1 to " + std::to_string(most) + " places");
+    return out;
+  }
+  for (std::size_t i = 0; i < list->size(); ++i) {
+    const std::string where = toml_read::indexed(t.where(key), i);
+    const auto at = toml_read::integer_of(*list->get(i), where, errors, 0, 63);
+    if (!at) continue;
+    if (std::ranges::find(taken, static_cast<std::uint32_t>(*at)) != taken.end()) errors.add(where, "is named twice");
+    taken.push_back(static_cast<std::uint32_t>(*at));
+    out.push_back(static_cast<std::uint32_t>(*at));
   }
   return out;
 }
@@ -1132,9 +1158,45 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     out.place_names = read_ids(f, "place_names", errors);
     if (out.npc_names.size() > 8) errors.add(f.where("npc_names"), "has more than 8 tables");
     if (out.place_names.size() > 8) errors.add(f.where("place_names"), "has more than 8 tables");
+    for (std::size_t k = 0; k < kItemNames.size(); ++k) {
+      out.item_names[k] = read_ids(f, kItemNames[k], errors);
+      if (out.item_names[k].size() > 8) errors.add(f.where(kItemNames[k]), "has more than 8 tables");
+    }
+    if (const toml::array* leads = f.array("leads", false)) {
+      const auto named = toml_read::strings_of(*leads, f.where("leads"), errors, kItemNames.size(), 32);
+      for (std::size_t i = 0; named && i < named->size(); ++i) {
+        const auto k = std::ranges::find(kItemNames, (*named)[i]) - kItemNames.begin();
+        if (k == std::ssize(kItemNames) || out.item_names[static_cast<std::size_t>(k)].empty()) {
+          errors.add(toml_read::indexed(f.where("leads"), i), "names no list of items' names that is here");
+        } else {
+          out.item_leads[static_cast<std::size_t>(k)] = true;
+        }
+      }
+    }
     out.status = read_status(f, errors).value_or(LayoutStatus::Lead);
     f.done();
     layout.fmg_ = std::move(out);
+  }
+  if (const toml::table* gear = root.table("gear", false)) {
+    Table g(*gear, "gear", errors);
+    GearPlaces out;
+    std::vector<std::uint32_t> taken;
+    out.left = read_places(g, "left", true, 3, taken, errors);
+    out.right = read_places(g, "right", true, 3, taken, errors);
+    out.ammo = read_places(g, "ammo", false, 4, taken, errors);
+    out.armour = read_places(g, "armour", true, 4, taken, errors);
+    if (out.armour.size() != 4) errors.add(g.where("armour"), "must be the head's, the chest's, the arms' and the legs'");
+    out.talismans = read_places(g, "talismans", false, 8, taken, errors);
+    out.bare = read_ids(g, "bare", errors);
+    g.done();
+    const ClassLayout* const sheet = layout.find_class("player_data");
+    const FieldLayout* const array = sheet != nullptr ? sheet->field("gear") : nullptr;
+    if (array == nullptr) {
+      errors.add("gear", "needs the array class.player_data.fields.gear");
+    } else if (std::ranges::any_of(taken, [&](std::uint32_t at) { return at >= array->len; })) {
+      errors.add("gear", "names a place past the array's end");
+    }
+    layout.gear_ = std::move(out);
   }
   if (const toml::table* list = root.table("param_list", false)) {
     Table l(*list, "param_list", errors);
@@ -1262,6 +1324,9 @@ Expected<Layout, SchemaErrors> Layout::read(const BuildEntry& entry, proto::Buil
     const auto refuse = [&](const std::string& path) { errors.add(path, "is a lead, which a release build refuses"); };
     if (layout.task_ && layout.task_->status == LayoutStatus::Lead) refuse("task");
     if (layout.fmg_ && layout.fmg_->status == LayoutStatus::Lead) refuse("fmg");
+    for (std::size_t k = 0; layout.fmg_ && k < kItemNames.size(); ++k) {
+      if (layout.fmg_->item_leads[k]) refuse("fmg." + std::string(kItemNames[k]));
+    }
     if (layout.param_list_ && layout.param_list_->status == LayoutStatus::Lead) refuse("param_list");
     if (layout.dlrf_ && layout.dlrf_->status == LayoutStatus::Lead) refuse("dlrf");
     // A lead class is refused whole, whatever its fields say of themselves; in a confirmed one, each field that

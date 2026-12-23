@@ -1,0 +1,118 @@
+# Package 56's job (JOB-FILES.md on docs/lodestar): the names of the game's items by their numbers (Engine's K465 and
+# K535; the owner's O234). What is worn, and the goods in the sheet's own list, are looked up by EldenNet's reader
+# through the build's table and by the tables' survey, which shares no code with it. The pictures show one item's name at
+# a press: its letters are counted against the length that the report has for the number at that place. Two goods are
+# used up by one each, so that the entry that goes down says which number the pictured one is. The sheet is watched on
+# the tape beside the readers. It needs the owner's word (--allow-sheet), given on 2026-12-22 for every job from then on.
+# The list of goods is read by this job alone, never by EldenNet in play.
+schema = 1
+id = "p56-items"
+what = "the names of what you wear and carry"
+
+[seek]
+tables = true
+fields = ["item_id.id[12]", "player_data.left_slot", "player_data.right_slot", "menus.screen_state", "menus.open_kinds"]
+
+[seek.items]
+goods = [419, 319, 10]
+weapons = [410, 310, 11]
+armour = [413, 313, 12]
+talismans = [416, 316, 13]
+ashes = [422, 322, 35]
+list = { off = 0xB14, step = 24, len = 384 }
+
+[[watch]]
+object = "sheet"
+span = 0x3000
+
+[[step]]
+do = "Load your character, at a grace"
+detail = "A character with armour, a talisman and some items to use. Stand where no enemy is near. When you stand in the world and can move, press Pause."
+button = "I am in the world"
+expect = ["looks"]
+
+[[step]]
+wait = 30
+title = "Stand still"
+
+[[step]]
+do = "Equipment page: the weapon in your right hand"
+detail = "Open the main menu and choose Equipment. Move to the weapon that you hold in your right hand now. When its name shows on the page, press Pause."
+button = "Its name shows"
+expect = ["looks"]
+
+[[step]]
+do = "The same page: what your left hand holds"
+detail = "Move to the weapon or shield that you hold in your left hand now. When its name shows, press Pause. If the hand is empty, press Pause on its empty place."
+button = "Its name shows"
+expect = ["looks"]
+
+[[step]]
+do = "The same page: your headgear"
+detail = "Move to the headgear. When its name shows, press Pause. If you wear none, put one on first."
+button = "Its name shows"
+expect = ["looks"]
+
+[[step]]
+do = "The same page: your chest armour"
+detail = "Move to the chest armour. When its name shows, press Pause."
+button = "Its name shows"
+expect = ["looks"]
+
+[[step]]
+do = "The same page: your gauntlets"
+detail = "Move to the armour of your arms. When its name shows, press Pause. If you wear none, press Pause on its empty place."
+button = "Its name shows"
+expect = ["looks"]
+
+[[step]]
+do = "The same page: your leg armour"
+detail = "Move to the armour of your legs. When its name shows, press Pause."
+button = "Its name shows"
+expect = ["looks"]
+
+[[step]]
+do = "The same page: your first talisman"
+detail = "Move to the first talisman. When its name shows, press Pause."
+button = "Its name shows"
+expect = ["looks"]
+
+[[step]]
+do = "The same page: your arrows or bolts"
+detail = "Move to an arrow or bolt that you have equipped. When its name shows, press Pause. If you have none equipped, press Pause anyway."
+button = "Its name shows"
+expect = ["looks"]
+
+[[step]]
+do = "Inventory: an item you have several of"
+detail = "Open the Inventory and choose something you can use at once and have several of, but not a flask and nothing you want to keep. When its name and how many you hold show, press Pause."
+button = "Its name and number show"
+expect = ["looks"]
+
+[[step]]
+do = "Use one of it, then look at it again"
+detail = "Use one. Open the Inventory again and go back to the same item. When its name and the new number show, press Pause."
+button = "There is one less"
+expect = ["changed:1"]
+
+[[step]]
+do = "Inventory: another item you have several of"
+detail = "The same with a different item, best one with a much longer or shorter name. When its name and how many you hold show, press Pause."
+button = "Its name and number show"
+expect = ["looks"]
+
+[[step]]
+do = "Use one of it, then look at it again"
+detail = "Use one. Open the Inventory again and go back to the same item. When its name and the new number show, press Pause."
+button = "There is one less"
+expect = ["changed:1"]
+
+[[step]]
+do = "Take off your headgear"
+detail = "Open the Equipment page, take off the headgear, stay on its empty place, and press Pause. You can put it on again after the press."
+button = "My head is bare"
+expect = ["field:1"]
+
+[end]
+title = "Stand a few seconds, then quit the game"
+detail = "Put your headgear on again if you like. Close the menus, stand still for about five seconds, then quit the game as you usually do. That was the only job: send the files as the package's note says."

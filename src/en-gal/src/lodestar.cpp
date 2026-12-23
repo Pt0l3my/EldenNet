@@ -1213,16 +1213,21 @@ constexpr auto kKeys = std::to_array<Key>({
     // Since package 54 (schema 45): where the player stood, by the same reader: the number of the place's name and how far
     // off it is, that name's table and its text's length, and the number of the area's name.
     AU("store_places"), U("store_places_more"),
+    // Since package 56 (schema 46), in a job of items: the gear and the goods held, by their numbers, and each one's name
+    // by the walker (StoresFound and TablesFound name the columns); EldenNet's reader answers them among `store_names`.
+    AU("store_gear"), U("store_gear_looks"), AU("store_goods"), U("store_goods_looks"), U("store_items_more"),
+    AU("item_lookups"), U("items_wanted"),
     O("table"), U("entries"), U("stride"), B("has_name_offset"), U("name_offset"), B("wide"), U("index"),
 });
 
-constexpr report::Vocabulary kVocabulary{"lodestar", 45, kKeys, report::kMaxLargeReportBytes};
+constexpr report::Vocabulary kVocabulary{"lodestar", 46, kKeys, report::kMaxLargeReportBytes};
 
 // Each list that a round fills has a cap of its own, in rows; the report must hold it whole, for one item too many
 // refuses the report and all that the run gathered.
 constexpr bool fits_whole(std::size_t rows, std::size_t columns) { return rows * columns <= report::kMaxArrayItems; }
 static_assert(fits_whole(LayoutWatch::kMaxStands, 9) && fits_whole(LayoutWatch::kMaxFelled, 9));
 static_assert(fits_whole(TablesSeek::kMaxTableRows, TablesSeek::kRowColumns) && fits_whole(TablesSeek::kMaxRangeRows, 3) &&
+              fits_whole(StoresWatch::kMaxGoodsRows, 5) && fits_whole(StoresWatch::kMaxGearRows, 5) &&
               fits_whole(TablesSeek::kMaxNameAnswers, 8) && fits_whole(SmallWatch::kMaxEvents, 6));
 
 std::string_view status_word(derive::Status s) {
@@ -2966,6 +2971,11 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     w.number("store_names_more", f.names_more);
     numbers(w, "store_places", f.places);
     w.number("store_places_more", f.places_more);
+    numbers(w, "store_gear", f.gear);
+    w.number("store_gear_looks", f.gear_looks);
+    numbers(w, "store_goods", f.goods);
+    w.number("store_goods_looks", f.goods_looks);
+    w.number("store_items_more", f.items_more);
     w.end_object();
   }
   if (found.tables) {
@@ -3019,6 +3029,8 @@ proto::Expected<std::string, report::Problem> write_report(const Found& found) {
     store("text_store", f.text);
     store("param_store", f.params);
     numbers(w, "text_lookups", f.text_lookups);
+    numbers(w, "item_lookups", f.item_lookups);
+    w.number("items_wanted", f.items_wanted);
     numbers(w, "param_lookups", f.param_lookups);
     w.number("text_wanted", f.text_wanted);
     w.number("param_wanted", f.param_wanted);

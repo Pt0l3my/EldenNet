@@ -355,6 +355,14 @@ class ErBackend final : public proto::GameBackend {
   StoreProofs stores_proof(const proto::GameThread& gt, const StoreProofs& before);
   StoreName kind_name(const proto::GameThread& gt, std::uint32_t kind);
   StoreName number_name(const proto::GameThread& gt, std::int32_t number);
+  // And an item's, by its kind and its own number (K465): kNoField where the layout names no tables of that kind.
+  StoreName item_name(const proto::GameThread& gt, proto::ItemKind kind, std::uint32_t number);
+  // The gear by the layout's places, a tick of its own; none without a player in the world. The numbers as they stand,
+  // those of a bare place too.
+  GearSeen gear_look(const proto::GameThread& gt);
+  // The goods of the list in the player's sheet, by the place the job's file gives: read by such a job alone, never in
+  // play (the owner's word; Engine's K535). `sheet`: gear_look's.
+  bool goods_look(const proto::GameThread& gt, std::uint64_t sheet, const GoodsList& list, std::vector<GoodsSeen>& out);
   // The states of the thousand flags from group * 1000 on, a tick of its own (the sheets' search of a job): 1 read,
   // 0 the game keeps no such group, -1 not now (no store yet, a read refused, or the group is off).
   int flag_group(const proto::GameThread& gt, std::uint32_t group, std::span<std::byte, 125> states);
@@ -463,6 +471,9 @@ class ErBackend final : public proto::GameBackend {
   void read_lifecycle(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_session(const proto::GameThread& gt, proto::WorldSnapshot& out);
   bool read_player(const proto::GameThread& gt, proto::WorldSnapshot& out);
+  // The number at a place of the gear, 0 for none; and which of a hand's slots is the one in use.
+  std::uint32_t gear_at(const ObjView& sheet, std::uint32_t place) const;
+  std::optional<std::size_t> slot_in_use(const ObjView& sheet, std::size_t slots, roles::Fld which) const;
   void read_world(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_ui(const proto::GameThread& gt, proto::WorldSnapshot& out);
   void read_place(const proto::GameThread& gt, proto::WorldSnapshot& out);
@@ -481,6 +492,7 @@ class ErBackend final : public proto::GameBackend {
   bool text_lookup(const proto::GameThread& gt, std::uint32_t table, std::uint32_t id, proto::TextEntry& out);
   StoreName name_of(const proto::GameThread& gt, std::int32_t number,
                     bool place = false);  // in the layout's tables of names, or of places', in their order
+  StoreName name_in(const proto::GameThread& gt, const std::vector<std::uint32_t>* tables, std::int32_t number);
   // Where a text table stands: nothing on a fault of the read, 0 where there is none (yet), or none of that number.
   std::optional<std::uint64_t> text_table(const proto::GameThread& gt, std::uint32_t table);
   // A text table's header, its places as addresses. Nothing where it is not one, or on a fault of the read: `read` says which.

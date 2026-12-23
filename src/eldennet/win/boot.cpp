@@ -66,6 +66,11 @@ void publish_names(Shell& s, const en::gal::Layout& layout) {
     for (const std::uint32_t id : fmg->npc_names) {
       if (id <= 0xFFFF) t->npc.push_back(static_cast<std::uint16_t>(id));
     }
+    for (std::size_t k = 0; k < fmg->item_names.size(); ++k) {
+      for (const std::uint32_t id : fmg->item_names[k]) {
+        if (id <= 0xFFFF) t->items[k].push_back(static_cast<std::uint16_t>(id));
+      }
+    }
   }
   if (const en::gal::ParamLayout* p = layout.find_param("NpcParam")) {
     for (std::size_t i = 0; i < p->fields.size() && i < 8; ++i) {

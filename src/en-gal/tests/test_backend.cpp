@@ -82,7 +82,7 @@ TEST_CASE("backend: in the world, every group's fields come from the world as th
   CHECK(p.save_slot == 2);
   CHECK(p.deaths == 3);
   CHECK(p.play_time_ms > 1500);
-  CHECK(p.gear.left_weapon == 1001000);
+  CHECK(p.gear == en::proto::Gear{1000000, 1001000, 1002000, 1003000, 1004000, 1005000});
   CHECK(p.pos == std::array<float, 3>{100.0f, 5.0f, 200.0f});
   CHECK_FALSE(p.riding);
   CHECK(s.session.role == en::proto::MultiplayRole::Host);
@@ -1188,9 +1188,9 @@ TEST_CASE("backend: the world's leads alone read through a layout that places th
       const std::size_t end = std::min(w.layout.find('\n', at), w.layout.size() - 1) + 1;
       const std::string_view line(w.layout.data() + at, end - at);
       if (line.starts_with("[")) {
-        keep = !line.starts_with("[class.");
+        keep = !line.starts_with("[class.") && !line.starts_with("[gear]");  // the gear's places go with the sheet
         for (const std::string_view c : classes) {
-          keep = keep || line.starts_with("[class." + std::string(c) + "]") ||
+          keep = keep || (c == "player_data" && line.starts_with("[gear]")) || line.starts_with("[class." + std::string(c) + "]") ||
                  line.starts_with("[class." + std::string(c) + ".");
         }
       }
@@ -1525,9 +1525,9 @@ TEST_CASE("backend: the world's leads alone read nothing of a part the layout do
       const std::size_t end = std::min(w.layout.find('\n', at), w.layout.size() - 1) + 1;
       const std::string_view line(w.layout.data() + at, end - at);
       if (line.starts_with("[")) {
-        keep = !line.starts_with("[class.");
+        keep = !line.starts_with("[class.") && !line.starts_with("[gear]");  // the gear's places go with the sheet
         for (const std::string_view c : classes) {
-          keep = keep || line.starts_with("[class." + std::string(c) + "]") ||
+          keep = keep || (c == "player_data" && line.starts_with("[gear]")) || line.starts_with("[class." + std::string(c) + "]") ||
                  line.starts_with("[class." + std::string(c) + ".");
         }
       }
@@ -1618,7 +1618,7 @@ TEST_CASE("backend: the flags group alone reads through a layout that places the
     const std::size_t end = std::min(w.layout.find('\n', at), w.layout.size() - 1) + 1;
     const std::string_view line(w.layout.data() + at, end - at);
     if (line.starts_with("[")) {
-      keep = !line.starts_with("[class.") || line.starts_with("[class.event_flags") ||
+      keep = (!line.starts_with("[class.") && !line.starts_with("[gear]")) || line.starts_with("[class.event_flags") ||
              line.starts_with("[class.flag_node");
     }
     if (keep) layout.append(line);

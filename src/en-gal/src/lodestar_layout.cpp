@@ -13,7 +13,10 @@ namespace en::gal::lodestar {
 void StoresWatch::want(const Row& row) noexcept {
   const std::lock_guard lock(mutex_);
   for (std::size_t i = 0; i < n_; ++i) {
-    if (rows_[i].bar == row.bar && rows_[i].kind == row.kind && (!row.bar || rows_[i].name.number == row.name.number)) return;
+    if (rows_[i].bar == row.bar && rows_[i].item == row.item && rows_[i].kind == row.kind &&
+        ((!row.bar && !row.item) || rows_[i].name.number == row.name.number)) {
+      return;
+    }
   }
   if (n_ == rows_.size()) {
     ++more_;
@@ -32,12 +35,59 @@ void StoresWatch::want_bar(std::int32_t number, std::uint32_t kind) noexcept {
   want(row);
 }
 
+void StoresWatch::want_item(proto::ItemKind kind, std::uint32_t number) noexcept {
+  if (number == 0 || number > 0x7FFF'FFFFu) return;
+  Row row{false, static_cast<std::uint32_t>(kind), {}, 0, true};
+  // (By the name's number: a weapon at two levels has one name.)
+  row.name.number = static_cast<std::int32_t>(proto::item_name_id(kind, number));
+  want(row);
+}
+
+void StoresWatch::gear(std::uint32_t presses, const GearSeen& seen) {
+  if (seen.sheet == 0) return;
+  for (std::size_t i = 0; i < seen.n; ++i) want_item(seen.ones[i].kind, seen.ones[i].number);
+  const std::lock_guard lock(mutex_);
+  ++gear_looks_;
+  const auto same = [](const GearSeen::One& a, const GearSeen::One& b) { return a.held == b.held && a.number == b.number; };
+  if (gear_looks_ != 1 && presses == gear_presses_ && gear_last_.n == seen.n &&
+      std::equal(seen.ones.begin(), seen.ones.begin() + seen.n, gear_last_.ones.begin(), same)) {
+    return;
+  }
+  gear_last_ = seen;
+  gear_presses_ = presses;
+  for (std::size_t i = 0; i < seen.n; ++i) {
+    if (gear_.size() >= kMaxGearRows * 5) {
+      ++items_more_;
+      continue;
+    }
+    const GearSeen::One& one = seen.ones[i];
+    gear_.insert(gear_.end(), {presses, one.place, static_cast<std::uint32_t>(one.kind), one.held ? 1u : 0u, one.number});
+  }
+}
+
+void StoresWatch::goods(std::uint32_t presses, std::span<const GoodsSeen> seen) {
+  for (const GoodsSeen& one : seen) {
+    if (one.bits == GoodsList::kKindGoods) want_item(proto::ItemKind::Goods, one.number);
+  }
+  const std::lock_guard lock(mutex_);
+  ++goods_looks_;
+  if (goods_looks_ != 1 && presses == goods_presses_) return;
+  goods_presses_ = presses;
+  for (const GoodsSeen& one : seen) {
+    if (goods_.size() >= kMaxGoodsRows * 5) {
+      ++items_more_;
+      continue;
+    }
+    goods_.insert(goods_.end(), {presses, one.entry, one.bits, one.number, one.count});
+  }
+}
+
 std::optional<StoresWatch::Ask> StoresWatch::next() const noexcept {
   if (proofs_.text.state != StoreProofs::kPassed) return std::nullopt;
   for (std::size_t i = 0; i < n_; ++i) {
     const Row& r = rows_[i];
-    if (r.name.state != StoreName::kLater || (!r.bar && proofs_.params.state != StoreProofs::kPassed)) continue;
-    return Ask{i, r.bar, r.kind, r.name.number};
+    if (r.name.state != StoreName::kLater || (!r.bar && !r.item && proofs_.params.state != StoreProofs::kPassed)) continue;
+    return Ask{i, r.bar, r.item, r.kind, r.name.number};
   }
   return std::nullopt;
 }
@@ -96,7 +146,7 @@ StoresFound StoresWatch::found() const {
   for (const StoreProofs::One& p : {proofs_.text, proofs_.params}) f.proofs.insert(f.proofs.end(), {p.state, p.miss, p.table});
   for (std::size_t i = 0; i < n_; ++i) {
     const Row& r = rows_[i];
-    f.names.insert(f.names.end(), {r.bar ? 2u : 1u, r.kind, r.name.state, static_cast<std::uint32_t>(r.name.number),
+    f.names.insert(f.names.end(), {r.item ? 3u : r.bar ? 2u : 1u, r.kind, r.name.state, static_cast<std::uint32_t>(r.name.number),
                                    r.name.table, r.name.units, r.ticks});
   }
   f.names_more = more_;
@@ -109,6 +159,11 @@ StoresFound StoresWatch::found() const {
                                      s.seen.area_decimetres});
   }
   f.places_more = places_more_;
+  f.gear = gear_;
+  f.goods = goods_;
+  f.gear_looks = gear_looks_;
+  f.goods_looks = goods_looks_;
+  f.items_more = items_more_;
   return f;
 }
 
