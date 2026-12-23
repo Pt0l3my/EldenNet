@@ -159,8 +159,6 @@ known topic fact s0 text lore.things.crafts.battle_arts
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
-known topic rumour s0 text lore.customs.roads.night_roads#captain
-    The black riders of the night once had an omen for their captain, and were the death of many a great warrior.
 known topic rumour s0 text lore.figures.as_found.gostoc
     Stormveil Castle's main gate has long had an old keeper, humble in his manner, who tells strangers of a side way in.
 known topic rumour s0 text lore.figures.golden_lineage.godrick#grafting

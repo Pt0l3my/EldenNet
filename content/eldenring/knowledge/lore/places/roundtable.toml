@@ -23,7 +23,7 @@ text    = "The Roundtable Hold is where Tarnished on the road have long gathered
 
   [[entry.part]]
   id      = "peace"
-  topics  = ["no fighting", "truce", "bloodshed"]
+  topics  = ["no fighting", "truce", "bloodshed", "fight here", "allowed to fight"]
   text    = "No blood may be shed in the Roundtable Hold: rivals have long sat at one table there."
 
   [[entry.part]]

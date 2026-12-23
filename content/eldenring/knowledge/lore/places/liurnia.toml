@@ -199,7 +199,7 @@ text    = "The Church of Vows stands on the heights east of Liurnia's lake, and 
 
   [[entry.part]]
   id      = "wedding"
-  topics  = ["wedding", "vows", "queen's marriage", "radagon"]
+  topics  = ["wedding", "vows", "queen's marriage", "radagon", "married here", "got married", "wed here", "who was wed"]
   text    = "The queen of the lake country and a champion of the Golden Order were wed at the Church of Vows."
 
 [[entry]]
@@ -280,7 +280,7 @@ text    = "The Three Sisters are three towers on a high shelf of land behind Car
 id      = "lore.places.liurnia.frenzy_tower"
 when    = ["true"]
 spoiler = 0
-topics  = ["frenzy-flaming tower", "frenzy tower", "burning tower", "tower with a yellow light"]
+topics  = ["frenzy-flaming tower", "frenzy tower", "burning tower", "tower with a yellow light", "tower of fire", "fire on that tower"]
 see     = ["lore.places.liurnia.lift", "lore.powers.frenzy.yellow_madness"]
 src     = ["lore-note:places.liurnia.frenzy_tower"]
 lexicon = ["Frenzy-Flaming", "Tower", "Grand", "Lift", "Dectus"]

@@ -18,8 +18,8 @@ always  fact    trade
 
 == kale_asked_of_this_place: kale at fresh
 always  fact    trade
-=3      fact    lore.places.limgrave.church
 =3      fact    lore.places.limgrave.church#anvil
+=3      fact    lore.places.limgrave.church
 =3      fact    lore.places.limgrave.church#fire
 =3      fact    lore.places.limgrave.roads
 =3      rumour  lore.places.limgrave.roads#dragon
