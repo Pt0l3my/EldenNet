@@ -120,6 +120,7 @@ struct X1Sampling {
   int max_tokens = 0;
   double temperature = 0;
   std::vector<std::string> stop;
+  nlohmann::json response_format;  // the slot's schema as a provider is sent it (eval_pool.hpp); null: none
 };
 // The dialogue slot's, as the game sends a reply's request (en-llm's default_budget, en-core's kDialogueStops).
 [[nodiscard]] X1Sampling x1_sampling();

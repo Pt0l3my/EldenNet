@@ -349,6 +349,7 @@ proto::Expected<X1Jobpack, std::string> make_jobpack(const std::string& name, co
   j["description"] = description;
   j["defaults"] = {{"max_tokens", s.max_tokens}, {"temperature", s.temperature}, {"thinking", false}};
   if (!s.stop.empty()) j["defaults"]["stop"] = s.stop;
+  if (!s.response_format.is_null()) j["defaults"]["response_format"] = s.response_format;
   json list = json::array();
   for (const X1Item* i : items) {
     json item = {{"id", i->id}, {"messages", i->messages}};

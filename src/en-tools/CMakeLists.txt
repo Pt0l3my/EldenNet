@@ -53,7 +53,8 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_dialogue_prompt.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_tap.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_x1.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_oracle.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_probes.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_callout_set.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_speed.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_callout_set.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pool_set.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_speed.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_foes_sheet.cpp ${CMAKE_CURRENT_SOURCE_DIR}/probe/foes_sheet.cpp)
   target_include_directories(en_tools_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/probe)
   target_link_libraries(en_tools_tests PRIVATE en_tools_scn en_doctest)
@@ -62,7 +63,8 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     EN_TOOLS_CONTENT="${PROJECT_SOURCE_DIR}/content/eldenring"
     EN_TOOLS_PROMPT_FIXTURES="${PROJECT_SOURCE_DIR}/tests/fixtures/prompt"
     EN_TOOLS_X1="${PROJECT_SOURCE_DIR}/tests/x1" EN_TOOLS_C11="${PROJECT_SOURCE_DIR}/tests/c11"
-    EN_TOOLS_C14="${PROJECT_SOURCE_DIR}/tests/c14" EN_TOOLS_Q9="${PROJECT_SOURCE_DIR}/tests/q9")
+    EN_TOOLS_C14="${PROJECT_SOURCE_DIR}/tests/c14" EN_TOOLS_Q9="${PROJECT_SOURCE_DIR}/tests/q9"
+    EN_TOOLS_POOL="${PROJECT_SOURCE_DIR}/tests/pool")
   add_test(NAME en_tools_tests COMMAND en_tools_tests)
   file(GLOB _en_routes CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/tests/scenarios/*.scn)
   foreach(_en_route IN LISTS _en_routes)
@@ -136,6 +138,12 @@ if(EN_BUILD_TESTS AND NOT WIN32)
         --engine $<TARGET_FILE:eldennet-engine> --c11 ${PROJECT_SOURCE_DIR}/tests/c11/c11.toml
         --c14 ${PROJECT_SOURCE_DIR}/tests/c14/c14.toml --mirror ${CMAKE_CURRENT_SOURCE_DIR}/tests/x1_cli_test.py
         --work ${CMAKE_CURRENT_BINARY_DIR}/probes_cli)
+    # The sets a reader answers by hand, end to end: the shouted questions (NPC 9.7) and the prepared lines (NPC 9.5).
+    add_test(NAME en_tools_read_sets
+      COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/read_sets_cli_test.py
+        --engine $<TARGET_FILE:eldennet-engine> --callout ${PROJECT_SOURCE_DIR}/tests/q9/q9.toml
+        --pool ${PROJECT_SOURCE_DIR}/tests/pool/small.toml --mirror ${CMAKE_CURRENT_SOURCE_DIR}/tests/x1_cli_test.py
+        --work ${CMAKE_CURRENT_BINARY_DIR}/read_sets_cli)
     # The speed test of a cloud preset's models (O88, O229), against a stand-in provider of the test's own.
     add_test(NAME en_tools_speed
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/speed_cli_test.py
