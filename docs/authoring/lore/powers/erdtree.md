@@ -40,3 +40,6 @@ are the burial customs' entry (`customs/burial`).
 - **Leaves out:** who lit it and how; what it cost.
 - **Test questions:** who set the fire; whether the tree is dead.
 - **Lexicon:** none new.
+
+- **Later (2026-12-22, V11):** the entry's own sentence is now the part `at_the_capital`, which says "stands whole"
+  while the tree doesn't burn, by the flag and not by the news. "Sky so red" finds `burning`.

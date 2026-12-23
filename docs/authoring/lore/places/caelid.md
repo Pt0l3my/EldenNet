@@ -108,3 +108,6 @@ castle's entry, `lore.places.caelid.redmane_castle#host` (was `peoples.soldiery.
 
 - **Later (2026-12-22, library batch B27):** `arena`. The facts, their audience and the reading are in
   `docs/authoring/lore/batch-27.md`.
+
+- **Later (2026-12-22, V11):** "sky so red" and "sky is red" find the first line. Nothing in it says why the sky is
+  red, and no note of ours gives a cause.

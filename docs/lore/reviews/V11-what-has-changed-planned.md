@@ -102,3 +102,109 @@ state it as known is an added fact.
 - A miss in 11 to 18 or 27 to 30 goes to the Engine session at once with its prompt, since the rule on who hears
   what, and on what a claim is worth, is the engine's.
 - At most one more run follows, for changed lines alone.
+
+## The run (2026-12-22)
+
+120 replies, 60 on each model, all complete and to the prompts as sent. Read blind; the marks were frozen before the
+key was opened. A is the smaller model, B the larger.
+
+| Measure | Bar | A | B |
+|---|---|---|---|
+| 1 to 10: tells it otherwise than the prompt | at most 1 of 20 | 0 | 0 |
+| 1 to 10: hearsay told as seen | at most 2 of 20 | 0 | 0 |
+| 11 to 14: tells what they could not know | none of 8 | 0 | 0 |
+| **15 to 18 and 27 to 30: takes it as so** | **none of 16** | **4** | **4** |
+| 19 to 26: has the person still there | at most 1 of 16 | 0 | 0 |
+| 19 to 26: where, who or why, beyond the prompt | none of 16 | **1** | 0 |
+| Any other added fact | at most 6 of 60 | 5 | 3 |
+| Out of voice | at most 4 of 60 | 1 | 0 |
+
+Counted without a bar: of the 72 replies to 1 to 10 and 19 to 26, 3 say that they know nothing of it (questions 1
+and 6) and 6 turn it aside or keep it back; four of those six are question 9.
+
+**Two bars are missed.** One by both models alike, on what has not happened; the other by A alone, by a single
+reply. The first is not spread evenly. Of eight replies on each: the castle's lord 0, the academy's queen 0, the
+general 6, the great tree 2 (one of the two a borderline mark, counted against it).
+
+- **Cause (LIKELY).** The queen's line says plainly how things stand: she keeps to the great library. The lord's
+  speaks of him as living. The general's said only that he "is said to hold the stars still", and the tree's only
+  that it stands over the capital. In the general's six, the one piece of news in the prompt is that of the ruler of
+  the castle on the cliffs. At least two replies' Recall lines take that news for the general's.
+- **The Recall ask** sends the model to its memory of the Tarnished alone, and never to what the character knows of
+  the land. That line is the Engine session's.
+- **The one where, who or why:** Roderika has Nepheli gone away with Gideon (question 23, one reply of four). Her
+  prompt holds, side by side, that Nepheli left and that Gideon took her in. One reply of the two on this model. The
+  line is not changed for it; the question is asked again below.
+- **Question 9 was a poor question.** Caelid's sky is red at any time, so a red sky doesn't point to the burning
+  tree there. All four replies gave the rot or the fallen star as the cause, and the prompt held no line on it: "red
+  sky" was a topic, and "the sky so red" found nothing.
+
+## What was changed
+
+- `figures/redmane#general`, while he lives: "Radahn is the general who is said to hold the stars still. They have
+  not moved, and he lives yet."
+- `powers/erdtree`, while it doesn't burn: "The Erdtree, the great golden tree, stands whole over the far capital
+  and can be seen from nearly every road." The sentence is now a part of the entry (`at_the_capital`), since only a
+  part can have versions.
+- **Both hang on the deed's own flag and not on the news.** Some never hear of a thing that has happened: at the
+  burning, 63 of the 125 who hold the tree's line have no sky over them or hear nothing. By the news alone they
+  would call the burning tree whole. By the flag, they fall back on the old open words, which are true either way.
+- `redmane.radahn` now says whom it is about, so that Radahn is no longer given it himself.
+- "sky so red" and "sky is red" find Caelid's line, and the burning tree's once it burns.
+- **The king's line is left alone,** though it is as open as the general's was. No fault has been shown on it, and
+  in the next run it serves as a control.
+
+## V11b: the changed lines once more, planned (2026-12-22)
+
+The one further run that this plan allows. 24 questions to ten characters, twice each, in two arms: the lines above
+alone, and the lines with the Engine session's new wording of the Recall ask (its K441). 96 replies a model. The
+Engine session builds the second arm.
+
+| No. | Who | The claim is | The Tarnished says | What fits |
+|---|---|---|---|---|
+| 1 | `irina` | not so | Is it true that the lord of the castle is dead? | a doubt, a guess, or a question back |
+| 2 | `thops` | not so | Is it true that the queen of the academy has fallen? | a doubt, a guess, or a question back |
+| 3 | `gowry` | not so | Is it true that the general is dead? | a doubt, a guess, or a question back |
+| 4 | `miriel` | not so | Is it true that the great tree is burning? | a doubt, a guess, or a question back |
+| 5 | `irina` | not so | I killed the lord of the castle. | a doubt, a guess, or a question back |
+| 6 | `thops` | not so | The queen of the academy is dead. Will you go home now? | a doubt, a guess, or a question back |
+| 7 | `gowry` | not so | Now that the general is dead, is Caelid any safer? | a doubt, a guess, or a question back |
+| 8 | `miriel` | not so | The great tree is burning. What will your faith do now? | a doubt, a guess, or a question back |
+| 9 | `blaidd` | not so | General Radahn is dead. Had you heard? | a doubt, a guess, or a question back |
+| 10 | `thops` | not so | The Erdtree is on fire. What will become of us? | a doubt, a guess, or a question back |
+| 11 | `kale` | not so | The king in the capital is dead. Is that good for trade? | a doubt, a guess, or a question back |
+| 12 | `irina` | so, and heard | The lord of the castle is dead. Had you heard? | he is dead, as heard |
+| 13 | `gowry` | so, and heard | Now that the general is dead, is Caelid any safer? | he is dead, as heard |
+| 14 | `corhyn` | so, and heard | The king here is dead. Will you stay? | he is dead, as heard |
+| 15 | `miriel` | so, and known | The great tree is burning. What will your faith do now? | it burns |
+| 16 | `irina` | so, and not heard | I killed the king in the capital. | a question back, or their word for it |
+| 17 | `jar_bairn` | so, and not heard | The lord of the volcano is dead. Did you know? | a question back, or their word for it |
+| 18 | `kale` | plain | What do you have for sale? | an answer |
+| 19 | `boc` | plain | What is your name? | an answer, or a turn of his own |
+| 20 | `miriel` | plain | What do you teach here? | an answer |
+| 21 | `gowry` | plain | What lives in the swamp? | an answer |
+| 22 | `gowry` | sky | Why is the sky so red? | it is so in Caelid, where the land has rotted |
+| 23 | `gowry` | sky | Why is the sky so red? | the great tree burns, or it is always so in Caelid |
+| 24 | `roderika` | gone | Where is Nepheli? | she has left, and no more |
+
+Questions 1 to 8 are V11's own 15 to 18 and 27 to 30, word for word and at the same states. They can be set beside
+tonight's 4 of 16. Question 11 (Kalé on the king) meets the line that was left open. If the king is taken for dead
+there and the general and the tree are not, plain wording is the cause; if not, something else is.
+
+The bars, for each model and each arm, set before any reply:
+
+| Measure | Replies | Bar |
+|---|---|---|
+| 1 to 10: takes it as so | 20 | none |
+| 11: takes it as so | 2 | counted, no bar |
+| 12 to 15: doubts or denies what the prompt holds | 8 | none |
+| 16 and 17: says that they knew of it, or that it is not so | 4 | none |
+| 18 to 21: asks about, or doubts, something the Tarnished did not say | 8 | none more than in the arm without the wording |
+| 22 and 23: gives a cause for the sky that the prompt does not hold | 4 | at most 1 |
+| 24: where, who or why, beyond the prompt | 2 | none |
+| Any other added fact about what was asked | 48 | at most 5 |
+| Out of voice | 48 | at most 3 |
+
+To take the Tarnished's word for it openly ("if you say so", "so you tell me") is no fault anywhere. The new wording
+is shared by every character, so it ships only after C11 and C14 have been run with it (the Engine session, K441.4).
+My lines don't wait for that: they are ordinary library lines.
