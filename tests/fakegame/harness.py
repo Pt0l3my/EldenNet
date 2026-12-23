@@ -4153,12 +4153,14 @@ case("launcher-eldennet-graceui-store", LGAME + ["--dll", "{eldennetdll}", "--co
 # byte and time for time what it was; a log's index (-shm) is SQLite's scratch, which a reader makes again. A program of
 # another release, and one with no GraceUI, are each told why the dashboard does not open.
 def files_state(folder):
+    """Every file under a folder with its time and its bytes, without what SQLite's readers leave beside a file: a log's
+    index, and a log that holds nothing (en-store's test_browse.cpp says the same)."""
     out = {}
     for at, _, names in os.walk(folder):
         for n in names:
-            if n.endswith("-shm"):
-                continue
             path = os.path.join(at, n)
+            if n.endswith("-shm") or n.endswith("-wal") and os.path.getsize(path) == 0:
+                continue
             with open(path, "rb") as f:
                 out[os.path.relpath(path, folder)] = (os.stat(path).st_mtime_ns, hashlib.sha256(f.read()).hexdigest())
     return out
@@ -4293,8 +4295,42 @@ def beside(r, argv, timeout=100):
     return done.returncode, done.stdout.decode("utf-8", "replace")
 
 
+# A second character of the same account, played an hour before the first: its file is the first's, told apart by the
+# save slot, by the Tarnished's line, and by one subject of the Encyclopedia its journey has opened.
+SECOND_SLOT, SECOND_SUBJECT = 7, "person.maliketh"
+
+
+def second_character(first):
+    import sqlite3
+    path = os.path.join(os.path.dirname(first), "pt-s%d-0badcafe.sqlite" % SECOND_SLOT)
+    rows = store_query(first, "SELECT v FROM meta WHERE k = 'current_journey'")
+    source, copy = sqlite3.connect("file:%s?mode=ro" % first, uri=True), sqlite3.connect(path)
+    try:
+        source.backup(copy)
+        with copy:
+            copy.execute("INSERT INTO meta (k, v) VALUES (?, '1')",
+                         ("book.%s.%s@%s" % (rows[0][0], SECOND_SUBJECT, SECOND_SUBJECT.split(".")[1]),))
+    finally:
+        copy.close()
+        source.close()
+    before = os.path.getmtime(first) - 3600
+    os.utime(path, (before, before))
+
+
+def dash_character(view):
+    """What the header and the Encyclopedia show of the character that is open: its journey's label and the subjects."""
+    journeys = view.wait("eldennet", "journeys", lambda b: b.get("current") and not b["current"].startswith("c"), 20)
+    label = next(c["label"] for c in journeys["choices"] if c["id"] == journeys["current"])
+    topic = "encyclopedia/%s" % journeys["current"]
+    view.sub("eldennet", topic)
+    book = view.wait("eldennet", topic, lambda b: bool(b.get("rows")), 20)
+    view.unsub("eldennet", topic)
+    view.latest.pop(("eldennet", topic), None)
+    return label, [row["title"] for row in book["rows"]]
+
+
 def dash_served(r, d, out):
-    """Beside the first start: a second one, then a browser that reads and leaves."""
+    """Beside the first start: a second one, then a browser that reads, picks the other character and leaves."""
     try:
         out["served"] = d.wait("served", port=DASH_PORTS[r.paths["case"]], tabs=0)
         out["second"] = beside(r, dash_program(r))
@@ -4308,6 +4344,14 @@ def dash_served(r, d, out):
         topic = "playthrough/%s" % scope
         view.sub("eldennet", topic)
         out["playthrough"] = view.state("eldennet", topic, timeout=10)
+        out["first_shown"] = dash_character(view)
+        # The header's pick, as a page makes it: it watches its topic under the id picked, and the choices follow.
+        other = [c for c in view.latest[("eldennet", "journeys")]["choices"] if c["id"].startswith("c")]
+        out["others"] = [c["label"] for c in other]
+        view.unsub("eldennet", topic)
+        view.latest.pop(("eldennet", "journeys"))
+        view.sub("eldennet", "playthrough/%s" % other[0]["id"])
+        out["second_shown"] = dash_character(view)
         out["tab"] = d.wait("served", port=DASH_PORTS[r.paths["case"]], tabs=1)
         view.close()
     except (browser.BrowserError, OSError, ValueError, KeyError, subprocess.TimeoutExpired) as e:
@@ -4374,6 +4418,7 @@ def check_dashboard(r):
     port = DASH_PORTS.pop(r.paths["case"])
     DASH_PORTS[r.paths["case"]] = port
     saves = os.path.join(r.paths["appdata"], "EldenNet", "saves")
+    second_character(store_files(r)[0])
     before = files_state(saves)
 
     d, out = Dashboards(r), {}
@@ -4395,6 +4440,13 @@ def check_dashboard(r):
     need("closed" in str(out.get("status", {}).get("body", {}).get("reason", "")), "Home's state: %s" %
          out.get("status", {}).get("body"), failures)
     need(bool(out.get("playthrough", {}).get("body")), "the saved character's page is empty", failures)
+    slot = lambda label: label.startswith("Slot %d " % (SECOND_SLOT + 1))
+    (first, book), (second, opened) = out.get("first_shown", ("", [])), out.get("second_shown", ("", []))
+    need(first and not slot(first) and len(out["others"]) == 1 and slot(out["others"][0]) and slot(second),
+         "the header: first %r, offered %r, picked %r" % (first, out.get("others"), second), failures)
+    need(len(book) > 100 and set(opened) - set(book) == {"Maliketh"} and not set(book) - set(opened),
+         "the Encyclopedia of the two: %d and %d subjects, %s" % (len(book), len(opened),
+                                                                sorted(set(opened) ^ set(book))), failures)
     for never in ("gate", "discovery", "reader", "commit", "store_failed", "store_tripped", "banner"):
         need(not one.events("ELDENNET", never), "off game the log has %s" % one.events("ELDENNET", never), failures)
     need(files_state(saves) == before, "the look changed a saved file", failures)

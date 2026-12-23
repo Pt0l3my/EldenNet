@@ -127,7 +127,11 @@ std::vector<LiveFile> live_files(const SaveFolder& folder) {
     const bool hex = !fp8.empty() && fp8.size() <= 16 && fp8.find_first_not_of("0123456789abcdef") == std::string::npos;
     if (!slot || *slot < 0 || *slot > 255 || !hex) continue;
     LiveFile f{static_cast<std::uint8_t>(*slot), fp8, wall_of(p)};
-    if (f.changed < wall_of(with_suffix(p, "-wal"))) f.changed = wall_of(with_suffix(p, "-wal"));
+    // What was played last may still lie in the log alone. An empty log says nothing: a reader of the file leaves one
+    // behind, and to be looked at is not to be played.
+    const fs::path log = with_suffix(p, "-wal");
+    std::error_code ec;
+    if (const auto held = fs::file_size(log, ec); !ec && held > 0) f.changed = std::max(f.changed, wall_of(log));
     // Only a name we would give ourselves: "pt-s03-..." is not slot 3's file.
     if (file_stem(f.slot, f.fp8) == stem) out.push_back(std::move(f));
   }
