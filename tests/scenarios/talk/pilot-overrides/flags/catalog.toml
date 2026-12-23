@@ -1577,6 +1577,17 @@ ng = "unknown"
 verified = true
 evidence = ["ci:pilot"]
 spoiler = 3
+proved_by = ["ranni.doll_answered"]
+
+[[flag]]
+alias = "ranni.doll_answered"
+id = 990209
+kind = "state"
+ng = "unknown"
+verified = true
+evidence = ["ci:pilot"]
+spoiler = 3
+proved_by = ["ranni.past_told", "ranni.wolf_told"]
 
 [[flag]]
 alias = "ranni.past_told"

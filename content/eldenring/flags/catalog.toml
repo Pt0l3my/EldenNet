@@ -1984,9 +1984,21 @@ id = 0                                 # no lead (tracks.md §18)
 kind = "state"
 ng = "unknown"
 src = ["tracks.md §18"]
+proved_by = ["ranni.doll_answered"]
 verified = false
 spoiler = 3
 note = "The witch, the doll found by the second river."
+
+[[flag]]
+alias = "ranni.doll_answered"
+id = 0                                 # no lead (tracks.md §18, Later; O242)
+kind = "state"
+ng = "unknown"
+src = ["tracks.md §18"]
+proved_by = ["ranni.past_told", "ranni.wolf_told"]
+verified = false
+spoiler = 3
+note = "The witch, her first answer from the doll, at any of three graces under the earth."
 
 [[flag]]
 alias = "ranni.past_told"

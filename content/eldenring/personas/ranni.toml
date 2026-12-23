@@ -253,7 +253,7 @@ journey_on = "event"                  # the body is found, not her
 
 [[stages]]
 id = "doll"
-when = "flag('ranni.doll_found')"     # no lead yet (id 0; tracks.md §18): the doll found by the second river
+when = "flag('ranni.doll_answered')"  # no lead yet (id 0; tracks.md §18, Later; O242): her first answer from the doll
 identity = "You are Ranni."
 at = "underground"
 road = "You travel as a small doll with this Tarnished, who serves you. A shadow waits further along the river under the earth, and you want them to destroy it."
