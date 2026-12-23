@@ -114,21 +114,23 @@ its own setup; the output prints the first try's failures under `RERUN:`, and th
 rerun. A second failure stands, and a case that passes with a gap closure is not run again (S14.1.r; WHY§1352). CTest
 gives each case twice its own time for that.
 
-The game-access layer in game (part 4) joined it with `tests/galtest/galtest.dll`, our own test DLL, which the fake
-game loads (`--load ready:` or `window:`) and which does what EldenNet's T1 and task will do: the gate, discovery with
-its retries, the one registration, the task's reads at 4 Hz, the probe's slot searches and, on request, fault injection
+The game-access layer in game (part 4) joined it with `tests/galtest/galtest.dll`, our own test DLL, which the fake game
+loads (`--load ready:` or `window:`) and which does what EldenNet's T1 and task will do: the gate, discovery with its
+retries, the one registration, the task's reads at 4 Hz, the probe's slot searches and, on request, fault injection
 (`EN_GALTEST_FAULT`) and the ReadProcessMemory copy (`EN_GALTEST_COPY=rpm`). With `EN_GALTEST_FRAME=own` (the
 `gal-own-*` cases) it does instead what EldenNet v1's start does since O101: a reader thread of its own steps the task,
 ten snapshots a second with steady reading, and nothing is registered with the fake game or called in it; those cases
-check the same truth, and that the hub ran no task of ours and none of our slots was called. Each `gal-*` case first makes gal/ as the
-derivation round would (`make_gal`): `probe-exe --derive` on `fakegame.exe` with the leads and the AOB statics' slots,
-then builds.toml, patterns.toml and the layout from derive.json and `gal-layout.toml.in`, whose offsets it checks
-against `--describe`; then it runs the fake game with the DLL and checks the `GALTEST` lines: every item where
-`--describe` says, one registration, every group Ok, about one snapshot per 15 frames at 60 FPS, the world's values,
-the flags, text and rows asked for, the slot counts (the run slot every frame, attach once, query every 64th), the slot
+check the same truth, and that the hub ran no task of ours and none of our slots was called. Each `gal-*` case first
+makes gal/ as the derivation round would (`make_gal`): `probe-exe --derive` on `fakegame.exe` with the leads and the AOB
+statics' slots, then builds.toml, patterns.toml and the layout from derive.json and `gal-layout.toml.in`, whose offsets
+it checks against `--describe`; then it runs the fake game with the DLL and checks the `GALTEST` lines: every item where
+`--describe` says, one registration, every group Ok, about one snapshot per 15 frames at 60 FPS, the world's values, the
+flags, text and rows asked for, the slot counts (the run slot every frame, attach once, query every 64th), the slot
 searches' finds, no allocation on the game thread; and, by case, moving statics, loading screens, the session going
 online, an optional group's breaker, a structural group's (inert), the RPM copy, and a group table shifted since the
-derivation (the first tick finds another name and goes inert).
+derivation (the first tick finds another name and goes inert). `gal-own-as-table` reads through a table cut to the
+fields that EldenNet's own table of the game has (`gal/layouts/`), so it shows what the reader does in the game today,
+and follows that table as it grows.
 
 The launcher (part 7) joined it with the `launcher-*` cases: each runs `eldennet-launcher.exe` with `--no-dialogs`
 on a copy of `fakegame.exe` in the case's own folder (`{game}`), with an `%APPDATA%` of its own (`{appdata}`) and

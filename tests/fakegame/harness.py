@@ -393,6 +393,11 @@ case("gal-own-world", GAL + ["--frames", "900", "--load", "ready:{galtest}"], en
      toolchains=("clang-cl",), timeout=120, check=lambda r: check_gal(r, "world", own=True),
      what="the reader on a thread of our own: no registration and no call into the game, every group read at 10 Hz, "
           "the stores, no allocation on the reader")
+# With a table that has only the fields EldenNet's table of the game has (as_table): what the reader does in the game.
+case("gal-own-as-table", GAL + ["--frames", "900", "--load", "ready:{galtest}"], env=GAL_OWN, needs=GAL_NEEDS,
+     toolchains=("clang-cl",), timeout=120, check=lambda r: check_gal(r, "as-table", own=True),
+     what="the same with a table cut to the fields the game's own table has: every group still runs, play is solo by "
+          "the player set alone, and what has no field reads as nothing")
 case("gal-own-window", GAL + ["--frames", "900", "--statics-delay-ms", "1500", "--load", "window:{galtest}"],
      env=GAL_OWN, needs=GAL_NEEDS, toolchains=("clang-cl",), timeout=120,
      check=lambda r: check_gal(r, "world", own=True),
@@ -11320,7 +11325,35 @@ def check_template(text, truth):
     return failures
 
 
-def make_gal(args, env):
+def as_table(text, table):
+    """The layout template's text without the fields, and the classes, that `table` (the game's own) lacks. A class of
+    the task hub stays: the reader on a thread of its own asks for none."""
+    have = set(template_offsets(table))
+    keep = {"task_hub", "task_group"}
+    fields = {k.split(".")[0] for k in have}
+    out, cls = [], None
+    for raw in text.splitlines():
+        m = re.match(r"^\[class\.(\w+)(?:\.fields)?\]", raw)
+        if m or raw.startswith("["):
+            cls = m.group(1) if m else None
+        if cls is None or cls in keep or raw.startswith("#"):
+            out.append(raw)
+            continue
+        if cls not in fields and not (cls == "param_store" and "[param_list]" in table):
+            continue
+        one = r"(\w+) = (\{ off = [^{}]*\})"
+        if raw.startswith("fields = {"):
+            kept = ["%s = %s" % f for f in re.findall(one, raw) if "%s.%s" % (cls, f[0]) in have]
+            out.append("fields = { %s }" % ", ".join(kept) if kept else "fields = {}")
+        elif re.match(one, raw):
+            if "%s.%s" % (cls, re.match(one, raw).group(1)) in have:
+                out.append(raw)
+        else:
+            out.append(raw)
+    return "\n".join(out) + "\n"
+
+
+def make_gal(args, env, real=False):
     """gal/ for fakegame.exe as the derivation round gives it: probe-exe --derive with the leads (decoys left out) and
     the AOB statics' slots (from --describe, standing in for the in-game round), then builds.toml, patterns.toml,
     recipes.toml (the accessor as a shape) and layouts/fakegame.toml from derive.json and the template. Answers the folder and --describe's truth."""
@@ -11385,6 +11418,9 @@ def make_gal(args, env):
               .replace("@RUN_SLOT@", str(d["rtti"]["task"]["run_slot"]))
               .replace("@OBJECT_SIZE@", "0x%X" % truth["task"]["object_size"])
               .replace("@NAME_OFF@", "0x%X" % d["fd4"]["names"]["offset"]))
+    if real:
+        with open(source_path("gal", "layouts", "2.7.2.0-ww.toml")) as f:
+            layout = as_table(layout, f.read())
     with open(os.path.join(gal, "layouts", "fakegame.toml"), "w") as f:
         f.write(layout)
     failures = check_template(template, truth)
@@ -11447,7 +11483,9 @@ def check_gal(r, kind, own=False):
     need(r.last("GALTEST", "gate") and r.last("GALTEST", "gate").get("key") == "3.14.15.0-ww", "gate", failures)
     # Sixteen of the catalogue's nineteen items: the talks' static and the offer's two are optional and placed by a
     # build's table alone (WHY§1309; Engine's K211), and the fake game's layout places none.
-    need(disc["ready"] == "1" and disc["items"] == "16/19" and disc["passes"] == "1", "discovery %s" % disc, failures)
+    # (With the game's own table's fields alone the lobby's object has no class to be found by, and is not needed.)
+    lobby = kind != "as-table"
+    need(disc["ready"] == "1" and disc["items"] == ("16/19" if lobby else "15/19") and disc["passes"] == "1", "discovery %s" % disc, failures)
     need(disc["getter_calls"] == "0" and disc["rtti_missing"] == "0" and int(disc["fd4_names"]) >= 11,
          "discovery's names and RTTI %s" % disc, failures)
     need(all(g.endswith(":none") for g in disc["groups"].split(",") if not g.startswith("status:")),
@@ -11458,6 +11496,8 @@ def check_gal(r, kind, own=False):
              "GaugeBoard": "hud", "MenuDesk": "menus", "VeilKeeper": "loading", "SkyClock": "world_clock",
              "EyeRig": "camera", "TableVault": "param_store", "PhraseBook": "messages"}
     for single in truth["fd4"]["singletons"]:
+        if not lobby and roles[single["name"]] == "session":
+            continue
         need(rva.get(roles[single["name"]]) == single["static_rva"], "item %s" % roles[single["name"]], failures)
     aob = {a["role"]: a for a in truth["aob"]}
     for role, item in (("global_hinstance", "module_handle"), ("GameDataMan", "save_data"), ("GameMan", "game_state"),
@@ -11557,6 +11597,8 @@ def check_gal(r, kind, own=False):
              failures)
         need(world["screen"] in (str(SCREEN["InGame"]), str(SCREEN["Loading"])), "screen %s" % world["screen"],
              failures)
+    if kind == "as-table":
+        want.update({"lobby": 0, "role": 0, "place": 0, "subtitles": 0})  # no field, so nothing read
     for k, v in want.items():
         if v is not None:
             need(world[k] == str(v), "world %s=%s, wanted %s" % (k, world[k], v), failures)
@@ -11622,7 +11664,7 @@ def cmd_run(args, rerun=False):
     if c.name.startswith("gal-"):
         args.set_paths = paths
         try:
-            paths["galdir"], truth = make_gal(args, env)
+            paths["galdir"], truth = make_gal(args, env, c.name.endswith("-as-table"))
         except (OSError, ValueError, KeyError, IndexError) as e:
             print("case %s: making gal/ failed: %r" % (c.name, e))
             print("FAILED")
