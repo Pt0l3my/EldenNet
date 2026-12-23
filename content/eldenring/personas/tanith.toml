@@ -67,13 +67,13 @@ kinds = ["noble", "settled"]
 
 [[belongs.tie]]                     # the house's hunts, from outside, as fact, from the first letter's talk (§31): from inside it told her she was one (e175)
 to      = "lore.peoples.recusants.hunters_of_kin"
-when    = ["flag('tanith.first_letter')"]
+when    = ["passed('tanith.first_letter')"]
 inside  = false
 spoiler = 2
 
 [[belongs.tie]]                     # the same
 to      = "lore.peoples.recusants.hunters_of_kin#letters"
-when    = ["flag('tanith.first_letter')"]
+when    = ["passed('tanith.first_letter')"]
 inside  = false
 spoiler = 2
 

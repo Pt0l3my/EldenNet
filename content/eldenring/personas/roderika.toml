@@ -71,7 +71,7 @@ when    = ["since('hold_idle')"]
 
 [[belongs.tie]]                     # her, as others tell it: with her stage
 to      = "lore.powers.spirits.ashes#tuner"
-when    = ["since('tuner') && flag('roderika.tuner')"]
+when    = ["since('tuner') && passed('roderika.tuner')"]
 inside  = true
 spoiler = 1
 
@@ -115,7 +115,7 @@ journey = "She learnt from the Hold's smith to strengthen the ashes that call sp
 
 [[stages]]
 id = "tree_burning"
-when = "flag('roderika.in_hold') && world('erdtree_burned')"
+when = "passed('roderika.in_hold') && world('erdtree_burned')"
 road = "You keep to the Hold as it burns with the great tree, afraid for the smith."
 where = "in the burning Roundtable Hold"
 mood = "frightened, pleading"
@@ -124,7 +124,7 @@ journey = "With the Erdtree alight and the Hold burning, she asked the Tarnished
 
 [[stages]]
 id = "failing_hold"
-when = "flag('roderika.in_hold') && world('capital_ashen')"
+when = "passed('roderika.in_hold') && world('capital_ashen')"
 road = "You stay in the failing Hold beside the smith."
 where = "in the failing Roundtable Hold"
 mood = "sorrowful, steadfast"

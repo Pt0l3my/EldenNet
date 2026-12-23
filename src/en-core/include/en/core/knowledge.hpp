@@ -81,6 +81,7 @@ struct CatalogueFlag {
   bool dlc = false;
   bool core = false;
   std::vector<std::string> match;  // boss aliases: the words that offer slew:<boss> (MEM §2.5)
+  std::vector<std::size_t> proved_by;  // the later steps, by their place in `flags`, that this one came before
 };
 
 struct Catalogue {
@@ -197,10 +198,12 @@ struct FlagState {
                                          // Unknown while none is set, as nothing has been read of where they went
   std::vector<std::uint8_t> passed;      // per catalogue flag of the kind state: 1 once it has been read as set this
                                          // journey, now or earlier (kept as `reached` is). The game takes a step's flag
-                                         // back at the next one, so flag() says "now" and passed() "by now"
+                                         // back at the next one, so flag() says "now" and passed() "by now". A
+                                         // step its `proved_by` proves has passed too, though never read itself
 
   [[nodiscard]] Tri flag(std::size_t i) const noexcept;
-  // What passed() reads: True once the step has shown, whatever its flag says now; else as flag().
+  // What passed() reads: True once the step has shown or a later one proves it, whatever its flag says now; else as
+  // flag().
   [[nodiscard]] Tri past(std::size_t i) const noexcept;
   friend bool operator==(const FlagState&, const FlagState&) = default;
 };
@@ -776,6 +779,8 @@ class Knowledge {
   [[nodiscard]] Tri eval(std::string_view expr, const FlagState& fs, const WorldView& view) const;
 
  private:
+  // Marks as passed the steps a later one proves (CatalogueFlag::proved_by).
+  void prove_steps(FlagState& fs) const;
   friend struct KnowledgeBuilder;
   friend struct KnowledgeUnits;
   void list_book();  // build's last step: book_texts_

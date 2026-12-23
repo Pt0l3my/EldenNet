@@ -84,19 +84,19 @@ spoiler = 1
 
 [[belongs.tie]]                     # with the hidden deed's stage, from outside: from inside it told him he was one (e175)
 to      = "lore.peoples.albinaurics.made_folk"
-when    = ["since('daughter_cast_out') && flag('gideon.cast_out')"]
+when    = ["since('daughter_cast_out') && passed('gideon.cast_out')"]
 inside  = false
 spoiler = 2
 
 [[belongs.tie]]                     # a hidden deed: with its stage
 to      = "lore.places.liurnia.albinauric_village"
-when    = ["since('daughter_cast_out') && flag('gideon.cast_out')"]
+when    = ["since('daughter_cast_out') && passed('gideon.cast_out')"]
 inside  = true
 spoiler = 2
 
 [[belongs.tie]]                     # the hidden deed's aim, the second token: with its stage
 to      = "lore.places.mountaintops.hidden_field"
-when    = ["since('ambush_excused') && flag('gideon.ambush_done')"]
+when    = ["since('ambush_excused') && passed('gideon.ambush_done')"]
 inside  = true
 spoiler = 2
 

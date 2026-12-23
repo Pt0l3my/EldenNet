@@ -359,6 +359,13 @@ TEST_CASE("the predicates' load errors: an unknown alias, a number, knows(), W1,
   CHECK(has_part(build_errors(kale, "at = \"limgrave\"", "at = \"the_moon\""), "stages[0].at: names no region"));
   CHECK(has_part(build_errors("identity/personas.toml", "base = 4700", "base = 4720"),
                  "persona.flag_block: must agree with the catalogue's block"));
+  // A step is proved by later steps alone: no alias the catalogue lacks, not itself, no outcome.
+  for (const char* by : {"no.such_step", "roderika.in_hold", "boss.godrick"}) {
+    CAPTURE(by);
+    const auto errors = build_errors("flags/catalog.toml", "proved_by = [\"roderika.tuner\"]", "proved_by = [\"" + std::string(by) + "\"]");
+    CHECK(errors.size() == 1);
+    CHECK(has_part(errors, ".proved_by: each is another flag, both of the kind state"));
+  }
   CHECK(has_part(build_errors("flags/catalog.toml", "verified = false\nspoiler = 1\nmatch = [\"godrick\", \"grafted\"]",
                               "verified = true\nspoiler = 1\nmatch = [\"godrick\", \"grafted\"]"),
                  "flag[0].verified: needs its evidence"));

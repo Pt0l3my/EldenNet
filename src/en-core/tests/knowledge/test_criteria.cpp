@@ -243,6 +243,11 @@ TEST_CASE("passed() holds once a step has shown this journey, for the game takes
   CHECK(values(w.knowledge.from_frame(watch, frame(*next), Realm::Game, 1)) == std::vector<Tri>{F, T, F});
   CHECK(value(w, "test_stake", 3, later) == U);  // never read, so never known
 
+  // A later step proves the ones it can only come after, for a journey not seen from its start (`proved_by`).
+  CHECK(value(w, "test_stake", 3, state("[flags]\n\"corhyn.in_snow\" = true\n")) == T);
+  CHECK(value(w, "test_stake", 3, state("unproved = [\"corhyn.left_hold\"]\n[flags]\n\"corhyn.in_snow\" = true\n")) == T);
+  CHECK(value(w, "test_stake", 3, state("[flags]\n\"blaidd.sworn\" = true\n")) == F);
+
   // An outcome stays set, so it is asked with flag(); an alias the catalogue lacks is none.
   auto bad = probe_errors("test_stake", {"[\"passed('boss.godrick')\"]"});
   REQUIRE(bad.size() == 1);

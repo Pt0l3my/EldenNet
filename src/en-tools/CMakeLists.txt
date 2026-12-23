@@ -48,14 +48,11 @@ if(EN_BUILD_TESTS AND NOT WIN32)
   # core mode (test_scn_core.cpp).
   # And the dialogue prompt on the shipped templates and the lexicon on the shipped lists (the first conversation's part
   # A: test_dialogue_prompt.cpp), which en-core's own tests leave to invented ones; and the eval (part B: test_eval.cpp).
-  add_executable(en_tools_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_scn.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_scn_core.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_eval.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_dialogue_prompt.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_tap.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_x1.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_oracle.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_probes.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_callout_set.cpp ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pool_set.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_speed.cpp
-    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_foes_sheet.cpp ${CMAKE_CURRENT_SOURCE_DIR}/probe/foes_sheet.cpp)
+  set(_en_tools_suites scn scn_core eval dialogue_prompt tap x1 oracle probes callout_set pool_set speed foes_sheet)
+  list(TRANSFORM _en_tools_suites PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_ OUTPUT_VARIABLE _en_tools_files)
+  list(TRANSFORM _en_tools_files APPEND .cpp)
+  add_executable(en_tools_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/main.cpp ${_en_tools_files}
+    ${CMAKE_CURRENT_SOURCE_DIR}/probe/foes_sheet.cpp)
   target_include_directories(en_tools_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/probe)
   target_link_libraries(en_tools_tests PRIVATE en_tools_scn en_doctest)
   target_compile_definitions(en_tools_tests PRIVATE EN_TOOLS_SCENARIOS="${PROJECT_SOURCE_DIR}/tests/scenarios"
@@ -65,7 +62,10 @@ if(EN_BUILD_TESTS AND NOT WIN32)
     EN_TOOLS_X1="${PROJECT_SOURCE_DIR}/tests/x1" EN_TOOLS_C11="${PROJECT_SOURCE_DIR}/tests/c11"
     EN_TOOLS_C14="${PROJECT_SOURCE_DIR}/tests/c14" EN_TOOLS_Q9="${PROJECT_SOURCE_DIR}/tests/q9"
     EN_TOOLS_POOL="${PROJECT_SOURCE_DIR}/tests/pool")
-  add_test(NAME en_tools_tests COMMAND en_tools_tests)
+  # One test a file, so that they run side by side: together they are the whole program.
+  foreach(_en_suite IN LISTS _en_tools_suites)
+    add_test(NAME en_tools_tests.${_en_suite} COMMAND en_tools_tests "--source-file=*test_${_en_suite}.cpp")
+  endforeach()
   file(GLOB _en_routes CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/tests/scenarios/*.scn)
   foreach(_en_route IN LISTS _en_routes)
     get_filename_component(_en_name ${_en_route} NAME_WE)

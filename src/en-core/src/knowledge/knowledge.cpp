@@ -41,7 +41,7 @@ constexpr std::array<Field, 5> kBlock = {required(text("alias", 0, 32)), require
                                          list("src", 0, 8, 0, 64), required(boolean("verified")),
                                          list("evidence", 0, 16, 0, 64)};
 constexpr Spec kBlockSpec{kBlock};
-constexpr std::array<Field, 14> kFlag = {
+constexpr std::array<Field, 15> kFlag = {
     required(text("alias", 0, 48)),
     integer("id", 0, 0xFFFFFFFF),
     text("block", 0, 32),
@@ -55,6 +55,7 @@ constexpr std::array<Field, 14> kFlag = {
     boolean("dlc"),
     boolean("core"),
     list("match", 0, 8, 1, 32),
+    list("proved_by", 1, 8, 1, 48),
     text("note", 0, 200),
 };
 constexpr Spec kFlagSpec{kFlag};
@@ -778,8 +779,10 @@ struct KnowledgeEval {
   bool atoms_ok(std::size_t slot) const {
     for (const KnowledgeOp& op : programs[slot]) {
       switch (op.code) {
-        case KnowledgeOp::Code::Flag:
         case KnowledgeOp::Code::Passed:
+          if (fs.past(op.a) == Tri::U) return false;
+          break;
+        case KnowledgeOp::Code::Flag:
           if (!fs.have_frame || op.a >= fs.verified.size() || fs.verified[op.a] == 0 || fs.valid[op.a] == 0) return false;
           break;
         case KnowledgeOp::Code::Runes:
@@ -881,8 +884,7 @@ Tri FlagState::flag(std::size_t i) const noexcept {
 }
 
 Tri FlagState::past(std::size_t i) const noexcept {
-  const Tri now = flag(i);
-  return now != Tri::U && i < passed.size() && passed[i] != 0 ? Tri::T : now;
+  return i < passed.size() && passed[i] != 0 ? Tri::T : flag(i);
 }
 
 namespace {
@@ -976,6 +978,18 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             if (cf.verified && evidence.empty()) errors.add(f->path, ln, at + ".verified: needs its evidence (MEM §6.3)");
             if (cf.verified && cf.id == 0) errors.add(f->path, ln, at + ".verified: an unresolved alias is never verified");
             k.catalogue_.flags.push_back(std::move(cf));
+          }
+          // The steps that prove an earlier one, once every row has its place.
+          for (std::size_t i = 0; i < k.catalogue_.flags.size(); ++i) {
+            for (const std::string& name : strings_at(*flags->get(i)->as_table(), "proved_by")) {
+              const auto j = k.catalogue_.find(name);
+              if (!j || *j == i || k.catalogue_.flags[i].outcome || k.catalogue_.flags[*j].outcome) {
+                errors.add(f->path, line_of(*flags->get(i)), at_index("flag", i) +
+                                                                 ".proved_by: each is another flag, both of the kind state");
+              } else {
+                k.catalogue_.flags[i].proved_by.push_back(*j);
+              }
+            }
           }
         }
       }
@@ -1852,6 +1866,19 @@ std::string passed_key(std::uint32_t id) { return "f" + std::to_string(id); }
 
 }  // namespace
 
+void Knowledge::prove_steps(FlagState& fs) const {
+  for (bool more = true; more;) {  // each round marks at least one more, so it ends
+    more = false;
+    for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
+      const std::vector<std::size_t>& by = catalogue_.flags[i].proved_by;
+      if (fs.passed[i] == 0 && std::any_of(by.begin(), by.end(), [&](std::size_t j) { return fs.passed[j] != 0; })) {
+        fs.passed[i] = 1;
+        more = true;
+      }
+    }
+  }
+}
+
 std::vector<std::string> Knowledge::steps_set(const FlagState& fs) const {
   std::vector<std::string> out;
   for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
@@ -1973,12 +2000,13 @@ proto::Expected<FlagState, std::string> Knowledge::fixture(std::string_view text
       if (!i || catalogue_.flags[*i].outcome) {
         return proto::Unexpected{std::string("passed: names no flag of the kind state")};
       }
-      fs.passed[*i] = 1;
+      fs.passed[*i] = fs.verified[*i];
     }
   }
   for (std::size_t i = 0; i < catalogue_.flags.size(); ++i) {
-    if (!catalogue_.flags[i].outcome && fs.bits[i] != 0) fs.passed[i] = 1;
+    if (!catalogue_.flags[i].outcome && fs.bits[i] != 0) fs.passed[i] = fs.verified[i];
   }
+  prove_steps(fs);
   return fs;
 }
 
@@ -2042,8 +2070,10 @@ FlagState Knowledge::from_frame(const WatchList& watch, const proto::FlagFrame& 
     fs.bits[i] = frame.bits[b] ? 1 : 0;
     fs.valid[i] = frame.valid[b] ? 1 : 0;
     fs.passed[i] = !catalogue_.flags[i].outcome &&
-                   (fs.bits[i] != 0 || std::find(reached.begin(), reached.end(), passed_key(id)) != reached.end());
+                   ((fs.bits[i] != 0 && fs.valid[i] != 0) ||
+                    std::find(reached.begin(), reached.end(), passed_key(id)) != reached.end());
   }
+  prove_steps(fs);
   return fs;
 }
 
