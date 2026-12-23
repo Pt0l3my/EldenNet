@@ -143,6 +143,8 @@ inside = true
 
 [portrait]                          # O243: taken where she is met awake and as herself, for the talks held far from her
 stages = ["in_tower", "in_service", "star_fallen"]
+low_m = 0.5                         # LIKELY seated there; the first picture decides
+high_m = 1.9
 
 [[stages]]
 id = "church_by_night"
