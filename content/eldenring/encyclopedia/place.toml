@@ -207,6 +207,23 @@ see = [
 opens = "part"
 
 [[record]]
+id = "place.limgrave"
+kind = "place"
+title = "Limgrave"
+themes = ["travel"]
+regions = ["limgrave"]
+see = [
+  "place.roads_of_limgrave", "place.mistwood", "place.stormhill", "place.stormveil_castle", "place.church_of_elleh",
+  "place.murkwater_gorge", "place.coast_of_limgrave", "place.summonwater_village", "place.fort_haight",
+  "place.weeping_peninsula", "power.tarnished",
+]
+opens = "start"
+
+  [[record.note]]
+  id = "country"
+  text = "The green country in the south, where Tarnished who come back to the land take their first steps. A wide lake lies in its middle, the Mistwood grows in its east, and in the north Stormhill climbs towards the castle."
+
+[[record]]
 id = "place.roads_of_limgrave"
 kind = "place"
 title = "The roads of Limgrave"
@@ -219,7 +236,7 @@ see = [
   "place.church_of_elleh", "place.summonwater_village", "place.fort_haight", "place.dragon_burnt_ruins",
   "place.tree_sentinel_s_road", "place.waypoint_ruins", "place.forlorn_hound_evergaol", "place.stormhill",
   "place.divine_tower_of_limgrave", "place.weeping_peninsula", "thing.map_stones", "material.roadside_berries",
-  "person.varre", "person.boc", "person.henricus", "beast.agheel",
+  "person.varre", "person.boc", "person.henricus", "beast.agheel", "place.limgrave",
 ]
 opens = "start"
 
@@ -232,7 +249,7 @@ regions = ["limgrave"]
 entries = ["lore.places.limgrave.east_woods"]
 see = [
   "beast.bears", "place.caelid", "place.roads_of_limgrave", "place.third_church_of_marika",
-  "material.healing_herbs", "material.mushrooms", "material.dung_with_a_golden_shine",
+  "material.healing_herbs", "material.mushrooms", "material.dung_with_a_golden_shine", "place.limgrave",
 ]
 opens = "part"
 
@@ -247,7 +264,7 @@ see = [
   "person.godrick", "person.shardbearers", "person.nepheli_loux", "person.kenneth_haight", "person.gostoc",
   "person.rogier", "place.roads_of_limgrave", "place.liurnia_of_the_lakes", "place.lake_of_liurnia",
   "place.highways_of_liurnia", "place.stormhill", "place.divine_tower_of_limgrave", "place.inside_stormveil_castle",
-  "material.feathers_and_fowls_feet", "person.margit",
+  "material.feathers_and_fowls_feet", "person.margit", "place.limgrave",
 ]
 opens = "part"
 
@@ -260,7 +277,7 @@ regions = ["limgrave"]
 entries = ["lore.places.limgrave.church"]
 see = [
   "custom.churches", "place.roads_of_limgrave", "place.tree_sentinel_s_road", "thing.smithing_and_the_mines",
-  "person.ranni", "person.kale",
+  "person.ranni", "person.kale", "place.limgrave",
 ]
 opens = "start"
 
@@ -271,7 +288,7 @@ title = "The Murkwater gorge"
 themes = ["travel", "danger"]
 regions = ["limgrave"]
 entries = ["lore.places.limgrave.river"]
-see = ["place.rivers_under_the_earth", "person.yura", "person.nerijus"]
+see = ["place.rivers_under_the_earth", "person.yura", "person.nerijus", "place.limgrave"]
 opens = "start"
 
 [[record]]
@@ -281,7 +298,7 @@ title = "The coast of Limgrave"
 themes = ["nature", "travel"]
 regions = ["limgrave"]
 entries = ["lore.places.limgrave.shore"]
-see = ["beast.beasts_of_shore_and_marsh", "people.demi_humans", "person.istvan"]
+see = ["beast.beasts_of_shore_and_marsh", "people.demi_humans", "person.istvan", "place.limgrave"]
 opens = "start"
 
 [[record]]
@@ -291,7 +308,7 @@ title = "Summonwater Village"
 themes = ["death"]
 regions = ["limgrave"]
 entries = ["lore.places.limgrave.summonwater"]
-see = ["beast.risen_dead", "place.roads_of_limgrave"]
+see = ["beast.risen_dead", "place.roads_of_limgrave", "place.limgrave"]
 opens = "start"
 
 [[record]]
@@ -301,7 +318,7 @@ title = "Fort Haight"
 themes = ["war", "rule"]
 regions = ["limgrave"]
 entries = ["lore.places.limgrave.fort_haight"]
-see = ["place.roads_of_limgrave"]
+see = ["place.roads_of_limgrave", "place.limgrave"]
 opens = "start"
 
 [[record]]
@@ -503,7 +520,7 @@ id = "place.consecrated_snowfield"
 kind = "place"
 title = "The Consecrated Snowfield"
 themes = ["travel", "danger"]
-regions = ["mountaintops"]
+regions = ["snowfield"]
 entries = ["lore.places.mountaintops.hidden_field"]
 see = ["place.mountaintops_of_the_giants", "person.phillia", "beast.astel", "beast.theodorix"]
 opens = "shut"
@@ -545,7 +562,7 @@ regions = ["stormhill"]
 entries = ["lore.places.stormhill.hill"]
 see = [
   "beast.eagles_and_other_birds", "people.trolls", "place.roads_of_limgrave", "place.stormveil_castle",
-  "person.margit",
+  "person.margit", "place.limgrave",
 ]
 opens = "start"
 
@@ -613,5 +630,5 @@ title = "The Weeping Peninsula"
 themes = ["nature", "travel"]
 regions = ["weeping_peninsula"]
 entries = ["lore.places.weeping_peninsula.headland"]
-see = ["people.misbegotten", "place.roads_of_limgrave", "person.edgar", "person.irina"]
+see = ["people.misbegotten", "place.roads_of_limgrave", "person.edgar", "person.irina", "place.limgrave"]
 opens = "start"

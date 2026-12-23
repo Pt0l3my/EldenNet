@@ -143,7 +143,7 @@ see = [
   "place.tree_sentinel_s_road", "place.roundtable_hold", "place.volcano_manor", "power.erdtree",
   "power.two_fingers", "power.grace", "power.elden_ring", "power.spirit_ashes", "thing.flasks_of_tears",
   "person.varre", "person.alberich", "person.anastasia", "person.henricus", "person.istvan", "person.juno_hoslow",
-  "person.magnus", "person.rileigh", "person.vargram", "person.wilhelm",
+  "person.magnus", "person.rileigh", "person.vargram", "person.wilhelm", "place.limgrave",
 ]
 opens = "start"
 
