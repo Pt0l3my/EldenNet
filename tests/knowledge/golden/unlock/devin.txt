@@ -288,8 +288,8 @@ known topic rumour s0 text lore.figures.redmane.radahn#horse
 known topic rumour s0 text lore.history.shattering.caelid_battle
     In the Shattering, Radahn and Malenia fought in Caelid. Neither won, and the scarlet rot came on the land from her.
 known topic rumour s0 text lore.peoples.ancients.clay_priests
-    There was a dynasty here once, so old that little is told of it. Its priests went looking for a revelation, and walk
-    by the rivers underground still, slow and grown like clay.
+    The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
+    of it, and went down there to look for a revelation.
 known topic rumour s0 text lore.peoples.clergy.godskins
     Apostles who go wrapped in pale flayed skin wield a black flame, and are said to have killed gods with it.
 known topic rumour s0 text lore.peoples.clergy.godskins#queen

@@ -136,8 +136,8 @@ known topic rumour s0 text lore.beasts.horrors.revenants
     Revenants are pale, spiteful things with far too many arms, and come up out of the ground in an instant. A healing
     prayer does them more harm than a sword.
 known topic rumour s0 text lore.peoples.ancients.clay_priests
-    There was a dynasty here once, so old that little is told of it. Its priests went looking for a revelation, and walk
-    by the rivers underground still, slow and grown like clay.
+    The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
+    of it, and went down there to look for a revelation.
 known topic rumour s0 text lore.peoples.clergy.pale_skins
     Figures wrapped in pale flayed skin, who wield a black flame, have been met in lonely villages and towers.
 known topic rumour s0 text lore.places.caelid.swamp

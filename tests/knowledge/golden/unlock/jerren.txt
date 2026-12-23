@@ -363,8 +363,8 @@ known topic rumour s0 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of albinauric are small and grey-skinned, with heads like frogs', and, unlike the older kind, keep
     the use of their legs.
 known topic rumour s0 text lore.peoples.ancients.clay_priests
-    There was a dynasty here once, so old that little is told of it. Its priests went looking for a revelation, and walk
-    by the rivers underground still, slow and grown like clay.
+    The slow men of clay by the rivers underground were priests once. They served a dynasty so old that little is told
+    of it, and went down there to look for a revelation.
 known topic rumour s0 text lore.peoples.clergy.fire_monks#thief
     The fire monks met in Liurnia came there hunting a runaway of their own, who stole a fire the monks keep close.
 known topic rumour s0 text lore.peoples.giants.trolls#lord
