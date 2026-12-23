@@ -130,10 +130,27 @@ TEST_CASE("encyclopedia: a record is its open lines, hearsay apart, what it is o
   CHECK(w["blocks"].back()["list"].size() == 2);
 
   // A person leads to their row under Characters, and only where that list has one.
-  const json p = book_record_body(whole_book(), 1, number("person.stranger"), false, &c);
+  proto::Book met = whole_book();
+  met.records[2].person_open = true;
+  const json p = book_record_body(met, 1, number("person.stranger"), false, &c);
   const json link = p["blocks"].back()["list"][0][0];
   CHECK(link == json{{"text", "Stake, under Characters"}, {"doc", "persona.test_stake"}, {"page", "characters.named"}});
   CHECK(book_record_body(whole_book(), 1, number("person.stranger"), false, nullptr)["blocks"].back().contains("note"));
+
+  // Until their own words are open the link would say who is behind a look, so there is none, unless the list says the
+  // same name.
+  const auto linked = [&](std::string_view title, std::string_view listed) {
+    proto::Book b = whole_book();
+    b.records[2].title = title;
+    CharacterFacts there = people();
+    there.rows[0].name = listed;
+    return book_record_body(b, 1, number("person.stranger"), false, &there)["blocks"].back().contains("list");
+  };
+  CHECK_FALSE(linked("Stake", "the waiting stranger"));
+  CHECK_FALSE(linked("The waiting stranger", "the stranger"));
+  CHECK(linked("Stake", "Stake"));
+  CHECK(linked("Stake", "Stake, Warden of the Ford"));
+  CHECK(linked("Oak-Stake", "Oak Stake"));
 }
 
 TEST_CASE("encyclopedia: the book is asked for once a journey is watched, and the switch hides again at once") {

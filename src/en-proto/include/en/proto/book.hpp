@@ -37,6 +37,9 @@ struct BookRecord {
   std::vector<BookLine> later;       // the whole book's alone: those not open yet
   std::vector<BookLink> see;
   std::string person;                // the profile it tells of, when it is one person's
+  // What that profile says of them stands among the lines (or the whole book was asked for). Until then the page may not
+  // lead to them where the Characters list knows them by their look alone: the link would say whose look it is (SP5).
+  bool person_open = false;
 
   friend bool operator==(const BookRecord&, const BookRecord&) = default;
 };

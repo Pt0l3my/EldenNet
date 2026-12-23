@@ -231,6 +231,7 @@ const std::string& words_at(const KnowledgeFiles& files, const Knowledge::BookTe
 proto::Book Knowledge::book(std::span<const std::string> open, bool whole) const {
   const std::set<std::string_view> opened(open.begin(), open.end());
   std::vector<proto::BookRecord> made(files_.records.size());
+  std::set<std::string, std::less<>> shown;  // the profiles whose own words are among the lines
   for (std::size_t i = 0; i < book_texts_.size();) {
     // One unit's texts: the last of those open is what is true now.
     std::size_t end = i;
@@ -245,6 +246,7 @@ proto::Book Knowledge::book(std::span<const std::string> open, bool whole) const
       }
     }
     if (now) r.lines.push_back(proto::BookLine{words_at(files_, book_texts_[*now]), book_texts_[*now].told});
+    if (now && book_texts_[*now].profile) shown.insert(book_texts_[*now].id);
     i = end;
   }
   const auto here = [&](std::size_t i) { return !made[i].lines.empty() || !made[i].later.empty(); };
@@ -268,6 +270,7 @@ proto::Book Knowledge::book(std::span<const std::string> open, bool whole) const
       if (r.person.empty()) r.person = files_.entries[e].about;
     }
     if (r.person.empty() && !from.profiles.empty()) r.person = from.profiles.front().id;
+    r.person_open = !r.person.empty() && (whole || shown.count(r.id + "@" + r.person) != 0);
   }
   for (std::size_t i = 0; i < made.size(); ++i) {
     if (here(i)) out.records.push_back(std::move(made[i]));

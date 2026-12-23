@@ -31,6 +31,29 @@ constexpr std::array<KindWords, 9> kKinds = {{{"place", "Places"},
 constexpr std::string_view kPeoplePage = "characters.named";
 constexpr std::array<std::string_view, 2> kProfileRows = {"persona.", "character."};
 
+// A name's words, in small letters: "Jar-Bairn" and "Jar Bairn" are one name.
+std::vector<std::string> name_words(std::string_view name) {
+  std::vector<std::string> out(1);
+  for (const char c : name) {
+    const bool capital = c >= 'A' && c <= 'Z';
+    if (capital || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || static_cast<unsigned char>(c) >= 0x80) {
+      out.back() += capital ? static_cast<char>(c - 'A' + 'a') : c;
+    } else if (!out.back().empty()) {
+      out.emplace_back();
+    }
+  }
+  if (out.back().empty()) out.pop_back();
+  return out;
+}
+
+// Whether `name` holds every word of `title`.
+bool says_name(std::string_view name, std::string_view title) {
+  const std::vector<std::string> said = name_words(name), asked = name_words(title);
+  return !asked.empty() && std::all_of(asked.begin(), asked.end(), [&](const std::string& w) {
+    return std::find(said.begin(), said.end(), w) != said.end();
+  });
+}
+
 std::string upper_first(std::string_view word) {
   std::string out(word);
   if (!out.empty() && out[0] >= 'a' && out[0] <= 'z') out[0] = static_cast<char>(out[0] - 'a' + 'A');
@@ -128,13 +151,15 @@ json book_record_body(const proto::Book& book, std::uint16_t journey, std::strin
     if (!page.empty()) span["page"] = page;
     links.push_back(json::array({std::move(span)}));
   };
-  // The one the record tells of, where the Characters list shows them (G5, G8).
+  // The one the record tells of, where the Characters list shows them (G5, G8). That list names people as a first
+  // meeting does, often by their look alone; to lead there from their name would say whose look it is (SP5). So only
+  // where their own words are open here, or where the list says the same name.
   if (!at->person.empty() && characters != nullptr) {
     for (const ProfileRow& p : characters->rows) {
       const bool theirs = std::any_of(kProfileRows.begin(), kProfileRows.end(), [&](std::string_view prefix) {
         return p.key == std::string(prefix) + at->person;
       });
-      if (theirs) link(p.name + ", under Characters", p.key, kPeoplePage);
+      if (theirs && (at->person_open || says_name(p.name, at->title))) link(p.name + ", under Characters", p.key, kPeoplePage);
     }
   }
   for (const proto::BookLink& s : at->see) {

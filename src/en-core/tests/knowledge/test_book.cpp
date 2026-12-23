@@ -302,6 +302,31 @@ TEST_CASE("A record's profile: the public summary of somebody's own file stands 
   CHECK(any_has(kn15(gone), "record[1].profile[0].id: names no profile with a public summary"));
 }
 
+TEST_CASE("A record's person: led to by the page once their own words are open, or for the whole book") {
+  const auto stranger = [](const std::string& more) {
+    return book_world(changed("  [[record.note]]\n  id = \"as_found\"", more + "  [[record.note]]\n  id = \"as_found\""));
+  };
+  const std::string id = "person.waiting_stranger", theirs = "  [[record.profile]]\n  id = \"test_stake\"\n";
+  const auto open_to = [&](const UnitsWorld& w, const char* state, bool whole) {
+    const proto::Book book = w.knowledge.book(open_at(w, state), whole);
+    const proto::BookRecord* r = record(book, id);
+    REQUIRE(r != nullptr);
+    CHECK(r->person == "test_stake");
+    return r->person_open;
+  };
+  // Told of by the library alone: whose file it is stays unsaid.
+  const UnitsWorld told = stranger("");
+  CHECK_FALSE(open_to(told, "fresh", false));
+  CHECK_FALSE(open_to(told, "after_godrick", false));
+  CHECK(open_to(told, "fresh", true));
+  // Their own words open from the start, and after an event.
+  CHECK(open_to(stranger(theirs), "fresh", false));
+  const UnitsWorld later = stranger(theirs + "  spoiler = 2\n  when = [\"world('castle_fallen')\"]\n");
+  CHECK_FALSE(open_to(later, "fresh", false));
+  CHECK(open_to(later, "fresh", true));
+  CHECK(open_to(later, "after_godrick", false));
+}
+
 TEST_CASE("KN15: every entry stands in one record, the links run both ways, and nothing is locked for good") {
   const auto finds = [](const std::vector<std::string>& in, std::string_view words) {
     return std::any_of(in.begin(), in.end(), [&](const std::string& f) { return f.find(words) != std::string::npos; });
