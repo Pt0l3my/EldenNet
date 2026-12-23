@@ -323,6 +323,32 @@ TEST_CASE("the trim: block 6's oldest first, keeping the last two exchanges, the
   CHECK(refused.error().why == PromptRefusal::OverCap);
 }
 
+TEST_CASE("the player's note has room of its own: the target and the hard cap are higher by it where one stands") {
+  const auto prompt = loaded();
+  Ctx ctx;
+  Ctx noted;
+  noted.rec["instructions"] = "Hums while they work.";
+  const std::vector<std::string> nearby = {"a heron", "a boatman", "a dog", "a child with a basket"};
+  // Two exchanges of `n` letters a side are never trimmed: what gives way past the target is who stands near.
+  const auto at = [&](Ctx& x, std::size_t n) {
+    x.history = {{Turn::Who::Tarnished, std::string(n, 'z')}, {Turn::Who::Persona, std::string(n, 'z')}};
+    DialogueContext c = x.context();
+    c.scene.nearby = nearby;
+    return prompt->report(c);
+  };
+  std::size_t n = 5000;
+  while (n < 6000 && at(ctx, n)->nearby_trimmed == 0) n += 10;
+  REQUIRE(n < 6000);
+  CHECK(at(noted, n)->nearby_trimmed == 0);
+  CHECK(at(noted, n)->prompt.tokens > kPromptTarget);
+  CHECK(at(noted, n)->prompt.tokens <= kPromptTarget + kNoteRoom);
+  while (n < 8000 && at(ctx, n)) n += 10;  // refused past the hard cap
+  REQUIRE(n < 8000);
+  CHECK(at(noted, n));
+  CHECK(at(noted, n)->prompt.tokens > kPromptHardCap);
+  CHECK_FALSE(at(noted, n + 300));
+}
+
 TEST_CASE("block 7's knowledge lines print by certainty, each group in the given order; block 3 has the later truths") {
   const auto prompt = loaded();
   Ctx ctx;

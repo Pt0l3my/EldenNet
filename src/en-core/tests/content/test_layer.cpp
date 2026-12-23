@@ -183,12 +183,33 @@ TEST_CASE("layer: the load merges it into its persona; the shipped record and th
           }
           return std::string();
         }()));
-  // The pilot's voice leaves little room (WHY§472): block 4 with the player's note passes its cap, a warning for the
-  // player's own, and the layer still loads.
-  const auto& lf = core.layer_findings();
-  CHECK(has(lf, "instructions", LayerProblem::Block4, false));
-  CHECK(std::any_of(core.content_warnings().begin(), core.content_warnings().end(),
-                    [](const ContentError& e) { return e.file == "layers/persona-kale.toml"; }));
+  // The pilot's voice leaves little room (WHY§472), and the player's note has its own (O109 (b)): nothing to warn of.
+  CHECK(core.layer_findings().empty());
+  CHECK(std::none_of(core.content_warnings().begin(), core.content_warnings().end(),
+                     [](const ContentError& e) { return e.file == "layers/persona-kale.toml"; }));
+}
+
+TEST_CASE("layer: the longest note has room beside every shipped voice (O109 (b))") {
+  const std::string note =  // 35 words, 210 characters: both caps at once
+      "Counts slowly under their breath whenever strangers walk past, hides both hands in wide sleeves, answers any "
+      "hard question by asking after supper first, praises good work often, then goes quiet once it is dark.";
+  REQUIRE(note.size() <= kLayerInstructionChars);
+  REQUIRE(note.size() + 4 > kLayerInstructionChars);
+  std::vector<ContentFile> files = builtin_content();
+  Core shipped;
+  REQUIRE(shipped.load_content(files, Realm::Game).empty());
+  std::size_t layers = 0;
+  for (const Persona& p : shipped.directory().pack().personas) {
+    if (p.character) continue;
+    std::string text = "schema = 1\ntarget = \"persona:" + p.id + "\"\nrev = 1\n";
+    text += "instructions = \"" + note + "\"\n";
+    files.push_back(layer(std::move(text), "layers/persona-" + p.id + ".toml"));
+    ++layers;
+  }
+  CHECK(layers > 30);
+  Core core;
+  REQUIRE(core.load_content(files, Realm::Game).empty());
+  for (const LayerFinding& f : core.layer_findings()) FAIL_CHECK(f.file << ": " << words(f));
 }
 
 TEST_CASE("layer: over an archetype card, merged once the cards are linted; the hash moves with all but the subjects") {

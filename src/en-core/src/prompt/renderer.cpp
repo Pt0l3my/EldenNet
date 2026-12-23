@@ -622,7 +622,9 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
     while (tokens[kScene] > kBlocks[kScene].cap && trim_nearby()) render_block(kScene);
     while (tokens[kKnowledge] > kBlocks[kKnowledge].cap && trim_topic()) render_block(kKnowledge);
     std::vector<prompt::Message> all = assembled();
-    while (tokens_of(all) > kPromptTarget) {
+    const json& note = data["persona"]["instructions"];
+    const std::uint32_t note_room = note.is_string() && !note.get_ref<const std::string&>().empty() ? kNoteRoom : 0;
+    while (tokens_of(all) > kPromptTarget + note_room) {
       if (trim_history()) {
         render_block(kHistory);
       } else if (trim_tarnished()) {
@@ -637,13 +639,14 @@ proto::Expected<PromptReport, PromptError> DialoguePrompt::report(const Dialogue
       all = assembled();
     }
     const std::uint32_t total = tokens_of(all);
-    if (total > kPromptHardCap) {
+    if (total > kPromptHardCap + note_room) {
       return proto::Unexpected{refusal(PromptRefusal::OverCap, "persona " + persona + ": about " +
                                                                    std::to_string(total) + " tokens after every trim")};
     }
     for (std::size_t i = 0; i < kBlockCount; ++i) {
       // An own line's task block has its own cap (NPC §7.8).
-      const std::uint32_t cap = own && kBlocks[i].block == Block::Task ? kUnaskedCap : kBlocks[i].cap;
+      const std::uint32_t cap = own && kBlocks[i].block == Block::Task ? kUnaskedCap
+                                : kBlocks[i].cap + (kBlocks[i].block == Block::Voice ? note_room : 0);
       report.blocks[i] = BlockReport{kBlocks[i].block, tokens[i], tokens[i] > cap};
     }
     for (const prompt::Message& m : all) report.prompt.messages.push_back(to_proto(m));

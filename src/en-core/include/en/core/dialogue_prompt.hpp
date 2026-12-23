@@ -86,6 +86,10 @@ inline constexpr std::uint32_t kBlockCapsSum = [] {
   return sum;
 }();
 static_assert(kBlockCapsSum == 4210 && kBlockCapsSum <= kPromptHardCap);
+// The player's note to a profile (its `instructions`: at most 35 words, 210 characters) has room of its own, so that no
+// voice is cut for it (O109 (b)): where one stands, block 4's cap, the target and the hard cap are this much higher.
+// No shipped profile holds `instructions`.
+inline constexpr std::uint16_t kNoteRoom = 70;
 inline constexpr std::size_t kKeptExchanges = 2;
 inline constexpr std::array<std::string_view, 5> kRegisters = {"archaic-regal", "formal", "colloquial", "broken",
                                                                "chant"};
