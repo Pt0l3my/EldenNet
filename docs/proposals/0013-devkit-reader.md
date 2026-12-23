@@ -3,8 +3,8 @@
 **Status: accepted by Engine with the changes now in it, 2026-12-22 (roadmap S7.11.c and d; O73 to O75, O79, O102).
 The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
 version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is agreed by Engine (K440), and the
-reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on the owner's PC (§14.7). §15 is built and
-waits for its run there.**
+reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on the owner's PC (§14.7), and so did §15
+(§15.5).**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 and of §12 are confirmed.
@@ -741,8 +741,9 @@ by 64 − r. The library says where a sheet lies along with its heights, so that
 
 ## 15. The great fights in the event scripts
 
-*Built 2026-12-23, after the owner allowed it (DataPiler DP43, "Allow event scripts"; Engine's K496). It hasn't read the
-owner's files yet: what is said here of the game's steps is a lead (ER08 §4.1, and other projects' notes) until it has.*
+*Built 2026-12-23, after the owner allowed it (DataPiler DP43, "Allow event scripts"; Engine's K496), and run on the owner's
+files the same day. What is said here of the game's steps came from ER08 §4.1 and other projects' notes; §15.5 says what the
+files bore out.*
 
 ### 15.1 What it takes, and what it leaves
 
@@ -790,3 +791,15 @@ through, starts of nothing, steps that want more numbers than they were handed, 
 tells whether the scripts were understood. DataPiler 0.2.59 asks for every number a map can have (S118); en-0067 is the job.
 The share file is for research. What EldenNet commits from it is the numbers it uses, each marked as read in the script
 until play confirms it.
+
+### 15.5 The run (DataPiler 0.2.60, en-0067; game 2.7.2.0; 46 seconds)
+
+| Question | Answer |
+|---|---|
+| Is the form right? | Yes: 586 scripts read and none refused, 4,641 events with 99,795 steps, all of the file version 205, and nothing out of turn in any, the shared one included |
+| Are events gone through as they are started? | Yes: 17,762 runs. 60 starts name an event that isn't there, and 296 steps want more numbers than they were handed, about 1 in 300 runs and 1 in 60 |
+| Are the bars bars? | Yes: 270 with 243 names, and 242 of these are the game's names. Of the 260 characters 246 stand on the script's map, 8 on another and 6 on none |
+| Are the falls falls? | Yes: 228 characters fall, each with a flag, 213 of them with one of their own number. 220 of them are among those with a bar |
+| Which steps set the flags? | 2003:66 (480) and 2003:69 (29), and no other kind that looked like one |
+| Does it agree with what was known? | With all 21 of the boss flags in ER05 §7 and ER07 §3, which came from lists on the web, and with all twelve `boss.` flags of the catalogue, each set by the fall of the foe whose name is on the bar |
+| What stays open? | Whether a flag is set in play when the script says so. The first fight the owner wins with the flags' watcher on will tell |

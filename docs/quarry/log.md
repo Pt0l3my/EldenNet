@@ -951,3 +951,29 @@ y1.51, y1.53, y1.54; S7.12.c, O59; DataPiler DP38, DP42; en-0065, en-0066; Engin
   and `m30_15`: SPECULATION, the shade of the catacombs. 900000601 is any human's; en-0067 will say on which map it shows.
   160700 wasn't asked about again.
 - `foe:silver_double`, `foe:root_champions`, `tricia` and `hugues` are still without a number.
+
+### y1.56 The event scripts give every great fight its bar and its flags, and bear out all the boss flags we had
+
+`2026-12-23` · FACT (what the scripts of game 2.7.2.0 say, on the owner's own copy), LIKELY (that play does the same) ·
+`#devkit` `#datapiler` `#roster` · refs: y1.50, y1.54, y1.55; 0013§15.5; ER05§7, ER07§3; O59, S14.3.f; DP43; en-0067; Engine's
+K504
+
+- **The scripts were understood:** 586 read, none refused, nothing out of turn. 242 of the 243 name numbers on the bars are the
+  game's names, and 246 of the 260 characters stand on the map whose script shows their bar.
+- **The 21 boss flags of ER05 §7 and ER07 §3 are all there,** each set by the fall of its own foe, and so are the catalogue's
+  twelve. They were leads from lists on the web. The fall of Radahn also sets 9412, `story.festival_aftermath`.
+- **A fall mostly sets its character's own number first, then a flag of the 9100s to 9200s and a third 52,000 above that one.**
+  A foe of the open field often sets its own number alone. The ten foes in the open field's gaols set 9295 too, one flag for
+  them all, so 9295 says nothing of who fell.
+- **Morgott's fall sets Margit's flags as well** (10000850, 9100, 61100). So 9100 says that Margit is beaten or that Morgott is;
+  only 9100 without 9104 says it of Margit.
+- **Fifteen characters set another number than their own.** Four are EldenNet's: Radahn 1252380800, the fire giant 1252520800
+  and Borealis 1254560800, each 200,000,000 above, and the mariner 1038520340, whose fall sets 1038520800.
+- **Four of the five great foes without a bar have one now, by their place:** the warrior of light 904720002 (`m11_00`; the name
+  check had said Godfrey), Gideon 132400 (`m11_05`), the silver double 903320000 (`m12_02`), the champions among the roots
+  136100, 132500, 132900, 137100 and 137000 (`m12_03`), of whom 132900 is Lionel by name. The fifth, the shadow under the
+  earth, LIKELY has no bar at all: none on `m12_01` is left over for it.
+- **Three profiles too, LIKELY:** tricia 903700300, beside the misbegotten warrior in `m30_12`; hugues 903704520, in the gaol of
+  `m60_49_39`; vyke 130401, in the gaol of `m60_53_56`. 900000521, which holds Vyke's name, is on no bar, nor is 900000601.
+- What is committed is the 71 fights EldenNet uses (`docs/research/eldenring/leads/great-fights.json`). The other fights of the
+  share file stay out, as DP43 says.
