@@ -1,10 +1,11 @@
 // A small program in the place of the dashboard's (O76; proposal 0014 §4), for the tests: it exports what eldennet.dll
 // looks for (offgame.hpp), loads GraceUI if it is given one and has it serve alone (GraceUI_ServeOnly, D408), then
 // EldenNet, and says what became of it, the port and the tabs it was told among it. After `--seconds` it asks EldenNet
-// to finish and waits for its answer. It exits 0 when the dashboard opened and stopped in
-// time, 2 when a DLL did not load or GraceUI would not serve alone, 3 when EldenNet said it would not open (with its reason), 4 when it said nothing in time and 5 when it did not
-// stop in time. `--version N` claims another version of the export; `--late 1` asks for GraceUI's table before it asks
-// it to serve alone, which GraceUI refuses.
+// to finish and waits for its answer. It exits 0 when the dashboard opened and stopped in time, 2 when a DLL did not
+// load or GraceUI would not serve alone, 3 when EldenNet said it would not open (with its reason), 4 when it said
+// nothing in time and 5 when it did not stop in time. `--version N` claims another version of the export; `--game PATH`
+// says where the game's executable is, for the devkit's tools; `--late 1` asks for GraceUI's table before it asks it to
+// serve alone, which GraceUI refuses.
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
@@ -51,6 +52,7 @@ bool serve_only(HMODULE grace) {
 }  // namespace
 
 int wmain(int argc, wchar_t** argv) {
+  static std::wstring game;
   std::wstring dll, grace;
   int seconds = 5;
   bool late = false;
@@ -58,6 +60,7 @@ int wmain(int argc, wchar_t** argv) {
     const std::wstring_view k = argv[i];
     if (k == L"--dll") dll = argv[i + 1];
     if (k == L"--grace") grace = argv[i + 1];
+    if (k == L"--game") eldennet_off_game.game = (game = argv[i + 1]).c_str();
     if (k == L"--seconds") seconds = _wtoi(argv[i + 1]);
     if (k == L"--late") late = _wtoi(argv[i + 1]) != 0;
     if (k == L"--version") eldennet_off_game.version = static_cast<std::uint32_t>(_wtoi(argv[i + 1]));

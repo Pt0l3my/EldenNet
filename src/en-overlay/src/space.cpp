@@ -1740,7 +1740,7 @@ std::uint64_t interval_of(std::string_view topic) noexcept {
   return 0;  // on change
 }
 
-constexpr std::array<std::string_view, 34> kStates = {
+constexpr std::array<std::string_view, 35> kStates = {
     "settings",
     "status",
     "errors",
@@ -1774,7 +1774,8 @@ constexpr std::array<std::string_view, 34> kStates = {
     kPerformanceTopic,
     kTracesTopic,
     kPayloadsTopic,
-    kSavedTopic};
+    kSavedTopic,
+    kDevkitTopic};
 
 std::string frame_topic(std::string_view frame) {
   const json f = json::parse(frame, nullptr, false);
@@ -2599,6 +2600,7 @@ std::string Space::command(std::string_view cmd_frame, const SpaceFacts& facts, 
       return answer(id, "", "");
     }
     if (Workshop::owns_command(name)) return workshop_command(id, args);
+    if (name == kDevkitAgree || name == kDevkitCheck) return devkit_command(id, name, args, facts);
     if (types_owns_command(name)) {  // Characters › NPC types': answered now, its change the DLL's as a setting's is
       TypesResult made = types_command(name, args, facts.types);
       if (!made.error.empty()) {
@@ -2821,6 +2823,9 @@ json Space::body(std::string_view topic, const SpaceFacts& facts) const {
   if (topic == kPerformanceTopic) return performance_body(facts);
   if (topic == kTracesTopic) return traces_body(facts);
   if (topic == kSavedTopic) return facts.saved != nullptr ? saved_body(*facts.saved) : json::object();
+  if (topic == kDevkitTopic) {
+    return facts.devkit != nullptr && workshop_on() ? devkit_body(*facts.devkit, devkit_agreed_) : json::object();
+  }
   if (topic == kDocsList) return docs_list_body();
   if (topic.rfind(std::string(kDocsFamily) + "/", 0) == 0) {
     return docs_body(topic.substr(kDocsFamily.size() + 1), facts);
@@ -2956,6 +2961,31 @@ std::string Space::workshop_command(const json& id, const json& args) {
   }
   recording_requests_.push_back(RecordingRequest{on->get<bool>()});
   note.key = on->get<bool>() ? "on" : "off";
+  note.result = "ok";
+  return answer(id, "", "");
+}
+
+// Tools › Devkit's (devkit.hpp): the agreement to Safe use, which the page's switch gives and takes back, and a check of
+// the game's files, refused without it. Neither is there in the game, nor while Developer views are off. Sensitive
+// (D221): GraceUI refuses them from a paired device.
+std::string Space::devkit_command(const json& id, std::string_view name, const json& args, const SpaceFacts& facts) {
+  SpaceNote& note = notes_.back();
+  const auto refuse = [&](std::string_view error, std::string_view detail) {
+    note.result = error;
+    return answer(id, error, detail);
+  };
+  if (facts.devkit == nullptr) return refuse("not_now", "Close the game first: the devkit works while it is closed.");
+  if (!workshop_on()) return refuse("not_now", "Turn on Developer views in Settings › Developer first.");
+  if (name == kDevkitAgree) {
+    const auto on = args.is_object() ? args.find("on") : args.end();
+    if (!args.is_object() || on == args.end() || !on->is_boolean()) return refuse("invalid_value", "");
+    devkit_agreed_ = on->get<bool>();
+    if (!devkit_agreed_) devkit_check_ = false;
+    note.key = devkit_agreed_ ? "on" : "off";
+  } else {
+    if (!devkit_agreed_) return refuse("not_now", "Read Safe use on this page first, and agree to it at the top.");
+    devkit_check_ = true;
+  }
   note.result = "ok";
   return answer(id, "", "");
 }

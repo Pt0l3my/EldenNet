@@ -53,6 +53,7 @@ struct Dash {
   LauncherConfig cfg;
   GameSpec game = elden_ring();
   std::string exe_name;
+  std::wstring game_exe;  // its full path, as the export has it (offgame.hpp)
   HANDLE show = nullptr;  // auto-reset: opened again by the player
   HANDLE end = nullptr;   // manual-reset: the launcher asks for the end
 };
@@ -163,6 +164,8 @@ std::optional<int> load_all(Dash& d) {
   const std::uint32_t answer = serve_only != nullptr ? serve_only() : ~0u;
   say("serve_only known=%d answer=%u", serve_only != nullptr ? 1 : 0, answer);
   if (answer != 0) return no_graceui("it can't serve the dashboard without the game");
+  d.game_exe = fs::absolute(*exe).wstring();  // for the devkit's tools (offgame.hpp): said to EldenNet alone, before it starts
+  eldennet_off_game.game = d.game_exe.c_str();
   if (load("eldennet", dll) == nullptr) {
     say_text(d, dash_no_dll());
     return kCannot;

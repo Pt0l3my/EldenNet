@@ -262,6 +262,14 @@ box. The chat box's own cases (proposal 0012 §6), with `--pointer`, `--hits-fil
  `launcher-eldennet-graceui-off-game` (O76;
 proposal 0014): after a session with a conversation, a program of the tests' own loads GraceUI and the DLL with no game;
 the saved character is opened for reading alone and no saved file has changed.
+ `launcher-devkit-reader` and `launcher-eldennet-devkit-page` (proposal 0013 §13), which need no GraceUI: the devkit's
+reader as the DLL runs it, first with a stand-in that tells what it was given (two pipes, no other handle, an environment
+of `SystemRoot` alone) and that is gone when it is ended or whoever started it dies (that its job lets it start no process
+and take no more memory than its share is seen on Windows alone: Wine takes a job's limits without keeping to them), then
+with `eldennet-devkit.exe` on the devkit tests' invented games; and Tools › Devkit through the DLL with no
+game, over a `graceui.dll` of the tests' own (`src/eldennet/tests/fake_graceui_dll.cpp`, en-overlay's fake), which plays
+a view's part from a file: nothing starts before the agreement, the self-test's lines, the ends, and a faulty game, none,
+and no reader.
  `launcher-eldennet-graceui-dashboard` (O232): the same
 with `eldennet-dashboard.exe` itself, at one address throughout (`GRACEUI_TEST_PORT`): a second start, a browser that
 reads the saved journey, its end once no tab is left; then the launcher ends it before it starts a game, whose dashboard

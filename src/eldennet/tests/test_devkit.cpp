@@ -1,0 +1,340 @@
+// Tools › Devkit's side of the devkit's reader (devkit.hpp; proposal 0013 §13): when the process is started and ended,
+// what it is asked, and what is made of its answers, of its silence and of nonsense, with a process of the test's own.
+#include <doctest.h>
+
+#include <deque>
+#include <string>
+#include <variant>
+#include <vector>
+
+#include "en/shell/devkit.hpp"
+
+using en::shell::Devkit;
+using en::shell::ReaderProcess;
+namespace msg = en::dk::messages;
+using en::overlay::DevkitFault;
+using State = en::overlay::DevkitFacts::State;
+using Why = en::overlay::DevkitFacts::Why;
+
+namespace {
+
+constexpr const char* kGame = "C:\\Games\\Somewhere\\eldenring.exe";
+
+class Scripted final : public ReaderProcess {
+ public:
+  Started started = Started::Yes;
+  bool takes = true;    // what it is given
+  bool open = true;     // its end of the pipe
+  std::optional<std::uint32_t> code;
+  int starts = 0, ends = 0;
+  std::vector<msg::Question> asked;
+  std::string to_come;
+
+  Started start() override {
+    ++starts;
+    open = true;
+    to_come.clear();
+    return started;
+  }
+  bool give(std::string_view bytes) override {
+    if (!takes) return false;
+    std::array<char, msg::kLengthsBytes> begin{};
+    REQUIRE(bytes.size() >= begin.size());
+    std::copy_n(bytes.begin(), begin.size(), begin.begin());
+    const auto lengths = msg::question_lengths(begin);
+    REQUIRE(lengths.has_value());
+    REQUIRE(bytes.size() == begin.size() + lengths->head + lengths->body);
+    auto question = msg::read_question(bytes.substr(begin.size(), lengths->head),
+                                       bytes.substr(begin.size() + lengths->head));
+    REQUIRE(question.has_value());
+    asked.push_back(std::move(*question));
+    return true;
+  }
+  bool take(std::string& into) override {
+    into += std::exchange(to_come, {});
+    return open;
+  }
+  std::optional<std::uint32_t> end() override {
+    ++ends;
+    return code;
+  }
+  void says(const msg::Answer& a) { to_come += msg::bytes_of(a); }
+};
+
+msg::Ready ready() {
+  msg::Ready r;
+  r.label = "0.1.0-test";
+  r.game = {{3, 14, 15, 0}};
+  r.archives = 9;
+  r.usable = 9;
+  r.oodle = msg::Outcome::Ok;
+  r.lowered = true;
+  return r;
+}
+
+struct Bench {
+  Scripted process;
+  Devkit kit{process, "0.1.0-test", kGame};
+  std::uint64_t now = 1'000;
+
+  void step(std::uint64_t ms = 100, bool open = true, bool allowed = true) {
+    now += ms;
+    kit.step(allowed, open, now);
+  }
+  std::uint32_t last_id() const { return msg::id_of(process.asked.back()); }
+  // Opened and asked for its check, which is yet to be answered.
+  void checking() {
+    step();
+    process.says(ready());
+    step();
+    REQUIRE(kit.facts().checking);
+  }
+  // Opened, and its check answered.
+  void up() {
+    checking();
+    msg::Checked c;
+    c.id = last_id();
+    c.millis = 420;
+    process.says(c);
+    step();
+    REQUIRE(kit.facts().checked);
+    (void)kit.take_notes();
+  }
+};
+
+}  // namespace
+
+TEST_CASE("devkit: nothing starts before the player has agreed and a tool is open") {
+  Bench b;
+  b.step(100, true, false);
+  b.step(100, false, true);
+  b.kit.check();
+  b.step(100, true, false);
+  CHECK(b.process.starts == 0);
+  CHECK(b.kit.facts().state == State::Closed);
+  CHECK(b.kit.take_notes().empty());
+}
+
+TEST_CASE("devkit: it is started, told the game, asked for the self-test, and its answers are the facts") {
+  Bench b;
+  b.step();
+  CHECK(b.process.starts == 1);
+  REQUIRE(b.process.asked.size() == 1);
+  CHECK(std::get<msg::Open>(b.process.asked[0]).executable == kGame);
+  CHECK(b.kit.facts().state == State::Opening);
+  b.step();
+  CHECK(b.process.asked.size() == 1);  // no question before it is ready
+  b.process.says(ready());
+  b.step(250);
+  const auto& f = b.kit.facts();
+  CHECK(f.state == State::Open);
+  CHECK(f.version == std::array<std::uint32_t, 4>{3, 14, 15, 0});
+  CHECK(f.archives == 9);
+  CHECK(f.usable == 9);
+  CHECK(f.oodle == DevkitFault::None);
+  CHECK(f.lowered);
+  CHECK(f.checking);
+  CHECK_FALSE(f.checked);
+  REQUIRE(b.process.asked.size() == 2);
+  msg::Checked c;
+  c.id = std::get<msg::Check>(b.process.asked[1]).id;
+  CHECK(c.id == 1);
+  c.parts = {msg::Outcome::Ok,   msg::Outcome::NotFound, msg::Outcome::Damaged, msg::Outcome::NoOodle,
+             msg::Outcome::NoKey, msg::Outcome::Busy,     msg::Outcome::Unsupported};
+  c.millis = 77;
+  // An answer that comes in pieces is taken once it is whole.
+  const std::string whole = msg::bytes_of(c);
+  for (const char byte : whole.substr(0, whole.size() - 1)) {
+    b.process.to_come = byte;
+    b.step(1);
+    CHECK_FALSE(f.checked);
+  }
+  b.process.to_come = whole.back();
+  b.step(1);
+  CHECK(f.checked);
+  CHECK_FALSE(f.checking);
+  CHECK(f.millis == 77);
+  CHECK(f.parts == std::array<DevkitFault, 7>{DevkitFault::None, DevkitFault::NotFound, DevkitFault::Damaged,
+                                              DevkitFault::NoOodle, DevkitFault::NoKey, DevkitFault::Busy,
+                                              DevkitFault::Unsupported});
+  // The log's words: the questions, the time each took and how they went, and nothing that was said.
+  const auto notes = b.kit.take_notes();
+  REQUIRE(notes.size() == 3);
+  CHECK(notes[0].what == Devkit::Note::What::Started);
+  CHECK(notes[1].what == Devkit::Note::What::Asked);
+  CHECK(notes[1].asked == "open");
+  CHECK(notes[1].how == "ok");
+  CHECK(notes[1].ms == 350);
+  CHECK(notes[2].asked == "check");
+  CHECK(notes[2].how == "ok");
+}
+
+TEST_CASE("devkit: Check my game opens the game anew, and never in the middle of an opening or a check") {
+  Bench b;
+  b.up();
+  b.kit.check();
+  b.step();
+  CHECK(b.process.ends == 1);
+  CHECK(b.process.starts == 2);
+  CHECK(b.kit.facts().state == State::Opening);
+  CHECK_FALSE(b.kit.facts().checked);  // what was found before the game was opened anew says nothing of it now
+  auto notes = b.kit.take_notes();
+  REQUIRE(notes.size() == 2);
+  CHECK(notes[0].what == Devkit::Note::What::Closed);
+  CHECK(notes[1].what == Devkit::Note::What::Started);
+  b.kit.check();
+  b.step();
+  b.process.says(ready());
+  b.step();
+  b.kit.check();
+  b.step();
+  CHECK(b.kit.facts().checking);
+  CHECK(b.process.starts == 2);
+  CHECK(b.last_id() == 2);
+  b.process.says(msg::Fault{b.last_id(), msg::Outcome::Failed});
+  b.step();
+  CHECK(b.kit.facts().checked);
+  CHECK(b.kit.facts().parts[0] == DevkitFault::Failed);
+  b.step();
+  CHECK(b.process.starts == 2);  // the presses in between are forgotten
+  CHECK(b.process.asked.size() == 4);
+}
+
+TEST_CASE("devkit: it ends a few seconds after the last tool closed, and at once when the agreement goes") {
+  Bench b;
+  b.up();
+  b.step(4'000, false);
+  CHECK(b.process.ends == 0);
+  b.step(500, true);  // the page was loaded again
+  b.step(4'900, false);
+  CHECK(b.process.ends == 0);
+  b.step(100, false);
+  CHECK(b.process.ends == 1);
+  CHECK(b.kit.facts().state == State::Closed);
+  CHECK_FALSE(b.kit.facts().checked);
+  auto notes = b.kit.take_notes();
+  REQUIRE(notes.size() == 1);
+  CHECK(notes[0].what == Devkit::Note::What::Closed);
+  b.step(60'000, false);
+  CHECK(b.process.starts == 1);
+
+  b.up();  // a tool is opened again: another process, and its self-test
+  CHECK(b.process.starts == 2);
+  b.step(100, true, false);
+  CHECK(b.process.ends == 2);
+  CHECK(b.kit.facts().state == State::Closed);
+}
+
+TEST_CASE("devkit: what stops it, and that nothing but the player starts it again") {
+  Bench b;
+  const auto stopped = [&](Why why) {
+    CHECK(b.kit.facts().state == State::Stopped);
+    CHECK(b.kit.facts().why == why);
+    const int starts = b.process.starts;
+    b.step(20'000, false);
+    b.step(20'000);
+    CHECK(b.process.starts == starts);
+    CHECK(b.kit.facts().state == State::Stopped);
+    const auto notes = b.kit.take_notes();
+    REQUIRE_FALSE(notes.empty());
+    CHECK(notes.back().what == Devkit::Note::What::Stopped);
+    b.kit.check();
+  };
+  SUBCASE("no program, or Windows starts none") {
+    b.process.started = ReaderProcess::Started::NoProgram;
+    b.step();
+    stopped(Why::NoProgram);
+    b.process.started = ReaderProcess::Started::No;
+    b.step();
+    stopped(Why::NoStart);
+    b.process.started = ReaderProcess::Started::Yes;
+    b.step();
+    CHECK(b.kit.facts().state == State::Opening);
+  }
+  SUBCASE("it closes its end, with its code in the log") {
+    b.step();
+    b.process.open = false;
+    b.process.code = 4;
+    b.step();
+    CHECK(b.process.ends == 1);
+    stopped(Why::Ended);
+    b.step();
+    CHECK(b.kit.facts().state == State::Opening);
+  }
+  SUBCASE("it takes no question") {
+    b.process.takes = false;
+    b.step();
+    stopped(Why::Ended);
+  }
+  SUBCASE("it cannot open the game: it says why, and closes") {
+    b.step();
+    b.process.says(msg::Fault{0, msg::Outcome::Busy});
+    b.process.open = false;
+    b.step();
+    CHECK(b.kit.facts().game == DevkitFault::Busy);
+    stopped(Why::NoGame);
+  }
+  SUBCASE("it is of another release") {
+    b.step();
+    auto r = ready();
+    r.label = "0.1.0-other";
+    b.process.says(r);
+    b.step();
+    stopped(Why::Release);
+    CHECK(b.process.asked.size() == 1);  // and it was asked nothing more
+  }
+  SUBCASE("no answer in time: thirty seconds for the first, ten for the others") {
+    b.step();
+    b.step(29'999);
+    CHECK(b.kit.facts().state == State::Opening);
+    b.step(1);
+    stopped(Why::NoAnswer);
+    b.checking();
+    b.step(9'999);
+    CHECK(b.kit.facts().checking);
+    b.step(1);
+    stopped(Why::NoAnswer);
+  }
+  SUBCASE("nonsense") {
+    const auto nonsense = [&](const std::string& bytes) {
+      b.up();
+      b.process.to_come = bytes;
+      b.step();
+      stopped(Why::Broken);
+    };
+    nonsense(std::string(64, '\xff'));
+    nonsense(msg::bytes_of(msg::Answer(ready())));  // a second one
+    nonsense(msg::bytes_of(msg::Checked{}));        // an answer nobody waits for
+    b.checking();
+    msg::MapsFound other;  // to another question than was asked
+    other.id = b.last_id();
+    b.process.says(other);
+    b.step();
+    stopped(Why::Broken);
+    b.step();
+    msg::Checked early;  // before it is ready
+    early.id = 1;
+    b.process.says(early);
+    b.step();
+    stopped(Why::Broken);
+  }
+}
+
+TEST_CASE("devkit: no game known is said, and starts nothing") {
+  Scripted process;
+  Devkit kit(process, "x", "");
+  kit.step(true, true, 5);
+  CHECK(process.starts == 0);
+  CHECK(kit.facts().state == State::Stopped);
+  CHECK(kit.facts().why == Why::NoGame);
+  CHECK(kit.facts().game == DevkitFault::NotFound);
+}
+
+TEST_CASE("devkit: the dashboard's end ends it") {
+  Bench b;
+  b.up();
+  b.kit.close(b.now);
+  CHECK(b.process.ends == 1);
+  b.kit.close(b.now);
+  CHECK(b.process.ends == 1);
+}

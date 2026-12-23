@@ -368,6 +368,13 @@ const en::proto::WorkshopView* workshop_tick(Shell& s, const en::core::Core& cor
                                              const en::proto::WorldSnapshot* latest, en::overlay::Space& space,
                                              std::uint64_t now) noexcept;
 
+// ---- Tools › Devkit (devkit.cpp; proposal 0013 §13): the devkit's reader, for the dashboard with the game closed ----
+// T6, each wake before the space's step: the reader started, asked or ended as the page and the player's agreement say
+// (en-shell's devkit.hpp), and its facts; null in the game, where it never runs.
+const en::overlay::DevkitFacts* devkit_tick(Shell& s, en::overlay::Space& space, std::uint64_t now) noexcept;
+// T6, once, at the dashboard's end: the reader ended.
+void devkit_stop(std::uint64_t now) noexcept;
+
 // ---- The config folder while the game runs (ARCH §11.6) ----
 // Its files as they were at `at_ms`; none for a file that is not there, or could not be read then.
 struct ConfigAgain {

@@ -950,6 +950,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
       facts.pools = &pools;
       // Tools › Workshop (workshop.cpp): null while Developer views are off.
       facts.workshop = workshop_tick(s, core, latest, space->space, now);
+      // Tools › Devkit (devkit.cpp): null in the game.
+      facts.devkit = devkit_tick(s, space->space, now);
     }
     // The chat box's settings (proposal 0012 §3.6): settings.toml's at the start, the pages' changes since.
     if (en::overlay::Surfaces* sf = o.surfaces()) sf->style(box_style(space != nullptr ? space->chat : s.settings.chat));
@@ -1176,6 +1178,7 @@ void overlay_served(Shell& s, std::uint64_t now) noexcept {
 }
 
 void overlay_stop(Shell& s, std::uint64_t now) noexcept {
+  devkit_stop(now);
   if (g_space != nullptr && g_space->unwritten) {
     g_space->changed_ms = 0;  // written now, without the quiet wait
     flush_settings(*g_space, now);

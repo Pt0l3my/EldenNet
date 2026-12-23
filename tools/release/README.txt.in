@@ -48,6 +48,8 @@ THE FILES
 
 - eldennet-launcher.exe, eldennet.dll: EldenNet.
 - eldennet-dashboard.exe: its menu in the browser while the game is closed.
+- eldennet-devkit.exe: reads your own game's files for that menu's Devkit page.
+  It never changes one, and runs only once you have agreed to it there.
 - gal: the game builds it knows, and how it reads each.
 - GraceUI: the menu and on-screen layer it draws through, a mod of its own.
 - LICENSE.txt, THIRD_PARTY.md, THIRD-PARTY-NOTICES.txt: the licences.

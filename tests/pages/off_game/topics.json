@@ -793,6 +793,71 @@
       }
     ]
   },
+  "devkit": {
+    "agreed": true,
+    "checks": [
+      {
+        "detail": "All 9 opened.",
+        "label": "The game's archives",
+        "state": "pass"
+      },
+      {
+        "detail": "Found in the game's folder.",
+        "label": "The game's own unpacker",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "How the map grows as you explore",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "The list of map pictures",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "A map picture",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "Item texts",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "Menu texts and spoken lines",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "Who and what stands on a map",
+        "state": "pass"
+      },
+      {
+        "detail": "Read.",
+        "label": "A model",
+        "state": "pass"
+      }
+    ],
+    "items": [
+      {
+        "label": "Elden Ring",
+        "value": "3.14.15.0"
+      },
+      {
+        "label": "Checked in",
+        "value": "0.4 s"
+      },
+      {
+        "label": "Can the devkit change a file?",
+        "value": "No: it gave up the right to before it read anything."
+      }
+    ],
+    "sentence": "The devkit can read your copy of the game."
+  },
   "docs.list": {
     "columns": [
       {
