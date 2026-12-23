@@ -253,13 +253,13 @@ note = "Purpose unknown; possibly the merchant asleep or away."
 
 [[flag]]
 alias = "reached.stormveil"
-id = 130
+id = 0                                   # unresolved: 130 is no lead any more
 kind = "outcome"
 ng = "unknown"
 src = ["ER07 §2.2"]
 verified = false
 spoiler = 1
-note = "The castle reached: a legacy dungeon's first-visit flag, mapping LIKELY."
+note = "The castle reached: unresolved, always Unknown. 130 was the lead; the event scripts set it at the flame's peak, far from here (docs/quarry y1.58)."
 
 [[flag]]
 alias = "reached.raya_lucaria"
@@ -451,7 +451,7 @@ ng = "unknown"
 src = ["ER07 §2.1"]
 verified = false
 spoiler = 0
-note = "The hub able to be reached (label FACT); 105 is the hub reached. The gate of the Hold (O207; Lore's e76)."
+note = "The hub able to be reached (label FACT); 105 is the hub reached. No event script sets it (docs/quarry y1.58), so nothing waits for it alone."
 
 # ---- The five's blocks (S14.1.c batch 1; NPC §3.6; docs/authoring/lore/tracks.md §2 to §6 and §9) ----
 # Each offset is a research lead (ER04 §4.4, ER07 §4.3 to §4.7), read in game as it is (O209). A step the research
