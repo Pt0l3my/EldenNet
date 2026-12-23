@@ -62,7 +62,8 @@ title = "Stand still"
 - `do` is a step the tester confirms with a mark; `wait` is a timed one, with a mark only where it says `mark = true`.
   The title wait before the first step and the closing step after the last are put there by the program.
 - `object` is a label of a closed list: the objects the round names or the layout places today (`menus`, `hud`,
-  `loading`, `game_state`, `world_clock`, `talk_record`, `save_data`, `sheet`, `player`, `parts`). A label that is on
+  `loading`, `game_state`, `world_clock`, `talk_record`, `save_data`, `sheet`, `player`, `parts`,
+  `near_parts`). A label that is on
   the list but not placed in this build is a line in the log and a "not gathered", as now.
 - Each label carries in code its own greatest extent (K315, a): `from` + `span` lies inside it, or the file is
   refused. The limits of section 4 are totals, and without one for each label a file could walk past its object.
@@ -120,6 +121,18 @@ end the steps that were not gathered by number, with a second run of the job, wh
   character near, five times a second. The report's `felled_rows` then hold a row for each state of each character:
   alive or dead, whom the field names (no one, the player, one near by its kind's number, another), and from when to
   when. A character that lives again has a new row. Their handles are compared in memory and written nowhere.
+- `sheets`, in `[seek]` with `tables = true` (since package 53): one to eight of the game's param tables, by their
+  numbers in its list, searched row by row at the end of each walk. The report's `sheets_search` says of each: which
+  fields (by four bytes) hold ids of which text tables, and which hold numbers of event flags, with how many rows; at
+  each press the player's map and place there, and the rows within three hundred metres along each axis, the nearest
+  first, with their distance and the fields that told it (in the open country also the rows of the squares beside the
+  player's own, each 256 metres wide); the text's table and length and the flag's state of the four nearest; and each
+  spoken line's row, or the nearest row below. Places, counts, row ids and lengths: no other value of a field, and no
+  text.
+- `near_parts` (since package 53): one part, by its place (`part` is needed), of each of the four characters nearest to
+  the player, with what stands a step behind it where `behind = true`; read at every look, like one part of the player.
+- A step that loads a save asks for `looks` and nothing else. Round 40 showed why: the field that package 52's step
+  waited for does not change there, and a step that was done was told "not gathered".
 - `field:N` in `expect`: the job's N-th field changed in this step's span. `looks` asks for looks at the fields too,
   where the job has some.
 - `behind = true` on a watch of `player` or `parts` (since package 51): what stands a step further, behind each word
@@ -128,11 +141,12 @@ end the steps that were not gathered by number, with a second run of the job, wh
   parts leaves out one that is named alone.
 - A picture is taken only where the build's table names both pages of the main menu that show the character's name, the
   system page and the status page, and neither is up (since package 51).
-- `from` must be 0 for `talk_record`, `save_data`, `sheet`, `player` and `parts`: they are reached by a pointer and
-  read from their beginning.
+- `from` must be 0 for `talk_record`, `save_data`, `sheet`, `player`, `parts` and `near_parts`: they are reached by a
+  pointer and read from their beginning.
 - A wait with no `detail` has the program's own words for standing still.
 - The character's name is cut out of every copy by its field's place, before the scrub looks for its letters; both are
-  counted in the report (`name_cuts`, `name_hits`).
+  counted in the report (`name_cuts`, `name_hits`). How many letters stand in that place is told as `name_letters`
+  (since package 53), for the tester to say in chat whether it is so; never a letter.
 
 ## 4. What a job file can never ask for
 
