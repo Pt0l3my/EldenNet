@@ -1,0 +1,79 @@
+# Research note: beasts / horrors
+
+For `knowledge/lore/beasts/horrors.toml` (B39). Things that are neither beast nor man. Each line tells what such a
+thing looks like and where its kind keeps. None tells how one is fought, or that one waits at a given place.
+Grounded on the wiki's pages (O206), read on 2026-12-23. Ids are `lore-note:beasts.horrors.<section>`. A new
+subcategory of `beasts`.
+
+### basilisks: the basilisks
+- **Held to be so:**
+  - [W, the page on them] Creatures with bulging eyes, in caves, rivers under the ground and wet tombs; their smoke
+    brings death to whoever stays in it.
+- **Who would know it, and from when:** kind:lowly, kind:death_wise, kind:traveller~rumour, kind:learned~rumour;
+  from the start.
+- **Versions:** none.
+- **Leaves out:** what becomes of those it kills.
+- **Test questions:** what the thing with the dark breath was.
+- **Lexicon:** Basilisks.
+
+### deathbirds: the birds of the night
+- **Held to be so:**
+  - [W, the page on them] Huge wasted birds on two legs with an iron rod, met in a few places and only by night.
+- **Who would know it, and from when:** kind:death_wise, kind:traveller, kind:folk~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** what they tend, and the priests who served them (`customs/burial#old_rites` hints at it); the
+  places.
+- **Test questions:** what the great bird was; why it is gone by day.
+- **Lexicon:** Deathbird.
+
+### iron_women: the iron women
+- **Held to be so:**
+  - [W, the page on them] Hollow iron figures on wheels with blades on their arms, in the academy, on Mount Gelmir
+    and in other halls; they can take a person inside.
+- **Who would know it, and from when:** home:raya_lucaria, home:gelmir, home:volcano_manor, home:liurnia~rumour,
+  kind:soldier~rumour; from one Great Rune held.
+- **Versions:** none.
+- **Leaves out:** that one of them carries whoever it takes to another place: the player finds that out.
+- **Test questions:** what the woman on wheels is.
+- **Lexicon:** none.
+
+### star_beasts: the beasts from the sky
+- **Held to be so:**
+  - [W, the page on them] Four-legged beasts cased in crystal, come down with falling stars, with a power over
+    weight.
+- **Who would know it, and from when:** kind:sorcery, kind:learned~rumour, kind:crafter~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** the great star of the wastes, and anything that lives behind the stars.
+- **Test questions:** what fell with the star.
+- **Lexicon:** none.
+
+### stone_gargoyles: the capital's gargoyles
+- **Held to be so:**
+  - [W, the page on them] Great figures of stone about the capital, broken and mended since.
+- **Who would know it, and from when:** home:leyndell, home:altus~rumour, kind:learned~rumour, kind:soldier~rumour;
+  from one Great Rune held.
+- **Versions:** none.
+- **Leaves out:** what binds the patches; the pair met under the ground.
+- **Test questions:** what guards the capital.
+- **Lexicon:** none.
+
+### tree_serpents: the tree spirits
+- **Held to be so:**
+  - [W, the page on them] Snake-like things of wood, covered in sores, in old graves and by lesser Erdtrees.
+- **Who would know it, and from when:** kind:death_wise, kind:tarnished~rumour, kind:traveller~rumour; from the
+  start.
+- **Versions:** none.
+- **Leaves out:** why they sicken: no source says.
+- **Test questions:** what a tree spirit is.
+- **Lexicon:** Erdtrees.
+
+### worm_faces: the faces of worms
+- **Held to be so:**
+  - [W, the page on them] Large cloaked things with worms for a face, on the Altus Plateau; their breath brings
+    death.
+- **Who would know it, and from when:** home:altus, home:leyndell~rumour, kind:death_wise~rumour; from one Great
+  Rune held.
+- **Versions:** none.
+- **Leaves out:** where one stands guard.
+- **Test questions:** what the cloaked thing was.
+- **Lexicon:** Altus, Plateau.

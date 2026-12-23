@@ -19,3 +19,6 @@ For `knowledge/lore/customs/burial.toml` (B6). Rests on the primer's `powers.erd
   night_of_knives); what the bird-headed keepers serve; what grows on the roots in the deep catacombs.
 - **Test questions:** why the dead walk; what is at the bottom of a catacomb; who the grave-birds serve.
 - **Lexicon:** none.
+
+- **Later (2026-12-23, library batch B39):** `rites#watchdogs` [W, the page on them]: the catacombs' stone guardians
+  have the shape of great cats, and imps are about them. That the imps obey them is hearsay there, and left out.

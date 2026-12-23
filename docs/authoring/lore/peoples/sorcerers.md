@@ -19,3 +19,6 @@ shut, is `places/liurnia`'s (`lake_country#academy`, level 0).
 - **Lexicon:** none ("academy" is written small here).
 - **Later (2026-12-04):** the first line read "and sends few of them out", the primer's own count. The Engine
   session asked what holds it; what is seen is an academy whose gates are shut to strangers, so the line says that.
+
+- **Later (2026-12-23, library batch B39):** `academy_folk#jointed_guards` [W, the page on them]: the academy's
+  fighting puppets, which are falling to pieces. The manor's own puppets are another matter and are not named.
