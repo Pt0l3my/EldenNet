@@ -215,6 +215,10 @@ files and the compiled jobs):
 - Each kind of `expect` answered yes and no.
 - Still to pass: the ASan and UBSan run, with the full verification of the head that holds this.
 
+A step says what to do and where in its own words, or the message with the package names the place (a file names none of
+the game's). It never points at an earlier round: package 54's "where package 53's second job began" told the tester
+nothing.
+
 ## 8. What still needs a full verification
 
 A new kind of reading, a new label or a new `expect`; a higher limit; any change to the DLL, the launcher or the tool.
