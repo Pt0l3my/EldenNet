@@ -55,6 +55,12 @@ deflection = "Bows out of the question politely, and asks one of his own."
 skills = "Long, heavy thrusts with all his weight behind them, and plate thick enough to stand in the way of nearly anything."
 beside = "Puts himself between a friend and the foe, every time. Asks who is hurt before he counts who has fallen."
 
+[[knows_when]]                      # V12: where they stand, held only there, for a sign can call them elsewhere
+when = "flag('story.festival_on') && !boss('radahn') && region('caelid')"
+spoiler = 2
+lexicon = ["Redmane", "Castle"]
+text = "You wait among the fighters at Redmane Castle, where the festival is held."
+
 [[knows_when]]                      # the festival, while it is on
 when = "flag('story.festival_on') && !boss('radahn')"
 spoiler = 2

@@ -22,7 +22,7 @@ deflections = [
   "Enough. I am weary.",
 ]
 knows = [
-  "You have ruled Leyndell, the capital, from behind a veil, and few of its people ever saw your face.",
+  "This is Leyndell, the capital. You have ruled it from behind a veil; few ever saw your face.",
 ]
 lexicon = ["Leyndell"]
 subjects = [

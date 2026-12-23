@@ -188,7 +188,7 @@ title = "The Haligtree"
 themes = ["outcasts", "faith"]
 regions = ["haligtree"]
 entries = ["lore.places.haligtree.tale", "lore.places.haligtree.tree"]
-see = ["people.albinaurics", "place.caelid", "power.erdtree", "person.polyanna"]
+see = ["people.albinaurics", "place.caelid", "power.erdtree"]
 opens = "part"
 
 [[record]]

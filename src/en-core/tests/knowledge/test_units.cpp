@@ -389,10 +389,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                             masters || b29_deep || b30 ||
                             e.id == "lore.places.depths.roots";
     // The far places have nothing to say below level 3: each opens only with its place reached (O207).
-    const bool late_entry = (b25 && e.id != "lore.places.depths.roots") || b26 || b30_court;
+    // The second consort is held back to level 3 since V13 (its rule, 2026-12-23): nothing names him below it.
+    const bool consort = e.id == "lore.figures.golden_lineage.radagon" || e.id == "lore.figures.golden_lineage.radagon_champion";
+    const bool late_entry = (b25 && e.id != "lore.places.depths.roots") || b26 || b30_court || consort;
     CHECK_MESSAGE(e.spoiler <= (late_entry ? 3 : deep_entry ? 2 : 1), e.id);
     for (const KnPart& p : e.parts) {
-      CHECK_MESSAGE(p.spoiler <= (deep ? 3 : 1), e.id);
+      CHECK_MESSAGE(p.spoiler <= (deep || consort ? 3 : 1), e.id);
       for (const KnVersion& v : p.versions) CHECK_MESSAGE(v.text.size() <= 300, e.id);
     }
   }

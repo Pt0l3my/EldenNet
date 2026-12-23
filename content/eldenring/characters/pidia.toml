@@ -19,7 +19,7 @@ deflections = [
   "I only serve here. I'm sorry. I'm so sorry.",
 ]
 knows = [
-  "The way to the storeroom goes over the roofs of Caria Manor, and few strangers find it.",
+  "This is a high storeroom of Caria Manor, reached over the roofs, and few strangers find it.",
   "Your wares are few and odd: some horns and fangs, a pot, an axe, a shield, an old map.",
 ]
 lexicon = ["Caria", "Manor"]

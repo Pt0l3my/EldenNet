@@ -1155,9 +1155,9 @@ known topic rumour s0 text lore.things.from_the_land.yellow_flowers
 
 == lionel @ festival
 = as @ fresh
-+ known always fact s2 text bio_knows_when_0
-    Redmane Castle calls fighters to a festival of arms: its general, Radahn, is mad with the rot.
 + known always fact s2 text bio_knows_when_1
+    Redmane Castle calls fighters to a festival of arms: its general, Radahn, is mad with the rot.
++ known always fact s2 text bio_knows_when_2
     You have come to the festival to stand in front of the others, as far as your armour goes.
 + known topic fact s1 text lore.figures.as_found.jerren
     An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.

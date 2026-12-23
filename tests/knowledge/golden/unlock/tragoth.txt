@@ -366,8 +366,6 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     of it.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
-    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -532,12 +530,12 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon
++ known topic rumour s3 text lore.figures.golden_lineage.radagon
     Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
     Godfrey was sent away.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
++ known topic rumour s3 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
-+ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
++ known topic rumour s3 text lore.figures.golden_lineage.radagon_champion
     Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
@@ -713,12 +711,12 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon
++ known topic rumour s3 text lore.figures.golden_lineage.radagon
     Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
     Godfrey was sent away.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
++ known topic rumour s3 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
-+ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
++ known topic rumour s3 text lore.figures.golden_lineage.radagon_champion
     Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
@@ -894,8 +892,6 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
-    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1070,8 +1066,6 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
-    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1248,12 +1242,12 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon
++ known topic rumour s3 text lore.figures.golden_lineage.radagon
     Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
     Godfrey was sent away.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
++ known topic rumour s3 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
-+ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
++ known topic rumour s3 text lore.figures.golden_lineage.radagon_champion
     Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
@@ -1429,13 +1423,6 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon
-    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
-    Godfrey was sent away.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
-    Where Radagon has been since the Elden Ring was broken, no one can say.
-+ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
-    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -1612,12 +1599,12 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#carried
     Malenia left Caelid asleep after her battle with Radahn: one knight of hers carried her away.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon
++ known topic rumour s3 text lore.figures.golden_lineage.radagon
     Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
     Godfrey was sent away.
-+ known topic rumour s2 text lore.figures.golden_lineage.radagon#since
++ known topic rumour s3 text lore.figures.golden_lineage.radagon#since
     Where Radagon has been since the Elden Ring was broken, no one can say.
-+ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
++ known topic rumour s3 text lore.figures.golden_lineage.radagon_champion
     Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v2 lore.figures.redmane.radahn#general
     Radahn, the general who was said to hold the stars still, is dead.
@@ -1693,9 +1680,9 @@ known topic rumour s0 text lore.places.stormveil.within#gate
 
 == tragoth @ festival
 = as @ fresh
-+ known always fact s2 text bio_knows_when_0
-    Redmane Castle holds a festival of arms: its general, Radahn, has lost his mind to the rot.
 + known always fact s2 text bio_knows_when_1
+    Redmane Castle holds a festival of arms: its general, Radahn, has lost his mind to the rot.
++ known always fact s2 text bio_knows_when_2
     You have answered the call of the festival, to give the general a warrior's end.
 + known topic fact s1 text lore.figures.as_found.iji
     An old troll smith has long sat at an anvil by the road to Caria Manor. He has worked many a traveller's arms, and
@@ -1793,8 +1780,6 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     of it.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
-    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse
@@ -2026,8 +2011,6 @@ known topic rumour s0 text lore.places.stormveil.within#gate
     of it.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
-+ known topic rumour s1 text lore.figures.golden_lineage.radagon_champion
-    Radagon was a red-haired champion of the Golden Order, who fought in its wars on the lake country long ago.
 + known topic rumour s1 v1 lore.figures.redmane.radahn#general
     Radahn is the general who is said to hold the stars still. They have not moved, and he lives yet.
 + known topic rumour s1 text lore.figures.redmane.radahn#horse

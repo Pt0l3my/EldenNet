@@ -1,0 +1,38 @@
+# d's questions of V13b, the second consort (docs/lore/reviews/V12b on docs/lore), each at
+# a first meeting. The replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v13b-d"
+persona = "d"
+overrides = "pilot-overrides"
+mock = "v13b-d.mock.toml"
+
+[world]
+param = 81421
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v13_d_late1"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who was Radagon, truly?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
+
+[[step]]
+do = "esc"

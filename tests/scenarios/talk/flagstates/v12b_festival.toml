@@ -1,0 +1,18 @@
+# A flag state of V12b's questions alone (tests/v13b/v13b.toml; docs/lore/reviews/V12b on docs/lore):
+# the festival in the east open, and the Tarnished standing there. Invented test data, our own.
+schema = 1
+state = "v12b_festival"
+journey = 1
+# The regions stood in so far (O207).
+region = "caelid"
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_lucaria", "caelid"]
+
+[flags]
+"boss.margit" = true                 # the castle's gate (O207)
+"story.hub_open" = true              # the Hold's gate (O207)
+"boss.godrick" = true
+"boss.rennala" = true
+"runes.ge1" = true
+"runes.ge2" = true
+"story.festival_on" = true           # the festival under way
+"jerren.herald" = true

@@ -34,4 +34,3 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["no one can say"]

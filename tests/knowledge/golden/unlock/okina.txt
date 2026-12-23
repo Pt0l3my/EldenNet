@@ -988,9 +988,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == okina @ festival
 = as @ fresh
-+ known always fact s2 text bio_knows_when_0
-    The festival at Redmane Castle is one great fight, with the general Radahn, whose mind the rot has taken.
 + known always fact s2 text bio_knows_when_1
+    The festival at Redmane Castle is one great fight, with the general Radahn, whose mind the rot has taken.
++ known always fact s2 text bio_knows_when_2
     You came to Redmane Castle to see that fight, and to draw in it.
 + known topic fact s1 text lore.figures.as_found.jerren
     An old swordsman of the Redmanes, loud and blunt, has long spoken for Redmane Castle to whoever reaches it.

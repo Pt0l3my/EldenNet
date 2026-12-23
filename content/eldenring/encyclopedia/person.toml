@@ -133,7 +133,7 @@ title = "Radagon"
 themes = ["rule", "faith"]
 entries = ["lore.figures.golden_lineage.radagon_champion", "lore.figures.golden_lineage.radagon"]
 see = ["person.rennala", "person.queen_marika", "person.godfrey", "power.golden_order", "power.elden_ring"]
-opens = "part"
+opens = "shut"
 
 [[record]]
 id = "person.tanith"
@@ -419,7 +419,13 @@ title = "Renna"
 themes = ["sorcery", "stars"]
 regions = ["limgrave"]
 see = ["place.church_of_elleh", "power.spirit_ashes"]
-opens = "start"
+opens = "part"
+
+  [[record.note]]
+  id = "true_name"
+  spoiler = 2
+  when = ["flag('ranni.met_in_tower')"]
+  text = "Renna is not her true name. She is Ranni, daughter of the lake country's queen, and keeps to a tower behind Caria Manor."
 
   [[record.profile]]
   id = "ranni"
@@ -685,7 +691,7 @@ kind = "person"
 title = "The red-haired swordswomen"
 themes = ["war"]
 regions = ["caelid", "haligtree"]
-see = ["place.caelid", "place.haligtree"]
+see = ["place.caelid"]
 opens = "part"
 
   [[record.profile]]
@@ -1036,7 +1042,7 @@ kind = "person"
 title = "Margit"
 themes = ["war", "rule"]
 regions = ["stormhill", "stormveil"]
-see = ["place.stormveil_castle", "place.stormhill", "people.omens", "person.morgott"]
+see = ["place.stormveil_castle", "place.stormhill", "people.omens"]
 opens = "start"
 
   [[record.profile]]
@@ -1048,7 +1054,7 @@ kind = "person"
 title = "Morgott"
 themes = ["rule"]
 regions = ["leyndell"]
-see = ["place.leyndell_the_royal_capital", "person.margit", "person.shardbearers"]
+see = ["place.leyndell_the_royal_capital", "person.shardbearers"]
 opens = "shut"
 
   [[record.profile]]

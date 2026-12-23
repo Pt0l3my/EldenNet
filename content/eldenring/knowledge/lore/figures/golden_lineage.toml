@@ -279,15 +279,16 @@ text    = "The Hold has known where five of the shardbearers were to be found: G
   lexicon = ["Lord", "Blood", "Great", "Rune"]
   text    = "The one known as the Lord of Blood, who held a Great Rune, is dead."
 
-# B38: the second consort by name, held back until its stage (WHY§945): the capital reached. Who else he is (level 3) is
-# told by no line. To the learned and the lake country alone: sorcerers, nobles and the people of the capital and the
-# academy would take in his wife, his children and the lord before him, who would hear of themselves as of strangers.
+# B38: the second consort by name. V13's rule (2026-12-23) took it from the capital's first sight back to level 3: a
+# reply told what else he is. V13b asks whether a plainer line may bring it forward again. Who else he is, no line tells.
+# To the learned and the lake country alone: sorcerers, nobles and the people of the capital and the academy would take
+# in his wife, his children and the lord before him, who would hear of themselves as of strangers.
 [[entry]]
 id      = "lore.figures.golden_lineage.radagon"
 about   = "radagon"
 audience = ["kind:learned", "home:liurnia~rumour"]
-when    = ["runes >= 2 && reached('leyndell')"]
-spoiler = 2
+when    = ["flag('boss.morgott')"]
+spoiler = 3
 topics  = ["radagon", "second consort", "second husband", "rennala's husband", "marika's husband", "second elden lord"]
 see     = ["lore.figures.carian.rennala", "lore.figures.golden_lineage.godfrey"]
 src     = ["lore-note:figures.golden_lineage.radagon"]
@@ -309,8 +310,8 @@ text    = "Radagon, a red-haired champion of the Golden Order, wed Rennala, then
 id      = "lore.figures.golden_lineage.radagon_champion"
 about   = "radagon"
 audience = ["kind:learned", "home:liurnia~rumour"]
-when    = ["runes >= 1"]
-spoiler = 1
+when    = ["flag('boss.morgott')"]
+spoiler = 3
 topics  = ["radagon", "red-haired champion"]
 see     = ["lore.history.age_of_the_tree.lake_wars"]
 src     = ["lore-note:figures.golden_lineage.radagon_champion"]

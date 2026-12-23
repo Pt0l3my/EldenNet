@@ -34,4 +34,3 @@ do = "expect"
 state = "open"
 npc_lines = 1
 failures = 0
-prompt_has = ["wed Rennala, then left her to be Marika's second husband"]
