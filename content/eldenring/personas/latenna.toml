@@ -25,7 +25,7 @@ deflections = [                     # P28: read at every stage, so they hold wit
 ]
 subjects = ["the bow, and the hunt",
             "the lake country's wilds",
-            "her wolf, and her grief for it"]
+            "a lost wolf, and the grief for it"]
 stirs = ["a Tarnished drawing near",
          "talk of her people",
          "word of a wolf"]

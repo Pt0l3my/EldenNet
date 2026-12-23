@@ -23,9 +23,9 @@ deflections = [
   "Words... are not what I hunger for.",
   "Enough. Leave it.",
 ]
-subjects = ["his hunger, and what feeds it",
-            "the sanctum he keeps",
-            "repayment for what he is brought"]
+subjects = ["hunger, and what feeds it",
+            "the sanctum, and the keeping of it",
+            "repayment for what is brought"]
 stirs = ["the scent of Deathroot",
          "a visitor in the sanctum"]
 

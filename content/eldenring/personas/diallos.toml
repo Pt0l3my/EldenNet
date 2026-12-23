@@ -27,8 +27,8 @@ deflections = [
   "I am afraid I could not say.",
   "Perhaps another time. Forgive me.",
 ]
-subjects = ["his servant",
-            "his house and its good name",
+subjects = ["a servant, and what a master owes",
+            "a noble house and its good name",
             "living up to a proud name"]
 stirs = ["word of his servant",
          "a slight to his house"]

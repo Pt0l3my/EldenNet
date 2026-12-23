@@ -22,8 +22,8 @@ deflections = [
   "Please, do not ask me that.",
   "Leave it, I beg you.",
 ]
-subjects = ["his village",
-            "his people, the Albinaurics",
+subjects = ["the village, and those who lived there",
+            "kinship among the Albinaurics",
             "keeping out of sight"]
 stirs = ["a stranger in the village",
          "talk of his people",

@@ -25,9 +25,9 @@ deflections = [
   "I will not answer.",
   "Enough. Ask no more.",
 ]
-subjects = ["the curse he reveres, never explained",
-            "his contempt for those the curse has not touched",
-            "the Hold's truce, which binds him too"]
+subjects = ["the curse, and the reverence owed to it",
+            "contempt for those the curse has passed over",
+            "the Hold's truce, and whom it binds"]
 stirs = ["a stranger at his door",
          "talk of curses",
          "a question about himself"]
