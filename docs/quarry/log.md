@@ -977,6 +977,8 @@ K504
   `m60_49_39`; vyke 130401, in the gaol of `m60_53_56`. 900000521, which holds Vyke's name, is on no bar, nor is 900000601.
 - What is committed is the 71 fights EldenNet uses (`docs/research/eldenring/leads/great-fights.json`). The other fights of the
   share file stay out, as DP43 says.
-- **Later (2026-12-23):** en-0068 asks about the bars that only their place tells, the two of the catacombs' shades and y1.55's
+- **Later (2026-12-23):** en-0069 asks about the bars that only their place tells, the two of the catacombs' shades and y1.55's
   four areas: 23 questions, with Lore's words. The expansion's areas aren't asked about now, since no region of EldenNet's is
   there yet (Engine's K509).
+  (en-0068, the same questions, stopped before it read anything: the guard refused the name of a table in the job, whose
+  letters stand in one of the game's names. A job's own names are now held against those that have passed on the owner's PC.)
