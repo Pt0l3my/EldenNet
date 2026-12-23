@@ -2751,6 +2751,31 @@ way is the place map's: a place on a border counts for both regions. And where t
 known, a guard that lets talk through costs an old road told in a new place, which is what happens today; one
 that refuses costs a silent character.
 
+Later (2026-12-23, the region read from the map; the Engine session's K485). The region is now read on the maps of
+the castle, the academy, the capital in both states, the Haligtree, the falling city, the manor, the Hold, the
+underground and the depths. Everywhere else it stays unknown, and unknown refuses nobody. So of the border list
+above, these are settled:
+
+- **In the open, never refused:** Alexander's two, Blaidd's two, Yura's `dying`, Patches' `wounded`. Boggart's
+  `at_moat` holds either way.
+- **On a named map, and agreeing if that map is counted as the table says:** Hyetta's two (the depths), Corhyn's
+  `in_the_ash` (the capital), Tanith's `at_the_body` (the manor), Varre's `maze_beaten` (the underground).
+- **Yura's `at_gate`** agrees only if the break in the bridge is not on the academy's own map. None of his proved
+  rows is on it.
+
+Nobody needs a stage with two regions. The prisoner is met in his cell under `key_given` and `asks_curses`, but §30
+rules that his body takes no generated speech, so the guard is right to refuse there. Bernahl in the capital and in
+the falling city, and Shabriri in the ashen capital, are summons or an invader there, and nobody talks with those.
+
+**A new cost, found the same day.** A step whose flag has no number is never read in the game (O209), so its
+character stays at an earlier stage. The guard then refuses them in the new place for good, not until their stage
+catches up. By script, over the tracks as built, with the stages that refuse talk or sleep left out: 16 people at 31
+stages, Roderika in the Hold and Bernahl in the manor among them. Boc and Latenna come on top, who reach their
+`here` stages by such a step only. Rogier and Nepheli in the Hold rest on the castle lord's fall, which has a
+number, not yet proved in the game. No scripted talk shows it, as the tool stands the Tarnished on the stage's own
+ground. The proposal: the guard lets talk through where the character has a stage on this ground, or a `here` stage,
+whose condition can't be read yet. The cost is an old road told in a new place, as before the region was read.
+
 ## 33. The hunter's twin: a persona with one short talk (drafted 2026-12-22)
 
 For O226 and the Engine session's answer of the same day (K319 a): a persona with stages, his slug `devin`. From
