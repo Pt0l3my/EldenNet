@@ -237,7 +237,8 @@ known topic fact s0 text lore.things.keys_and_tokens.imp_seals
 known topic fact s0 text lore.things.wayside.map_pillars
     Stone pillars stand by the roads, and at the foot of each a map of the country round about can be had.
 known topic fact s0 text lore.things.wayside.pointing_statues
-    By some roads stands a stone figure with an arm raised, pointing the way to the nearest catacomb.
+    By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to
+    the nearest catacomb.
 known topic fact s0 text lore.things.wayside.waygates
     Here and there a gate of pale light stands between old stones, and whoever steps through it comes out somewhere far
     away.

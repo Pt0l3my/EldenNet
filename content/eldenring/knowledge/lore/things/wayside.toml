@@ -28,7 +28,7 @@ src     = ["lore-note:things.wayside.pointing_statues"]
 content = "base"
 drafted = "assisted"
 review  = "B13-things-by-the-wayside"
-text    = "By some roads stands a stone figure with an arm raised, pointing the way to the nearest catacomb."
+text    = "By some roads stands a bent stone figure with a small dish in its hands. It is set there to show the dead the way to the nearest catacomb."
 
 [[entry]]
 id      = "lore.things.wayside.waygates"
