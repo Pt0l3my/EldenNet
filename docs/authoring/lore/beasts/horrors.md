@@ -80,3 +80,27 @@ subcategory of `beasts`.
 
 Later (2026-12-23, K451): `star_beasts` lost the words "falling star" and "fallen star". Once the great star is
 down, those mean that one.
+
+## B49 (2026-12-23)
+
+### creeping_hands: the hands of the manor
+- **Held to be so:**
+  - [W, the page on them] Huge severed hands that walk on their fingers, in the grounds of Caria Manor and in a few
+    other lonely places; small ones go with the large.
+- **Who would know it, and from when:** home:liurnia, kind:traveller~rumour, kind:sorcery~rumour,
+  kind:hunter~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** whose hands they were and what the rings on them do: no line of the game says the first.
+- **Test questions:** what the hands in the manor are.
+- **Lexicon:** Caria, Manor.
+
+### revenants: the many-armed
+- **Held to be so:**
+  - [W, the page on them] Pale things with many grafted limbs that burst from the ground and are very quick. Healing
+    incantations hurt them badly.
+- **Who would know it, and from when:** kind:hunter, kind:faithful~rumour, kind:death_wise~rumour,
+  kind:traveller~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** whose they were, and any tie to the lord who grafts: not told.
+- **Test questions:** what a revenant is.
+- **Lexicon:** none.
