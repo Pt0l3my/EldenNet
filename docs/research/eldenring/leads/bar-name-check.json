@@ -1,5 +1,5 @@
 {
-  "about": "The answers of the bar names' check (O59, DP38) for the lists in bar-names.json: for each question, whether the game's own English name with that number holds the words the list expects (holds: 1 yes, 0 no; every number asked about has a name). A question is its place in its job, from 0, in the lists' order; the last two of the second job are Lore's extra ones, the word gurranq for 902110000 and 902110001. The third job asks again, in Lore's words, about 26 of the 27 numbers the first two left open; its questions stand in the job itself (jobs/en-0065-bar-names.json). None of these numbers is on an NpcParam row. Numbers only; no name left the owner's PC.",
+  "about": "The answers of the bar names' check (O59, DP38) for the lists in bar-names.json: for each question, whether the game's own English name with that number holds the words the list expects (holds: 1 yes, 0 no; every number asked about has a name). A question is its place in its job, from 0, in the lists' order; the last two of the second job are Lore's extra ones, the word gurranq for 902110000 and 902110001. The third job asks again, in Lore's words, about 26 of the 27 numbers the first two left open; its questions stand in the job itself (jobs/en-0065-bar-names.json). The fourth asks about the numbers that the event scripts showed on a bar and only the place told (leads/great-fights.json), and about the shades of the catacombs (jobs/en-0069-bar-names.json). None of these numbers is on an NpcParam row. Numbers only; no name left the owner's PC.",
   "decision": "O59",
   "columns": ["question", "name_id", "holds"],
   "jobs": [
@@ -35,6 +35,11 @@
     [16, 903460310, 0], [17, 903460501, 1], [18, 903460300, 0], [19, 903460310, 1], [20, 903460501, 0], [21, 903664300, 0], [22, 903664301, 0], [23, 903664302, 0],
     [24, 903664300, 0], [25, 903664301, 0], [26, 903664302, 0], [27, 904600320, 1], [28, 904600321, 1], [29, 904670000, 1], [30, 904770600, 1], [31, 904770601, 1],
     [32, 904770600, 0], [33, 904770601, 0], [34, 904910320, 1], [35, 904910600, 1]
+   ]},
+   {"job": "en-0069-bar-names", "job_sha256": "75d30cdf13176ec4aaf4abf8340dd22edafcfe832595139a52e210a6474c51d9", "game_version": "2.7.2.0", "date": "2026-12-23", "yes": 19, "no": 0, "answers": [
+    [0, 903664300, 1], [1, 903664301, 1], [2, 903664300, 1], [3, 903664301, 1], [4, 132400, 1], [5, 903320000, 1], [6, 136100, 1], [7, 136100, 1],
+    [8, 132500, 1], [9, 132500, 1], [10, 137100, 1], [11, 137100, 1], [12, 137000, 1], [13, 137000, 1], [14, 903700300, 1], [15, 903700300, 1],
+    [16, 903704520, 1], [17, 903704520, 1], [18, 130401, 1]
    ]}
   ]
 }

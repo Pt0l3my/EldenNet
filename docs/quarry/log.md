@@ -982,3 +982,19 @@ K504
   there yet (Engine's K509).
   (en-0068, the same questions, stopped before it read anything: the guard refused the name of a table in the job, whose
   letters stand in one of the game's names. A job's own names are now held against those that have passed on the owner's PC.)
+
+### y1.57 The last open names: every bar and every area of the base game is told by its own name
+
+`2026-12-23` · FACT (the names of game 2.7.2.0, on the owner's own copy) · `#devkit` `#datapiler` `#roster` · refs: y1.55, y1.56;
+O59, S14.3.f, S7.12.c; DP38, DP42; en-0069; Lore's words
+
+- **All 23 questions of en-0069 are answered yes.** What y1.56 told by its place is told by its name now: Gideon 132400, the
+  silver double 903320000, Tricia 903700300, Hugues 903704520, Vyke 130401. 136100, 137100 and 137000 each hold "champion" and
+  "fia", and 132500 "rogier" and "sorcerer", so all five bars of `m12_03` belong to the champions among the roots.
+- **903664300 and 903664301 are the catacombs' shades,** on `m30_00`, and on `m30_05` and `m30_15`. No entry of foes.toml is one
+  of them.
+- **105 of the 108 bar names of `bar-names.json` are matched.** The three that are left (160700, 900000601, 903664302) are on
+  no bar in any script, so nobody will see them.
+- **The four areas:** 12011 is called after the rot and 12012 after Ainsel, the other way round than K484's list had them; 15000
+  is Elphael, and 15001 the Haligtree without it; 19000 is called after a platform. With that every one of the base game's 36
+  areas is matched.
