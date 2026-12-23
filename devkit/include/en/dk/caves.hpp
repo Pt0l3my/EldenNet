@@ -1,0 +1,91 @@
+#pragma once
+// The floor of a map under the ground, where rock lies over halls and halls over halls, so that what is topmost is
+// mostly not where anyone walks. The rule (WHY§94): of every floor no steeper than 50 degrees, in cells of 2 m, those
+// that can be reached on foot from where the map's own characters stand; and of these the topmost in each cell.
+#include <cstddef>
+#include <cstdint>
+#include <limits>
+#include <optional>
+#include <span>
+#include <vector>
+
+#include "en/dk/fault.hpp"
+#include "en/dk/game_files.hpp"
+#include "en/dk/geometry.hpp"
+#include "en/dk/heights.hpp"
+#include "en/dk/land.hpp"
+#include "en/dk/model.hpp"
+#include "en/dk/paths.hpp"
+#include "en/dk/stop.hpp"
+#include "en/proto/expected.hpp"
+
+namespace en::dk {
+
+inline constexpr double kCaveCell = 2;  // metres of a cell's side
+
+// Metres, in the map's own frame. A cell's numbers count from the map's origin, eastward and northward: cell 0 begins
+// there.
+struct CaveFloor {
+  static constexpr float kNone = std::numeric_limits<float>::infinity();
+  struct Cell {
+    std::int16_t row = 0, column = 0;
+    float height = 0;
+  };
+  std::vector<Cell> cells;  // those that someone gets to, by row and then by column
+
+  [[nodiscard]] float at(std::int64_t column, std::int64_t row) const noexcept;  // kNone where nobody does
+};
+
+// Gathers a map's surfaces and then finds the floor. Every surface counts that is gentle enough, whichever way it
+// faces: which way a triangle's corners go round on a floor is taken from what the seeds stand on.
+class CaveLayers {
+ public:
+  // The surfaces of the largest maps come to a few million.
+  static constexpr std::size_t kMostLayers = 16'000'000;
+
+  explicit CaveLayers(std::size_t most_layers = kMostLayers) : most_(most_layers) {}
+
+  // False once there are too many: what follows is then left out. What lies farther than 8 km from the map's origin is
+  // left out as well.
+  bool add(const Model& model, const Stand& stand);
+
+  struct Found {
+    CaveFloor floor;
+    std::uint32_t standing = 0;      // seeds with a floor under them, of the way that counts as a floor's
+    std::uint32_t other_way = 0;     // and those with a surface of the other way
+    bool against_the_clock = false;  // which way that is: seen from above, from corner to corner
+    std::uint64_t layers = 0, reached = 0;  // of the floor's way
+  };
+  // Seeds are where someone stands: within 2 m of a surface in its cell, the nearest. Uses up what was gathered.
+  [[nodiscard]] Found find(std::span<const Point> seeds);
+
+ private:
+  struct Layer {
+    std::uint32_t cell = 0;  // the row's number and the column's, 13 bits each; above them, the way its corners go
+    float height = 0;
+  };
+  std::vector<Layer> layers_;
+  std::size_t most_;
+  std::uint64_t work_left_ = 1ull << 30;
+};
+
+struct Cave {
+  CaveLayers::Found found;
+  PieceTally pieces;            // `left_out` holds the turned ones alone
+  std::uint32_t backdrops = 0;  // pieces wider than any hall: kilometres of rock round everything
+  std::uint32_t coarse = 0;     // pieces that stand for others from afar
+  std::uint32_t seeds = 0;      // characters that stand somewhere, and the caller's own
+  bool cut_short = false;
+};
+
+// `seeds` are places the caller knows people stand at, in the map's own frame: its resting places. The map's characters
+// are taken from its placement file. A thread's work, as read_land: some hundred MiB for a large map.
+// Faults: the placement file's; Stopped.
+[[nodiscard]] proto::Expected<Cave, Fault> read_cave(const GameFiles& files, MapId map, std::span<const Point> seeds,
+                                                     const StopToken& stop = {});
+
+// Raises a sheet's samples by a cave's floor, whose map's origin stands at this place in the sheet's open world: the
+// game's own conversion says where (WHY§78). A sample takes the topmost of the four cells round it.
+void put_cave(SheetHeights& sheet, const CaveFloor& floor, double x, double y, double z);
+
+}  // namespace en::dk
