@@ -5378,7 +5378,8 @@ themselves look right, but we need to ensure we only render the map area and not
 
 ## O232
 
-**How the dashboard opens and closes with the game shut, and what may be edited there** · *2026-12-22 · Open*
+**How the dashboard opens and closes with the game shut, and what may be edited there** · *2026-12-22 · Decided by the
+owner on 2026-12-23, as recommended*
 
 **Question.** O76 and O77 decided that EldenNet's dashboard works in the browser with Elden Ring closed: the saved pages
 to read, and the settings to change. [Proposal 0014](proposals/0014-dashboard-off-game.md) says how it is built. Two
@@ -5400,6 +5401,11 @@ are neither. **Options:**
 
 **What each answer changes.** Part 1: the program or the launcher's window (0014 §3, §11 step 4). Part 2: whether the
 editor's commands are open off game (0014 §7). Neither holds up steps 1 to 3.
+
+**Decision.** (a) for both. A program of its own, `eldennet-dashboard.exe`, beside the launcher, as Part 1 (a) says;
+and the profile editor and the notes on NPC types work off game too.
+
+**Owner's words.** "tell engine to go with the recommended options for O232" (to Quarry, 2026-12-23; relayed in QY56).
 
 **Follows from.** O76, O77, O79; GraceUI's G29.
 
@@ -5427,3 +5433,32 @@ have hearsay at most, and a claim stays the Tarnished's word until the character
 follow it, set before any reply.
 
 **Follows from.** O51, O86.
+
+## O234
+
+**The Encyclopedia: what the player may read of the lore, and when** · *2026-12-23 · Decided by the owner*
+
+**Question.** The knowledge library is what characters speak from, and no page shows it (PAGES §4.8, SP1). The owner
+asked for a page of it: all of it at once, or as the playthrough reaches it? And may a character look things up in it?
+
+**Decision** ([proposal 0015](proposals/0015-the-encyclopedia.md)).
+- One database for the player and for the model: a record for each subject, labelled, tagged and cross-referenced, laid
+  over the library, whose texts stay the one source.
+- Everything is open from the start save what gives the story away. That opens as the journey gets there, by the same
+  signs the characters' knowledge waits for, and a switch on the page, off at first, opens all of it.
+- A character still speaks from its own lines alone. When a player's line names a subject, the lines it holds on that
+  subject come first. Where part of the matter lies ahead, it is given the version without the spoiler, and may be told
+  that there is more to come; what that is never goes into a prompt.
+
+**Owner's words.** "can you tie up with Engine and Grace and develop an Encyclopedia where all these lore related data
+is available to check for the player in EldenNet UI?" "this is something the player or the LLM can also access if
+needed. Make sure all the entries are properly labelled, tagged and cross referenced." On when things open: "perhaps we
+should just lock important story/spoiler related entries only." On the prompt: "I was wondering if more than one version
+we should supply for story related entries. one that is original, and one that removes spoilers and only ships general
+knowledge without spoilers so the LLM isn't given a chance to spoil". And "Build the Encyclopedia". (All to Lore,
+2026-12-23; relayed in its messages e374 to e380.)
+
+**What it changes.** SP1 gains one named exception, this page, and the player's page on spoilers says so, both with the
+engine that builds it (roadmap S15.1.h). O86 stands: what a character has not come to know is in no prompt.
+
+**Follows from.** O86, O51, O172.

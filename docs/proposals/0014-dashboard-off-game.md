@@ -1,7 +1,8 @@
 # Proposal 0014: the dashboard with the game closed
 
 **Status: draft by Engine, 2026-12-22 (roadmap S7.12.c; O76 to O79, GraceUI's G29). §3's way of opening and closing it
-is put to the owner as O232, and what GraceUI must give (§9) to its session. The rest is settled by those decisions.**
+was the owner's, O232, decided on 2026-12-23 as recommended; GraceUI's session has agreed to all of §9. The rest is
+settled by those decisions. Steps 1 to 3 (§11) are built.**
 A bare §n is a section of this proposal. Proposal 0002 §3 holds what was decided first; this one says how it is built.
 
 ## 1. In short
@@ -198,6 +199,8 @@ serves beside it. A second copy of the server linked into our program would be a
 6. The devkit's tools in the browser, with Quarry.
 
 ## 12. The question for the owner
+
+*Decided on 2026-12-23, (a) for both parts ([O232](../DECISIONS.md#o232)).*
 
 ### O232: How does the dashboard open and close with the game shut, and may profiles be edited there?
 

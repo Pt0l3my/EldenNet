@@ -98,7 +98,7 @@ flowchart LR
 | G2 | **Important NPCs feel like themselves** | Free-form typed chat with every NPC that has a profile (O45). Each has its own register, flag-gated knowledge and continuity across visits; personas add their own story's stages |
 | G3 | **Generic NPCs feel alive** | They know what they are, where they are and what the fight is doing. They say short, timely lines, and answer one call-out with one line |
 | G4 | **Dialogue only** | No NPC action and no game write. NPCs never promise or claim to act |
-| G5 | **Drop-in and self-contained** | No data edits. No me3 or fromsoftware-rs dependency. Coexists with Reforged, Convergence, randomizers, Seamless Co-op (ERSC) and me3's mod host |
+| G5 | **Drop-in and self-contained** | No data edits. No me3 or fromsoftware-rs dependency. Coexists with Reforged, Convergence, randomizers, Seamless Co-op (ERSC) and me3's mod host. Beside Seamless Co-op it only stays off and does no harm (O230, 2026-12-22) |
 | G6 | **Clean seams** | Later features plug in without moving existing code (§13) |
 
 ### 1.2 v1 scope
@@ -118,7 +118,7 @@ flowchart LR
 
 | ID | Criterion | v1.0 target |
 |---|---|---|
-| C1 | Crash safety | 0 EldenNet-caused crashes or hangs in a 30 h soak on 3 machines (one Proton, one HDR, one with ERSC), plus 20 forced fail-closed launches (unknown build, missing pattern, injected faults) (J2 #16) |
+| C1 | Crash safety | 0 EldenNet-caused crashes or hangs in a 30 h soak on 3 machines (one Proton, one HDR, and one more; it was to be one with ERSC, but beside a co-op mod EldenNet stays off since O230, so a soak there would prove only that), plus 20 forced fail-closed launches (unknown build, missing pattern, injected faults) (J2 #16) |
 | C2 | Unknown build | 100% banner mode: zero tasks registered, zero game-object reads (read counters) |
 | C3 | Game-thread cost | Task mean ≤ 0.15 ms, p99 ≤ 0.5 ms at 32 characters. Render feed ≤ 0.03 ms. EldenNet's panels ≤ 0.3 ms per frame, its `on_present` callback within GraceUI's 0.5 ms p99 per mod (GraceUI D71). ≤ 1 FPS loss at the 60 FPS cap |
 | C4 | Multiplayer | Dormant within one snapshot (≤ 250 ms). 0 LLM requests while the gate is false |
@@ -391,7 +391,8 @@ Its first screen states, in plain words: offline only; saves are backed up but n
 Off game, once EldenNet's engine runs there (O76), the launcher serves the same pages itself through `grace-serve`, the
 one server library GraceUI publishes for hosts outside the game, under the same rules and on loopback only (GraceUI G29
 (a), 2026-11-16; ARCH §4.13). How it is built is [proposal 0014](../proposals/0014-dashboard-off-game.md), and how the
-player opens and closes it is O232.
+player opens and closes it was decided on 2026-12-23 (O232): a program of its own beside the launcher, which opens
+the browser and ends by itself.
 
 ### 3.3 Alternatives evaluated
 
@@ -627,6 +628,8 @@ struct WorldSnapshot {
   For two NPCs only `Hit` (0.9, a hit exchange between them, once S7 verifies `last_hit_by` for NPC attackers) and, once S7 verifies the team-pair table, `Near` (0.6) apply; lock-on is the Tarnished's only (§9.10).
 
   It ends after 12 s with no exchange and no lock-on, beyond 30 m, or on death, rest or load. `fled` means the player's distance grew ≥ 15 m in 5 s and now exceeds 25 m.
+- *(Since 2026-12-23, WHY§1614: the core asks whether an engagement stands, and counts no events; one ends silently when
+  the foe falls, turns friend or is gone.)*
 - `player_in_combat = boss.active || now − last_signal < 8 s`. A signal is damage either way, `CritLanded`, or an engagement of confidence ≥ 0.6. Gating and barks require ≥ 0.6, so enemies that are only "searching" never bark (#771, J3 #15). Spike S7 may later swap in `CSAiThink` behind the same signal.
 
 ### 5.4 Audience and perception
@@ -2244,7 +2247,7 @@ No FromSoftware material lives anywhere in the repo. Output built from a player'
 |---|---|---|---|
 | **S0-A Untouched image** (since 2026-11-22: the ids of the build's table, each passing its checks, in place of the finder's hits and five patterns; proposal 0005 §15) | Do our finder and the 5 AOB items resolve without dearxan, under early and late load, alone and beside me3 (with `disable_arxan`), ERSC and Reforged? | 20/20 launches per mode, else L1 with no crash | v0.1 (the third-party rows as the owner can; a row not run blocks v0.1 among the compatibility rows, O91) |
 | **S0-B Reader without dearxan** (since 2026-11-22, O101: the reader on EldenNet's own thread, not a task of the game's) | Does the reader read for 2 h with no trouble? | 0 faults confirmed (a fault counts when it comes twice running); p99 ≤ 0.5 ms a step | v0.1 |
-| **S0-C Launcher and offline** | No-EAC start on Windows and Proton; the `SteamAppId` variant; the session gate solo and in ERSC (via the player's me3); is a FromSoftware connection impossible? | Gate false in every session; no online menu | v0.1 (the ERSC and Proton rows as the owner can, O91) |
+| **S0-C Launcher and offline** | No-EAC start on Windows and Proton; the `SteamAppId` variant; the session gate solo and with ERSC loaded (via the player's me3; since O230 it never opens there); is a FromSoftware connection impossible? | Gate false in every session; no online menu | v0.1 (the ERSC and Proton rows as the owner can, O91) |
 | **S0-D Guarded reads** | Forced faults beside ERSC, the Steam overlay and a VEH-installing crash reporter; the crash watcher's record beside the game's own handler and other mods' (O71) | 20/20 caught; breakers trip; every forced crash recorded by the watcher | v0.1 (first beside our own stand-in DLL with a vectored handler; the third-party rows as the owner can, O91) |
 | **S0-E Hook coexistence** | GraceUI's hooks installed once, in both load orders, beside another DInput overlay; EldenNet connecting to them (GraceUI G15) | Both mods work; no leak | v0.1 (the present hook, on GraceUI's 0.1 Host, in both load orders, beside another overlay); v0.2 (the input hooks) |
 | S1 Perception | List coverage; is `distance` squared; share of `entity == 0`; invader class; which `chr_type` values populate `player_chr_set` (NPC summons, NPC invaders; §3.4); cost; for character profiles (§7.7), each shipped binding's rows and entities, as for persona rows, and whether a boss's phases use one row or several; for the roster (about 140 NPCs), captures in batches from v0.4, once the census has run, to the v1.0 release candidate, matched by `roster-verify` (§7.8) | ≤ 0.4 ms p99; Kalé and 3 soldier families resolve | v0.1 (runs without GraceUI once S0 passes, O90) |
@@ -2908,6 +2911,7 @@ table.
 | [O229](../DECISIONS.md#o229) | Which models does the cloud preset name? | (a) Gemma 4 31B, with the 26B for quick lines and as the fallback | Decided 2026-12-22 |
 | [O230](../DECISIONS.md#o230) | What does "offline and alone" rest on in v1? | (a) No Easy Anti-Cheat, no co-op mod, one player in the set; the role, the own world and the lobby only where the table has them | Decided 2026-12-22 |
 | [O231](../DECISIONS.md#o231) | Is anything outside the map drawn from the game's map tiles? | No: the devkit cuts each tile to the map, and every program that draws one keeps the rest clear | Decided 2026-12-22 |
-| [O232](../DECISIONS.md#o232) | How does the dashboard open and close with the game shut, and may profiles be edited there? | Put: a program of its own that ends by itself, and the editor open (both recommended; proposal 0014) | Open |
+| [O232](../DECISIONS.md#o232) | How does the dashboard open and close with the game shut, and may profiles be edited there? | A program of its own, `eldennet-dashboard.exe`, that ends by itself; the profile editor and the notes on NPC types work off game too (proposal 0014) | Decided 2026-12-23 |
 | [O233](../DECISIONS.md#o233) | What does a character do with news, and with a claim that is not so? | Free to tell the news or keep it; nothing invented; a guess or a doubt, but never a yes to what has not happened | Decided 2026-12-22 |
+| [O234](../DECISIONS.md#o234) | What may the player read of the lore, and when? | An Encyclopedia: open from the start save what tells of the story, which opens as the journey gets there or by a switch; a character still speaks from its own lines (proposal 0015) | Decided 2026-12-23 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |

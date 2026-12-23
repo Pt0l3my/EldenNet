@@ -360,7 +360,7 @@ reported; their tests use the structs. Every other message keeps its JSON form.
 | `eldennet` | All of the above and the Windows SDK (`ReadDirectoryChangesW` for T10). Its queues and its logger are our own (§1.3) | — |
 | `en-launcher` | `en-gal`'s offline part (the PE reader and `builds.toml`'s gate) and, through it, `en-proto` (the watch block it shares with EldenNet, §4.14, and `ffi_guard`); nlohmann/json and toml++ (its records and its settings); the Windows SDK; our own BLAKE3 hash (`blake3.cpp`, written from the specification and checked against its published test vectors, for the backup manifests, §4.4), in place of BLAKE3's C implementation, which would have added a C compiler to every build and a third-party target for one function (WHY§174); for `--probe`'s lint of R1's reports, the report vocabularies in `eldennet`'s portable part, `en_shell` (WHY§199); once it serves the dashboard off game (O76), GraceUI's `grace-serve`, pinned by tag (GraceUI G29, §4.13) | Every other module of ours |
 | `en-tools` | `en-core`, `en-prompt`, `en-augur`, `en-store`, `en-llm`, `en-gal`'s offline part, `en-devkit`'s commands, zstd; doctest for its tests | `en-overlay`, the rest of `en-gal` (`sys`, `reader`, `task`) |
-| `en-devkit` | `en-proto`, `en-gal`'s offline part; doctest for its tests | Everything else, the rest of `en-gal` first: the configuration stops if it ever links the game's memory |
+| `en-devkit` | `en-proto`, `en-gal`'s offline part; doctest for its tests. Its commands alone also link `en-launcher`'s core, for `--installed` (since engine 4db16c33) | Everything else, the rest of `en-gal` first: the configuration stops if it ever links the game's memory |
 
 **`en-prompt` inside `en-core`.** `en-prompt` finds every template through a template source of its own
 (`TemplateSource`, built in roadmap S8.1.j), which answers only what a name is (a file, a folder of parts or nothing),
@@ -755,9 +755,12 @@ If the recipe fails, the documented fallback is the player's own me3 profile (§
 
 The page is written by us and lives only in our repository and release zip. It never links to or posts in me3's spaces. Outline:
 1. **EldenNet does not need me3.** The launcher is the normal way to start it. me3 is a separate project with its own rules, which do not allow LLM-related work in its spaces. Please do not ask its maintainers or community about EldenNet. EldenNet support lives in EldenNet's issue tracker only.
-2. **If you already start the game through your own me3 profile** (for example for Seamless Co-op), add `eldennet.dll` to that profile as a native DLL, by its absolute path. No load order is needed, because EldenNet waits for the game by itself.
+2. **If you already start the game through your own me3 profile** (for example for Reforged), add `eldennet.dll` to that
+   profile as a native DLL, by its absolute path. No load order is needed, because EldenNet waits for the game by
+   itself.
 3. **Do not also use the EldenNet launcher for the same session.** If both load it, the second copy stays idle.
-4. **Co-op:** EldenNet goes dormant in any multiplayer or Seamless Co-op session and wakes 5 s after you are alone again.
+4. **Co-op:** EldenNet goes dormant in any multiplayer session and wakes 5 s after you are alone again. While Seamless
+   Co-op is loaded it stays off, even when you are alone (O230): start the game without it to talk to NPCs.
 5. **Saves and online play:** your profile's own save and online settings are yours to manage. EldenNet never writes your save, and it enforces its own offline check whatever the profile says. Back up first with `eldennet-launcher.exe --backup-only`.
 6. **If something fails,** EldenNet shows a banner with the reason. Send the bug-report bundle from the menu (F5, Tools › Bug report).
 
@@ -886,11 +889,18 @@ The gate is computed by the core on every snapshot from the `session` fields (§
 anticheat_ok = !snapshot.session.anticheat                 (C14 atomic, §5.3)
 session_ok   = health.session == Ok                        (group passed its tests and is not tripped)
 in_world     = snapshot.life.main_player
-solo_world   = role == Host && is_my_world && lobby == None && player_set_len == 1
-at_title     = !in_world && screen == Title && lobby == None
+coop_mod_ok  = !snapshot.session.ersc_loaded               (C14 atomic, §5.3)
+solo_world   = (role == Host || !carries_role) && (is_my_world || !carries_my_world)
+               && (lobby == None || !carries_lobby) && player_set_len == 1
+at_title     = !in_world && screen == Title && (lobby == None || !carries_lobby)
 
-clean        = session_ok && anticheat_ok && (solo_world if in_world else at_title)
+clean        = session_ok && anticheat_ok && coop_mod_ok && (solo_world if in_world else at_title)
 ```
+
+- *Since 2026-12-22 (O230; engine 4db16c33, WHY§1603):* `carries_role`, `carries_my_world` and `carries_lobby` say
+  whether the build's table has the field at all, since none of the three has a source we can prove. A field the table
+  has must read as solo; one it has and cannot read counts as not clean, as below. A co-op mod's module keeps the gate
+  closed, at the title too.
 
 - **`clean` false** → the gate goes **false at once**: on the same snapshot, so within ≤ 250 ms (C4).
 - **`clean` true** → the gate goes **true** only after `clean` has held on every processed snapshot for 5,000 ms of mono time, with no snapshot gap longer than 1,000 ms (impl) inside that window.
@@ -917,7 +927,7 @@ The net also refuses any request while `AI_ALLOWED` is false. A core bug therefo
 | When | Thread | Check |
 |---|---|---|
 | Init, in the Safety state | T1 | `EnumProcessModules` on our own process: any module whose file name starts with `EasyAntiCheat` (case-insensitive). The parent process (`CreateToolhelp32Snapshot`, `th32ParentProcessID`) has the image name `start_protected_game.exe`. If the parent has already exited, the parent clause is skipped |
-| Every 60 s | T10 | The module clause again; also refreshes `ERSC_LOADED` (a module named `ersc.dll`) |
+| Every 60 s | T10 | The module clause again; also refreshes `ERSC_LOADED` (a module named `ersc.dll`). Since 2026-12-22 (O230): `ERSC_LOADED` is read at init too, and T10 looks every 5 s for the first two minutes, since a loader may bring the mod in after EldenNet. Neither module is forgotten once seen. A list of modules Windows does not give, however often it is asked in 200 ms, is no answer: at init it counts as a hit, later the next look asks again |
 
 A hit at init → the L1 banner through GraceUI's notice-only mode: GraceUI makes the same check before it hooks, draws notices only, and answers `connect` with `inactive (anti-cheat)` (GraceUI D88). A later hit → `ANTICHEAT = true` → the gate goes false for the rest of the session, with the banner, and EldenNet withdraws its space from the browser view (GraceUI D81).
 
@@ -1260,7 +1270,8 @@ fields = { chr = { off = 0x0, ty = "ptr", group = "world" }, distance = { off = 
 
 # Since 2026-11-23 (WHY§506, §534; Lodestar, engine 5024ee9): a field may say far = true. Its off may then lie
 # anywhere below 0x100000, off + size included; it is a whole number, f32, bool8, bit, bits, ptr, handle, vec3f or
-# dlvector, of at most 32 bytes (never utf16[n], mat4f, dlmap or an array). The reader fetches it by a guarded copy
+# dlvector, of at most 32 bytes, or since 2026-12-22 (engine 4db16c33) an array of at most 1,024 bytes (never utf16[n],
+# mat4f or dlmap). The reader fetches it by a guarded copy
 # of its own at the object's address plus off, into the object's buffer past the class's copy, each at a multiple of
 # eight; the object view reads it there like any field, and each copy counts against the tick's reads and bytes. A
 # class with far fields needs a copy_size, which may be 0 only where every field is far and there is no rtti. The
@@ -2186,6 +2197,8 @@ stateDiagram-v2
   20 m); another character's is unknown until S7. For the Tarnished struck, its `last_hit_by` names the attacker if
   that is a present character within 20 m, else the hit is unseen. An unseen hit names no attacker (`att` empty, its
   key `unseen`; an unknown one's `none`).
+- **Whose hand a death was at** (`PlayerDied`'s killer, `PersonaDied`'s `by_player`, `KilledNear`; since engine
+  4db16c33): the death's own mark, `felled_by`, where the build tells it, else `last_hit_by`, which is a blow's.
 - **Loading**: on `LoadingStarted`, engagements, squads and the K store are cleared silently, the characters
   forgotten and `enter_radius` re-armed; the Tarnished's and the world's detectors carry on (a fast travel still enters
   its place). Trackers are dropped 2 s after a character is last seen, at most 256 at once.
@@ -2690,7 +2703,9 @@ Two cloud presets ship (O88): OpenRouter's, `cloud-budget`, offered first, and N
 that names its models is measured before it ships, and again whenever a model changes: its `decisions` and `bark_live`
 models must reach a first token within 1.5 s, those slots' first-token budget, which DeepSeek V3.2 through NanoGPT
 missed at 2.9 s (WHY§108). NanoGPT's models are to be measured (run 3's timings, roadmap S8.1.h); OpenRouter's stay
-X1's to confirm or replace (DESIGN §11.3).
+X1's to confirm or replace (DESIGN §11.3). *Since 2026-12-22 (engine 4db16c33, WHY§1604):* `eldennet-engine speed`
+measures it from a player's own line, on real prompts and through the game's own client; the key is asked for and never
+kept.
 
 ```toml
 # content/eldenring/models.toml (shipped; volatile, ER06 §6)
@@ -3187,7 +3202,7 @@ server and the cost caps wait for a later need (O140).
 | GraceUI (GraceUI G15, D83, D88) | Another GraceUI consumer loaded; GraceUI without EldenNet; two copies of GraceUI at two paths; GraceUI listed as a native in a loader; an older GraceUI over a newer one; an installed older major, inside and outside the carried release's support window; GraceUI missing or half-copied; GraceUI for another ABI or protocol major; another mod's hooking overlay beside GraceUI's; another mod as a second world-state provider |
 | Display | SDR, HDR |
 | Setup | Proton × the menu × IME × the Steam keyboard; the Deck in game mode (the menu only) and desktop mode (the dashboard too); HDR × the menu (GraceUI D26); a non-ASCII install folder and Windows user name; no firewall prompt for the loopback address, and one, once, when the home network is switched on (G9) |
-| Expected | Known builds: L4 with all groups OK and no input leak. Unknown: L1 with zero task registrations and zero reads (C2). ERSC session: Dormant within one snapshot (C4). Double load: one active copy. GraceUI rows: GraceUI's the only hook library of GraceUI and its consumers (its invariant 16), and another mod's own hooking overlay logged at install and documented as a pair that does not work (GraceUI D86); a second GraceUI idles; the launcher installs or explains; a failed connect is headless and logged. Other overlays: the menu draws and keeps input, and nothing reaches another overlay while the menu holds it; the menu is never dropped or blacked out on generated frames, or capture is released after 2 s without a render; Shift+Tab with the menu open releases capture cleanly (GraceUI D30's hand test); any other conflict is documented |
+| Expected | Known builds: L4 with all groups OK and no input leak. Unknown: L1 with zero task registrations and zero reads (C2). ERSC loaded: never open, alone or with a partner, and at the title too (C4, O230). Double load: one active copy. GraceUI rows: GraceUI's the only hook library of GraceUI and its consumers (its invariant 16), and another mod's own hooking overlay logged at install and documented as a pair that does not work (GraceUI D86); a second GraceUI idles; the launcher installs or explains; a failed connect is headless and logged. Other overlays: the menu draws and keeps input, and nothing reaches another overlay while the menu holds it; the menu is never dropped or blacked out on generated frames, or capture is released after 2 s without a render; Shift+Tab with the menu open releases capture cleanly (GraceUI D30's hand test); any other conflict is documented |
 
 Each increment runs the rows its own features touch, with that increment's expectations: from v0.1 the builds (the unknown one included), the load paths (double load included), ERSC through the player's me3, Reforged, Proton, the Steam overlay, another DInput-hooking overlay (the present hook, GraceUI's since its G15, S0-E), the GraceUI rows that need no input (GraceUI's hooks alone, a second copy idling, a failed connect, the launcher's install), SDR and HDR; from v0.2 the input-leak axis, across every input holder, with the menu's F5, Esc and B, every exit path of GraceUI §5.1 and the other overlays above; from v0.4 labels × HDR. The full matrix certifies v0.6.
 

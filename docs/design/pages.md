@@ -944,7 +944,7 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   reader's step p99 (C3's task); frame cost and memory are absent until a source exists, since v0.2 runs none of its
   code in the game's frame and counts none of its memory (GraceUI D259's `on_present` gives the first, by its menu-open
   flag, once EldenNet takes it). Budgets holds C3's reader's mean and p99 as checks, Passed or a Warning; Tasks a row
-  per kind of step (count, mean, p99, longest); Storage in words, since v0.2 keeps no database and no backups.
+  per kind of step (count, mean, p99, longest); Storage in words (the save databases have System › Status's own lines).
 
 **Traces** (`system.traces`; 0.2).
 

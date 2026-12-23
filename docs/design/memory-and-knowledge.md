@@ -432,6 +432,8 @@ assertions `fact`, `journal`, `prompt contains|lacks` (§11).
   *As built (2026-12-22, WHY§1515):* one limit for these and for the jobs of talks between NPCs (below). An overheard
   conversation makes its witnesses' jobs as it ends; a sight makes one at once, and what follows reaches into it while
   it waits. A death it saw brings the prompt's rules on others (§3.4).
+  *Later (2026-12-23, engine 4db16c33, WHY§1615):* a death seen always has its job: the limit does not hold it back, and
+  one seen while a job runs has the next.
 - **Merge:** at most one open journal job per `(journey, persona)`. If one is `queued`, `deferred` or `parked`, its
   `upto_event_id` is extended to the new scene's last event, its `conv_id` is updated when a conversation merges in,
   and its attempts are reset. A shorter conversation creates no job, but its lines stay above the watermark and enter
@@ -465,7 +467,8 @@ stateDiagram-v2
 A job may start only when **all** hold:
 - the session gate is active (C4: no LLM request while it is false), the world is loaded and no rollback choice is pending;
 - `player_in_combat` is false and no boss fight is on (DESIGN §5.3);
-- **cloud:** 10 s of calm; **local:** resting (flag 9000), or 45 s of calm, and no conversation open (local GPU priority, DESIGN §11.1);
+- **cloud:** 10 s of calm, counted from the last blow, whoever it fell on (since 2026-12-23, WHY§1615); **local:**
+  resting (flag 9000), or 45 s of calm, and no conversation open (local GPU priority, DESIGN §11.1);
 - the `memory` slot has nothing in flight (one memory request at a time).
 
 Jobs run oldest first. A cloud job already in flight when combat starts is allowed to finish, since it costs no GPU; a local one is cancelled. The target is DESIGN §1.4's "within 2 min of the conversation's end, never in combat".
@@ -944,6 +947,11 @@ keeps its lines for two turns.
   `topic = "wolf"`: several words or a phrase can stand for one topic word. Aliases are used for matching only and
   never rendered, so an alias may even name what no prompt shows yet: a match only chooses among units that are
   already open, and a word in the Tarnished's line never opens anything.
+- **Asked of the place (since 2026-12-22; engine 4db16c33, WHY§1610):** "What is this place?" holds no topic word.
+  `here` in the same file lists such phrases; when the newest line holds one, the words of the active stage's `where`
+  count for the lines whose `subjects` name that stage's region: 2 for one word and 3 for more, below the 4 of a word
+  the line itself names. They bring no neighbours, and the region keeps lines of other places with the same common word
+  out.
 - **Lint (KN7):** at most 4 `always` units open together, and the open `self` units within 80 words, at every
   fixture flag state (§7.8); world stages never count. Words are counted by spaces, as the schema's caps and block 3's
   cut count them (WHY§1243). Since a fixture state reaches only the stages its flags set, each stage of a persona is

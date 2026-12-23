@@ -777,7 +777,7 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
     Later (2026-12-22, WHY§1525): done. 130,397 files compared, all the same, with the game closed; 19,201 more while it
     ran.
 - d The devkit's first version: archives, map models, placement files and map textures (the map's run-time read,
-  S7.9.c), then text [active]
+  S7.9.c), then text [done]
   - needs: c
   - refs: O74, G27
   - gives: a lead to try, from two loaders read for context (2026-12-11, WHY§1165): a player's mod folders can replace
@@ -797,6 +797,9 @@ replay harness. Since 2026-12-22 (O225) the session Quarry builds it, from c on,
     Later (2026-12-22; Quarry's QY48, its log y1.35 and y1.36): all 3,710 tiles of the levels the game draws are the
     exported ones in every pixel, and no map file is refused, the 218 older ones among them. Left: the talk lines
     against the tables, and the tiles cut to the map (O231), which the job en-0056 draws on the owner's PC.
+    Later (2026-12-22, Quarry's QY53, its log y1.39): done. The tiles are cut to the map, and the numbers of the lines
+    heard are in no text table, in memory or in the files: the way to a line's text goes on through the talk sheet, in
+    Lodestar's part (S10.1.k).
 - e DataPiler reads through the devkit (its DP35, amending its DP28) and keeps a local index of the game's data [active]
   - needs: d
   - refs: O74, O75, O79, WHY§1556
@@ -847,7 +850,7 @@ look at, and settings changed off game that apply when EldenNet next loads; and 
   - refs: O76, O77, O78, O79, G4, O232
   - gives: drafted 2026-12-22 as proposal 0014: the same two DLLs in a small program of ours, which lets the address go
     when the game starts; tried under Wine the same day, GraceUI serving EldenNet's pages with no window. Its two
-    questions are O232; what GraceUI must give is put to its session.
+    questions were O232, decided on 2026-12-23; GraceUI's session has agreed to all that it must give.
 - d The owner answers GraceUI's G29 (its server for hosts outside the game) [done]
   - needs: a
   - refs: G29, O76
@@ -859,22 +862,28 @@ look at, and settings changed off game that apply when EldenNet next loads; and 
   - gives: folded 2026-11-16: `grace-serve` is one library for hosts outside the game under every rule of GraceUI's
     §7.2 (its item 26) and invariant 4, loopback only; G4 widened off game; the launcher serves through it (ARCH
     §4.13, DESIGN §3.2), with the rest of O76 left to c.
-- f The owner answers O232: how the dashboard opens and closes with the game shut, and what may be edited there [waiting]
+- f The owner answers O232: how the dashboard opens and closes with the game shut, and what may be edited there [done]
   - needs: c
   - refs: O232
-- g The engine off game: the off-game start in `eldennet.dll`, the core told so, and a test program [planned]
+  - gives: decided 2026-12-23, as recommended: a program of its own that opens the browser and ends by itself, and the
+    profile editor and the notes on NPC types at work there too.
+- g The engine off game: the off-game start in `eldennet.dll`, the core told so, and a test program [done]
   - needs: c
   - refs: O76, ARCH§4.13
   - gives: 0014 §4 and step 1: no game read, no line ever asked for, the model client for the self-test alone.
-- h The saved characters: their list, and one opened for reading alone [planned]
+    Built 2026-12-22 (engine 4db16c33, WHY§1607), with a fake-game case that starts the DLL with no game.
+- h The saved characters: their list, and one opened for reading alone [done]
   - needs: g
   - refs: O76, MEM§8.2, MEM§8.3
-  - gives: 0014 §6 and step 2: no backup, no trim and no new epoch; looking changes no byte of a file.
-- i The pages off game: what each shows, the character picker, and the settings' words [planned]
+  - gives: 0014 §6 and step 2: no backup, no trim and no new epoch; looking changes no byte of a file. Built 2026-12-22
+    (engine 4db16c33, WHY§1607).
+- i The pages off game: what each shows, the character picker, and the settings' words [done]
   - needs: h
   - refs: O76, O77
-  - gives: 0014 §7, §8 and step 3.
-- j The program and the address: opening, ending by itself, and giving way to the game [planned]
+  - gives: 0014 §7, §8 and step 3. Built 2026-12-22 (engine 4db16c33, WHY§1608): 27 of the 32 pages, written ahead from
+    the same source, with the saved characters on Home and in the header's chooser; checked in a browser at a phone's
+    width too. A character picked in a served page is part of j's cases.
+- j The program and the address: opening, ending by itself, and giving way to the game [next]
   - needs: f, g
   - refs: O232, G29
   - gives: 0014 §3, §5, §9 and steps 4 and 5, with the fake-game cases; needs GraceUI's "serve only".
@@ -1763,6 +1772,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-11, WHY§1165), two leads from loaders read for context: a loader's profile can name another save
     file, so nothing of ours may assume the save's default name (the backup takes every save in the folder already);
     and a profile can turn online on, so the offline and session gates stay as they are.
+    Later (2026-12-22, O230; engine 4db16c33, WHY§1603): the session gate asks a solo reading only of what the build's
+    table carries, keeps a player set of one, and stays shut while a co-op mod is loaded, alone or not.
 - b The game-access layer: discovery, layouts, guarded reads, the eleven read groups, the degradation ladder [active]
   - refs: DESIGN§4, ARCH§6, O3, O27
 - c The reader (EldenNet's own thread since O101; the game-thread task before), the world snapshot, and Augur, the event engine, with golden files [active]
@@ -4962,6 +4973,12 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
   - gives: built 2026-12-22 (engine 4dad5338): `tools/release/build.py`, its tests, BUILD.md's section, and the launcher's part. It
     writes no package while a release build couldn't hold a conversation (`lint --gal --for talk --release`), so the
     first one waits for S10.1.m and S10.1.g. Left for the release (S16.3): the signature on `SHA256SUMS`.
+- h The Encyclopedia: the lore as the player may read it, opened as the journey gets there [active]
+  - refs: O234, O86, PAGES§4.8
+  - gives: proposal 0015. Its records and labels are written by Lore (216 on 2026-12-23), one file for each kind, and
+    checked by `tools/encyclopedia/check.py`. The engine's part: their reader and lint, what is open on a journey and
+    its saving, the page's data, and the look-up of a subject the player names. The page itself needs GraceUI's lists
+    with headings (0.2.153). Then SP1's exception and the page on spoilers.
 
 ### S15.2 GraceUI 0.6
 
@@ -5002,6 +5019,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
 
 - S16.1.a The 30-hour soak on three machines
   - gives: planned, not waiting (audit of 2026-12-05): it is not the owner's alone, and there is no build to soak yet.
+    Later (2026-12-22, engine 4db16c33, WHY§1605): the engine's half has a simulated soak, 30 hours of talk with its
+    store and 4 of fights, run in every full check. O230: no machine soaks beside a co-op mod; there it is only checked
+    that EldenNet stays off.
 - b Docs: install, loaders, authoring, patching and the AI disclosure
   - refs: O22, WHY§1570, ARCH§6.10
   - gives: the bundled guides were read against the program on 2026-12-22 and mended (engine 4dad5338); to be read

@@ -1625,6 +1625,20 @@ switch of model starts with it in view. It covers EldenNet, GraceUI and DataPile
 | 1600 | 2026-12-22 | Two stages swapped open two lines together, and the word count finds it | FACT, DECIDED | `#content` |
 | 1601 | 2026-12-22 | A library built with a sanitizer is tested from a program that has it, never from Python | FACT, METHOD | `#devkit` `#tests` |
 | 1602 | 2026-12-22 | Six fake-game cases need the programs that take pictures, and only those two are built again for them | FACT, METHOD | `#tests` `#build` |
+| 1603 | 2026-12-22 | The session's gate asks only for what the table carries, and a co-op mod closes it for good | FACT, DECIDED | `#session` `#safety` |
+| 1604 | 2026-12-22 | How soon a cloud model answers is measured from the player's own line, through the game's own client | DECIDED, METHOD | `#llm` `#release` |
+| 1605 | 2026-12-22 | A long play is simulated before anyone plays one: what must not grow with the hours | METHOD, FACT | `#testing` `#memory` |
+| 1606 | 2026-12-22 | GraceUI serves its pages from a program with no window, so the dashboard off game needs no second server | FACT, DECIDED | `#pages` `#launcher` `#graceui` |
+| 1607 | 2026-12-22 | Looking into a saved character's file writes nothing, and one place in the core stops every write | FACT, DECIDED | `#memory` `#pages` |
+| 1608 | 2026-12-22 | The closed game's pages are written ahead from the same source, by a list, and not filtered as they run | DECIDED, FACT | `#pages` |
+| 1609 | 2026-12-22 | News of the land does not reach a place without a sky, so the place's own line must carry it | FACT | `#content` `#knowledge` |
+| 1610 | 2026-12-22 | "What is this place?" holds no name, so the name must stand in the sentence that says where one is | FACT | `#content` `#knowledge` |
+| 1611 | 2026-12-22 | Package 52: the great foes' names lie with the others', and whose hand a death was at is told by the death | FACT | `#lodestar` `#data` |
+| 1612 | 2026-12-22 | V11: both models tell the land's news truly, and take a false one as so where the prompt only hints | FACT, LIKELY | `#eval` `#content` |
+| 1613 | 2026-12-22 | The devkit's reader runs beside the dashboard as a program of its own, and the two share the messages alone | DECIDED | `#devkit` `#security` |
+| 1614 | 2026-12-23 | A foe who falls says no goodbye: the fight is read from the world as it stands, not from its events | FACT | `#core` `#augur` |
+| 1615 | 2026-12-23 | A blow ends the calm, and a death somebody saw always reaches their memory | FACT | `#memory` |
+| 1616 | 2026-12-23 | METHOD: starting a scenario again with its store kept is no first meeting | METHOD | `#eval` |
 
 ## Entries
 
@@ -2827,6 +2841,9 @@ the repositories; only these derived numbers are kept.
   never committed.
 - Next: EldenNet's map projection and GraceUI's map page (G21) use these: a world position to its sheet, map units
   and level pixels.
+- Later (2026-12-23): both transforms were off, by 176 m north and south and on the expansion by 80 m across as well.
+  Map x = X − 7,040 and map y = 16,512 − Z on sheets 0, 1 and 10 (y1.43, y1.45: measured on en-0056 against
+  en-0057, the underground too, on en-0058). The units and the conversion's rule stand.
 
 ### 79. The areas' colour image is very likely the map-information binders, one per kilometre square
 
@@ -22659,3 +22676,185 @@ written with the others of its stage beside it, and the lint is read after each.
   The next batch lists them with CTest only where they can pass.
 - One count of the reading round (`spare_waits`) depends on how busy the machine is: it failed in a lane beside two
   others and passed alone, as the harness's own comment says it may.
+
+### 1603. The session's gate asks only for what the table carries, and a co-op mod closes it for good
+
+`2026-12-22` · FACT, DECIDED · `#session` `#safety` · refs: O230; DESIGN §3.4; ARCH §5.1, §5.3; engine 4db16c33
+
+- The role, the own world and the lobby are each optional in the reader's table. A build's table says which it carries,
+  the snapshot says so too, and the core asks a solo reading of each one that is there and of none that is not.
+- Never optional: a healthy session group, no anti-cheat, no co-op mod and a player set of one. Five clean seconds to
+  open and closing at once stay as they were.
+- A co-op mod is known by its module's name, looked for before the first snapshot, every 5 s for the first two minutes,
+  since a loader may bring it in after EldenNet, and every minute then. Once seen it is not forgotten, as with the
+  anti-cheat's module; the draft had let one list without it open the gate again.
+- Windows may refuse the list of a process's modules while one is being loaded, and says to ask again
+  (CreateToolhelp32Snapshot). EldenNet took the empty answer as "none there", for the anti-cheat too, since the first
+  shell. It now asks for up to 200 ms; with no list still, it stays off at the start, and later changes nothing.
+- The reason has words of its own on Home and on the model pages. "Paused for multiplayer" would send a player who is
+  alone looking for somebody.
+
+### 1604. How soon a cloud model answers is measured from the player's own line, through the game's own client
+
+`2026-12-22` · DECIDED, METHOD · `#llm` `#release` · refs: O88, O128, O229; DESIGN §1.4; ARCH §11.4; engine 4db16c33
+
+- `eldennet-engine speed` sends real prompts of X1's and Q9's packs through en-llm with the shipped preset, with its
+  time limits, retry and second request: a time measured there is one a player would wait.
+- A call with no answer counts as the slowest of all, so that a provider cannot look quick by failing. The late value is
+  the 90th percentile, as C5, DESIGN §1.4 and O128 have it: 3.0 s for a reply's first page, 2.5 s for a shout's whole
+  line, and a shout's first word within its slot's 1.5 s. The draft had said the 95th, from memory; the documents
+  settled it.
+- The key is asked for, not shown, written nowhere. The report holds times, counts and models' names.
+
+### 1605. A long play is simulated before anyone plays one: what must not grow with the hours
+
+`2026-12-22` · METHOD, FACT · `#testing` `#memory` · refs: DESIGN C1; roadmap S16.1.a; engine 4db16c33
+
+- C1 asks for hours in the game, and a tester's evening is a dear way to find a list that never empties. The scenario
+  runners keep their own clock, so 30 hours of talk with one save and its store run in seconds; so do 4 hours of fights.
+- What is held: no failed expectation, no memory job left waiting, no growth of the peak memory beyond a few megabytes
+  from the short run to the long one, and no longer time for an hour of play.
+- Measured in a Debug build: talk of 3 h and 30 h peaks at 46 and 49 MB, fights of 1 h and 4 h at 43 and 48 MB, and an
+  hour of play takes the same time in the long run as in the short one. The runner itself had kept every line it wrote
+  (806 MB at 30 h) until it wrote its trace as it went.
+- It says nothing of the game's side (the reader, the overlay, the hooks), which the fake game and the soak hold.
+
+### 1606. GraceUI serves its pages from a program with no window, so the dashboard off game needs no second server
+
+`2026-12-22` · FACT, DECIDED · `#pages` `#launcher` `#graceui` · refs: O76, O232, G29; proposal 0014 §4, §9; ARCH §4.13
+
+- Tried under Wine with GraceUI 0.2.147's test build: a console program loaded `graceui.dll` from the folder beside it,
+  connected as EldenNet, registered EldenNet's own page data for the browser view, and waited. GraceUI gave up on a
+  window after its two minutes, then served the page on loopback (200, the session cookie set).
+- So the program for the dashboard loads the two DLLs the player already has. Linking the server into it, as G29's
+  "library" was first read, would add a second copy to keep in step, and a second shell to fill the pages: the settings'
+  writer, the self-test, the editor and the store's reads all live in `eldennet.dll`'s.
+- GraceUI in the game tries its port once a session. The program must let it go before the game's GraceUI looks, so the
+  launcher ends it first, and it watches for the game itself where another loader starts it.
+- A character's name is in no file of the store, only its hash (MEM §8.3): the list off game names a save slot, a
+  journey, the play time and the day.
+
+### 1607. Looking into a saved character's file writes nothing, and one place in the core stops every write
+
+`2026-12-22` · FACT, DECIDED · `#memory` `#pages` · refs: O76; proposal 0014 §5, §6; MEM §8.3; roadmap S7.12.g, S7.12.h;
+  engine 4db16c33
+
+- The store opens a file for looking with no backup, no check for an older save, no new epoch, no migration and no
+  checkpoint at the close, and refuses every request that writes. SQLite may still make its `-shm` index again beside a
+  file in WAL mode: a test holds every other file of the folder to the byte and the minute.
+- With the game closed the core refuses writes at one point, where requests leave for the store, and not at each of the
+  thirty places that make one. The test that sends every request found one that looked like a read and was not: the
+  count of what "Forget" would take.
+- A program that is not the game says so by one exported name, which `eldennet.dll` looks for before anything else. With
+  no such name nothing changes for the game.
+
+### 1608. The closed game's pages are written ahead from the same source, by a list, and not filtered as they run
+
+`2026-12-22` · DECIDED, FACT · `#pages` · refs: O76; proposal 0014 §7; PAGES §4.6; roadmap S7.12.i; engine 4db16c33
+
+- `off_game.toml` names what is left out and what reads otherwise with the game closed; the page builder writes a second
+  set of page data from the one source, and an error where the list names what the source no longer has. A new page is
+  therefore in both unless the list says no, and nobody has to remember a flag in the code.
+- Choosing another character is the header's own chooser. Its other characters carry names that are good for one
+  opening, so a second tab, or a tab's memory of an earlier choice, opens nothing by itself.
+- Reading the code for the words found what no test would have: with the game closed the core never leaves its start, so
+  every action of the AI pages would have been refused as "EldenNet is still starting".
+- The browser check at a phone's width found the chooser's words too long: a native list is as wide as its longest
+  choice. The time a character was last played went to the lamp's panel, which every page has.
+
+### 1609. News of the land does not reach a place without a sky, so the place's own line must carry it
+
+`2026-12-22` · FACT · `#content` `#knowledge` · refs: Lore's e354 point 6, B34, B35; MEM §12; engine 4db16c33
+
+- What the land knows is told where people hear it. A character under the earth, or in a house shut off from the land,
+  gets none of it by rule. What such a one can say of a great change has to be a line of the place itself, with the
+  thing that happened among its topics, and not only what is seen there.
+
+### 1610. "What is this place?" holds no name, so the name must stand in the sentence that says where one is
+
+`2026-12-22` · FACT · `#content` `#knowledge` · refs: Lore's e357, e358, B36; O191; NPC §7.2; engine 4db16c33
+
+- Asked of 42 characters on the scripted model, 26 prompts did not hold the name of the place: the sentences had been
+  written before places were named as the map names them. A model would have made a name up, or said it did not know.
+- 110 wordings in 39 personas now give the map's name. The Tarnished stands there, so nothing is told early; what a
+  character's own rules keep out stays out.
+- The pick reads a line for the words of its topics, and "this place" has none. It now takes the words of the stage's
+  own place for it, a little below what the Tarnished did name.
+
+### 1611. Package 52: the great foes' names lie with the others', and whose hand a death was at is told by the death
+
+`2026-12-22` · FACT · `#lodestar` `#data` · refs: Lodestar's 253; O230; S10.1.k; ARCH §7.3, §8.7; engine 4db16c33
+
+- Two jobs, both whole. The param store is proved by EldenNet's own reader through the table (192 tables, 173,971 rows,
+  as before). A kind's row holds the number of its name; sixteen kinds met had their name in the characters' table, and
+  so had the great foe's bar: there is no table of their own for great foes. No name has been read by the reader yet.
+- Which hand holds what, and who struck the Tarnished, are confirmed, each by its own change and back. Eight foes felled
+  named the Tarnished, and the Tarnished's own death named the great foe.
+- So a death has a mark of its own beside the last blow's. PlayerDied's killer, PersonaDied and KilledNear read it first
+  and fall back on the last blow where a build does not tell. A fall after an old blow may still name that one there.
+- The pages said "Something unseen" of every blow whose doer was not known. They say it now only of one struck from out
+  of sight; otherwise that the Tarnished was hurt, which is true of a fall as well.
+- No field met so far holds the place's number as it changes with the road. The place is to come from the tables: the
+  nearest grace's or place name's row, as the design had it.
+
+### 1612. V11: both models tell the land's news truly, and take a false one as so where the prompt only hints
+
+`2026-12-22` · FACT, LIKELY · `#eval` `#content` · refs: Lore's e360, e361; O233; O181; WHY§1148; tests/v11
+
+- 60 replies from each model, read blind by Lore: no news told wrongly, no hearsay told as seen, nothing told that the
+  character could not know, and one person gone spoken of wrongly. Every bar met but two.
+- The first missed: a thing the Tarnished says that has not happened was taken as so in 4 of 16 on each model, where the
+  owner wants a character to ask first. All of them were about two of the four things asked after. Of the two the models
+  held to, the prompt says plainly how things stand now; of the two they gave way on, it only hints ("is said to").
+- The second, by one reply of one model (Lore's e361, correcting e360): the bar allows no place, person or reason the
+  prompt does not hold, and it had one character gone off with another.
+- LIKELY: so a line of knowledge has to say how things stand while they stand, in plain words. That is content, and Lore
+  writes it.
+- The Recall ask sends the character to their memory of the Tarnished alone. A second wording sends them to what they
+  know of the land as well, and says to ask or wonder at what neither holds. It is a test's arm (`tests/v11b/arms/land`)
+  until a pack with controls has run, and ships only after C11 and C14 have run again with it.
+- The four soldiers' shouts passed too: no slip in 34 replies, no name in 46.
+
+### 1613. The devkit's reader runs beside the dashboard as a program of its own, and the two share the messages alone
+
+`2026-12-22` · DECIDED · `#devkit` `#security` · refs: O76, O78; proposals 0013 §13, 0014 §7; QY51, QY52, K437, K440
+
+- The game's files are parsed, the player's own copy of the packer loaded and the archives' keys held in a small process
+  that ends when its pipe closes. The process with the store and the providers' keys never does any of it.
+- The child is given the game's path through the pipe and nothing else: two handles, one environment variable, no
+  network, one process, a bound on memory. What it says is a head, of our words and numbers, and a body, which goes to
+  the page that asked and nowhere else.
+- One library writes and reads the messages on both sides, so they can't part. It holds nothing of the reader, and the
+  build is to stop if `eldennet.dll` ever links more of the devkit than that.
+
+### 1614. A foe who falls says no goodbye: the fight is read from the world as it stands, not from its events
+
+`2026-12-23` · FACT · `#core` `#augur` · refs: C4; NPC §5.2, §5.4; DESIGN §5.3; engine 4db16c33
+
+- The core kept its own list of whom the Tarnished fights, one in at each Engaged and one out at each Disengaged. Augur
+  ends the engagement of a foe who dies, turns friend or leaves the world with no Disengaged, as its own notes say, so
+  the list was never empty again after the first kill, until the next loading screen.
+- With it stood everything that waits for calm: talk was refused with danger near, no line of an NPC's own came, no
+  memory was written, and the prepared lines were never renewed.
+- Now the core asks Augur's world whether anybody is engaged with the Tarnished. A lock-on alone still counts.
+- Every test before had its foe walk away. The new ones have one felled, one gone without a word and one a friend by
+  then. METHOD: a state built from pairs of events needs a test for each way the second one fails to come.
+
+### 1615. A blow ends the calm, and a death somebody saw always reaches their memory
+
+`2026-12-23` · FACT · `#memory` · refs: MEM §3.1, §3.2; S8.1.f; engine 4db16c33
+
+- A witness's memory job begins after ten calm seconds. A blow to a person who is nobody's foe was no fight, so the ten
+  seconds had long passed when it came: the job began at the blow, and the death a second later fell outside it, and
+  outside the next ten minutes of play too, by the limit on such jobs.
+- The calm is now counted from the last blow, whoever it was between. A death seen has its job whatever was made lately,
+  and one of its own after the job that runs, if one does.
+- Found by a scenario of the eval's, written for Lore: `strike` takes any person in sight now, and `slay` fells one.
+
+### 1616. METHOD: starting a scenario again with its store kept is no first meeting
+
+`2026-12-23` · METHOD · `#eval` · refs: Lore's e362; tests/v12
+
+- The character still remembers what came before it. The first draft of a set had the blow and the Tarnished's name in
+  every question after them, and every check was green; reading the prompts as built showed it. A set that asks things
+  of a first meeting gives each its own store.
