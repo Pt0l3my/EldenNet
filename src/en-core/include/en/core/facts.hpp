@@ -44,10 +44,10 @@ inline constexpr std::string_view kWorldCued = "world_cued";
 inline constexpr std::string_view kSpokePt = "spoke_pt";
 inline constexpr std::string_view kStagePt = "stage_pt";
 inline constexpr std::string_view kTalkEndedPt = "talk_ended_pt";
-// How they are's Away, on Named NPCs (S14.3.a; DESIGN §6.5; PAGES §4.6.4), never rendered in a prompt: where the persona was
-// last seen, at each meeting and each direct PersonaSeen (`last_seen_pos` a JSON array of three numbers, the block's
-// own; `last_seen_block` its packed block id), and `away_pt`, the play time of a PersonaAway naming it, cleared by the
-// next meeting or PersonaSeen.
+// Away, on Named NPCs' How they are (S14.3.a; DESIGN §6.5; PAGES §4.6.4), never rendered in a prompt: where the persona
+// was last seen, at each meeting and each direct PersonaSeen (`last_seen_pos` a JSON array of three numbers, the
+// block's own; `last_seen_block` its packed block id), and `away_pt`, the play time of a PersonaAway naming it, cleared
+// by the next meeting or PersonaSeen.
 inline constexpr std::string_view kLastSeenPos = "last_seen_pos";
 inline constexpr std::string_view kLastSeenBlock = "last_seen_block";
 inline constexpr std::string_view kAwayPt = "away_pt";
