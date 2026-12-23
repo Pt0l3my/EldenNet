@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdlib>
 
+#include "level_piece.hpp"
 #include "raster.hpp"
 
 namespace en::dk {
@@ -12,10 +13,8 @@ namespace {
 constexpr double kBeside = 0.05 / kHeightStep;  // 5 cm, in samples
 constexpr double kWest = 27.5 * 256, kNorth = 64.5 * 256;
 
-constexpr std::size_t kTileSamples = std::size_t{kHeightSamples - 1} * (kHeightSamples - 1);
-constexpr std::size_t kLeastSlab = kTileSamples / 2, kLargeSlab = 8 * kTileSamples;
+constexpr std::size_t kLargeSlab = 8 * level::kTileSamples;
 constexpr std::size_t kMark = 128;
-constexpr int kLevel = 1, kMeets = 29;  // decimetres: what counts as level, and the step that WHY§94 has
 
 // Whether a sample lies on an edge between two tiles, or beside one.
 constexpr bool on_edge(std::size_t place) noexcept { return (place + 1) % (kHeightSamples - 1) <= 2; }
@@ -71,33 +70,15 @@ SheetHeights::Slabs SheetHeights::drop_slabs() {
   Slabs out;
   std::vector<bool> seen(samples_.size());
   std::vector<std::uint32_t> piece, dropped;
-  for (std::size_t start = 0; start < samples_.size(); ++start) {
+  for (std::uint32_t start = 0; start < samples_.size(); ++start) {
     if (seen[start] || samples_[start] == kNoGround) continue;
-    const int level = samples_[start];
     std::size_t border = 0, touched = 0, cut = 0;
-    piece.assign(1, static_cast<std::uint32_t>(start));
-    seen[start] = true;
-    // One neighbour: whether the sheet has it, where it is, and whether the border to it would be a tile's edge.
-    const auto look = [&](bool there, std::size_t at, bool edge) {
-      const bool ground = there && samples_[at] != kNoGround;
-      const int off = ground ? std::abs(samples_[at] - level) : 0;
-      if (ground && off <= kLevel) {
-        if (!seen[at]) piece.push_back(static_cast<std::uint32_t>(at));
-        seen[at] = true;
-        return;
-      }
+    level::gather(samples_, kSide, start, seen, piece, [&](std::uint32_t from, bool ground, int off, bool across) {
       ++border;
       touched += ground ? 1 : 0;
-      cut += edge && (!ground || off > kMeets) ? 1 : 0;
-    };
-    for (std::size_t i = 0; i < piece.size(); ++i) {
-      const std::size_t at = piece[i], column = at % kSide, row = at / kSide;
-      look(column > 0, at - 1, on_edge(column));
-      look(column + 1 < kSide, at + 1, on_edge(column));
-      look(row > 0, at - kSide, on_edge(row));
-      look(row + 1 < kSide, at + kSide, on_edge(row));
-    }
-    const bool cut_off = piece.size() >= kLeastSlab && piece.size() < kLargeSlab && 2 * cut > border;
+      cut += on_edge(across ? from % kSide : from / kSide) && (!ground || off > level::kMeets) ? 1 : 0;
+    });
+    const bool cut_off = piece.size() >= level::kLeastSea && piece.size() < kLargeSlab && 2 * cut > border;
     if (touched != 0 && !cut_off) continue;
     ++out.pieces;
     out.samples += piece.size();

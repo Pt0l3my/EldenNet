@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <vector>
 
 #include "en/dk/geometry.hpp"
@@ -23,9 +24,10 @@ inline constexpr std::int16_t kNoGround = -32767;    // GraceUI's word for a sam
 // Whole decimetres, row by row from the north, each from west to east.
 using HeightTile = std::array<std::int16_t, std::size_t{kHeightSamples} * kHeightSamples>;
 
-// Where the frame of a sheet lies in its open world: its west edge and its north edge, in metres. All three sheets share
-// one, and it lies on the edges of the world's own tiles of 256 m, which are centred on their numbers: the sheet's tile
-// in the north-west is the world's 28 by 64 (y1.43). The underground's ground is first carried onto the base map's world.
+// Where the frame of a sheet lies in its open world: its west edge and its north edge, in metres. All three sheets
+// share one, and it lies on the edges of the world's own tiles of 256 m, which are centred on their numbers: the sheet's
+// tile in the north-west is the world's 28 by 64 (y1.43). The underground's ground is first carried onto the base map's
+// world.
 struct SheetPlace {
   std::uint8_t area = 0;
   double west = 0, north = 0;
@@ -37,6 +39,18 @@ struct Stand {
   double x = 0, y = 0, z = 0;
   Point scale{1, 1, 1};
 };
+
+// For the map's relief every sample gets a height. A gap is filled evenly from the ground round it, over the whole grid,
+// so that no tile's edge shows. Where the game's sea stops along a tile's edge for at least half of it, at nothing or at
+// another height, that would be a wall as straight as a ruler: from there to a kilometre inwards the sea gives way, ever
+// less, and slopes to what lies beyond. All other ground stays exactly as it is, and a grid without any stays without.
+// A grid is `side` samples each way, at most a sheet's, and a tile's edge runs through every 64th; one of any other
+// size than its side says is left alone.
+struct Evened {
+  std::uint64_t filled = 0;  // samples that had no ground
+  std::uint64_t sloped = 0;  // samples of the sea within a kilometre of such an end
+};
+Evened even_out(std::span<std::int16_t> samples, std::uint32_t side);
 
 class SheetHeights {
  public:
@@ -72,6 +86,9 @@ class SheetHeights {
   // in the sea, or in nothing (y1.46). This takes away each piece of ground under 128 samples (some 2,000 square metres)
   // that touches no other and has a sample within 16 m of a tile's middle, and says how many those were.
   std::uint32_t drop_marks();
+
+  // en::dk::even_out over the whole sheet, once all the ground is there.
+  Evened even_out() { return dk::even_out(samples_, kSide); }
 
   [[nodiscard]] const SheetPlace& place() const noexcept { return place_; }
   [[nodiscard]] std::int16_t at(std::uint32_t column, std::uint32_t row) const noexcept {

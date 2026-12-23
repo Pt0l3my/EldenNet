@@ -113,7 +113,8 @@ class Pieces(ctypes.Structure):
 
 class Land(ctypes.Structure):
     _fields_ = [(n, ctypes.c_uint32) for n in ("side", "bytes", "from_squares", "from_afar", "from_maps", "slabs",
-                                                   "slab_samples", "specks", "marks", "cut_short", "area")] + [
+                                                   "slab_samples", "specks", "marks", "filled", "sloped",
+                                                   "cut_short", "area")] + [
         ("west", ctypes.c_int32), ("north", ctypes.c_int32), ("squares", Pieces), ("afar", Pieces)]
 
 
@@ -140,10 +141,11 @@ class Cave(ctypes.Structure):
         return tuple(int(getattr(self, n)) for n, _ in self._fields_[:-1])
 
 
-def level(low, high, height):
-    """A model's file: one level rectangle from `low` to `high`, both east and north, its corners against the clock."""
+def level(low, high, height, climb=0.0):
+    """A model's file: one rectangle from `low` to `high`, both east and north, its corners against the clock; level, or
+    climbing eastwards by `climb` for each metre."""
     corners = [(low[0], low[1]), (high[0], low[1]), (high[0], high[1]), (low[0], high[1])]
-    data = b"".join(struct.pack("<3f", x, height, z) for x, z in corners)
+    data = b"".join(struct.pack("<3f", x, height + x * climb, z) for x, z in corners)
     data += struct.pack("<6H", 0, 1, 2, 0, 2, 3) + bytes(4)
     head = b"FLVER\0L\0" + struct.pack("<II", 0x2001A, 0x140) + struct.pack("<6I", len(data), 0, 0, 0, 1, 1)
     head += struct.pack("<6f", *(0.0,) * 6) + bytes(8) + struct.pack("<BBHI", 16, 1, 0, 0) + struct.pack("<III", 1, 1, 0)
@@ -220,8 +222,8 @@ def load(path):
     lib.en_dk_tile.argtypes = [ctypes.c_void_p, *[ctypes.c_uint32] * 7, ctypes.c_void_p, ctypes.c_uint32,
                                ctypes.POINTER(Picture)]
     lib.en_dk_heights.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.POINTER(Put),
-                                  ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(TileGround),
-                                  ctypes.POINTER(Cave), ctypes.POINTER(Land)]
+                                  ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p,
+                                  ctypes.POINTER(TileGround), ctypes.POINTER(Cave), ctypes.POINTER(Land)]
     lib.en_dk_cave_floor.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(Cell), ctypes.c_uint32,
                                      ctypes.POINTER(Cave)]
     return lib
@@ -377,10 +379,11 @@ def from_python(library, exe, wants, placed, masked, check):
     check("no place for the game", lib.en_dk_open(os.fsencode(exe), None, None) == WRONG_CALL)
 
 
-# The invented land: a square of the base map with two tiles of ground at 10 m and 12.5 m, one of them turned as well,
-# a speck of 20 m, a mark of 40 m at a tile's middle, and the far view's piece round it all at 10.5 m; and the square
-# after next, with a tile of sea that touches nothing. The invented cave: a floor at 1 m, one at 3 m a step from it,
-# rock over both at 20 m, and two apart, the second of them turned by a quarter and with someone on it.
+# The invented land: a square of the base map with two tiles of ground, 10 m and 12.5 m high in the middle and climbing,
+# one of them turned as well, a speck of 20 m, a mark of 40 m at a tile's middle, and the far view's piece round it all
+# at 10.5 m, as level as the sea; and the square after next, with a tile of sea that touches nothing. The invented cave:
+# a floor at 1 m, one at 3 m a step from it, rock over both at 20 m, and two apart, the second of them turned by a
+# quarter and with someone on it.
 LAND = {"/map/mapstudio/m60_10_09_02.msb.dcx": placement(
             [(0, "m04403600"), (0, "m14413600"), (0, "m24423600"), (0, "m04403601"), (0, "m04403602")],
             [(0, 0, 0, None, (-384, 10, -384), (0, 0, 0)), (0, 1, 0, None, (-128, 12.5, -384), (0, 0, 0)),
@@ -388,8 +391,8 @@ LAND = {"/map/mapstudio/m60_10_09_02.msb.dcx": placement(
              (0, 3, 0, None, (-384, 10, -384), (0, 0, 0)), (0, 4, 0, None, (384, 30, 384), (0, 0, 0))]),
         "/map/m60/m60_10_09_02/m60_10_09_02_04403601.mapbnd.dcx": level((-10, -10), (10, 10), 5),
         "/map/m60/m60_10_09_02/m60_10_09_02_04403602.mapbnd.dcx": level((-20, -20), (20, 20), 0),
-        "/map/m60/m60_10_09_02/m60_10_09_02_04403600.mapbnd.dcx": level((-128, -128), (128, 128), 0),
-        "/map/m60/m60_10_09_02/m60_10_09_02_14413600.mapbnd.dcx": level((-128, -128), (128, 128), 0),
+        "/map/m60/m60_10_09_02/m60_10_09_02_04403600.mapbnd.dcx": level((-128, -128), (128, 128), 0, 0.025),
+        "/map/m60/m60_10_09_02/m60_10_09_02_14413600.mapbnd.dcx": level((-128, -128), (128, 128), 0, 0.025),
         "/map/mapstudio/m60_12_09_02.msb.dcx": placement([(0, "m14493700")],
                                                          [(0, 0, 0, None, (-128, -30, -128), (0, 0, 0))]),
         "/map/m60/m60_12_09_02/m60_12_09_02_14493700.mapbnd.dcx": level((-128, -128), (128, 128), 0),
@@ -413,17 +416,22 @@ def ground(lib, game, check):
     def heights(sheet, level_, room=None, puts=()):
         land, tiles = Land(), (TileGround * (41 * 41))()
         put, floors = (Put * max(1, len(puts)))(*(Put(*p, 7) for p in puts)), (Cave * max(1, len(puts)))()
-        size = lib.en_dk_heights(game, sheet, level_, put, len(puts), None, 0, None, None, ctypes.byref(land))
+        size = lib.en_dk_heights(game, sheet, level_, put, len(puts), None, 0, None, None, None, ctypes.byref(land))
         room = land.bytes if room is None else room
         out = ctypes.create_string_buffer(b"\xAA" * (room + 4), room + 4)
-        got = lib.en_dk_heights(game, sheet, level_, put, len(puts), out, room, tiles, floors, ctypes.byref(land))
-        check("keeps to its room for heights", out.raw[room:] == b"\xAA" * 4)
-        return size, got, land, tiles, out.raw[:room], floors
+        whose = ctypes.create_string_buffer(b"\xAA" * (room // 2 + 4), room // 2 + 4)
+        got = lib.en_dk_heights(game, sheet, level_, put, len(puts), out, room, whose, tiles, floors, ctypes.byref(land))
+        check("keeps to its room for heights", out.raw[room:] == b"\xAA" * 4 == whose.raw[room // 2:])
+        return size, got, land, tiles, (out.raw[:room], whose.raw[:room // 2]), floors
 
-    def at(level_, out, x, z):                       # the sample nearest to a world position
+    def at(level_, out, x, z):                       # the sample nearest to a world position, and whose ground it is
         step = 4 << level_
         place = round((16_512 - z) / step) * (2624 // (1 << level_) + 1) + round((x - 7_040) / step)
-        return struct.unpack_from("<h", out, place * 2)[0]
+        return struct.unpack_from("<h", out[0], place * 2)[0], out[1][place]
+
+    def near(found, want):                           # the squares' own to a decimetre, the others to some metres
+        return [w for _, w in found] == [w for _, w in want] and all(
+            abs(a - b) <= (1 if w == 1 else 45) for (a, w), (b, _) in zip(found, want))
 
     for level_, side in ((0, 2625), (1, 1313), (2, 657)):
         size, got, land, tiles, out, _ = heights(0, level_)
@@ -434,7 +442,9 @@ def ground(lib, game, check):
         found = [at(level_, out, *p) for p in ((x, z), (x + 256, z), (x + 256 - 60, z + 60), (x + 512, z), (x, z + 300),
                                                (x - 300, z), (49 * 256, 37 * 256), (x + 3 * 256, z + 3 * 256))]
         check("the land's heights at level %d: %s" % (level_, found), 
-              found == [100, 125, 125, 105, 105, -32767, -32767, 105])
+              near(found, [*[(h, 1) for h in (100, 125, 110)], (105, 2), (105, 2), (105, 0), (105, 0), (105, 2)]))
+        check("every sample has a height: %d %d" % (land.filled, land.sloped), land.filled == 2625 ** 2 - 257 * 257 and
+              0 <= land.sloped - land.from_afar < 1000 and 60 < min(struct.unpack("<%dh" % side ** 2, out[0])) < 105)
         check("what the land is made of: %s %s" % (land.squares.numbers(), land.afar.numbers()),
               land.squares.numbers() == (2, 0, 5, 1, 0, 5, 1, NOT_FOUND) and
               land.afar.numbers() == (1, 0, 1, 0, 0, 1, 0, OK) and land.cut_short == 0)
@@ -451,7 +461,9 @@ def ground(lib, game, check):
         found = [at(0, out, 7_440 + x, 15_712 + z) for x, z in ((8, 8), (32, 8), (0, 0), (40, 20), (44, 8), (8, 24),
                                                                    (208, 92), (192, 108))]
         check("a cave on sheet %d: %d %s" % (sheet, got, found), (size, got) == (TOO_LARGE, OK) and
-              found == [110, 130, 110, 130, -32767, -32767, 130, -32767])
+              [h for h, w in found if w] == [110, 130, 110, 130, 130] and
+              [w for _, w in found] == [3] * 4 + [0, 0, 3, 0])
+        check("the ground beside it", all(100 <= h <= 135 for h, w in found if not w))
         check("its ground: %d %d" % (land.from_maps, sum(t.maps for t in tiles)),
               land.from_maps == maps and sum(t.maps for t in tiles) >= maps and land.area == 60)
         floor = floors[len(puts) - 1]
@@ -461,13 +473,14 @@ def ground(lib, game, check):
             check("one that isn't there", floors[0].numbers() == (0,) * 15 and floors[0].pieces.why == NOT_FOUND)
             check("with the land as it was", land.from_squares == 129 * 65)
     size, got, land, tiles, out, _ = heights(0, 2, 100)
-    check("too little room for heights", got == TOO_LARGE and out == b"\xAA" * 100 and land.side == 657)
+    check("too little room for heights",
+          got == TOO_LARGE and out == (b"\xAA" * 100, b"\xAA" * 50) and land.side == 657)
     for sheet, level_, want in ((10, 2, NOT_FOUND), (1, 2, UNSUPPORTED), (100, 2, WRONG_CALL), (0, 3, WRONG_CALL)):
         size, got, land, tiles, out, _ = heights(sheet, level_)
         check("no heights %d %d: %d" % (sheet, level_, got), got == want)
-    check("heights for nobody", lib.en_dk_heights(None, 0, 2, None, 0, None, 0, None, None, None) == WRONG_CALL)
-    check("no samples to write to", lib.en_dk_heights(game, 0, 2, None, 0, None, 100, None, None, None) == WRONG_CALL)
-    check("no maps to put", lib.en_dk_heights(game, 1, 2, None, 1, None, 0, None, None, None) == WRONG_CALL)
+    check("heights for nobody", lib.en_dk_heights(None, 0, 2, None, 0, None, 0, None, None, None, None) == WRONG_CALL)
+    check("no samples to write to", lib.en_dk_heights(game, 0, 2, None, 0, None, 100, None, None, None, None) == WRONG_CALL)
+    check("no maps to put", lib.en_dk_heights(game, 1, 2, None, 1, None, 0, None, None, None, None) == WRONG_CALL)
     for puts in ([put] * 65, [(float("nan"), 0, 0, CAVE)], [(0, 0, 1e6, CAVE)], [(0, 0, 0, 100_000_000)]):
         size, got, land, tiles, out, _ = heights(1, 2, None, puts)
         check("no such maps %s: %d" % (puts[0], got), (size, got) == (WRONG_CALL, WRONG_CALL))

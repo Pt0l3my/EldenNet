@@ -14,7 +14,7 @@
 add_library(en_devkit STATIC src/fault.cpp src/rsa.cpp src/keys.cpp src/index.cpp src/aes.cpp src/sha256.cpp
   src/file.cpp src/archive.cpp src/install.cpp src/dcx.cpp src/oodle.cpp src/bnd4.cpp src/model.cpp src/placement.cpp
   src/texture.cpp src/pixels.cpp src/tile_mask.cpp src/text.cpp src/paths.cpp src/game_files.cpp
-  src/map_tiles.cpp src/map_area.cpp src/player_game.cpp src/heights.cpp src/land.cpp
+  src/map_tiles.cpp src/map_area.cpp src/player_game.cpp src/heights.cpp src/even_out.cpp src/land.cpp
   src/caves.cpp)
 en_dll_module(en_devkit)
 target_include_directories(en_devkit PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

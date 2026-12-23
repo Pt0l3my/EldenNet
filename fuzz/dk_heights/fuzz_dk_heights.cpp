@@ -39,6 +39,20 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   using namespace en::dk;
   Numbers in(data, size);
   const std::uint8_t what = in.byte();
+  // For the evening out: a small grid with some level boxes on it, which is what a sea is made of.
+  std::uint32_t side = 0;
+  std::vector<std::int16_t> grid;
+  if ((what & 32) != 0) {
+    side = in.byte() % 200 + 1;
+    grid.assign(std::size_t{side} * side, kNoGround);
+    for (std::uint32_t boxes = in.byte() % 4; boxes > 0; --boxes) {
+      const std::uint32_t left = in.byte(), top = in.byte(), right = in.byte(), bottom = in.byte();
+      const auto height = static_cast<std::int16_t>(in.byte() * 8 - 1'000);
+      for (std::uint32_t r = top; r < std::min(bottom, side); ++r) {
+        for (std::uint32_t c = left; c < std::min(right, side); ++c) grid[std::size_t{r} * side + c] = height;
+      }
+    }
+  }
   Stand stand{static_cast<double>(in.number()), static_cast<double>(in.number()), static_cast<double>(in.number())};
   if ((what & 1) != 0) stand.scale = in.point();
   std::vector<Point> seeds;
@@ -65,6 +79,32 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   if (floor.cells.size() > found.reached) std::abort();
   for (const CaveFloor::Cell& c : floor.cells) {
     if (!std::isfinite(c.height) || floor.at(c.column, c.row) != c.height) std::abort();
+  }
+
+  // The cave's cells on that grid too: every sample gets a height between the lowest and the highest that there was, and
+  // what was no sea at its end keeps its own.
+  if (side != 0) {
+    for (const CaveFloor::Cell& c : floor.cells) {
+      const auto column = static_cast<std::uint32_t>(c.column + 64), row = static_cast<std::uint32_t>(c.row + 64);
+      if (column >= side || row >= side) continue;
+      grid[std::size_t{row} * side + column] = static_cast<std::int16_t>(std::clamp(c.height, -3e3F, 3e3F) * 10);
+    }
+    const std::vector<std::int16_t> before = grid;
+    std::int16_t low = 32'767, high = kNoGround;
+    std::uint64_t none = 0, moved = 0;
+    for (const std::int16_t h : before) {
+      if (h != kNoGround) low = std::min(low, h);
+      high = std::max(high, h);
+      none += h == kNoGround ? 1 : 0;
+    }
+    const Evened evened = even_out(grid, side);
+    if (evened.filled != (none == grid.size() ? 0 : none)) std::abort();
+    for (std::size_t i = 0; i < grid.size(); ++i) {
+      if (none != grid.size() && (grid[i] < low || grid[i] > high)) std::abort();
+      moved += before[i] != kNoGround && grid[i] != before[i] ? 1 : 0;
+    }
+    if (moved > evened.sloped || evened.sloped > grid.size() - none) std::abort();
+    if (even_out(grid, side + 1).filled != 0) std::abort();
   }
 
   // A whole sheet takes its time, so this half has one input in sixteen.
