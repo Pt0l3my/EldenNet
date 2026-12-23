@@ -43,6 +43,15 @@ review  = "A1-the-late-state-audit"
   lexicon = ["Marika"]
   text    = "The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke of it."
 
+  # B38: level 2: the others are not named, since one is met under another name.
+  [[entry.part]]
+  id      = "children"
+  when    = ["runes >= 2 && reached('altus')"]
+  spoiler = 2
+  topics  = ["rennala's children", "rennala's son", "radahn's mother", "radahn's parents"]
+  lexicon = ["Rennala", "Radahn"]
+  text    = "Rennala bore children to the champion who left her, and the general Radahn is the best known of them."
+
 # B29, the people beside them: what Ranni's own can say of one another, once the Tarnished is in her service. Level 2.
 [[entry]]
 id      = "lore.figures.carian.iji"

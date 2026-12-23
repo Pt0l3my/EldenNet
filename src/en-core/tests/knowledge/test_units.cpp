@@ -284,11 +284,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b31 = e.id == "lore.figures.road.sellen";
     // B32, where the shardbearers are to be found, as the head of the Hold tells it.
     const bool b32 = e.id == "lore.figures.golden_lineage.shardbearers";
+    // B38, the queen's house again: the second consort, whose name opens with the capital (level 2).
+    const bool b38 = e.id == "lore.figures.golden_lineage.radagon";
     const bool b30_court = e.id == "lore.figures.road.nepheli_court" || e.id == "lore.figures.road.kenneth" ||
                            e.id == "lore.figures.road.gostoc";
     // The entries B18 and B19 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is
     // a part.
-    const bool deep = b32 || e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
+    const bool deep = b32 || b38 || e.id == "lore.figures.carian.rennala" || e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
                       e.id == "lore.places.dragonbarrow.sanctum" || e.id == "lore.places.leyndell.capital" ||
                       e.id == "lore.places.limgrave.east_woods" || e.id == "lore.places.liurnia.albinauric_village" ||
                       e.id == "lore.places.roundtable.hold" || e.id == "lore.places.volcano_manor.house" ||
@@ -323,6 +325,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const char* sheet = a1    ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
+                        : b38 ? "B38-the-queens-house-again"
                         : b37 ? "B37-the-ground-they-stand-on"
                         : b32 ? "B32-the-shardbearers"
                         : b31 ? "B31-the-names-they-say"
@@ -359,7 +362,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     CHECK_MESSAGE(e.review == sheet, e.id);
     CHECK_MESSAGE(!e.src.empty(), e.id);
     // An entry is level 1 at most, but for the ones named here, which have nothing to say below level 2.
-    const bool deep_entry = e.id == "lore.powers.death.sealed" || e.id == "lore.powers.blood.mother" || b23 || b24 ||
+    const bool deep_entry = e.id == "lore.powers.death.sealed" || e.id == "lore.powers.blood.mother" || b38 || b23 || b24 ||
                             masters || b29_deep || b30 ||
                             e.id == "lore.places.depths.roots";
     // The far places have nothing to say below level 3: each opens only with its place reached (O207).
@@ -384,7 +387,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.figures.carian.seluvis", "lore.figures.golden_lineage.marika",
                    "lore.figures.golden_lineage.godrick", "lore.figures.golden_lineage.godfrey",
                    "lore.figures.golden_lineage.godwyn", "lore.figures.golden_lineage.malenia",
-                   "lore.figures.golden_lineage.shardbearers",
+                   "lore.figures.golden_lineage.shardbearers", "lore.figures.golden_lineage.radagon",
                    "lore.figures.manor.tanith", "lore.figures.manor.rya", "lore.figures.manor.bernahl",
                    "lore.figures.manor.patches", "lore.figures.manor.diallos",
                    "lore.figures.redmane.radahn",

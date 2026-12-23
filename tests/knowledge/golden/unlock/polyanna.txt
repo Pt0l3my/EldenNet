@@ -150,8 +150,8 @@ known topic rumour s0 text lore.places.limgrave.third_church
     The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
     in it.
 known topic rumour s0 text lore.places.limgrave.sentinel_road
-    A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and is no
-    friend to Tarnished.
+    A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never
+    been a friend to Tarnished.
 known topic rumour s0 text lore.places.limgrave.sentinel_road#first_step
     At the First Step, a little south of the Church of Elleh, Tarnished come up out of an old graveyard and into
     Limgrave.
@@ -233,6 +233,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -314,6 +316,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -395,6 +399,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -476,6 +482,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -550,6 +558,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -636,6 +646,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -710,6 +722,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -796,6 +810,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     A star fell south of the Mistwood and tore a great pit in the ground, with broken rock hanging over it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -868,6 +884,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -941,5 +959,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     An old well in the Mistwood goes down further than a well should.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.

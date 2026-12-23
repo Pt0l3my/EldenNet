@@ -61,4 +61,4 @@ text    = "South of the long bridge lies the Weeping Peninsula, where it rains m
   id      = "witchbane"
   topics  = ["witchbane ruins", "witchbane"]
   lexicon = ["Witchbane", "Ruins"]
-  text    = "The Witchbane Ruins lie overgrown in the west of the Weeping Peninsula, with poisonous pools among the stones."
+  text    = "The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison."

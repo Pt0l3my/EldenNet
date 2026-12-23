@@ -104,8 +104,8 @@ known topic fact s0 text lore.places.limgrave.third_church
     The Third Church of Marika lies in ruins at the eastern edge of the Mistwood, with the queen's statue still standing
     in it.
 known topic fact s0 text lore.places.limgrave.sentinel_road
-    A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and is no
-    friend to Tarnished.
+    A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never
+    been a friend to Tarnished.
 known topic fact s0 text lore.places.limgrave.sentinel_road#first_step
     At the First Step, a little south of the Church of Elleh, Tarnished come up out of an old graveyard and into
     Limgrave.
@@ -196,7 +196,7 @@ known topic rumour s0 text lore.places.weeping_peninsula.headland#rising
 known topic rumour s0 text lore.places.weeping_peninsula.headland#pilgrimage
     On the cliffs at the north end of the Weeping Peninsula stands the Church of Pilgrimage, open to the rain.
 known topic rumour s0 text lore.places.weeping_peninsula.headland#witchbane
-    The Witchbane Ruins lie overgrown in the west of the Weeping Peninsula, with poisonous pools among the stones.
+    The Witchbane Ruins stand in the west of the Weeping Peninsula, and the water lying about them is foul with poison.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -266,6 +266,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -344,6 +346,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -422,6 +426,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -500,6 +506,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -569,6 +577,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -650,6 +660,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -719,6 +731,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -800,6 +814,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -867,6 +883,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -935,5 +953,7 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     North of Castle Morne lies the Ailing Village, and its people have the yellow madness in their eyes.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.

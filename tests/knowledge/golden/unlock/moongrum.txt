@@ -173,6 +173,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -230,6 +232,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -242,6 +246,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -294,6 +300,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -351,6 +359,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -363,6 +373,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -406,6 +418,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -463,6 +477,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -475,6 +491,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -515,6 +533,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -572,6 +592,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -584,6 +606,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -622,6 +646,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -679,6 +705,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -692,6 +720,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -748,6 +778,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -805,6 +837,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -817,6 +851,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -852,6 +888,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -909,6 +947,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -922,6 +962,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic fact s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -978,6 +1020,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1035,6 +1079,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -1080,6 +1126,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1137,6 +1185,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon
@@ -1148,6 +1198,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1242,6 +1294,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Caria Manor stands on the heights in the north-west of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.manor#knights
     The knights of the lake country's royal house were few, and fought with sword and sorcery together.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1299,6 +1353,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 + known topic rumour s1 text lore.powers.moon_and_stars.stars#moon

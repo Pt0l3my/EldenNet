@@ -90,6 +90,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -113,6 +115,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -154,6 +158,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -188,6 +194,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -222,6 +230,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -257,6 +267,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -305,6 +317,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -340,6 +354,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -386,6 +402,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters
@@ -410,6 +428,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic fact s1 text lore.powers.death.deathroot#hunters

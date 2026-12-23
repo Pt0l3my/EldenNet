@@ -195,6 +195,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -260,6 +262,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -282,6 +286,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -383,6 +389,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     Grand Lift of Rold.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
     A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -412,6 +420,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -506,6 +516,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     Grand Lift of Rold.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
     A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -535,6 +547,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -624,6 +638,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
     A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -648,6 +664,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -729,6 +747,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
     A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -754,6 +774,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -862,6 +884,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
     A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -891,6 +915,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -977,6 +1003,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     Grand Lift of Rold.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
     A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -1002,6 +1030,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     they bore.
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -1110,6 +1140,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     The Roundtable Hold has burned from within since the Erdtree began to burn.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s2 text lore.powers.death.sealed#stolen
     A piece of the Death that Marika had sealed away was stolen, and the knives that killed Godwyn carried it.
 + known topic rumour s1 text lore.powers.dragons.ancient
@@ -1137,6 +1169,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -1204,6 +1238,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
 
@@ -1227,6 +1263,8 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
@@ -1292,5 +1330,7 @@ known topic rumour s0 text lore.places.liurnia.lake_country#cliff_path
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.

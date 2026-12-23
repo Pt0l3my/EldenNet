@@ -197,6 +197,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -260,6 +262,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -293,11 +297,15 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -338,6 +346,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -444,6 +454,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -526,6 +538,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s2 text lore.powers.crucible.knights#source
     The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
     to come of it, and the Golden Order came to count them a taint.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -590,6 +604,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
@@ -598,6 +614,13 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic fact s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -638,6 +661,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -732,6 +757,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -806,6 +833,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s2 text lore.powers.crucible.knights#source
     The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
     to come of it, and the Golden Order came to count them a taint.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -867,6 +896,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
@@ -875,6 +906,13 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic fact s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -915,6 +953,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -996,6 +1036,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1067,6 +1109,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s2 text lore.powers.crucible.knights#source
     The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
     to come of it, and the Golden Order came to count them a taint.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -1119,11 +1163,15 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1164,6 +1212,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1243,6 +1293,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1314,6 +1366,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s2 text lore.powers.crucible.knights#source
     The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
     to come of it, and the Golden Order came to count them a taint.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -1369,11 +1423,15 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1415,6 +1473,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1539,6 +1599,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1636,6 +1698,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s2 text lore.powers.crucible.knights#source
     The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
     to come of it, and the Golden Order came to count them a taint.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -1702,6 +1766,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
@@ -1710,6 +1776,13 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic fact s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -1752,6 +1825,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -1836,6 +1911,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -1910,6 +1987,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s2 text lore.powers.crucible.knights#source
     The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
     to come of it, and the Golden Order came to count them a taint.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -1968,6 +2047,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
@@ -1976,6 +2057,13 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic fact s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2017,6 +2105,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s1 text lore.figures.carian.rennala#left
     The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke
     of it.
++ known topic rumour s2 text lore.figures.carian.rennala#children
+    Rennala bore children to the champion who left her, and the general Radahn is the best known of them.
 + known topic rumour s1 text lore.figures.golden_lineage.godrick#grafting
     Godrick grafted the limbs of soldiers and others on to his own body, to make himself strong.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -2129,6 +2219,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -2226,6 +2318,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic rumour s2 text lore.powers.crucible.knights#source
     The Crucible is told of as what the Erdtree's life was at its beginning. Horns and other marks of the beast are held
     to come of it, and the Golden Order came to count them a taint.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -2290,6 +2384,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
@@ -2298,6 +2394,13 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic fact s2 text lore.figures.golden_lineage.godwyn#dragons
     In the war with the ancient dragons Godwyn bested one of them and then made a friend of him, and the capital came to
     honour dragons after it.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
++ known topic fact s2 text lore.figures.golden_lineage.radagon
+    Radagon, a red-haired champion of the Golden Order, wed Rennala, then left her to be Marika's second husband after
+    Godfrey was sent away.
++ known topic fact s2 text lore.figures.golden_lineage.radagon#since
+    Where Radagon has been since the Elden Ring was broken, no one can say.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2397,6 +2500,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -2462,6 +2567,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -2495,11 +2602,15 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.
@@ -2532,6 +2643,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 = as @ fresh
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -2658,6 +2771,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     The horned warden who barred the bridge to Stormveil Castle is gone from it.
 + known topic rumour s1 text lore.places.liurnia.manor
     Caria Manor stands on the heights in the north-west of Liurnia.
++ known topic rumour s1 text lore.places.liurnia.manor#seat
+    Caria Manor is the seat of the lake country's royal house, and that house is Rennala's.
 + known topic rumour s1 text lore.places.liurnia.shallows
     Liurnia's lake is shallow enough to wade or ride across almost anywhere, and whole towns lie drowned in it.
 + known topic rumour s1 text lore.places.liurnia.shallows#gate_town
@@ -2723,6 +2838,8 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     By the Siofra live a folk apart, who keep the rites of their ancestors; the Erdtree's faith is not theirs.
 + known topic rumour s1 text lore.powers.crucible.knights
     Crucible knights go in old red-gold armour, and sprout a tail or wings as they fight.
++ known topic rumour s1 text lore.powers.crucible.knights#lord
+    In their day the Crucible knights served Godfrey, the first Elden Lord.
 + known topic rumour s1 text lore.powers.death.deathroot
     Deathroot is a growth found where the dead will not lie still.
 + known topic rumour s1 text lore.powers.death.deathroot#hunters
@@ -2756,11 +2873,15 @@ known topic fact s0 text lore.powers.sorcery.glintstone#incantations
 + known topic fact s1 text lore.figures.golden_lineage.godfrey
     Godfrey was the first Elden Lord. He and his warriors lost grace and were sent out of the land: the Tarnished come
     of them.
++ known topic fact s1 text lore.figures.golden_lineage.godfrey#consort
+    Godfrey was Marika's first husband, and her order came to rule the land through the wars he won for her.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn
     Godwyn was the first of the demigods to die. The night he died is called the Night of the Black Knives.
 + known topic fact s1 text lore.figures.golden_lineage.godwyn#knives
     Those who killed Godwyn were assassins who came by night, and the Night of the Black Knives is named for the knives
     they bore.
++ known topic fact s1 text lore.figures.golden_lineage.godwyn#son
+    Godwyn was Marika's son by Godfrey, and he was killed while the Elden Ring was still whole.
 + known topic fact s1 text lore.history.age_of_the_tree.lake_wars
     Long ago a champion of the Golden Order made war on the royal house of the lake country, then made peace and wed its
     queen.

@@ -252,7 +252,7 @@ lexicon = ["Tree", "Sentinel", "Church", "Elleh"]
 content = "base"
 drafted = "assisted"
 review  = "B37-the-ground-they-stand-on"
-text    = "A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and is no friend to Tarnished."
+text    = "A Tree Sentinel, a knight in gold on a great horse, has long ridden the road to the Church of Elleh, and has never been a friend to Tarnished."
 
   [[entry.part]]
   id      = "first_step"
