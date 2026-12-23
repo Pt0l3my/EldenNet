@@ -110,7 +110,7 @@ known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
-    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+    Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished

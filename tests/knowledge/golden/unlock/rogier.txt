@@ -167,7 +167,7 @@ known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
-    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+    Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.fingers.two_fingers
     The Two Fingers speak for the Greater Will, and the faithful among the Tarnished look to them for guidance.
 known topic fact s0 text lore.powers.fingers.two_fingers#readers
@@ -223,6 +223,9 @@ known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
 known topic fact s0 text lore.things.crafts.poison_cure
     Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
+known topic fact s0 text lore.things.crafts.rot_cure
+    The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of
+    flame.
 known topic fact s0 text lore.things.flasks.tears
     A Tarnished carries flasks of red and blue tears, to close wounds and to restore spent strength, and resting at
     grace refills them.
@@ -282,6 +285,9 @@ known topic rumour s0 text lore.peoples.giants.trolls#wild
 known topic rumour s0 text lore.peoples.homelands.land_of_reeds
     The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its
     neighbours know little of it.
+known topic rumour s0 text lore.peoples.homelands.badlands
+    The badlands are hard country, outside this land. Chieftains lead its people, and its bravest are those who have
+    killed the most.
 known topic rumour s0 text lore.peoples.jars.living_jars
     Living jars are great clay vessels that walk and fight, and some of them talk.
 known topic rumour s0 text lore.peoples.jars.living_jars#warriors
@@ -327,7 +333,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot
     The scarlet rot is a sickness that takes land, beast and people alike. What it takes swells and reddens, and does
     not heal.
 known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
-    Those the rot touches sicken by degrees. Fire holds it back for a while; nothing is known to end it.
+    Those the rot touches sicken by degrees. Fire holds it back for a while; once it has settled in, nothing is known to
+    end it.
 
 == rogier @ after_godrick
 = as @ fresh
@@ -504,6 +511,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -784,6 +794,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     together again.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s2 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
@@ -841,6 +854,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -1193,6 +1209,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     together again.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s2 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
@@ -1241,6 +1260,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -1602,6 +1624,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -1938,6 +1963,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -2251,6 +2279,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     together again.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s2 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
@@ -2317,6 +2348,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good.
 + known topic rumour s3 text lore.peoples.giants.trolls#god
     The giants are said to have had their fire from a dark god, and the tale puts that god in the last of them.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -2687,6 +2721,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     together again.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s2 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
@@ -2732,6 +2769,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     hosts since.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -3059,6 +3099,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     together again.
 + known topic rumour s1 text lore.beasts.horrors.worm_faces
     On the Altus Plateau there are tall cloaked things with worms where a face should be. Their breath is death.
++ known topic rumour s2 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
 + known topic rumour s1 text lore.figures.golden_lineage.malenia
     Malenia, a demigod and a swordswoman sworn as her twin brother's blade, fought Radahn in Caelid.
 + known topic rumour s2 text lore.figures.golden_lineage.malenia#born
@@ -3125,6 +3168,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
     No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good.
 + known topic rumour s3 text lore.peoples.giants.trolls#god
     The giants are said to have had their fire from a dark god, and the tale puts that god in the last of them.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -3492,6 +3538,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters
@@ -3843,6 +3892,9 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 + known topic rumour s1 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 + known topic rumour s1 text lore.peoples.invaders.bloody_fingers#hunters

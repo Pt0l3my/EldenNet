@@ -288,6 +288,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // B40, what a newcomer asks: help against poison, talismans, the lone towers, and a saint.
     const bool b40 = e.id == "lore.things.crafts.poison_cure" || e.id == "lore.things.wayside.talismans" ||
                      e.id == "lore.things.wayside.lone_towers" || e.id == "lore.customs.faith.saint_trina";
+    // B41, people, powers and old days: two homelands, the pipers of the capital (level 2), and the rot while new.
+    const bool b41 = e.id == "lore.peoples.homelands.badlands" || e.id == "lore.peoples.homelands.numen" ||
+                     e.id == "lore.customs.faith.oracle_envoys" || e.id == "lore.things.crafts.rot_cure";
     // B39, what walks by night: things neither beast nor man, and a land over the sea.
     const bool b39 = in(".horrors.") || in(".homelands.") || e.id == "lore.peoples.soldiery.kaiden" ||
                      e.id == "lore.peoples.soldiery.helmed";
@@ -296,7 +299,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                            e.id == "lore.figures.road.gostoc";
     // The entries B18 and B19 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is
     // a part.
-    const bool deep = b32 || b38 || e.id == "lore.figures.carian.rennala" || e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
+    const bool deep = b32 || b38 || e.id == "lore.customs.faith.oracle_envoys" || e.id == "lore.figures.carian.rennala" || e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
                       e.id == "lore.places.dragonbarrow.sanctum" || e.id == "lore.places.leyndell.capital" ||
                       e.id == "lore.places.limgrave.east_woods" || e.id == "lore.places.liurnia.albinauric_village" ||
                       e.id == "lore.places.roundtable.hold" || e.id == "lore.places.volcano_manor.house" ||
@@ -331,6 +334,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const char* sheet = a1    ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
+                        : b41 ? "B41-people-powers-and-old-days"
                         : b40 ? "B40-what-a-newcomer-asks"
                         : b39 ? "B39-what-walks-by-night"
                         : b38 ? "B38-the-queens-house-again"
@@ -370,7 +374,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     CHECK_MESSAGE(e.review == sheet, e.id);
     CHECK_MESSAGE(!e.src.empty(), e.id);
     // An entry is level 1 at most, but for the ones named here, which have nothing to say below level 2.
-    const bool deep_entry = e.id == "lore.powers.death.sealed" || e.id == "lore.powers.blood.mother" || b38 || b23 || b24 ||
+    const bool deep_entry = e.id == "lore.customs.faith.oracle_envoys" || e.id == "lore.powers.death.sealed" || e.id == "lore.powers.blood.mother" || b38 || b23 || b24 ||
                             masters || b29_deep || b30 ||
                             e.id == "lore.places.depths.roots";
     // The far places have nothing to say below level 3: each opens only with its place reached (O207).
@@ -387,7 +391,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
                    "lore.beasts.vermin.scarabs",
                    "lore.beasts.wolves_and_hounds.wolves", "lore.customs.burial.rites",
-                   "lore.customs.faith.churches", "lore.customs.faith.saint_trina", "lore.customs.law.gaols", "lore.customs.oaths.signs",
+                   "lore.customs.faith.churches", "lore.customs.faith.saint_trina",
+                   "lore.customs.faith.oracle_envoys", "lore.customs.law.gaols", "lore.customs.oaths.signs",
                    "lore.customs.roads.night_roads",
                    "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.customs.war.hosts_at_war",
                    "lore.customs.war.arenas",
@@ -415,7 +420,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.ancients.night_folk",
                    "lore.peoples.clergy.fire_monks", "lore.peoples.clergy.perfumers", "lore.peoples.clergy.godskins",
                    "lore.peoples.commoners.folk", "lore.peoples.demi_humans.packs", "lore.peoples.giants.trolls",
-                   "lore.peoples.homelands.land_of_reeds",
+                   "lore.peoples.homelands.land_of_reeds", "lore.peoples.homelands.badlands",
+                   "lore.peoples.homelands.numen",
                    "lore.peoples.invaders.bloody_fingers", "lore.peoples.jars.living_jars",
                    "lore.peoples.merchants.road_traders",
                    "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering",
@@ -470,6 +476,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.powers.spirits.ashes",
                    "lore.things.crafts.smithing",
                    "lore.things.crafts.battle_arts", "lore.things.crafts.poison_cure",
+                   "lore.things.crafts.rot_cure",
                    "lore.things.flasks.tears", "lore.things.keys_and_tokens.imp_seals",
                    "lore.things.keys_and_tokens.remembrances",
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",

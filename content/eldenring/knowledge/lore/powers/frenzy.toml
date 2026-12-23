@@ -11,7 +11,7 @@ id      = "lore.powers.frenzy.yellow_madness"
 audience = ["kind:learned~rumour"]
 when    = ["runes >= 1"]
 spoiler = 1
-topics  = ["madness", "yellow flame", "yellow eyes", "frenzy", "frenzied flame", "flame of frenzy"]
+topics  = ["madness", "yellow flame", "yellow eyes", "eyes yellow", "frenzy", "frenzied flame", "flame of frenzy"]
 see     = ["lore.peoples.commoners.folk"]
 src     = ["lore-note:powers.frenzy.yellow_madness"]
 content = "base"

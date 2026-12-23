@@ -38,7 +38,7 @@ review  = "B6-basics"
   [[entry.part]]
   id      = "minor"
   topics  = ["minor erdtree", "lesser tree", "small tree"]
-  text    = "Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian."
+  text    = "Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian."
 
   # B18: from the fall of the capital's king, by the flag as the Fingers' line is: known at the Hold and in the
   # capital. Told as past, so that it holds when the way is open at the journey's end. Level 2.

@@ -22,7 +22,7 @@ text    = "The scarlet rot is a sickness that takes land, beast and people alike
   [[entry.part]]
   id      = "sick"
   topics  = ["rotting", "infected", "cure for rot"]
-  text    = "Those the rot touches sicken by degrees. Fire holds it back for a while; nothing is known to end it."
+  text    = "Those the rot touches sicken by degrees. Fire holds it back for a while; once it has settled in, nothing is known to end it."
 
   # Tells how Caelid fell, so it waits until the journey is under way: one Great Rune held.
   [[entry.part]]

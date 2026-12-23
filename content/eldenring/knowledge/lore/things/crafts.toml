@@ -55,3 +55,18 @@ content = "base"
 drafted = "assisted"
 review  = "B40-what-a-newcomer-asks"
 text    = "Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body."
+
+# B41: what helps while the rot is new. That it cannot be ended once settled is powers/rot's to say; what may hold even
+# that back is a questline's, and is told nowhere here.
+[[entry]]
+id      = "lore.things.crafts.rot_cure"
+audience = ["kind:learned", "kind:traveller", "kind:trader", "kind:crafter", "kind:tarnished"]
+when    = ["true"]
+spoiler = 0
+topics  = ["cure the rot", "rot be cured", "cure for the rot", "caught the rot"]
+see     = ["lore.powers.rot.scarlet_rot"]
+src     = ["lore-note:things.crafts.rot_cure"]
+content = "base"
+drafted = "assisted"
+review  = "B41-people-powers-and-old-days"
+text    = "The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of flame."

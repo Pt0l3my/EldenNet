@@ -35,3 +35,16 @@ content = "base"
 drafted = "assisted"
 review  = "B40-what-a-newcomer-asks"
 text    = "Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on little else."
+
+# B41: the pipers of the capital, once the Tarnished has come there. What stands under the wrappings nobody says.
+[[entry]]
+id      = "lore.customs.faith.oracle_envoys"
+audience = ["home:leyndell", "kind:learned~rumour"]
+when    = ["runes >= 2 && reached('leyndell')"]
+spoiler = 2
+topics  = ["oracle envoy", "envoys", "pipers", "trumpets", "horn players", "wrapped heads"]
+src     = ["lore-note:customs.faith.oracle_envoys"]
+content = "base"
+drafted = "assisted"
+review  = "B41-people-powers-and-old-days"
+text    = "Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new god, or a new age, is near."

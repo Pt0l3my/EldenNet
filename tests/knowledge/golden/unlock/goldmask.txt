@@ -31,6 +31,9 @@ known topic rumour s0 text lore.customs.war.arenas#rite
 known topic rumour s0 text lore.peoples.homelands.land_of_reeds
     The Land of Reeds lies far over the sea. Its people have fought one another for years without end, and its
     neighbours know little of it.
+known topic rumour s0 text lore.peoples.homelands.badlands
+    The badlands are hard country, outside this land. Chieftains lead its people, and its bravest are those who have
+    killed the most.
 known topic rumour s0 text lore.places.caelid.rot_country
     East beyond the Mistwood lies Caelid, where the sky is red and the land has rotted.
 known topic rumour s0 text lore.places.caelid.rot_country#beasts
@@ -75,7 +78,8 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot
     The scarlet rot is a sickness that takes land, beast and people alike. What it takes swells and reddens, and does
     not heal.
 known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
-    Those the rot touches sicken by degrees. Fire holds it back for a while; nothing is known to end it.
+    Those the rot touches sicken by degrees. Fire holds it back for a while; once it has settled in, nothing is known to
+    end it.
 known topic rumour s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
@@ -129,7 +133,7 @@ known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
 known topic fact s0 text lore.powers.erdtree.tree#faith
     The Erdtree is the land's faith: folk pray towards it, and its blessing was once on everything born here.
 known topic fact s0 text lore.powers.erdtree.tree#minor
-    Minor Erdtrees stand in the provinces, small beside the great one, and each has a guardian.
+    Minor Erdtrees stand in the provinces, small beside the great one, and most have a guardian.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.golden_order.order#scorn
@@ -150,6 +154,9 @@ known topic fact s0 text lore.powers.ring_and_runes.ring#great_runes
     Ring was broken.
 known topic fact s0 text lore.powers.sorcery.glintstone#incantations
     Incantations are the faiths' art, worked through a sacred seal as sorcery is worked through a staff.
+known topic fact s0 text lore.things.crafts.rot_cure
+    The first touch of the scarlet rot can still be driven out, with a small remedy one swallows or with a prayer of
+    flame.
 known topic fact s0 text lore.things.wayside.lone_towers
     Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
     works out the riddle set at the door.
@@ -200,6 +207,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
     their own.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
@@ -376,6 +386,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
     together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s2 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -434,6 +447,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s3 text lore.peoples.merchants.road_traders#buried
@@ -697,6 +713,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
     together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s2 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -755,6 +774,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s1 text lore.peoples.omens.horned
@@ -1053,6 +1075,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s1 text lore.peoples.omens.horned
@@ -1315,6 +1340,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s1 text lore.peoples.omens.horned
@@ -1527,6 +1555,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
     together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s2 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1591,6 +1622,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
     No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good.
 + known topic rumour s3 text lore.peoples.giants.trolls#god
     The giants are said to have had their fire from a dark god, and the tale puts that god in the last of them.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s3 text lore.peoples.merchants.road_traders#buried
@@ -1885,6 +1919,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
     together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s2 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -1940,6 +1977,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
 + known topic rumour s2 text lore.peoples.giants.trolls#lord
     The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s1 text lore.peoples.omens.horned
@@ -2171,6 +2211,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
     together again.
 + known topic rumour s1 text lore.beasts.the_dead.risen#live_in_death
     The risen dead and those who tend them are called those who live in death, and the faith hunts them.
++ known topic rumour s2 text lore.customs.faith.oracle_envoys
+    Small figures with wrapped heads have been seen in the capital, playing long pipes. They are said to come when a new
+    god, or a new age, is near.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s1 text lore.figures.carian.rennala#left
@@ -2235,6 +2278,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
     No one could quench the giants' forge, so Marika charged the last giant living with keeping its flame for good.
 + known topic rumour s3 text lore.peoples.giants.trolls#god
     The giants are said to have had their fire from a dark god, and the tale puts that god in the last of them.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s2 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 + known topic rumour s3 text lore.peoples.merchants.road_traders#buried
@@ -2551,6 +2597,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
     their own.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
@@ -2828,6 +2877,9 @@ known topic fact s0 text lore.things.wayside.lone_towers
     their own.
 + known topic rumour s1 text lore.peoples.demi_humans.packs#staff
     The academy thinks little of the staff the demi-human queens carry, a peace gift to their kind long ago.
++ known topic rumour s1 text lore.peoples.homelands.numen
+    The Numen are a people from outside this land, long-lived, few of whom are ever born. Queen Marika is held to be one
+    of them.
 + known topic rumour s1 text lore.peoples.omens.horned
     Children born with horns are called omens. The horns are cut away soon after birth, and many do not live through it.
 + known topic rumour s1 text lore.peoples.omens.horned#hunters
