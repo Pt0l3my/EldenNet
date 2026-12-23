@@ -35,6 +35,11 @@ written from. Notes are never shipped and never reach a prompt.
   more ours to use than the game's. The wiki gives a quest's steps and their order, never a flag id, so what
   `verified` means does not change: a unit of spoiler 2 or more is written and tested against the fixture states,
   and opens in the game once alpha testing has seen its flags.
+- **What is past, or how the world is, waits on nothing** (owner, 2026-12-23: "just because the player is new, the
+  inhabitants of the world still have their own knowledge and know the past of the lands between"). A line is held
+  back only because it has not happened yet, because the speaker would not know it (the audience's work), or because
+  it is someone's own secret or a hidden place. Never hold back what someone in the game tells earlier: look up who
+  tells it, and when (sheet B46). The next rule holds for what is left.
 - **Levels 2 and 3 open on more than one condition** (O207; owner, 2026-12-06: "I think this should be added more
   than one condition. That way we'd have better control over how far the player can progress before higher tier
   spoilers are unlocked."). A unit of spoiler 2 opens on two Great Runes held and the place it tells of reached:
@@ -245,6 +250,7 @@ has `been`, the countries it has only `heard` of, its `kinds`, a later membershi
 - **A stage's `summary`** stands in for the profile's from that stage on, for what others see. Write one only where
   the first has become false (sheet P18, Later).
 - **A line may open by region (`region('<key>')`) in a `places` entry only**, and only for that entry's own region.
+  Since B46 none does: whose ground it is, or who has travelled there, is the audience's to say.
 - Where one character alone seems to need a line, or must not have one, the audience or that character's
   `[belongs]` is what is wrong: no list of exceptions exists.
 - **A line that answers a question uses the question's own words**, and no line before it uses them for something

@@ -33,3 +33,7 @@ does.
 
 Later (2026-12-06, the second reading): `handed_on` is level 2, on two Great Runes and the plateau reached: it looks
 ahead to the end of a jar's road. The jars hold it from inside.
+
+**B49 (2026-12-23), `living_jars#potentate`** [W, the talk of the small jar at Jarburg]: the jars want a potentate,
+and judge one by smooth hands. Leaves out who becomes one: that is a character's road. Known to the jars, and by
+hearsay in Liurnia and to the learned.

@@ -22,3 +22,19 @@ shut, is `places/liurnia`'s (`lake_country#academy`, level 0).
 
 - **Later (2026-12-23, library batch B39):** `academy_folk#jointed_guards` [W, the page on them]: the academy's
   fighting puppets, which are falling to pieces. The manor's own puppets are another matter and are not named.
+
+## B49 (2026-12-23)
+
+### crystal_folk: the people of crystal
+- **Held to be so:**
+  - [W, the page on them] Human shapes of crystal, met in caves and tunnels. Slow to break: a blade does little
+    until a blunt blow has cracked them.
+- **Who would know it, and from when:** kind:sorcery, kind:learned~rumour, kind:crafter~rumour,
+  kind:traveller~rumour; from the start.
+- **Versions:** none.
+- **Leaves out:** what they wait for and whom they serve.
+- **Test questions:** who the Crystalians are.
+- **Lexicon:** Crystalians.
+
+`academy_folk#cuckoos` [W, the page on the soldiers of Raya Lucaria]: the academy's soldiers go by the name of
+Cuckoos, and the academy let them make war as they chose. Known to whoever knows of the academy.

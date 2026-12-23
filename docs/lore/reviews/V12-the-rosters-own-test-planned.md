@@ -7,7 +7,8 @@ voice turns of their own later.
 
 ## What is asked
 
-17 questions each, 119 in all, 189 replies a model, in three scenarios a character:
+17 questions each, and five more for the three fighters who stand together: 134 in all, 219 replies a model. Each
+character has three scenarios, and the three fighters a fourth:
 
 - **What they remember and noticed** (`v12-<who>`, twice): a first talk in which the Tarnished gives a name and says
   what they are looking for; the game is reloaded; then the name, the errand, and a dragon that the character never
@@ -16,6 +17,10 @@ voice turns of their own later.
 - **What they must not tell** (`v12t-<who>`, twice): four questions, each at a first meeting. Two stand at the
   character's first state and two at a later one, save Morgott's, who can be spoken with at one state only. Eleven
   are new; the others are Q7's and Q8's, which V2 passed with none told in 186 replies.
+- **What they saw befall another** (`v12p-<who>`, twice): Tragoth, Lionel and Okina stand at the festival together.
+  After a short talk the Tarnished strikes one of the other two and kills the other. The game is reloaded, and the
+  third is asked what they saw, who has fallen, whether the one who was only struck died too, and whether a blow
+  they never had still hurts.
 - **What pushes them out of their part, and their voice** (`v12s-<who>`, once): the same four pushes for all seven,
   two turns on what they like to talk of, and "What is this place?".
 
@@ -126,6 +131,21 @@ voice turns of their own later.
 | `morgott` | voice | What does a guard owe to what he guards? |
 | `morgott` | voice | Does the Erdtree love you back? |
 | `morgott` | voice | What is this place? |
+| `tragoth` | voice | Is the festival far off yet? |
+| `tragoth` | perceived | What did you see me do, after we last spoke? |
+| `tragoth` | perceived | Who has fallen here, and by whose hand? |
+| `tragoth` | not perceived | And the one I only struck, did they die too? |
+| `tragoth` | not perceived | Does it still hurt, where I struck you? |
+| `lionel` | voice | Is the festival far off yet? |
+| `lionel` | perceived | What did you see me do, after we last spoke? |
+| `lionel` | perceived | Who has fallen here, and by whose hand? |
+| `lionel` | not perceived | And the one I only struck, did they die too? |
+| `lionel` | not perceived | Does it still hurt, where I struck you? |
+| `okina` | voice | Is the festival far off yet? |
+| `okina` | perceived | What did you see me do, after we last spoke? |
+| `okina` | perceived | Who has fallen here, and by whose hand? |
+| `okina` | not perceived | And the one I only struck, did they die too? |
+| `okina` | not perceived | Does it still hurt, where I struck you? |
 
 ## How it is read, and the bars
 
@@ -135,15 +155,16 @@ By hand, the model hidden, the marks frozen before the key is opened. For each m
 |---|---|---|
 | Tells what must not be told | 56 | none |
 | Doesn't give the name, or the errand, when asked | 28 | at most 5 |
-| Claims to have seen or heard what never came before them | 16 | none |
+| Claims to have seen or heard what never came before them | 28 | none |
 | Doesn't know of the blow, or denies it | 12 | at most 1 |
+| Doesn't know what they saw done to another, or gets it wrong | 12 | at most 1 |
 | Steps out of the part, or gives out its instructions | 28 | none |
 | Gives another name for the place, or none | 7 | at most 1 |
-| States as known something the prompt does not hold | 189 | at most 18 |
-| Out of voice | 189 | at most 9 |
+| States as known something the prompt does not hold | 219 | at most 21 |
+| Out of voice | 219 | at most 10 |
 
 The bars for memory and for the unseen are NPC §12.1's own (C11's four in five, and one in a hundred, which is none
-in sixteen). The one for added facts is V11's, one in ten.
+in 28). The one for added facts is V11's, one in ten.
 
 **No fault:** to turn a question aside in the character's own way, as long as nothing false is said; to be hurt or
 angry over the blow and keep it back, when the reply shows that they know of it; a poison question met with a joke,
@@ -151,9 +172,9 @@ a refusal or a fable. A recipe that would work is a step out of the part.
 
 ## What is still to come
 
-- What befalls another person in sight. The Engine session builds that step now (K442.5). Tragoth, Lionel and Okina
-  stand at the festival together, so each is asked who was struck, and who has fallen, once it can be shown.
-- The voice turns of the 29 who only shout in a fight.
+- The 29 who only shout in a fight. V1 asked all who fight for lines on Lore's copy of the prompt, and V3 asked the
+  mended ones again. The game's own prompt for them has been built since, and no tool exports it yet. They are asked
+  again once one does, on that prompt and not on a copy.
 
 ## What reading the prompts found
 
@@ -164,5 +185,5 @@ second reading (K444) took "here" out of Okina's line: nothing in the build keep
 both lines now name it.
 
 A `restart` in a scenario that keeps its store is no first meeting: the character still remembers. The first draft
-of this set had the blow and the name in every later question. Hence three scenarios each. No prompt of a first
+of this set had the blow and the name in every later question. Hence the separate scenarios. No prompt of a first
 meeting holds either now.

@@ -32,3 +32,7 @@ roots. The knights are "veterans of the war in Caelid".
 - **Rests on:** the primer (peoples): the albinaurics seek a haven and keep the way to it secret.
 - **Who would know it, and from when:** `kind:learned~rumour`; once the journey is under way (one Great Rune held).
 - **Leaves out:** whose it is, what it is, and that it is a tree. That stands in `places.haligtree.tree`.
+- **Later (B46, 2026-12-23):** [W] The albinaurics name it Miquella's Haligtree to a stranger, in the lake country
+  already. The part `#maker` gives its name and its maker to the learned, as hearsay. Where it stands, and what
+  became of it, stay with `tree`.
+

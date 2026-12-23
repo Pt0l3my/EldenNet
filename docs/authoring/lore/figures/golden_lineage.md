@@ -171,6 +171,9 @@ names its profile and that profile never links it (proposal 0006 §3.1).
 - **Versions:** none.
 - **Leaves out:** what else he is (level 3).
 - **Test questions:** whether he and the queen are one; where he is; what he hides.
+- **Later (B46, 2026-12-23):** [W] In the game the Hold's leader names him and both marriages to whoever holds one
+  Great Rune, and the pastor to any visitor, so he waits on nothing. The part `#statue` is the pastor's: a sculptor
+  of the capital saw something he meant to hide. What it was is told by no line.
 
 ### radagon_champion: what is generally known (B42, 2026-12-23)
 - **Held to be so:**
@@ -181,3 +184,15 @@ names its profile and that profile never links it (proposal 0006 §3.1).
 - **Who would know it, and from when:** `kind:learned`, `home:liurnia~rumour`; once the journey is under way (one
   Great Rune held).
 - **Leaves out:** whom he wed, and all that follows. That stands in `figures.golden_lineage.radagon`.
+- **Later (B46, 2026-12-23):** open from the start, as the entry above.
+
+### morgott: the unseen king's name (B46, 2026-12-23)
+- **Held to be so:**
+  - [said] Morgott is the name given to Leyndell's unseen king.
+- **Rests on:** the wiki on Gideon: after the first Great Rune he names the capital's lord among the five
+  shardbearers whose seats are known.
+- **Who would know it, and from when:** `home:leyndell`, `kind:learned~rumour`; from the start. The folk of the road
+  know him as unseen alone (`places.leyndell.capital#king`), but the far-travelled hear the name too, as they hear
+  any land's talk (0009 §2.2).
+- **Leaves out:** what he is, and who else he is met as. No line tells it before his fall.
+

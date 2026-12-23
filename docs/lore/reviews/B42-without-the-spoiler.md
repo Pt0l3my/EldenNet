@@ -73,3 +73,6 @@ start, and nothing on the page links them to the city they came from until that 
 
 Lint: 206 entries, 0 errors, 0 warnings. All 69 test programs and the five parts pass, 158 of 158 question files
 run, and `check.py` finds no fault in 183 records.
+
+**Later (2026-12-23):** by V13's own rule the lines that name Radagon open at level 3, once the capital's king has
+fallen. V13b asks whether they may come forward again.

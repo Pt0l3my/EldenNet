@@ -34,3 +34,16 @@ own": the game's title for him is not used.
 - **Rests on:** the note on `peoples.ancients.night_folk`.
 - **Who would know it, and from when:** `kind:sorcery~rumour`; once the journey is under way (one Great Rune held).
 - **Leaves out:** the cities, where they went, and what they wait for. That stands in `peoples.ancients.night_folk`.
+
+## B50 (2026-12-23)
+
+### clay_priests: the men of clay
+- **Held to be so:**
+  - [W, the page on them] What is left of the priests of an old dynasty, who went in search of a revelation. They
+    are slow, and are met by both rivers under the earth.
+- **Who would know it, and from when:** the learned, sorcerers, hunters and the death-wise, all by hearsay; from the
+  start.
+- **Versions:** none.
+- **Leaves out:** the dynasty's name and fall, and what the revelation was: not told.
+- **Test questions:** what the ancient dynasty was; what the men of clay are.
+- **Lexicon:** none.

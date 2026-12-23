@@ -17,3 +17,7 @@ For `knowledge/lore/customs/war.toml` (B9). General knowledge of the first roads
 
 - **Later (2026-12-22, library batch B27):** `arenas`, with `#rite`. The facts, their audience and the reading are
   in `docs/authoring/lore/batch-27.md`.
+
+**B49 (2026-12-23), `hosts_at_war#surgeons`** [W, the page on the white mask]: war surgeons wore white masks, and
+ended the lives of those they could not save. Leaves out who wears the masks today and for whom: that is the blood
+lord's matter.

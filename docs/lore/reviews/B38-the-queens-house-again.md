@@ -43,3 +43,6 @@ whether anything in the seven lines points at what the consort is.
 
 Sources: the wiki's pages on Godfrey, Godwyn, Radagon, Rennala and the Crucible Knights (read on 2026-12-23; our own
 words).
+
+**Later (2026-12-23):** by V13's own rule the lines that name Radagon open at level 3, once the capital's king has
+fallen. V13b asks whether they may come forward again.

@@ -37,3 +37,27 @@ A new subcategory of `peoples`.
   knives of one night to them (level 2).
 - **Test questions:** what the Numen are; where the queen came from.
 - **Lexicon:** Numen, Marika.
+
+### this_land: the land as a whole (B48)
+- **Held to be so:**
+  - [W, the lore page] The whole land goes by the name of the Lands Between.
+  - [F, our own map notes] How the provinces lie to one another (`#lie`).
+  - [W, the pages on the Tarnished and on the Land of Reeds] There are other lands over the sea, and people come
+    from them (`#over_sea`).
+- **Who would know it, and from when:** `all` its name and that there are others; how it lies, those who travel,
+  fight or read, and other folk as hearsay. From the start.
+- **Versions:** none.
+- **Leaves out:** the shadowed land, which is the expansion's; where the Numen lived.
+- **Test questions:** what this land is called; what lies beyond Limgrave; what other lands there are.
+- **Lexicon:** Lands Between, Limgrave, Liurnia, Altus Plateau, Caelid.
+
+## B50 (2026-12-23)
+
+### eochaid: a realm that is gone
+- **Held to be so:**
+  - [W, the pages on its two swords] A small realm, gone long ago. Its swords moved by their wielder's will.
+- **Who would know it, and from when:** kind:learned; crafters, fighters and nobles by hearsay; from the start.
+- **Versions:** none.
+- **Leaves out:** the man who came from there, and where it lay: no source says.
+- **Test questions:** where Eochaid lies.
+- **Lexicon:** Eochaid.
