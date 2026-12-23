@@ -139,14 +139,14 @@ TEST_CASE("the shipped world: nine world stages, Tanith's track, the regions' sk
   CHECK_FALSE(sky("roundtable"));
   CHECK_FALSE(sky("underground"));
   // Nothing is verified in game yet; since O209 the game reads every alias with an id from research all the same, and
-  // one with no id never (MEM §6.2).
+  // one with no id never (MEM §6.2), save a step made of others, all of them read.
   std::vector<std::uint32_t> ids;
   for (std::size_t i = 0; i < w.knowledge.catalogue().flags.size(); ++i) {
     const CatalogueFlag& f = w.knowledge.catalogue().flags[i];
     CHECK_FALSE(w.knowledge.catalogue().verified(i, Realm::Game));
     CHECK_FALSE(w.knowledge.catalogue().verified(i, Realm::Eval));
-    CHECK(w.knowledge.catalogue().read(i, Realm::Game) == (f.id != 0));
-    CHECK(w.knowledge.catalogue().read(i, Realm::Eval) == (f.id != 0));
+    CHECK(w.knowledge.catalogue().read(i, Realm::Game) == (f.id != 0 || f.made()));
+    CHECK(w.knowledge.catalogue().read(i, Realm::Eval) == (f.id != 0 || f.made()));
     if (f.id != 0) ids.push_back(f.id);
   }
   std::sort(ids.begin(), ids.end());
@@ -220,7 +220,8 @@ TEST_CASE("before a frame nothing holds: the pilot at his base stage, and block 
   frame.bits.reset();
   const FlagState none = w.knowledge.from_frame(list, frame, Realm::Game, 1);
   for (std::size_t i = 0; i < w.knowledge.catalogue().flags.size(); ++i) {
-    CHECK(none.flag(i) == (w.knowledge.catalogue().flags[i].id != 0 ? Tri::F : Tri::U));
+    const CatalogueFlag& f = w.knowledge.catalogue().flags[i];
+    CHECK(none.flag(i) == (f.id != 0 || f.made() ? Tri::F : Tri::U));
   }
 }
 
@@ -418,11 +419,18 @@ TEST_CASE("Tanith's track at after_rykard: its last step whose flags are set hol
   for (const Known& k : w.knowledge.known(w.kale, fs, v)) CHECK(k.item.rfind("q:", 0) != 0);
 }
 
+// The catalogue's rows with a number of their own: a step made of others is told by those, never watched.
+std::size_t numbered(const Knowledge& k) {
+  const std::vector<CatalogueFlag>& flags = k.catalogue().flags;
+  return static_cast<std::size_t>(std::count_if(flags.begin(), flags.end(), [](const CatalogueFlag& f) { return !f.made(); }));
+}
+
 TEST_CASE("the watch list and a frame: a ci: record verifies in the eval's realm alone") {
   const World w = load(with_pilot_overrides());
   const WatchList eval = w.knowledge.watch(Realm::Eval, 3);
   CHECK(w.knowledge.watch(Realm::Game, 3).ids.empty());
-  REQUIRE(eval.ids.size() == w.knowledge.catalogue().flags.size());
+  REQUIRE(eval.ids.size() == numbered(w.knowledge));
+  REQUIRE(eval.ids.size() < w.knowledge.catalogue().flags.size());
   CHECK(std::is_sorted(eval.ids.begin(), eval.ids.end()));
   // A frame of the list's version sets what it reads: after_radahn's aliases (the general's fall, the star, and the
   // steps of the persona blocks it sets, S14.1.c), bit for bit.
@@ -739,7 +747,7 @@ TEST_CASE("through the core: the watch list goes out once, a frame of it grounds
   (void)s.feed(in(data_ready()));
   REQUIRE(s.watch.has_value());
   REQUIRE(s.watch->ids != nullptr);
-  CHECK(s.watch->ids->size() == s.core.knowledge().catalogue().flags.size());
+  CHECK(s.watch->ids->size() == numbered(s.core.knowledge()));
   s.watch.reset();
   (void)s.feed(CoreInput{proto::NetHealth{true}});
   CHECK_FALSE(s.watch.has_value());  // once per load

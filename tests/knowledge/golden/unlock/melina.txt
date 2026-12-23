@@ -674,10 +674,17 @@ known topic fact s0 text lore.things.wayside.sky_stones
 
 == melina @ ashen
 = as @ after_godrick
+- self - - s0 text first_manner
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ self - - s1 text story
+    If this Tarnished asks about you, you say that you are looking for a task your mother gave you inside the Erdtree,
+    ages past, and for why you remain in the world, burnt and with no body. You do not say who she was.
++ news - fact s2 text capital_king_own
+    The king who held the royal capital against all comers has been cut down in his own city.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -708,6 +715,8 @@ known topic fact s0 text lore.things.wayside.sky_stones
     The Haligtree is rotting and its lord is gone from it; its soldiers hold their posts for him still.
 + known topic rumour s3 text lore.places.haligtree.tree#knights
     The knights of the city under the Haligtree are veterans of the war in Caelid; they carry its rot, and serve on.
++ known topic rumour s2 v1 lore.places.leyndell.capital#king
+    Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field
@@ -739,10 +748,17 @@ known topic fact s0 text lore.things.wayside.sky_stones
 
 == melina @ erdtree_burned
 = as @ after_godrick
+- self - - s0 text first_manner
 - known topic rumour s0 v0 lore.figures.carian.rennala#queen
 - known topic rumour s0 v1 lore.figures.redmane.radahn#general
+- known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
++ self - - s1 text story
+    If this Tarnished asks about you, you say that you are looking for a task your mother gave you inside the Erdtree,
+    ages past, and for why you remain in the world, burnt and with no body. You do not say who she was.
++ news - fact s2 text capital_king_own
+    The king who held the royal capital against all comers has been cut down in his own city.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
@@ -761,6 +777,8 @@ known topic fact s0 text lore.things.wayside.sky_stones
 + known topic rumour s3 text lore.places.depths.roots#prince
     Godwyn's body lies among the Erdtree's roots under the capital, and those who live in death look to him as their
     prince.
++ known topic rumour s2 v1 lore.places.leyndell.capital#king
+    Morgott, the king who held Leyndell unseen through the Shattering, is dead.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
 + known topic rumour s3 text lore.places.mountaintops.hidden_field

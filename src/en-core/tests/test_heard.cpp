@@ -82,8 +82,8 @@ TEST_CASE("Heard::just_now: perceived lines only, never its own, one per speaker
   const auto j = just_now_lines(h.lately(augur::PersonaId{0}, 1700), {});
   REQUIRE(j.size() == 3);
   CHECK(j[0] == "a castle soldier just called out: \"Hold!\"");
-  CHECK(j[1] == "Smith just called out: \"Heard this time.\"");
-  CHECK(j[2] == "Ferryman just said to the Tarnished: \"To the Tarnished.\"");
+  CHECK(j[1] == "Smith just called out: \"Heard this time\"");
+  CHECK(j[2] == "Ferryman just said to the Tarnished: \"To the Tarnished\"");
   // A line to the keeper names it "you"; the keeper's own line is never its "just now"; one line per speaker.
   Heard two;
   two.add(line(1, w, std::nullopt, "First words.", {0}, "Warden", "", 1000));

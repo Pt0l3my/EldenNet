@@ -992,7 +992,9 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
               errors.add(f->path, ln, at + ".block: names no block of the catalogue");
             }
             if (cf.verified && evidence.empty()) errors.add(f->path, ln, at + ".verified: needs its evidence (MEM §6.3)");
-            if (cf.verified && cf.id == 0) errors.add(f->path, ln, at + ".verified: an unresolved alias is never verified");
+            if (cf.verified && cf.id == 0 && !has_when) {
+              errors.add(f->path, ln, at + ".verified: an unresolved alias is never verified");
+            }
             k.catalogue_.flags.push_back(std::move(cf));
           }
           // The flags a step is made of, and the steps that prove an earlier one, once every row has its place.
