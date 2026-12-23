@@ -27,18 +27,29 @@ struct PieceTally {
   std::optional<Fault> fault;       // the first
 };
 
-// What a tile's samples are made of, at level 0: 65 by 65 of them, the edges shared with the tiles beside it.
-struct TileGround {
-  std::uint16_t squares = 0, afar = 0, none = 0;  // the squares' own ground, the far view's, and neither
-};
+// Whose ground a sample shows: nobody's, the 1 km squares' own, the far view's, or that of a map put on the sheet.
+enum class GroundOf : std::uint8_t { None, Squares, Afar, Maps };
 
 struct Land {
   SheetHeights heights;
-  PieceTally squares, afar;  // the 1 km squares' own pieces, and the far view's
-  std::uint64_t from_squares = 0, from_afar = 0;  // samples with ground, at level 0
-  std::vector<TileGround> tiles;              // of every tile of the sheet, row by row from the north
-  bool cut_short = false;                     // more triangles than a sheet of the game has: some were left out
+  PieceTally squares, afar;     // the 1 km squares' own pieces, and the far view's
+  std::vector<GroundOf> of;     // of every sample of level 0
+  SheetHeights::Slabs slabs;    // taken away
+  bool cut_short = false;       // more triangles than a sheet of the game has: some were left out
 };
+
+// What a tile's samples are made of, at level 0: 65 by 65 of them, the edges shared with the tiles beside it.
+struct TileGround {
+  std::uint16_t squares = 0, afar = 0, maps = 0, none = 0;
+};
+struct GroundTally {
+  std::uint64_t squares = 0, afar = 0, maps = 0;  // samples with ground, at level 0
+  std::vector<TileGround> tiles;                  // of every tile of the sheet, row by row from the north
+};
+[[nodiscard]] GroundTally count_ground(const Land& land);
+
+// A sheet with no ground on it yet: the underground's, which has none but its maps'. None for a sheet there is not.
+[[nodiscard]] std::optional<Land> bare_land(std::uint32_t sheet);
 
 // About a hundred files are opened and some three thousand models, a few hundred MiB unpacked, one at a time: work for
 // a thread of its own. `stop` is asked before every model.

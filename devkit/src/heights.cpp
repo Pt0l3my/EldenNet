@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 #include "raster.hpp"
 
@@ -9,6 +10,14 @@ namespace en::dk {
 namespace {
 
 constexpr double kBeside = 0.05 / kHeightStep;  // 5 cm, in samples
+constexpr double kWest = 27.5 * 256, kNorth = 64.5 * 256;
+
+constexpr std::size_t kTileSamples = std::size_t{kHeightSamples - 1} * (kHeightSamples - 1);
+constexpr std::size_t kLeastSlab = kTileSamples / 2, kLargeSlab = 8 * kTileSamples;
+constexpr int kLevel = 1, kMeets = 29;  // decimetres: what counts as level, and the step that WHY§94 has
+
+// Whether a sample lies on an edge between two tiles, or beside one.
+constexpr bool on_edge(std::size_t place) noexcept { return (place + 1) % (kHeightSamples - 1) <= 2; }
 
 std::int16_t decimetres(double metres) noexcept {
   return static_cast<std::int16_t>(std::lround(std::clamp(metres * 10, -32766.0, 32767.0)));
@@ -17,8 +26,8 @@ std::int16_t decimetres(double metres) noexcept {
 }  // namespace
 
 std::optional<SheetPlace> sheet_place(std::uint32_t sheet) noexcept {
-  if (sheet == 0 || sheet == 1) return SheetPlace{60, 7'041, 16'688};
-  if (sheet == 10) return SheetPlace{61, 7'120, 16'684};
+  if (sheet == 0 || sheet == 1) return SheetPlace{60, kWest, kNorth};
+  if (sheet == 10) return SheetPlace{61, kWest, kNorth};
   return std::nullopt;
 }
 
@@ -55,6 +64,47 @@ void SheetHeights::fill_from(const SheetHeights& other) noexcept {
   for (std::size_t i = 0; i < samples_.size(); ++i) {
     if (samples_[i] == kNoGround) samples_[i] = other.samples_[i];
   }
+}
+
+SheetHeights::Slabs SheetHeights::drop_slabs() {
+  Slabs out;
+  std::vector<bool> seen(samples_.size());
+  std::vector<std::uint32_t> piece, dropped;
+  for (std::size_t start = 0; start < samples_.size(); ++start) {
+    if (seen[start] || samples_[start] == kNoGround) continue;
+    const int level = samples_[start];
+    std::size_t border = 0, touched = 0, cut = 0;
+    piece.assign(1, static_cast<std::uint32_t>(start));
+    seen[start] = true;
+    // One neighbour: whether the sheet has it, where it is, and whether the border to it would be a tile's edge.
+    const auto look = [&](bool there, std::size_t at, bool edge) {
+      const bool ground = there && samples_[at] != kNoGround;
+      const int off = ground ? std::abs(samples_[at] - level) : 0;
+      if (ground && off <= kLevel) {
+        if (!seen[at]) piece.push_back(static_cast<std::uint32_t>(at));
+        seen[at] = true;
+        return;
+      }
+      ++border;
+      touched += ground ? 1 : 0;
+      cut += edge && (!ground || off > kMeets) ? 1 : 0;
+    };
+    for (std::size_t i = 0; i < piece.size(); ++i) {
+      const std::size_t at = piece[i], column = at % kSide, row = at / kSide;
+      look(column > 0, at - 1, on_edge(column));
+      look(column + 1 < kSide, at + 1, on_edge(column));
+      look(row > 0, at - kSide, on_edge(row));
+      look(row + 1 < kSide, at + kSide, on_edge(row));
+    }
+    const bool slab = touched == 0 || (piece.size() < kLargeSlab && 2 * cut > border);
+    if (piece.size() < kLeastSlab || !slab) continue;
+    ++out.pieces;
+    out.samples += piece.size();
+    dropped.insert(dropped.end(), piece.begin(), piece.end());
+  }
+  // Only now, so that no piece is judged by what became of its neighbour.
+  for (const std::uint32_t at : dropped) samples_[at] = kNoGround;
+  return out;
 }
 
 std::size_t SheetHeights::ground() const noexcept {

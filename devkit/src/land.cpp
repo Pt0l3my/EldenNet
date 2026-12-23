@@ -26,37 +26,69 @@ Squares squares(double from, double to) noexcept {
   return {number(from - kReach), number(to + kReach)};
 }
 
-// Calls `count` with the tile of every sample that has ground, once for each tile that it belongs to.
-template <class Count>
-void each_sample(Land& land, const Count& count) {
+}  // namespace
+
+std::optional<Land> bare_land(std::uint32_t sheet) {
+  const auto place = sheet_place(sheet);
+  if (!place) return std::nullopt;
+  constexpr std::size_t kAll = std::size_t{SheetHeights::kSide} * SheetHeights::kSide;
+  return Land{SheetHeights(*place), {}, {}, std::vector<GroundOf>(kAll, GroundOf::None), {}, false};
+}
+
+GroundTally count_ground(const Land& land) {
   constexpr std::uint32_t kSteps = kHeightSamples - 1;
-  std::size_t tile = 0;
+  GroundTally out;
+  for (const GroundOf of : land.of) {
+    out.squares += of == GroundOf::Squares ? 1 : 0;
+    out.afar += of == GroundOf::Afar ? 1 : 0;
+    out.maps += of == GroundOf::Maps ? 1 : 0;
+  }
+  out.tiles.reserve(std::size_t{kHeightTiles} * kHeightTiles);
   for (std::uint32_t row = 0; row < kHeightTiles; ++row) {
-    for (std::uint32_t column = 0; column < kHeightTiles; ++column, ++tile) {
+    for (std::uint32_t column = 0; column < kHeightTiles; ++column) {
+      TileGround& t = out.tiles.emplace_back();
       for (std::uint32_t y = 0; y <= kSteps; ++y) {
-        for (std::uint32_t x = 0; x <= kSteps; ++x) {
-          if (land.heights.at(column * kSteps + x, row * kSteps + y) != kNoGround) count(land.tiles[tile]);
+        const std::size_t first = std::size_t{row * kSteps + y} * SheetHeights::kSide + std::size_t{column} * kSteps;
+        for (std::size_t at = first; at <= first + kSteps; ++at) {
+          switch (land.of[at]) {
+            case GroundOf::None: ++t.none; break;
+            case GroundOf::Squares: ++t.squares; break;
+            case GroundOf::Afar: ++t.afar; break;
+            case GroundOf::Maps: ++t.maps; break;
+          }
         }
       }
     }
   }
+  return out;
 }
 
-}  // namespace
-
 proto::Expected<Land, Fault> read_land(const GameFiles& files, std::uint32_t sheet, const StopToken& stop) {
-  const auto place = sheet_place(sheet);
-  if (!place || sheet == 1) return proto::Unexpected{Fault{FaultKind::Unsupported, 0, sheet, 0}};
+  auto bare = bare_land(sheet);
+  if (!bare || sheet == 1) return proto::Unexpected{Fault{FaultKind::Unsupported, 0, sheet, 0}};
+  Land out = std::move(*bare);
+  const SheetPlace place = out.heights.place();
   constexpr double kFrame = (SheetHeights::kSide - 1) * kHeightStep;
-  const Squares columns = squares(place->west, place->west + kFrame);
-  const Squares rows = squares(place->north - kFrame, place->north);
+  const Squares columns = squares(place.west, place.west + kFrame);
+  const Squares rows = squares(place.north - kFrame, place.north);
   const auto stopped = [] { return proto::Unexpected{Fault{FaultKind::Stopped}}; };
 
-  Land out{SheetHeights(*place), {}, {}, 0, 0, std::vector<TileGround>(kHeightTiles * kHeightTiles), false};
+  const auto mark = [&out](GroundOf of) {  // the samples with ground that nobody's was yet
+    std::size_t at = 0;
+    for (std::uint32_t row = 0; row < SheetHeights::kSide; ++row) {
+      for (std::uint32_t column = 0; column < SheetHeights::kSide; ++column, ++at) {
+        if (out.heights.at(column, row) == kNoGround) {
+          out.of[at] = GroundOf::None;
+        } else if (out.of[at] == GroundOf::None) {
+          out.of[at] = of;
+        }
+      }
+    }
+  };
   for (std::uint8_t column = columns.first; column <= columns.last; ++column) {
     for (std::uint8_t row = rows.first; row <= rows.last; ++row) {
       if (stop.stop()) return stopped();
-      const MapId map{place->area, column, row, kLarge};
+      const MapId map{place.area, column, row, kLarge};
       const auto placement = pieces::placement(files, map, out.squares);
       if (!placement) continue;
       const bool whole = pieces::each(
@@ -79,14 +111,13 @@ proto::Expected<Land, Fault> read_land(const GameFiles& files, std::uint32_t she
     }
   }
   if (out.squares.maps == 0) return proto::Unexpected{out.squares.fault.value_or(Fault{FaultKind::NotFound})};
-  out.from_squares = out.heights.ground();
-  each_sample(out, [](TileGround& t) { ++t.squares; });
+  mark(GroundOf::Squares);
 
   // One piece for each large square, centred on it: 90, then the square's column and row (WHY§92). The pieces of the
   // other kinds are not of the land alone.
-  const MapId view{place->area, 0, 0, kFar};
+  const MapId view{place.area, 0, 0, kFar};
   if (const auto placement = pieces::placement(files, view, out.afar)) {
-    SheetHeights behind(*place);
+    SheetHeights behind(place);
     const bool whole = pieces::each(
         files, view, *placement, stop, out.afar,
         [&](std::string_view name) {
@@ -103,11 +134,8 @@ proto::Expected<Land, Fault> read_land(const GameFiles& files, std::uint32_t she
     if (!whole) return stopped();
     out.heights.fill_from(behind);
   }
-  each_sample(out, [](TileGround& t) { ++t.afar; });  // those with ground from either
-  out.from_afar = out.heights.ground() - out.from_squares;
-  constexpr std::uint32_t kAll = kHeightSamples * kHeightSamples;
-  for (TileGround& t : out.tiles) t.afar = static_cast<std::uint16_t>(t.afar - t.squares);
-  for (TileGround& t : out.tiles) t.none = static_cast<std::uint16_t>(kAll - t.squares - t.afar);
+  out.slabs = out.heights.drop_slabs();
+  mark(GroundOf::Afar);
   return out;
 }
 

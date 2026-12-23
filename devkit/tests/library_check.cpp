@@ -4,7 +4,7 @@
 //   library_check <library> <executable> places <map> <types> [stop after so many]
 //   library_check <library> <executable> masks 0 0 [stop after so many]
 //   library_check <library> <executable> tile <sheet, level, column and row, as 1 02 03 04 05> <pieces> [shrink] [what]
-//   library_check <library> <executable> heights <sheet> <level>
+//   library_check <library> <executable> heights <sheet> <level> <a map to put on it, or 0>
 //   library_check <library> <executable> cave <map> <room for so many cells>
 #include <cstdint>
 #include <cstdio>
@@ -148,13 +148,17 @@ int main(int argc, char** argv) {
     if (std::string_view(argv[3]) == "heights") {
       const auto sheet = static_cast<std::uint32_t>(std::atoi(argv[4])), level = static_cast<std::uint32_t>(std::atoi(argv[5]));
       en_dk_land n{};
-      const std::int32_t size = heights(game, sheet, level, nullptr, 0, nullptr, &n);
+      const std::int32_t size = heights(game, sheet, level, nullptr, 0, nullptr, 0, nullptr, nullptr, &n);
       std::vector<std::int16_t> samples(n.bytes / sizeof(std::int16_t));
       std::vector<en_dk_tile_ground> tiles(std::size_t{EN_DK_HEIGHT_TILES} * EN_DK_HEIGHT_TILES);
-      const std::int32_t answer = heights(game, sheet, level, samples.data(), n.bytes, tiles.data(), &n);
-      std::printf("heights %d then %d side %u bytes %u from %u %u cut %u squares %u %u %u afar %u %u %u\n", size, answer,
-                  n.side, n.bytes, n.from_squares, n.from_afar, n.cut_short, n.squares.maps, n.squares.pieces,
-                  n.squares.left_out, n.afar.maps, n.afar.pieces, n.afar.left_out);
+      const std::uint32_t map = argc > 6 ? static_cast<std::uint32_t>(std::strtoul(argv[6], nullptr, 10)) : 0u;
+      const en_dk_put put{7'040 + 400, 0, 16'512 - 800, map, 0};
+      en_dk_cave floor{};
+      const std::int32_t answer = heights(game, sheet, level, &put, map != 0 ? 1 : 0, samples.data(), n.bytes,
+                                          tiles.data(), &floor, &n);
+      std::printf("heights %d then %d side %u bytes %u from %u %u %u cut %u squares %u %u %u afar %u %u %u floor %u\n", size,
+                  answer, n.side, n.bytes, n.from_squares, n.from_afar, n.from_maps, n.cut_short, n.squares.maps,
+                  n.squares.pieces, n.squares.left_out, n.afar.maps, n.afar.pieces, n.afar.left_out, floor.cells);
       continue;
     }
     if (std::string_view(argv[3]) == "cave") {

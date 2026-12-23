@@ -16,7 +16,7 @@ constexpr float kStep = 2.9f;          // metres that a step from one cell to th
 constexpr float kStands = 2;           // metres between a seed and the surface it stands on
 constexpr float kSame = 0.05f;         // two surfaces of one cell as near as this are one
 constexpr double kBeside = 0.05 / kCaveCell;
-constexpr float kWidest = 4'096;       // metres of a piece that is no backdrop: the halls are 2 km across at most
+constexpr float kWidest = 2'048;       // metres of a piece that is no backdrop: whole maps are a kilometre across
 
 // A layer's cell: the way its corners go, its row and its column, each counted from 8 km before the map's origin.
 constexpr std::uint32_t kBits = 13, kMask = (1u << kBits) - 1, kRow = 1u << kBits;
@@ -215,10 +215,13 @@ proto::Expected<Cave, Fault> read_cave(const GameFiles& files, MapId map, std::s
         return !afar;
       },
       [&](const Placement::Model&, const Model& model, std::span<const Placement::Part* const> parts) {
-        if (!(width(model) <= kWidest)) {
+        const float wide = width(model);
+        if (!(wide <= kWidest)) {
+          out.narrowest_backdrop = out.backdrops == 0 ? wide : std::min(out.narrowest_backdrop, wide);
           ++out.backdrops;
           return true;
         }
+        out.widest = std::max(out.widest, wide);
         for (const Placement::Part* const part : parts) {
           ++out.pieces.placed;
           const auto stand = pieces::stand(*part);
@@ -250,6 +253,35 @@ void put_cave(SheetHeights& sheet, const CaveFloor& floor, double x, double y, d
       }
     }
   }
+}
+
+std::optional<std::vector<MapGround>> put_maps(const GameFiles& files, Land& land, std::span<const MapPut> puts,
+                                               const StopToken& stop) {
+  std::vector<MapGround> out;
+  SheetHeights maps(land.heights.place());
+  for (const MapPut& put : puts) {
+    MapGround& ground = out.emplace_back();
+    auto cave = read_cave(files, put.map, {}, stop);
+    if (!cave) {
+      if (cave.error().kind == FaultKind::Stopped) return std::nullopt;
+      ground.fault = cave.error();
+      continue;
+    }
+    put_cave(maps, cave->found.floor, put.x, put.y, put.z);
+    ground.cells = cave->found.floor.cells.size();
+    cave->found.floor = {};
+    ground.cave = std::move(*cave);
+  }
+  std::size_t at = 0;
+  for (std::uint32_t row = 0; row < SheetHeights::kSide; ++row) {
+    for (std::uint32_t column = 0; column < SheetHeights::kSide; ++column, ++at) {
+      const std::int16_t height = maps.at(column, row);
+      if (height <= land.heights.at(column, row)) continue;  // no ground is the lowest of all
+      land.heights.raise(column, row, height / 10.0);
+      land.of[at] = GroundOf::Maps;
+    }
+  }
+  return out;
 }
 
 }  // namespace en::dk

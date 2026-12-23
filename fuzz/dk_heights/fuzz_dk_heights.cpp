@@ -70,6 +70,8 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
   SheetHeights sheet({60, 0, 0}, 100'000);
   (void)sheet.raise(model, stand);
   put_cave(sheet, floor, static_cast<double>(in.number()), 0, 0);
+  const std::size_t ground = sheet.ground();
+  if ((what & 1) != 0 && ground - sheet.drop_slabs().samples != sheet.ground()) std::abort();
   const std::uint32_t level = what >> 1 & 3;
   const auto tile = sheet.tile(level, 0, 0), beside = sheet.tile(level, 1, 0);
   if (tile.has_value() != (level < kHeightLevels) || beside.has_value() != tile.has_value()) std::abort();

@@ -23,8 +23,9 @@ inline constexpr std::int16_t kNoGround = -32767;    // GraceUI's word for a sam
 // Whole decimetres, row by row from the north, each from west to east.
 using HeightTile = std::array<std::int16_t, std::size_t{kHeightSamples} * kHeightSamples>;
 
-// Where the frame of a sheet lies in its open world: its west edge and its north edge, in metres (WHY§78). The sheet of
-// the underground shares the base map's.
+// Where the frame of a sheet lies in its open world: its west edge and its north edge, in metres. All three sheets share
+// one, and it lies on the edges of the world's own tiles of 256 m, which are centred on their numbers: the sheet's tile
+// in the north-west is the world's 28 by 64 (y1.43). The underground's ground is first carried onto the base map's world.
 struct SheetPlace {
   std::uint8_t area = 0;
   double west = 0, north = 0;
@@ -56,6 +57,17 @@ class SheetHeights {
   void raise(std::uint32_t column, std::uint32_t row, double metres) noexcept;
   // Takes the other's sample wherever this one has none.
   void fill_from(const SheetHeights& other) noexcept;
+
+  // The game lays its sea out square by square, also where nobody ever sees it: far below a mountain, or behind a tree
+  // that is painted on the map. In a relief such a square is a pit or a slab with straight sides. This takes away each
+  // level piece of half a tile or more that no ground touches, and of those under eight tiles each that is cut off along
+  // the tiles' own edges for more than half of its border, with no ground beyond that is within a step of it. A lake has
+  // the shores it has, and stays.
+  struct Slabs {
+    std::uint32_t pieces = 0;
+    std::uint64_t samples = 0;
+  };
+  Slabs drop_slabs();
 
   [[nodiscard]] const SheetPlace& place() const noexcept { return place_; }
   [[nodiscard]] std::int16_t at(std::uint32_t column, std::uint32_t row) const noexcept {

@@ -200,7 +200,7 @@ TEST_CASE("caves: a floor is put on its sheet where the caller says the map lies
   const CaveLayers::Found f = found(s.m, {{3, 5, 3}});
   SheetHeights sheet(*sheet_place(1));
   // The map's origin on the sample 100 across and 200 down.
-  put_cave(sheet, f.floor, 7'041 + 400, -20, 16'688 - 800);
+  put_cave(sheet, f.floor, 7'040 + 400, -20, 16'512 - 800);
   CHECK(sheet.at(100, 200) == -150);
   CHECK(sheet.at(105, 195) == -150);
   CHECK(sheet.at(109, 191) == -150);
@@ -213,7 +213,7 @@ TEST_CASE("caves: a floor is put on its sheet where the caller says the map lies
   CHECK(sheet.ground() == 21 * 11);
   // Off the sheet, and one without a floor.
   put_cave(sheet, f.floor, 0, 0, 0);
-  put_cave(sheet, CaveFloor{}, 7'041 + 400, 0, 16'688 - 800);
+  put_cave(sheet, CaveFloor{}, 7'040 + 400, 0, 16'512 - 800);
   put_cave(sheet, f.floor, static_cast<double>(kNan), 0, 0);
   CHECK(sheet.ground() == 21 * 11);
 }
@@ -244,7 +244,7 @@ Game cave_game() {
   g.put(placement_path(kCave), invented::placement(s));
   g.put_piece(kCave, "m000100", spec(Shape{}.add(0, 0, 20, 20, 1, 1).add(0, 0, 20, 20, 30, 30).add(60, 0, 80, 20, 3, 3)));
   g.put_piece(kCave, "m900000", spec(Shape{}.add(0, 0, 400, 400, 2, 2)));
-  g.put_piece(kCave, "m000200", spec(Shape{}.add(-3'000, -3'000, 3'000, 3'000, 2, 2)));
+  g.put_piece(kCave, "m000200", spec(Shape{}.add(-1'100, -1'100, 1'100, 1'100, 2, 2)));
   g.put_piece(kCave, "m000300", spec(Shape{}.add(0, 0, 400, 400, 2, 2)));
   return g;
 }
@@ -263,6 +263,8 @@ TEST_CASE("caves: a map read whole, its characters and the caller's places for s
   CHECK(at(cave->found.floor, 105, 5) == 1);
   CHECK(at(cave->found.floor, 165, 5) == CaveFloor::kNone);
   CHECK(cave->backdrops == 1);
+  CHECK(cave->widest == 400);  // turned as it is, it was read
+  CHECK(cave->narrowest_backdrop == 2'200);
   CHECK(cave->coarse == 1);
   CHECK(cave->pieces.pieces == 3);
   CHECK(cave->pieces.pieces_refused == 1);
@@ -282,4 +284,56 @@ TEST_CASE("caves: a map read whole, its characters and the caller's places for s
   CHECK(read_cave(files, kCave, {}, stop).error().kind == FaultKind::Stopped);
   Game other = cave_game();
   CHECK(read_cave(other.open(false), kCave, {}).error().kind == FaultKind::NoOodle);
+}
+
+TEST_CASE("caves: maps put on a sheet show where they are the highest") {
+  Game g = cave_game();
+  const GameFiles files = g.open();
+  // The cave's floor is 20 m square, 100 m east of its origin and 1 m up.
+  const std::vector<MapPut> puts{{kCave, 7'040 + 400 - 100, 50, 16'512 - 800},
+                                 {{12, 4, 0, 0}, 7'040, 0, 16'000},  // there is none
+                                 {kCave, 7'040 + 408 - 100, 60, 16'512 - 800}};
+  Land under = *bare_land(1);
+  const auto maps = put_maps(files, under, puts);
+  REQUIRE(maps);
+  REQUIRE(maps->size() == 3);
+  CHECK((*maps)[0].cells == 100);
+  CHECK((*maps)[0].cave.found.standing == 2);
+  CHECK((*maps)[0].cave.found.floor.cells.empty());
+  CHECK_FALSE((*maps)[0].fault);
+  REQUIRE((*maps)[1].fault);
+  CHECK((*maps)[1].fault->kind == FaultKind::NotFound);
+  CHECK((*maps)[1].cells == 0);
+  CHECK((*maps)[2].cells == 100);
+  CHECK(under.heights.at(100, 200) == 510);
+  CHECK(under.heights.at(101, 197) == 510);
+  CHECK(under.heights.at(103, 197) == 610);  // the later one is higher
+  CHECK(under.heights.at(107, 195) == 610);
+  CHECK(under.heights.at(108, 195) == kNoGround);
+  const GroundTally ground = count_ground(under);
+  CHECK(ground.maps == under.heights.ground());
+  CHECK(ground.maps == 8 * 6);
+  CHECK(ground.squares + ground.afar == 0);
+
+  // On land that is higher in part.
+  Land land = *bare_land(0);
+  for (std::uint32_t row = 190; row <= 210; ++row) {
+    for (std::uint32_t column = 90; column < 103; ++column) {
+      land.heights.raise(column, row, column < 101 ? 80 : -8);
+      land.of[row * SheetHeights::kSide + column] = GroundOf::Squares;
+    }
+  }
+  REQUIRE(put_maps(files, land, std::span(puts).first(1)));
+  CHECK(land.heights.at(100, 197) == 800);
+  CHECK(land.heights.at(101, 197) == 510);
+  CHECK(land.heights.at(101, 190) == -80);
+  CHECK(land.heights.at(104, 197) == 510);
+  const GroundTally both = count_ground(land);
+  CHECK(both.maps == 5 * 6);
+  CHECK(both.squares == 13 * 21 - 2 * 6);
+
+  const StopToken stop([](const void*) noexcept { return true; }, nullptr);
+  CHECK_FALSE(put_maps(files, land, puts, stop));
+  CHECK(land.heights.at(104, 197) == 510);
+  CHECK_FALSE(bare_land(2));
 }

@@ -112,12 +112,18 @@ class Pieces(ctypes.Structure):
 
 
 class Land(ctypes.Structure):
-    _fields_ = [(n, ctypes.c_uint32) for n in ("side", "bytes", "from_squares", "from_afar", "cut_short")] + [
-        ("squares", Pieces), ("afar", Pieces)]
+    _fields_ = [(n, ctypes.c_uint32) for n in ("side", "bytes", "from_squares", "from_afar", "from_maps", "slabs",
+                                                   "slab_samples", "cut_short", "area")] + [
+        ("west", ctypes.c_int32), ("north", ctypes.c_int32), ("squares", Pieces), ("afar", Pieces)]
+
+
+class Put(ctypes.Structure):
+    _fields_ = [("x", ctypes.c_double), ("y", ctypes.c_double), ("z", ctypes.c_double), ("map", ctypes.c_uint32),
+                ("unused", ctypes.c_uint32)]
 
 
 class TileGround(ctypes.Structure):
-    _fields_ = [(n, ctypes.c_uint32) for n in ("squares", "afar", "none")]
+    _fields_ = [(n, ctypes.c_uint32) for n in ("squares", "afar", "maps", "none")]
 
 
 class Cell(ctypes.Structure):
@@ -127,7 +133,7 @@ class Cell(ctypes.Structure):
 class Cave(ctypes.Structure):
     _fields_ = [(n, ctypes.c_uint32) for n in (
         "cells", "seeds", "standing", "on_top", "other_way", "against_the_clock", "layers", "reached", "backdrops",
-        "coarse", "cut_short")] + [("pieces", Pieces)]
+        "coarse", "widest", "narrowest_backdrop", "cut_short")] + [("pieces", Pieces)]
 
     def numbers(self):
         return tuple(int(getattr(self, n)) for n, _ in self._fields_[:-1])
@@ -212,8 +218,9 @@ def load(path):
     lib.en_dk_masks.argtypes = [ctypes.c_void_p, TAKE_MASK, ctypes.c_void_p, ctypes.POINTER(MaskCount)]
     lib.en_dk_tile.argtypes = [ctypes.c_void_p, *[ctypes.c_uint32] * 7, ctypes.c_void_p, ctypes.c_uint32,
                                ctypes.POINTER(Picture)]
-    lib.en_dk_heights.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32,
-                                  ctypes.POINTER(TileGround), ctypes.POINTER(Land)]
+    lib.en_dk_heights.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.POINTER(Put),
+                                  ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(TileGround),
+                                  ctypes.POINTER(Cave), ctypes.POINTER(Land)]
     lib.en_dk_cave_floor.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(Cell), ctypes.c_uint32,
                                      ctypes.POINTER(Cave)]
     return lib
@@ -239,7 +246,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 5 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 6 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -370,16 +377,19 @@ def from_python(library, exe, wants, placed, masked, check):
 
 
 # The invented land: a square of the base map with two tiles of ground at 10 m and 12.5 m, one of them turned as well,
-# and the far view's piece under it all at 2 m. The invented cave: a floor at 1 m, one at 3 m a step from it, rock over
-# both at 20 m, and one apart.
+# and the far view's piece round it all at 10.5 m; and the square after next, with a tile of sea that touches nothing.
+# The invented cave: a floor at 1 m, one at 3 m a step from it, rock over both at 20 m, and one apart.
 LAND = {"/map/mapstudio/m60_10_09_02.msb.dcx": placement(
             [(0, "m04403600"), (0, "m14413600"), (0, "m24423600")],
             [(0, 0, 0, None, (-384, 10, -384), (0, 0, 0)), (0, 1, 0, None, (-128, 12.5, -384), (0, 0, 0)),
              (0, 1, 0, None, (128, 12.5, -384), (0, 30, 0)), (0, 2, 0, None, (128, 0, -384), (0, 0, 0))]),
         "/map/m60/m60_10_09_02/m60_10_09_02_04403600.mapbnd.dcx": level((-128, -128), (128, 128), 0),
         "/map/m60/m60_10_09_02/m60_10_09_02_14413600.mapbnd.dcx": level((-128, -128), (128, 128), 0),
+        "/map/mapstudio/m60_12_09_02.msb.dcx": placement([(0, "m14493700")],
+                                                         [(0, 0, 0, None, (-128, -30, -128), (0, 0, 0))]),
+        "/map/m60/m60_12_09_02/m60_12_09_02_14493700.mapbnd.dcx": level((-128, -128), (128, 128), 0),
         "/map/mapstudio/m60_00_00_99.msb.dcx": placement([(0, "m901009")], [(0, 0, 0, None, (0, 0, 0), (0, 0, 0))]),
-        "/map/m60/m60_00_00_99/m60_00_00_99_901009.mapbnd.dcx": level((-512, -512), (512, 512), 2)}
+        "/map/m60/m60_00_00_99/m60_00_00_99_901009.mapbnd.dcx": level((-512, -512), (512, 512), 10.5)}
 CAVE = 12_010_000
 CAVE_FILES = {"/map/mapstudio/m12_01_00_00.msb.dcx": placement(
                   [(0, "m000100"), (0, "m000200"), (0, "m000300"), (0, "m900000"), "c0000"],
@@ -394,42 +404,65 @@ CAVE_FILES = {"/map/mapstudio/m12_01_00_00.msb.dcx": placement(
 
 def ground(lib, game, check):
     """The two calls about heights, over LAND and CAVE_FILES."""
-    def heights(sheet, level_, room=None):
+    def heights(sheet, level_, room=None, puts=()):
         land, tiles = Land(), (TileGround * (41 * 41))()
-        size = lib.en_dk_heights(game, sheet, level_, None, 0, None, ctypes.byref(land))
+        put, floors = (Put * max(1, len(puts)))(*(Put(*p, 7) for p in puts)), (Cave * max(1, len(puts)))()
+        size = lib.en_dk_heights(game, sheet, level_, put, len(puts), None, 0, None, None, ctypes.byref(land))
         room = land.bytes if room is None else room
         out = ctypes.create_string_buffer(b"\xAA" * (room + 4), room + 4)
-        got = lib.en_dk_heights(game, sheet, level_, out, room, tiles, ctypes.byref(land))
+        got = lib.en_dk_heights(game, sheet, level_, put, len(puts), out, room, tiles, floors, ctypes.byref(land))
         check("keeps to its room for heights", out.raw[room:] == b"\xAA" * 4)
-        return size, got, land, tiles, out.raw[:room]
+        return size, got, land, tiles, out.raw[:room], floors
+
+    def at(level_, out, x, z):                       # the sample nearest to a world position
+        step = 4 << level_
+        place = round((16_512 - z) / step) * (2624 // (1 << level_) + 1) + round((x - 7_040) / step)
+        return struct.unpack_from("<h", out, place * 2)[0]
 
     for level_, side in ((0, 2625), (1, 1313), (2, 657)):
-        size, got, land, tiles, out = heights(0, level_)
+        size, got, land, tiles, out, _ = heights(0, level_)
         check("heights %d: %d %d" % (level_, size, got), (size, got) == (TOO_LARGE, OK))
-        check("their size", (land.side, land.bytes) == (side, side * side * 2))
-
-        def at(x, z):                                # the sample nearest to a world position
-            step = 4 << level_
-            place = round((16_688 - z) / step) * side + round((x - 7_041) / step)
-            return struct.unpack_from("<h", out, place * 2)[0]
-
+        check("their size and place", (land.side, land.bytes, land.area, land.west, land.north) ==
+              (side, side * side * 2, 60, 7_040, 16_512))
         x, z = 40 * 256, 36 * 256                    # the middle of the tile 40 by 36
-        found = [at(x, z), at(x + 256, z), at(x + 256 - 60, z + 60), at(x + 512, z), at(x, z + 300), at(x - 300, z)]
-        check("the land's heights at level %d: %s" % (level_, found), found == [100, 125, 125, 20, 20, -32767])
+        found = [at(level_, out, *p) for p in ((x, z), (x + 256, z), (x + 256 - 60, z + 60), (x + 512, z), (x, z + 300),
+                                               (x - 300, z), (49 * 256, 37 * 256))]
+        check("the land's heights at level %d: %s" % (level_, found), found == [100, 125, 125, 105, 105, -32767, -32767])
         check("what the land is made of: %s %s" % (land.squares.numbers(), land.afar.numbers()),
-              land.squares.numbers() == (1, 0, 2, 1, 0, 3, 1, NOT_FOUND) and
+              land.squares.numbers() == (2, 0, 3, 1, 0, 4, 1, NOT_FOUND) and
               land.afar.numbers() == (1, 0, 1, 0, 0, 1, 0, OK) and land.cut_short == 0)
         check("its samples: %d %d" % (land.from_squares, land.from_afar),
-              land.from_squares == 128 * 65 and land.from_afar == 256 * 257 - 128 * 65)  # both edges lie on a row
-        check("by tile", all(t.squares + t.afar + t.none == 65 * 65 for t in tiles) and
+              land.from_squares == 129 * 65 and land.from_afar == 257 * 257 - 129 * 65 and land.from_maps == 0)
+        check("the sea nobody sees: %d %d" % (land.slabs, land.slab_samples),
+              (land.slabs, land.slab_samples) == (1, 65 * 65))
+        check("by tile", all(t.squares + t.afar + t.maps + t.none == 65 * 65 for t in tiles) and
               sum(t.squares for t in tiles) >= land.from_squares and sum(t.afar for t in tiles) >= land.from_afar)
-    size, got, land, tiles, out = heights(0, 2, 100)
+    # The cave put on both sheets, 400 m east and 800 m south of their corner: 40 m by 20 m of it.
+    put = (7_040 + 400, 10, 16_512 - 800, CAVE)
+    for sheet, puts, maps in ((1, [put], 11 * 6), (0, [(*put[:3], CAVE + 1), put], 11 * 6)):
+        size, got, land, tiles, out, floors = heights(sheet, 0, None, puts)
+        found = [at(0, out, 7_440 + x, 15_712 + z) for x, z in ((8, 8), (32, 8), (0, 0), (40, 20), (44, 8), (8, 24))]
+        check("a cave on sheet %d: %d %s" % (sheet, got, found), (size, got) == (TOO_LARGE, OK) and
+              found == [110, 130, 110, 130, -32767, -32767])
+        check("its ground: %d %d" % (land.from_maps, sum(t.maps for t in tiles)),
+              land.from_maps == maps and sum(t.maps for t in tiles) >= maps and land.area == 60)
+        floor = floors[len(puts) - 1]
+        check("what came of it: %s" % (floor.numbers(),),
+              (floor.cells, floor.standing, floor.pieces.why) == (200, 1, OK) and floor.pieces.maps == 1)
+        if sheet == 0:
+            check("one that isn't there", floors[0].numbers() == (0,) * 13 and floors[0].pieces.why == NOT_FOUND)
+            check("with the land as it was", land.from_squares == 129 * 65)
+    size, got, land, tiles, out, _ = heights(0, 2, 100)
     check("too little room for heights", got == TOO_LARGE and out == b"\xAA" * 100 and land.side == 657)
     for sheet, level_, want in ((10, 2, NOT_FOUND), (1, 2, UNSUPPORTED), (100, 2, WRONG_CALL), (0, 3, WRONG_CALL)):
-        size, got, land, tiles, out = heights(sheet, level_)
+        size, got, land, tiles, out, _ = heights(sheet, level_)
         check("no heights %d %d: %d" % (sheet, level_, got), got == want)
-    check("heights for nobody", lib.en_dk_heights(None, 0, 2, None, 0, None, None) == WRONG_CALL)
-    check("no samples to write to", lib.en_dk_heights(game, 0, 2, None, 100, None, None) == WRONG_CALL)
+    check("heights for nobody", lib.en_dk_heights(None, 0, 2, None, 0, None, 0, None, None, None) == WRONG_CALL)
+    check("no samples to write to", lib.en_dk_heights(game, 0, 2, None, 0, None, 100, None, None, None) == WRONG_CALL)
+    check("no maps to put", lib.en_dk_heights(game, 1, 2, None, 1, None, 0, None, None, None) == WRONG_CALL)
+    for puts in ([put] * 65, [(float("nan"), 0, 0, CAVE)], [(0, 0, 1e6, CAVE)], [(0, 0, 0, 100_000_000)]):
+        size, got, land, tiles, out, _ = heights(1, 2, None, puts)
+        check("no such maps %s: %d" % (puts[0], got), (size, got) == (WRONG_CALL, WRONG_CALL))
 
     def floor(map_, room=1000):
         cells, cave = (Cell * (room + 1))(), Cave()
@@ -440,7 +473,7 @@ def ground(lib, game, check):
 
     got, cave, cells = floor(CAVE)
     check("a cave: %d %s %s" % (got, cave.numbers(), cave.pieces.numbers()),
-          got == OK and cave.numbers() == (200, 2, 1, 1, 0, 1, 500, 200, 0, 1, 0) and
+          got == OK and cave.numbers() == (200, 2, 1, 1, 0, 1, 500, 200, 0, 1, 40, 0, 0) and
           cave.pieces.numbers() == (1, 0, 3, 0, 0, 4, 0, OK))
     check("its floor", cells == [(r, c, 1.0 if c < 10 else 3.0) for r in range(10) for c in range(20)])
     got, cave, cells = floor(CAVE, 199)
@@ -541,7 +574,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 5 label 0."))
+            check("loads", lines[0].startswith("abi 6 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want
@@ -565,7 +598,8 @@ def main():
             (("tile", 10010002, 0), "tile 6 then 0 size 8x8 bytes 256 seen 0 sum " + digest_bytes(bytes(256))),
             (("tile", 10010002, 0, 1, WHOLE),
              "tile 6 then 0 size 8x8 bytes 256 seen 64 sum " + digest_bytes(pixels_of(SECOND))),
-            (("heights", 0, 2), "heights 6 then 0 side 657 bytes 863298 from 8320 57472 cut 0 squares 1 2 1 afar 1 1 0"),
+            (("heights", 0, 2, CAVE),
+             "heights 6 then 0 side 657 bytes 863298 from 8385 57664 66 cut 0 squares 2 3 1 afar 1 1 0 floor 200"),
             (("cave", CAVE, 1000), "cave 0 cells 200 seeds 2 standing 1 on top 1 other way 0 layers 500 reached 200"),
             (("tile", 308, 5), "tile 1 then 1 size 0x0 bytes 0 seen 0 sum " + digest_bytes(b""))):
         args = [a.checker, os.path.abspath(a.library), exe, *map(str, what)]

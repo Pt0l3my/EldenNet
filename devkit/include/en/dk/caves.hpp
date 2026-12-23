@@ -73,7 +73,9 @@ class CaveLayers {
 struct Cave {
   CaveLayers::Found found;
   PieceTally pieces;            // `left_out` holds the turned ones alone
-  std::uint32_t backdrops = 0;  // pieces wider than any hall: kilometres of rock round everything
+  std::uint32_t backdrops = 0;  // pieces wider than any hall: kilometres of rock or of water round everything
+  float widest = 0;             // metres of the widest piece taken, and of the narrowest backdrop; 0 for none
+  float narrowest_backdrop = 0;
   std::uint32_t coarse = 0;     // pieces that stand for others from afar
   std::uint32_t seeds = 0;      // characters that stand somewhere, and the caller's own
   bool cut_short = false;
@@ -88,5 +90,21 @@ struct Cave {
 // Raises a sheet's samples by a cave's floor, whose map's origin stands at this place in the sheet's open world: the
 // game's own conversion says where (WHY§78). A sample takes the topmost of the four cells round it.
 void put_cave(SheetHeights& sheet, const CaveFloor& floor, double x, double y, double z);
+
+// A map outside the open world, and where the game's conversion carries its origin: a cave under the ground, or a castle
+// that stands on it, whose ground the open world's squares don't have.
+struct MapPut {
+  MapId map;
+  double x = 0, y = 0, z = 0;
+};
+struct MapGround {
+  Cave cave;                   // all but the floor's cells
+  std::uint64_t cells = 0;     // there were
+  std::optional<Fault> fault;  // why there is nothing of this map
+};
+// Puts the floors of these maps on a sheet, over the ground it has: where both have some, the higher shows. One map
+// that can't be read keeps none of the others away. None when it was stopped, with the sheet as it was.
+[[nodiscard]] std::optional<std::vector<MapGround>> put_maps(const GameFiles& files, Land& land,
+                                                             std::span<const MapPut> puts, const StopToken& stop = {});
 
 }  // namespace en::dk

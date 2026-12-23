@@ -267,6 +267,75 @@ TEST_CASE("heights: numbers without sense do no harm, and too much work is refus
 
 namespace {
 
+// Level ground from one sample to another, both of them in it.
+void level(SheetHeights& h, std::uint32_t left, std::uint32_t top, std::uint32_t right, std::uint32_t bottom,
+           double metres) {
+  for (std::uint32_t row = top; row <= bottom; ++row) {
+    for (std::uint32_t column = left; column <= right; ++column) h.raise(column, row, metres);
+  }
+}
+
+}  // namespace
+
+TEST_CASE("heights: a slab of sea that nobody sees goes, and ground stays") {
+  const SheetPlace place = *sheet_place(0);
+  const auto dropped = [&](const auto& make) {
+    SheetHeights h(place);
+    make(h);
+    const std::size_t before = h.ground();
+    const SheetHeights::Slabs slabs = h.drop_slabs();
+    CHECK(before - h.ground() == slabs.samples);
+    return slabs;
+  };
+  // A tile alone; in the sheet's corner too.
+  CHECK(dropped([](SheetHeights& h) { level(h, 128, 128, 192, 192, -80); }).samples == 65 * 65);
+  CHECK(dropped([](SheetHeights& h) { level(h, 0, 0, 64, 64, -80); }).pieces == 1);
+  CHECK(dropped([](SheetHeights& h) { level(h, 2'560, 2'560, 2'624, 2'624, -80); }).pieces == 1);
+  // Far below what stands round it, on all sides: a pit.
+  CHECK(dropped([](SheetHeights& h) {
+          level(h, 100, 100, 220, 127, 300), level(h, 100, 193, 220, 220, 300);
+          level(h, 100, 128, 127, 192, 300), level(h, 193, 128, 220, 192, 300);
+          level(h, 128, 128, 192, 192, -80);
+        }).samples == 65 * 65);
+  // A shore on one side of four, and on three.
+  const auto shore = [](SheetHeights& h) {
+    level(h, 128, 128, 192, 192, -80);
+    for (std::uint32_t i = 0; i < 30; ++i) level(h, 127 - i, 128, 127 - i, 192, -78 + 2.0 * i);
+  };
+  CHECK(dropped(shore).samples == 65 * 65);
+  CHECK(dropped([&](SheetHeights& h) {
+          shore(h);
+          for (std::uint32_t i = 0; i < 30; ++i) {
+            level(h, 193 + i, 128, 193 + i, 192, -78 + 2.0 * i);
+            level(h, 128, 193 + i, 192, 193 + i, -78 + 2.0 * i);
+          }
+        }).pieces == 0);
+  // A lake between cliffs, of any shape but the tiles'.
+  CHECK(dropped([](SheetHeights& h) {
+          level(h, 140, 140, 210, 210, -80);
+          level(h, 130, 130, 139, 220, -40), level(h, 211, 130, 220, 220, -40);
+          level(h, 140, 130, 210, 139, -40), level(h, 140, 211, 210, 220, -40);
+        }).pieces == 0);
+  // Two of them side by side, a metre apart in height: each is judged as it lies, not by what became of the other.
+  CHECK(dropped([](SheetHeights& h) {
+          level(h, 128, 128, 192, 192, -80);
+          level(h, 193, 128, 256, 192, -79);
+        }).pieces == 2);
+  // Less than half a tile is no slab.
+  CHECK(dropped([](SheetHeights& h) { level(h, 128, 128, 172, 172, 5); }).pieces == 0);
+  // A sea of eight tiles stays however steep its shore is, and goes when it has none.
+  const auto sea = [](SheetHeights& h) { level(h, 128, 128, 383, 255, -80); };
+  CHECK(dropped(sea).samples == 256 * 128);
+  CHECK(dropped([&](SheetHeights& h) { sea(h), level(h, 200, 100, 210, 127, 300); }).pieces == 0);
+  // Nothing at all, and ground that rises.
+  CHECK(dropped([](SheetHeights&) {}).pieces == 0);
+  CHECK(dropped([](SheetHeights& h) {
+          for (std::uint32_t i = 0; i < 200; ++i) level(h, 100 + i, 100, 100 + i, 300, 0.4 * i);
+        }).pieces == 0);
+}
+
+namespace {
+
 // A square of land in one mesh, as a file holds it.
 invented::ModelSpec square(float side, float height) {
   const float h = side / 2;
@@ -278,8 +347,8 @@ invented::ModelSpec square(float side, float height) {
 
 // The sample nearest to a world position on the base map's sheet.
 std::int16_t at_world(const SheetHeights& h, double x, double z) {
-  return h.at(static_cast<std::uint32_t>(std::lround((x - 7'041) / 4)),
-              static_cast<std::uint32_t>(std::lround((16'688 - z) / 4)));
+  return h.at(static_cast<std::uint32_t>(std::lround((x - 7'040) / 4)),
+              static_cast<std::uint32_t>(std::lround((16'512 - z) / 4)));
 }
 
 constexpr MapId kSquare{60, 10, 9, 2}, kBeside{60, 11, 9, 2}, kBroken{60, 12, 9, 2}, kBehind{60, 0, 0, 99};
@@ -317,9 +386,9 @@ Game land_game() {
                {.type = 0, .model = 2, .scale = {1, 1, 1}},
                {.type = 0, .model = 3, .scale = {1, 1, 1}}};
   g.put(placement_path(kBehind), invented::placement(view));
-  g.put_piece(kBehind, "m901009", square(1'024, -4));
+  g.put_piece(kBehind, "m901009", square(1'024, -1));
   g.put_piece(kBehind, "m911009", square(1'024, 200));
-  g.put_piece(kBehind, "m901109", square(1'024, -5));
+  g.put_piece(kBehind, "m901109", square(1'024, -2));
   return g;
 }
 
@@ -335,10 +404,10 @@ TEST_CASE("land: each piece lies where its square's placement file puts it, and 
   CHECK(at_world(h, kX - 120, kZ - 120) == 10);
   CHECK(at_world(h, kX, kZ) == 120);        // the smaller piece on it
   CHECK(at_world(h, kX - 256, kZ) == 220);  // and once more a tile to the west
-  CHECK(at_world(h, kX - 256, kZ + 60) == -40);  // round that one only the far view
+  CHECK(at_world(h, kX - 256, kZ + 60) == -10);  // round that one only the far view
   CHECK(at_world(h, kX + 2 * 256, kZ) == 70);
   CHECK(at_world(h, kX + 2 * 256 - 140, kZ) == 70);  // over the border
-  CHECK(at_world(h, kX + 2 * 256, kZ + 200) == -50);
+  CHECK(at_world(h, kX + 2 * 256, kZ + 200) == -20);
   CHECK(at_world(h, kX + 3 * 1'024, kZ) == kNoGround);
 
   CHECK(land->squares.maps == 2);
@@ -354,17 +423,18 @@ TEST_CASE("land: each piece lies where its square's placement file puts it, and 
   CHECK(land->afar.placed == 2);
   CHECK_FALSE(land->afar.fault);
   CHECK_FALSE(land->cut_short);
-  CHECK(land->from_squares + land->from_afar == h.ground());
-  CHECK(land->from_afar > 100'000);
-  CHECK(land->from_squares > 4'000);
-  // The sheet's tile 14 across and 29 down: the piece reaches over 64 of its columns and 45 of its rows, the far view
-  // over the last column as well, and both end at their square's southern edge.
-  REQUIRE(land->tiles.size() == 41 * 41);
+  CHECK(land->slabs.pieces == 0);  // the far view is level, and what stands in it touches it
+  const GroundTally ground = count_ground(*land);
+  CHECK(ground.squares + ground.afar == h.ground());
+  CHECK(ground.maps == 0);
+  CHECK(ground.afar > 100'000);
+  CHECK(ground.squares > 4'000);
+  REQUIRE(ground.tiles.size() == 41 * 41);
   std::uint64_t squares = 0, afar = 0;
   for (std::uint32_t row = 0; row < 41; ++row) {
     for (std::uint32_t column = 0; column < 41; ++column) {
-      const TileGround& t = land->tiles[row * 41 + column];
-      CHECK(t.squares + t.afar + t.none == 65 * 65);
+      const TileGround& t = ground.tiles[row * 41 + column];
+      CHECK(t.squares + t.afar + t.maps + t.none == 65 * 65);
       const auto tile = h.tile(0, column, row);
       REQUIRE(tile);
       CHECK(std::count(tile->begin(), tile->end(), kNoGround) == t.none);
@@ -372,12 +442,14 @@ TEST_CASE("land: each piece lies where its square's placement file puts it, and 
       afar += t.afar;
     }
   }
-  CHECK(land->tiles[29 * 41 + 14].squares == 64 * 45);
-  CHECK(land->tiles[29 * 41 + 14].afar == 45);
-  CHECK(land->tiles[29 * 41 + 14].none == 65 * 20);
-  CHECK(squares >= land->from_squares);  // a sample on an edge counts for both sides
-  CHECK(afar >= land->from_afar);
-  CHECK(squares + afar < (land->from_squares + land->from_afar) * 11 / 10);
+  // The world's tile 42 by 36 is one of the sheet's own, 14 across and 28 down, to the last sample; the one west of it
+  // has the small piece alone, and the far view round that.
+  CHECK(ground.tiles[28 * 41 + 14].squares == 65 * 65);
+  CHECK(ground.tiles[28 * 41 + 13].squares == 5 * 5 + 65);
+  CHECK(ground.tiles[28 * 41 + 13].none == 0);
+  CHECK(squares >= ground.squares);  // a sample on an edge counts for both sides
+  CHECK(afar >= ground.afar);
+  CHECK(squares + afar < (ground.squares + ground.afar) * 11 / 10);
 }
 
 TEST_CASE("land: a sheet that is none, a game without land, one that can't be unpacked, and a wish to stop") {

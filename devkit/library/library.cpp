@@ -6,15 +6,18 @@
 #include "eldennet_devkit.h"
 
 #include <algorithm>
+#include <cmath>
 #include <filesystem>
 #include <iterator>
 #include <memory>
 #include <new>
 #include <optional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <utility>
+#include <vector>
 
 #include "en/dk/bnd4.hpp"
 #include "en/dk/caves.hpp"
@@ -233,16 +236,65 @@ en_dk_pieces tally(const PieceTally& t) noexcept {
           static_cast<std::uint32_t>(t.fault ? number_of(t.fault->kind) : EN_DK_OK)};
 }
 
-std::int32_t heights(const en_dk_game& game, std::uint32_t sheet, std::uint32_t level, std::int16_t* samples,
-                     std::uint32_t room, en_dk_tile_ground* tiles, en_dk_land& out) {
+std::uint32_t metres(float wide) noexcept {
+  return static_cast<std::uint32_t>(std::lround(std::clamp(wide, 0.0f, 1e9f)));
+}
+
+en_dk_cave numbers_of(const Cave& cave, std::uint64_t cells) noexcept {
+  const CaveLayers::Found& f = cave.found;
+  return {static_cast<std::uint32_t>(cells),
+          cave.seeds,
+          f.standing,
+          f.on_top,
+          f.other_way,
+          f.against_the_clock ? 1u : 0u,
+          static_cast<std::uint32_t>(f.layers),
+          static_cast<std::uint32_t>(f.reached),
+          cave.backdrops,
+          cave.coarse,
+          metres(cave.widest),
+          metres(cave.narrowest_backdrop),
+          cave.cut_short ? 1u : 0u,
+          tally(cave.pieces)};
+}
+
+MapId map_of(std::uint32_t number) noexcept {
+  return {static_cast<std::uint8_t>(number / 1'000'000), static_cast<std::uint8_t>(number / 10'000 % 100),
+          static_cast<std::uint8_t>(number / 100 % 100), static_cast<std::uint8_t>(number % 100)};
+}
+
+std::int32_t heights(const en_dk_game& game, std::uint32_t sheet, std::uint32_t level, std::span<const en_dk_put> puts,
+                     std::int16_t* samples, std::uint32_t room, en_dk_tile_ground* tiles, en_dk_cave* floors,
+                     en_dk_land& out) {
   out.side = SheetHeights::side(level);
   out.bytes = out.side * out.side * static_cast<std::uint32_t>(sizeof(std::int16_t));
+  const auto place = sheet_place(sheet);
+  if (!place) return EN_DK_UNSUPPORTED;
+  out.area = place->area;
+  out.west = static_cast<std::int32_t>(place->west);
+  out.north = static_cast<std::int32_t>(place->north);
   if (room < out.bytes) return EN_DK_TOO_LARGE;
   const GameFiles files(game.install, game.oodle.get());
-  const auto land = read_land(files, sheet);
+  const bool under = sheet == 1 && !puts.empty();
+  auto land = under ? en::proto::Expected<Land, Fault>(*bare_land(sheet)) : read_land(files, sheet);
   if (!land) return number_of(land.error().kind);
-  out.from_squares = static_cast<std::uint32_t>(land->from_squares);
-  out.from_afar = static_cast<std::uint32_t>(land->from_afar);
+  std::vector<MapPut> maps;
+  for (const en_dk_put& p : puts) maps.push_back({map_of(p.map), p.x, p.y, p.z});
+  const auto grounds = put_maps(files, *land, maps);
+  if (!grounds) return EN_DK_STOPPED;
+  if (floors != nullptr) {
+    for (const MapGround& g : *grounds) {
+      *floors = numbers_of(g.cave, g.cells);
+      if (g.fault) floors->pieces.why = static_cast<std::uint32_t>(number_of(g.fault->kind));
+      ++floors;
+    }
+  }
+  const GroundTally tallied = count_ground(*land);
+  out.from_squares = static_cast<std::uint32_t>(tallied.squares);
+  out.from_afar = static_cast<std::uint32_t>(tallied.afar);
+  out.from_maps = static_cast<std::uint32_t>(tallied.maps);
+  out.slabs = land->slabs.pieces;
+  out.slab_samples = static_cast<std::uint32_t>(land->slabs.samples);
   out.cut_short = land->cut_short ? 1 : 0;
   out.squares = tally(land->squares);
   out.afar = tally(land->afar);
@@ -250,7 +302,7 @@ std::int32_t heights(const en_dk_game& game, std::uint32_t sheet, std::uint32_t 
     for (std::uint32_t column = 0; column < out.side; ++column) *samples++ = land->heights.sample(level, column, row);
   }
   if (tiles != nullptr) {
-    for (const TileGround& t : land->tiles) *tiles++ = {t.squares, t.afar, t.none};
+    for (const TileGround& t : tallied.tiles) *tiles++ = {t.squares, t.afar, t.maps, t.none};
   }
   return EN_DK_OK;
 }
@@ -259,21 +311,9 @@ std::int32_t cave_floor(const en_dk_game& game, MapId map, en_dk_cell* cells, st
   const GameFiles files(game.install, game.oodle.get());
   const auto cave = read_cave(files, map, {});
   if (!cave) return number_of(cave.error().kind);
-  const CaveLayers::Found& f = cave->found;
-  out = {static_cast<std::uint32_t>(f.floor.cells.size()),
-         cave->seeds,
-         f.standing,
-         f.on_top,
-         f.other_way,
-         f.against_the_clock ? 1u : 0u,
-         static_cast<std::uint32_t>(f.layers),
-         static_cast<std::uint32_t>(f.reached),
-         cave->backdrops,
-         cave->coarse,
-         cave->cut_short ? 1u : 0u,
-         tally(cave->pieces)};
+  out = numbers_of(*cave, cave->found.floor.cells.size());
   if (room < out.cells) return EN_DK_TOO_LARGE;
-  for (const CaveFloor::Cell& c : f.floor.cells) *cells++ = {c.row, c.column, c.height};
+  for (const CaveFloor::Cell& c : cave->found.floor.cells) *cells++ = {c.row, c.column, c.height};
   return EN_DK_OK;
 }
 
@@ -348,14 +388,21 @@ std::int32_t en_dk_tile(en_dk_game* game, std::uint32_t sheet, std::uint32_t lev
   return answer;
 }
 
-std::int32_t en_dk_heights(en_dk_game* game, std::uint32_t sheet, std::uint32_t level, std::int16_t* samples,
-                           std::uint32_t room, en_dk_tile_ground* tiles, en_dk_land* land) {
+std::int32_t en_dk_heights(en_dk_game* game, std::uint32_t sheet, std::uint32_t level, const en_dk_put* puts,
+                           std::uint32_t put_count, std::int16_t* samples, std::uint32_t room,
+                           en_dk_tile_ground* tiles, en_dk_cave* floors, en_dk_land* land) {
   en_dk_land seen{};
-  const bool right =
-      game != nullptr && sheet <= 99 && level < kHeightLevels && (samples != nullptr || room == 0);
+  const bool listed = put_count <= EN_DK_PUTS_MAX && (puts != nullptr || put_count == 0);
+  const std::span<const en_dk_put> maps(puts, listed ? put_count : 0);
+  const auto sane = [](double metres) { return std::abs(metres) < 1e6; };  // no for what is no number
+  const bool right = game != nullptr && sheet <= 99 && level < kHeightLevels && listed &&
+                     (samples != nullptr || room == 0) &&
+                     std::all_of(maps.begin(), maps.end(), [&](const en_dk_put& p) {
+                       return p.map < 100'000'000 && sane(p.x) && sane(p.y) && sane(p.z);
+                     });
   const std::int32_t answer =
       !right ? EN_DK_WRONG_CALL
-             : guarded([&] { return heights(*game, sheet, level, samples, room, tiles, seen); });
+             : guarded([&] { return heights(*game, sheet, level, maps, samples, room, tiles, floors, seen); });
   if (land != nullptr) *land = seen;
   return answer;
 }
@@ -365,9 +412,7 @@ std::int32_t en_dk_cave_floor(en_dk_game* game, std::uint32_t map, en_dk_cell* c
   en_dk_cave seen{};
   const bool right = game != nullptr && map < 100'000'000 && (cells != nullptr || room == 0);
   const std::int32_t answer = !right ? EN_DK_WRONG_CALL : guarded([&] {
-    const MapId id{static_cast<std::uint8_t>(map / 1'000'000), static_cast<std::uint8_t>(map / 10'000 % 100),
-                   static_cast<std::uint8_t>(map / 100 % 100), static_cast<std::uint8_t>(map % 100)};
-    return cave_floor(*game, id, cells, room, seen);
+    return cave_floor(*game, map_of(map), cells, room, seen);
   });
   if (cave != nullptr) *cave = seen;
   return answer;
