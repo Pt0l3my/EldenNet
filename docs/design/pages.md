@@ -114,6 +114,7 @@ Voice              ▸ Text and subtitles · Text-to-speech (WIP) · Speech-to-t
 Characters         ▸ Playthrough · Named NPCs · NPC types
 Map (WIP)
 History            ▸ Events · Conversations · Memories · World
+Encyclopedia
 Behaviour          ▸ Conversation · Speaking up · Combat · Awareness · Reactions · Pacing · Acts (WIP)
 System             ▸ Status · Performance · Traces · Logs
 Tools              ▸ Event monitor · Bug report · Workshop (browser, developer)
@@ -132,12 +133,14 @@ Plugins (1.1)
 | Characters | Playthrough `characters.playthrough` · Named NPCs `characters.named` · NPC types `characters.types` | 0.3; 0.3; 0.4 |
 | Map | Map `map` (WIP: v1.1; GraceUI §4.13) | A statement from 0.6; the page in 1.1 |
 | History | Events `history.events` · Conversations `history.conversations` · Memories `history.memories` · World `history.world` | 0.4; 0.3; 0.3; 0.5 |
+| Encyclopedia | Encyclopedia `encyclopedia` (2026-12-23, O234; §4.6.11) | 0.4 |
 | Behaviour | Conversation `behaviour.conversation` · Speaking up `behaviour.speaking` · Combat `behaviour.combat` · Awareness `behaviour.awareness` · Reactions `behaviour.reactions` · Pacing `behaviour.pacing` · Acts `behaviour.acts` (WIP: later) | 0.2 (file) to 0.6; Acts a statement from 0.6 |
 | System | Status `system.status` · Performance `system.performance` · Traces `system.traces` · Logs `system.logs` | 0.2 |
 | Tools | Event monitor `tools.monitor` · Bug report `tools.report` · Workshop `tools.workshop` (browser, `debug.panel`) | 0.4; 0.2; 0.2 |
 | Foot | Settings `settings` (groups `settings.general`, `settings.interface` (O218), `settings.hotkeys`, `settings.menu`, `settings.browser`, `settings.developer`, and `settings.map` from 1.1; tab `settings.all`) · Docs `docs` · Content packs `content` · Plugins `plugins` (from 1.1, D104) | 0.2 (browser, partly read-only), 0.6 |
 
-Home and 30 pages in eight categories: Home and 24 pages work in v1, one arrives in 1.1 (Map, GraceUI §4.13), two in
+*(Since 2026-12-23 a page and a category more: Encyclopedia, O234.)* Home and 30 pages in eight categories: Home and 24
+pages work in v1, one arrives in 1.1 (Map, GraceUI §4.13), two in
 v1.5, two are later-version statements and Workshop is for developers; then three foot pages, and a fourth, Plugins,
 from 1.1 (D104). Outside the rail: First light (the setup flow), search and confirmation modals (§4.6.10).
 
@@ -510,6 +513,10 @@ dialog and Related card of GraceUI §4.2.4.
   speaker, model, first words, total, tokens, outcome and time, and a line opens its call under it, Sent beside
   Received. A time is coloured only where §1.4 of DESIGN sets a target, and every colour is said in words too
   (roadmap S13.2.o; GraceUI 0.2.149).
+  *As built, 2026-12-23 (engine 2f650c6d, WHY§1617):* the coloured time is when the first words were on the screen, by
+  System › Traces' own verdict; a call that shows nothing has the time its answer began, uncoloured. The opened call
+  says when the model's answer began beside its other times. The colours of an outcome are the same on Payloads,
+  Requests, Home's card and Traces.
 - **Related.** Models, System › Traces, System › Logs.
 - *Since 2026-11-24, as built (engine 2f27925; GraceUI D250, D252):* the slot is shown as its job's label ("Job"); the
   row drawer's fields are the table's last two columns, Why and Text shown, until GraceUI has a row drawer; the hour's
@@ -662,7 +669,8 @@ named boss (EldenNet O43, as updated; D67).
 **Named NPCs** (`characters.named`; 0.3 for the pilot, 0.5 for every persona and the roster's first bios, the whole
 base-game roster by EldenNet v1.0).
 
-- **Purpose.** Every named character EldenNet voices: who they appear to be, and what each may do. The same in every
+- **Purpose.** Every named character who can talk with you: who they appear to be, and what each may do. The same in
+  every
   playthrough (D64).
 - **Layout.** Two panes. Left: search (names as shown, or first-meeting names) and the chips Met · Nearby · All; the
   whole roster from the start (G8): every named NPC and every named boss with a shipped bio, in name order, a boss the
@@ -787,7 +795,8 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
   world, or another NPC by the name the game shows, D68), and a mark on the one protected keepsake (the heaviest about
   you with weight 0.7 or more, MEM §2.3).
   A name the Tarnished told is shown on the NPC card, never as a row (MEM §2.5 drops it as a duplicate).
-- **Toolbar.** Forget this NPC (with an NPC chosen) · Forget this journey (in `rot`, at the right). Both name exactly
+- **Toolbar.** Forget this character (with one chosen; "Forget this NPC" until 2026-12-23, WHY§1624) · Forget this
+  journey (in `rot`, at the right). Both name exactly
   what goes and what stays, take a backup and need a deliberate second press; in game, a danger close cancels them
   (MEM §9.5).
 - **Sections.** **Memory work** (waiting, running, the last result in words) · **Backups** (count and times, no
@@ -804,7 +813,8 @@ editable but Forget (D13). Before a playthrough is loaded, each page says "Load 
 - **Purpose.** What has changed in the world, as far as the Tarnished has seen, and who has heard (O28–O30).
 - **Contents.** The world stages that hold by verified flags only (SP6), each by its impersonal `line`, in rank order;
   for each, the met NPCs who have heard, with a certainty word. No counts, locked rows, "x of n", "not yet", quest
-  tracks or NPC stages (D11). EldenNet's knowledge base itself is never shown (SP1).
+  tracks or NPC stages (D11). EldenNet's knowledge base itself is never shown here (SP1; the Encyclopedia shows its
+  texts since 2026-12-23, §4.6.11).
 - **Data.** Reads `world`. Shown unless `ui.show_world = false`.
 - *As built (2026-12-22, WHY§1506):* two sections, What has changed (each change by its title and its line) and Who has
   heard (person, change, how sure they are; filters by person and by change). `ui.show_world` is not built: the page
@@ -1136,6 +1146,32 @@ a later version (O41, EldenNet DESIGN §13); v1 is dialogue only and never write
   from 1.1 the plugins-stopped pop-up (D105).
 - **Search** (GraceUI §4.3) is a modal scope over the page.
 
+#### 4.6.11 Encyclopedia
+
+*(2026-12-23, O234, S15.1.h; [proposal 0015](../proposals/0015-the-encyclopedia.md); engine 2f650c6d.)*
+
+- **Purpose.** What is known of the land, its people, its powers and its past, as far as the journey has come: the
+  knowledge library, which the characters speak from, as the player may read it.
+- **Contents.** Scoped by the Journey. A list of subjects under nine headings (Places, People, Peoples and orders,
+  Beasts, Powers and faiths, Customs, Things, Materials, Events), each with its themes and regions under its name, with
+  a filter by theme, one by region, and a search over names and open texts (GraceUI D409). The chosen subject: its open
+  lines; "What people say", the lines the library holds as rumour or belief alone; its themes and regions in one quiet
+  line; See also, which leads to other subjects and to the person's row in Characters › Named NPCs, that only once their
+  own words are open here or where that list says the same name, since it may know them by their look alone (SP5).
+- **What is open** (WHY§1627): what anyone might know, from the start; what is tied to a place, once the Tarnished has
+  stood there on that journey; what is tied to an event, once its sign has come true, proved in play or not (O209). A
+  text of the library is about the land as it is now and gives way to its next version; an account that belongs to a
+  record stays once it has opened. What is shut is not there: no row, no count, no link (SP5).
+- **Actions.** "Show the whole book", in the header: off at first, asked each time it is turned on, never when it is
+  turned off (GraceUI D410). With it on, what is still to come stands under "Later in the story", and a subject all of
+  which is still to come has the tag "Later". Kept as `[encyclopedia] whole` in `settings.toml`; it moves this page
+  alone and reaches no prompt.
+- **Data.** Reads `encyclopedia/<journey>`, `encyclopedia.record/<journey>.<number>` (a number worked out from the
+  record's id, since an id may say what its title keeps back: SP9, WHY§1630) and `encyclopedia.state`; the command
+  `encyclopedia.whole`. It only reads: no model is asked, and no character learns anything by it. With the game closed
+  it shows a saved character's journeys (O76).
+- **Related.** Characters › Named NPCs, History › Events.
+
 ### 4.7 The settings row
 
 GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings description (GraceUI §6.9).
@@ -1150,6 +1186,10 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
   (Playthrough), our labels and our help. Workshop is the one exception (SP8).
   *Since 2026-12-04 (O183 to O187):* and AI › Requests' payload section, every call's prompt and whole answer, shown to
   every player with no gate, by the owner's word (§4.6.2; proposal 0007).
+  *Since 2026-12-23 (O234):* and the Encyclopedia (§4.6.11): the library's texts open on the journey, by their titles,
+  themes, regions and links, never a condition, an id, a search word, who holds a line, or a line written to one who is
+  in the thing. Its switch "Show the whole book", off at first and asked, shows those still to come too, on that page
+  alone.
 - **SP2. Shown, grounded or impersonal (was the lock filter).**
   *Later (2026-11-15):* EldenNet's O86 keeps spoilers by grounding alone and drops its locked-term sets and output
   lock, so this filter goes; SP2 is re-cut in EldenNet's fold (its roadmap S7.13.b): the views show only what was
@@ -1171,6 +1211,7 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
   (A later-version statement page names a feature of EldenNet, never a part of the game, so it is not covered. The
   roster's first-meeting profiles are the owner's one exception, G5 and G8; Playthrough follows this rule in full.)
 - **SP6. Strict mode.** An unverified flag never unlocks anything a page shows.
+  *Since 2026-12-23 (O234, O209):* save on the Encyclopedia, where a sign counts once research has given its number.
 - **SP7. Perception.** Live views and History › Events show only characters the Tarnished perceives, events whose
   audience includes the Tarnished, and lines that were displayed: never hidden characters, a boss before its bar, an
   invader before the game announces it, HP numbers or distances to hostiles.
@@ -1232,12 +1273,12 @@ GraceUI's (D82): GraceUI §4.7. Each row is generated from EldenNet's settings d
 | Short-lived events (TTL) | Home › Happening now | — | 0.4 |
 | Conversations | History › Conversations | Home › Lines | 0.3 |
 | Journals, keepsakes, facts, memory work, backups | History › Memories | — | 0.3 |
-| Forget this NPC, Forget this journey | History › Memories | — | 0.3 |
+| Forget this character, Forget this journey | History › Memories | — | 0.3 |
 | NG+ journeys | Top bar › Journey (scopes History, Playthrough, and Named NPCs' Met and Nearby chips) | — | 0.3 |
 | This playthrough: people met, their status, their stories as seen, the world now (G5, G8) | Characters › Playthrough | Named NPCs (a line per met character), Home › Nearby | 0.3 / 0.5 |
 | World stages and who has heard (quest and world awareness) | History › World | Characters › Playthrough (World now, has heard of) | 0.5 |
 | Quest business readiness | Behaviour › Speaking up | — | 0.3 |
-| The knowledge base | Never shown (SP1); its override files on Content packs | — | — |
+| The knowledge base | Encyclopedia, as far as the journey has come (O234, SP1's exception; never shown before 2026-12-23); its override files on Content packs | — | 0.4 |
 | Conversation (chat), call-out, content safety | Behaviour › Conversation | Quick switches | 0.2 / 0.6 |
 | Speaking up, greetings, news, NPC-to-NPC, autonomy, idle remarks | Behaviour › Speaking up | Quick switches | 0.3 / 0.4 |
 | Combat dialogue, boss fights, scripted-line holds | Behaviour › Combat | — | 0.4 |
@@ -1293,7 +1334,7 @@ with a page of their own show as statements (G7); everything else is simply abse
 | Characters: virtual entities | Not planned | SN01 §14.3 |
 | Home: latest screenshot, profile and diary shortcuts, pinned characters with teleport | Not planned; teleport never (a game write) | EldenNet DESIGN §0 item 3 |
 | History › Diaries | Later | EldenNet DESIGN §1.2, Deferred |
-| History › World Knowledge (entries, packs, a knowledge check, an assistant) | The knowledge base is never shown (SP1); its files on Content packs; no knowledge check (Workshop shows the known set) | Spoilers |
+| History › World Knowledge (entries, packs, a knowledge check, an assistant) | The Encyclopedia shows its texts as the journey opens them (O234, 2026-12-23; before it, never shown, SP1), with no assistant; its files on Content packs; no knowledge check (Workshop shows the known set) | Spoilers |
 | History › Places | Adapted: the region filter on History › Events | Regions are context only |
 | History › Events: creating, editing and deleting events; the schema explorer | Never for edits (D13); schemas in Docs › Writing content and Workshop | Validation; spoilers |
 | History › Memories: creating, editing, generating, testing recall | Never for edits; recall later behind the `Recall` seam | D13; EldenNet DESIGN §13 |

@@ -38,7 +38,7 @@ slug 024a612a-24db-41f3-b91d-c0b13685df61).
 
 # EldenNet's roadmap
 
-- updated: 2026-12-06
+- updated: 2026-12-23
 - refs: DESIGN§0, DESIGN§16, DESIGN§19, GraceUI:DESIGN§0, GraceUI:DESIGN§10, CLAUDE
 
 EldenNet is an LLM-driven NPC framework for Elden Ring, based on SkyrimNet with its author's
@@ -883,11 +883,15 @@ look at, and settings changed off game that apply when EldenNet next loads; and 
   - gives: 0014 §7, §8 and step 3. Built 2026-12-22 (engine 4db16c33, WHY§1608): 27 of the 32 pages, written ahead from
     the same source, with the saved characters on Home and in the header's chooser; checked in a browser at a phone's
     width too. A character picked in a served page is part of j's cases.
-- j The program and the address: opening, ending by itself, and giving way to the game [next]
+- j The program and the address: opening, ending by itself, and giving way to the game [done]
   - needs: f, g
   - refs: O232, G29
   - gives: 0014 §3, §5, §9 and steps 4 and 5, with the fake-game cases; needs GraceUI's "serve only".
-- k The devkit's tools in the browser, behind Developer mode [planned]
+    Built 2026-12-23 (engine 2f650c6d, on GraceUI 0.2.152's `GraceUI_ServeOnly`; WHY§1631, WHY§1632):
+    `eldennet-dashboard.exe` beside the launcher, started by the player, or by the launcher after a session in which a
+    tab was open; it ends when the game starts, ten minutes after the last tab closed, or when it is asked. A browser of
+    the tests' own picks a second saved character in the served header (WHY§1641).
+- k The devkit's tools in the browser, behind Developer mode [next]
   - needs: i
   - refs: O78, O79
   - gives: 0014 step 6, with Quarry; each tool its own piece.
@@ -3416,6 +3420,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     O99, O104).
 - b The pilot's eval report and release checklist; no input leaks; the test questions per character (O86); no secret in any log
   - refs: NPC§12
+- c The owner's sheet for the first hours in the game: what to do, what should happen, what to write down [active]
+  - refs: docs/ops/first-hours.md, DESIGN§16.3
+  - gives: written 2026-12-23 from every point the roadmap and the log had kept for play, for the first build that
+    talks. Lore adds what to listen for; it goes to the owner with that build.
 
 ## S12 v0.3 Remembrance
 
@@ -3625,12 +3633,15 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     sheet S1, 120 lines): a stage may carry its own set, all eight keys or none, kept by the later stages as greet
     and beckon are, and `fights = false` bars the keys at a stage where the persona cannot fight, with no line there
     and no pool variant.
-- b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [active]
+- b The combat and ambient classes on the same pacing; reactions and allowances; the NPC types file [done]
   - gives: v0.4's first slice (2026-11-29; WHY§766 to §776): `speech.toml`, `types.toml` and the allowance resolver,
     the checks record (unknown means held), and the `pacing`, `reactions`, `autonomy`, `allow` and `pools` settings read
     strictly, `reactions.news.cooldown_s` replacing the 60 s constant. The classes and their pacing come in slice 2.
     Slice 2 (2026-11-29; WHY§787 to §789): the Combat, Ambient and Autonomous classes on one pacer, read from those
     settings; the reservation rule built and tested, with nothing calling it before slices 4 and 5.
+    Done (audit of 2026-12-23): all twenty reactions of NPC §9.1 are raised in the code, a persona's own lines reserve
+    their place before the call (slice 4), and the allowances have their page (S13.3.a). What a check still holds in
+    the game has parts of its own: status lines in d, a boss's kinds in c, sleep in S8.
   - refs: O33, O38
 - c Combat for every combatant; generic exchanges and autonomy; boss-fight lines, kind by kind [active]
   - refs: O34, O42, O217, DESIGN§9.10, WHY§1461, WHY§1467
@@ -3657,6 +3668,11 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-22, engine cb61beac; WHY§1494, WHY§1495): both built, with S15.1.c. The roster's 82 bios are in (WHY§1498), unbound until
     the names check. Left: a player's own later truths (`knows_when`), seeds and ties.
     Later (2026-12-22, engine 00236723; WHY§1503): the Tarnished's own bio is in, on the same page.
+    Later (2026-12-23, engine 2f650c6d, WHY§1619): the player's own characters have the words they choose. Their
+    greeting and what makes them speak up wait for S3's in-game check of a character's own lines; `knows_when` waits for
+    a list of records in GraceUI's editor.
+    Later (2026-12-23, WHY§1620): a fighter's prepared lines can be asked for and read outside the game, so the roster's
+    voices are heard before a player hears them.
 - f The roster index, once the census has run [done]
   - needs: S9.2.a, e
   - refs: DESIGN§7.8
@@ -3758,7 +3774,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     overlay records the banner's reason and the badge whatever GraceUI answered, and chat posts each toast once.
     Built with l on 2026-12-05 (engine 8efe0f7; WHY§971): the banner's reason and the badge recorded only
     once GraceUI took them, a toast answered full posted again while listed.
-- n NPC-to-NPC exchanges among personas: heard lines in block 9, the answer, greetings between NPCs, remarks on a deed [active]
+- n NPC-to-NPC exchanges among personas: heard lines in block 9, the answer, greetings between NPCs, remarks on a deed
+  [done]
   - needs: j, h
   - refs: NPC§9.8, NPC§9.2, MEM§1.4, DESIGN§6.5, O34, O39, O97, WHY§1372, WHY§1373, WHY§1374, WHY§1375, WHY§1376,
     WHY§1380, WHY§1381
@@ -3771,11 +3788,14 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     to the Tarnished a page it may answer. `features.npc_to_npc` now switches them off. Greetings between personas
     built the same day (engine ff4512ab): the scheduler's pair detector gives CameNear{X, Y} for two personas of one
     side that came within `range.talk_m` (a pair first seen together never did), and X, the nearer the Tarnished,
-    greets Y with a live line addressed to it, which Y may answer; 300 s per pair either way round, no seed. Left: the
-    remarks on a deed (`saw_kill`, `saw_victory`), which wait on S7's kills.
+    greets Y with a live line addressed to it, which Y may answer; 300 s per pair either way round, no seed.
+    Built 2026-12-23 (engine 2f650c6d; WHY§1621, WHY§1622): the rest of MEM §1.4's "just now" lines, which nothing had
+    built (a kill seen reached no prompt), and the remarks on a deed (`saw_kill`, `saw_victory`), the decision among
+    their pairs included. The kills themselves wait on S7's record in the game, and a shipped character's own line on
+    S3's `approach`.
     To watch in alpha play: whether answers read as overheard talk or crowd the feed beside barks; the gap and the
     talk window bound them, and `answer` can be switched off on its own.
-- o AI › Payloads as a compact list, a line a call with its speed, times, tokens and outcome [waiting]
+- o AI › Payloads as a compact list, a line a call with its speed, times, tokens and outcome [done]
   - needs: k
   - refs: PAGES§4.6.2
   - gives: the owner's request of 2026-12-22, made to GraceUI's session: "the payloads page could be improved, it needs
@@ -3784,6 +3804,8 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     colours for a row's words, and a document in two columns. EldenNet's part, once that is on its main: the columns
     (job, speaker, model, first words, total, tokens, outcome, time), the filter bar of AI › Requests, and colours by
     the design's own targets, so only where a player waits: a conversation's reply and a quick line.
+    Built 2026-12-23 (engine 2f650c6d, WHY§1617) on GraceUI 0.2.149: the coloured time is when the first words were on
+    the screen.
 
 ### S13.3 GraceUI 0.4
 
@@ -4455,7 +4477,7 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     B26 (the flame of frenzy and the great caravan; feat/lore ecb86ea, merged at 38e09959, WHY§1090, §1091): five
     units, the library 117 entries in 72 files; a tie need not repeat its line's condition, and a tie cannot read a
     flag above level 0 (a choice for S14.1.c's stage lines).
-- m O207's floors: the regions stood in, `reached()`, and the lint's KN12 [active]
+- m O207's floors: the regions stood in, `reached()`, and the lint's KN12 [done]
   - needs: l
   - refs: O207, O198, MEM§6.5, WHY§1069, WHY§1070, WHY§1075, WHY§1078, WHY§1079
   - gives: the owner's ruling of 2026-12-06 (O207): level 2 opens on two Great Runes and the line's own place reached,
@@ -4477,6 +4499,10 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     research, re-read on the wiki's own pages: ten on an event and eleven open, the plateau's by the owner's choice
     (O207's note). The release lint reports nothing. Left: the kill flag of the castle's commander on the mountaintops,
     a lead owed for the snowfield's second way in.
+    Narrowed 2026-12-23 by O235 (engine 2f650c6d; WHY§1634): what is past, or how the world is, waits for nothing, so 27
+    of the library's lines still ask for runes and places, and a step of a character's own story opens its line alone.
+    Done (audit of 2026-12-23): KN12 finds nothing on the whole library, and O235 has since narrowed what the floors ask
+    for to a line with neither an event nor a reason to be open. The commander's flag goes with the catalogue (a).
 - n O209: the game reads every researched flag id, verified in game or not [done]
   - needs: l
   - refs: O209, O206, O173, MEM§6.3, MEM§7.4, WHY§1071
@@ -4884,6 +4910,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     Later (2026-12-20, Lodestar's 221, K301; WHY§1436): package 49 does not go out as a free-play round after all;
     its contact sheet and the two fixes ride in the first focused package (S10.1.m). The great foe's fields by the
     table come third in the focused order, after the text tables and place and talk.
+    Later (2026-12-23, WHY§1647): the bars' numbers need no fight. The leads give each foe's candidates, and the names'
+    check on the owner's PC (DP38) can say which is whose: 171 yes-or-no questions in two jobs (leads/bar-names.json),
+    for 42 of the 43 foes and 45 of the 49 profiles no row reaches. Asked of Quarry; the kill flags still wait for play.
 
 - S14.3.g Pin GraceUI 0.2.139 (ABI 1.19) for the chat box's pointer [done]
   - refs: O218, docs/proposals/0012-chat-box.md, GraceUI:D373, GraceUI:D374, WHY§1217
@@ -4979,6 +5008,9 @@ development Mark in the launcher); S0-E's present-hook half, which waited on it,
     checked by `tools/encyclopedia/check.py`. The engine's part: their reader and lint, what is open on a journey and
     its saving, the page's data, and the look-up of a subject the player names. The page itself needs GraceUI's lists
     with headings (0.2.153). Then SP1's exception and the page on spoilers.
+    Built 2026-12-23 (engine 2f650c6d; WHY§1627, WHY§1628): all of it, the page on GraceUI 0.2.153 and the floor at
+    0.2.154. Left: the words of the two lists a prompt may hold (Lore's V18), the signs without a number, and a question
+    put to the book itself, a decision of its own.
 
 ### S15.2 GraceUI 0.6
 

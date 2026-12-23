@@ -2192,6 +2192,9 @@ rumour: it shows only after that talk in the player's own game, and the design r
 
 **Follows from.** O43, O45, O46, O86; NPC §3.4, §7.3, §4.8 (PL9); S11.3.c; WHY§471, WHY§472, WHY§475.
 
+**Later (2026-12-23, engine 2f650c6d, WHY§1618).** (b) is built: a player's note has 70 tokens of its own, and no
+shipped voice was cut for it. The longest note the editor takes fits beside every one of them.
+
 ## O110
 
 **The chat box's refusal toast and the pages' speaking levels: the words players read** · *2026-11-23 · Decided by the owner, as recommended*
@@ -4500,6 +4503,9 @@ its e79): "Choice a is fine, let engine know". **Outcome.** All 21 regions have 
 ten on an event and eleven open, the plateau among them; a flag in a gate is read once research gives its id (O209).
 (WHY§1078, WHY§1079.)
 
+*Note (2026-12-23).* Narrowed for the library's lines by O235: what is past, and how the world is, waits for nothing.
+The floors stay for a line that has neither an event of its own nor a reason to be open.
+
 ## O208
 
 **How far may a hateful character go in free conversation (the capital's prisoner)?** · *Open since 2026-12-06
@@ -5376,6 +5382,10 @@ themselves look right, but we need to ensure we only render the map area and not
 
 **Follows from.** G21, G26, G27; Quarry's log y1.35 and y1.36, which holds the measurements.
 
+*Note (2026-12-23).* GraceUI follows it since 0.2.150 (its D402): where a tile is see-through it draws no ground, relief
+or sea of its own. The heights of the ground go on past the edge, so that the relief has no wall there; the reader
+fills their gaps and EldenNet marks what is outside as not shown (WHY§1638).
+
 ## O232
 
 **How the dashboard opens and closes with the game shut, and what may be edited there** · *2026-12-22 · Decided by the
@@ -5462,3 +5472,38 @@ knowledge without spoilers so the LLM isn't given a chance to spoil". And "Build
 engine that builds it (roadmap S15.1.h). O86 stands: what a character has not come to know is in no prompt.
 
 **Follows from.** O86, O51, O172.
+
+## O235
+
+**What may a character hold back of what it knows?** · *2026-12-23 · Decided by the owner*
+
+**Question.** A line of the library at spoiler level 2 or 3 waited for the player's progress, by the Great Runes held
+and the places reached (O207), also where it told of what is long past. So people of the land would not speak of what
+everyone there knows. How far should their knowledge be held back for the player's sake?
+
+**Decision.** A line of the library is held back for one of three reasons, and for no other:
+1. It has not happened yet in this playthrough. It waits for its event, and a step of a character's own story is an
+   event as a boss's fall is.
+2. The speaker would not know it. Who knows a thing is settled by where they live, their trade, their people and their
+   ties, and never by how far the player has come.
+3. It is someone's own secret, or a hidden place not found yet. Those who keep it hold it among their own lines, and
+   tell it where the game has them tell it.
+
+What is past, and how the world is, waits for nothing. What the game itself has someone tell early is never hidden. O86
+stands: what a character may not say is in no prompt.
+
+**Owner's words.** "I want to be sure that nothing that the game pre-communicates is hidden away." "just because the
+player is new, the inhabitants of the world still have their own knowledge and know the past of the lands between,
+depending on some NPCs they might even know more about the universe, other lands (e.g. lands of reeds), or some mythical
+knowledge". "it may come of rather weird of NPCs keep holding back every time." "what rather matters, is that they don't
+talk about things they shouldn't know about, or didn't happen (yet)." (To Lore, 2026-12-23; relayed in its message
+e387.)
+
+**What it changes.** Of the library's 493 texts, 397 are open from the start (198 before), 69 wait for an event and 27
+for progress alone, listed in Lore's sheet B46. KN12 takes a step of a character's own story for an event (engine
+2f650c6d). O207's floors stay for a line that has neither an event nor a reason to be open.
+
+**Checked** (Lore's sheet V19, 2026-12-23): of 60 questions put to two models, 5 and 4 were put off, and 40 and 36 with
+the library as it was. Nothing was told that has not happened (WHY§1639).
+
+**Amends.** O207, for the library's lines. **Follows from.** O86, O206, O207, O234; WHY§1634.

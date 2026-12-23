@@ -149,7 +149,7 @@ K events never reach the DB. They reach a prompt only as block 9 lines (DESIGN �
 
 | K event | Line |
 |---|---|
-| `Struck` (att = player) | "The Tarnished is trading blows with {vic} close by." |
+| `Struck` (att = player) | "The Tarnished is trading blows with {vic} close by."; older than 10 s, beside a death that was seen too: "... with {vic}, who still stands" (2026-12-23, WHY§1633) |
 | `Struck{hard}` (vic = player) | "{att} just dealt the Tarnished a heavy blow." |
 | `Engaged` | "{subject} has turned on the Tarnished nearby." |
 | `Disengaged{fled}` | "The Tarnished just broke away from {subject}." |
@@ -165,6 +165,22 @@ K events never reach the DB. They reach a prompt only as block 9 lines (DESIGN �
 | `LowHp` | none: block 9's description of the Tarnished already carries the HP band (DESIGN §5.5) |
 
   Events older than 10 s drop "just" and append ", a moment ago".
+- *As built, 2026-12-23 (engine 2f650c6d, WHY§1621):* each line is a fragment, as a heard one is ("the Tarnished just
+  killed a castle soldier nearby"). An aged one stands in the past, after "a moment ago" ("a moment ago the Tarnished
+  killed a castle soldier nearby"), so that it reads as one sentence with the lines beside it.
+  `Engaged` reads "just turned on", `AllyDied` "just fell", since neither may sound like news of an hour ago.
+  - **Without a name** (a character that is no card and no persona): "the Tarnished just killed a foe nearby", "someone
+    just attacked the Tarnished nearby", "just took a heavy blow", "is trading blows close by", "just broke away from a
+    fight", "just struck a crushing blow". A kind with no such form gives no line.
+  - **Several kills** of the Tarnished's in the event's 120 s are one line: "just killed three nearby, the last a
+    castle soldier", or "just killed three foes nearby".
+  - **A great foe's fall** (`BossFightEnded`, victory: a P event, kept 120 s for this): "the Tarnished just brought down
+    a great foe nearby". Its own death is not counted as a kill beside it.
+  - **A fall ends its fight:** once a character's death is told, the blows and turns with them are not.
+  - **One who cannot see** (`[awareness] sight = false`) has one line at most, of what is heard: "fighting has just
+    broken out nearby", "there is fighting close by", "there was fighting nearby, and it has stopped".
+  - Nothing about the persona itself, for one who sees nothing only heard, nothing under confidence 0.6; one deed is
+    copied once into `shown_context`, whichever of its two forms was shown.
 - Each shown line is copied into `Conversation.shown_context` (NPC §6.1), so the memory job sees exactly what the NPC was told (DESIGN §10.3).
 
 ### 1.5 The write path of a P event
@@ -367,7 +383,7 @@ starts a job, its witness's own.
 | Note kind | From | Rendered as evidence (original) |
 |---|---|---|
 | struck | `PersonaAttacked` (direct) | "The Tarnished struck you." |
-| saw attack | `PersonaAttacked` on another persona (witnessed) | "You saw the Tarnished strike {name}." |
+| saw attack | `PersonaAttacked` on another persona (witnessed) | "You saw the Tarnished strike {name}, who lived."; without the last words where a later death of theirs is known too (2026-12-23, WHY§1633) |
 | fought | `FoughtBeside` | "You fought beside the Tarnished against {boss}." |
 | saw victory | `BossFightEnded{Victory}` (witnessed) | "You saw the Tarnished bring down {boss}." |
 | saw death | `PersonaDied` (witnessed) | "You saw {name} die{, at the Tarnished's hand}." |
@@ -930,13 +946,17 @@ knowledge_lines(P, open units, talk, situation, offers) -> (always[≤4], topic[
       score(u)  = talk(u) + met(u) + beside(u) + 1 if u was shown last turn
   room    = `knowledge.lines` less the `always` units and the cue's own line
   topic   = the chosen, sorted by (score desc, the NPC's own text before the library's and an offer,
-            priority desc, id), take room
+            priority desc, how many of the newest line's own words it holds desc, id), take room
 ```
 
 Amended on 2026-12-05 for proposal 0010's pick as built (§2.4; WHY§1023 to §1026): the talk's weights doubled
 beside the situation's, the cap of three gone, and the follow-up rule changed. A line shown last turn takes a point
 more among the chosen; it is not chosen for that alone. The two lines before the newest still count, so a follow-up
 keeps its lines for two turns.
+
+*Since 2026-12-23 (engine 2f650c6d, WHY§1644):* a name brings every line that leads to it with the same score, so among
+equals the one that holds more of the question's own words goes first: words of four letters and more, in the line's
+text or its topics, without those any question has. They choose nothing and give no point.
 
 - **World topic offers:** known items not shown in block 5b that have `topics` and a line are scored with the same
   rule, `rank` standing for `priority`, inside the shared room (§12.6). The cue's own line takes one of the room.
@@ -998,7 +1018,9 @@ C14 keeps all 5.5 lines chosen on average (3.4 under 280). Trimming it back wait
   `self` segments: level 2 asks two Great Runes held and its place reached, or its event seen (an outcome flag, a boss,
   a stage, a world stage); level 3 asks the capital's king fallen and its place reached, or its event seen. A line
   about no one place asks the plateau reached at level 2 and the mountaintops at level 3. KN12 reports for now, and
-  becomes an error once sheet B18's units have moved to the rule. Since O207's later note, only `reached()` is a
+  becomes an error once sheet B18's units have moved to the rule. *Since 2026-12-23 (O235; engine 2f650c6d; WHY§1634):*
+  a flag that marks a step of a character's own story is an event too, so it opens its line alone; and a line on what is
+  past, or on how the world is, has level 0 or 1 and waits for nothing. Since O207's later note, only `reached()` is a
   place reached (it brings its gate; `region()` does not), and KN12 also reports a `reached()` whose region has no
   gate in `knowledge/floors.toml` yet.
   *Since 2026-12-22 (WHY§1499):* KN13 warns of a world stage whose `boss` has a profile and which names no `about`.
@@ -1320,6 +1342,14 @@ fields.
 There is no spoiler setting in v1. A `spoilers` key in `settings.toml` is a parse error (unknown keys are refused), and
 `flags/catalog.toml`, which every gate reads, cannot be disabled through `overrides/disable.toml` (ARCH §11.6). An
 unverified alias is U, and U always hides (§6.4).
+
+*Since 2026-12-23 (O234, engine 2f650c6d; WHY§1627):* the Encyclopedia reads the library for the player and not for a
+character (`Knowledge::book_open`). A condition asks there only whether the Tarnished has stood in the place, or whether
+the event reads true, its sign verified or not (O209); the Great Runes in it are left out as if they were not written.
+What is open is kept in the playthrough's file as `meta.book.<journey>.<id>`, with the first pt; a rollback takes back
+what came later, and a line of the library goes when it no longer holds, while a record's own account stays.
+`[encyclopedia] whole` in `settings.toml` shows the player the rest, on that page alone. Nothing of this reaches a
+prompt or a character's `known(P)`.
 
 ### 7.8 Test questions per character (O86)
 
@@ -2214,7 +2244,8 @@ The caps sum to 3,390 (3,460 since block 4 carries a profile's `instructions`, D
 
 *Since 2026-12-06 (O204; WHY§1054):* block 7's cap is 1,000 tokens for now (280 before), the target 3,520 and the hard
 cap 4,220 (each raised by the same 720); the caps sum to 4,210 (3,490 before, with block 6 at 840 and block 11 at 130
-since O181). Prompt and reply come to 4,360 tokens; the server's context is the player's to set (O205).
+since O181). Prompt and reply come to 4,360 tokens; the server's context is the player's to set (O205). *Since
+2026-12-23 (WHY§1618):* 70 tokens more where a player's note stands (NPC §7.3).
 
 **Knowledge caps.** World stages are not knowledge units and take no `always` slot (§5.1): the castle's fall is the world stage `castle_fallen`, not a line of Kalé's own. A unit of an NPC's own file that depends on a world event uses `knows('<id>')`, so its detail appears only to an NPC who has the news; `world()` is not allowed there, and in the library it reads as `knows()` for the NPC that links the entry (W11).
 

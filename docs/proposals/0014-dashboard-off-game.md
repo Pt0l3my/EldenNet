@@ -74,6 +74,13 @@ the program must have let go before that:
 A tab left open shows GraceUI's "Reconnecting" for those seconds, then the game's dashboard, once GraceUI's page asks
 for a new session by itself (§9).
 
+*As built (2026-12-23, engine 2f650c6d):* `eldennet-dashboard.exe` loads `graceui.dll` from the game's folder by its
+full path, asks it to serve alone (`GraceUI_ServeOnly`), then loads `eldennet.dll`, which connects as in the game.
+EldenNet tells the program the port and the open tabs once a second. The program ends ten minutes after the last tab
+closed, when the game's process is there, or when the launcher asks; `eldennet.dll` writes what is unsaved, closes the
+store and stops the server first. The launcher asks it to end before it looks at the game's files too, since no file in
+use can be replaced (WHY§1632).
+
 ## 6. Which character
 
 - **The list** is made from the store's files for the account EldenNet picks (MEM §8.2): one row for each live file,

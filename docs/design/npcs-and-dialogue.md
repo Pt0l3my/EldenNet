@@ -704,6 +704,7 @@ home = ["limgrave"]
 news = "eager"                      # O30: he listens for news (MEM §12.13)
 skip = ["kale.asleep: purpose unknown (+17, FACT label, ER07 §4.2)"]
 sleep_leads = ["+17"]               # open until S6 settles it (W13; §3.6)
+# sight = false                     # one who cannot see: what is heard of a fight, never who or how (MEM §1.4)
 
 # His own lines for the falling star and the castle's fall are `news` segments of his knowledge file (below).
 
@@ -1370,7 +1371,8 @@ the lived layer, the knowledge and the pages. What differs from the text below a
   the world's true state (MEM §6.2).
 - A layer over a character sets the four fields a persona's does, `reply_words_max` among them, since it converses
   (O45); the length of its combat lines stays the bio's `words_max`.
-- `[awareness]` also takes `hears` (all, sky, none; a persona stage's word), its lines in `knows` and `knows_when` may
+- `[awareness]` also takes `sight` (`false` for one who cannot see, as a persona's does: MEM §1.4, WHY§1623) and
+  `hears` (all, sky, none; a persona stage's word), its lines in `knows` and `knows_when` may
   say "you" (they are read after "You know:"), and a bio that never speaks may hold a `lexicon` for the names in its
   seen fields (later on 2026-12-22; WHY§1474).
 - A `base` card's lines keep the place words that card may use, and the bio's own lines may name the words of its `home`
@@ -1594,6 +1596,9 @@ bar = 0
   each meeting (≤ 8), and eleven fields, of which `identity` alone is required. Not in it yet: `knows_when`, seeds,
   `base`, ties, `stirs` and `voice.diction`, nor the companion
   fields.
+  *Later (2026-12-23, engine 2f650c6d, WHY§1619):* twelve fields, `voice.diction` among them ("The words they choose", ≤
+  40 words). `seed.greet_player` and `stirs` were tried and left out: a line of a character's own waits for S3's record
+  that no line of the game's is waiting there, so neither would ever be heard yet.
 - **What it shows of a shipped profile:** its on-screen name, a persona's or character's `public.summary` and
   `public.role`, a card's label, our labels for kind and register, and the shipped `subjects` (reviewed at the opening
   state, PL11); never a private field, stage, gist, road, knowledge entry, `knows`/`knows_when`, tie, `stirs`,
@@ -1657,10 +1662,13 @@ and shipped text is reviewed when written (PL11 and the spoiler review below).
 | PL6 Lexicon | Every capitalised non-initial word of a prompt-facing field or seed is in the profile's `lexicon`, an active entry's `lexicon` or `lexicon/public.toml` (W6's rule) | Error | Warning |
 | PL7 Spoilers | Retired by O86: no lint against locked sets; the review (PL11 and below) takes its place | — | — |
 | PL8 Seeds | For character seeds: seed rule 1 for the Tarnished and comrades, and rules 2–9 (§4.4), rule 8's no-greeting clause excepted (it binds cards only); exactly 3 per seeded key | Error | Warning (0–3 per key); safety: error |
-| PL9 Prompt caps | Block 4 ≤ 230 with the longest `instructions`; the card or character block ≤ 290 with every `knows_when` active (≤ 220 without `instructions`); the persona autonomy task ≤ 120 with every subject (W5); the generic autonomy call block ≤ 125 with every subject | Error | Error (the file is refused) |
+| PL9 Prompt caps | Block 4 ≤ 230, and ≤ 300 with the longest `instructions` (O109 (b), since 2026-12-23); the card or character block ≤ 290 with every `knows_when` active (≤ 220 without `instructions`); the persona autonomy task ≤ 120 with every subject (W5); the generic autonomy call block ≤ 125 with every subject | Error | Error (the file is refused) |
 | PL10 Roster coverage | Every census entry kept in the index has a bio or a recorded exclusion with its reason (the mount, a boss with a kind's name); `content` set; ids unique and never reused (§2.4); a bio with the seen fields only (a boss never met calm, or one of a voiceless kind, §4.5) holds only public fields; the test questions of a bio that converses are drawn from the later truths its research note lists (§12.1; DESIGN §7.8) | Error | — |
 | PL11 First meeting | Every shipped persona's and bio's first-meeting fields (`brief`, `public.*`, `private.claims`, `private.allegiance`, `private.seeks`, `private.ties`, `tags`, `subjects`, `stirs`) carry a review record at the opening state, before any stage: the Stranger Test, read by a reviewer when written (O86); and they pass PL5's banned words, quoted lines and template checks | Error | — (the player's own text is theirs) |
 | PL12 Provenance | `drafted` and `review` set; an `assisted` bio carries a review record; `kb-draft --check` finds no ≥ 6-word overlap with the author's export (on the author's machine); no census or draft file is committed | Error | — |
+
+*Built by 2026-12-23:* PL1, PL2, PL4 to PL6, PL8 and PL9; PL3 through the library's KN5, which reads each `knows_when`
+as a segment and refuses a level below its flags'. Left: PL10's coverage and PL12's `kb-draft --check`.
 
 Shipped profiles also pass a **spoiler review** when written (§12.4 item 7): a second reader reads every
 prompt-facing field and seed against what the character holds at each stage where it renders, and against the
@@ -2186,6 +2194,9 @@ trims no history sooner. The caps sum to 4,210 (§4.5; 3,490 before, with block 
 O181). The hard cap and `max_tokens` come to 4,360; the server's context is the player's to set (O205). Trimming back
 waits until EldenNet has an alpha (O204's later note).
 
+*Since 2026-12-23 (O109 (b); WHY§1618):* a player's `instructions` have 70 tokens of their own. Where they stand, block
+4's cap is 300, the target 3,590 and the hard cap 4,290; a shipped voice is still held to 230 without them (PL9).
+
 **Skeleton** (section labels are ours and end in a colon; `[…]` lines are message markers; `{{ }}` marks fields):
 
 ```text
@@ -2353,11 +2364,15 @@ which code built (§9.2); never by the model that writes the line. Motive lines 
 | `stage_talk` | "The Tarnished is near, and there is a matter you would speak of with them: {{ beckon }}." |
 | `greet_npc` | "{{ other }} is near you." |
 | `answer` | "{{ speaker }} has just said something you heard." |
-| `saw_kill`, `saw_victory` | "Something has just happened before your eyes." |
+| `saw_kill`, `saw_victory` | "Something has just happened near you, and you may remark on it." (since 2026-12-23, Lore's T2; "before your eyes" before it) |
 | status, outside a fight | "Something is amiss, as written under "You, now" or "Just now"." |
 | `autonomy` | "A moment passes, and your thoughts may turn to {{ subject }}." ("A moment passes." when the persona has no `subjects`; §4.6) |
 
 A news cue adds no motive line: its cue line in block 7 carries it. A greeting that also carries quest business (§9.8) renders the `stage_talk` motive line alone, never both, because that line already says the Tarnished is near; so its task block is the `stage_talk` one, and the one W5 checks. Measured: Kalé's greeting task 64 tokens, the Lantern-Keeper's `stage_talk` task 96. A 20-word `beckon` (the field's maximum) gives about 114, within the 120-token cap; lint W5 still checks the largest task block each persona can produce, over every motive, every stage's `beckon` and every one of its `subjects` (in practice its longest `stage_talk` block), against the cap, because longer words can pass it. Output is sanitized and linted as a reply (§8.2, §8.3), without §8.4's regeneration or deflection and without a fallback-model retry. A lone "." is silence. A hard-lint hit in sentence 1, a provider failure or a timeout gives the motive's seed where one exists (`greet_player` and a news cue: `[seed] greet`; `stage_talk`: `[seed] beckon`), and otherwise silence; a hit in a later sentence ends the line at the previous sentence. Either way the reservation's window slot stays spent (§9.4). The whole persona prompt sums to ≤ 2,640 tokens (block 4 carries `instructions`); the autonomy task with a subject is 74–85 tokens on Kalé's and the Lantern-Keeper's lists (measured; W5 checks every subject).
+
+*2026-12-23 (engine 2f650c6d, WHY§1625):* the template also gets the motive's name (`unasked.motive`) and what it is
+about (`unasked.about`: the beckon, the subject or the other's name), so an arm of an eval may word a motive in the
+template itself. The shipped wording is still `motive_line`, set by code.
 
 *Generic autonomy, on `bark_live`:* bark frame (cache A, 200), card block (cache B, 290; a character takes the persona path since O45, DESIGN §7.8), then the call block (≤ 125):
 
@@ -2687,6 +2702,14 @@ picks.
   no `brief`). The rule is the nearest. A pick passes the checks again when it is used; one they no longer admit is
   dropped with no line, as silence is. A new epoch or an opened conversation cancels the call with no line; a late
   end is still recorded. `answer` and the deed motives join the call when their motives are built.
+- *2026-12-23, built for deeds (S13.2.n; engine 2f650c6d, WHY§1622):* `saw_kill` (`KilledNear`) and `saw_victory`
+  (`BossFightEnded`, victory) have the speaker rule `nearest_witness`: the personas that saw it (direct or witnessed),
+  nearest first, none of them engaged now, and for a kill none that was in the last 30 s. The rules' pair is the nearest
+  of them, to no one. A kill seen inside a great foe's fight is no moment of its own. A remark to no one, or to another
+  NPC, needs its speaker within `range.hear_m`, one to the Tarnished within `range.talk_m`. Its event expires after 8 s
+  for a kill and 20 s for a victory, whose banner holds every line for its first seconds; there is no seed. A deed is
+  put once: whatever comes of it, silence too, nobody is asked about it again. The order at one step is answers, deeds
+  (victory first, then the newest), greetings, quest business and autonomy as before.
 
 **The player's addressee** (a decision call, ARCH §11.8; *2026-11-21, O97*). The talk key opens the box on its rules'
 target, named in the header before the player types (§5.1, §5.2). When a line the player sends is heard by two or more
@@ -3432,6 +3455,11 @@ against the persona gates. A content change to a bio invalidates its report. A s
   sentence that loses returns to its former wording for that item only, recorded in the eval report.
 
 *Since 2026-12-04 (WHY§844):* X1's summary adds, per model, `beside_c10` and, per set, `beside_contract`: the replies whose quoted speech lost its narration and those whose Recall line was dropped. Neither enters C10's gated contract; the printed line names both.
+
+*Since 2026-12-23 (engine 2f650c6d, WHY§1625):* a set may ask for own-initiative lines (§7.8). A scenario's step `do =
+"unasked"` names the motive, whom it is about and to whom, and sends nothing; the set takes such steps with `run =
+"unasked"`. An answer of a lone full stop is a silence, counted per arm and never a reply; a spoken one is held to the
+game's own rules (its words, names and repeated phrases). `tests/unasked/small.toml` is the first.
 
 ### 12.3 X2 "Bark taste test" (v0.4)
 

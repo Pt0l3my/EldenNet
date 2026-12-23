@@ -155,7 +155,9 @@ flowchart LR
 ### 2.1 Runtime shape
 
 There are two processes: `eldennet-launcher.exe` (§3.2), which since O71 stays in the background as the crash watcher,
-and the game; code plugins, after v1.0, add their plugin hosts outside the game (O70). All of EldenNet runs in the game
+and the game; code plugins, after v1.0, add their plugin hosts outside the game (O70). With the game closed a third,
+`eldennet-dashboard.exe`, holds the same DLL and serves the dashboard alone (O76, O232; since 2026-12-23), and it ends
+before the game starts. All of EldenNet runs in the game
 process as one C++ DLL, `eldennet.dll` (O60), and all ML is reached over HTTP (ER06 §5.1). P2's split brain was
 rejected as the v1 default (J1 #11, J2 §4.2) and kept as a seam (§13).
 
@@ -1417,7 +1419,8 @@ Input target ≤ 2,800 tokens, hard cap 3,500, `max_tokens` 140. The caps sum to
 
 *Since 2026-12-06 (O204; WHY§1054):* block 7 at ≤ 1,000 tokens for now, the target 3,520 and the hard cap 4,220; the
 caps sum to 4,210 (NPC §7.3). On the pilot's packs block 7 is 177 to 274 tokens on average and at most 503
-(WHY§1060). The server's context is the player's to set (O205); trimming back waits until there is an alpha.
+(WHY§1060). The server's context is the player's to set (O205); trimming back waits until there is an alpha. *Since
+2026-12-23 (O109 (b); WHY§1618):* where a player's note stands, block 4, the target and the hard cap are 70 higher.
 
 A profiled NPC's lived layer (§7.8) renders in block 8, after the disposition, in at most 100 of its 450 tokens, and
 the lowest-weight keepsakes give way to it. Block 3 leaves out what it supersedes: the `private.seeks` entry an aim
@@ -2054,7 +2057,7 @@ into the DLL: the 31B for conversation, `bark_pool` and `memory`, with the 26B a
 
 | Path | Contents |
 |---|---|
-| `<install>/` | `eldennet.dll`, `eldennet-launcher.exe`; `gal/` (builds, patterns, layouts, read at boot only); `GraceUI\` (the release EldenNet carries). The shipped content is built into the DLL, `models.toml` with it since 2026-12-22; a `content/eldenring/models.toml` beside the DLL takes the built-in one's place (WHY§1567) |
+| `<install>/` | `eldennet.dll`, `eldennet-launcher.exe`, `eldennet-dashboard.exe` (O232); `gal/` (builds, patterns, layouts, read at boot only); `GraceUI\` (the release EldenNet carries). The shipped content is built into the DLL, `models.toml` with it since 2026-12-22; a `content/eldenring/models.toml` beside the DLL takes the built-in one's place (WHY§1567) |
 | `%APPDATA%\EldenNet\config\` | `settings.toml`, `providers.toml`, `secrets.toml` (keys, never logged or bundled) |
 | `<install>/plugins/` | From 1.1 (O66, O67): content plugins, each a folder with its `plugin.toml`, in the player's order (kept in `config\plugins.toml`), loaded after the shipped content and before the overrides; and, after v1.0, code plugins (O68). [Proposal 0001](../proposals/0001-plugins.md) §5 to §7 |
 | `%APPDATA%\EldenNet\overrides\` | Same paths as `content/`: whole-file replacement, plus `disable.toml` (P3 §8.4) |
@@ -2914,4 +2917,5 @@ table.
 | [O232](../DECISIONS.md#o232) | How does the dashboard open and close with the game shut, and may profiles be edited there? | A program of its own, `eldennet-dashboard.exe`, that ends by itself; the profile editor and the notes on NPC types work off game too (proposal 0014) | Decided 2026-12-23 |
 | [O233](../DECISIONS.md#o233) | What does a character do with news, and with a claim that is not so? | Free to tell the news or keep it; nothing invented; a guess or a doubt, but never a yes to what has not happened | Decided 2026-12-22 |
 | [O234](../DECISIONS.md#o234) | What may the player read of the lore, and when? | An Encyclopedia: open from the start save what tells of the story, which opens as the journey gets there or by a switch; a character still speaks from its own lines (proposal 0015) | Decided 2026-12-23 |
+| [O235](../DECISIONS.md#o235) | What may a character hold back of what it knows? | Only what has not happened, what the speaker would not know, and someone's own secret or a hidden place; the past waits for nothing | Decided 2026-12-23 |
 | [O146](../DECISIONS.md#o146) | Where does SQLite's source come from? | www.sqlite.org allowed; SQLite 3.54.1 pinned by its SHA3-256 | Decided 2026-11-27 |
