@@ -1176,10 +1176,11 @@ void Core::climb(Mono at, Outputs& out) {
 }
 
 // Augur's engagements as they stand, and never a count of Engaged against Disengaged: a foe who falls, turns friend or
-// is gone from the world ends its engagement with no Disengaged (world.cpp).
+// is gone from the world ends its engagement with no Disengaged (world.cpp). A lock-on alone counts, a fight to come
+// (NPC §5.2 rule 6).
 bool Core::fighting() const noexcept {
   return state_.phase == Phase::InWorld &&
-         std::ranges::any_of(augur_.world().trackers(), augur::WorldModel::combatant);
+         std::ranges::any_of(augur_.world().trackers(), [](const augur::Tracker& t) { return t.eng.on; });
 }
 
 void Core::run_conversation(Mono at, bool fresh, const proto::UiEvent* ui, const proto::LlmEvent* llm, Outputs& out) {
