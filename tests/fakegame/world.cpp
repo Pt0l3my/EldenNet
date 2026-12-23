@@ -978,12 +978,13 @@ void FG::ClockTask::run(const FrameInfo* frame) {
         const auto in = [&](const std::vector<std::uint32_t>& span) {
           return span.size() == 2 && w.world_s >= static_cast<float>(span[0]) && w.world_s < static_cast<float>(span[1]);
         };
-        for (std::size_t i = 0; i < w.npcs.size(); ++i) w.npcs[i]->a.chr_type = 5;
         const bool summoned = in(t.summon_span) && w.npcs.size() > 5;
-        if (summoned) w.npcs[5]->a.chr_type = 19;
-        if (summoned && t.voice && w.npcs.size() > 7) w.npcs[7]->a.chr_type = 19;
         const bool invaded = in(t.invader_span) && w.npcs.size() > 6;
-        if (invaded) w.npcs[6]->a.chr_type = 8;
+        // Each type in one write: a look may fall between two, and would tell a type that no frame has.
+        for (std::size_t i = 0; i < w.npcs.size(); ++i) {
+          const bool summon = summoned && (i == 5 || (i == 7 && t.voice));
+          w.npcs[i]->a.chr_type = summon ? 19 : invaded && i == 6 ? 8 : 5;
+        }
         if (auto* roster = static_cast<FG::ActorRosterImp*>(fg_static_roster);
             roster != nullptr && roster->f.players != nullptr && roster->f.main_player != nullptr) {
           roster->f.players[1] = FG::PlayerSlot{invaded ? w.npcs[6] : nullptr, 0};
