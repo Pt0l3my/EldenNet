@@ -39,3 +39,7 @@ wiki check of 2026-12-06 (`primer/wiki/`).
   queen sealed it; what the sealing did to another people's flame; that loosing it is what the end needs.
 - **Test questions:** who guards Death; who stole it.
 - **Lexicon:** Marika; Death (the sealed thing, as a name); Godwyn.
+- **Later (B46, 2026-12-23):** [W] The sorcerer who came back crippled from the castle tells of the theft and the
+  knives as soon as its lord is dead, so the entry and `#stolen` wait on nothing. That the queen took Death out of
+  the Ring is the part `#taken`. Who kept it, who stole from it and why stay out.
+

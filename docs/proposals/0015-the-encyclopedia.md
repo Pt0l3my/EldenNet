@@ -60,17 +60,18 @@ A text is locked when it is of spoiler level 2 or 3, or when it hangs on an even
 
 | | Texts | Records |
 |---|---|---|
-| Open from the start | 488 | 213 wholly, 65 with some lines still to come |
-| Locked | 149 | 23 wholly |
+| Open from the start | 549 | 238 wholly, 43 with some lines still to come |
+| Locked | 93 | 20 wholly |
 
-Counted on 2026-12-23 with batches B42 (§6.1), B43 and B44 (§7) in, over the library's 216 entries, 56 notes and 93
-profiles.
+Counted on 2026-12-23 with batches B42 (§6.1), B43, B44 (§7) and B46 in, over the library's 217 entries, 56 notes
+and 93 profiles. B46 is the owner's word of that day that the land's people know its past however new the player is:
+what is past, or how the world is, is no longer locked for anyone who would know it (sheet B46).
 
-- **68 of the 149 open by place.** The journey already keeps which of the 21 regions the Tarnished has stood in. For
+- **22 of the 93 open by place.** The journey already keeps which of the 21 regions the Tarnished has stood in. For
   the page, having been there is enough: the Great Runes that the characters' condition also asks for are left out.
-- **81 open by a story sign**, one of 32, such as the fall of a lord or the start of the festival. They are the same
+- **71 open by a story sign**, one of 32, such as the fall of a lord or the start of the festival. They are the same
   signs the characters' knowledge waits for, so nothing is chased for the encyclopedia alone. A sign counts as soon as
-  research gives its number, proved in play or not (O209). 19 of the 32 have one today, which opens 60 of the 81 texts.
+  research gives its number, proved in play or not (O209). 19 of the 32 have one today, which opens 50 of the 71 texts.
   The other 21 wait for a number, and stay shut until then, unless the switch is on.
 - **Where a line waits for an event or for Great Runes,** whichever comes first, the page waits for the event. No
   line has that shape today.
@@ -138,6 +139,10 @@ spoilers so the LLM isn't given a chance to spoil".
 2. **The tag**, when the character would hold more once the story got there: a plain fact, as O36 asks, that part of
    this matter lies ahead of the traveller. The character can then hold something back knowingly, where today it can
    only seem ignorant. The tag is measured against the prompt without it before it ships.
+
+**Later (B46, 2026-12-23).** The owner, the same day: "it may come of rather weird of NPCs keep holding back every
+time." With the land's past open, few lines are left for the tag to speak of. It is measured for this too: a tag
+that makes characters coy does not ship (V18).
 
 **How far the versions reach.** Of the 128 texts locked on the morning of 2026-12-23, 13 were the later version of a
 line that has an open one, 72 stood beside open lines on the same subject, and 43, on 28 subjects, had nothing open.

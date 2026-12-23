@@ -74,6 +74,8 @@ question of a region's own ground is in `places/liurnia.md`, B16).
 - **Lexicon:** Redmane, Castle; Impassable, Greatbridge.
 - **Later (B28, 2026-12-22):** [W] While the festival is on, fighters gather at the castle for it; it is held to
   give Radahn his last battle.
+- **Later (B46, 2026-12-23):** [W] The living jar freed on the grassland says that he is bound for a festival of
+  combat at the castle, long before it is called. So there is talk of it from the start.
 
 ### cathedral: the dragon cathedral (B17)
 - **Held to be so:**
