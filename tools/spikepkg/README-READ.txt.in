@@ -67,7 +67,18 @@ The steps
                        still; load the first again and stand still. Change characters by the game's own menu, to the
                        title and back, and do not quit the game in between.
 
-   Some rows may say "Not gathered" after a press. It is a hint and nothing more: go on with the next row.
+   NOTES. Press Scroll Lock (or click the panel's last line) and a small box opens: type what you see or what went
+   otherwise than the step says, in a line or two. Enter keeps it, Escape drops it, and the keyboard goes back to the
+   game. THE GAME GOES ON WHILE YOU TYPE, so do it where nothing can reach you. The note is kept with the time, the
+   step and a picture of that moment. Write no name of a person or an account in it. Try it once where you stand safe:
+   if your character moves or a menu opens as you type, the game reads the keys too. Then stop using it and tell me.
+
+   When a row says "Not gathered", the panel asks what happened: what was on the screen, and what you did. Answer the
+   same way, at that moment or some steps later, or not at all, and go on with the next row. The box never opens by
+   itself.
+
+   The box needs the game in a window or borderless window: in exclusive full screen the game may minimise when the box
+   takes the keyboard.
 
    A STEP YOU CANNOT DO may be left out: a place you have never been to, someone else in the Hold, a foe that will not
    come. Press Pause where you are, go on, and tell me which one. The rest still counts, and so does each job without
@@ -90,8 +101,9 @@ The steps
      job-p54-names     job-p54-journey
 
    In each: job.toml (the job's own file), job-runs.json (which run each file came from, and how the game ended),
-   lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures and, in job
-   2, lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks
+   lodestar-found.json (the report), lodestar-table.toml, the two logs, the shots folder with the pictures, notes.txt
+   (your notes, and the steps you were asked about: open it, and change or remove any line you like) and, in job 2,
+   lodestar-tape.bin (the tape). LOOK THROUGH THE PICTURES FIRST and delete any you like: a missing picture breaks
    nothing. You can leave out foes-sheet.html and the older jobs' folders. Of the files that lie in the probe folder
    itself, send start-files.log and launcher-last.log; the others are older rounds'. Pack with 7-Zip. If the pack is
    too big to attach, pack and send one job's folder at a time, in the jobs' order: each folder is complete by itself.
@@ -187,9 +199,11 @@ What it never does
   - It never changes your saves or the game's files (steam_appid.txt aside, which the launcher writes beside the game
     while it starts, and removes; eldennet-launcher.exe --cleanup removes it if a crash left it).
   - It never runs anything else, uses the network, keeps keys or sends anything anywhere. You send the files yourself.
-    The one key the launcher holds is Pause, while a job runs.
+    The launcher holds two keys while a job runs, Pause and Scroll Lock, and gives them back when the game ends. The
+    note box takes the keyboard only while it is open.
   - It never writes a letter of any text, your character's name or your account's number into a report, a table, a tape
-    or a log. The pictures are pictures, and the only files of these jobs that can show one.
+    or a log. The pictures are pictures, and the only files of these jobs that can show one. Your notes are in notes.txt
+    alone, in your own words: I read them, write down what they teach me and not the words, and delete the file.
   - When the game's window closes, EldenNet writes its last files and touches nothing of the game after that.
 
 Built from EldenNet's engine branch at commit @COMMIT@ with clang-cl (Release). Never shared: a test build for you
