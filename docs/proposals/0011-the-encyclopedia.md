@@ -1,0 +1,134 @@
+# Proposal 0011: The encyclopedia: one lore database, for the player and for the model
+
+**Status: proposed 2026-12-23 by the knowledge session. The owner has decided what is locked and that there is a
+switch (§1); the rest waits for the owner's word. Nothing is built but the labels (§3).**
+A bare §n is a section of this proposal; PAGES is docs/design/pages.md. Where this text and the designs differ, the
+designs hold.
+
+## 1. What the owner asked for and decided
+
+All of 2026-12-23, in the owner's words:
+
+- "can you tie up with Engine and Grace and develop an Encyclopedia where all these lore related data is available to
+  check for the player in EldenNet UI?"
+- "I thought since we are doing all this research anyway, might as well make a database out of it inside EldenNet. this
+  is something the player or the LLM can also access if needed. Make sure all the entries are properly labelled, tagged
+  and cross referenced."
+- Asked what a player may see, and when, the owner took "Opens as you play, plus a switch": "I like A option, but how
+  exactly can EldenNet determine what entires/data is avalibale (discovered/unlocked)?", with flowers and ingredients
+  as the example.
+- And then: "there's a lot of things that will need comprehensive logic when its supposed to unlock and if its worth
+  chasing just for this. perhaps we should just lock important story/spoiler related entries only."
+
+So: **everything is open from the start, save what gives the story away**, and a switch opens that too.
+
+## 2. What there is today
+
+- The knowledge library holds 187 entries in our own words: places, people, peoples, beasts, powers, customs, things
+  and history. With the versions a line may have, that is 459 texts.
+- Characters read it already. For each reply the pick (proposal 0010) puts up to ten lines before the model, and only
+  lines that this character holds.
+- The player never sees it. PAGES §4.8 (SP1) keeps knowledge text off every page.
+- It was no database yet. No entry had a title, 46 of 187 named their subjects, 184 of 202 links ran one way, and 32
+  entries were linked to nothing.
+
+## 3. The database
+
+One **record** for each subject, laid over the library. The library's texts stay where they are and stay the one
+source: a line corrected there is corrected everywhere.
+
+| Field | What it holds |
+|---|---|
+| `id`, `kind` | One of eight kinds: place, person, people, beast, power, custom, thing, event |
+| `title` | The name the player sees and searches |
+| `themes` | One to three of 17 fixed words, such as war, faith, death, sorcery, trade, travel |
+| `regions` | The regions it belongs to, where it has one |
+| `entries` | The library entries it is made of. A person with three entries is one record |
+| `see` | Its cross-references, always both ways |
+| `opens` | From the start, in part, or shut until the story gets there (§4) |
+
+**The labels are written**: [the draft table](../lore/drafts/encyclopedia-labels.toml) holds 182 records and 349
+links. A script checks that every entry is in exactly one record, that every title and id is used once, that every
+theme is on the list, that every link runs both ways, and that no record is without one. The library's loader refuses
+fields it doesn't know, so the table stands beside the library until the engine reads it.
+
+## 4. What is locked, and what opens it
+
+A text is locked when it is of spoiler level 2 or 3, or when it hangs on an event of the story. All else is open.
+
+| | Texts | Records |
+|---|---|---|
+| Open from the start | 331 | 112 wholly, 42 with some lines still to come |
+| Locked | 128 | 28 wholly |
+
+- **50 of the 128 open by place.** The journey already keeps which of the 21 regions the Tarnished has stood in. For
+  the page, having been there is enough: the Great Runes that the characters' condition also asks for are left out.
+- **78 open by a story sign**, one of 32, such as the fall of a lord or the start of the festival. They are the same
+  signs the characters' knowledge waits for, so nothing is chased for the encyclopedia alone. None has been checked in
+  the game yet, and an unchecked sign opens nothing (SP6). Until then these stay shut, unless the switch is on.
+- **It is tied to the playthrough.** What is open is worked out for the journey shown, and an earlier one can be read
+  as it stood.
+- **Flowers, ingredients, creatures and the like need no trigger**, since they are open. So EldenNet needs no reader for
+  the inventory, which it does not read today, and no table of creatures for this.
+- **The switch, "Show the whole book",** is off at first and asks once, saying that it holds the whole story. It touches
+  this page alone.
+- **A link can tell a secret too.** It shows only when the line it comes from is open and the record it leads to is
+  open. What is shut leaves no trace: no grey row, no count, no "not yet" (SP5).
+
+## 5. For the player: the page
+
+- **A list** with the eight kinds as groups, a search over titles, and a filter by theme and by region. The page format
+  already has a list with a search and a chosen text beside it, with links (Docs; GraceUI D250, D251).
+- **A record** shows its title, its open lines as one short text, its themes, and See also. A person whom the player can
+  find under Characters links there.
+- **Hearsay reads as hearsay.** What the library holds only as rumour or belief is marked, as "it is said". What only
+  the learned or some other few would know says so.
+- **Never shown:** lines written to a character about themselves, conditions, ids, and any claim that a character "told
+  you this". The engine knows what a speaker had in mind and not what was said aloud.
+- **It only reads.** Opening it asks no model and changes nothing a character knows. It works for a saved character with
+  the game closed.
+- **Its place** is a page of its own, under History beside World or in the rail by itself. Grace rules on that.
+
+## 6. For the model: looking things up
+
+- **The rule doesn't change (O86).** A character looks things up only among the lines it holds itself. One who could
+  read the whole book would tell the whole story.
+- **What is new is the look-up.** When the player's line names a record by its title and no picked line is about it, the
+  engine takes that record's lines, and then those of its cross-references, out of what the character holds. It costs no
+  model call and no waiting, and the ten lines and the 1,000 tokens stay the limit.
+- **When the character holds nothing on it,** the prompt can say so: "You have heard nothing of ...". Today it says
+  only that a question past what one knows is met in one's own way, which leaves a model room to make something up.
+  This is a change to a prompt, so it is measured first.
+- **Later, a question put to the book itself.** The player asks in free words, and a model answers from the open records
+  alone and names them. It costs a model call, so it is a decision of its own.
+
+## 7. What goes in, and in what order
+
+1. **The library as it stands**: 182 records.
+2. **What is written but lies elsewhere**: the characters' public profiles, the great foes, the regions.
+3. **What the research holds and no line tells yet**, written for the reader in our own words: ingredients and other
+   small things first, since nothing there is locked, then the longer accounts of the story, which are.
+
+A text written for the reader alone gets a field of its own. What the characters are given is never changed for the
+page's sake. Item names come from the player's own game at run time, and never from our files.
+
+## 8. Who builds what
+
+| Session | Part |
+|---|---|
+| Lore | The records, titles, themes, links and texts, and what is locked. This proposal. |
+| Engine | The record's fields and their lint, the page's data and its tests, the look-up (§6), the page in EldenNet's space, and the amendments below. |
+| Grace | The layout in both views, and whatever the page format lacks: whether a list can be filtered by two fields, and whether a link can lead to a page under Characters. |
+
+**Rules to amend, with the owner's approval of this proposal:** PAGES §4.8 SP1, where the encyclopedia becomes the
+named exception to "no knowledge text", and the player's page on spoilers, which says today that there is no spoiler setting.
+SP3, SP5, SP6 and SP9 stay as they are.
+
+## 9. How it is tested
+
+- For each of the twelve journeys the tests hold, the open records and lines are written out and compared with a kept
+  list, so that any change of what opens is seen.
+- With the switch off, no locked line, title or link is in the data the page receives. The test reads the data and not
+  the page, so that nothing locked is merely hidden.
+- The labels' checks of §3 run with every build.
+- The look-up is measured on questions the pick misses today, with the present prompt as the control.
