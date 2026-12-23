@@ -856,6 +856,9 @@ owner's PC) · `#devkit` `#launcher` · refs: S7.12.k; 0013§13, 0014§7; O75, O
   is nobody's business.
 - Not seen yet: the map on GraceUI itself. The tests play GraceUI's part from its header (each tile compared byte for
   byte); the graceui cases and the page lint are Engine's to run.
+- **Later (2026-12-23):** the lead holds, by Grace's word (GraceUI 0.2.156): a frame with a new revision empties the map's
+  tiles whether or not anybody watches, while the space is registered and the server runs. GraceUI compares the frame's
+  own `rev`, not the number in its body; the page raises both.
 
 ### y1.50 The bar names' check: 81 of 108 numbers have their person
 
@@ -888,6 +891,8 @@ O48; S7.12.c; DataPiler DP21, DP42, S116; en-0063, en-0064; Engine's K484
   rows stay out, and a name's number goes no further than a job that asks about it.
 - To say which area is which, the names check could ask about place names within its old bounds. That is the owner's to
   allow (DP42).
+- **Later (2026-12-23, y1.53):** "the number of a place name" said too much, in the heading and in the first point. The row
+  holds a text's number, and which table of texts it belongs to has not been read. The owner has allowed the question.
 
 ### y1.52 The relief of both open worlds is whole on the owner's own copy
 
@@ -898,3 +903,16 @@ Engine's K466
   straight end, and the ten marks at the tiles' middles are gone.
 - **A straight edge is left where the game's own ground has one:** the mountains of the north and the north-east are cut along
   tiles' edges, and nobody can go there. A slope like the sea's would be the same work again if it shows on GraceUI's relief.
+
+### y1.53 The areas' names are asked about as 55 numbers, wherever they stand
+
+`2026-12-23` · DECIDED (the owner, DP42: "Allow place names"), LIKELY (that they are among the menus' texts) ·
+`#datapiler` `#map` · refs: y1.51; DP38, DP42, S117 (DataPiler 0.2.58); en-0065, en-0066; Engine's K496
+
+- **A row of the areas' table gives a text's number and not its table.** The game has two that could hold them: the menus'
+  own texts, and the names of places. The first is likelier. DataPiler looks in both, and its log says which tables hold
+  the numbers, by number and count, so one run settles it.
+- **The menus' table holds every word of the menus,** so it is not opened to the names check as a whole. What a job can
+  ask about are the areas' 55 numbers and no other.
+- Two jobs are with the owner: en-0065 (36 questions of Lore's on 26 bar names still open) and en-0066 (42 questions on
+  36 areas, in Engine's words).

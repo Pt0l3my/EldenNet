@@ -1,5 +1,5 @@
 {
-  "about": "The game's areas of the sites of grace (S7.12.c; Engine's K484): for each area number, how many graces carry it and on which maps they stand, with how many on each. Counted from the rows that jobs en-0063 and en-0064 read on the owner's PC (DataPiler's DP21); no row, position or text is here. An area's number is a row of its own table, which holds the number of a place name. Three graces have no area and are left out.",
+  "about": "The game's areas of the sites of grace (S7.12.c; Engine's K484): for each area number, how many graces carry it and on which maps they stand, with how many on each. Counted from the rows that jobs en-0063 and en-0064 read on the owner's PC (DataPiler's DP21); no row, position or text is here. An area's number is a row of its own table, which holds the number of a text, LIKELY its name; which table of texts it belongs to is not read yet (y1.53). Three graces have no area and are left out.",
   "decision": "O48",
   "verified": false,
   "source": {"tool": "DataPiler", "jobs": ["en-0063-grace-rows", "en-0064-grace-areas"], "game_version": "2.7.2.0", "date": "2026-12-23"},
