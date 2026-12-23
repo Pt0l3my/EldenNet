@@ -101,6 +101,21 @@ class FightCount(ctypes.Structure):
         return tuple(int(getattr(self, n)) for n, _ in self._fields_[:-1])
 
 
+class Flag(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in ("flag", "event", "sets", "how", "kind")]
+
+
+class FlagCount(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_uint32) for n in (
+        "version", "events", "steps", "amiss", "shared", "shared_amiss", "given", "runs", "lost", "short_of", "odd",
+        "cut_short", "alone", "ranges", "odd_ranges", "own")] + [("header", ctypes.c_uint32 * 16)]
+
+    def numbers(self):
+        return tuple(int(getattr(self, n)) for n, _ in self._fields_[:-1])
+
+
+TAKE_FLAG = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Flag))
+ALONE, RANGE, ONE_OF_RANGE = 1, 2, 3
 TAKE_FIGHT = ctypes.CFUNCTYPE(ctypes.c_int32, ctypes.c_void_p, ctypes.POINTER(Fight))
 BAR, FALL, NO_MAP = 1, 2, 0x7FFFFFFF
 
@@ -140,6 +155,8 @@ SHARED = [(90_000_100, [(2003, 66, struct.pack("<III", 0, 1, 1)), (2003, 12, str
                         (2003, 69, struct.pack("<III", 0, 9_100, 1))], [(0, 4, 0, 4), (1, 0, 0, 4)])]
 FOUGHT = [(BAR, 11, 50, 800, 904_000_001, 0), (FALL, 66, 90_000_100, 800, 800, 0), (FALL, 69, 90_000_100, 800, 9_100, 1)]
 FOUGHT_COUNTS = (0xCD, 2, 6, 0, OK, 0, 3, 3, 1, 0, 0, 0, 1, 1, 0)
+FLAGGED = [(800, 90_000_100, 1, ALONE, 66), (9_100, 90_000_100, 1, ALONE, 69)]
+FLAGGED_COUNTS = (0xCD, 2, 6, 0, OK, 0, 2, 3, 1, 0, 0, 0, 2, 0, 0, 1)
 
 
 class Mask(ctypes.Structure):
@@ -282,6 +299,8 @@ def load(path):
                                      ctypes.POINTER(Cave)]
     lib.en_dk_fights.argtypes = [ctypes.c_void_p, ctypes.c_uint32, TAKE_FIGHT, ctypes.c_void_p,
                                  ctypes.POINTER(FightCount)]
+    lib.en_dk_flags.argtypes = [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, TAKE_FLAG,
+                                ctypes.c_void_p, ctypes.POINTER(FlagCount)]
     return lib
 
 
@@ -305,7 +324,7 @@ def digest(rows):
 
 def from_python(library, exe, wants, placed, masked, check):
     lib = load(library)
-    check("the interface's number", lib.en_dk_abi() == 9 and lib.en_dk_label().startswith(b"0."))
+    check("the interface's number", lib.en_dk_abi() == 10 and lib.en_dk_label().startswith(b"0."))
     game, about = ctypes.c_void_p(), About()
     check("opens", lib.en_dk_open(os.fsencode(exe), ctypes.byref(game), ctypes.byref(about)) == OK and game.value)
     check("about it", (about.archives, about.usable, about.oodle, about.has_version) == (1, 1, NO_OODLE, 0))
@@ -391,6 +410,32 @@ def from_python(library, exe, wants, placed, masked, check):
     for map_, want in ((MAP + 1, NOT_FOUND), (BAD_MAP, MALFORMED), (100_000_000, WRONG_CALL)):
         got, rows, count = fights(map_)
         check("no fights %d: %d" % (map_, got), got == want and not rows and count.given == 0)
+    def flags(map_, wanted, stop_after=0):
+        rows, count = [], FlagCount()
+
+        def take(_context, flag):
+            rows.append(tuple(int(getattr(flag.contents, n)) for n, _ in Flag._fields_))
+            return 1 if len(rows) == stop_after else 0
+
+        numbers = (ctypes.c_uint32 * len(wanted))(*wanted)
+        return lib.en_dk_flags(game, map_, numbers, len(wanted), TAKE_FLAG(take), None, ctypes.byref(count)), rows, count
+
+    got, rows, count = flags(MAP, [9_100, 800, 50, 7])
+    check("flags: %d %s" % (got, rows), got == OK and rows == FLAGGED)
+    check("counts of flags: %s" % (count.numbers(),), count.numbers() == FLAGGED_COUNTS and not any(count.header))
+    got, rows, count = flags(MAP, [9_100, 800], stop_after=1)
+    check("stops at a flag", got == STOPPED and rows == FLAGGED[:1] and count.given == 1)
+    got, rows, count = flags(NO_MAP, list(range(9_201, 9_201 + 1024)))
+    check("the script of no map sets a range: %d %s" % (got, rows[:3]), got == OK and rows == [
+        (n, 0, 0, RANGE, 22) for n in range(9_201, 9_301)] and count.ranges == 1 and count.odd_ranges == 0)
+    got, rows, count = flags(LATER_MAP, [800])
+    check("flags of another script: %d" % got, got == UNSUPPORTED and not rows and count.numbers() == (0,) * 16 and
+          list(count.header)[:3] == [2, 0x90, 6])
+    for map_, wanted, want in ((MAP + 1, [1], NOT_FOUND), (BAD_MAP, [1], MALFORMED), (100_000_000, [1], WRONG_CALL),
+                               (MAP, [], WRONG_CALL), (MAP, [1] * 1025, WRONG_CALL)):
+        got, rows, count = flags(map_, wanted)
+        check("no flags %d %d: %d" % (map_, len(wanted), got), got == want and not rows and count.given == 0)
+    check("no list of flags", lib.en_dk_flags(game, MAP, None, 1, TAKE_FLAG(lambda _c, _f: 0), None, None) == WRONG_CALL)
     check("fights for nobody", lib.en_dk_fights(None, MAP, TAKE_FIGHT(lambda _c, _f: 0), None, None) == WRONG_CALL)
 
     def masks(stop_after=0):
@@ -644,7 +689,8 @@ def main():
                  "/map/mapstudio/m12_06_00_00.msb.dcx": b"MSB \2" + placement(models, parts)[5:],
                  "/event/m60_43_39_00.emevd.dcx": script(SCRIPT),
                  "/event/common_func.emevd.dcx": script(SHARED),
-                 "/event/common.emevd.dcx": script([(0, [(2003, 15, struct.pack("<I", 801))], [])]),
+                 "/event/common.emevd.dcx": script([(0, [(2003, 15, struct.pack("<I", 801)), (2003, 22, struct.pack(
+                     "<III", 9_200, 9_300, 0))], [])]),
                  "/event/m11_00_00_00.emevd.dcx": script(SCRIPT)[:-4],
                  "/event/m12_05_00_00.emevd.dcx": b"EVD\0\1" + script(SCRIPT)[5:],
                  "/msg/engus/item_dlc01.msgbnd.dcx": b"no binder at all" * 9,
@@ -683,7 +729,7 @@ def main():
             r = subprocess.run(args, capture_output=True, text=True)
             lines = r.stdout.split("\n")
             check("the checker: exit %d %s" % (r.returncode, r.stderr), r.returncode == 0 and not r.stderr)
-            check("loads", lines[0].startswith("abi 9 label 0."))
+            check("loads", lines[0].startswith("abi 10 label 0."))
             check("opens: " + lines[1],
                   lines[1] == "open 0 archives 1 usable 1 oodle %d" % (OK if a.oodle else NO_OODLE))
             seen = want[:3] if stop else want
@@ -703,6 +749,8 @@ def main():
             (("fights", MAP, 0), "fights 0 version 205 events 2 steps 6 amiss 0 0 shared 0 given 3 runs 3 lost 1 short 0 "
              "odd 0 nameless 0 hidden 1 falls 1 cut 0 header 0 calls 3 sum " +
              digest_bytes(b"".join(struct.pack("<6I", *f) for f in FOUGHT))),
+            (("flags", MAP, 9_100), "flags 0 version 205 given 1 runs 3 lost 1 odd 0 alone 2 ranges 0 odd 0 own 0 calls 1 "
+             "sum " + digest_bytes(struct.pack("<5I", *FLAGGED[1]))),
             (("masks", 0, 0), "masks 0 sheets 2 refused 1 why 4 given 3 calls 3 sum " +
              digest_bytes(b"".join(struct.pack("<6I", *m) for m in masked))),
             (("tile", 307, 5), "tile 6 then 0 size 8x8 bytes 256 seen 64 sum " + digest_bytes(whole)),

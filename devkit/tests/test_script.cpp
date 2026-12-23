@@ -5,6 +5,7 @@
 #include <set>
 
 #include "en/dk/fights.hpp"
+#include "en/dk/flags.hpp"
 #include "en/dk/script.hpp"
 #include "invented_map.hpp"
 
@@ -239,4 +240,92 @@ TEST_CASE("fights: a file can't ask for work without an end") {
   const Fights f = read(file);
   CHECK(rows(f) == std::vector<Row>{{kBar, 1, 800, 2, false}});
   CHECK_FALSE(f.cut_short);
+}
+
+namespace {
+
+ScriptStep range(std::uint32_t first, std::uint32_t last, std::uint32_t on, std::uint32_t kind = 22) {
+  return {2003, kind, numbers({{first, 4}, {last, 4}, {on, 1}})};
+}
+ScriptStep start_as(std::uint32_t slot, std::uint32_t event, bool shared = false) {
+  return {2000, shared ? 6u : 0u, numbers({{slot, 4}, {event, 4}})};
+}
+constexpr auto kAlone = FlagPlace::How::Alone;
+constexpr auto kRange = FlagPlace::How::Range;
+constexpr auto kOneOf = FlagPlace::How::OneOfRange;
+FlagPlaces find(const std::vector<std::uint32_t>& flags, const std::vector<ScriptEvent>& events,
+                const std::vector<ScriptEvent>& shared = {}, const FlagLimits& limits = {}) {
+  const Bytes file = invented::script(events), other_file = invented::script(shared);
+  const Script s = good(file), common = good(other_file);
+  return find_flag_places(s, &common, flags, limits);
+}
+
+}  // namespace
+
+TEST_CASE("flags: each place that sets a flag asked about or takes it back, and no other flag") {
+  const FlagPlaces f = find({9'101, 310, 0, 700, 77}, {
+      {0, {start(10), start(11)}, {}},
+      {10, {flag(9'101), flag(9'101), other(), flag(9'102), flag(0), flag(310, 0)}, {}},
+      {11, {flag(310), {2003, 2, numbers({{700, 4}, {1, 1}})}, flag(77, 1, 0, 50), flag(310, 1, 3)}, {}},
+      {12, {fall(9'101), bar(310, 700), {1003, 66, numbers({{0, 1}, {9'101, 4}, {1, 1}})}}, {}},  // they set none
+  });
+  CHECK(f.places == std::vector<FlagPlace>{{9'101, 10, true, kAlone, 66},
+                                           {310, 10, false, kAlone, 66},
+                                           {310, 11, true, kAlone, 66},
+                                           {700, 11, true, kAlone, 2},
+                                           {77, 11, true, kAlone, 50}});  // whether that kind does, a caller judges
+  CHECK(f.alone == 7);
+  CHECK(f.odd == 1);
+  CHECK(f.runs == 4);
+  CHECK((f.ranges == 0 && f.odd_ranges == 0 && f.own == 0 && f.lost == 0 && f.short_of == 0 && !f.cut_short));
+  CHECK(find({}, {{0, {flag(0), flag(5), range(0, 10, 1)}, {}}}).places.empty());
+}
+
+TEST_CASE("flags: a range sets or takes back every flag from its first to its last") {
+  const FlagPlaces f = find({99, 100, 150, 200, 201}, {{5, {range(100, 200, 0), range(200, 300, 1, 63), range(99, 99, 1, 17),
+                                                          range(200, 100, 1), range(1, 500, 2), {2003, 22, numbers({{1, 4}, {500, 4}})}}, {}}});
+  CHECK(f.places == std::vector<FlagPlace>{{100, 5, false, kRange, 22},
+                                           {150, 5, false, kRange, 22},
+                                           {200, 5, false, kRange, 22},
+                                           {200, 5, true, kRange, 63},
+                                           {201, 5, true, kRange, 63},
+                                           {99, 5, true, kOneOf, 17}});
+  CHECK(f.ranges == 3);
+  CHECK(f.odd_ranges == 3);
+  CHECK((f.alone == 0 && f.odd == 0));
+}
+
+TEST_CASE("flags: numbers handed over, and the flags that are the event's own") {
+  const std::vector<ScriptEvent> shared = {
+      {90'000'100, {flag(1), range(1, 2, 0)}, {{0, 4, 0, 4}, {1, 0, 4, 4}, {1, 4, 8, 4}}},
+      {90'000'200, {flag(9'104)}, {}},  // nobody starts it, so no map has it
+  };
+  const FlagPlaces f = find({9'104, 9'410, 9'411, 612, 600}, {
+      {0, {start(90'000'100, {9'104, 9'400, 9'410}, true), start(90'000'100, {8, 9'411, 9'500}, true),
+           start_as(12, 600), start_as(0, 600)}, {}},
+      {600, {flag(5, 1, 1), flag(5, 0, 2)}, {}},
+      {700, {flag(1)}, {{0, 4, 0, 4}}},  // the game starts it, and hands over nothing
+  }, shared);
+  CHECK(f.places == std::vector<FlagPlace>{{9'104, 90'000'100, true, kAlone, 66},
+                                           {9'410, 90'000'100, false, kRange, 22},
+                                           {9'411, 90'000'100, false, kRange, 22},
+                                           {600, 600, true, kAlone, 66},
+                                           {612, 600, false, kAlone, 66},
+                                           {600, 600, false, kAlone, 66}});
+  CHECK(f.own == 2);
+  CHECK(f.short_of == 1);
+}
+
+TEST_CASE("flags: a file can't ask for work without an end") {
+  const std::vector<ScriptEvent> round = {{0, {start(1)}, {}}, {1, {flag(7), start(1), start(2)}, {}}, {2, {start(1), start(1)}, {}}};
+  CHECK(find({7}, round).places.size() == 1);
+  CHECK(find({7}, round).cut_short);
+  std::vector<std::uint32_t> flags(1000);
+  for (std::uint32_t i = 0; i < 1000; ++i) flags[i] = i + 1;
+  const std::vector<ScriptEvent> wide = {{0, std::vector<ScriptStep>(1000, range(1, 1000, 1)), {}}};
+  CHECK_FALSE(find(flags, wide).cut_short);
+  CHECK(find(flags, wide).places.size() == 1000);
+  CHECK(find(flags, wide, {}, {.max_work = 100'000}).cut_short);
+  const FlagPlaces few = find(flags, wide, {}, {.max_places = 10});
+  CHECK((few.cut_short && few.places.size() == 10));
 }

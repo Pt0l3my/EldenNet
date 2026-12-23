@@ -4,11 +4,12 @@
 // a script does.
 //
 // A bar's step often stands in an event that others start with numbers of their own, now and then in one of the events
-// that every map shares. So each event is gone through as it is started, with the numbers it is handed in their places.
+// that every map shares: walked.hpp says how they are gone through.
 #include <cstdint>
 #include <vector>
 
 #include "en/dk/script.hpp"
+#include "en/dk/walked.hpp"
 
 namespace en::dk {
 
@@ -28,16 +29,11 @@ struct Fight {
   friend constexpr auto operator<=>(const Fight&, const Fight&) = default;
 };
 
-struct Fights {
+struct Fights : Walked {
   std::vector<Fight> fights;  // each once, in the order they were met
-  std::uint32_t runs = 0;       // events gone through, one for each start
-  std::uint32_t lost = 0;       // starts of an event that stands nowhere
-  std::uint32_t short_of = 0;   // steps read here that want more numbers than the event was handed
-  std::uint32_t odd = 0;        // steps of a kind known here whose numbers aren't laid out as that kind's
   std::uint32_t nameless = 0;   // bars without a character's number or a name's
   std::uint32_t hidden = 0;     // steps that take a bar away
   std::uint32_t falls = 0;      // steps that settle a death
-  bool cut_short = false;       // events start each other without an end, or there are more steps than are gone through
 };
 
 struct FightLimits {

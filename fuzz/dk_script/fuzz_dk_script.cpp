@@ -1,12 +1,16 @@
-// The devkit's event scripts (en/dk/script.hpp) and the great fights in them (en/dk/fights.hpp) over arbitrary bytes:
-// every event's steps are there, what is put into a step stays within it, and the limits hold. The bytes are read twice,
-// as a map's script and as the one with the events that every map shares.
+// The devkit's event scripts (en/dk/script.hpp), the great fights in them (en/dk/fights.hpp) and where they set a flag
+// (en/dk/flags.hpp) over arbitrary bytes: every event's steps are there, what is put into a step stays within it, only the
+// flags asked about are found, and the limits hold. The bytes are read twice, as a map's script and as the one with the
+// events that every map shares.
+#include <algorithm>
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <span>
 
 #include "en/dk/fights.hpp"
+#include "en/dk/flags.hpp"
 #include "en/dk/script.hpp"
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size) {
@@ -36,6 +40,14 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
       if (script->find(f.event) == nullptr) std::abort();
       if (f.what == en::dk::Fight::What::Bar && (f.entity == 0 || f.number == 0)) std::abort();
       if (f.number == 0 && (f.kind != 0 || f.after)) std::abort();  // a fall without a flag, and nothing of one
+    }
+    constexpr std::array<std::uint32_t, 6> kWanted = {0, 1, 7, 800, 9'100, 0xffff'ffff};
+    constexpr en::dk::FlagLimits kLook{.max_depth = 4, .max_work = 20'000, .max_places = 16};
+    const auto found = en::dk::find_flag_places(*script, shared, kWanted, kLook);
+    if (found.places.size() > kLook.max_places) std::abort();
+    for (const auto& p : found.places) {
+      if (p.flag == 0 || std::find(kWanted.begin(), kWanted.end(), p.flag) == kWanted.end()) std::abort();
+      if (script->find(p.event) == nullptr) std::abort();
     }
   }
   return 0;

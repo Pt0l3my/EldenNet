@@ -892,7 +892,11 @@ def library(a):
         data = f.read()
     launcher_checks(LIBRARY, data, label)
     with open(os.path.join(REPO, "devkit", "library", "eldennet_devkit.h"), encoding="utf-8") as f:
-        calls = re.findall(r"^EN_DK_API [^;(]*?(en_dk_\w+)\(", f.read(), re.M)
+        header = f.read()
+    calls = re.findall(r"^EN_DK_API [^;(]*?(en_dk_\w+)\(", header, re.M)
+    interface = re.search(r"^#define EN_DK_ABI (\d+)u$", header, re.M)
+    if not interface:
+        fail("eldennet_devkit.h names no interface")
     exports, imports = exports_and_imports(data)
     if not calls or sorted(exports) != sorted(calls):
         fail("%s exports %s, and its header has %s" % (LIBRARY, sorted(exports), sorted(calls)))
@@ -905,6 +909,7 @@ def library(a):
         title = "EldenNet's devkit, the reader for DataPiler (package %s)" % label
         readme = (f.read().replace("@LABEL@", label).replace("@UNDERLINE@", "=" * len(title))
                   .replace("@COMMIT@", git_commit()).replace("@FOLDER@", LIBRARY_FOLDER)
+                  .replace("@INTERFACE@", interface.group(1))
                   .replace("@DISCLOSURE@", disclosure(os.path.join(REPO, "devkit", "cmd", "devkit.cpp"))))
     if re.search(r"@[A-Z]+@", readme):
         fail("README-LIBRARY.txt has a placeholder left")
