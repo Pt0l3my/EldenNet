@@ -1080,3 +1080,65 @@ Ranni's nine steps of progress in their order (items received, bosses, stages): 
   owner as DP48 instead of being read as covered.
 - **The lots' fields and the kinds' numbers are leads** (the paramdefs'). The job checks the fields first. A kind's names count only
   once half of all the lots' items of that kind have one.
+
+### y1.62 The quest steps' items and stages: 9 of 21 item numbers hold and 12 don't, and every stage's number goes with the next one
+
+`2026-12-23` · FACT for the numbers and the answers (en-0071, en-0072; game 2.7.2.0); the readings say how sure they are · `#devkit`
+`#datapiler` `#quests` · refs: y1.60, y1.61; B59; DP47, DP48; O59; leads/npc-flags.json; 0013§15.9
+
+**The runs.** en-0071 took 47 seconds: the same 586 scripts, 4,641 events and 17,762 runs as before, none refused. en-0072 took
+46 seconds for 5,592 lots. All five kinds of item were borne out by their names (71 to 93 in a hundred). DP47's lead for the
+kinds holds.
+
+**The items.** "Holds" means that the item's name has the words that the step expects.
+
+| Step | Number | Answer |
+|---|---|---|
+| `ranni.blade_given`, `ranni.pledged` | 400391, 400393 | hold: the statue, the sword |
+| `varre.knighted` | 400032 | holds: the medal |
+| `seluvis.potion_given`, `seluvis.letter_given` | 400140, 400143 | hold |
+| `bernahl.hunt_offered`, `bernahl.hunt_done` | 400290, 400291 | hold: the letter, the reward |
+| `fia.dagger_given` | 400331 | holds |
+| `gowry.needle_in` | 400310 | holds: it is the needle and not the note |
+| `melina.token_given` | **400001** (new) | item 8107 is the medallion, and this is its flag |
+| `seluvis.draught_made` | 400148 | no: the draught is **400145**. 400148 has five items, four of them armour |
+| `sellen.stone_given` | 400440 | no: her stone is **400100**. 400440 has item 4200, LIKELY a sorcery |
+| `tanith.lord_told` | 400075 | no: the serpentbone blade is **400077** |
+| `tanith.audience_offered` | 400077 | no: the cameo is **400078** |
+| `tanith.first_letter` | 400072 | no. The first hunt's reward is LIKELY 400076 (item 4800, not asked) |
+| `tanith.joined` | 400090 | no: item 8137, neither the key nor a letter. LIKELY 400072 (item 8134, not asked) |
+| `sellen.first_master_told` | 400100 | no: that is the stone. The breaker of seals isn't found |
+| `sellen.took_academy` | 400107 | no: a piece of armour in three lots. The blade isn't found |
+| `ranni.shadow_dead` | 400394 | no: neither the key nor the statue (item 8146). The key isn't found |
+| `patches.contract` | 400181 | no: item 8168, in two lots. The letter isn't found |
+| `fia.clue` | 400333 | no: item 3361. The clue isn't found |
+| `millicent.sisters_beaten` | 400323 | no: it is the prosthesis, so LIKELY the other road. The insignia isn't found |
+
+- **`varre.last_trial`,** which had no number: both 400031 and 400033 hold the word for it. They are items 8154 and 8155, so LIKELY
+  the cloth as it is given and as it comes back.
+- **Tanith's road in order, LIKELY:** 400072 the key, 400073 and 400074 two letters (both hold the manor's name), 400075 the third
+  letter, then the three rewards 400076, 400077 and 400078. 400090 LIKELY belongs to the invitation before all that. 400293 is a
+  weapon and fits Bernahl's road, whose block has the numbers from 400290 on.
+- **Ranni's doll, SPECULATION:** 400394 isn't the key, so by its place in the order it may be the doll as it is found, which is
+  `ranni.doll_found`. y1.60 was wrong there. The shadow's own number, 12010715, stays the lead for its fall.
+- **Lots 10xxxx and 11xxxx.** A lot 10NNNx mostly carries the flag 400NNx. Eight flags also stand in lots 11xxxx, mostly with the same
+  item again (400037, 400107, 400181, 400189, 400293, 400294, 400312, 400323): LIKELY what someone drops when they are killed. If
+  so, such a flag can be set without the step.
+- **No script sets any of these 21, nor 4680 and 1034509410.** That was to be expected of items handed over in talk, and says
+  nothing against them.
+
+**The stages.** All 24 stage numbers of B59 are set by the one event of their block, and that event also takes the whole range
+of stages back, LIKELY just before. So each is on only while someone stands there, and none can prove a step that is past.
+
+| Block | Range taken back | Event |
+|---|---|---|
+| Jerren, Hyetta, Diallos | 3365 to 3377, 3385 to 3397, 3445 to 3457 | 3379, 3399, 3459 |
+| Kenneth, Alexander | 3585 to 3587, 3665 to 3671 | 3599, 3679 |
+| Fia | 4125 to 4137 | 4139 |
+| Gowry, Millicent, Corhyn, Nepheli | 4165 to 4177, 4185 to 4197, 4205 to 4217, 4225 to 4237 | 4179, 4199, 4219, 4239 |
+
+- **Fia's go in two more ways:** event 4079, that of D's block, takes 4125 to 4137 back, and event 12030709 on m12_03 takes back 4120
+  to 4137, her friendly and hostile numbers among them. Neither sets one of the two stages asked about.
+- **`ranni.bell_given`** (1042369411) is set by event 1042360711 on m60_42_36 and taken back by 3759, the event of Ranni's own
+  block. It can't tell later that the bell was given.
+- **`ranni.in_service`** (1034509416) is set by event 1034500733 on m60_34_50, and no script takes it back.
