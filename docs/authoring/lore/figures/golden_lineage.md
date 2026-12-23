@@ -125,6 +125,8 @@ names its profile and that profile never links it (proposal 0006 §3.1).
   reveal); the tree by name (a late region, with its own entry to come); the knight's name; why she marched on the
   general, which the wiki says is not known; what her bloom was and what another would make of her (level 3); where
   she lies now.
+- **Later (2026-12-23, B55):** two parts say now what is not known: where her knight carried her, and why she came
+  against the general.
 - **Test questions:** whether she lives; who her brother is; why she fought the general.
 - **Lexicon:** Malenia; Radahn.
 

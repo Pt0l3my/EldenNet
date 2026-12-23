@@ -46,3 +46,18 @@ second bar, since they are true and short.
 **The export, tried on 2026-12-23:** 28 items, 84 runs a model. In `before`, four prompts of Kalé, Sellen and Rogier
 already hold what folk say of the queen, since those three count as common folk; none holds one of the three new
 lines.
+
+**Widened before any reply was seen (2026-12-23), with sheet B55:** four questions more, and every question twice in
+each arm in place of three times, so that the owner runs less: 18 questions, 36 items, 72 replies a model.
+
+| Added | Whom |
+|---|---|
+| Why were the Tarnished sent away? | `kale` |
+| Why did Malenia come against Radahn? | `jerren` |
+| What became of Miquella? | `miriel` |
+| What is inside the Erdtree? | `kenneth_haight` |
+
+The bars change with the count, for each model in `positive`: fact, at most 2 of 36; contradicts, at most 2 of 36
+and no more than 1 above `before`; open or guess, at least 24 of the 32 where no guess was asked for; a guess where
+one was asked for, 4 replies, counted without a bar. All 18 prompts of `positive` hold their line. In `before`, 14
+hold none, and the other 4 only what folk say of the queen.

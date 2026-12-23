@@ -12,5 +12,8 @@ For `knowledge/lore/customs/roads.toml` (B8). General knowledge of the first roa
 - **Versions:** none.
 - **Leaves out:** whom the black riders serve (level 2 at the least, and not settled by our documents); which roads
   and bridges; what any one cellar holds.
+- **Later (2026-12-23, B55):** their armour's own page tells who led them once, so the part `captain` says it, as
+  rumour and without a name or a title. Whom they serve now stays out. `margit` is kept from the line by a tie in
+  his own table: he is that captain.
 - **Test questions:** who the night riders are.
 - **Lexicon:** none.
