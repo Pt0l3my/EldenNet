@@ -160,7 +160,7 @@ line    rule          300,  55 1620x1
 text    ink.hi        340,  86  179x45   clip1 glyphs 9 "Self-test"
 fill    gold         1718,  89  162x40   r3 clip1
 text    on.gold      1738,  95  122x28   clip1 glyphs 12 "Run self-test"
-text    ink.mute      340, 136  489x25   clip1 glyphs 50 "Is the model fast and well-formed enough for conversation?"
+text    ink.mute      340, 136  557x25   clip1 glyphs 55 "Does the model answer fast enough, and in the form EldenNet needs?"
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201 1540x130  r5 clip1
@@ -168,7 +168,7 @@ stroke  rule          340, 201 1540x130  r5 w1 clip1
 text    gold          365, 221   29x20   clip1 glyphs 3 "Now"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
-text    ink.body      365, 271  768x25   clip1 glyphs 79 "NPCs speak once a model answers Conversation. The self-test checks your provider meanwhile."
+text    ink.body      365, 271  818x25   clip1 glyphs 85 "Characters speak once a model answers Conversation. The self-test checks your provider meanwhile."
 fill    ground.2      340, 351 1540x130  r5 clip1
 stroke  rule          340, 351 1540x130  r5 w1 clip1
 text    gold          365, 371   67x20   clip1 glyphs 7 "Verdict"
@@ -261,4 +261,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 220 items, 7128 vertices, 22644 indices, 4 commands; check_draw_list: passes
+# 220 items, 7172 vertices, 22710 indices, 4 commands; check_draw_list: passes

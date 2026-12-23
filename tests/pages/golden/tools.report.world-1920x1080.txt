@@ -347,8 +347,8 @@ stroke  rule          340,4376 1540x120  r5 w1 clip1
 text    gold          365,4396  163x20   clip1 glyphs 15 "GraceUI's own log"
 segment ink.mute     1843,4404    4x4    w2 clip1 ^
 segment ink.mute     1847,4404    4x4    r1 w2 clip1 v
-text    ink.mute      365,4421 1434x25   clip1 glyphs 142 "GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu or the "
-text    ink.mute      365,4446  177x25   clip1 glyphs 19 "dashboard went wrong."
+text    ink.mute      365,4421 1477x25   clip1 glyphs 147 "GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, "
+text    ink.mute      365,4446  228x25   clip1 glyphs 22 "in game or in your browser."
 fill    ground.2      340,4516 1540x175  r5 clip1
 stroke  rule          340,4516 1540x175  r5 w1 clip1
 text    gold          365,4536   67x20   clip1 glyphs 7 "Related"

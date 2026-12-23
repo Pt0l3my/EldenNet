@@ -166,7 +166,7 @@ stroke  rule          340, 201 1540x130  r5 w1 clip1
 text    gold          365, 221   29x20   clip1 glyphs 3 "Now"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
-text    ink.body      365, 271  768x25   clip1 glyphs 79 "NPCs speak once a model answers Conversation. The self-test checks your provider meanwhile."
+text    ink.body      365, 271  818x25   clip1 glyphs 85 "Characters speak once a model answers Conversation. The self-test checks your provider meanwhile."
 fill    ground.2      340, 351 1540x218  r5 clip1
 stroke  rule          340, 351 1540x218  r5 w1 clip1
 text    gold          365, 371   58x20   clip1 glyphs 6 "Preset"
@@ -539,7 +539,7 @@ segment gold         1832,4378    5x5    w2 clip1 v
 segment gold         1832,4382    5x5    r1 w2 clip1 ^
 line    rule          365,4410 1490x1    clip1
 text    ink.hi        380,4424   84x28   clip1 glyphs 9 "Self-test"
-text    ink.mute      862,4425  489x25   clip1 glyphs 50 "Is the model fast and well-formed enough for conversation?"
+text    ink.mute      862,4425  557x25   clip1 glyphs 55 "Does the model answer fast enough, and in the form EldenNet needs?"
 segment gold         1823,4438   14x0    w2 clip1 v
 segment gold         1832,4432    5x5    w2 clip1 v
 segment gold         1832,4438    5x5    r1 w2 clip1 ^
@@ -560,4 +560,4 @@ stroke  edge          576,1044   42x28   r3 w1
 text    ink.body      584,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     626,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1502, 414  356x82   r5 w3 clip1
-# 256 items, 9052 vertices, 27666 indices, 4 commands; check_draw_list: passes
+# 256 items, 9076 vertices, 27702 indices, 4 commands; check_draw_list: passes

@@ -1,7 +1,7 @@
 {
   "schema": {
     "number": 2,
-    "hash": "65483ec886bedae1"
+    "hash": "669fe8c6e037b54f"
   },
   "settings": [
     {
@@ -62,7 +62,7 @@
         }
       ],
       "label": "Log detail",
-      "help": "How much EldenNet writes to its log. Detailed helps with a bug report; Normal is enough otherwise. Changes at once.",
+      "help": "How much EldenNet writes to its log. Detailed helps with a bug report; Normal is enough otherwise. Takes effect at once.",
       "synonyms": [
         "log",
         "logging",
@@ -82,7 +82,7 @@
       "max": 2000,
       "step": 10,
       "label": "Pictures per journey",
-      "help": "How many pictures of the game EldenNet keeps for each journey, one for each step of its chains. Each comes to about a tenth of a MiB, so 300 come to about 30 MiB. At the limit a journey takes no more, and its later steps show their icon. Changes at once.",
+      "help": "How many pictures of the game EldenNet keeps for each journey, one for each step of its chains. Each comes to about 0.1 MB, so 300 come to about 30 MB. At the limit a journey takes no more, and its later steps show their icon. Takes effect at once.",
       "synonyms": [
         "pictures",
         "screenshots",
@@ -125,7 +125,7 @@
       "step": 1,
       "unit": "%",
       "label": "Width",
-      "help": "How much of the screen's width the chat box takes, never less than 360 pixels at the menu's size. Changes at once.",
+      "help": "How much of the screen's width the chat box takes, never less than 360 pixels at the menu's size. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -146,7 +146,7 @@
       "max": 16,
       "step": 1,
       "label": "History rows",
-      "help": "How many rows of the conversation the chat box shows above the line you type. Older rows are a scroll away. Changes at once.",
+      "help": "How many rows of the conversation the chat box shows above the line you type. Older rows are a scroll away. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -179,7 +179,7 @@
         }
       ],
       "label": "Text size",
-      "help": "The size of the chat box's words. Names and times follow, and the box grows or shrinks with them. Changes at once.",
+      "help": "The size of the chat box's words. Names and times follow, and the box grows or shrinks with them. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -203,7 +203,7 @@
       "step": 5,
       "unit": "%",
       "label": "Ground opacity",
-      "help": "How dark the ground behind the chat box's words is: the higher, the less of the game shows through. Changes at once.",
+      "help": "How dark the ground behind the chat box's words is: the higher, the less of the game shows through. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -222,7 +222,7 @@
       "type": "bool",
       "default": true,
       "label": "Times",
-      "help": "Shows the time of day in the game beside each line in the chat box. Changes at once.",
+      "help": "Shows the time of day in the game beside each line in the chat box. Takes effect at once.",
       "synonyms": [
         "chat",
         "box",
@@ -1456,7 +1456,7 @@
       ],
       "home": "behaviour.reactions",
       "effect": "next_moment",
-      "availability": "inert",
+      "availability": "requires:features.speak_up",
       "locked": false
     },
     {
@@ -1478,7 +1478,7 @@
       ],
       "home": "behaviour.reactions",
       "effect": "next_moment",
-      "availability": "inert",
+      "availability": "requires:reactions.saw_kill.on",
       "locked": false
     },
     {
@@ -1494,7 +1494,7 @@
       ],
       "home": "behaviour.reactions",
       "effect": "next_moment",
-      "availability": "inert",
+      "availability": "requires:features.speak_up",
       "locked": false
     },
     {
@@ -1516,7 +1516,7 @@
       ],
       "home": "behaviour.reactions",
       "effect": "next_moment",
-      "availability": "inert",
+      "availability": "requires:reactions.saw_victory.on",
       "locked": false
     },
     {

@@ -117,7 +117,7 @@ page ai.providers:
   Models
   Which model does each job, and the preset that sets them all.
   Self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
 page ai.models:
   Models
   Which model does each job, and the preset that sets them all.
@@ -334,11 +334,11 @@ page ai.models:
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
   Self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
 page ai.selftest:
   Self-test
   Run self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
   NOW
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   VERDICT
@@ -494,11 +494,11 @@ page characters.playthrough:
   Has heard talk of it
   RELATED
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
   Memories
-  What each NPC with a profile remembers of this journey, and the means to make them forget.
+  What each character remembers of this journey. You can also make them forget it here.
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
 page characters.named: present
 page characters.types: present
 page history.events:
@@ -527,14 +527,14 @@ page history.events:
   You Rested at a grace 0:10 Journey Certain
   RELATED
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   Event monitor
   What EldenNet noticed around you and what it decided: why a line did or did not play.
   Reactions
   The moments people react to, and how long each waits before the next.
 page history.conversations:
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   CONVERSATIONS
   Oswin the Lamplighter
   At 0:11 of play
@@ -544,14 +544,14 @@ page history.conversations:
   Oswin the Lamplighter It keeps me as I keep it. 0:11
   RELATED
   Memories
-  What each NPC with a profile remembers of this journey, and the means to make them forget.
+  What each character remembers of this journey. You can also make them forget it here.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
 page history.memories:
   Memories
   Forget this journey
-  What each NPC with a profile remembers of this journey, and the means to make them forget.
-  NPCS
+  What each character remembers of this journey. You can also make them forget it here.
+  CHARACTERS
   Oswin the Lamplighter
   No keepsakes
   THEIR JOURNAL
@@ -573,9 +573,9 @@ page history.memories:
   A backup is taken first, and it keeps what was forgotten until three newer backups replace it.
   WHAT GOES
   ACTIONS
-  Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this NPC
+  Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this character
   BACKUPS
-  Diaries: later version.
+  Characters keep no diaries in this version.
   Backups
   3
   Newest
@@ -588,9 +588,9 @@ page history.memories:
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   RELATED
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
   Awareness
@@ -617,7 +617,7 @@ page history.world:
   Oswin the Lamplighter The marsh road under water Has heard talk of it
   RELATED
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
   Speaking up
   Who speaks without being spoken to, and about what.
   Events
@@ -776,7 +776,7 @@ page ai.providers:
   Models
   Which model does each job, and the preset that sets them all.
   Self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
 page ai.models:
   Models
   Which model does each job, and the preset that sets them all.
@@ -993,11 +993,11 @@ page ai.models:
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
   Self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
 page ai.selftest:
   Self-test
   Run self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
   NOW
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   VERDICT
@@ -1153,11 +1153,11 @@ page characters.playthrough:
   Has heard talk of it
   RELATED
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
   Memories
-  What each NPC with a profile remembers of this journey, and the means to make them forget.
+  What each character remembers of this journey. You can also make them forget it here.
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
 page characters.named: present
 page characters.types: present
 page history.events:
@@ -1186,14 +1186,14 @@ page history.events:
   You Rested at a grace 0:10 Journey Certain
   RELATED
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   Event monitor
   What EldenNet noticed around you and what it decided: why a line did or did not play.
   Reactions
   The moments people react to, and how long each waits before the next.
 page history.conversations:
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   CONVERSATIONS
   Oswin the Lamplighter
   At 0:11 of play
@@ -1203,14 +1203,14 @@ page history.conversations:
   Oswin the Lamplighter It keeps me as I keep it. 0:11
   RELATED
   Memories
-  What each NPC with a profile remembers of this journey, and the means to make them forget.
+  What each character remembers of this journey. You can also make them forget it here.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
 page history.memories:
   Memories
   Forget this journey
-  What each NPC with a profile remembers of this journey, and the means to make them forget.
-  NPCS
+  What each character remembers of this journey. You can also make them forget it here.
+  CHARACTERS
   Oswin the Lamplighter
   No keepsakes
   THEIR JOURNAL
@@ -1232,9 +1232,9 @@ page history.memories:
   A backup is taken first, and it keeps what was forgotten until three newer backups replace it.
   WHAT GOES
   ACTIONS
-  Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this NPC
+  Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this character
   BACKUPS
-  Diaries: later version.
+  Characters keep no diaries in this version.
   Backups
   3
   Newest
@@ -1247,9 +1247,9 @@ page history.memories:
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   RELATED
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
   Awareness
@@ -1276,7 +1276,7 @@ page history.world:
   Oswin the Lamplighter The marsh road under water Has heard talk of it
   RELATED
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
   Speaking up
   Who speaks without being spoken to, and about what.
   Events
@@ -1442,7 +1442,7 @@ page ai.providers:
   Models
   Which model does each job, and the preset that sets them all.
   Self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
 page ai.models:
   Models
   Which model does each job, and the preset that sets them all.
@@ -1659,11 +1659,11 @@ page ai.models:
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
   Self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
 page ai.selftest:
   Self-test
   Run self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
   NOW
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   VERDICT
@@ -1821,11 +1821,11 @@ page characters.playthrough:
   Has heard talk of it
   RELATED
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
   Memories
-  What each NPC with a profile remembers of this journey, and the means to make them forget.
+  What each character remembers of this journey. You can also make them forget it here.
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
 page characters.named: present
 page characters.types: present
 page history.events:
@@ -1854,14 +1854,14 @@ page history.events:
   You Rested at a grace 0:10 Journey Certain
   RELATED
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   Event monitor
   What EldenNet noticed around you and what it decided: why a line did or did not play.
   Reactions
   The moments people react to, and how long each waits before the next.
 page history.conversations:
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   CONVERSATIONS
   Oswin the Lamplighter
   At 0:11 of play
@@ -1871,14 +1871,14 @@ page history.conversations:
   Oswin the Lamplighter It keeps me as I keep it. 0:11
   RELATED
   Memories
-  What each NPC with a profile remembers of this journey, and the means to make them forget.
+  What each character remembers of this journey. You can also make them forget it here.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
 page history.memories:
   Memories
   Forget this journey
-  What each NPC with a profile remembers of this journey, and the means to make them forget.
-  NPCS
+  What each character remembers of this journey. You can also make them forget it here.
+  CHARACTERS
   Oswin the Lamplighter
   No keepsakes
   THEIR JOURNAL
@@ -1900,9 +1900,9 @@ page history.memories:
   A backup is taken first, and it keeps what was forgotten until three newer backups replace it.
   WHAT GOES
   ACTIONS
-  Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this NPC
+  Everything Oswin the Lamplighter remembers of this journey: their facts, journal, keepsakes and conversations. Forget this character
   BACKUPS
-  Diaries: later version.
+  Characters keep no diaries in this version.
   Backups
   3
   Newest
@@ -1915,9 +1915,9 @@ page history.memories:
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   RELATED
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
   Awareness
@@ -1944,7 +1944,7 @@ page history.world:
   Oswin the Lamplighter The marsh road under water Has heard talk of it
   RELATED
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each.
   Speaking up
   Who speaks without being spoken to, and about what.
   Events
@@ -2008,7 +2008,7 @@ page tools.workshop:
   As the model wrote it
   <think>The keeper is proud of the lamps.</think>Every one of them, since dusk.
   EVERY EVENT
-  Augur's events as the golden files write them, unfiltered, newest first.
+  EldenNet's events as the golden files write them, unfiltered, newest first.
   Events since Developer views came on
   3
   Kept here
@@ -2108,7 +2108,7 @@ page tools.workshop:
   Lives in Developer
   Off
   EVENT KINDS
-  Every kind of event Augur knows, what builds it and its payload's fields, and the rules loaded.
+  Every kind of event EldenNet knows, what builds it and its payload's fields, and the rules loaded.
   KIND BUILT BY WAITS FOR PLACEHOLDERS PAYLOAD RULES
   Struck Struck subject, attacker, victim att (actor or null), vic (actor), hard (bool), unseen (bool), count (u32), frac_total (number), dmg_type (int) 1
   NpcSaid the Pipeline source: conversations and the call-out (v0.2 on) 0

@@ -205,7 +205,7 @@ stroke  rule          894, 530  986x2343 r5 w1 clip1
 text    gold          919, 550  154x20   clip1 glyphs 13 "What they may do"
 segment ink.mute     1843, 558    4x4    w2 clip1 ^
 segment ink.mute     1847, 558    4x4    r1 w2 clip1 v
-text    ink.mute      919, 575  363x25   clip1 glyphs 36 "Left unset, a row follows what it inherits."
+text    ink.mute      919, 575  692x25   clip1 glyphs 68 "A row you leave alone follows its type, then its kind, then EldenNet's own choice."
 circle  glint         919, 618   10x10   clip1
 text    ink.body      939, 610   84x25   clip1 glyphs 9 "As shipped"
 text    ink.mute     1038, 610  245x25   clip1 glyphs 24 "Nothing of yours is set here."
@@ -372,8 +372,8 @@ stroke  rule          894,2893  986x260  r5 w1 clip1
 text    gold          919,2913   67x20   clip1 glyphs 7 "Related"
 line    rule          919,2943  936x1    clip1
 text    ink.hi        934,2964   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute     1231,2953  572x25   clip1 glyphs 58 "Yourself, every named character EldenNet voices, and the people you "
-text    ink.mute     1231,2978  515x25   clip1 glyphs 49 "have met: who each appears to be, and what you write of them."
+text    ink.mute     1231,2953  523x25   clip1 glyphs 51 "Yourself, the named characters who can talk with you, and the "
+text    ink.mute     1231,2978  413x25   clip1 glyphs 40 "people you have met, with what you write of each."
 segment gold         1823,2978   14x0    w2 clip1 v
 segment gold         1832,2973    5x5    w2 clip1 v
 segment gold         1832,2978    5x5    r1 w2 clip1 ^
@@ -408,4 +408,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 248  510x76   r5 w3 clip1
-# 256 items, 8294 vertices, 25233 indices, 4 commands; check_draw_list: passes
+# 256 items, 8422 vertices, 25425 indices, 4 commands; check_draw_list: passes

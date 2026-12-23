@@ -157,13 +157,13 @@ fill    ground.well  1626,  10  148x35   r3
 text    ink.body     1641,  15  118x25   glyphs 13 "Quick switches"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86  199x45   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      340, 136 1088x25   clip1 glyphs 107 "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what you write of them."
+text    ink.mute      340, 136  937x25   clip1 glyphs 91 "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.2      340, 201  524x105  r5 clip1
 stroke  rule          340, 201  524x105  r5 w1 clip1
 text    gold          365, 221   96x20   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      365, 256  363x25   clip1 glyphs 37 "No character EldenNet voices is loaded yet."
+text    ink.mute      365, 256  413x25   clip1 glyphs 40 "No character who can talk with you is loaded yet."
 fill    ground.2      894, 201  986x90   r5 clip1
 stroke  rule          894, 201  986x90   r5 w1 clip1
 text    ink.mute      919, 232  375x28   clip1 glyphs 34 "Choose a character to see their profile."
@@ -193,4 +193,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       916, 358  942x61   r5 w3 clip1
-# 194 items, 6512 vertices, 21252 indices, 4 commands; check_draw_list: passes
+# 194 items, 6460 vertices, 21174 indices, 4 commands; check_draw_list: passes

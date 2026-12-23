@@ -159,7 +159,7 @@ fill    ground.well  1471,  10  140x35   r3
 text    ink.body     1486,  15  110x25   glyphs 12 "Updates: Live"
 line    rule          300,  55 1620x1   
 text    ink.hi        340,  86  258x45   clip1 glyphs 13 "Conversations"
-text    ink.mute      340, 136  650x25   clip1 glyphs 63 "Every conversation you had with a named NPC on this journey, as it was shown."
+text    ink.mute      340, 136  700x25   clip1 glyphs 69 "Every conversation you had with a named character on this journey, as it was shown."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
 fill    ground.3      340, 201 1540x55   r3 clip1
@@ -177,15 +177,15 @@ stroke  rule          894, 386  986x205  r5 w1 clip1
 text    gold          919, 406   67x20   clip1 glyphs 7 "Related"
 line    rule          919, 436  936x1    clip1
 text    ink.hi        934, 457   75x28   clip1 glyphs 8 "Memories"
-text    ink.mute     1231, 446  540x25   clip1 glyphs 52 "What each NPC with a profile remembers of this journey, and the "
-text    ink.mute     1231, 471  219x25   clip1 glyphs 22 "means to make them forget."
+text    ink.mute     1231, 446  548x25   clip1 glyphs 54 "What each character remembers of this journey. You can also make "
+text    ink.mute     1231, 471  169x25   clip1 glyphs 17 "them forget it here."
 segment gold         1823, 471   14x0    w2 clip1 v
 segment gold         1832, 466    5x5    w2 clip1 v
 segment gold         1832, 471    5x5    r1 w2 clip1 ^
 line    rule          919, 506  936x1    clip1
 text    ink.hi        934, 527   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute     1231, 516  572x25   clip1 glyphs 58 "Yourself, every named character EldenNet voices, and the people you "
-text    ink.mute     1231, 541  515x25   clip1 glyphs 49 "have met: who each appears to be, and what you write of them."
+text    ink.mute     1231, 516  523x25   clip1 glyphs 51 "Yourself, the named characters who can talk with you, and the "
+text    ink.mute     1231, 541  413x25   clip1 glyphs 40 "people you have met, with what you write of each."
 segment gold         1823, 541   14x0    w2 clip1 v
 segment gold         1832, 536    5x5    w2 clip1 v
 segment gold         1832, 541    5x5    r1 w2 clip1 ^
@@ -199,4 +199,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       916, 433  942x76   r5 w3 clip1
-# 200 items, 6684 vertices, 21642 indices, 4 commands; check_draw_list: passes
+# 200 items, 6632 vertices, 21564 indices, 4 commands; check_draw_list: passes

@@ -20,7 +20,7 @@ and EldenNet refuses a providers file that would send a key unencrypted to anoth
 In this version, only for these:
 
 - **Conversation**: each line you send to a character, and the lines characters start themselves.
-- **Quick lines**: what a soldier or another common fighter answers when you call out to them. For a type of NPC you
+- **Quick lines**: what a soldier or another common fighter answers when you call out to them. For a type you
   allow it on Characters › NPC types, also a thought one of them speaks now and then at a quiet moment near you.
 - **Decisions**: when two or more characters could answer or speak, who speaks next and to whom. A preset that names
   no model for it uses Quick lines' model.
@@ -28,7 +28,8 @@ In this version, only for these:
 - **Prepared lines**: batches of short lines for each kind of character, one request each, at a calm time in the
   world: at most Prepared-line batches per session on AI › Models (60 at first), and about 200 more, one at a time,
   when you press Prepare lines now there.
-- **Profile drafts**: each time you press Draft with AI on Characters › Named NPCs or Characters › NPC types.
+- **Profile drafts**: each time you press Draft with AI on Characters › Named NPCs or Characters › NPC types. They use
+  Conversation's model, unless your providers file names another for them.
 - **Self-test**: each time you press Run self-test. It also uses Memory's model, for one check.
 - **Model lists**: each time you press List models, and during the self-test.
 
@@ -52,6 +53,7 @@ the same request goes to the job's fallback as well, which may be at another pro
 - This conversation so far: the lines you typed, and the character's lines that were shown to you.
 - The last lines of your previous conversation with this character, and what they last heard others say.
 - The time of day in the game, and how hurt the character is and whether you struck them in the last few seconds.
+- What the character has just seen you or others do near them, such as killing a foe, and what they just heard said.
   With **They know how they are** off, under Behaviour › Awareness, the character's wounds and the fight are left out.
 - The request's own settings: the model's name, a length limit for the reply and similar settings for the model,
   and any extra headers or settings your providers file names for that provider.

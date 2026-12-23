@@ -549,7 +549,7 @@ TEST_CASE("space: the page data as generated: EldenNet's id, the slice's increme
       }
     }
   }
-  CHECK(row_actions == 2);  // Providers' Remove, Memories' Forget this NPC
+  CHECK(row_actions == 2);  // Providers' Remove, Memories' Forget this character
   CHECK(forms == 2);
   // Home's and System's blocks on GraceUI 0.2.7's props (D185 to D187): one topic for System › Status, its own words
   // for an empty list, the log newest first.
@@ -886,9 +886,9 @@ TEST_CASE("space: L3 and L4 show as speaking, in their own words, not as Observi
   json b = s.body("status", f);
   CHECK(b["word"] == "Speaking");
   CHECK(b["tone"] == "moss");
-  CHECK(b["reason"] == "EldenNet reads the game, and NPCs speak.");
+  CHECK(b["reason"] == "EldenNet reads the game, and characters speak.");
   CHECK(b["items"][0]["value"] == "Speaking");
-  CHECK(s.body("ai.status", f)["sentence"] == "Conversation is ready: NPCs answer when you speak to them.");
+  CHECK(s.body("ai.status", f)["sentence"] == "Conversation is ready: characters answer when you speak to them.");
   bool solo = false;
   const json system = s.body("system.status", f);  // held: a range over a temporary's member would dangle
   for (const json& i : system["items"]) solo = solo || i["label"] == "Offline and solo";
@@ -898,8 +898,8 @@ TEST_CASE("space: L3 and L4 show as speaking, in their own words, not as Observi
   b = s.body("status", f);
   CHECK(b["word"] == "Speaking, in part");
   CHECK(b["tone"] == "ember");
-  CHECK(b["reason"] == "NPCs speak, but part of the game EldenNet reads has stopped: System › Status says which.");
-  CHECK(s.body("ai.status", f)["sentence"] == "Conversation is ready: NPCs answer when you speak to them.");
+  CHECK(b["reason"] == "Characters speak, but part of the game EldenNet reads has stopped: System › Status says which.");
+  CHECK(s.body("ai.status", f)["sentence"] == "Conversation is ready: characters answer when you speak to them.");
 
   // Dormant over either speaking level, as over L2; the AI pages lead with the gate's cause, not with speech.
   for (const Level l : {Level::SpeakingInPart, Level::Speaking}) {
@@ -969,7 +969,7 @@ TEST_CASE("space: the AI pages' topics: projections only, the address on Provide
   CHECK(s.body("ai.choices.providers", facts_of("starting")) == json{{"choices", json::array()}});
   CHECK(s.body("ai.choices.dialogue", facts_of("starting")) == json{{"choices", json::array()}});  // nothing listed
   CHECK(s.body("ai.choices.dialogue", title()) == json{{"choices", json::array()}});
-  CHECK(s.body("ai.status", f)["sentence"].get<std::string>().find("NPCs speak once a model answers") !=
+  CHECK(s.body("ai.status", f)["sentence"].get<std::string>().find("Characters speak once a model answers") !=
         std::string::npos);
   // Each card's status (GraceUI D202): a member per job, in the lamp's tones; its budgets, a job that borrows saying so.
   const json jobs = s.body("ai.jobs", f);
@@ -2080,7 +2080,8 @@ TEST_CASE("space: Docs: a master page, its list, and each document bundled withi
   for (const json& r : list["rows"]) ids.push_back(r["id"].get<std::string>());
   // PAGES §4.6.9's documents, in its order.
   CHECK(ids == std::vector<std::string>{"getting-started", "installing", "provider", "privacy", "spoilers", "keys",
-                                        "troubleshooting", "writing-content", "licences", "about"});
+                                        "troubleshooting", "writing-character", "writing-content",
+                                        "licences", "about"});
   std::map<std::string, std::vector<std::string>> headings;
   for (const BundledDoc& d : bundled_docs()) {
     const json body = json::parse(d.body);
@@ -2203,7 +2204,7 @@ TEST_CASE("space: Bug report: a form with one prose field, the preview with its 
   CHECK((*page)["sections"][2]["id"] == "graceui_log");
   CHECK((*page)["sections"][2]["description"] ==
         "GraceUI keeps its own log in the game's GraceUI\\user folder: graceui.log for this session and "
-        "graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong.");
+        "graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.");
   CHECK((*page)["sections"][2]["blocks"].empty());
   // No copy or save in 0.2 (PAGES §4.6.8): neither command is the space's yet.
   for (const json& c : pages["commands"]) CHECK((c != "report.copy" && c != "report.save"));

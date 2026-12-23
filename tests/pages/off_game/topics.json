@@ -811,7 +811,7 @@
         "title": "Getting started"
       },
       {
-        "headings": "What is in the download · Installing · Starting the game · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
+        "headings": "What is in the download · Installing · Starting the game · The menu with the game closed · With a mod loader you already use · Updating EldenNet · Updating GraceUI · Removing EldenNet · See also",
         "id": "installing",
         "title": "Installing and starting EldenNet, and updating GraceUI"
       },
@@ -821,7 +821,7 @@
         "title": "What is sent to your provider"
       },
       {
-        "headings": "What EldenNet keeps on this PC · The logs · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
+        "headings": "What EldenNet keeps on this PC · The logs · Crash records · Recordings · What you type, and what characters say · Your characters' memories · Pictures of your journey · Your character's name · Your keys · The menu in your browser · Model names a provider lists · See also",
         "id": "privacy",
         "title": "Privacy"
       },
@@ -839,6 +839,11 @@
         "headings": "Where to look first · The banner in game · Game build not supported yet · Files for this game build incomplete · Cannot read this game build yet · The game did not finish starting · Easy Anti-Cheat is running · Offline solo session not confirmed · Stopped reading after an error · Test run · Paused for multiplayer · Home's state · Home's problems · The AI pages' Now line · Messages about memory · Messages in a conversation · When a character does not answer · When somebody stays quiet · When nothing shows in game · Your settings file · The launcher's messages · E01: the game was not found · E02: Steam is not running · E03: the game is already running · E04: Easy Anti-Cheat is running · E05: this game build is not supported yet · E06: the appid file could not be written · E07: your save could not be backed up · E08: eldennet.dll was not found · E09: the game could not be started · E10: EldenNet could not be loaded · E11: Proton · E12: GraceUI is missing or damaged · Command-line tools · eldennet-launcher · eldennet-engine · Save backups · Crash records · See also",
         "id": "troubleshooting",
         "title": "Troubleshooting"
+      },
+      {
+        "headings": "Before you write · The fields · Who they are · What anyone sees of them · What others call them · How others speak of them · What they are like · The rhythm of their speech · The words they choose · How they speak · Your notes on how they speak · What they know · What they like to talk about · Longest reply, in words · Then talk with them · What often goes wrong · Good manners · See also",
+        "id": "writing-character",
+        "title": "Writing your own character"
       },
       {
         "headings": "Where your files go · When EldenNet reads them · Checking your files · Your notes on a character · In the profile editor · A character of your own · Yourself, as others see you · By hand · Turning content off · What characters know · Writing well · Not in this version · See also",
@@ -984,7 +989,7 @@
           ],
           [
             {
-              "text": "They remember you from one evening to the next. "
+              "text": "They remember you from one session to the next. "
             },
             {
               "strong": true,
@@ -1075,7 +1080,7 @@
           ],
           [
             {
-              "text": "Nobody speaks up about a status such as poison or frost, or remarks on a foe they saw you defeat. Their rows on "
+              "text": "Nobody speaks up about a status such as poison or frost. Their rows on "
             },
             {
               "strong": true,
@@ -2047,7 +2052,7 @@
     "columns": [
       {
         "id": "name",
-        "label": "NPC"
+        "label": "Character"
       },
       {
         "id": "keepsakes",
@@ -2077,7 +2082,7 @@
     "columns": [
       {
         "id": "name",
-        "label": "NPC"
+        "label": "Character"
       },
       {
         "id": "keepsakes",

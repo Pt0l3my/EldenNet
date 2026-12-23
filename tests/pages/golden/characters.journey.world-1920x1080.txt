@@ -272,8 +272,8 @@ text    ink.body     1814,1382   26x25   clip1 glyphs 3 "300"
 fill    ground.well  1520,1392  240x5    r2 clip1
 fill    gold         1520,1392   35x5    r2 clip1
 circle  gold.hi      1546,1385   18x18   clip1
-fill    ground.2      340,1459 1540x245  r5 clip1
-stroke  rule          340,1459 1540x245  r5 w1 clip1
+fill    ground.2      340,1459 1540x230  r5 clip1
+stroke  rule          340,1459 1540x230  r5 w1 clip1
 text    gold          365,1479   67x20   clip1 glyphs 7 "Related"
 line    rule          365,1509 1490x1    clip1
 text    ink.hi        380,1523  103x28   clip1 glyphs 11 "Playthrough"
@@ -282,18 +282,17 @@ segment gold         1823,1536   14x0    w2 clip1 v
 segment gold         1832,1532    5x5    w2 clip1 v
 segment gold         1832,1536    5x5    r1 w2 clip1 ^
 line    rule          365,1564 1490x1    clip1
-text    ink.hi        380,1585   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      862,1574  937x25   clip1 glyphs 92 "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what "
-text    ink.mute      862,1599  152x25   clip1 glyphs 15 "you write of them."
-segment gold         1823,1599   14x0    w2 clip1 v
-segment gold         1832,1594    5x5    w2 clip1 v
-segment gold         1832,1599    5x5    r1 w2 clip1 ^
-line    rule          365,1634 1490x1    clip1
-text    ink.hi        380,1648  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute      862,1649  650x25   clip1 glyphs 63 "Every conversation you had with a named NPC on this journey, as it was shown."
-segment gold         1823,1662   14x0    w2 clip1 v
-segment gold         1832,1656    5x5    w2 clip1 v
-segment gold         1832,1662    5x5    r1 w2 clip1 ^
+text    ink.hi        380,1578   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      862,1579  937x25   clip1 glyphs 91 "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each."
+segment gold         1823,1592   14x0    w2 clip1 v
+segment gold         1832,1586    5x5    w2 clip1 v
+segment gold         1832,1592    5x5    r1 w2 clip1 ^
+line    rule          365,1619 1490x1    clip1
+text    ink.hi        380,1633  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute      862,1634  700x25   clip1 glyphs 69 "Every conversation you had with a named character on this journey, as it was shown."
+segment gold         1823,1646   14x0    w2 clip1 v
+segment gold         1832,1642    5x5    w2 clip1 v
+segment gold         1832,1646    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1

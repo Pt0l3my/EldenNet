@@ -29,9 +29,9 @@ does, that came from the model, not from the character's profile. Pressing Esc c
 
 - The pages show only what the game has shown you, or what EldenNet wrote to be read by anyone: a character's general
   profile, EldenNet's own labels and help.
-- **Characters › Named NPCs** lists every character EldenNet voices from the start, by the name you would know them by
-  at a first meeting, with their general profile: what anyone would see on meeting them. It is the one list that shows
-  characters you may not have met, by design.
+- **Characters › Named NPCs** lists every character who can talk with you from the start, by the name you would know
+  them by at a first meeting, with their general profile: what anyone would see on meeting them. It is the one list
+  that shows characters you may not have met, by design.
 - Nothing is counted, greyed or hinted at that you have not reached.
 - **History › World** lists a change in the land only once a checked sign says it has come to pass, and names only
   people you have met. In this version no sign has been checked yet, so the page stays empty.

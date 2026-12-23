@@ -205,22 +205,22 @@ stroke  rule          894, 766  986x275  r5 w1 clip1
 text    gold          919, 786   67x20   clip1 glyphs 7 "Related"
 line    rule          919, 816  936x1    clip1
 text    ink.hi        934, 837   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute     1231, 826  572x25   clip1 glyphs 58 "Yourself, every named character EldenNet voices, and the people you "
-text    ink.mute     1231, 851  515x25   clip1 glyphs 49 "have met: who each appears to be, and what you write of them."
+text    ink.mute     1231, 826  523x25   clip1 glyphs 51 "Yourself, the named characters who can talk with you, and the "
+text    ink.mute     1231, 851  413x25   clip1 glyphs 40 "people you have met, with what you write of each."
 segment gold         1823, 851   14x0    w2 clip1 v
 segment gold         1832, 846    5x5    w2 clip1 v
 segment gold         1832, 851    5x5    r1 w2 clip1 ^
 line    rule          919, 886  936x1    clip1
 text    ink.hi        934, 907   75x28   clip1 glyphs 8 "Memories"
-text    ink.mute     1231, 896  540x25   clip1 glyphs 52 "What each NPC with a profile remembers of this journey, and the "
-text    ink.mute     1231, 921  219x25   clip1 glyphs 22 "means to make them forget."
+text    ink.mute     1231, 896  548x25   clip1 glyphs 54 "What each character remembers of this journey. You can also make "
+text    ink.mute     1231, 921  169x25   clip1 glyphs 17 "them forget it here."
 segment gold         1823, 921   14x0    w2 clip1 v
 segment gold         1832, 916    5x5    w2 clip1 v
 segment gold         1832, 921    5x5    r1 w2 clip1 ^
 line    rule          919, 956  936x1    clip1
 text    ink.hi        934, 977  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute     1231, 966  565x25   clip1 glyphs 54 "Every conversation you had with a named NPC on this journey, as it "
-text    ink.mute     1231, 991   84x25   clip1 glyphs 9 "was shown."
+text    ink.mute     1231, 966  565x25   clip1 glyphs 56 "Every conversation you had with a named character on this journey, "
+text    ink.mute     1231, 991  135x25   clip1 glyphs 13 "as it was shown."
 segment gold         1823, 991   14x0    w2 clip1 v
 segment gold         1832, 986    5x5    w2 clip1 v
 segment gold         1832, 991    5x5    r1 w2 clip1 ^
@@ -242,4 +242,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 248  510x76   r5 w3 clip1
-# 243 items, 8282 vertices, 25155 indices, 4 commands; check_draw_list: passes
+# 243 items, 8230 vertices, 25077 indices, 4 commands; check_draw_list: passes

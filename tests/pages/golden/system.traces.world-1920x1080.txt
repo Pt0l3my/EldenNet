@@ -258,7 +258,7 @@ segment gold         1832,1102    5x5    w2 clip1 v
 segment gold         1832,1106    5x5    r1 w2 clip1 ^
 line    rule          365,1134 1490x1    clip1
 text    ink.hi        380,1148   84x28   clip1 glyphs 9 "Self-test"
-text    ink.mute      862,1149  489x25   clip1 glyphs 50 "Is the model fast and well-formed enough for conversation?"
+text    ink.mute      862,1149  557x25   clip1 glyphs 55 "Does the model answer fast enough, and in the form EldenNet needs?"
 segment gold         1823,1162   14x0    w2 clip1 v
 segment gold         1832,1156    5x5    w2 clip1 v
 segment gold         1832,1162    5x5    r1 w2 clip1 ^

@@ -1183,7 +1183,7 @@ json MemoryPages::body(std::string_view topic, const MemoryFacts* f) {
         rows.push_back(std::move(r));
       }
     }
-    return table(json::array({column("name", "NPC"), column("keepsakes", "Keepsakes"),
+    return table(json::array({column("name", "Character"), column("keepsakes", "Keepsakes"),
                               column("written", "Journal written")}),
                  std::move(rows));
   }

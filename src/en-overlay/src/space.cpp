@@ -105,12 +105,12 @@ std::string reason_of(const SpaceFacts& f) {
     case Level::Observing:
       if (f.dormant) return dormant_words(f);
       if (f.ai_paused) return std::string(proto::kAiPausedStatus);  // the ladder's reason (D15): "AI paused"
-      return "EldenNet reads the game. NPCs speak once a model answers Conversation: AI › Providers says what is "
+      return "EldenNet reads the game. Characters speak once a model answers Conversation: AI › Providers says what is "
              "missing.";
     case Level::SpeakingInPart:
       return f.dormant ? dormant_words(f)
-                       : "NPCs speak, but part of the game EldenNet reads has stopped: System › Status says which.";
-    case Level::Speaking: return f.dormant ? dormant_words(f) : "EldenNet reads the game, and NPCs speak.";
+                       : "Characters speak, but part of the game EldenNet reads has stopped: System › Status says which.";
+    case Level::Speaking: return f.dormant ? dormant_words(f) : "EldenNet reads the game, and characters speak.";
   }
   return {};
 }
@@ -636,8 +636,8 @@ std::string ai_cause(const SpaceFacts& f) {
   }
   if (f.saved != nullptr) return "Conversation is ready for when you play. The self-test checks your provider now.";
   if (f.level == Level::Starting) return "EldenNet is still starting.";
-  if (f.level >= Level::SpeakingInPart) return "Conversation is ready: NPCs answer when you speak to them.";
-  return "NPCs speak once a model answers Conversation. The self-test checks your provider meanwhile.";
+  if (f.level >= Level::SpeakingInPart) return "Conversation is ready: characters answer when you speak to them.";
+  return "Characters speak once a model answers Conversation. The self-test checks your provider meanwhile.";
 }
 
 json ai_status_body(const SpaceFacts& f) {

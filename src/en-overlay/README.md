@@ -407,7 +407,8 @@ eldennet-changes §77). A master page (D215): the list `docs.list` (columns Docu
 no body is ever searched; and one section holding the chosen row's document, `{ kind = "document", topic = "docs" }`
 (D251), the member `docs/<id>`, `{title, blocks}`. No command.
 
-The ten documents are the drafts in `docs/`, in `docs/README.md`'s Markdown subset, converted by `tools/docs/build.py`
+The eleven documents are the drafts in `docs/`, in `docs/README.md`'s Markdown subset, converted by
+`tools/docs/build.py`
 into `src/docs_data.cpp` (`docs.hpp`'s `bundled_docs()`: each one's id, title, headings and body as nlohmann/json writes
 it), so nothing reads them from disk at run time and nothing is fetched (PV6). The converter fails, naming the draft and
 its line, on anything outside the subset (HTML or angle brackets outside code, an image, an address, another emphasis, a
@@ -698,7 +699,7 @@ or note), what is published and when, the logs stream's batches and ring, the wo
 (no lamp while starting, the banner's own, absence silent, nothing personal), Content packs' topic from invented content
 (`tests/content_fixture.hpp`: each section's member, a layer refused alone and a reload refused at a line, a card turned
 off, no count of nothing, and no path that is not relative to the folder, PV5), Docs (its master page and search, the
-ten documents in PAGES' order, each within GraceUI's limits, its links to documents and headings that exist and no
+eleven documents in PAGES' order, each within GraceUI's limits, its links to documents and headings that exist and no
 address, About's slots filled or their rows left out, the list and the documents published once and About again when a
 slot changes), Bug report (its form and preview, the parts in plain data, the player's words leading the preview and in
 no other topic, answer, note or log row, scrubbed, refused in words over 2000 characters or with a control character,

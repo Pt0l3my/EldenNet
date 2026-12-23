@@ -190,7 +190,7 @@ segment gold         1832, 704    5x5    w2 clip1 v
 segment gold         1832, 708    5x5    r1 w2 clip1 ^
 line    rule          365, 736 1490x1    clip1
 text    ink.hi        380, 750   84x28   clip1 glyphs 9 "Self-test"
-text    ink.mute      862, 751  489x25   clip1 glyphs 50 "Is the model fast and well-formed enough for conversation?"
+text    ink.mute      862, 751  557x25   clip1 glyphs 55 "Does the model answer fast enough, and in the form EldenNet needs?"
 segment gold         1823, 764   14x0    w2 clip1 v
 segment gold         1832, 758    5x5    w2 clip1 v
 segment gold         1832, 764    5x5    r1 w2 clip1 ^
@@ -210,4 +210,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 211 items, 7224 vertices, 23040 indices, 4 commands; check_draw_list: passes
+# 211 items, 7244 vertices, 23070 indices, 4 commands; check_draw_list: passes

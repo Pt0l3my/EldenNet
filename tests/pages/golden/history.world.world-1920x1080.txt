@@ -206,28 +206,27 @@ line    rule          365, 639 1490x1    clip1
 text    ink.hi        365, 655  197x28   clip1 glyphs 19 "Oswin the Lamplighter"
 text    ink.body      862, 657  219x25   clip1 glyphs 22 "The marsh road under water"
 text    ink.body     1401, 657  169x25   clip1 glyphs 16 "Has heard talk of it"
-fill    ground.2      340, 734 1540x245  r5 clip1
-stroke  rule          340, 734 1540x245  r5 w1 clip1
+fill    ground.2      340, 734 1540x230  r5 clip1
+stroke  rule          340, 734 1540x230  r5 w1 clip1
 text    gold          365, 754   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 784 1490x1    clip1
-text    ink.hi        380, 805   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      862, 794  937x25   clip1 glyphs 92 "Yourself, every named character EldenNet voices, and the people you have met: who each appears to be, and what "
-text    ink.mute      862, 819  152x25   clip1 glyphs 15 "you write of them."
-segment gold         1823, 819   14x0    w2 clip1 v
-segment gold         1832, 814    5x5    w2 clip1 v
-segment gold         1832, 819    5x5    r1 w2 clip1 ^
-line    rule          365, 854 1490x1    clip1
-text    ink.hi        380, 868  103x28   clip1 glyphs 10 "Speaking up"
-text    ink.mute      862, 869  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
-segment gold         1823, 882   14x0    w2 clip1 v
-segment gold         1832, 876    5x5    w2 clip1 v
-segment gold         1832, 882    5x5    r1 w2 clip1 ^
-line    rule          365, 909 1490x1    clip1
-text    ink.hi        380, 923   56x28   clip1 glyphs 6 "Events"
-text    ink.mute      862, 924  515x25   clip1 glyphs 51 "What you saw happen on this journey, as EldenNet recorded it."
-segment gold         1823, 936   14x0    w2 clip1 v
-segment gold         1832, 932    5x5    w2 clip1 v
-segment gold         1832, 936    5x5    r1 w2 clip1 ^
+text    ink.hi        380, 798   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      862, 799  937x25   clip1 glyphs 91 "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each."
+segment gold         1823, 812   14x0    w2 clip1 v
+segment gold         1832, 806    5x5    w2 clip1 v
+segment gold         1832, 812    5x5    r1 w2 clip1 ^
+line    rule          365, 839 1490x1    clip1
+text    ink.hi        380, 853  103x28   clip1 glyphs 10 "Speaking up"
+text    ink.mute      862, 854  430x25   clip1 glyphs 43 "Who speaks without being spoken to, and about what."
+segment gold         1823, 866   14x0    w2 clip1 v
+segment gold         1832, 862    5x5    w2 clip1 v
+segment gold         1832, 866    5x5    r1 w2 clip1 ^
+line    rule          365, 894 1490x1    clip1
+text    ink.hi        380, 908   56x28   clip1 glyphs 6 "Events"
+text    ink.mute      862, 909  515x25   clip1 glyphs 51 "What you saw happen on this journey, as EldenNet recorded it."
+segment gold         1823, 922   14x0    w2 clip1 v
+segment gold         1832, 916    5x5    w2 clip1 v
+segment gold         1832, 922    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -238,4 +237,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 239 items, 8732 vertices, 26304 indices, 4 commands; check_draw_list: passes
+# 238 items, 8668 vertices, 26208 indices, 4 commands; check_draw_list: passes

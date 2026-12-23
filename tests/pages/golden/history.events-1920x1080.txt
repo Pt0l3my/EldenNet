@@ -177,7 +177,7 @@ stroke  rule          340, 451 1540x230  r5 w1 clip1
 text    gold          365, 471   67x20   clip1 glyphs 7 "Related"
 line    rule          365, 501 1490x1    clip1
 text    ink.hi        380, 515  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute      862, 516  650x25   clip1 glyphs 63 "Every conversation you had with a named NPC on this journey, as it was shown."
+text    ink.mute      862, 516  700x25   clip1 glyphs 69 "Every conversation you had with a named character on this journey, as it was shown."
 segment gold         1823, 528   14x0    w2 clip1 v
 segment gold         1832, 524    5x5    w2 clip1 v
 segment gold         1832, 528    5x5    r1 w2 clip1 ^
@@ -203,4 +203,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 293 1516x26   r5 w3 clip1
-# 204 items, 6980 vertices, 22230 indices, 4 commands; check_draw_list: passes
+# 204 items, 7004 vertices, 22266 indices, 4 commands; check_draw_list: passes

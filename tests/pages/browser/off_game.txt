@@ -83,7 +83,7 @@ page ai.providers:
   Models
   Which model does each job, and the preset that sets them all.
   Self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
 page ai.models:
   Models
   Which model does each job, and the preset that sets them all.
@@ -298,11 +298,11 @@ page ai.models:
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
   Self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
 page ai.selftest:
   Self-test
   Run self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
   NOW
   Conversation is ready for when you play. The self-test checks your provider now.
   VERDICT
@@ -457,9 +457,9 @@ page characters.journey:
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
 page characters.playthrough:
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
@@ -477,11 +477,11 @@ page characters.playthrough:
   1
   RELATED
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
   Memories
-  What each NPC with a profile remembers of this journey.
+  What each character remembered of this journey when you last played.
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
 page characters.named: present
 page characters.types: present
 page history.events:
@@ -510,12 +510,12 @@ page history.events:
   You Rested at a grace 0:10 Journey Certain
   RELATED
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   Reactions
   The moments people react to, and how long each waits before the next. Changes apply the next time you play.
 page history.conversations:
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   CONVERSATIONS
   Oswin the Lamplighter
   At 0:11 of play
@@ -525,13 +525,13 @@ page history.conversations:
   Oswin the Lamplighter It keeps me as I keep it. 0:11
   RELATED
   Memories
-  What each NPC with a profile remembers of this journey.
+  What each character remembered of this journey when you last played.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
 page history.memories:
   Memories
-  What each NPC with a profile remembers of this journey.
-  NPCS
+  What each character remembered of this journey when you last played.
+  CHARACTERS
   Oswin the Lamplighter
   No keepsakes
   THEIR JOURNAL
@@ -550,7 +550,7 @@ page history.memories:
   Memory work
   One waiting
   BACKUPS
-  Diaries: later version.
+  Characters keep no diaries in this version.
   Backups
   3
   Newest
@@ -563,9 +563,9 @@ page history.memories:
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   RELATED
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
   Awareness
@@ -752,7 +752,7 @@ page tools.report:
   0:01:01 change what=phase to=in_world
   0:20:00 tripped group=camera
   GRACEUI'S OWN LOG
-  GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong.
+  GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
   RELATED
   Logs
   The dashboard's own log, with nothing personal in it.
@@ -865,7 +865,7 @@ page ai.providers:
   Models
   Which model does each job, and the preset that sets them all.
   Self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
 page ai.models:
   Models
   Which model does each job, and the preset that sets them all.
@@ -1080,11 +1080,11 @@ page ai.models:
   Providers
   Where EldenNet's model calls go, with whose key, and whether each answers.
   Self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
 page ai.selftest:
   Self-test
   Run self-test
-  Is the model fast and well-formed enough for conversation?
+  Does the model answer fast enough, and in the form EldenNet needs?
   NOW
   Conversation is ready for when you play. The self-test checks your provider now.
   VERDICT
@@ -1239,9 +1239,9 @@ page characters.journey:
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
 page characters.playthrough:
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
@@ -1259,11 +1259,11 @@ page characters.playthrough:
   1
   RELATED
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
   Memories
-  What each NPC with a profile remembers of this journey.
+  What each character remembered of this journey when you last played.
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
 page characters.named: present
 page characters.types: present
 page history.events:
@@ -1292,12 +1292,12 @@ page history.events:
   You Rested at a grace 0:10 Journey Certain
   RELATED
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   Reactions
   The moments people react to, and how long each waits before the next. Changes apply the next time you play.
 page history.conversations:
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   CONVERSATIONS
   Oswin the Lamplighter
   At 0:11 of play
@@ -1307,13 +1307,13 @@ page history.conversations:
   Oswin the Lamplighter It keeps me as I keep it. 0:11
   RELATED
   Memories
-  What each NPC with a profile remembers of this journey.
+  What each character remembered of this journey when you last played.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
 page history.memories:
   Memories
-  What each NPC with a profile remembers of this journey.
-  NPCS
+  What each character remembered of this journey when you last played.
+  CHARACTERS
   Oswin the Lamplighter
   No keepsakes
   THEIR JOURNAL
@@ -1332,7 +1332,7 @@ page history.memories:
   Memory work
   One waiting
   BACKUPS
-  Diaries: later version.
+  Characters keep no diaries in this version.
   Backups
   3
   Newest
@@ -1345,9 +1345,9 @@ page history.memories:
   Each holds what was remembered when it was taken, the forgotten memories included, until three newer backups replace it.
   RELATED
   Conversations
-  Every conversation you had with a named NPC on this journey, as it was shown.
+  Every conversation you had with a named character on this journey, as it was shown.
   Named NPCs
-  Yourself, every named character EldenNet voices, and the people you have met, with what you write of each. Changes apply the next time you play.
+  Yourself, the named characters who can talk with you, and the people you have met, with what you write of each. Changes apply the next time you play.
   Playthrough
   The people you have met on this journey, and how they are as far as you have seen.
   Awareness
@@ -1534,7 +1534,7 @@ page tools.report:
   0:01:01 change what=phase to=in_world
   0:20:00 tripped group=camera
   GRACEUI'S OWN LOG
-  GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu or the dashboard went wrong.
+  GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, in game or in your browser.
   RELATED
   Logs
   The dashboard's own log, with nothing personal in it.

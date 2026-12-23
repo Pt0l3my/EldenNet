@@ -355,8 +355,8 @@ TEST_CASE("texts: ARCH §4.7's wording, the ids and the exit codes") {
         "The game could not be started: the file is missing (code 2).");
   CHECK(error_text(ErrorCode::E10, "CreateRemoteThread", 5) ==
         "EldenNet could not be loaded into the game: the CreateRemoteThread step failed (code 5). The game was closed "
-        "again. Antivirus software sometimes blocks this step; see the install guide. Start the game without EldenNet "
-        "instead?");
+        "again. Antivirus software sometimes blocks this step: allow the launcher in that software, then try "
+        "again. Start the game without EldenNet instead?");
   CHECK(error_action(ErrorCode::E10) == "Start without EldenNet");
   CHECK(error_action(ErrorCode::E02).empty());
   CHECK(notices().size() == 4);
