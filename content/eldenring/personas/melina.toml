@@ -122,7 +122,7 @@ journey = "She came to the Tarnished at a place of grace and offered a bargain: 
 
 [[stages]]
 id = "accord"
-when = "flag('melina.accord')"        # no lead yet (id 0; tracks.md §18): the bargain taken
+when = "passed('melina.accord')"      # tracks.md §18: the bargain taken; kept (B59)
 at = "here"                         # beside the Tarnished, wherever they rest (§32)
 road = "You travel with this Tarnished towards the Erdtree, and come to them when they rest at grace."
 where = "beside this Tarnished, at grace"
@@ -151,7 +151,7 @@ journey = "On the plateau she said that she had been born at the foot of the Erd
 
 [[stages]]
 id = "parted"
-when = "flag('melina.parted')"        # no lead yet (id 0; tracks.md §18): the capital reached, her leave taken
+when = "passed('melina.accord') && reached('leyndell')" # tracks.md §18: the capital reached, her leave taken
 at = "leyndell"
 road = "In the capital you took your leave of this Tarnished's company. They keep the steed and what you do with their runes, but you no longer travel at their side."
 where = "in Leyndell, the capital"
@@ -191,7 +191,7 @@ journey = "At the giants' forge she asked whether the Tarnished was ready to tak
 
 [[stages]]
 id = "forsaken"
-when = "flag('melina.forsaken')"      # no lead yet (id 0; tracks.md §18): the flame of frenzy taken before the forge
+when = "passed('melina.forsaken')"    # tracks.md §18: the flame of frenzy taken before the forge; of two flags
 at = "here"
 road = "This Tarnished has taken the flame of frenzy into themselves, and you are leaving their side."
 where = "beside this Tarnished, at grace"
@@ -203,7 +203,7 @@ greet  = ["You have made your choice.", "I have little left to say to you.", "Sa
 
 [[stages]]
 id = "burnt"
-when = "flag('melina.burnt')"         # no lead yet (id 0; ours, for tracks.md §20's line): she gave herself to the fire
+when = "passed('melina.burnt')"       # ours, for tracks.md §20's line: she gave herself to the fire; of two flags
 at = "mountaintops"
 chat = "refuse"                       # no talk reaches it; its road is for the memory keeper and the lived journey
 road = "You gave yourself to the giants' fire at the forge, and the Erdtree caught."

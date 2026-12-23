@@ -143,7 +143,7 @@ journey = "She lay in a church above the sealed town, far gone with the rot, and
 
 [[stages]]
 id = "healed"
-when = "flag('millicent.healed')"    # no lead yet (id 0; tracks.md §15): the needle given to her
+when = "passed('millicent.healed')"   # LIKELY (B59; tracks.md §15): the needle given to her; kept (B59)
 road = "This Tarnished brought you a needle that holds the rot in you in check. You can stand again, and you mean to leave the church."
 where = "in the Church of the Plague, a ruin above the sealed town of Sellia"
 mood = "grateful, hopeful"

@@ -7,8 +7,9 @@
 schema = 1
 state = "c9_melina_capital_reached"
 journey = 1
-# The regions stood in so far (O207).
-reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_lucaria", "altus", "leyndell"]
+# The regions stood in so far (O207). Two great runes open the capital to them, and they have not set foot in it: once
+# they do, she has taken her leave and is silent (O242).
+reached = ["limgrave", "stormhill", "stormveil", "roundtable", "liurnia", "raya_lucaria", "altus"]
 
 [flags]
 "boss.margit" = true                 # the castle's gate (O207)

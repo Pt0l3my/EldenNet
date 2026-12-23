@@ -142,7 +142,7 @@ beckon = ["Tarnished, a moment, if you would.", "Excuse me, Tarnished. A word?",
 
 [[stages]]
 id = "joined"
-when = "flag('diallos.joined')"      # no lead yet (id 0; tracks.md §14): he sits in the Manor
+when = "flag('diallos.joined')"       # LIKELY (B59; tracks.md §14): he sits in the Manor
 at = "volcano_manor"
 road = "You came after the house that killed your servant, and it talked you round. You sit in the Volcano Manor's drawing room, one of its own."
 where = "in the Volcano Manor's drawing room"
@@ -152,7 +152,7 @@ journey = "He sat in the drawing room of the Volcano Manor, talked round by the 
 
 [[stages]]
 id = "jar_keeper"
-when = "flag('diallos.in_jarburg')"  # no lead yet (id 0; tracks.md §14): settled in the jars' village (F14)
+when = "flag('diallos.in_jarburg')"   # LIKELY (B59; tracks.md §14): settled in the jars' village (F14)
 summary = "A young knight of a proud house, who looks after the living jars of Jarburg."
 at = "liurnia"
 road = "You have left the Volcano Manor, and live in Jarburg among the living jars, looking after them."
@@ -163,7 +163,7 @@ journey = "He had left the Manor for Jarburg, where he looked after the living j
 
 [[stages]]
 id = "dying"
-when = "flag('diallos.dying') && world('general_fallen')"  # no lead yet (id 0); the raid needs the general's fall (F17)
+when = "flag('diallos.dying') && world('general_fallen')" # LIKELY (B59); the raid needs the general's fall (F17)
 hears = "none"                      # dying of his wounds; nothing more reaches him (W1 §1)
 road = "Poachers raided Jarburg. You stood against them for the jars, and you are dying of your wounds."
 where = "in Jarburg, wounded"
