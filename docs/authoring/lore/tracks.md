@@ -2776,6 +2776,17 @@ number, not yet proved in the game. No scripted talk shows it, as the tool stand
 ground. The proposal: the guard lets talk through where the character has a stage on this ground, or a `here` stage,
 whose condition can't be read yet. The cost is an old road told in a new place, as before the region was read.
 
+Later (2026-12-23, on the Engine session's K490, before it is built). Its plan lets such a character talk and leaves
+out the old stage's `where`. **The old `road` has the same fault:** for about 18 of the 20 it names the old place
+too, in the present tense ("You sit alone in a shack ...", "You keep to the Roundtable Hold ..."). The proposal:
+that road is brought in as past ("Your road until lately: ..."), or left out as `where` is. No fault was found in
+the third point, that lines of their own stay held.
+
+**Two places in one line.** Six of the 235 `where` lines name two places at once, since the game does not say which
+it is: D's four stages, Iji's `in_service` and Yura's `after_gully`. A built prompt of D's reads "You are by
+Summonwater Village, a ruin in Limgrave, or seated in the Roundtable Hold". Now that the Hold's region is read, a
+`where` for each region would tell him where he stands, with today's line kept for an unknown region.
+
 ## 33. The hunter's twin: a persona with one short talk (drafted 2026-12-22)
 
 For O226 and the Engine session's answer of the same day (K319 a): a persona with stages, his slug `devin`. From
