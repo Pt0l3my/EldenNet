@@ -214,3 +214,22 @@ always  fact    trade
 =2      rumour  lore.peoples.giants.trolls#bound
 =2      rumour  lore.peoples.giants.trolls#god
 =2      rumour  lore.peoples.giants.trolls#lord
+
+== merchant_asked_after_their_people: kale at fresh
+always  fact    trade
+=4      fact    lore.peoples.merchants.road_traders#buried
+=4      fact    lore.peoples.merchants.road_traders#people
+=4      fact    lore.peoples.merchants.road_traders#routes
+=4      fact    lore.peoples.merchants.road_traders#welcome
+=4      fact    lore.peoples.merchants.road_traders
+
+== boc_asked_after_his_people: boc at fresh
+always  fact    craft
+=4      fact    lore.peoples.demi_humans.packs
+=4      fact    lore.peoples.demi_humans.packs#chiefs
+=4      fact    lore.peoples.demi_humans.packs#dark
+=4      fact    lore.peoples.demi_humans.packs#speakers
+=3      fact    lore.places.limgrave.shore
+=3      fact    lore.places.limgrave.shore#dens
+
+== miriel_asked_after_his_people: miriel at lake_no_rune
