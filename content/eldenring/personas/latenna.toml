@@ -70,11 +70,10 @@ to     = "lore.peoples.albinaurics.made_folk"
 when   = ["true"]
 inside = true
 
-[[belongs.tie]]                     # her people's haven, from inside, when its own line opens (the part's own criteria; sheet I2)
+[[belongs.tie]]                     # her people's haven, from inside (sheet I2; from the first meeting since O235)
 to      = "lore.peoples.albinaurics.made_folk#haven"
-when    = ["runes >= 2 && reached('altus')"]
+when    = ["true"]
 inside  = true
-spoiler = 2
 
 [[belongs.tie]]                     # the old man who kept half of the token (B30)
 to      = "lore.figures.road.albus"

@@ -80,6 +80,8 @@ known topic fact s0 text lore.peoples.albinaurics.made_folk#scorned
     The Golden Order counts none of your people as living rightly.
 known topic fact s0 text lore.peoples.albinaurics.made_folk#younger
     The younger kind of your people are small and grey-skinned, and, unlike the older kind, keep the use of their legs.
+known topic fact s0 text lore.peoples.albinaurics.made_folk#haven
+    Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest
@@ -89,23 +91,15 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 
 == albus @ after_mohg
 = as @ after_godrick
-+ known topic fact s2 text lore.peoples.albinaurics.made_folk#haven
-    Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
 
 == albus @ after_morgott
 = as @ after_godrick
-+ known topic fact s2 text lore.peoples.albinaurics.made_folk#haven
-    Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
 
 == albus @ after_radahn
 = as @ after_godrick
-+ known topic fact s2 text lore.peoples.albinaurics.made_folk#haven
-    Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
 
 == albus @ after_rykard
 = as @ after_godrick
-+ known topic fact s2 text lore.peoples.albinaurics.made_folk#haven
-    Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
 
 == albus @ ashen
 = as @ after_godrick
@@ -114,13 +108,9 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 text lore.peoples.albinaurics.made_folk#haven
-    Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
 
 == albus @ capital_reached
 = as @ after_godrick
-+ known topic fact s2 text lore.peoples.albinaurics.made_folk#haven
-    Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
 
 == albus @ erdtree_burned
 = as @ after_godrick
@@ -129,8 +119,6 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     The Erdtree, the great golden tree, stands over the far capital and can be seen from nearly every road.
 + known topic fact s2 text lore.powers.erdtree.tree#burning
     The Erdtree burns: its gold has turned to a smouldering red, and every country can see it.
-+ known topic fact s2 text lore.peoples.albinaurics.made_folk#haven
-    Your people tell of a haven raised far off for those the Erdtree never blessed, and seek it.
 
 == albus @ festival
 = as @ after_godrick

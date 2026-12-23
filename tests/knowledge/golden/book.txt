@@ -2,49 +2,31 @@
 # which it is open, folded at 120 columns. A text not listed is open from the start. Made by
 # `eldennet-engine golden update --book`; read it, never edit it.
 
-@ after_godrick: 210 records, 5 locked texts open
-@ after_mohg: 214 records, 73 locked texts open
-@ after_morgott: 211 records, 58 locked texts open
-@ after_radahn: 211 records, 35 locked texts open
-@ after_rykard: 211 records, 36 locked texts open
-@ ashen: 216 records, 96 locked texts open
-@ capital_reached: 211 records, 40 locked texts open
-@ erdtree_burned: 215 records, 86 locked texts open
-@ festival: 210 records, 14 locked texts open
-@ fresh: 210 records, 0 locked texts open
-@ lake_no_rune: 210 records, 1 locked texts open
-@ two_runes: 210 records, 8 locked texts open
-= 416 texts open from the start, 126 locked
+@ after_godrick: 281 records, 5 locked texts open
+@ after_mohg: 292 records, 38 locked texts open
+@ after_morgott: 284 records, 26 locked texts open
+@ after_radahn: 281 records, 14 locked texts open
+@ after_rykard: 283 records, 12 locked texts open
+@ ashen: 301 records, 62 locked texts open
+@ capital_reached: 283 records, 12 locked texts open
+@ erdtree_burned: 297 records, 47 locked texts open
+@ festival: 281 records, 14 locked texts open
+@ fresh: 281 records, 0 locked texts open
+@ lake_no_rune: 281 records, 0 locked texts open
+@ two_runes: 281 records, 7 locked texts open
+= 549 texts open from the start, 93 locked
 
-lore.customs.faith.oracle_envoys place: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned
-lore.peoples.albinaurics.made_folk#haven place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
-    capital_reached, erdtree_burned
-lore.peoples.ancients.night_folk place: after_mohg, ashen, erdtree_burned
-lore.peoples.ancients.night_folk#lord place: after_mohg, ashen, erdtree_burned
-lore.peoples.ancients.night_folk#dragonkin place: after_mohg, ashen, erdtree_burned
-lore.peoples.clergy.fire_monks#watch place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
-    capital_reached, erdtree_burned
-lore.peoples.clergy.fire_monks#turned place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
-    capital_reached, erdtree_burned
-lore.peoples.clergy.godskins place: after_mohg, after_morgott, after_radahn, after_rykard, ashen, capital_reached,
-    erdtree_burned
-lore.peoples.clergy.godskins#queen event: ashen, erdtree_burned
-lore.peoples.giants.trolls#lord place: after_mohg, after_morgott, after_radahn, after_rykard, ashen, capital_reached,
-    erdtree_burned
-lore.peoples.giants.trolls#snow_knights place: ashen, erdtree_burned
-lore.peoples.giants.trolls#bound event: ashen, erdtree_burned
-lore.peoples.giants.trolls#god event: ashen, erdtree_burned
-lore.peoples.invaders.bloody_fingers#lord place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
-    capital_reached, erdtree_burned
-lore.peoples.jars.living_jars#handed_on place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
-    capital_reached, erdtree_burned
-lore.peoples.merchants.road_traders#buried event: after_mohg, ashen, erdtree_burned
+beast.astel@astel place: after_mohg, ashen, erdtree_burned
+beast.astel@astel_dark place: ashen, erdtree_burned
+beast.fortissax@fortissax place: after_mohg, ashen, erdtree_burned
+beast.god_serpent@god_serpent event: after_rykard, ashen
+beast.placidusax@placidusax place: ashen
+beast.regal_ancestor@regal_ancestor place: after_mohg, ashen, erdtree_burned
+beast.theodorix@theodorix place: ashen, erdtree_burned
 lore.peoples.merchants.road_traders#curse event: after_mohg, ashen, erdtree_burned
 lore.peoples.omens.horned#royal event: after_mohg, after_morgott, ashen, erdtree_burned
 lore.figures.carian.rennala#queen~1 event: after_mohg, after_morgott, after_rykard, ashen, capital_reached,
     erdtree_burned, festival, two_runes
-lore.figures.carian.rennala#children place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
-    capital_reached, erdtree_burned
 lore.figures.carian.iji event: -
 lore.figures.carian.blaidd event: -
 lore.figures.road.blaidd_festival event: -
@@ -52,11 +34,6 @@ lore.figures.carian.seluvis event: -
 lore.figures.golden_lineage.godrick#lord~1 event: after_godrick, after_mohg, after_morgott, after_radahn, after_rykard,
     ashen, capital_reached, erdtree_burned, festival, two_runes
 lore.figures.golden_lineage.godwyn#soul place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
-    capital_reached, erdtree_burned
-lore.figures.golden_lineage.godwyn#dragons place: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned
-lore.figures.golden_lineage.malenia#born place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
-    capital_reached, erdtree_burned
-lore.figures.golden_lineage.malenia#carried place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
     capital_reached, erdtree_burned
 lore.figures.golden_lineage.shardbearers#godrick~1 event: after_godrick, after_mohg, after_morgott, after_radahn,
     after_rykard, ashen, capital_reached, erdtree_burned, festival, two_runes
@@ -68,11 +45,7 @@ lore.figures.golden_lineage.shardbearers#rennala~1 event: after_mohg, after_morg
 lore.figures.golden_lineage.shardbearers#unfound place: after_mohg, after_morgott, ashen, capital_reached,
     erdtree_burned
 lore.figures.golden_lineage.shardbearers#blood_lord event: after_mohg, ashen, erdtree_burned
-lore.figures.golden_lineage.radagon place: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned
-lore.figures.golden_lineage.radagon#since place: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned
-lore.figures.manor.tanith place: after_mohg, after_morgott, after_rykard, ashen, erdtree_burned
 lore.figures.manor.tanith#gone event: -
-lore.figures.manor.rya place: after_mohg, after_morgott, after_rykard, ashen, erdtree_burned
 lore.figures.manor.bernahl event: -
 lore.figures.manor.bernahl#left event: -
 lore.figures.manor.patches event: -
@@ -80,6 +53,7 @@ lore.figures.the_hold.diallos#left event: -
 lore.figures.manor.diallos event: -
 lore.figures.manor.diallos#left event: -
 lore.figures.road.diallos_keeper event: -
+person.radahn@radahn place: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned, festival
 lore.figures.redmane.radahn#general~2 event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned
 lore.figures.redmane.radahn#fate event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned
 lore.figures.road.jerren event: festival
@@ -102,73 +76,45 @@ lore.figures.the_hold.rogier#balcony event: after_godrick, after_mohg, after_mor
 lore.figures.the_hold.roderika#newcomer event: -
 lore.figures.the_hold.roderika#tuner event: -
 lore.figures.the_hold.ensha#gone event: -
-lore.places.caelid.redmane_castle#festival~0 event: festival
-lore.places.caelid.redmane_castle#festival~1 event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned
+person.ranni#true_name event: -
+person.devin@devin place: after_mohg, ashen, erdtree_burned
+person.shabriri@shabriri place: ashen, erdtree_burned
+person.polyanna@amy place: ashen
+person.polyanna@mary place: ashen
+person.polyanna@maureen place: ashen
+person.fire_giant@fire_giant place: ashen, erdtree_burned
+person.godfrey_shade@godfrey_shade place: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned
+person.maliketh@maliketh place: ashen
+person.morgott@morgott place: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned
+person.mohg@mohg place: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned
+person.siluria@siluria place: after_mohg, ashen, erdtree_burned
+person.phillia@phillia place: ashen, erdtree_burned
+person.rykard@rykard place: after_mohg, after_morgott, after_rykard, ashen, erdtree_burned
+lore.places.caelid.redmane_castle#festival~1 event: festival
+lore.places.caelid.redmane_castle#festival~2 event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned
 lore.places.depths.roots event: after_mohg, ashen, erdtree_burned
 lore.places.depths.roots#city event: after_mohg, ashen, erdtree_burned
 lore.places.depths.roots#prince event: after_mohg, ashen, erdtree_burned
-lore.places.dragonbarrow.sanctum#beast place: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned
 lore.places.farum_azula.city event: ashen
 lore.places.farum_azula.city#beastmen event: ashen
-lore.places.gelmir.mountain#war place: after_mohg, after_morgott, after_rykard, ashen, erdtree_burned
 lore.places.haligtree.tree event: ashen
 lore.places.haligtree.tree#state event: ashen
 lore.places.haligtree.tree#knights event: ashen
-lore.places.leyndell.capital#king~0 event: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned
 lore.places.leyndell.capital#king~1 event: after_mohg, after_morgott, ashen, erdtree_burned
-lore.places.leyndell.capital#walls place: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned
-lore.places.leyndell.capital#feared place: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned
 lore.places.leyndell.capital#ash event: ashen
-lore.places.leyndell.capital#below place: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned
 lore.places.limgrave.east_woods#crater event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned
 lore.places.limgrave.east_woods#below event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned
 lore.places.limgrave.castle#lord~1 event: after_godrick, after_mohg, after_morgott, after_radahn, after_rykard, ashen,
     capital_reached, erdtree_burned, festival, two_runes
 lore.places.limgrave.castle#warden~1 event: after_godrick, after_mohg, after_morgott, after_radahn, after_rykard, ashen,
     capital_reached, erdtree_burned, festival, two_runes
-lore.places.liurnia.albinauric_village#fate place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
-    capital_reached, erdtree_burned, festival, lake_no_rune, two_runes
-lore.places.mountaintops.snows#way place: ashen, erdtree_burned
-lore.places.mountaintops.snows#forge place: ashen, erdtree_burned
-lore.places.mountaintops.snows#lake place: ashen, erdtree_burned
-lore.places.mountaintops.snows#castle place: ashen, erdtree_burned
-lore.places.mountaintops.snows#zamor place: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field event: ashen, erdtree_burned
 lore.places.mountaintops.hidden_field#town event: ashen, erdtree_burned
 lore.places.roundtable.hold#burning event: ashen, erdtree_burned
-lore.places.underground.rivers#city place: after_mohg, ashen, erdtree_burned
-lore.places.underground.rivers#lake place: after_mohg, ashen, erdtree_burned
-lore.places.underground.rivers#second_city place: after_mohg, ashen, erdtree_burned
-lore.places.underground.rivers#aqueduct place: after_mohg, ashen, erdtree_burned
 lore.places.underground.blood_palace event: after_mohg, ashen, erdtree_burned
-lore.places.volcano_manor.house#lord~0 event: after_mohg, after_morgott, after_rykard, ashen, erdtree_burned
 lore.places.volcano_manor.house#lord~1 event: after_rykard, ashen
-lore.powers.blood.mother place: after_mohg, after_morgott, after_radahn, after_rykard, ashen, capital_reached,
-    erdtree_burned
-lore.powers.crucible.knights#source place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
-    capital_reached, erdtree_burned
-lore.powers.death.deathroot#spread place: after_mohg, after_morgott, after_radahn, after_rykard, ashen, capital_reached,
-    erdtree_burned
-lore.powers.death.sealed place: after_mohg, after_morgott, after_radahn, after_rykard, ashen, capital_reached,
-    erdtree_burned
-lore.powers.death.sealed#stolen place: after_mohg, after_morgott, after_radahn, after_rykard, ashen, capital_reached,
-    erdtree_burned
-lore.powers.dragons.ancient#war place: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned
-lore.powers.dragons.ancient#cult place: after_mohg, after_morgott, ashen, capital_reached, erdtree_burned
-lore.powers.dragons.ancient#lord event: ashen
 lore.powers.erdtree.tree#barred event: after_mohg, after_morgott, ashen, erdtree_burned
 lore.powers.erdtree.tree#burning event: ashen, erdtree_burned
 lore.powers.fingers.two_fingers#still event: after_mohg, after_morgott, ashen, erdtree_burned
-lore.powers.fingers.two_fingers#chosen place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
-    capital_reached, erdtree_burned
-lore.powers.frenzy.yellow_madness#teaching place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
-    capital_reached, erdtree_burned
-lore.powers.frenzy.yellow_madness#first_man place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
-    capital_reached, erdtree_burned
 lore.powers.frenzy.three_fingers event: after_mohg, ashen, erdtree_burned
 lore.powers.moon_and_stars.stars#stilled~1 event: after_mohg, after_morgott, after_radahn, ashen, erdtree_burned
-lore.powers.rot.scarlet_rot#sealed place: after_mohg, after_morgott, after_radahn, after_rykard, ashen, capital_reached,
-    erdtree_burned
-lore.powers.sorcery.first_masters place: after_mohg, after_morgott, after_rykard, ashen, erdtree_burned
-lore.things.wayside.walking_tombs#within place: after_mohg, after_morgott, after_radahn, after_rykard, ashen,
-    capital_reached, erdtree_burned

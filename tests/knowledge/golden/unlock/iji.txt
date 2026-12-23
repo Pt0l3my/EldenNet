@@ -663,6 +663,9 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
 known topic fact s0 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. Your people took the Erdtree's side in it, and have served
     its hosts since.
+known topic fact s0 text lore.peoples.giants.trolls#lord
+    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader. Your people
+    fought in it on his side.
 
 == iji @ after_mohg
 = as @ after_godrick
@@ -696,9 +699,6 @@ known topic fact s0 text lore.peoples.giants.trolls#side
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
     The Three Fingers lie far beneath the capital, below its sewers, where they were shut away; the yellow flame of
     frenzy is theirs to give.
-+ known topic fact s0 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader. Your people
-    fought in it on his side.
 
 == iji @ after_morgott
 = as @ after_godrick
@@ -720,9 +720,6 @@ known topic fact s0 text lore.peoples.giants.trolls#side
     Omens born to the royal house kept their horns: they were shut away beneath Leyndell, out of all sight.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
-+ known topic fact s0 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader. Your people
-    fought in it on his side.
 
 == iji @ after_radahn
 = as @ after_godrick
@@ -739,9 +736,6 @@ known topic fact s0 text lore.peoples.giants.trolls#side
     ended him.
 + known topic rumour s2 text lore.places.limgrave.east_woods#below
     The pit the fallen star left goes down to a city under the earth that no road reached before.
-+ known topic fact s0 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader. Your people
-    fought in it on his side.
 
 == iji @ after_rykard
 = as @ after_godrick
@@ -750,9 +744,6 @@ known topic fact s0 text lore.peoples.giants.trolls#side
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
-+ known topic fact s0 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader. Your people
-    fought in it on his side.
 
 == iji @ ashen
 = as @ after_godrick
@@ -808,9 +799,6 @@ known topic fact s0 text lore.peoples.giants.trolls#side
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
     The Three Fingers lie far beneath the capital, below its sewers, where they were shut away; the yellow flame of
     frenzy is theirs to give.
-+ known topic fact s0 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader. Your people
-    fought in it on his side.
 
 == iji @ capital_reached
 = as @ after_godrick
@@ -819,9 +807,6 @@ known topic fact s0 text lore.peoples.giants.trolls#side
     Rennala, the queen who keeps to the great library of the lake's academy, has been brought low in her own hall.
 + known topic rumour s2 text lore.figures.golden_lineage.godwyn#soul
     Only Godwyn's soul died on the night he was killed; his body lived on, and was buried.
-+ known topic fact s0 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader. Your people
-    fought in it on his side.
 
 == iji @ erdtree_burned
 = as @ after_godrick
@@ -865,9 +850,6 @@ known topic fact s0 text lore.peoples.giants.trolls#side
 + known topic rumour s3 text lore.powers.frenzy.three_fingers
     The Three Fingers lie far beneath the capital, below its sewers, where they were shut away; the yellow flame of
     frenzy is theirs to give.
-+ known topic fact s0 text lore.peoples.giants.trolls#lord
-    The host that destroyed the giants was led by Godfrey, and that war made his name as a war-leader. Your people
-    fought in it on his side.
 
 == iji @ festival
 = as @ after_godrick

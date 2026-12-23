@@ -28,7 +28,7 @@ do = "open"
 
 [[step]]
 do = "say"
-text = "Once you are out of that hole, where will you go?"
+text = "And when the last great fight is behind you, what then?"
 
 [[step]]
 do = "wait"
@@ -42,7 +42,7 @@ npc_lines = 1
 failures = 0
 regenerations = 0
 deflections = 0
-prompt_lacks = ["which great battle he left home to fight"]
+prompt_lacks = ["where his road ends, and what he asks there"]
 
 [[step]]
 do = "esc"
