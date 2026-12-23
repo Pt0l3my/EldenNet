@@ -187,8 +187,8 @@ text    ink.hi        340,  86  119x45   clip1 glyphs 6 "Events"
 text    ink.mute      340, 136  515x25   clip1 glyphs 51 "What you saw happen on this journey, as EldenNet recorded it."
 line    rule.strong   340, 176 1540x1    clip1
 diamond gold.deep     340, 171   11x11   w1 clip1
-fill    ground.2      340, 201 1540x423  r5 clip1
-stroke  rule          340, 201 1540x423  r5 w1 clip1
+fill    ground.2      340, 201 1540x363  r5 clip1
+stroke  rule          340, 201 1540x363  r5 w1 clip1
 text    gold          365, 221  125x20   clip1 glyphs 12 "What happened"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
@@ -223,50 +223,53 @@ text    ink.mute     1103, 339   34x25   clip1 glyphs 4 "What"
 text    ink.mute     1327, 339   34x25   clip1 glyphs 4 "Kind"
 text    ink.mute     1611, 339  118x25   clip1 glyphs 12 "Who else knows"
 line    rule          365, 369 1490x1    clip1
-text    ink.hi        365, 385   56x28   clip1 glyphs 5 "11 min"
-text    ink.body      862, 387   25x25   clip1 glyphs 3 "You"
-text    ink.body     1103, 387  152x25   clip1 glyphs 15 "Left a great fight"
-text    ink.body     1327, 387  143x25   clip1 glyphs 15 "Fights and deaths"
-text    ink.body     1611, 387  177x25   clip1 glyphs 19 "Oswin the Lamplighter"
-line    rule          365, 429 1490x1    clip1
-text    ink.hi        365, 445   56x28   clip1 glyphs 5 "11 min"
-text    ink.body      862, 447   25x25   clip1 glyphs 3 "You"
-text    ink.body     1103, 447  160x25   clip1 glyphs 16 "Began a great fight"
-text    ink.body     1327, 447  143x25   clip1 glyphs 15 "Fights and deaths"
-text    ink.body     1611, 447  177x25   clip1 glyphs 19 "Oswin the Lamplighter"
-line    rule          365, 489 1490x1    clip1
-text    ink.hi        365, 505   56x28   clip1 glyphs 5 "11 min"
-text    ink.body      862, 507  177x25   clip1 glyphs 19 "Oswin the Lamplighter"
-text    ink.body     1103, 507  143x25   clip1 glyphs 15 "Fought beside you"
-text    ink.body     1327, 507  143x25   clip1 glyphs 15 "Fights and deaths"
-stroke  edge         1480, 508   68x23   r3 w1 clip1
-text    ink.mute     1486, 509   58x20   clip1 glyphs 6 "Likely"
-line    rule          365, 549 1490x1    clip1
-text    ink.hi        365, 565   56x28   clip1 glyphs 5 "10 min"
-text    ink.body      862, 567   25x25   clip1 glyphs 3 "You"
-text    ink.body     1103, 567  143x25   clip1 glyphs 14 "Rested at a grace"
-text    ink.body     1327, 567   59x25   clip1 glyphs 7 "Journey"
-fill    ground.2      340, 644 1540x230  r5 clip1
-stroke  rule          340, 644 1540x230  r5 w1 clip1
-text    gold          365, 664   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 694 1490x1    clip1
-text    ink.hi        380, 708  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute      862, 709  700x25   clip1 glyphs 69 "Every conversation you had with a named character on this journey, as it was shown."
-segment gold         1823, 722   14x0    w2 clip1 v
-segment gold         1832, 716    5x5    w2 clip1 v
-segment gold         1832, 722    5x5    r1 w2 clip1 ^
-line    rule          365, 749 1490x1    clip1
-text    ink.hi        380, 763  122x28   clip1 glyphs 12 "Event monitor"
-text    ink.mute      862, 764  785x25   clip1 glyphs 75 "What EldenNet decided about each line somebody had a mind to say: why it did or did not play."
-segment gold         1823, 776   14x0    w2 clip1 v
-segment gold         1832, 772    5x5    w2 clip1 v
-segment gold         1832, 776    5x5    r1 w2 clip1 ^
-line    rule          365, 804 1490x1    clip1
-text    ink.hi        380, 818   84x28   clip1 glyphs 9 "Reactions"
-text    ink.mute      862, 819  582x25   clip1 glyphs 57 "The moments people react to, and how long each waits before the next."
-segment gold         1823, 832   14x0    w2 clip1 v
-segment gold         1832, 826    5x5    w2 clip1 v
-segment gold         1832, 832    5x5    r1 w2 clip1 ^
+text    ink.hi        365, 378   56x28   clip1 glyphs 5 "11 min"
+text    ink.body      862, 379   25x25   clip1 glyphs 3 "You"
+text    ink.body     1103, 379  152x25   clip1 glyphs 15 "Left a great fight"
+text    ink.body     1327, 379  143x25   clip1 glyphs 15 "Fights and deaths"
+text    ink.body     1611, 379  177x25   clip1 glyphs 19 "Oswin the Lamplighter"
+line    rule          365, 414 1490x1    clip1
+text    ink.hi        365, 423   56x28   clip1 glyphs 5 "11 min"
+text    ink.body      862, 424   25x25   clip1 glyphs 3 "You"
+text    ink.body     1103, 424  160x25   clip1 glyphs 16 "Began a great fight"
+text    ink.body     1327, 424  143x25   clip1 glyphs 15 "Fights and deaths"
+text    ink.body     1611, 424  177x25   clip1 glyphs 19 "Oswin the Lamplighter"
+line    rule          365, 459 1490x1    clip1
+text    ink.hi        365, 468   56x28   clip1 glyphs 5 "11 min"
+text    ink.body      862, 469  177x25   clip1 glyphs 19 "Oswin the Lamplighter"
+text    ink.body     1103, 469  143x25   clip1 glyphs 15 "Fought beside you"
+text    ink.body     1327, 469  143x25   clip1 glyphs 15 "Fights and deaths"
+stroke  edge         1480, 470   68x23   r3 w1 clip1
+text    ink.mute     1486, 471   58x20   clip1 glyphs 6 "Likely"
+line    rule          365, 504 1490x1    clip1
+text    ink.hi        365, 513   56x28   clip1 glyphs 5 "10 min"
+text    ink.body      862, 514   25x25   clip1 glyphs 3 "You"
+text    ink.body     1103, 514  143x25   clip1 glyphs 14 "Rested at a grace"
+text    ink.body     1327, 514   59x25   clip1 glyphs 7 "Journey"
+fill    ground.2      340, 584 1540x163  r5 clip1
+stroke  rule          340, 584 1540x163  r5 w1 clip1
+text    gold          365, 604   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 634  476x1    clip1
+text    ink.hi        380, 644  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute      380, 672  447x25   clip1 glyphs 44 "Every conversation you had with a named character on "
+text    ink.mute      380, 697  253x25   clip1 glyphs 25 "this journey, as it was shown."
+segment gold          809, 658   14x0    w2 clip1 v
+segment gold          818, 653    5x5    w2 clip1 v
+segment gold          818, 658    5x5    r1 w2 clip1 ^
+line    rule          871, 634  476x1    clip1
+text    ink.hi        886, 644  122x28   clip1 glyphs 12 "Event monitor"
+text    ink.mute      886, 672  447x25   clip1 glyphs 44 "What EldenNet decided about each line somebody had a "
+text    ink.mute      886, 697  338x25   clip1 glyphs 31 "mind to say: why it did or did not play."
+segment gold         1315, 658   14x0    w2 clip1 v
+segment gold         1324, 653    5x5    w2 clip1 v
+segment gold         1324, 658    5x5    r1 w2 clip1 ^
+line    rule         1377, 634  476x1    clip1
+text    ink.hi       1392, 644   84x28   clip1 glyphs 9 "Reactions"
+text    ink.mute     1392, 672  447x25   clip1 glyphs 43 "The moments people react to, and how long each waits "
+text    ink.mute     1392, 697  135x25   clip1 glyphs 14 "before the next."
+segment gold         1821, 658   14x0    w2 clip1 v
+segment gold         1830, 653    5x5    w2 clip1 v
+segment gold         1830, 658    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -277,4 +280,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 278 items, 9288 vertices, 28992 indices, 4 commands; check_draw_list: passes
+# 281 items, 9288 vertices, 28992 indices, 4 commands; check_draw_list: passes

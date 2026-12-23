@@ -191,33 +191,39 @@ segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
 text    ink.mute      365, 246  903x25   clip1 glyphs 87 "Newest first, the last 100. Only moments that called for a line are here, and only for people you have met."
 line    rule          365, 281 1490x1    clip1
 text    ink.mute      365, 296  295x25   clip1 glyphs 29 "Nobody has had anything to say yet."
-fill    ground.2      340, 376 1540x285  r5 clip1
-stroke  rule          340, 376 1540x285  r5 w1 clip1
+fill    ground.2      340, 376 1540x188  r5 clip1
+stroke  rule          340, 376 1540x188  r5 w1 clip1
 text    gold          365, 396   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 426 1490x1    clip1
-text    ink.hi        380, 440   56x28   clip1 glyphs 6 "Events"
-text    ink.mute      862, 441  515x25   clip1 glyphs 51 "What you saw happen on this journey, as EldenNet recorded it."
-segment gold         1823, 454   14x0    w2 clip1 v
-segment gold         1832, 448    5x5    w2 clip1 v
-segment gold         1832, 454    5x5    r1 w2 clip1 ^
-line    rule          365, 481 1490x1    clip1
-text    ink.hi        380, 495   84x28   clip1 glyphs 9 "Reactions"
-text    ink.mute      862, 496  582x25   clip1 glyphs 57 "The moments people react to, and how long each waits before the next."
-segment gold         1823, 508   14x0    w2 clip1 v
-segment gold         1832, 504    5x5    w2 clip1 v
-segment gold         1832, 508    5x5    r1 w2 clip1 ^
-line    rule          365, 536 1490x1    clip1
-text    ink.hi        380, 550   56x28   clip1 glyphs 6 "Pacing"
-text    ink.mute      862, 551  624x25   clip1 glyphs 61 "How often people speak of their own accord, and how far their lines carry."
-segment gold         1823, 564   14x0    w2 clip1 v
-segment gold         1832, 558    5x5    w2 clip1 v
-segment gold         1832, 564    5x5    r1 w2 clip1 ^
-line    rule          365, 591 1490x1    clip1
-text    ink.hi        380, 605   75x28   clip1 glyphs 8 "Requests"
-text    ink.mute      862, 606  844x25   clip1 glyphs 82 "Every model call this session and what it cost. AI › Payloads shows what each one sent and received."
-segment gold         1823, 618   14x0    w2 clip1 v
-segment gold         1832, 614    5x5    w2 clip1 v
-segment gold         1832, 618    5x5    r1 w2 clip1 ^
+line    rule          365, 426  350x1    clip1
+text    ink.hi        380, 436   56x28   clip1 glyphs 6 "Events"
+text    ink.mute      380, 464  312x25   clip1 glyphs 30 "What you saw happen on this journey, "
+text    ink.mute      380, 489  202x25   clip1 glyphs 21 "as EldenNet recorded it."
+segment gold          683, 450   14x0    w2 clip1 v
+segment gold          692, 445    5x5    w2 clip1 v
+segment gold          692, 450    5x5    r1 w2 clip1 ^
+line    rule          745, 426  350x1    clip1
+text    ink.hi        760, 436   84x28   clip1 glyphs 9 "Reactions"
+text    ink.mute      760, 464  312x25   clip1 glyphs 30 "The moments people react to, and how "
+text    ink.mute      760, 489  270x25   clip1 glyphs 27 "long each waits before the next."
+segment gold         1063, 450   14x0    w2 clip1 v
+segment gold         1072, 445    5x5    w2 clip1 v
+segment gold         1072, 450    5x5    r1 w2 clip1 ^
+line    rule         1125, 426  350x1    clip1
+text    ink.hi       1140, 436   56x28   clip1 glyphs 6 "Pacing"
+text    ink.mute     1140, 464  304x25   clip1 glyphs 29 "How often people speak of their own "
+text    ink.mute     1140, 489  270x25   clip1 glyphs 26 "accord, and how far their lines "
+text    ink.mute     1140, 514   51x25   clip1 glyphs 6 "carry."
+segment gold         1443, 450   14x0    w2 clip1 v
+segment gold         1452, 445    5x5    w2 clip1 v
+segment gold         1452, 450    5x5    r1 w2 clip1 ^
+line    rule         1505, 426  350x1    clip1
+text    ink.hi       1520, 436   75x28   clip1 glyphs 8 "Requests"
+text    ink.mute     1520, 464  287x25   clip1 glyphs 28 "Every model call this session and "
+text    ink.mute     1520, 489  287x25   clip1 glyphs 27 "what it cost. AI › Payloads shows "
+text    ink.mute     1520, 514  270x25   clip1 glyphs 27 "what each one sent and received."
+segment gold         1823, 450   14x0    w2 clip1 v
+segment gold         1832, 445    5x5    w2 clip1 v
+segment gold         1832, 450    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -228,4 +234,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 229 items, 8024 vertices, 25548 indices, 4 commands; check_draw_list: passes
+# 235 items, 8024 vertices, 25548 indices, 4 commands; check_draw_list: passes

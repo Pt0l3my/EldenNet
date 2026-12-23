@@ -99,7 +99,6 @@ page ai.models:
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   PRESET
   Preset
-  From the next request
   Cloud budget, on OpenRouter
   Cloud, on NanoGPT
   Custom
@@ -119,7 +118,6 @@ page ai.models:
   Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
   pool-flash on openrouter.
   Prepared-line batches per session
-  From the next request
   60
   Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour.
   KIND OF CHARACTER MOMENTS READY LINES
@@ -574,7 +572,6 @@ page ai.models:
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   PRESET
   Preset
-  From the next request
   Cloud budget, on OpenRouter
   Cloud, on NanoGPT
   Custom
@@ -594,7 +591,6 @@ page ai.models:
   Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
   pool-flash on openrouter.
   Prepared-line batches per session
-  From the next request
   60
   Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour.
   KIND OF CHARACTER MOMENTS READY LINES
@@ -1056,7 +1052,6 @@ page ai.models:
   AI is paused for this session, so EldenNet calls no model. Turn Pause AI off in the quick switches to call one again.
   PRESET
   Preset
-  From the next request
   Cloud budget, on OpenRouter
   Cloud, on NanoGPT
   Custom
@@ -1076,7 +1071,6 @@ page ai.models:
   Short lines your model writes ahead for characters without a name, so each kind has more to say than the written lines EldenNet ships with. A moment is one thing a character reacts to, such as a heavy blow.
   pool-flash on openrouter.
   Prepared-line batches per session
-  From the next request
   60
   Preparing lines for Lamp pilgrim. 4 of 60 batches used this session. 1 moment failed twice and will be tried again in an hour.
   KIND OF CHARACTER MOMENTS READY LINES

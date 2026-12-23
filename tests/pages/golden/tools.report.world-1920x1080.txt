@@ -286,21 +286,22 @@ segment ink.mute     1843,2159    4x4    w2 clip1 ^
 segment ink.mute     1847,2159    4x4    r1 w2 clip1 v
 text    ink.mute      365,2176 1477x25   clip1 glyphs 147 "GraceUI keeps its own log in the game's GraceUI\user folder: graceui.log for this session and graceui-previous.log for the one before. Send them too when the menu went wrong, "
 text    ink.mute      365,2201  228x25   clip1 glyphs 22 "in game or in your browser."
-fill    ground.2      340,2271 1540x175  r5 clip1
-stroke  rule          340,2271 1540x175  r5 w1 clip1
+fill    ground.2      340,2271 1540x163  r5 clip1
+stroke  rule          340,2271 1540x163  r5 w1 clip1
 text    gold          365,2291   67x20   clip1 glyphs 7 "Related"
-line    rule          365,2321 1490x1    clip1
-text    ink.hi        380,2335   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      862,2336  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-segment gold         1823,2348   14x0    w2 clip1 v
-segment gold         1832,2344    5x5    w2 clip1 v
-segment gold         1832,2348    5x5    r1 w2 clip1 ^
-line    rule          365,2376 1490x1    clip1
-text    ink.hi        380,2390   38x28   clip1 glyphs 4 "Docs"
-text    ink.mute      862,2391  903x25   clip1 glyphs 94 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, troubleshooting and more."
-segment gold         1823,2404   14x0    w2 clip1 v
-segment gold         1832,2398    5x5    w2 clip1 v
-segment gold         1832,2404    5x5    r1 w2 clip1 ^
+line    rule          365,2321  730x1    clip1
+text    ink.hi        380,2331   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute      380,2359  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
+segment gold         1063,2345   14x0    w2 clip1 v
+segment gold         1072,2340    5x5    w2 clip1 v
+segment gold         1072,2345    5x5    r1 w2 clip1 ^
+line    rule         1125,2321  730x1    clip1
+text    ink.hi       1140,2331   38x28   clip1 glyphs 4 "Docs"
+text    ink.mute     1140,2359  692x25   clip1 glyphs 71 "EldenNet's own guides, bundled with it: getting started, privacy, spoilers, keys, "
+text    ink.mute     1140,2384  211x25   clip1 glyphs 23 "troubleshooting and more."
+segment gold         1823,2345   14x0    w2 clip1 v
+segment gold         1832,2340    5x5    w2 clip1 v
+segment gold         1832,2345    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1

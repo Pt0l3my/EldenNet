@@ -9,14 +9,14 @@ moved it to GraceUI 0.2.5's ABI 1.2 (§19, §23, §24, §26 to §29, §33, §34 
 C; WHY§364) adds EldenNet's own surfaces on GraceUI 0.2.20's ABI 1.5 (§31, §33, §47 to §50): the lower third, the chat
 box, the hint and the toasts. Later increments add the call-out box (v0.6) and the rest of its pages.
 
-It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at d08b2d5, GraceUI
-0.2.156, ABI 1.22, protocol 1.34, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
+It reaches GraceUI through `graceui-sys` alone (`third_party/graceui-sys`, vendored from GraceUI at 1fc5a8d, GraceUI
+0.2.157, ABI 1.22, protocol 1.34, whose uploads, on_present, pad_keyboard, set_hotkey_enabled, flows, map tiles, D298,
 page keys, D306, desktop of windows, G46, and capture bytes, D373, it does not use; its log, D323, its set_panel_bounds,
 D350 (one set of panels for the session, moved in place at each display), its pictures, D369, its pointer, D374
 (the box's mouse, proposal 0012 §3.7), its open_page, D375 (the box's sheet opening its settings' page, §3.6), its
 menu key in a notice, D393 (the setup's invitation), and its browser view's state and end, D408 (the dashboard with the
 game closed, O76), it calls behind their has_cap;
-built and tested against GraceUI 0.2.156, d08b2d5; its floor,
+built and tested against GraceUI 0.2.157, 1fc5a8d; its floor,
 0.2.154, for the settings file of GraceUI's that the game and the dashboard's program share (D413), with 0.2.153's list
 under headings, filters over lists of words, links to another page's row and switch that asks first, for the
 Encyclopedia (D409, D410, protocol 1.34), which an older registration refuses, with 0.2.149's

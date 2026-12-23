@@ -274,33 +274,39 @@ text    ink.body     1805,1199   35x25   clip1 glyphs 3 "40 m"
 fill    ground.well  1520,1209  240x5    r2 clip1
 fill    gold         1520,1209  240x5    r2 clip1
 circle  gold.hi      1751,1202   18x18   clip1
-fill    ground.2      340,1276 1540x285  r5 clip1
-stroke  rule          340,1276 1540x285  r5 w1 clip1
+fill    ground.2      340,1276 1540x188  r5 clip1
+stroke  rule          340,1276 1540x188  r5 w1 clip1
 text    gold          365,1296   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1326 1490x1    clip1
-text    ink.hi        380,1340   84x28   clip1 glyphs 9 "Reactions"
-text    ink.mute      862,1341  582x25   clip1 glyphs 57 "The moments people react to, and how long each waits before the next."
-segment gold         1823,1354   14x0    w2 clip1 v
-segment gold         1832,1348    5x5    w2 clip1 v
-segment gold         1832,1354    5x5    r1 w2 clip1 ^
-line    rule          365,1381 1490x1    clip1
-text    ink.hi        380,1395   56x28   clip1 glyphs 6 "Pacing"
-text    ink.mute      862,1396  624x25   clip1 glyphs 61 "How often people speak of their own accord, and how far their lines carry."
-segment gold         1823,1408   14x0    w2 clip1 v
-segment gold         1832,1404    5x5    w2 clip1 v
-segment gold         1832,1408    5x5    r1 w2 clip1 ^
-line    rule          365,1436 1490x1    clip1
-text    ink.hi        380,1450   56x28   clip1 glyphs 6 "Models"
-text    ink.mute      862,1451  515x25   clip1 glyphs 50 "Which model does each job, and the preset that sets them all."
-segment gold         1823,1464   14x0    w2 clip1 v
-segment gold         1832,1458    5x5    w2 clip1 v
-segment gold         1832,1464    5x5    r1 w2 clip1 ^
-line    rule          365,1491 1490x1    clip1
-text    ink.hi        380,1505   84x28   clip1 glyphs 8 "NPC types"
-text    ink.mute      862,1506  802x25   clip1 glyphs 77 "Every kind of person and creature, and what each may do: speak, greet you, call out in a fight."
-segment gold         1823,1518   14x0    w2 clip1 v
-segment gold         1832,1514    5x5    w2 clip1 v
-segment gold         1832,1518    5x5    r1 w2 clip1 ^
+line    rule          365,1326  350x1    clip1
+text    ink.hi        380,1336   84x28   clip1 glyphs 9 "Reactions"
+text    ink.mute      380,1364  312x25   clip1 glyphs 30 "The moments people react to, and how "
+text    ink.mute      380,1389  270x25   clip1 glyphs 27 "long each waits before the next."
+segment gold          683,1350   14x0    w2 clip1 v
+segment gold          692,1345    5x5    w2 clip1 v
+segment gold          692,1350    5x5    r1 w2 clip1 ^
+line    rule          745,1326  350x1    clip1
+text    ink.hi        760,1336   56x28   clip1 glyphs 6 "Pacing"
+text    ink.mute      760,1364  304x25   clip1 glyphs 29 "How often people speak of their own "
+text    ink.mute      760,1389  270x25   clip1 glyphs 26 "accord, and how far their lines "
+text    ink.mute      760,1414   51x25   clip1 glyphs 6 "carry."
+segment gold         1063,1350   14x0    w2 clip1 v
+segment gold         1072,1345    5x5    w2 clip1 v
+segment gold         1072,1350    5x5    r1 w2 clip1 ^
+line    rule         1125,1326  350x1    clip1
+text    ink.hi       1140,1336   56x28   clip1 glyphs 6 "Models"
+text    ink.mute     1140,1364  295x25   clip1 glyphs 28 "Which model does each job, and the "
+text    ink.mute     1140,1389  219x25   clip1 glyphs 22 "preset that sets them all."
+segment gold         1443,1350   14x0    w2 clip1 v
+segment gold         1452,1345    5x5    w2 clip1 v
+segment gold         1452,1350    5x5    r1 w2 clip1 ^
+line    rule         1505,1326  350x1    clip1
+text    ink.hi       1520,1336   84x28   clip1 glyphs 8 "NPC types"
+text    ink.mute     1520,1364  295x25   clip1 glyphs 29 "Every kind of person and creature, "
+text    ink.mute     1520,1389  295x25   clip1 glyphs 28 "and what each may do: speak, greet "
+text    ink.mute     1520,1414  211x25   clip1 glyphs 20 "you, call out in a fight."
+segment gold         1823,1350   14x0    w2 clip1 v
+segment gold         1832,1345    5x5    w2 clip1 v
+segment gold         1832,1350    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1

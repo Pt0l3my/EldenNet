@@ -190,33 +190,41 @@ stroke  rule          340, 201 1540x70   r5 w1 clip1
 text    gold          365, 221  115x20   clip1 glyphs 11 "Your journey"
 segment ink.mute     1843, 229    4x4    w2 clip1 ^
 segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
-fill    ground.2      340, 291 1540x285  r5 clip1
-stroke  rule          340, 291 1540x285  r5 w1 clip1
+fill    ground.2      340, 291 1540x213  r5 clip1
+stroke  rule          340, 291 1540x213  r5 w1 clip1
 text    gold          365, 311   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 341 1490x1    clip1
-text    ink.hi        380, 355  103x28   clip1 glyphs 11 "Playthrough"
-text    ink.mute      862, 356  692x25   clip1 glyphs 65 "The people you have met on this journey, and how they are as far as you have seen."
-segment gold         1823, 368   14x0    w2 clip1 v
-segment gold         1832, 364    5x5    w2 clip1 v
-segment gold         1832, 368    5x5    r1 w2 clip1 ^
-line    rule          365, 396 1490x1    clip1
-text    ink.hi        380, 410   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      862, 411  937x25   clip1 glyphs 91 "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each."
-segment gold         1823, 424   14x0    w2 clip1 v
-segment gold         1832, 418    5x5    w2 clip1 v
-segment gold         1832, 424    5x5    r1 w2 clip1 ^
-line    rule          365, 451 1490x1    clip1
-text    ink.hi        380, 465  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute      862, 466  700x25   clip1 glyphs 69 "Every conversation you had with a named character on this journey, as it was shown."
-segment gold         1823, 478   14x0    w2 clip1 v
-segment gold         1832, 474    5x5    w2 clip1 v
-segment gold         1832, 478    5x5    r1 w2 clip1 ^
-line    rule          365, 506 1490x1    clip1
-text    ink.hi        380, 520   84x28   clip1 glyphs 9 "Interface"
-text    ink.mute      862, 521  608x25   clip1 glyphs 60 "How EldenNet looks in game: its chat box, and where people's lines show."
-segment gold         1823, 534   14x0    w2 clip1 v
-segment gold         1832, 528    5x5    w2 clip1 v
-segment gold         1832, 534    5x5    r1 w2 clip1 ^
+line    rule          365, 341  350x1    clip1
+text    ink.hi        380, 351  103x28   clip1 glyphs 11 "Playthrough"
+text    ink.mute      380, 379  270x25   clip1 glyphs 25 "The people you have met on this "
+text    ink.mute      380, 404  304x25   clip1 glyphs 28 "journey, and how they are as far as "
+text    ink.mute      380, 429  118x25   clip1 glyphs 12 "you have seen."
+segment gold          683, 365   14x0    w2 clip1 v
+segment gold          692, 360    5x5    w2 clip1 v
+segment gold          692, 365    5x5    r1 w2 clip1 ^
+line    rule          745, 341  350x1    clip1
+text    ink.hi        760, 351   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      760, 379  295x25   clip1 glyphs 30 "Yourself, the named characters who "
+text    ink.mute      760, 404  321x25   clip1 glyphs 30 "can talk with you, and the people you "
+text    ink.mute      760, 429  278x25   clip1 glyphs 26 "have met, with what you write of "
+text    ink.mute      760, 454   42x25   clip1 glyphs 5 "each."
+segment gold         1063, 365   14x0    w2 clip1 v
+segment gold         1072, 360    5x5    w2 clip1 v
+segment gold         1072, 365    5x5    r1 w2 clip1 ^
+line    rule         1125, 341  350x1    clip1
+text    ink.hi       1140, 351  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute     1140, 379  287x25   clip1 glyphs 28 "Every conversation you had with a "
+text    ink.mute     1140, 404  304x25   clip1 glyphs 30 "named character on this journey, as "
+text    ink.mute     1140, 429  110x25   clip1 glyphs 11 "it was shown."
+segment gold         1443, 365   14x0    w2 clip1 v
+segment gold         1452, 360    5x5    w2 clip1 v
+segment gold         1452, 365    5x5    r1 w2 clip1 ^
+line    rule         1505, 341  350x1    clip1
+text    ink.hi       1520, 351   84x28   clip1 glyphs 9 "Interface"
+text    ink.mute     1520, 379  312x25   clip1 glyphs 30 "How EldenNet looks in game: its chat "
+text    ink.mute     1520, 404  295x25   clip1 glyphs 30 "box, and where people's lines show."
+segment gold         1823, 365   14x0    w2 clip1 v
+segment gold         1832, 360    5x5    w2 clip1 v
+segment gold         1832, 365    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -227,4 +235,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 228 items, 7824 vertices, 25248 indices, 4 commands; check_draw_list: passes
+# 236 items, 7824 vertices, 25248 indices, 4 commands; check_draw_list: passes

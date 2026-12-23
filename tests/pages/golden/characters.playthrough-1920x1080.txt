@@ -195,30 +195,34 @@ text    ink.mute      365, 331  135x25   clip1 glyphs 14 "Nothing to show."
 fill    ground.2      894, 276  986x90   r5 clip1
 stroke  rule          894, 276  986x90   r5 w1 clip1
 text    ink.mute      919, 307  328x28   clip1 glyphs 29 "Choose someone to see how they are."
-fill    ground.2      894, 386  986x275  r5 clip1
-stroke  rule          894, 386  986x275  r5 w1 clip1
+fill    ground.2      894, 386  986x213  r5 clip1
+stroke  rule          894, 386  986x213  r5 w1 clip1
 text    gold          919, 406   67x20   clip1 glyphs 7 "Related"
-line    rule          919, 436  936x1    clip1
-text    ink.hi        934, 457   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute     1231, 446  523x25   clip1 glyphs 51 "Yourself, the named characters who can talk with you, and the "
-text    ink.mute     1231, 471  413x25   clip1 glyphs 40 "people you have met, with what you write of each."
-segment gold         1823, 471   14x0    w2 clip1 v
-segment gold         1832, 466    5x5    w2 clip1 v
-segment gold         1832, 471    5x5    r1 w2 clip1 ^
-line    rule          919, 506  936x1    clip1
-text    ink.hi        934, 527   75x28   clip1 glyphs 8 "Memories"
-text    ink.mute     1231, 516  548x25   clip1 glyphs 54 "What each character remembers of this journey. You can also make "
-text    ink.mute     1231, 541  169x25   clip1 glyphs 17 "them forget it here."
-segment gold         1823, 541   14x0    w2 clip1 v
-segment gold         1832, 536    5x5    w2 clip1 v
-segment gold         1832, 541    5x5    r1 w2 clip1 ^
-line    rule          919, 576  936x1    clip1
-text    ink.hi        934, 597  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute     1231, 586  565x25   clip1 glyphs 56 "Every conversation you had with a named character on this journey, "
-text    ink.mute     1231, 611  135x25   clip1 glyphs 13 "as it was shown."
-segment gold         1823, 611   14x0    w2 clip1 v
-segment gold         1832, 606    5x5    w2 clip1 v
-segment gold         1832, 611    5x5    r1 w2 clip1 ^
+line    rule          919, 436  292x1    clip1
+text    ink.hi        934, 446   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      934, 474  262x25   clip1 glyphs 27 "Yourself, the named characters "
+text    ink.mute      934, 499  262x25   clip1 glyphs 24 "who can talk with you, and the "
+text    ink.mute      934, 524  262x25   clip1 glyphs 25 "people you have met, with what "
+text    ink.mute      934, 549  152x25   clip1 glyphs 15 "you write of each."
+segment gold         1179, 460   14x0    w2 clip1 v
+segment gold         1188, 455    5x5    w2 clip1 v
+segment gold         1188, 460    5x5    r1 w2 clip1 ^
+line    rule         1241, 436  292x1    clip1
+text    ink.hi       1256, 446   75x28   clip1 glyphs 8 "Memories"
+text    ink.mute     1256, 474  253x25   clip1 glyphs 26 "What each character remembers "
+text    ink.mute     1256, 499  253x25   clip1 glyphs 24 "of this journey. You can also "
+text    ink.mute     1256, 524  211x25   clip1 glyphs 21 "make them forget it here."
+segment gold         1501, 460   14x0    w2 clip1 v
+segment gold         1510, 455    5x5    w2 clip1 v
+segment gold         1510, 460    5x5    r1 w2 clip1 ^
+line    rule         1563, 436  292x1    clip1
+text    ink.hi       1578, 446  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute     1578, 474  263x25   clip1 glyphs 27 "Every conversation you had with "
+text    ink.mute     1578, 499  219x25   clip1 glyphs 21 "a named character on this "
+text    ink.mute     1578, 524  211x25   clip1 glyphs 21 "journey, as it was shown."
+segment gold         1823, 460   14x0    w2 clip1 v
+segment gold         1832, 455    5x5    w2 clip1 v
+segment gold         1832, 460    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -228,5 +232,5 @@ fill    ground.well   466,1044   42x28   r3
 stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi       916, 433  942x76   r5 w3 clip1
-# 230 items, 7712 vertices, 25002 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi       916, 433  298x154  r5 w3 clip1
+# 234 items, 7712 vertices, 25002 indices, 4 commands; check_draw_list: passes

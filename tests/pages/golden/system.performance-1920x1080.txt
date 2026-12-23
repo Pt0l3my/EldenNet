@@ -197,75 +197,75 @@ text    ink.hi        380, 324  100x35   clip1 glyphs 6 "0.06 ms"
 fill    ground.3     1117, 289  737x90   r3 clip1
 text    ink.mute     1132, 299  177x25   clip1 glyphs 18 "Reading the game, p99"
 text    ink.hi       1132, 324  100x35   clip1 glyphs 6 "0.13 ms"
-fill    ground.2      340, 421 1540x215  r5 clip1
-stroke  rule          340, 421 1540x215  r5 w1 clip1
+fill    ground.2      340, 421 1540x185  r5 clip1
+stroke  rule          340, 421 1540x185  r5 w1 clip1
 text    gold          365, 441   67x20   clip1 glyphs 7 "Budgets"
 segment ink.mute     1843, 449    4x4    w2 clip1 ^
 segment ink.mute     1847, 449    4x4    r1 w2 clip1 v
 text    ink.mute      365, 466  667x25   clip1 glyphs 68 "EldenNet's limits for its reader's steps, beside what it measured this session."
 line    rule          365, 501 1490x1    clip1
-text    moss          365, 519   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503, 517  291x28   clip1 glyphs 26 "Reading the game: the mean step"
-text    ink.mute      814, 519  278x25   clip1 glyphs 27 "0.04 ms, within its 0.15 ms limit"
-line    rule          365, 561 1490x1    clip1
-text    moss          365, 579   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503, 577  309x28   clip1 glyphs 27 "Reading the game: 99 steps in 100"
-text    ink.mute      832, 579  278x25   clip1 glyphs 27 "0.13 ms, within its 0.50 ms limit"
-fill    ground.2      340, 656 1540x313  r5 clip1
-stroke  rule          340, 656 1540x313  r5 w1 clip1
-text    gold          365, 676   48x20   clip1 glyphs 5 "Tasks"
-segment ink.mute     1843, 684    4x4    w2 clip1 ^
-segment ink.mute     1847, 684    4x4    r1 w2 clip1 v
-text    ink.mute      365, 701  793x25   clip1 glyphs 76 "p99 is the time within which 99 steps in 100 finish. The reader steps about 30 times a second."
-text    ink.mute      365, 744   34x25   clip1 glyphs 4 "Task"
-text    ink.mute     1045, 744   42x25   clip1 glyphs 5 "Steps"
-text    ink.mute     1304, 744   34x25   clip1 glyphs 4 "Mean"
-text    ink.mute     1562, 744   25x25   clip1 glyphs 3 "p99"
-text    ink.mute     1779, 744   59x25   clip1 glyphs 7 "Longest"
-line    rule          365, 774 1490x1    clip1
-text    ink.hi        365, 790  253x28   clip1 glyphs 23 "Reading the game: each step"
-text    ink.body     1037, 792   51x25   clip1 glyphs 6 "22,410"
-text    ink.body     1279, 792   59x25   clip1 glyphs 6 "0.04 ms"
-text    ink.body     1529, 792   59x25   clip1 glyphs 6 "0.13 ms"
-text    ink.body     1779, 792   59x25   clip1 glyphs 6 "0.91 ms"
+text    moss          365, 509   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503, 507  291x28   clip1 glyphs 26 "Reading the game: the mean step"
+text    ink.mute      814, 509  278x25   clip1 glyphs 27 "0.04 ms, within its 0.15 ms limit"
+line    rule          365, 541 1490x1    clip1
+text    moss          365, 549   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503, 547  309x28   clip1 glyphs 27 "Reading the game: 99 steps in 100"
+text    ink.mute      832, 549  278x25   clip1 glyphs 27 "0.13 ms, within its 0.50 ms limit"
+fill    ground.2      340, 626 1540x268  r5 clip1
+stroke  rule          340, 626 1540x268  r5 w1 clip1
+text    gold          365, 646   48x20   clip1 glyphs 5 "Tasks"
+segment ink.mute     1843, 654    4x4    w2 clip1 ^
+segment ink.mute     1847, 654    4x4    r1 w2 clip1 v
+text    ink.mute      365, 671  793x25   clip1 glyphs 76 "p99 is the time within which 99 steps in 100 finish. The reader steps about 30 times a second."
+text    ink.mute      365, 714   34x25   clip1 glyphs 4 "Task"
+text    ink.mute     1045, 714   42x25   clip1 glyphs 5 "Steps"
+text    ink.mute     1304, 714   34x25   clip1 glyphs 4 "Mean"
+text    ink.mute     1562, 714   25x25   clip1 glyphs 3 "p99"
+text    ink.mute     1779, 714   59x25   clip1 glyphs 7 "Longest"
+line    rule          365, 744 1490x1    clip1
+text    ink.hi        365, 753  253x28   clip1 glyphs 23 "Reading the game: each step"
+text    ink.body     1037, 754   51x25   clip1 glyphs 6 "22,410"
+text    ink.body     1279, 754   59x25   clip1 glyphs 6 "0.04 ms"
+text    ink.body     1529, 754   59x25   clip1 glyphs 6 "0.13 ms"
+text    ink.body     1779, 754   59x25   clip1 glyphs 6 "0.91 ms"
+line    rule          365, 789 1490x1    clip1
+text    ink.hi        365, 798  338x28   clip1 glyphs 31 "Reading the game: each reading built"
+text    ink.body     1045, 799   42x25   clip1 glyphs 5 "1,200"
+text    ink.body     1279, 799   59x25   clip1 glyphs 6 "0.09 ms"
+text    ink.body     1529, 799   59x25   clip1 glyphs 6 "0.19 ms"
+text    ink.body     1779, 799   59x25   clip1 glyphs 6 "1.45 ms"
 line    rule          365, 834 1490x1    clip1
-text    ink.hi        365, 850  338x28   clip1 glyphs 31 "Reading the game: each reading built"
-text    ink.body     1045, 852   42x25   clip1 glyphs 5 "1,200"
-text    ink.body     1279, 852   59x25   clip1 glyphs 6 "0.09 ms"
-text    ink.body     1529, 852   59x25   clip1 glyphs 6 "0.19 ms"
-text    ink.body     1779, 852   59x25   clip1 glyphs 6 "1.45 ms"
-line    rule          365, 894 1490x1    clip1
-text    ink.hi        365, 910  178x28   clip1 glyphs 16 "The core: each step"
-text    ink.body     1037, 912   51x25   clip1 glyphs 6 "15,300"
-text    ink.body     1279, 912   59x25   clip1 glyphs 6 "0.02 ms"
-text    ink.body     1529, 912   59x25   clip1 glyphs 6 "0.06 ms"
-text    ink.body     1779, 912   59x25   clip1 glyphs 6 "2.90 ms"
-fill    ground.2      340, 989 1540x190  r5 clip1
-stroke  rule          340, 989 1540x190  r5 w1 clip1
-text    gold          365,1009   67x20   clip1 glyphs 7 "Storage"
-segment ink.mute     1843,1017    4x4    w2 clip1 ^
-segment ink.mute     1847,1017    4x4    r1 w2 clip1 v
-line    rule          365,1044 1490x1    clip1
-text    ink.hi        365,1060   75x28   clip1 glyphs 8 "Memories"
-text    ink.body      862,1062  683x25   clip1 glyphs 64 "No file is open: each character's are in a file of its own, opened as you play it"
-line    rule          365,1104 1490x1    clip1
-text    ink.hi        365,1120  131x28   clip1 glyphs 12 "Kept in memory"
-text    ink.body      862,1122  489x25   clip1 glyphs 50 "0 entries from this session's conversations, 4,096 at most"
-fill    ground.2      340,1199 1540x175  r5 clip1
-stroke  rule          340,1199 1540x175  r5 w1 clip1
-text    gold          365,1219   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1249 1490x1    clip1
-text    ink.hi        380,1263   56x28   clip1 glyphs 6 "Status"
-text    ink.mute      862,1264  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
-segment gold         1823,1276   14x0    w2 clip1 v
-segment gold         1832,1272    5x5    w2 clip1 v
-segment gold         1832,1276    5x5    r1 w2 clip1 ^
-line    rule          365,1304 1490x1    clip1
-text    ink.hi        380,1318   56x28   clip1 glyphs 6 "Traces"
-text    ink.mute      862,1319  472x25   clip1 glyphs 46 "How long each line took, from its request to the screen."
-segment gold         1823,1332   14x0    w2 clip1 v
-segment gold         1832,1326    5x5    w2 clip1 v
-segment gold         1832,1332    5x5    r1 w2 clip1 ^
+text    ink.hi        365, 843  178x28   clip1 glyphs 16 "The core: each step"
+text    ink.body     1037, 844   51x25   clip1 glyphs 6 "15,300"
+text    ink.body     1279, 844   59x25   clip1 glyphs 6 "0.02 ms"
+text    ink.body     1529, 844   59x25   clip1 glyphs 6 "0.06 ms"
+text    ink.body     1779, 844   59x25   clip1 glyphs 6 "2.90 ms"
+fill    ground.2      340, 914 1540x160  r5 clip1
+stroke  rule          340, 914 1540x160  r5 w1 clip1
+text    gold          365, 934   67x20   clip1 glyphs 7 "Storage"
+segment ink.mute     1843, 942    4x4    w2 clip1 ^
+segment ink.mute     1847, 942    4x4    r1 w2 clip1 v
+line    rule          365, 969 1490x1    clip1
+text    ink.hi        365, 975   75x28   clip1 glyphs 8 "Memories"
+text    ink.body      862, 977  683x25   clip1 glyphs 64 "No file is open: each character's are in a file of its own, opened as you play it"
+line    rule          365,1009 1490x1    clip1
+text    ink.hi        365,1015  131x28   clip1 glyphs 12 "Kept in memory"
+text    ink.body      862,1017  489x25   clip1 glyphs 50 "0 entries from this session's conversations, 4,096 at most"
+fill    ground.2      340,1094 1540x138  r5 clip1
+stroke  rule          340,1094 1540x138  r5 w1 clip1
+text    gold          365,1114   67x20   clip1 glyphs 7 "Related"
+line    rule          365,1144  730x1    clip1
+text    ink.hi        380,1154   56x28   clip1 glyphs 6 "Status"
+text    ink.mute      380,1182  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
+segment gold         1063,1168   14x0    w2 clip1 v
+segment gold         1072,1163    5x5    w2 clip1 v
+segment gold         1072,1168    5x5    r1 w2 clip1 ^
+line    rule         1125,1144  730x1    clip1
+text    ink.hi       1140,1154   56x28   clip1 glyphs 6 "Traces"
+text    ink.mute     1140,1182  472x25   clip1 glyphs 46 "How long each line took, from its request to the screen."
+segment gold         1823,1168   14x0    w2 clip1 v
+segment gold         1832,1163    5x5    w2 clip1 v
+segment gold         1832,1168    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -276,4 +276,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       352, 218 1516x26   r5 w3 clip1
-# 256 items, 8720 vertices, 26718 indices, 4 commands; check_draw_list: passes
+# 262 items, 9264 vertices, 27534 indices, 4 commands; check_draw_list: passes

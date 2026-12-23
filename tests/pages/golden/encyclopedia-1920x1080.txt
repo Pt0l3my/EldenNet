@@ -193,22 +193,24 @@ text    ink.mute      365, 331  135x25   clip1 glyphs 14 "Nothing to show."
 fill    ground.2      894, 276  986x90   r5 clip1
 stroke  rule          894, 276  986x90   r5 w1 clip1
 text    ink.mute      919, 307  319x28   clip1 glyphs 28 "Choose a subject to read about it."
-fill    ground.2      894, 386  986x190  r5 clip1
-stroke  rule          894, 386  986x190  r5 w1 clip1
+fill    ground.2      894, 386  986x188  r5 clip1
+stroke  rule          894, 386  986x188  r5 w1 clip1
 text    gold          919, 406   67x20   clip1 glyphs 7 "Related"
-line    rule          919, 436  936x1    clip1
-text    ink.hi        934, 457   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute     1231, 446  523x25   clip1 glyphs 51 "Yourself, the named characters who can talk with you, and the "
-text    ink.mute     1231, 471  413x25   clip1 glyphs 40 "people you have met, with what you write of each."
-segment gold         1823, 471   14x0    w2 clip1 v
-segment gold         1832, 466    5x5    w2 clip1 v
-segment gold         1832, 471    5x5    r1 w2 clip1 ^
-line    rule          919, 506  936x1    clip1
-text    ink.hi        934, 520   56x28   clip1 glyphs 6 "Events"
-text    ink.mute     1231, 521  515x25   clip1 glyphs 51 "What you saw happen on this journey, as EldenNet recorded it."
-segment gold         1823, 534   14x0    w2 clip1 v
-segment gold         1832, 528    5x5    w2 clip1 v
-segment gold         1832, 534    5x5    r1 w2 clip1 ^
+line    rule          919, 436  453x1    clip1
+text    ink.hi        934, 446   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      934, 474  413x25   clip1 glyphs 41 "Yourself, the named characters who can talk with "
+text    ink.mute      934, 499  405x25   clip1 glyphs 38 "you, and the people you have met, with what you "
+text    ink.mute      934, 524  118x25   clip1 glyphs 12 "write of each."
+segment gold         1340, 460   14x0    w2 clip1 v
+segment gold         1349, 455    5x5    w2 clip1 v
+segment gold         1349, 460    5x5    r1 w2 clip1 ^
+line    rule         1402, 436  453x1    clip1
+text    ink.hi       1417, 446   56x28   clip1 glyphs 6 "Events"
+text    ink.mute     1417, 474  413x25   clip1 glyphs 40 "What you saw happen on this journey, as EldenNet "
+text    ink.mute     1417, 499  101x25   clip1 glyphs 11 "recorded it."
+segment gold         1823, 460   14x0    w2 clip1 v
+segment gold         1832, 455    5x5    w2 clip1 v
+segment gold         1832, 460    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 text    ink.faint     340,1045  143x25   glyphs 15 "Not available now"
 fill    ground.well   508,1044   42x28   r3
@@ -216,4 +218,4 @@ stroke  edge          508,1044   42x28   r3 w1
 text    ink.body      516,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     558,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi      1490,  86  393x46   r5 w3 clip1
-# 217 items, 7204 vertices, 23910 indices, 4 commands; check_draw_list: passes
+# 219 items, 7204 vertices, 23910 indices, 4 commands; check_draw_list: passes

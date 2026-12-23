@@ -187,64 +187,67 @@ text    gold.hi       340, 201   58x22   clip1 glyphs 6 "Health"
 fill    gold          340, 232   57x3    clip1
 text    ink.mute      427, 201  126x22   clip1 glyphs 13 "Compatibility"
 line    rule          340, 235 1540x1    clip1
-fill    ground.2      340, 260 1540x370  r5 clip1
-stroke  rule          340, 260 1540x370  r5 w1 clip1
+fill    ground.2      340, 260 1540x280  r5 clip1
+stroke  rule          340, 260 1540x280  r5 w1 clip1
 text    gold          365, 280   58x20   clip1 glyphs 6 "Health"
 segment ink.mute     1843, 288    4x4    w2 clip1 ^
 segment ink.mute     1847, 288    4x4    r1 w2 clip1 v
 line    rule          365, 315 1490x1    clip1
-text    ink.hi        365, 331   47x28   clip1 glyphs 5 "State"
-text    ink.body      862, 333  194x25   clip1 glyphs 20 "Waiting for a character"
-line    rule          365, 375 1490x1    clip1
-text    ink.hi        365, 391   28x28   clip1 glyphs 3 "Why"
-text    ink.body      862, 393  540x25   clip1 glyphs 54 "At the title screen: EldenNet waits until a character is loaded."
+text    ink.hi        365, 321   47x28   clip1 glyphs 5 "State"
+text    ink.body      862, 323  194x25   clip1 glyphs 20 "Waiting for a character"
+line    rule          365, 355 1490x1    clip1
+text    ink.hi        365, 361   28x28   clip1 glyphs 3 "Why"
+text    ink.body      862, 363  540x25   clip1 glyphs 54 "At the title screen: EldenNet waits until a character is loaded."
+line    rule          365, 395 1490x1    clip1
+text    ink.hi        365, 401   94x28   clip1 glyphs 9 "Game build"
+text    ink.body      862, 403  169x25   clip1 glyphs 19 "3.14.15.0, supported"
 line    rule          365, 435 1490x1    clip1
-text    ink.hi        365, 451   94x28   clip1 glyphs 9 "Game build"
-text    ink.body      862, 453  169x25   clip1 glyphs 19 "3.14.15.0, supported"
-line    rule          365, 495 1490x1    clip1
-text    ink.hi        365, 511  112x28   clip1 glyphs 11 "This session"
-text    ink.body      862, 513   51x25   clip1 glyphs 5 "12 min"
-line    rule          365, 555 1490x1    clip1
-text    ink.hi        365, 571  150x28   clip1 glyphs 14 "Offline and solo"
-text    ink.body      862, 573   76x25   clip1 glyphs 9 "Confirmed"
-fill    ground.2      340, 650 1540x190  r5 clip1
-stroke  rule          340, 650 1540x190  r5 w1 clip1
-text    gold          365, 670  154x20   clip1 glyphs 15 "EldenNet's parts"
-segment ink.mute     1843, 678    4x4    w2 clip1 ^
-segment ink.mute     1847, 678    4x4    r1 w2 clip1 v
-line    rule          365, 705 1490x1    clip1
-text    ink.faint     365, 723   59x25   clip1 glyphs 7 "Waiting"
-text    ink.body      503, 721  169x28   clip1 glyphs 15 "Still to be tested"
-text    ink.mute      692, 723  135x25   clip1 glyphs 15 "Combat; Statuses"
-line    rule          365, 765 1490x1    clip1
-text    moss          365, 783   51x25   clip1 glyphs 6 "Passed"
-text    ink.body      503, 781  131x28   clip1 glyphs 12 "15 others pass"
-fill    ground.2      340, 860 1540x70   r5 clip1
-stroke  rule          340, 860 1540x70   r5 w1 clip1
-text    gold          365, 880  106x20   clip1 glyphs 10 "What passes"
-segment ink.mute     1843, 888    4x4    w2 clip1 v
-segment ink.mute     1847, 888    4x4    r1 w2 clip1 ^
-fill    ground.2      340, 950 1540x230  r5 clip1
-stroke  rule          340, 950 1540x230  r5 w1 clip1
-text    gold          365, 970   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1000 1490x1    clip1
-text    ink.hi        380,1014  103x28   clip1 glyphs 11 "Performance"
-text    ink.mute      862,1015  692x25   clip1 glyphs 69 "What EldenNet's own work costs this session, beside its limits, and what it keeps."
-segment gold         1823,1028   14x0    w2 clip1 v
-segment gold         1832,1022    5x5    w2 clip1 v
-segment gold         1832,1028    5x5    r1 w2 clip1 ^
-line    rule          365,1055 1490x1    clip1
-text    ink.hi        380,1069   38x28   clip1 glyphs 4 "Logs"
-text    ink.mute      862,1070  540x25   clip1 glyphs 54 "EldenNet's own log of this session, with nothing personal in it."
-segment gold         1823,1082   14x0    w2 clip1 v
-segment gold         1832,1078    5x5    w2 clip1 v
-segment gold         1832,1082    5x5    r1 w2 clip1 ^
-line    rule          365,1110 1490x1    clip1
-text    ink.hi        380,1124   38x28   clip1 glyphs 4 "Home"
-text    ink.mute      862,1125  852x25   clip1 glyphs 83 "Whether characters can talk with you now, what to do if they can't, and what is happening around you."
-segment gold         1823,1138   14x0    w2 clip1 v
-segment gold         1832,1132    5x5    w2 clip1 v
-segment gold         1832,1138    5x5    r1 w2 clip1 ^
+text    ink.hi        365, 441  112x28   clip1 glyphs 11 "This session"
+text    ink.body      862, 443   51x25   clip1 glyphs 5 "12 min"
+line    rule          365, 475 1490x1    clip1
+text    ink.hi        365, 481  150x28   clip1 glyphs 14 "Offline and solo"
+text    ink.body      862, 483   76x25   clip1 glyphs 9 "Confirmed"
+fill    ground.2      340, 560 1540x160  r5 clip1
+stroke  rule          340, 560 1540x160  r5 w1 clip1
+text    gold          365, 580  154x20   clip1 glyphs 15 "EldenNet's parts"
+segment ink.mute     1843, 588    4x4    w2 clip1 ^
+segment ink.mute     1847, 588    4x4    r1 w2 clip1 v
+line    rule          365, 615 1490x1    clip1
+text    ink.faint     365, 623   59x25   clip1 glyphs 7 "Waiting"
+text    ink.body      503, 621  169x28   clip1 glyphs 15 "Still to be tested"
+text    ink.mute      692, 623  135x25   clip1 glyphs 15 "Combat; Statuses"
+line    rule          365, 655 1490x1    clip1
+text    moss          365, 663   51x25   clip1 glyphs 6 "Passed"
+text    ink.body      503, 661  131x28   clip1 glyphs 12 "15 others pass"
+fill    ground.2      340, 740 1540x70   r5 clip1
+stroke  rule          340, 740 1540x70   r5 w1 clip1
+text    gold          365, 760  106x20   clip1 glyphs 10 "What passes"
+segment ink.mute     1843, 768    4x4    w2 clip1 v
+segment ink.mute     1847, 768    4x4    r1 w2 clip1 ^
+fill    ground.2      340, 830 1540x163  r5 clip1
+stroke  rule          340, 830 1540x163  r5 w1 clip1
+text    gold          365, 850   67x20   clip1 glyphs 7 "Related"
+line    rule          365, 880  476x1    clip1
+text    ink.hi        380, 890  103x28   clip1 glyphs 11 "Performance"
+text    ink.mute      380, 918  439x25   clip1 glyphs 44 "What EldenNet's own work costs this session, beside "
+text    ink.mute      380, 943  253x25   clip1 glyphs 25 "its limits, and what it keeps."
+segment gold          809, 904   14x0    w2 clip1 v
+segment gold          818, 899    5x5    w2 clip1 v
+segment gold          818, 904    5x5    r1 w2 clip1 ^
+line    rule          871, 880  476x1    clip1
+text    ink.hi        886, 890   38x28   clip1 glyphs 4 "Logs"
+text    ink.mute      886, 918  413x25   clip1 glyphs 41 "EldenNet's own log of this session, with nothing "
+text    ink.mute      886, 943  127x25   clip1 glyphs 13 "personal in it."
+segment gold         1315, 904   14x0    w2 clip1 v
+segment gold         1324, 899    5x5    w2 clip1 v
+segment gold         1324, 904    5x5    r1 w2 clip1 ^
+line    rule         1377, 880  476x1    clip1
+text    ink.hi       1392, 890   38x28   clip1 glyphs 4 "Home"
+text    ink.mute     1392, 918  447x25   clip1 glyphs 43 "Whether characters can talk with you now, what to do "
+text    ink.mute     1392, 943  405x25   clip1 glyphs 40 "if they can't, and what is happening around you."
+segment gold         1821, 904   14x0    w2 clip1 v
+segment gold         1830, 899    5x5    w2 clip1 v
+segment gold         1830, 904    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -255,4 +258,4 @@ stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       327, 198   83x40   r5 w3 clip1
-# 244 items, 7628 vertices, 24984 indices, 4 commands; check_draw_list: passes
+# 259 items, 8424 vertices, 26706 indices, 4 commands; check_draw_list: passes

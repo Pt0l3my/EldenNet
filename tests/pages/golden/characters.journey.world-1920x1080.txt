@@ -243,36 +243,16 @@ stroke  edge          365,1095  287x40   r3 w1 clip1
 circle  graph.tone.1  380,1106   18x18   clip1
 text    ink.body      408,1102  211x25   clip1 glyphs 22 "Great foes still standing"
 text    ink.mute      629,1102    8x25   clip1 glyphs 1 "1"
-fill    ground.2      662,1095  169x40   r3 clip1
-stroke  edge          662,1095  169x40   r3 w1 clip1
-circle  graph.tone.2  677,1106   18x18   clip1
-text    ink.body      705,1102   93x25   clip1 glyphs 10 "Foes felled"
-text    ink.mute      808,1102    8x25   clip1 glyphs 1 "0"
-fill    ground.2      842,1095  186x40   r3 clip1
-stroke  edge          842,1095  186x40   r3 w1 clip1
-circle  graph.tone.3  857,1106   18x18   clip1
-text    ink.body      885,1102  110x25   clip1 glyphs 12 "Fought beside"
-text    ink.mute     1004,1102    8x25   clip1 glyphs 1 "1"
-fill    ground.2     1038,1095  169x40   r3 clip1
-stroke  edge         1038,1095  169x40   r3 w1 clip1
-circle  graph.tone.4 1053,1106   18x18   clip1
-text    ink.body     1081,1102   93x25   clip1 glyphs 10 "Deaths seen"
-text    ink.mute     1184,1102    8x25   clip1 glyphs 1 "0"
-fill    ground.2     1217,1095  169x40   r3 clip1
-stroke  edge         1217,1095  169x40   r3 w1 clip1
-circle  graph.tone.5 1232,1106   18x18   clip1
-text    ink.body     1260,1102   93x25   clip1 glyphs 10 "Quest steps"
-text    ink.mute     1363,1102    8x25   clip1 glyphs 1 "0"
-fill    ground.2     1396,1095  119x40   r3 clip1
-stroke  edge         1396,1095  119x40   r3 w1 clip1
-circle  graph.tone.6 1411,1106   18x18   clip1
-text    ink.body     1439,1102   42x25   clip1 glyphs 5 "Talks"
-text    ink.mute     1491,1102    8x25   clip1 glyphs 1 "0"
-fill    ground.2     1525,1095  161x40   r3 clip1
-stroke  edge         1525,1095  161x40   r3 w1 clip1
-circle  graph.tone.1 1540,1106   18x18   clip1
-text    ink.body     1568,1102   84x25   clip1 glyphs 9 "People met"
-text    ink.mute     1662,1102    8x25   clip1 glyphs 1 "1"
+fill    ground.2      662,1095  186x40   r3 clip1
+stroke  edge          662,1095  186x40   r3 w1 clip1
+circle  graph.tone.3  677,1106   18x18   clip1
+text    ink.body      705,1102  110x25   clip1 glyphs 12 "Fought beside"
+text    ink.mute      825,1102    8x25   clip1 glyphs 1 "1"
+fill    ground.2      858,1095  161x40   r3 clip1
+stroke  edge          858,1095  161x40   r3 w1 clip1
+circle  graph.tone.1  874,1106   18x18   clip1
+text    ink.body      902,1102   84x25   clip1 glyphs 9 "People met"
+text    ink.mute      996,1102    8x25   clip1 glyphs 1 "1"
 text    ink.mute      365,1156   34x25   clip1 glyphs 4 "From"
 fill    ground.well   418,1166 1248x5    r2 clip1
 fill    gold          418,1166 1248x5    r2 clip1
@@ -283,33 +263,41 @@ fill    ground.well   418,1214 1248x5    r2 clip1
 fill    gold          418,1214 1248x5    r2 clip1
 circle  gold.hi      1657,1207   18x18   clip1
 text    ink.mute     1685,1204  118x25   clip1 glyphs 11 "12 min of play"
-fill    ground.2      340,1284 1540x285  r5 clip1
-stroke  rule          340,1284 1540x285  r5 w1 clip1
+fill    ground.2      340,1284 1540x213  r5 clip1
+stroke  rule          340,1284 1540x213  r5 w1 clip1
 text    gold          365,1304   67x20   clip1 glyphs 7 "Related"
-line    rule          365,1334 1490x1    clip1
-text    ink.hi        380,1348  103x28   clip1 glyphs 11 "Playthrough"
-text    ink.mute      862,1349  692x25   clip1 glyphs 65 "The people you have met on this journey, and how they are as far as you have seen."
-segment gold         1823,1362   14x0    w2 clip1 v
-segment gold         1832,1356    5x5    w2 clip1 v
-segment gold         1832,1362    5x5    r1 w2 clip1 ^
-line    rule          365,1389 1490x1    clip1
-text    ink.hi        380,1403   94x28   clip1 glyphs 9 "Named NPCs"
-text    ink.mute      862,1404  937x25   clip1 glyphs 91 "Yourself, the named characters who can talk with you, and the people you have met, with what you write of each."
-segment gold         1823,1416   14x0    w2 clip1 v
-segment gold         1832,1412    5x5    w2 clip1 v
-segment gold         1832,1416    5x5    r1 w2 clip1 ^
-line    rule          365,1444 1490x1    clip1
-text    ink.hi        380,1458  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute      862,1459  700x25   clip1 glyphs 69 "Every conversation you had with a named character on this journey, as it was shown."
-segment gold         1823,1472   14x0    w2 clip1 v
-segment gold         1832,1466    5x5    w2 clip1 v
-segment gold         1832,1472    5x5    r1 w2 clip1 ^
-line    rule          365,1499 1490x1    clip1
-text    ink.hi        380,1513   84x28   clip1 glyphs 9 "Interface"
-text    ink.mute      862,1514  608x25   clip1 glyphs 60 "How EldenNet looks in game: its chat box, and where people's lines show."
-segment gold         1823,1526   14x0    w2 clip1 v
-segment gold         1832,1522    5x5    w2 clip1 v
-segment gold         1832,1526    5x5    r1 w2 clip1 ^
+line    rule          365,1334  350x1    clip1
+text    ink.hi        380,1344  103x28   clip1 glyphs 11 "Playthrough"
+text    ink.mute      380,1372  270x25   clip1 glyphs 25 "The people you have met on this "
+text    ink.mute      380,1397  304x25   clip1 glyphs 28 "journey, and how they are as far as "
+text    ink.mute      380,1422  118x25   clip1 glyphs 12 "you have seen."
+segment gold          683,1358   14x0    w2 clip1 v
+segment gold          692,1353    5x5    w2 clip1 v
+segment gold          692,1358    5x5    r1 w2 clip1 ^
+line    rule          745,1334  350x1    clip1
+text    ink.hi        760,1344   94x28   clip1 glyphs 9 "Named NPCs"
+text    ink.mute      760,1372  295x25   clip1 glyphs 30 "Yourself, the named characters who "
+text    ink.mute      760,1397  321x25   clip1 glyphs 30 "can talk with you, and the people you "
+text    ink.mute      760,1422  278x25   clip1 glyphs 26 "have met, with what you write of "
+text    ink.mute      760,1447   42x25   clip1 glyphs 5 "each."
+segment gold         1063,1358   14x0    w2 clip1 v
+segment gold         1072,1353    5x5    w2 clip1 v
+segment gold         1072,1358    5x5    r1 w2 clip1 ^
+line    rule         1125,1334  350x1    clip1
+text    ink.hi       1140,1344  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute     1140,1372  287x25   clip1 glyphs 28 "Every conversation you had with a "
+text    ink.mute     1140,1397  304x25   clip1 glyphs 30 "named character on this journey, as "
+text    ink.mute     1140,1422  110x25   clip1 glyphs 11 "it was shown."
+segment gold         1443,1358   14x0    w2 clip1 v
+segment gold         1452,1353    5x5    w2 clip1 v
+segment gold         1452,1358    5x5    r1 w2 clip1 ^
+line    rule         1505,1334  350x1    clip1
+text    ink.hi       1520,1344   84x28   clip1 glyphs 9 "Interface"
+text    ink.mute     1520,1372  312x25   clip1 glyphs 30 "How EldenNet looks in game: its chat "
+text    ink.mute     1520,1397  295x25   clip1 glyphs 30 "box, and where people's lines show."
+segment gold         1823,1358   14x0    w2 clip1 v
+segment gold         1832,1353    5x5    w2 clip1 v
+segment gold         1832,1358    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1

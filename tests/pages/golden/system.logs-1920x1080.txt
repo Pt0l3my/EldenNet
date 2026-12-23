@@ -218,28 +218,28 @@ segment ink.mute     1843, 565    4x4    w2 clip1 ^
 segment ink.mute     1847, 565    4x4    r1 w2 clip1 v
 line    rule          365, 592 1490x1    clip1
 text    ink.hi        365, 608   94x28   clip1 glyphs 9 "Log detail"
-text    gold         1323, 610  152x25   clip1 glyphs 16 "Lives in Developer"
-stroke  edge         1505, 603  350x38   r3 w1 clip1
-text    ink.mute     1510, 610   93x25   clip1 glyphs 10 "Errors only"
-text    ink.mute     1615, 610   68x25   clip1 glyphs 8 "Warnings"
-fill    ground.3     1691, 604   80x36   r3 clip1
-text    gold.hi      1706, 610   51x25   clip1 glyphs 6 "Normal"
-text    ink.mute     1780, 610   68x25   clip1 glyphs 8 "Detailed"
-fill    ground.2      340, 687 1540x175  r5 clip1
-stroke  rule          340, 687 1540x175  r5 w1 clip1
+text    gold         1273, 610  152x25   clip1 glyphs 16 "Lives in Developer"
+stroke  edge         1455, 603  400x38   r3 w1 clip1
+text    ink.mute     1470, 610   93x25   clip1 glyphs 10 "Errors only"
+text    ink.mute     1593, 610   68x25   clip1 glyphs 8 "Warnings"
+fill    ground.3     1677, 604   79x36   r3 clip1
+text    gold.hi      1691, 610   51x25   clip1 glyphs 6 "Normal"
+text    ink.mute     1772, 610   68x25   clip1 glyphs 8 "Detailed"
+fill    ground.2      340, 687 1540x138  r5 clip1
+stroke  rule          340, 687 1540x138  r5 w1 clip1
 text    gold          365, 707   67x20   clip1 glyphs 7 "Related"
-line    rule          365, 737 1490x1    clip1
-text    ink.hi        380, 751   56x28   clip1 glyphs 6 "Status"
-text    ink.mute      862, 752  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
-segment gold         1823, 764   14x0    w2 clip1 v
-segment gold         1832, 760    5x5    w2 clip1 v
-segment gold         1832, 764    5x5    r1 w2 clip1 ^
-line    rule          365, 792 1490x1    clip1
-text    ink.hi        380, 806   84x28   clip1 glyphs 9 "Developer"
-text    ink.mute      862, 807  472x25   clip1 glyphs 49 "Options for testing EldenNet and reporting its problems."
-segment gold         1823, 820   14x0    w2 clip1 v
-segment gold         1832, 814    5x5    w2 clip1 v
-segment gold         1832, 820    5x5    r1 w2 clip1 ^
+line    rule          365, 737  730x1    clip1
+text    ink.hi        380, 747   56x28   clip1 glyphs 6 "Status"
+text    ink.mute      380, 775  599x25   clip1 glyphs 58 "Whether EldenNet is healthy on this PC and game build, and if not, why."
+segment gold         1063, 761   14x0    w2 clip1 v
+segment gold         1072, 756    5x5    w2 clip1 v
+segment gold         1072, 761    5x5    r1 w2 clip1 ^
+line    rule         1125, 737  730x1    clip1
+text    ink.hi       1140, 747   84x28   clip1 glyphs 9 "Developer"
+text    ink.mute     1140, 775  472x25   clip1 glyphs 49 "Options for testing EldenNet and reporting its problems."
+segment gold         1823, 761   14x0    w2 clip1 v
+segment gold         1832, 756    5x5    w2 clip1 v
+segment gold         1832, 761    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   55x28   r3
 stroke  edge          340,1044   55x28   r3 w1

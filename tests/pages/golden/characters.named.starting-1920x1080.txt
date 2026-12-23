@@ -190,30 +190,34 @@ text    ink.mute      365, 256  413x25   clip1 glyphs 40 "No character who can t
 fill    ground.2      894, 201  986x90   r5 clip1
 stroke  rule          894, 201  986x90   r5 w1 clip1
 text    ink.mute      919, 232  375x28   clip1 glyphs 34 "Choose a character to see their profile."
-fill    ground.2      894, 311  986x275  r5 clip1
-stroke  rule          894, 311  986x275  r5 w1 clip1
+fill    ground.2      894, 311  986x213  r5 clip1
+stroke  rule          894, 311  986x213  r5 w1 clip1
 text    gold          919, 331   67x20   clip1 glyphs 7 "Related"
-line    rule          919, 361  936x1    clip1
-text    ink.hi        934, 382  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute     1231, 371  565x25   clip1 glyphs 56 "Every conversation you had with a named character on this journey, "
-text    ink.mute     1231, 396  135x25   clip1 glyphs 13 "as it was shown."
-segment gold         1823, 396   14x0    w2 clip1 v
-segment gold         1832, 391    5x5    w2 clip1 v
-segment gold         1832, 396    5x5    r1 w2 clip1 ^
-line    rule          919, 431  936x1    clip1
-text    ink.hi        934, 452   75x28   clip1 glyphs 8 "Memories"
-text    ink.mute     1231, 441  548x25   clip1 glyphs 54 "What each character remembers of this journey. You can also make "
-text    ink.mute     1231, 466  169x25   clip1 glyphs 17 "them forget it here."
-segment gold         1823, 466   14x0    w2 clip1 v
-segment gold         1832, 461    5x5    w2 clip1 v
-segment gold         1832, 466    5x5    r1 w2 clip1 ^
-line    rule          919, 501  936x1    clip1
-text    ink.hi        934, 522  112x28   clip1 glyphs 12 "Encyclopedia"
-text    ink.mute     1231, 511  565x25   clip1 glyphs 53 "What is known of the land, its people, its powers and its past, as "
-text    ink.mute     1231, 536  245x25   clip1 glyphs 24 "far as this journey has come."
-segment gold         1823, 536   14x0    w2 clip1 v
-segment gold         1832, 531    5x5    w2 clip1 v
-segment gold         1832, 536    5x5    r1 w2 clip1 ^
+line    rule          919, 361  292x1    clip1
+text    ink.hi        934, 371  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute      934, 399  263x25   clip1 glyphs 27 "Every conversation you had with "
+text    ink.mute      934, 424  219x25   clip1 glyphs 21 "a named character on this "
+text    ink.mute      934, 449  211x25   clip1 glyphs 21 "journey, as it was shown."
+segment gold         1179, 385   14x0    w2 clip1 v
+segment gold         1188, 380    5x5    w2 clip1 v
+segment gold         1188, 385    5x5    r1 w2 clip1 ^
+line    rule         1241, 361  292x1    clip1
+text    ink.hi       1256, 371   75x28   clip1 glyphs 8 "Memories"
+text    ink.mute     1256, 399  253x25   clip1 glyphs 26 "What each character remembers "
+text    ink.mute     1256, 424  253x25   clip1 glyphs 24 "of this journey. You can also "
+text    ink.mute     1256, 449  211x25   clip1 glyphs 21 "make them forget it here."
+segment gold         1501, 385   14x0    w2 clip1 v
+segment gold         1510, 380    5x5    w2 clip1 v
+segment gold         1510, 385    5x5    r1 w2 clip1 ^
+line    rule         1563, 361  292x1    clip1
+text    ink.hi       1578, 371  112x28   clip1 glyphs 12 "Encyclopedia"
+text    ink.mute     1578, 399  262x25   clip1 glyphs 24 "What is known of the land, its "
+text    ink.mute     1578, 424  228x25   clip1 glyphs 22 "people, its powers and its "
+text    ink.mute     1578, 449  245x25   clip1 glyphs 23 "past, as far as this journey "
+text    ink.mute     1578, 474   76x25   clip1 glyphs 8 "has come."
+segment gold         1823, 385   14x0    w2 clip1 v
+segment gold         1832, 380    5x5    w2 clip1 v
+segment gold         1832, 385    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   60x28   r3
 stroke  edge          340,1044   60x28   r3 w1
@@ -223,5 +227,5 @@ fill    ground.well   466,1044   42x28   r3
 stroke  edge          466,1044   42x28   r3 w1
 text    ink.body      474,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     515,1045   34x25   glyphs 4 "Back"
-stroke  gold.hi       916, 358  942x76   r5 w3 clip1
-# 225 items, 7692 vertices, 24840 indices, 4 commands; check_draw_list: passes
+stroke  gold.hi       916, 358  298x154  r5 w3 clip1
+# 229 items, 7692 vertices, 24840 indices, 4 commands; check_draw_list: passes

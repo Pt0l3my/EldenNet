@@ -361,23 +361,24 @@ text    ink.body     1332,2342   28x28   clip1 glyphs 1 " · "
 text    gold.hi      1360,2342   66x28   clip1 glyphs 7 "Privacy"
 text    ink.body     1425,2342   28x28   clip1 glyphs 1 " · "
 text    gold.hi      1453,2342  141x28   clip1 glyphs 14 "Writing content"
-fill    ground.2      894,2417  986x205  r5 clip1
-stroke  rule          894,2417  986x205  r5 w1 clip1
+fill    ground.2      894,2417  986x188  r5 clip1
+stroke  rule          894,2417  986x188  r5 w1 clip1
 text    gold          919,2437   67x20   clip1 glyphs 7 "Related"
-line    rule          919,2467  936x1    clip1
-text    ink.hi        934,2488   38x28   clip1 glyphs 4 "Home"
-text    ink.mute     1231,2477  572x25   clip1 glyphs 55 "Whether characters can talk with you now, what to do if they can't, "
-text    ink.mute     1231,2502  278x25   clip1 glyphs 28 "and what is happening around you."
-segment gold         1823,2502   14x0    w2 clip1 v
-segment gold         1832,2497    5x5    w2 clip1 v
-segment gold         1832,2502    5x5    r1 w2 clip1 ^
-line    rule          919,2537  936x1    clip1
-text    ink.hi        934,2558   94x28   clip1 glyphs 9 "Bug report"
-text    ink.mute     1231,2547  557x25   clip1 glyphs 53 "Write a bug report, see everything it holds, then copy it or save "
-text    ink.mute     1231,2572   25x25   clip1 glyphs 3 "it."
-segment gold         1823,2572   14x0    w2 clip1 v
-segment gold         1832,2567    5x5    w2 clip1 v
-segment gold         1832,2572    5x5    r1 w2 clip1 ^
+line    rule          919,2467  453x1    clip1
+text    ink.hi        934,2477   38x28   clip1 glyphs 4 "Home"
+text    ink.mute      934,2505  422x25   clip1 glyphs 41 "Whether characters can talk with you now, what to "
+text    ink.mute      934,2530  397x25   clip1 glyphs 38 "do if they can't, and what is happening around "
+text    ink.mute      934,2555   34x25   clip1 glyphs 4 "you."
+segment gold         1340,2491   14x0    w2 clip1 v
+segment gold         1349,2486    5x5    w2 clip1 v
+segment gold         1349,2491    5x5    r1 w2 clip1 ^
+line    rule         1402,2467  453x1    clip1
+text    ink.hi       1417,2477   94x28   clip1 glyphs 9 "Bug report"
+text    ink.mute     1417,2505  422x25   clip1 glyphs 41 "Write a bug report, see everything it holds, then "
+text    ink.mute     1417,2530  160x25   clip1 glyphs 15 "copy it or save it."
+segment gold         1823,2491   14x0    w2 clip1 v
+segment gold         1832,2486    5x5    w2 clip1 v
+segment gold         1832,2491    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1

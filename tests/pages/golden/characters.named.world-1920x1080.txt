@@ -205,82 +205,83 @@ text    ink.hi        365, 687   75x28   clip1 glyphs 7 "Old Bram"
 text    ink.mute      365, 714  236x25   clip1 glyphs 23 "a ferryman on the grey river"
 text    ink.hi        365, 757   56x28   clip1 glyphs 6 "Ysolde"
 text    ink.mute      365, 784  202x25   clip1 glyphs 20 "a weaver of fishing nets"
-text    gold.hi       894, 201   68x22   clip1 glyphs 7 "Profile"
-fill    gold          894, 232   67x3    clip1
-line    rule          894, 235  986x1    clip1
-fill    ground.2      894, 260  986x155  r5 clip1
-stroke  rule          894, 260  986x155  r5 w1 clip1
-text    gold          919, 280  144x20   clip1 glyphs 14 "General profile"
-segment ink.mute     1843, 288    4x4    w2 clip1 ^
-segment ink.mute     1847, 288    4x4    r1 w2 clip1 v
-text    ink.mute      919, 305  321x25   clip1 glyphs 32 "What anyone would see on meeting them."
-line    rule          919, 340  936x1    clip1
-text    ink.hi        919, 356  188x28   clip1 glyphs 16 "Who you appear to be"
-text    ink.body     1231, 358  380x25   clip1 glyphs 37 "A wanderer who talks little and pays in full."
-fill    ground.2      894, 435  986x756  r5 clip1
-stroke  rule          894, 435  986x756  r5 w1 clip1
-text    gold          919, 455   96x20   clip1 glyphs 9 "Your notes"
-segment ink.mute     1843, 463    4x4    w2 clip1 ^
-segment ink.mute     1847, 463    4x4    r1 w2 clip1 v
-text    ink.mute      919, 480  894x25   clip1 glyphs 85 "What you write, kept in a file of your own. For a character EldenNet wrote, a field you leave empty keeps "
-text    ink.mute      919, 505  143x25   clip1 glyphs 16 "EldenNet's words."
-circle  moss          919, 548   10x10   clip1
-text    ink.body      939, 540   42x25   clip1 glyphs 5 "Saved"
-text    ink.mute      996, 540  472x25   clip1 glyphs 46 "Everyone you talk with sees you so from their next line."
-fill    gold          919, 578   64x38   r3 clip1
-text    on.gold       934, 585   34x25   clip1 glyphs 4 "Save"
-stroke  edge          996, 578   72x38   r3 w1 clip1
-text    ink.hi       1011, 585   42x25   clip1 glyphs 5 "Check"
-stroke  edge         1081, 578  266x38   r3 w1 clip1
-text    ink.hi       1096, 585  236x25   clip1 glyphs 25 "Restore the previous version"
-fill    rot.fill     1360, 578  106x38   r3 clip1
-text    ink.hi       1375, 585   76x25   clip1 glyphs 8 "Reset all"
-line    rule          919, 634  936x1    clip1
-text    ink.hi        919, 647  262x28   clip1 glyphs 23 "Your rough notes for a draft"
-text    ink.faint    1796, 647   59x25   clip1 glyphs 5 "0 / 400"
-fill    ground.well   919, 682  936x81   r3 clip1
-stroke  edge          919, 682  936x81   r3 w1 clip1
-stroke  edge          919, 776   72x38   r3 w1 a128 clip1
-text    ink.hi        934, 784   42x25   a128 clip1 glyphs 5 "Draft"
-text    ink.body     1004, 784  405x25   clip1 glyphs 40 "Drafts wait while AI is paused for this session."
-line    rule          919, 832  936x1    clip1
-text    ink.hi        919, 846  188x28   clip1 glyphs 16 "Who you appear to be"
-text    ink.faint    1754, 846  101x25   clip1 glyphs 9 "9 / 60 words"
-text    ink.mute      919, 878  920x25   clip1 glyphs 89 "As a stranger would tell it: "A wanderer who talks little and pays in full." Everyone you talk with reads it."
-fill    ground.well   919, 908  936x81   r3 clip1
-stroke  edge          919, 908  936x81   r3 w1 clip1
-text    ink.body      932, 921  422x28   clip1 glyphs 37 "A wanderer who talks little and pays in full."
-line    rule          919,1002  936x1    clip1
-text    ink.hi        919,1015  112x28   clip1 glyphs 10 "How you look"
-text    ink.faint    1754,1016  101x25   clip1 glyphs 9 "0 / 40 words"
-text    ink.mute      919,1048  785x25   clip1 glyphs 76 "Your build, your face and what you wear, in the same manner: "Tall, in a patched grey cloak.""
-fill    ground.well   919,1078  936x81   r3 clip1
-stroke  edge          919,1078  936x81   r3 w1 clip1
-text    ink.faint     932,1090  112x28   clip1 glyphs 10 "Not set here"
-fill    ground.2      894,1212  986x275  r5 clip1
-stroke  rule          894,1212  986x275  r5 w1 clip1
-text    gold          919,1232   67x20   clip1 glyphs 7 "Related"
-line    rule          919,1262  936x1    clip1
-text    ink.hi        934,1282  122x28   clip1 glyphs 13 "Conversations"
-text    ink.mute     1231,1272  565x25   clip1 glyphs 56 "Every conversation you had with a named character on this journey, "
-text    ink.mute     1231,1296  135x25   clip1 glyphs 13 "as it was shown."
-segment gold         1823,1296   14x0    w2 clip1 v
-segment gold         1832,1292    5x5    w2 clip1 v
-segment gold         1832,1296    5x5    r1 w2 clip1 ^
-line    rule          919,1332  936x1    clip1
-text    ink.hi        934,1352   75x28   clip1 glyphs 8 "Memories"
-text    ink.mute     1231,1342  548x25   clip1 glyphs 54 "What each character remembers of this journey. You can also make "
-text    ink.mute     1231,1366  169x25   clip1 glyphs 17 "them forget it here."
-segment gold         1823,1366   14x0    w2 clip1 v
-segment gold         1832,1362    5x5    w2 clip1 v
-segment gold         1832,1366    5x5    r1 w2 clip1 ^
-line    rule          919,1402  936x1    clip1
-text    ink.hi        934,1422  112x28   clip1 glyphs 12 "Encyclopedia"
-text    ink.mute     1231,1412  565x25   clip1 glyphs 53 "What is known of the land, its people, its powers and its past, as "
-text    ink.mute     1231,1436  245x25   clip1 glyphs 24 "far as this journey has come."
-segment gold         1823,1436   14x0    w2 clip1 v
-segment gold         1832,1432    5x5    w2 clip1 v
-segment gold         1832,1436    5x5    r1 w2 clip1 ^
+fill    ground.2      894, 201  986x145  r5 clip1
+stroke  rule          894, 201  986x145  r5 w1 clip1
+text    gold          919, 221  144x20   clip1 glyphs 14 "General profile"
+segment ink.mute     1843, 229    4x4    w2 clip1 ^
+segment ink.mute     1847, 229    4x4    r1 w2 clip1 v
+text    ink.mute      919, 246  321x25   clip1 glyphs 32 "What anyone would see on meeting them."
+line    rule          919, 281  936x1    clip1
+text    ink.hi        919, 287  188x28   clip1 glyphs 16 "Who you appear to be"
+text    ink.body     1231, 289  380x25   clip1 glyphs 37 "A wanderer who talks little and pays in full."
+fill    ground.2      894, 366  986x760  r5 clip1
+stroke  rule          894, 366  986x760  r5 w1 clip1
+text    gold          919, 386   96x20   clip1 glyphs 9 "Your notes"
+segment ink.mute     1843, 394    4x4    w2 clip1 ^
+segment ink.mute     1847, 394    4x4    r1 w2 clip1 v
+text    ink.mute      919, 411  894x25   clip1 glyphs 85 "What you write, kept in a file of your own. For a character EldenNet wrote, a field you leave empty keeps "
+text    ink.mute      919, 436  143x25   clip1 glyphs 16 "EldenNet's words."
+line    rule          919, 569  936x1    clip1
+text    ink.hi        919, 582  262x28   clip1 glyphs 23 "Your rough notes for a draft"
+text    ink.faint    1796, 582   59x25   clip1 glyphs 5 "0 / 400"
+fill    ground.well   919, 618  936x81   r3 clip1
+stroke  edge          919, 618  936x81   r3 w1 clip1
+stroke  edge          919, 712   72x38   r3 w1 a128 clip1
+text    ink.hi        934, 718   42x25   a128 clip1 glyphs 5 "Draft"
+text    ink.body     1004, 718  405x25   clip1 glyphs 40 "Drafts wait while AI is paused for this session."
+line    rule          919, 768  936x1    clip1
+text    ink.hi        919, 780  188x28   clip1 glyphs 16 "Who you appear to be"
+text    ink.faint    1754, 782  101x25   clip1 glyphs 9 "9 / 60 words"
+text    ink.mute      919, 813  920x25   clip1 glyphs 89 "As a stranger would tell it: "A wanderer who talks little and pays in full." Everyone you talk with reads it."
+fill    ground.well   919, 843  936x81   r3 clip1
+stroke  edge          919, 843  936x81   r3 w1 clip1
+text    ink.body      932, 856  422x28   clip1 glyphs 37 "A wanderer who talks little and pays in full."
+line    rule          919, 937  936x1    clip1
+text    ink.hi        919, 950  112x28   clip1 glyphs 10 "How you look"
+text    ink.faint    1754, 951  101x25   clip1 glyphs 9 "0 / 40 words"
+text    ink.mute      919, 982  785x25   clip1 glyphs 76 "Your build, your face and what you wear, in the same manner: "Tall, in a patched grey cloak.""
+fill    ground.well   919,1012  936x81   r3 clip1
+stroke  edge          919,1012  936x81   r3 w1 clip1
+text    ink.faint     932,1026  112x28   clip1 glyphs 10 "Not set here"
+circle  moss          919, 489   10x10   clip1
+text    ink.body      939, 481   42x25   clip1 glyphs 5 "Saved"
+text    ink.mute      996, 481  472x25   clip1 glyphs 46 "Everyone you talk with sees you so from their next line."
+fill    gold          919, 516   64x38   r3 clip1
+text    on.gold       934, 523   34x25   clip1 glyphs 4 "Save"
+stroke  edge          996, 516   72x38   r3 w1 clip1
+text    ink.hi       1011, 523   42x25   clip1 glyphs 5 "Check"
+stroke  edge         1081, 516  266x38   r3 w1 clip1
+text    ink.hi       1096, 523  236x25   clip1 glyphs 25 "Restore the previous version"
+fill    rot.fill     1360, 516  106x38   r3 clip1
+text    ink.hi       1375, 523   76x25   clip1 glyphs 8 "Reset all"
+fill    ground.2      894,1146  986x213  r5 clip1
+stroke  rule          894,1146  986x213  r5 w1 clip1
+text    gold          919,1166   67x20   clip1 glyphs 7 "Related"
+line    rule          919,1196  292x1    clip1
+text    ink.hi        934,1206  122x28   clip1 glyphs 13 "Conversations"
+text    ink.mute      934,1234  263x25   clip1 glyphs 27 "Every conversation you had with "
+text    ink.mute      934,1260  219x25   clip1 glyphs 21 "a named character on this "
+text    ink.mute      934,1284  211x25   clip1 glyphs 21 "journey, as it was shown."
+segment gold         1179,1220   14x0    w2 clip1 v
+segment gold         1188,1216    5x5    w2 clip1 v
+segment gold         1188,1220    5x5    r1 w2 clip1 ^
+line    rule         1241,1196  292x1    clip1
+text    ink.hi       1256,1206   75x28   clip1 glyphs 8 "Memories"
+text    ink.mute     1256,1234  253x25   clip1 glyphs 26 "What each character remembers "
+text    ink.mute     1256,1260  253x25   clip1 glyphs 24 "of this journey. You can also "
+text    ink.mute     1256,1284  211x25   clip1 glyphs 21 "make them forget it here."
+segment gold         1501,1220   14x0    w2 clip1 v
+segment gold         1510,1216    5x5    w2 clip1 v
+segment gold         1510,1220    5x5    r1 w2 clip1 ^
+line    rule         1563,1196  292x1    clip1
+text    ink.hi       1578,1206  112x28   clip1 glyphs 12 "Encyclopedia"
+text    ink.mute     1578,1234  262x25   clip1 glyphs 24 "What is known of the land, its "
+text    ink.mute     1578,1260  228x25   clip1 glyphs 22 "people, its powers and its "
+text    ink.mute     1578,1284  245x25   clip1 glyphs 23 "past, as far as this journey "
+text    ink.mute     1578,1310   76x25   clip1 glyphs 8 "has come."
+segment gold         1823,1220   14x0    w2 clip1 v
+segment gold         1832,1216    5x5    w2 clip1 v
+segment gold         1832,1220    5x5    r1 w2 clip1 ^
 line    rule          300,1035 1620x1   
 fill    ground.well   340,1044   53x28   r3
 stroke  edge          340,1044   53x28   r3 w1
@@ -299,4 +300,4 @@ stroke  edge          572,1044   42x28   r3 w1
 text    ink.body      580,1046   26x25   glyphs 3 "Esc"
 text    ink.faint     621,1045   34x25   glyphs 4 "Back"
 stroke  gold.hi       347, 336  510x76   r5 w3 clip1
-# 272 items, 9834 vertices, 29091 indices, 4 commands; check_draw_list: passes
+# 273 items, 10214 vertices, 29871 indices, 4 commands; check_draw_list: passes
