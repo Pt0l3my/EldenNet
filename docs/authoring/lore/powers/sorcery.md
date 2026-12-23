@@ -41,3 +41,7 @@ For `knowledge/lore/powers/sorcery.toml` (B6). Rests on the primer's `powers.sor
 - **Who would know it, and from when:** `home:raya_lucaria`, `kind:sorcery~rumour`, `kind:learned~rumour`; once the
   journey is under way (one Great Rune held).
 - **Leaves out:** their names, and what they looked for. That stands in `powers.sorcery.first_masters`.
+
+**B50 (2026-12-23), `glintstone#beginning`** [W, the pages on the eldest sorcery and on the primeval current]: the
+first sorcery is credited to an astrologer who caught sight of the current behind the stars. Known to sorcerers and
+at the academy, by hearsay to the learned. What the old masters met there stays in `first_masters`.

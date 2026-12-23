@@ -50,3 +50,14 @@ A new subcategory of `peoples`.
 - **Leaves out:** the shadowed land, which is the expansion's; where the Numen lived.
 - **Test questions:** what this land is called; what lies beyond Limgrave; what other lands there are.
 - **Lexicon:** Lands Between, Limgrave, Liurnia, Altus Plateau, Caelid.
+
+## B50 (2026-12-23)
+
+### eochaid: a realm that is gone
+- **Held to be so:**
+  - [W, the pages on its two swords] A small realm, gone long ago. Its swords moved by their wielder's will.
+- **Who would know it, and from when:** kind:learned; crafters, fighters and nobles by hearsay; from the start.
+- **Versions:** none.
+- **Leaves out:** the man who came from there, and where it lay: no source says.
+- **Test questions:** where Eochaid lies.
+- **Lexicon:** Eochaid.

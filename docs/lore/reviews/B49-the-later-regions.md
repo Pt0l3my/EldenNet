@@ -47,3 +47,7 @@ puppets, which would be a hint to neither.
 - **"Puppet":** harmless to the secret, since the line is open to its audience anyway. Whether a model runs the two
   kinds of puppet together is not known. One question on puppets to each of the two characters goes into V14's or
   V18's scenarios.
+
+Later (2026-12-23, B50): **"puppet" is taken out again.** It stands in real questions to the two characters who have
+to do with puppets, and would have brought the academy's guards into both talks. "Academy's puppet" stays. So 13 of
+the 144 questions find no line, not 11, and the question for V14 or V18 is not needed.

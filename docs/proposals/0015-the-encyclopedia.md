@@ -48,7 +48,7 @@ source: a line corrected there is corrected everywhere.
 | `see` | Its cross-references, always both ways |
 | `opens` | From the start, in part, or shut until the story gets there (§4) |
 
-**The labels are written**: `content/eldenring/encyclopedia/` holds 310 records and 624 links, in
+**The labels are written**: `content/eldenring/encyclopedia/` holds 315 records and 635 links, in
 one file for each kind. `tools/encyclopedia/check.py` checks that every entry is in exactly one record, that every
 title and id is used once, that every theme and region is known, that every link runs both ways, that no record is
 without one, and that `opens` says what the library's own conditions say. What is written for the reader alone is a
@@ -60,10 +60,10 @@ A text is locked when it is of spoiler level 2 or 3, or when it hangs on an even
 
 | | Texts | Records |
 |---|---|---|
-| Open from the start | 568 | 246 wholly, 44 with some lines still to come |
+| Open from the start | 574 | 251 wholly, 44 with some lines still to come |
 | Locked | 103 | 20 wholly |
 
-Counted on 2026-12-23 with batches B42 (§6.1), B43, B44 (§7), B46 to B49 in, over the library's 223 entries, 72 notes
+Counted on 2026-12-23 with batches B42 (§6.1), B43, B44 (§7), B46 to B50 in, over the library's 228 entries, 72 notes
 and 93 profiles. B46 is the owner's word of that day that the land's people know its past however new the player is:
 what is past, or how the world is, is no longer locked for anyone who would know it (sheet B46).
 

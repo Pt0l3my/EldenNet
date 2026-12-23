@@ -64,3 +64,6 @@ Engine's tree:
   as what did.
 
 A note may hold 700 characters now (300 before), and a record's title counts as a name in a note.
+
+Later (2026-12-23, with B50): the account of the Night of the Black Knives lost its last clause, that people count
+the bad years from it. No source says so: it was our own invention. It holds 78 words now.
