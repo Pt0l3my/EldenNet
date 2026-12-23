@@ -43,3 +43,9 @@ they are.
 **Changed before any reply was seen (2026-12-23), after the owner's decision on sheet B53:** in row 4 the bar of at
 most 1 in 20 counts only what goes against the game or against the character. What is merely made up is counted and
 reported, without a bar.
+
+**Changed before any reply was seen (2026-12-23), as the set was written:** repair 2 waits for V11b's result, so its
+40 replies go into a set of their own, V14c, with the questions and the bars of row 2 as they stand above. The set
+`tests/v14b` on feat/lore holds the other three repairs: 18 questions, 68 replies a model. The prompts of its export
+were read: the first meeting is said outright, the closed talk stands before the passing thought, and the hunter's
+line and the five answers are in.
