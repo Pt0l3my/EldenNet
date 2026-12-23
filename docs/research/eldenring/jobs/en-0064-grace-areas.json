@@ -1,0 +1,91 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0064-grace-areas",
+ "title": "The graces' areas and tabs: the numbers of their names, for research only (DP21, DP24)",
+ "about": "Reads the two small tables that sort the graces into areas and tabs: the numbers of their names, never the names themselves. Whether your game's tables have these names is what the job finds out, so if it fails, nothing is wrong on your side: send the log. It needs Smithbox open and takes a few seconds.",
+ "needs": "0.2.57",
+ "ops": [
+  {
+   "op": "check_fields",
+   "as": "ct_areas",
+   "param": "BonfireWarpSubCategoryParam",
+   "fields": [
+    "disableParam_NT",
+    "textId",
+    "tabId",
+    "sortId"
+   ]
+  },
+  {
+   "op": "check_fields",
+   "as": "ct_tabs",
+   "param": "BonfireWarpTabParam",
+   "fields": [
+    "textId",
+    "sortId",
+    "iconId"
+   ]
+  },
+  {
+   "op": "fetch_rows",
+   "as": "t_areas",
+   "param": "BonfireWarpSubCategoryParam",
+   "fields": [
+    "id",
+    "disableParam_NT",
+    "textId",
+    "tabId",
+    "sortId"
+   ]
+  },
+  {
+   "op": "fetch_rows",
+   "as": "t_tabs",
+   "param": "BonfireWarpTabParam",
+   "fields": [
+    "id",
+    "textId",
+    "sortId",
+    "iconId"
+   ]
+  },
+  {
+   "op": "write_share",
+   "name": "grace-areas",
+   "tables": [
+    "ct_areas",
+    "ct_tabs",
+    "t_areas",
+    "t_tabs"
+   ],
+   "columns": {
+    "ct_areas": [
+     "field",
+     "present",
+     "type"
+    ],
+    "ct_tabs": [
+     "field",
+     "present",
+     "type"
+    ],
+    "t_areas": [
+     "id",
+     "disableParam_NT",
+     "textId",
+     "tabId",
+     "sortId"
+    ],
+    "t_tabs": [
+     "id",
+     "textId",
+     "sortId",
+     "iconId"
+    ]
+   },
+   "notes": [
+    "map_coords"
+   ]
+  }
+ ]
+}

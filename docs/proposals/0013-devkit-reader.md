@@ -3,7 +3,8 @@
 **Status: accepted by Engine with the changes now in it, 2026-12-22 (roadmap S7.11.c and d; O73 to O75, O79, O102).
 The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
 version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is agreed by Engine (K440), and the
-reader's side of it is built. §14 is built (Engine's go-ahead: K452) and waits for its run on the owner's PC.**
+reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on the owner's PC (§14.7), and so did §15
+(§15.5).**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 and of §12 are confirmed.
@@ -364,8 +365,9 @@ fuzz target each, before the one run for all three.
 
 ## 13. The reader's own process for the dashboard (proposal 0014, step 6)
 
-*Agreed by Engine, 2026-12-22 (K437, K440). The program, the messages and their tests are built (2026-12-23); the side in
-`eldennet.dll` and the pages are not. What the building changed is in the text.*
+*Agreed by Engine, 2026-12-22 (K437, K440). The program, the messages and their tests are built, and so are the side in
+`eldennet.dll` and the first three pages: the self-test, the texts and the map (2026-12-23). What the building changed
+is in the text.*
 
 The dashboard's devkit tools read the game off game alone, in a process of their own: a child of the dashboard's
 program, started when one of the tools is opened and ended when the last is closed. It parses the game's files, loads the
@@ -420,6 +422,29 @@ What the child does:
 
 If it dies or doesn't answer in time (30 s for `open`, 10 s for the rest), the page says that the devkit's tool has
 stopped and offers to start it again. Nothing starts it again by itself.
+
+How `eldennet.dll` runs it, as built:
+
+- Its main thread does it all on its wakes, ten a second at least: it looks whether an answer lies in the pipe and never waits
+  for one. A question that the pipe has no room for is refused, not waited with. No thread was added.
+- It learns the game's path from the program that loads it, `eldennet-dashboard.exe`, which has it from its own
+  settings: a new last field `game` of the block they share (`en/proto/offgame.hpp`, now version 2). The path is
+  never logged.
+- The child runs while three things hold: Developer views are on, the player has agreed, and a page of the tools is open
+  in some tab. When the last one closes it is ended five seconds later, so that going from one tool to the next does not
+  open the game anew; when the player takes the agreement back or turns Developer views off, at once.
+- If the job's limits can't be set, it does not start.
+- "Check my game" (on Tools › Devkit) and "Open my game again" (on the two viewers) end it and start another, so that
+  a game updated meanwhile is read as it now is. While the game is being opened or checked, the button does nothing.
+- Each page asks only its own questions: the self-test runs while Tools › Devkit is open, and the two lists of tables
+  are read once, when Game texts first is. One text is asked for at a time. Of several asked for while one is being
+  read, the last is looked up next and the others are dropped.
+- Which maps there are is asked once, when Game map first is open. A tile is asked for as soon as a view wants it, up to
+  twelve at a time, which leaves room among the sixteen for the other questions. GraceUI has at most eight in hand. Every
+  tile GraceUI asks for is answered once: with none when the reader has ended meanwhile, or could not read it.
+- EldenNet's log has a line for its start, for each question's word, time and fault, and for its end with the exit
+  code. The tiles are told together, at most one line in half a minute: how many, the slowest and how many failed.
+  Nothing else of it is logged.
 
 ### 13.3 A message
 
@@ -482,9 +507,49 @@ stops if `eldennet.dll` ever links another target of the devkit's (`en_link_neve
 - It is gone within a second when its input closes while it works, when nobody reads its answers any more, and (on Linux)
   when the process that started it is killed. It wrote no file, and it printed nothing.
 - No word of a text, no path and no name in any head, as `cli_test.py` looks for them in the commands' reports.
-- One short run on the owner's PC, with the first tool: does it start with its lowered rights, and read.
+- The side in `eldennet.dll`, without Windows: `test_devkit.cpp` plays the child's part by hand, late answers, answers
+  nobody asked for and another version's among them.
+- That side with real processes, under Wine (`launcher-devkit-reader`): what the child is given, its end with whoever started
+  it, and the child itself on the invented games. **Wine takes a job's limits and doesn't keep to them,** so one process
+  and 1 GiB are asked for here but seen to hold on Windows alone.
+- The page through the DLL with no game (`launcher-eldennet-devkit-page`), over a GraceUI of the tests' own.
+- One short run on the owner's PC, with the first tool: does it start with its lowered rights, and read; does the job hold.
 
 ### 13.7 For the player
+
+**Tools › Devkit** (`tools.devkit`), in the browser with the game closed, with Developer views on. Its header has the
+switch "I agree to Safe use" and the button "Check my game". The disclosure of proposal 0002 §2.4 stands on the page word
+for word, before the agreement and after it. The agreement holds while the dashboard runs and is asked for again at
+the next start: it is kept in no file. Nothing of the game is read before it.
+
+The self-test shows the devkit's version, whether the game's archives open, whether its unpacker (Oodle) was found, and a
+line for each kind of file: "Read.", or what is wrong with it in words.
+
+**Tools › Game texts** (`tools.texts`), the first viewer, with the same switch: one agreement holds for all the tools. It
+lists the text tables of both files by the game's own numbers, with how many numbers and texts each holds. "Open" shows a
+table's first text; a number typed is looked up in the table that is open; "Previous" and "Next" go to the nearest number
+with a text. The page says when a number is there without a text, when its text is empty and when it isn't there. Of a
+text, the first 16 KiB are shown, and the page says so when there is more. There is no search for words and no list of
+texts: either would hand over many at once.
+
+A shown text is in the memory of the reader, of `eldennet.dll` and of the browser's page, and goes with the reader. The
+log has "text", the time and "ok": no table, no number and no word.
+
+**Tools › Game map** (`tools.map`), the second viewer, with the same switch, has a tab for each of the game's three maps:
+"Above ground", "Below ground" and "The expansion", in our own words. Each is GraceUI's map block, with every map
+fragment found, no heights, and nothing marked on it. A view asks for the tiles it shows, the coarsest first, so there is
+a rough map and then a sharp one. The page also says how many pictures each map has, and when a piece of it could not be
+read.
+
+GraceUI keeps the tiles it was given in the memory of the process that serves them, 32 MiB at most, and the page those it
+draws; neither writes one to a file, and they are sent with `Cache-Control: no-store` (Grace, 2026-12-23). They go when
+the map gets a new revision, a number that only goes up: `eldennet.dll` publishes one when the maps are there, and one
+more when the reader ends, the agreement is taken back or Developer views are turned off, also when no page is open any
+more. What Windows itself pages out of a program's memory is outside this.
+
+The disclosure on the three pages and in `devkit/README.md` has O78's line, as two sentences: the viewers are for looking at
+your own copy, and using them to pass the game's assets on, as images, captures or copies, is among what we condemn. The
+commands show nothing of the game, and their disclosure stays as it was.
 
 On the map's page and the texts' page, beside the disclosure (O75):
 
@@ -653,6 +718,17 @@ pieces, and both open worlds without the specks.
 | Are the specks gone? | On the expansion yes: 122 models left out, and with them a further square of sea of some 1.5 km², which only they had touched. The base map had about ten marks left, mended since (§14.2) |
 | What stays? | One square of low ground beside the eastern mountains, as large as a tile. It slopes gently and is the game's own, so it stays |
 
+**The fourth run** (DataPiler 0.2.57, en-0062; 7 seconds): both open worlds, finished.
+
+| Question | Answer |
+|---|---|
+| Has every sample a height? | Yes: 5.0 million of the base map's were filled in from what lies round them and 6.4 million of the expansion's, most of them outside the drawn map |
+| Do the gaps show? | Not as holes, pits or lines: the fill leads over from one coast to the other |
+| Are the marks at the tiles' middles gone? | Yes, all ten of the base map |
+| Has the sea straight ends? | None to the eye. On the base map 629,670 samples slope towards one, on the expansion none |
+| What stays? | In the mountains of the north and the north-east the game's own ground ends along tiles' edges, high above what lies beyond. The slope from there is even, but the edge itself is straight |
+| What does it cost? | 1.9 s and 161 MB for the base map, 1.6 s and 158 MB for the expansion |
+
 ### 14.8 Where a sheet lies in the world
 
 Map x = X − 7,040 and map y = 16,512 − Z, in metres, on the sheets 0, 1 and 10 alike. WHY§78's numbers were 1 m and 176 m
@@ -662,3 +738,119 @@ all three (§14.7).
 These are edges of the world's own tiles of 256 m, which are centred on their numbers: 27.5 and 64.5 times 256. So a tile
 of the sheet's level 0 is one tile of the world, column c and row r counted from the north-west being the world's 28 + c
 by 64 − r. The library says where a sheet lies along with its heights, so that no caller keeps the numbers.
+
+## 15. The great fights in the event scripts
+
+*Built 2026-12-23, after the owner allowed it (DataPiler DP43, "Allow event scripts"; Engine's K496), and run on the owner's
+files the same day. What is said here of the game's steps came from ER08 §4.1 and other projects' notes; §15.5 says what the
+files bore out.*
+
+### 15.1 What it takes, and what it leaves
+
+From a script it takes numbers of two kinds, and hands over nothing else that a script does:
+
+| Row | Its numbers |
+|---|---|
+| A bar | the event that shows it, the character it is shown for, the number of the name on it |
+| A fall | the event that settles the character's death, the character, and each flag that this event sets, with whether that comes after the settling step |
+
+A bar and the fall that belongs to it mostly stand in two events, so they are tied by the map and the character's number.
+
+### 15.2 The form
+
+`script.hpp` reads the file (`EVD`, the form with places of 64 bits). It is events, each with its steps, a step being a
+bank, a kind and its numbers as bytes. An event that others start has a list of what is put where: so many bytes of the
+numbers it is handed, over so many of a step's own. A file of another form is refused, and the header's sixteen numbers
+are handed over, so that a run shows how it differs. `amiss` counts the places where one thing doesn't begin where the
+last one ended, as `placement` does it: 0 bears the form out.
+
+Every place and count is held against the file. No two events may share a step, and what a file can make its reader do
+has an end, however its events start each other.
+
+### 15.3 The fights
+
+`fights.hpp` goes through each event as it is started, with the numbers it is handed in their places, down to eight starts
+deep. Without that most bars would have the number 0, since they stand in events that others start. An event of the file
+that every map shares (`common_func`) counts for the map that starts it. One of the map's own that nobody in the file starts
+is the game's to start, and is gone through as it stands.
+
+| Step | Read as | Held to be right when |
+|---|---|---|
+| 2003:11 | a bar: shown or not, character, place among the bars, name | at least half of the name numbers are among the game's names, and the characters stand on that map |
+| 2003:12, 2003:15 | a great foe's death, a lesser one's | the characters with a bar fall in the same script |
+| 2003:2, 66, 69 | a flag that is set | many of the flags have the fallen character's own number, as the game does for its great foes |
+| 2000:0, 2000:6 | the start of an event of the file's own, of a shared one | next to no start is of an event that isn't there |
+
+Which steps set a flag is the weakest lead. So the reader hands over any act on three numbers that looks like one, with its
+kind, and DataPiler keeps a kind that isn't in the table only when it sets a flag with the fallen character's own number.
+
+### 15.4 The library and the run
+
+Interface 9 has `en_dk_fights(map, take)`, and `EN_DK_NO_MAP` for the script that belongs to no map. It counts events gone
+through, starts of nothing, steps that want more numbers than they were handed, and the like, so that the log of a run
+tells whether the scripts were understood. DataPiler 0.2.59 asks for every number a map can have (S118); en-0067 is the job.
+The share file is for research. What EldenNet commits from it is the numbers it uses, each marked as read in the script
+until play confirms it.
+
+### 15.5 The run (DataPiler 0.2.60, en-0067; game 2.7.2.0; 46 seconds)
+
+| Question | Answer |
+|---|---|
+| Is the form right? | Yes: 586 scripts read and none refused, 4,641 events with 99,795 steps, all of the file version 205, and nothing out of turn in any, the shared one included |
+| Are events gone through as they are started? | Yes: 17,762 runs. 60 starts name an event that isn't there, and 296 steps want more numbers than they were handed, about 1 in 300 runs and 1 in 60 |
+| Are the bars bars? | Yes: 270 with 243 names, and 242 of these are the game's names. Of the 260 characters 246 stand on the script's map, 8 on another and 6 on none |
+| Are the falls falls? | Yes: 228 characters fall, each with a flag, 213 of them with one of their own number. 220 of them are among those with a bar |
+| Which steps set the flags? | 2003:66 (480) and 2003:69 (29), and no other kind that looked like one |
+| Does it agree with what was known? | With all 21 of the boss flags in ER05 §7 and ER07 §3, which came from lists on the web, and with all twelve `boss.` flags of the catalogue, each set by the fall of the foe whose name is on the bar |
+| What stays open? | Whether a flag is set in play when the script says so. The first fight the owner wins with the flags' watcher on will tell |
+
+### 15.6 Where a script sets a flag (DP44)
+
+EldenNet reads flags to know what has happened. A fall's rows show what is set as a foe falls; what else sets a flag, or takes it
+back, they don't. `find_flag_places` answers that for the flags its caller names, and for no other.
+
+- **How events are gone through** is as in 15.3, and is one piece of code now (`event_walk.hpp`) that both use: each event once
+  for each start, with the numbers it was handed in their places, and the shared script's events for the map that starts them.
+- **What counts as a place:** a step on one flag (2003:2, 66, 69) and, as a lead from other projects' notes alone, a step on a
+  range of flags (2003:22, 63) or on one of a range at random (2003:17), when a flag asked about lies in the range. Every place
+  is handed over with its kind. The caller believes the ranges' kinds only while nearly all of their steps are laid out as two
+  numbers, the lower one first, and an on or off.
+- **What is handed over:** the flag, the event's number, set or taken back, one flag or a range, and the kind. A place is told
+  once for each event, however often the event is started.
+- **An event's own number** may be a flag too: other projects' notes say that the game sets some events' numbers when they end.
+  The reader counts the events whose number is asked about and says nothing more of them.
+- **What it can't see:** a flag set by the game's own program or by a character's talk script. "No script sets it" is therefore a
+  reason to look closer, never a proof that nothing does.
+- **The library** hands it over with `en_dk_flags` (interface 10), at most 1,024 flags a call; DataPiler asks for at most 200 a
+  job (`read_flags`, its S119).
+
+en-0070 asks for 179 flags: the 62 of the catalogue that have a number, the 35 that Lore's text rests on, and the 130 that a
+great foe's fall sets (leads/great-fights.json); some are in two of the lists.
+
+### 15.7 The run (DataPiler 0.2.61, en-0070; game 2.7.2.0; 44 seconds)
+
+| Question | Answer |
+|---|---|
+| Were the scripts understood? | Yes: the same 586 scripts, 4,641 events and 17,762 runs as in 15.5, none refused and nothing out of turn. 23,619 steps act on one flag and 1,213 on a range, and not one range is laid out otherwise than two numbers and an on or off |
+| Which steps gave the places? | 2003:66 (198), 2003:69 (38) and the range 2003:63 (27). 2003:2, 2003:22 and 2003:17 gave none for these flags |
+| How many of the 179 are set by a script? | 172, of them 14 by more than one event or on more than one map. 30 are taken back somewhere |
+| Which does no script set? | 104, 134, 136, 137, 138, 140 and 3186, all seven the catalogue's. 3186 is taken back all the same |
+| What does it say of the great foes? | Every flag of their falls is set by a script. Two of them, 9021 and 9295, stand for many foes and are taken back, so neither tells who fell |
+| What stays open? | Who sets the seven. The game's own program and the characters' talk scripts aren't read |
+
+### 15.8 One update for DataPiler and the reader (DataPiler 0.2.62, DP45)
+
+On 2026-12-23 the owner asked for one package in place of two: "if the devkit needs updating it will just do it along the
+datapiler update. From now on that is." So `build.py library` still makes the reader's package, and DataPiler's release takes it
+in, as `reader/EldenNet-Devkit-Library`:
+
+- The package's README states the interface (`EN_DK_ABI`) since devkit.15. DataPiler's `tools/reader.py` refuses a package that
+  isn't whole by its own `SHA256SUMS`, or whose interface isn't the one that this DataPiler knows.
+- The files are the release's own: listed in its manifest, compared at each start, backed up and put back with the rest. DataPiler
+  and the reader can no longer get out of step.
+- The repository never holds the package. DataPiler's `tools/release.sh` puts it in when an update is made.
+- An update that DataPiler's workflow would make on GitHub has no reader to take yet, so the workflow stops. Whether a public release
+  holds the reader, and how it gets it, is DataPiler's DP46 (open): DP39 keeps the library out of EldenNet's package for players.
+
+A change of the reader now always goes out as a DataPiler update, with a new version of DataPiler. The devkit's own commands
+(`devkit check`, `map`, `text`) stay a package of their own, for EldenNet alone.

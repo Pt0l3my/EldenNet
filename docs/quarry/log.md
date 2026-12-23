@@ -794,3 +794,242 @@ Engine's K466
   fills the gaps.
 - **A sample with a height no longer means that ground was read there.** So whose ground it is goes beside the heights, and
   what asks whether a character stands on the ground goes by that.
+
+### y1.47 The dashboard's first devkit page runs whole on an invented game; Wine takes a job's limits without keeping to them
+
+`2026-12-23` · FACT (under Wine, on invented games), LIKELY (the lowered rights and the job's limits, until a run on the
+owner's PC) · `#devkit` `#launcher` · refs: S7.12.k; 0013§13, 0014§7; O75, O76, O78, O79; Engine's K437, K440, K487
+
+- **Tools › Devkit reads the game in a process of its own,** started, asked and ended by `eldennet.dll`'s main thread on its
+  ordinary wakes. On an invented game the archives are open 0.1 s after the start and the self-test is done 0.1 s later. Each
+  is one wake of that thread: the reader itself is faster than its caller looks.
+- **Anonymous pipes can be used without a thread or a wait.** The writing end takes `PIPE_NOWAIT`, under Wine too, so a
+  question that has no room is refused at once, and `PeekNamedPipe` tells whether an answer lies there. A look takes 4 MiB
+  at most, so a flood holds nobody up.
+- **Wine takes a job's limits and doesn't keep to them:** a process in a job that allows one process and 1 GiB started
+  another and was given 1.5 GiB, and the job tells its limits as zero. That whoever holds the job takes the process with
+  it was seen. So those two limits are asked for, and refuse the start when they can't be set, but only a run on Windows shows
+  them hold; the test says so in its output instead of passing over it.
+- **Wine also gives every process variables of its own,** whatever environment it was started with. The test leaves out those
+  names alone, under Wine alone, and looks for a planted secret everywhere.
+- **The agreement is a switch of the page, kept in memory.** Nothing of the game is touched before it, it is asked for
+  again at each start of the dashboard, and taking it back ends the reader at once. A file that remembered it would have
+  been one more thing to explain.
+- **A DLL that nobody of ours can load here can be stood in for:** the page's test runs `eldennet.dll` over a `graceui.dll` of
+  the tests' own, which plays a browser tab from a script. It covers all but GraceUI itself.
+
+### y1.48 The first viewer: one text at a time, by its table and its number
+
+`2026-12-23` · DECIDED (within O75 and O78), FACT (on invented games) · `#devkit` `#launcher` · refs: S7.12.k; 0013§13.4,
+0013§13.7; O75, O78, O79; Engine's K440
+
+- **Tools › Game texts has no search and no list of texts,** though either would be handy: both would hand over many texts
+  at once, and O75 allows no bulk export. The tables are listed by number with their counts, a table opens at its first
+  text, and Previous and Next step to the nearest number that has one.
+- **A table's first text needs no question of its own:** asked for the lowest number there can be, the reader answers "no such
+  number" and names the nearest one after it with a text.
+- **Of several texts asked for in a row, the last is looked up and the others are dropped.** Only the last one would be
+  shown, and the reader takes 16 questions at most.
+- **When one of the two files can't be read, the page shows the other's tables** and says what is wrong with the first.
+- **The log can't tell which text was read:** the page's commands are logged by their names alone, and the reader's
+  question as "text", its time and "ok".
+- **O78's line on the viewers stands on both pages and in the devkit's README, not in the commands' disclosure:** the commands
+  show nothing of the game. Proposal 0002 §2.4 doesn't have the line yet.
+
+### y1.49 The second viewer: the game's own maps on GraceUI's map block
+
+`2026-12-23` · DECIDED (within O75 and O78), FACT (on invented games), LIKELY (GraceUI's side, from Grace's answer) ·
+`#devkit` `#launcher` `#graceui` · refs: S7.12.k; 0013§13.2, 0013§13.7; O75, O78, O231; Engine's K440
+
+- **A map's revision is what makes the tiles go.** GraceUI keeps a map's tiles in memory until the map's revision topic
+  has a new number. So one is published when the maps are there, and one more when the reader ends, the agreement is taken
+  back or Developer views go off. The reader ends five seconds after the last page closed, when nobody watches the topic
+  any more: it is published all the same. *A lead: that GraceUI takes such a frame as it takes a watched topic's. Asked
+  of Grace.*
+- **Each opening of the game has a number of its own.** Without it, "Open my game again" could end one reader and start
+  the next between two looks of the page's, and the old tiles would stay beside the new.
+- **A tile nobody can draw is answered with none, never left to GraceUI's ten seconds:** GraceUI has eight requests in
+  hand at most, so eight forgotten ones would stop the map for that long.
+- **The tabs are named in our words,** since a tab's name is in the page data, which ships: the game's own names for its
+  maps are its text.
+- **The log counts the tiles** instead of naming each: a whole map is some thousands of them, and where the player looked
+  is nobody's business.
+- Not seen yet: the map on GraceUI itself. The tests play GraceUI's part from its header (each tile compared byte for
+  byte); the graceui cases and the page lint are Engine's to run.
+- **Later (2026-12-23):** the lead holds, by Grace's word (GraceUI 0.2.156): a frame with a new revision empties the map's
+  tiles whether or not anybody watches, while the space is registered and the server runs. GraceUI compares the frame's
+  own `rev`, not the number in its body; the page raises both.
+
+### y1.50 The bar names' check: 81 of 108 numbers have their person
+
+`2026-12-23` · FACT (game 2.7.2.0, the owner's own copy) · `#datapiler` `#roster` · refs: WHY§1647, y1.14, y1.23; O59;
+DataPiler DP38; en-0060, en-0061; Engine's K482
+
+- **83 yes and 90 no to 173 questions,** and no number without a name. The answers are in
+  `docs/research/eldenring/leads/bar-name-check.json`, in the order of `bar-names.json`; the last two are Lore's extra ones.
+- **81 of the 108 numbers hold the words of somebody on the list.** Two said yes twice: 902120001 is the same person's later
+  form, and 904290520 holds both a person's name and the kind of knight they are.
+- **Where two shared a model, the numbers part them** without a clash: 902130000 is Margit and 902130002 and 902130003 are
+  Morgott; 904720001 is Godfrey's later name; 902110000 has the Beast Clergyman and 902110001 Maliketh.
+- **Four subjects have no number among those asked about:** `foe:silver_double`, `foe:root_champions`, `tricia` and `hugues`.
+  Gurranq is on neither of Maliketh's two.
+- **None of these numbers is on an NpcParam row.** They are names of bars alone, so a row can't lead to them.
+- 27 numbers hold none of the words asked. That says no more than that: a no may be a plural, a compound or another person.
+
+### y1.51 The game's areas of the sites of grace: 54, and each has the number of a place name
+
+`2026-12-23` · FACT (game 2.7.2.0), SPECULATION (that they are the regions a player would name) · `#datapiler` `#map` · refs:
+O48; S7.12.c; DataPiler DP21, DP42, S116; en-0063, en-0064; Engine's K484
+
+- **A grace's area number is a row of a table of its own,** as was only guessed before: 55 rows, each with the number of a
+  place name and the tab of the travel list it stands under, 19 of them. One row has no grace.
+- **419 of the 422 graces have an area.** They stand on 260 maps, and on 13 of these graces of two or three areas stand
+  side by side. So a map's number doesn't always tell the area: there the nearest grace has to.
+- **54 areas are about as many as the game's own regions and big dungeons,** finer than the tabs. The small caves have none
+  of their own: their graces carry the area of the land over them.
+- What is committed is counted: `docs/research/eldenring/leads/grace-areas.json` has each area, its graces and its maps. The
+  rows stay out, and a name's number goes no further than a job that asks about it.
+- To say which area is which, the names check could ask about place names within its old bounds. That is the owner's to
+  allow (DP42).
+- **Later (2026-12-23, y1.53):** "the number of a place name" said too much, in the heading and in the first point. The row
+  holds a text's number, and which table of texts it belongs to has not been read. The owner has allowed the question.
+
+### y1.52 The relief of both open worlds is whole on the owner's own copy
+
+`2026-12-23` · FACT (what the pictures show) · `#devkit` `#map` `#graceui` `#datapiler` · refs: y1.46; 0013§14; en-0062;
+Engine's K466
+
+- **What y1.46 called LIKELY holds on the real files:** the gaps are filled without a hole, pit or line, the sea has no
+  straight end, and the ten marks at the tiles' middles are gone.
+- **A straight edge is left where the game's own ground has one:** the mountains of the north and the north-east are cut along
+  tiles' edges, and nobody can go there. A slope like the sea's would be the same work again if it shows on GraceUI's relief.
+
+### y1.53 The areas' names are asked about as 55 numbers, wherever they stand
+
+`2026-12-23` · DECIDED (the owner, DP42: "Allow place names"), LIKELY (that they are among the menus' texts) ·
+`#datapiler` `#map` · refs: y1.51; DP38, DP42, S117 (DataPiler 0.2.58); en-0065, en-0066; Engine's K496
+
+- **A row of the areas' table gives a text's number and not its table.** The game has two that could hold them: the menus'
+  own texts, and the names of places. The first is likelier. DataPiler looks in both, and its log says which tables hold
+  the numbers, by number and count, so one run settles it.
+- **The menus' table holds every word of the menus,** so it is not opened to the names check as a whole. What a job can
+  ask about are the areas' 55 numbers and no other.
+- Two jobs are with the owner: en-0065 (36 questions of Lore's on 26 bar names still open) and en-0066 (42 questions on
+  36 areas, in Engine's words).
+
+### y1.54 The great fights are read out of the event scripts, as numbers alone
+
+`2026-12-23` · DECIDED (the owner, DP43: "Allow event scripts"), METHOD · `#devkit` `#datapiler` · refs: 0013§15; ER08§4.1;
+DP43, S118 (DataPiler 0.2.59); en-0067; Engine's K496, K499
+
+- **A bar and its fall are two events' work.** One event shows the bar and another settles the death, often one that every map
+  shares. They are tied by the map and the character's number, so the reader hands over a row for each.
+- **A step's numbers are only right once the event is started.** Most of these events are started with numbers of their own, so
+  each is gone through as it is started. Read as it stands, the script would mostly say 0.
+- **Which step sets a flag is the weakest lead,** so the reader doesn't rely on it: it hands over every act that looks like
+  one, with its kind, and a kind has to set a flag with the fallen character's own number at least once.
+- **The numbers bear themselves out.** At least half of the bars' name numbers have to be the game's names, or nothing is
+  handed on; how many of the characters stand on that map, and how many fall in the same script, goes into the log.
+
+### y1.55 The areas are the regions a player knows by name, and all but five of the bars' numbers have a name
+
+`2026-12-23` · FACT (game 2.7.2.0, the owner's own copy), LIKELY where it says so · `#datapiler` `#map` `#roster` · refs: y1.50,
+y1.51, y1.53, y1.54; S7.12.c, O59; DataPiler DP38, DP42; en-0065, en-0066; Engine's K484, K496
+
+- **The areas' names are among the menus' own texts,** as y1.53 took for likelier: 37 of the 55 numbers in the base game's
+  table and the other 18 in the expansion's. So the areas are what a player reads on the map's list of graces.
+- **33 of the base game's 36 areas hold a word of Engine's.** That settles which is which where two lie on the same maps: area
+  12020 is Nokron and 12070 the Siofra River, though both have graces on `m12_02` and `m12_07`.
+- **Three hold none, and one is the other way round.** 12011 isn't Ainsel and 12012 isn't Rot, so LIKELY the two are swapped:
+  12011 has two graces, 12012 five, one of them on `m12_04`. 15001 holds "haligtree" and not "elphael", so LIKELY 15000 is
+  Elphael, whose own name has both words. 19000 has one grace, on `m19_00`, and isn't called after the throne.
+- **22 of the 26 bar names asked about hold Lore's words.** With y1.50's 81 that is 103 of 108. The 36 questions had 22 yes and
+  14 no, and no number was without a name.
+- **903460310 is the crusader, 903460300 and 903460501 the warrior;** 904770600 and 904770601 are the kindred and not the
+  gargoyles; 900000521 is Vyke.
+- **Five are left.** 903664300 to 903664302 are the names for the model 3664, which stands for a boss in `m30_00`, `m30_05`
+  and `m30_15`: SPECULATION, the shade of the catacombs. 900000601 is any human's; en-0067 will say on which map it shows.
+  160700 wasn't asked about again.
+- `foe:silver_double`, `foe:root_champions`, `tricia` and `hugues` are still without a number.
+
+### y1.56 The event scripts give every great fight its bar and its flags, and bear out all the boss flags we had
+
+`2026-12-23` · FACT (what the scripts of game 2.7.2.0 say, on the owner's own copy), LIKELY (that play does the same) ·
+`#devkit` `#datapiler` `#roster` · refs: y1.50, y1.54, y1.55; 0013§15.5; ER05§7, ER07§3; O59, S14.3.f; DP43; en-0067; Engine's
+K504
+
+- **The scripts were understood:** 586 read, none refused, nothing out of turn. 242 of the 243 name numbers on the bars are the
+  game's names, and 246 of the 260 characters stand on the map whose script shows their bar.
+- **The 21 boss flags of ER05 §7 and ER07 §3 are all there,** each set by the fall of its own foe, and so are the catalogue's
+  twelve. They were leads from lists on the web. The fall of Radahn also sets 9412, `story.festival_aftermath`.
+- **A fall mostly sets its character's own number first, then a flag of the 9100s to 9200s and a third 52,000 above that one.**
+  A foe of the open field often sets its own number alone. The ten foes in the open field's gaols set 9295 too, one flag for
+  them all, so 9295 says nothing of who fell.
+- **Morgott's fall sets Margit's flags as well** (10000850, 9100, 61100). So 9100 says that Margit is beaten or that Morgott is;
+  only 9100 without 9104 says it of Margit.
+- **Fifteen characters set another number than their own.** Four are EldenNet's: Radahn 1252380800, the fire giant 1252520800
+  and Borealis 1254560800, each 200,000,000 above, and the mariner 1038520340, whose fall sets 1038520800.
+- **Four of the five great foes without a bar have one now, by their place:** the warrior of light 904720002 (`m11_00`; the name
+  check had said Godfrey), Gideon 132400 (`m11_05`), the silver double 903320000 (`m12_02`), the champions among the roots
+  136100, 132500, 132900, 137100 and 137000 (`m12_03`), of whom 132900 is Lionel by name. The fifth, the shadow under the
+  earth, LIKELY has no bar at all: none on `m12_01` is left over for it.
+- **Three profiles too, LIKELY:** tricia 903700300, beside the misbegotten warrior in `m30_12`; hugues 903704520, in the gaol of
+  `m60_49_39`; vyke 130401, in the gaol of `m60_53_56`. 900000521, which holds Vyke's name, is on no bar, nor is 900000601.
+- What is committed is the 71 fights EldenNet uses (`docs/research/eldenring/leads/great-fights.json`). The other fights of the
+  share file stay out, as DP43 says.
+- **Later (2026-12-23):** en-0069 asks about the bars that only their place tells, the two of the catacombs' shades and y1.55's
+  four areas: 23 questions, with Lore's words. The expansion's areas aren't asked about now, since no region of EldenNet's is
+  there yet (Engine's K509).
+  (en-0068, the same questions, stopped before it read anything: the guard refused the name of a table in the job, whose
+  letters stand in one of the game's names. A job's own names are now held against those that have passed on the owner's PC.)
+
+### y1.57 The last open names: every bar and every area of the base game is told by its own name
+
+`2026-12-23` · FACT (the names of game 2.7.2.0, on the owner's own copy) · `#devkit` `#datapiler` `#roster` · refs: y1.55, y1.56;
+O59, S14.3.f, S7.12.c; DP38, DP42; en-0069; Lore's words
+
+- **All 23 questions of en-0069 are answered yes.** What y1.56 told by its place is told by its name now: Gideon 132400, the
+  silver double 903320000, Tricia 903700300, Hugues 903704520, Vyke 130401. 136100, 137100 and 137000 each hold "champion" and
+  "fia", and 132500 "rogier" and "sorcerer", so all five bars of `m12_03` belong to the champions among the roots.
+- **903664300 and 903664301 are the catacombs' shades,** on `m30_00`, and on `m30_05` and `m30_15`. No entry of foes.toml is one
+  of them.
+- **105 of the 108 bar names of `bar-names.json` are matched.** The three that are left (160700, 900000601, 903664302) are on
+  no bar in any script, so nobody will see them.
+- **The four areas:** 12011 is called after the rot and 12012 after Ainsel, the other way round than K484's list had them; 15000
+  is Elphael, and 15001 the Haligtree without it; 19000 is called after a platform. With that every one of the base game's 36
+  areas is matched.
+
+### y1.58 Where the scripts set EldenNet's flags: the quests' steps stand only for a time, and 130 isn't the castle's
+
+`2026-12-23` · FACT (what the scripts of game 2.7.2.0 say, on the owner's own copy), LIKELY (that play does the same) ·
+`#devkit` `#datapiler` `#quests` · refs: y1.56, y1.57; 0013§15.6, 15.7; ER07§2.1, 2.2, 4.3 to 4.7; O209; DP44; en-0070
+
+- **179 flags were asked about and 172 are set by a script.** The seven that none sets are 104 (`story.hub_open`), 134, 136, 137,
+  138 and 140 (`reached.` the manor, the capital, its sewers, the hidden tree, the crumbling city) and 3186 (`varre.stormveil`).
+  The game's own program or a talk script may set them, so this is a reason to look closer and no proof.
+- **130 (`reached.stormveil`) is set on `m60_54_53`,** by the event 1054532500. The graces on that map belong to area 65001, which
+  is called after the flame, by the fire giant. So 130 isn't the castle's first visit, LIKELY. SPECULATION: it is the crumbling
+  city's, `m13_00`, which is reached from there. 132 (`reached.raya_lucaria`) is set by the shared script's event 130, which says
+  nothing of a place. With the five that no script sets, nothing here bears out ER07 §2.2's list of the places.
+- **Every step of a character's own road is taken back.** All 27 of the catalogue's `state` flags with a number are taken back as
+  part of a range, by the same event of their block that sets them (3119, 3199, 3619, 3679, 3699, 3959, 4719). LIKELY only one of
+  a block stands at a time. So such a flag says where the character is now, and never that a step was once passed.
+- **The festival:** 9410 and 9413 are set by the shared event 3040 and never taken back. 9411 is set by the same event and by
+  1051363700 on `m60_51_36`, and 3040 takes it back, so it is right only while it stands. 9412 is set by Radahn's fall alone.
+- **For good, each by one event:** 310 (910), 118 (900), 110 (901), 108 (35002500 on `m35_00`), and 181 to 187 (730).
+- **Of the great foes' flags** only 9021 and 9295 are ever taken back. 9021 is set by 32 events and says nothing of who fell; 9295
+  is the gaols' (y1.56). Eleven more are set in several places: Margit's three also by Morgott's fall, and 71301 and seven foes'
+  flags of falls, each on its own map or that map's second one.
+
+### y1.59 The reader comes inside DataPiler's update
+
+`2026-12-23` · DECIDED (the owner's request) · `#devkit` `#datapiler` `#process` · refs: 0013§15.8; DP39, DP41, DP45, DP46
+
+- **One zip from now on.** The owner: "can we make the datapiler updated have the devkit packs merged instead of being separate? if
+  the devkit needs updating it will just do it along the datapiler update. From now on that is." DataPiler 0.2.62 holds the reader
+  devkit.15 (interface 10; it reads as devkit.14 does) in a folder of its own, and the second drop box is gone.
+- **Why in DataPiler's folder and not in the folder set in Settings:** an update that wrote to both couldn't be taken back as one,
+  and the update helper of 0.2.61, which installs 0.2.62, writes only inside DataPiler's folder.
+- **A reader that is gone is told as gone.** DataPiler doesn't look for an older one in the folder of Settings, because an old
+  reader's refusal would hide that a protection program took the new one.
+- **Open:** how a release made on GitHub gets the reader, and whether it should hold it at all (DP46).
