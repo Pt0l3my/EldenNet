@@ -9,6 +9,8 @@
 #include <utility>
 #include <variant>
 
+#include "en/augur/audience.hpp"  // audience_size
+
 namespace en::core {
 
 namespace {
@@ -64,12 +66,6 @@ bool fights(const augur::Event& ev, const std::set<std::uint64_t>& dead) {
 }
 
 }  // namespace
-
-bool saw_it(const augur::Event& ev, augur::PersonaId p) noexcept {
-  return std::any_of(ev.audience.begin(), ev.audience.end(), [&](const augur::AudienceEntry& a) {
-    return a.persona == p && a.how != augur::How::Overheard;
-  });
-}
 
 std::string seen_line(const augur::Event& ev, const ActorNamer& name, std::size_t kills) {
   const auto named = [&](const augur::ActorRef& a) { return name ? name(a) : std::string(); };
@@ -142,7 +138,7 @@ std::string aged_line(std::string_view line) {
 }
 
 void Deeds::add(Deed d) {
-  if (d.line.empty() || d.ev.audience.empty()) return;
+  if (d.line.empty() || augur::audience_size(d.ev) == 0) return;
   deeds_.push_back(std::move(d));
   while (deeds_.size() > kDeedsMax) deeds_.pop_front();
 }
@@ -159,7 +155,7 @@ std::vector<JustNow> seen_lately(augur::PersonaId p, Mono now, const augur::KSto
   };
   std::vector<Seen> events;
   const auto take = [&](const augur::Event& ev, Mono at) {
-    const bool there = sees ? saw_it(ev, p) : augur::visible_to(ev, p);  // one who cannot see goes by ear anyway
+    const bool there = sees ? augur::seen_by(ev, p) : augur::visible_to(ev, p);  // one who cannot see goes by ear anyway
     if (ev.confidence + 1e-6f >= kJustNowConfidence && there && !about(ev, p)) events.push_back(Seen{&ev, at});
   };
   for (const augur::KEntry& e : live.entries()) {

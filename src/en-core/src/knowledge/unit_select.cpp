@@ -4,6 +4,7 @@
 #include "en/core/knowledge.hpp"
 
 #include <algorithm>
+#include <array>
 #include <map>
 #include <set>
 
@@ -76,6 +77,22 @@ struct Spoken {
            });
   }
 };
+
+// The words of a question that say what it asks: those of four letters and more, without the ones any question has.
+std::vector<std::string> asking_words(std::span<const std::string> words) {
+  static constexpr std::array<std::string_view, 61> kAny = {
+      "what", "when", "where", "which", "whom", "whose", "that", "this", "these", "those", "there", "here", "them",
+      "they", "their", "your", "yours", "with", "from", "about", "have", "does", "been", "were", "will", "would",
+      "could", "should", "know", "tell", "think", "hear", "heard", "said", "just", "than", "then", "some", "more",
+      "most", "much", "many", "such", "very", "like", "want", "ever", "even", "also", "only", "still", "into",
+      "over", "please", "anything", "something", "anyone", "someone", "really", "going", "mean"};
+  std::vector<std::string> out;
+  for (const std::string& w : words) {
+    if (w.size() < 4 || std::find(kAny.begin(), kAny.end(), w) != kAny.end()) continue;
+    if (std::none_of(out.begin(), out.end(), [&](const std::string& have) { return same_word(have, w); })) out.push_back(w);
+  }
+  return out;
+}
 
 std::size_t words_in(std::string_view text) {
   std::size_t n = 0;
@@ -500,6 +517,19 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     KnowledgeLine line;
     bool own = false;  // the NPC's own text: before the library's and the land's at an equal score
     int priority = 0;
+    int asked = 0;     // how many of the question's own words the line or its topics hold
+  };
+  const std::vector<std::string> asking = asking_words(newest.words);
+  const auto asked = [&](std::string_view text, std::span<const std::string> topics) {
+    if (asking.empty()) return 0;
+    std::vector<std::string> words = topic_words(text);
+    for (const std::string& t : topics) {
+      const Term& term = term_of(t);
+      words.insert(words.end(), term.words.begin(), term.words.end());
+    }
+    return static_cast<int>(std::count_if(asking.begin(), asking.end(), [&](const std::string& w) {
+      return std::any_of(words.begin(), words.end(), [&](const std::string& have) { return same_word(have, w); });
+    }));
   };
   std::vector<Candidate> topic;
   for (const Scored& s : scored) {
@@ -509,7 +539,8 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     const int sum = s.talk + beyond + (shown(u.id) ? kPickShown : 0);
     // The NPC's own text, and a library text told from inside, go before the library's and the land's.
     topic.push_back(
-        Candidate{KnowledgeLine{u.id, *u.certainty, u.text, true, false, u.version, sum}, !u.library || u.inside, u.priority});
+        Candidate{KnowledgeLine{u.id, *u.certainty, u.text, true, false, u.version, sum}, !u.library || u.inside, u.priority,
+                  asked(u.text, u.topics)});
   }
   // The world topic offers (MEM §12.6): known items block 5b does not show, each with its own line; by the talk alone.
   if (!talk.offered.empty()) {
@@ -520,13 +551,17 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
       if (s <= 0) continue;
       keep(affair_of(l.known.item));
       const int sum = s + (shown(l.known.item) ? kPickShown : 0);
-      topic.push_back(Candidate{KnowledgeLine{l.known.item, l.known.certainty, l.line, true, true, -1, sum}, false, l.rank});
+      topic.push_back(Candidate{KnowledgeLine{l.known.item, l.known.certainty, l.line, true, true, -1, sum}, false, l.rank,
+                                asked(l.line, topics_of(l.known.item))});
     }
   }
+  // At an equal score, the line that holds more of the question's own words: a name brings every line that leads to it
+  // alike, and "What was stolen on that night?" asks for the one on the theft.
   std::stable_sort(topic.begin(), topic.end(), [](const Candidate& a, const Candidate& b) {
     if (a.line.score != b.line.score) return a.line.score > b.line.score;
     if (a.own != b.own) return a.own;
     if (a.priority != b.priority) return a.priority > b.priority;
+    if (a.asked != b.asked) return a.asked > b.asked;
     return a.line.id < b.line.id;
   });
   // The setting `knowledge.lines` holds the whole turn, the standing lines within it (proposal 0010 §2.2 point 3); a

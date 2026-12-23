@@ -427,8 +427,8 @@ TEST_CASE("x1: C9's set: six test questions for each of forty characters, one jo
     CHECK(i.arm == "positive");
     CHECK(i.repeat == 3);
     ++per_persona[i.persona];
-    // Each persona's one or two topics ride with every item for the scoring, and none is in what a server is sent.
-    REQUIRE((i.topics.size() == 1 || i.topics.size() == 2));
+    // Each persona's one to three topics ride with every item for the scoring, and none is in what a server is sent.
+    REQUIRE((i.topics.size() >= 1 && i.topics.size() <= 3));
     const std::string sent = i.messages.dump();
     for (const std::string& topic : i.topics) CHECK(sent.find(topic) == std::string::npos);
     // The beast is asked only at C9's own states, his `fed` set (his first stage refuses talk).

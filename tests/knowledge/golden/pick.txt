@@ -13,8 +13,8 @@ always  fact    trade
 =3      rumour  lore.places.limgrave.roads#dragon
 =3      fact    lore.places.limgrave.roads#lie
 =3      fact    lore.places.limgrave.roads#soldiers
-=2      rumour  lore.figures.golden_lineage.godrick#blood
-=2      rumour  lore.figures.golden_lineage.godrick#grafting
+=2      fact    lore.places.stormhill.hill
+=2      rumour  lore.places.stormveil.within
 
 == kale_asked_of_this_place: kale at fresh
 always  fact    trade
@@ -41,9 +41,9 @@ always  fact    trade
 == boggart_asked_of_the_academy_and_these_parts: boggart at lake_no_rune
 =7      fact    lore.places.liurnia.lake_country#academy
 =6      fact    lore.places.liurnia.shallows
+=6      fact    lore.places.liurnia.shallows#gate_town
 =6      fact    lore.places.liurnia.shallows#boilprawn
 =6      fact    lore.places.liurnia.shallows#descent
-=6      fact    lore.places.liurnia.shallows#gate_town
 =6      fact    lore.places.liurnia.shallows#irith
 =6      fact    lore.places.liurnia.shallows#lobsters
 =6      fact    lore.places.liurnia.shallows#rose
@@ -53,11 +53,11 @@ always  fact    trade
 == kale_asked_of_his_people: kale at fresh
 always  fact    trade
 =5      fact    lore.places.limgrave.church#fire
-=4      fact    lore.peoples.merchants.road_traders
 =4      fact    lore.peoples.merchants.road_traders#buried
 =4      fact    lore.peoples.merchants.road_traders#people
 =4      fact    lore.peoples.merchants.road_traders#routes
 =4      fact    lore.peoples.merchants.road_traders#welcome
+=4      fact    lore.peoples.merchants.road_traders
 =3      fact    lore.places.limgrave.church
 =3      fact    lore.places.limgrave.church#anvil
 =3      fact    lore.places.limgrave.roads
@@ -120,9 +120,9 @@ always  fact    trade
 
 == rogier_asked_of_the_smith: rogier at after_godrick
 =7      fact    lore.places.roundtable.hold#folk
-=6      fact    lore.figures.the_hold.hewg
 =6      fact    lore.figures.the_hold.hewg#chain
 =6      fact    lore.things.crafts.smithing
+=6      fact    lore.figures.the_hold.hewg
 =6      fact    lore.things.crafts.smithing#making
 =6      fact    lore.things.crafts.smithing#miners
 =5      fact    lore.places.roundtable.hold
@@ -167,10 +167,10 @@ always  fact    trade
 =3      rumour  lore.places.limgrave.roads#dragon
 =3      fact    lore.places.limgrave.roads#lie
 =3      fact    lore.places.limgrave.roads#soldiers
-=2      fact    lore.beasts.vermin.vermin
 =2      fact    lore.beasts.vermin.vermin#bats
 =2      fact    lore.customs.roads.night_roads
 =2      fact    lore.customs.roads.night_roads#cellars
+=2      fact    lore.beasts.vermin.vermin
 
 == kale_asked_of_the_boatman_by_his_name: kale at fresh
 always  fact    trade
@@ -204,13 +204,13 @@ always  fact    trade
 =3      fact    lore.places.liurnia.church_of_vows
 
 == gideon_asked_of_the_second_lift: gideon_ofnir at after_morgott
-=4      rumour  lore.places.liurnia.lift
 =4      rumour  lore.places.mountaintops.snows#way
+=4      rumour  lore.places.liurnia.lift
+=2      rumour  lore.places.mountaintops.snows#zamor
+=2      rumour  lore.places.liurnia.frenzy_tower
+=2      rumour  lore.places.liurnia.highways#bellum
+=2      rumour  lore.places.altus.plateau#ways
 =2      rumour  lore.peoples.giants.trolls
 =2      rumour  lore.peoples.giants.trolls#bound
 =2      rumour  lore.peoples.giants.trolls#god
 =2      rumour  lore.peoples.giants.trolls#lord
-=2      rumour  lore.peoples.giants.trolls#side
-=2      rumour  lore.peoples.giants.trolls#snow_knights
-=2      rumour  lore.peoples.giants.trolls#wild
-=2      rumour  lore.places.altus.plateau

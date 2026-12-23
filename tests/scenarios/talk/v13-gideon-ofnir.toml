@@ -90,8 +90,8 @@ do = "expect"
 state = "open"
 npc_lines = 3
 failures = 0
-prompt_has = ["Godfrey was Marika's first husband"]
-prompt_lacks = ["Radagon"]
+# Both her husbands, since the land's past waits for nothing (O235). Who else the second is, no line tells.
+prompt_has = ["Godfrey was Marika's first husband", "to be Marika's second husband"]
 
 [[step]]
 do = "esc"

@@ -630,7 +630,7 @@ void OwnLines::remarks(const OwnIn& in, const BarkWorld& w, const BarkContext& c
     std::vector<const BarkActor*> saw;
     for (const BarkActor& a : w.actors) {
       if (!a.is_persona() || !a.present || a.dead ||
-          !saw_it(deed->ev, augur::PersonaId{static_cast<std::uint32_t>(a.persona)})) {
+          !augur::seen_by(deed->ev, augur::PersonaId{static_cast<std::uint32_t>(a.persona)})) {
         continue;
       }
       const bool lately = a.engaged_last != 0 && w.now.mono - a.engaged_last <= kEngagedRecentMs;

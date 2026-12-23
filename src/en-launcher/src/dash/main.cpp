@@ -8,7 +8,9 @@
 #include <shellapi.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
+#include <thread>
 
 #include "en/launcher/dash.hpp"
 #include "en/launcher/exe.hpp"
@@ -73,8 +75,14 @@ void open_browser(const Dash& d, std::uint32_t port) {
   const std::wstring address = widen(dash_address(port));
   const auto r = reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"open", address.c_str(), nullptr, nullptr, SW_SHOWNORMAL));
   say("browser opened=%d port=%u code=%lld", r > 32 ? 1 : 0, port, static_cast<long long>(r > 32 ? 0 : r));
-  // Without a browser to open, the player reads the address.
-  if (r <= 32) tell("The dashboard is open", "Your browser didn't open. Type this address into it: " + dash_address(port));
+  // Without a browser to open, the player reads the address. On a thread of its own: while the box stands, the program
+  // must still see the game start and the launcher ask for its end. One box at a time.
+  static std::atomic<bool> standing{false};
+  if (r > 32 || standing.exchange(true)) return;
+  std::thread([text = "Your browser didn't open. Type this address into it: " + dash_address(port)] {
+    en::proto::ffi_guard(en::proto::Component::Launcher, [&] { tell("The dashboard is open", text); });
+    standing.store(false);
+  }).detach();
 }
 
 // While a dialog stands, nobody looks at the launcher's word: the process then ends by itself, for the game to start.

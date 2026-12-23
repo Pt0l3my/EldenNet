@@ -62,9 +62,6 @@ class Deeds {
   std::deque<Deed> deeds_;
 };
 
-// Persona p saw it: in its audience, and not by ear alone.
-[[nodiscard]] bool saw_it(const augur::Event& ev, augur::PersonaId p) noexcept;
-
 // What persona p has seen that is still live, newest first: one line a key, all the Tarnished's kills in one line, and
 // nothing of a character's fight once its fall is told. `sees` false: at most one line, of what is heard.
 [[nodiscard]] std::vector<JustNow> seen_lately(augur::PersonaId p, Mono now, const augur::KStore& live,

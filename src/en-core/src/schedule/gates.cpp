@@ -344,7 +344,7 @@ std::optional<proto::ChrHandle> pick_speaker(const Trigger& t, const augur::Even
     case SpeakerRule::NearestWitness: {
       if (!w.player_pos) return std::nullopt;
       for (const BarkActor& a : w.actors) {
-        if (a.is_persona() && ok(a) && saw_it(ev, augur::PersonaId{static_cast<std::uint32_t>(a.persona)})) {
+        if (a.is_persona() && ok(a) && augur::seen_by(ev, augur::PersonaId{static_cast<std::uint32_t>(a.persona)})) {
           cands.push_back(&a);
         }
       }
