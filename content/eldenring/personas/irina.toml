@@ -25,9 +25,9 @@ deflections = [
   "Please, that is not something I can talk about.",
   "I would sooner not say, if you don't mind.",
 ]
-subjects = ["her father, and his post",
-            "the castle she fled",
-            "her letter to her father",
+subjects = ["a father left at his post",
+            "the castle, and the flight from it",
+            "a letter home to the castle",
             "the dangers of the road"]
 stirs = ["talk of the castle",
          "word of her father",
