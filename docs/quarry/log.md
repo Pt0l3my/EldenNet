@@ -916,3 +916,17 @@ Engine's K466
   ask about are the areas' 55 numbers and no other.
 - Two jobs are with the owner: en-0065 (36 questions of Lore's on 26 bar names still open) and en-0066 (42 questions on
   36 areas, in Engine's words).
+
+### y1.54 The great fights are read out of the event scripts, as numbers alone
+
+`2026-12-23` · DECIDED (the owner, DP43: "Allow event scripts"), METHOD · `#devkit` `#datapiler` · refs: 0013§15; ER08§4.1;
+DP43, S118 (DataPiler 0.2.59); en-0067; Engine's K496, K499
+
+- **A bar and its fall are two events' work.** One event shows the bar and another settles the death, often one that every map
+  shares. They are tied by the map and the character's number, so the reader hands over a row for each.
+- **A step's numbers are only right once the event is started.** Most of these events are started with numbers of their own, so
+  each is gone through as it is started. Read as it stands, the script would mostly say 0.
+- **Which step sets a flag is the weakest lead,** so the reader doesn't rely on it: it hands over every act that looks like
+  one, with its kind, and a kind has to set a flag with the fallen character's own number at least once.
+- **The numbers bear themselves out.** At least half of the bars' name numbers have to be the game's names, or nothing is
+  handed on; how many of the characters stand on that map, and how many fall in the same script, goes into the log.

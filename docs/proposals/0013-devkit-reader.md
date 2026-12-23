@@ -3,7 +3,8 @@
 **Status: accepted by Engine with the changes now in it, 2026-12-22 (roadmap S7.11.c and d; O73 to O75, O79, O102).
 The key check and the match are built, and both passed whole on the owner's PC the same day (§9.1, §9.2); the first
 version (§12) ran there too, and the second run confirmed the rest of it (§12.3). §13 is agreed by Engine (K440), and the
-reader's side of it is built. §14 is built (Engine's go-ahead: K452) and waits for its run on the owner's PC.**
+reader's side of it is built. §14 is built (Engine's go-ahead: K452) and ran on the owner's PC (§14.7). §15 is built and
+waits for its run there.**
 A bare §n is a section of this proposal. Proposal 0002 §2 holds what is decided about the devkit; this one settles how
 its reader is built. Every layout named here is a lead until the owner's own files confirm it (O48): those of §3 to §8
 and of §12 are confirmed.
@@ -737,3 +738,55 @@ all three (§14.7).
 These are edges of the world's own tiles of 256 m, which are centred on their numbers: 27.5 and 64.5 times 256. So a tile
 of the sheet's level 0 is one tile of the world, column c and row r counted from the north-west being the world's 28 + c
 by 64 − r. The library says where a sheet lies along with its heights, so that no caller keeps the numbers.
+
+## 15. The great fights in the event scripts
+
+*Built 2026-12-23, after the owner allowed it (DataPiler DP43, "Allow event scripts"; Engine's K496). It hasn't read the
+owner's files yet: what is said here of the game's steps is a lead (ER08 §4.1, and other projects' notes) until it has.*
+
+### 15.1 What it takes, and what it leaves
+
+From a script it takes numbers of two kinds, and hands over nothing else that a script does:
+
+| Row | Its numbers |
+|---|---|
+| A bar | the event that shows it, the character it is shown for, the number of the name on it |
+| A fall | the event that settles the character's death, the character, and each flag that this event sets, with whether that comes after the settling step |
+
+A bar and the fall that belongs to it mostly stand in two events, so they are tied by the map and the character's number.
+
+### 15.2 The form
+
+`script.hpp` reads the file (`EVD`, the form with places of 64 bits). It is events, each with its steps, a step being a
+bank, a kind and its numbers as bytes. An event that others start has a list of what is put where: so many bytes of the
+numbers it is handed, over so many of a step's own. A file of another form is refused, and the header's sixteen numbers
+are handed over, so that a run shows how it differs. `amiss` counts the places where one thing doesn't begin where the
+last one ended, as `placement` does it: 0 bears the form out.
+
+Every place and count is held against the file. No two events may share a step, and what a file can make its reader do
+has an end, however its events start each other.
+
+### 15.3 The fights
+
+`fights.hpp` goes through each event as it is started, with the numbers it is handed in their places, down to eight starts
+deep. Without that most bars would have the number 0, since they stand in events that others start. An event of the file
+that every map shares (`common_func`) counts for the map that starts it. One of the map's own that nobody in the file starts
+is the game's to start, and is gone through as it stands.
+
+| Step | Read as | Held to be right when |
+|---|---|---|
+| 2003:11 | a bar: shown or not, character, place among the bars, name | at least half of the name numbers are among the game's names, and the characters stand on that map |
+| 2003:12, 2003:15 | a great foe's death, a lesser one's | the characters with a bar fall in the same script |
+| 2003:2, 66, 69 | a flag that is set | many of the flags have the fallen character's own number, as the game does for its great foes |
+| 2000:0, 2000:6 | the start of an event of the file's own, of a shared one | next to no start is of an event that isn't there |
+
+Which steps set a flag is the weakest lead. So the reader hands over any act on three numbers that looks like one, with its
+kind, and DataPiler keeps a kind that isn't in the table only when it sets a flag with the fallen character's own number.
+
+### 15.4 The library and the run
+
+Interface 9 has `en_dk_fights(map, take)`, and `EN_DK_NO_MAP` for the script that belongs to no map. It counts events gone
+through, starts of nothing, steps that want more numbers than they were handed, and the like, so that the log of a run
+tells whether the scripts were understood. DataPiler 0.2.59 asks for every number a map can have (S118); en-0067 is the job.
+The share file is for research. What EldenNet commits from it is the numbers it uses, each marked as read in the script
+until play confirms it.

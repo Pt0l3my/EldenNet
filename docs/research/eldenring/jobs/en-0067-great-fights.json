@@ -1,0 +1,12 @@
+{
+ "format": "datapiler-job/1",
+ "id": "en-0067-great-fights",
+ "title": "The great fights in the game's event scripts (DP43)",
+ "about": "Reads your game's own event scripts through EldenNet's devkit: which name number stands on each foe's health bar, and which flags are set when the foe falls. The share file holds numbers only: no name, no text and no script (DP43). It needs neither Smithbox nor the game, and takes a minute or two.",
+ "needs": "0.2.59",
+ "ops": [
+  {"op": "read_fights", "as": "t_fights"},
+  {"op": "write_share", "name": "great-fights", "tables": ["t_fights"],
+   "columns": {"t_fights": ["what", "map", "event", "entityId", "number", "after"]}, "notes": ["great_fights"]}
+ ]
+}
