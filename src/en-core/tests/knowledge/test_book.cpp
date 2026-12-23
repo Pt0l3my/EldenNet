@@ -125,7 +125,7 @@ bool holds(const std::vector<proto::BookLine>& lines, std::string_view words) {
   return std::any_of(lines.begin(), lines.end(), [&](const auto& l) { return l.text.find(words) != std::string::npos; });
 }
 
-std::string said(const TurnAsked& a) { return "unknown: " + joined(a.unknown) + "; ahead: " + joined(a.ahead); }
+std::string said(const TurnAsked& a) { return "unknown: " + joined(a.unknown); }
 
 bool has(const std::vector<std::string>& in, std::string_view id) { return std::find(in.begin(), in.end(), id) != in.end(); }
 
@@ -406,7 +406,8 @@ TEST_CASE("The look-up: a record the newest line names by its title brings its o
     return out;
   };
   const char* const asked = "What is the knotted tally?";
-  CHECK(picked(without, asked).empty());
+  // With no record, the line comes by the question's own words alone (B57), last and with nothing beside it.
+  CHECK(joined(picked(without, asked)) == joined({"lore.peoples.tollfolk.wardens#trade=0"}));
   // The named record's line as a named search word would have it, then the lines of the record it leads to.
   const std::vector<std::string> found = picked(with, asked);
   REQUIRE_MESSAGE(found.size() == 4, joined(found));
@@ -421,21 +422,19 @@ TEST_CASE("The look-up: a record the newest line names by its title brings its o
         joined({"lore.figures.strangers.waiting_stranger=" + std::to_string(kPickRelated)}));
 }
 
-TEST_CASE("What the newest line names: titles the speaker holds nothing of, and those it will hold more of") {
+TEST_CASE("What the newest line names: titles the speaker holds nothing of") {
   const UnitsWorld w = book_world();
   const auto asked = [&](std::string_view npc, std::string_view line, const char* state) {
     const FlagState fs = units_state(w, state);
     return said(w.knowledge.turn_asked(units_subject(w, npc), fs, w.knowledge.derive(fs), line));
   };
   using Titles = std::vector<std::string>;
-  // Shut to it still: it holds no line, and will hold one once the story gets there.
-  CHECK(asked("test_tollwarden", "Have you seen the far fire?", "fresh") ==
-        said({Titles{"the far fire"}, Titles{"the far fire"}}));
-  // Held in part: its watch has a newer line to come.
-  CHECK(asked("test_tollwarden", "Tell me of the toll bridge.", "fresh") == said({Titles{}, Titles{"the toll bridge"}}));
+  // Shut to it still: it holds no line. That more is to come is told to nobody (O241).
+  CHECK(asked("test_tollwarden", "Have you seen the far fire?", "fresh") == said({Titles{"the far fire"}}));
+  // Held in part: its watch has a newer line to come, and it knows of the thing.
+  CHECK(asked("test_tollwarden", "Tell me of the toll bridge.", "fresh") == said({}));
   // A line on something its title is part of counts as held, so nobody is said to know nothing of what it speaks of.
-  CHECK(asked("test_tollwarden", "Where is the gully ford?", "fresh") == said({Titles{}, Titles{"the gully ford"}}));
-  // At the end there is no more to come: what has happened and this one never heard of is not ahead of anybody.
+  CHECK(asked("test_tollwarden", "Where is the gully ford?", "fresh") == said({}));
   CHECK(asked("test_tollwarden", "Tell me of the toll bridge and the far fire.", "ashen") == said({}));
   // Nothing named; and one asked about itself, which its own profile answers.
   CHECK(asked("test_tollwarden", "Good day to you.", "fresh") == said({}));

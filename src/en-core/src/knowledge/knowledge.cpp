@@ -94,9 +94,9 @@ std::optional<RegionMap> map_of(std::string_view name, std::size_t region) {
 // phrases that ask of the place the two stand in, which name nothing.
 constexpr std::array<Field, 2> kAlias = {required(list("says", 1, 8, 0, 32)), required(text("topic", 0, 32))};
 constexpr Spec kAliasSpec{kAlias};
-constexpr std::array<Field, 4> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 16, 0, 32),
-                                          list("kin", 0, 16, 0, 32),
-                                           tables("alias", 0, 255, &kAliasSpec)};
+constexpr std::array<Field, 5> kAliases = {required(integer("schema", 1, 1)), list("here", 0, 16, 0, 32),
+                                          list("kin", 0, 16, 0, 32), integer("described", 0, 10),
+                                          tables("alias", 0, 255, &kAliasSpec)};
 constexpr Spec kAliasesSpec{kAliases};
 
 // lexicon/public.toml (MEM §7.2): the proper nouns any authored text may use, word by word.
@@ -1065,6 +1065,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
             if (std::vector<std::string> words = topic_words(phrase); !words.empty()) into->push_back(std::move(words));
           }
         }
+        k.described_ = static_cast<std::size_t>((*t)["described"].value_or(std::int64_t{0}));
         if (const auto* as = (*t)["alias"].as_array()) {
           for (std::size_t i = 0; i < as->size(); ++i) {
             const toml::table& at = *as->get(i)->as_table();
@@ -1845,6 +1846,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
   errors.finish();
   if (!problems.empty()) return proto::Unexpected{std::move(problems)};
   k.list_book();
+  k.index_texts();
   return k;
 }
 

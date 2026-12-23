@@ -1211,7 +1211,6 @@ struct Conversation::Impl {
     const KnowledgeTurn known = knowledge(ctx, r);
     ctx.knowledge = known.texts;
     ctx.asked_unknown = known.asked.unknown;
-    ctx.asked_ahead = known.asked.ahead;
     ctx.self_lines = known.self;
     if (tarnished && bundle != nullptr && bundle->journal) {  // what it remembers of the others (MEM §4.3)
       std::vector<std::string> towards;
