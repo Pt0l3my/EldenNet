@@ -899,6 +899,7 @@ TEST_CASE("the tables' survey: the sheets' search tells which fields hold texts 
   seek.want_line(0);                   // no line
   seek.want_place(3, 0x3C292500u, {-78.0F, 9.0F, 31.0F});  // two metres and a bit from the twelfth row
   seek.want_place(4, 0x0B0A0000u, {0.0F, 0.0F, 0.0F});     // a map no row is in
+  seek.want_place(5, 0x3C292600u, {-80.0F, 8.0F, -120.0F});  // a square north of the rows' own, near its southern side
   for (int pass = 1; pass <= 2; ++pass) {
     CAPTURE(pass);
     seek.again();
@@ -929,9 +930,13 @@ TEST_CASE("the tables' survey: the sheets' search tells which fields hold texts 
     const auto places = rows_of(t.places, 8);
     REQUIRE_FALSE(places.empty());
     CHECK(places[0] == Row{3, 1, 0x10, 1, 0x14, 710'110, 24, 10});
-    for (const Row& p : places) CHECK(p[0] == 3);  // nothing near at the other press
+    // The squares beside: ten rows of the one to the west, the nearest 98 metres off, and four of the one to the east.
+    CHECK(std::find(places.begin(), places.end(), Row{3, 1, 0x10, 3, 0x14, 710'090, 980, 14}) != places.end());
+    // From the square to the north every row is in one beside.
+    CHECK(std::find(places.begin(), places.end(), Row{5, 1, 0x10, 3, 0x14, 710'110, 1060, 24}) != places.end());
+    for (const Row& p : places) CHECK((p[0] == 3 || (p[0] == 5 && p[3] == 3)));  // nothing near at the fourth press
     const auto arrivals = rows_of(t.arrivals, 5);
-    REQUIRE(arrivals.size() == 2);
+    REQUIRE(arrivals.size() == 3);
     CHECK(arrivals[0] == Row{3, 0x3C292500u, static_cast<std::uint32_t>(-780), 90, 310});
     // The answers: the line's row and its text's length; the line that is no row; the nearest rows' texts.
     const auto answers = rows_of(t.answers, 8);
@@ -976,12 +981,15 @@ TEST_CASE("the tables' survey: the sheets' search tells which fields hold texts 
   slow.want_line(500'034);
   slow.want_place(3, 0x3C292500u, {-78.0F, 9.0F, 31.0F});
   slow.want_place(4, 0x0B0A0000u, {0.0F, 0.0F, 0.0F});
+  slow.want_place(5, 0x3C292600u, {-80.0F, 8.0F, -120.0F});
   slow.again();
   k.run(slow, 20000, ReadBudget{700, 8u << 20});
   REQUIRE(slow.found().dropped == 0);
-  for (int i = 0; i < 200 && (slow.found().sheets->sheets.empty() || slow.found().sheets->left != 0); ++i) {
-    k.run(slow, 20000, ReadBudget{2, 8u << 20});
+  // (One answer takes a row's number, its text's place and up to three pieces of the text in one turn.)
+  for (int i = 0; i < 400 && (slow.found().sheets->sheets.empty() || slow.found().sheets->left != 0); ++i) {
+    k.run(slow, 20000, ReadBudget{5, 8u << 20});
   }
+  REQUIRE(slow.found().sheets->left == 0);
   const lodestar::TablesSheets one = *slow.found().sheets, other = *seek.found().sheets;
   CHECK(one.fields == other.fields);
   CHECK(one.places == other.places);

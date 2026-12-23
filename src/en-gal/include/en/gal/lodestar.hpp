@@ -1538,8 +1538,9 @@ struct TablesNames {
 //   arrivals (5): the press; the map's number, as the player's character has it, and the player's place in that map
 //     in decimetres (three; below nothing as two's complement; 0xFFFFFFFF: no number).
 //   places (8): the press, the sheet; where in the row the map's number stands and how (0 as the character has it,
-//     1 byte by byte), where the place's three numbers stand; the nearest row's id, how far it is in decimetres, and
-//     how many rows are within three hundred metres along each axis. The nearest first, 32 at most a sheet and a press.
+//     1 byte by byte; 2 and 3 the same, in a square of the open country beside the player's own), where the place's
+//     three numbers stand; the nearest row's id, how far it is in decimetres, and how many rows are within three
+//     hundred metres along each axis. The nearest first, 32 at most a sheet and a press.
 //   answers (8): 1 a line spoken or 2 an arrival; the line's number or the press; the sheet, the row's id, and how
 //     far the line's number is above it (0: the row is the line's own); the field's place, the text table and the
 //     string's length in units (0xFFFFFFFF: none). Of an arrival, the four nearest different rows of each sheet.

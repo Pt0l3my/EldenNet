@@ -38,7 +38,8 @@ class SheetColumns {
                                kMaxGroups = 4096;
   static constexpr std::uint32_t kFlagRows = 16;  // rows read for their flags at a time
   static constexpr std::uint32_t kLeastHeld = 4;  // rows of a field that hold a text's number, for it to be told
-  static constexpr float kNear = 300.0F;          // of a row's place from the player's, along each axis: a map tile's side
+  static constexpr float kNear = 300.0F;          // of a row's place from the player's, along each axis
+  static constexpr float kSquare = 256.0F;        // a side of one of the open country's squares
   static constexpr std::uint32_t kLeastFlags = 8, kFewMisses = 8;  // different flags a field must hold; and numbers of
                                                                    // no flag, beyond which it must hold more flags
 

@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
+#include <optional>
 #include <utility>
 
 namespace en::gal::lodestar {
@@ -173,13 +175,24 @@ void SheetColumns::rank(State& s) const {
 
 // A chunk of a sheet's rows against where the player stood at one press. A row places itself by the map's number, as
 // the character has it (order 0) or byte by byte from its first (order 1: the row's fourth byte is not looked at), and
-// by three floats side by side. False: cut.
+// by three floats side by side. The open country is a board of squares: the number's second and third bytes count them
+// east and north, and a place is measured from its square's middle (round 39's tape: where the player rode over a border,
+// the place went 256 metres back as the count went one up). So a row in a square beside the player's may be nearer than
+// any in it, and is told by orders 2 and 3, as 0 and 1. Elsewhere the third byte is nothing. False: cut.
 bool SheetColumns::near(const Copy& copy) {
   const Arrival& a = arrivals_[next_arrival_];
   State& s = sheets_[next_sheet_];
   const auto rows = static_cast<std::uint32_t>(s.sheet.ids.size());
   const std::array<std::byte, 3> bytes{static_cast<std::byte>(a.map >> 24), static_cast<std::byte>(a.map >> 16),
                                        static_cast<std::byte>(a.map >> 8)};
+  // Whether a row's three numbers name a square at most two steps from the player's own, and how far off its middle is.
+  const auto beside = [&bytes](std::byte area, std::byte east, std::byte north) -> std::optional<std::array<float, 2>> {
+    if (area != bytes[0] || bytes[2] == std::byte{0} || north == std::byte{0}) return std::nullopt;
+    const int x = std::to_integer<int>(east) - std::to_integer<int>(bytes[1]);
+    const int z = std::to_integer<int>(north) - std::to_integer<int>(bytes[2]);
+    if ((x == 0 && z == 0) || std::abs(x) > 2 || std::abs(z) > 2) return std::nullopt;
+    return std::array<float, 2>{kSquare * static_cast<float>(x), kSquare * static_cast<float>(z)};
+  };
   if (row_ < rows) {
     const std::uint32_t step = s.sheet.step, n = std::min(static_cast<std::uint32_t>(kChunk / step), rows - row_);
     const std::span<std::byte> chunk(buf_.data(), std::size_t{n} * step);
@@ -187,31 +200,39 @@ bool SheetColumns::near(const Copy& copy) {
     if (got == Read::Cut) return false;
     for (std::uint32_t r = 0; got == Read::Ok && r < n; ++r) {
       const std::span<const std::byte> row = chunk.subspan(std::size_t{r} * step, step);
-      std::array<std::array<std::uint32_t, 2>, 4> maps{};
+      struct Map {
+        std::uint32_t at = 0, order = 0;
+        std::array<float, 2> off{};  // of its square's middle from that of the player's, east and north
+      };
+      std::array<Map, 4> maps{};
       std::size_t map_n = 0;
       for (std::uint32_t m = 0; m + 4 <= step && map_n < maps.size(); ++m) {
         if (m % 4 == 0 && d_at(row, m) == a.map) {
-          maps[map_n++] = {m, 0};
+          maps[map_n++] = {m, 0, {}};
         } else if (std::equal(bytes.begin(), bytes.end(), row.begin() + m)) {
-          maps[map_n++] = {m, 1};
+          maps[map_n++] = {m, 1, {}};
+        } else if (const auto off = beside(row[m], row[m + 1], row[m + 2])) {
+          maps[map_n++] = {m, 3, *off};
+        } else if (const auto word = m % 4 == 0 ? beside(row[m + 3], row[m + 2], row[m + 1]) : std::nullopt) {
+          maps[map_n++] = {m, 2, *word};
         }
       }
       if (map_n == 0) continue;
       for (std::uint32_t p = 0; p + 12 <= step; p += 4) {
-        float far = 0;
-        bool is = true;
-        for (std::uint32_t k = 0; is && k < 3; ++k) {
-          const float d = std::bit_cast<float>(d_at(row, p + 4 * k)) - a.pos[k];
-          is = std::fabs(d) <= kNear;  // (nothing that is no number is)
-          far += d * d;
-        }
-        if (!is) continue;
         for (std::size_t m = 0; m < map_n; ++m) {
+          float far = 0;
+          bool is = true;
+          for (std::uint32_t k = 0; is && k < 3; ++k) {
+            const float d = std::bit_cast<float>(d_at(row, p + 4 * k)) + (k == 1 ? 0.0F : maps[m].off[k / 2]) - a.pos[k];
+            is = std::fabs(d) <= kNear;  // (nothing that is no number is)
+            far += d * d;
+          }
+          if (!is) continue;
           const auto it = std::find_if(places_.begin(), places_.end(), [&](const Place& x) {
-            return x.map_at == maps[m][0] && x.order == maps[m][1] && x.pos_at == p;
+            return x.map_at == maps[m].at && x.order == maps[m].order && x.pos_at == p;
           });
           if (it == places_.end()) {
-            if (places_.size() < kPlacesKept) places_.push_back({maps[m][0], maps[m][1], p, row_ + r, 1, far});
+            if (places_.size() < kPlacesKept) places_.push_back({maps[m].at, maps[m].order, p, row_ + r, 1, far});
           } else {
             ++it->rows;
             if (far < it->far) {
