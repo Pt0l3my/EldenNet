@@ -129,6 +129,13 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
 known topic fact s0 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
+known topic fact s0 text lore.peoples.homelands.this_land
+    The whole of this land, from sea to sea, is called the Lands Between.
+known topic fact s0 text lore.peoples.homelands.this_land#lie
+    Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
+    the capital. Caelid lies east.
+known topic fact s0 text lore.peoples.homelands.this_land#over_sea
+    There are other lands over the sea, and whoever comes from them is an outlander here.
 known topic fact s0 text lore.peoples.jars.living_jars#handed_on
     What a living jar holds does not end with it: another jar may take it in, and the old fighters' ambition with it.
 known topic fact s0 text lore.peoples.soldiery.hosts

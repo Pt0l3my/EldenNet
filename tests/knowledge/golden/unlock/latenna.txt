@@ -77,6 +77,13 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.homelands.this_land
+    The whole of this land, from sea to sea, is called the Lands Between.
+known topic fact s0 text lore.peoples.homelands.this_land#lie
+    Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
+    the capital. Caelid lies east.
+known topic fact s0 text lore.peoples.homelands.this_land#over_sea
+    There are other lands over the sea, and whoever comes from them is an outlander here.
 known topic fact s0 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 known topic fact s0 text lore.peoples.invaders.bloody_fingers#hunters

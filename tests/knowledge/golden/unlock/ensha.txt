@@ -44,6 +44,10 @@ known topic fact s0 text lore.history.shattering.war#wake
     Everyone in the land lives in the wake of the Shattering: its order broke with the Ring, and has not been mended.
 known topic fact s0 text lore.history.shattering.war#linger
     Folk say no one dies as they should any more: the old wither and linger on.
+known topic fact s0 text lore.peoples.homelands.this_land
+    The whole of this land, from sea to sea, is called the Lands Between.
+known topic fact s0 text lore.peoples.homelands.this_land#over_sea
+    There are other lands over the sea, and whoever comes from them is an outlander here.
 known topic fact s0 text lore.places.roundtable.hold
     The Roundtable Hold is where Tarnished on the road have long gathered. No road leads there: grace brings them.
 known topic fact s0 text lore.places.roundtable.hold#peace
@@ -67,6 +71,9 @@ known topic fact s0 text lore.powers.fingers.two_fingers#maidens
     A finger maiden serves the Two Fingers and guides one Tarnished, turning the runes they bring into strength.
 known topic fact s0 text lore.powers.fingers.two_fingers#maidenless
     A Tarnished with no maiden is counted unlucky, and is mocked for it.
+known topic fact s0 text lore.powers.gods.greater_will
+    The Greater Will is held to be the power behind the Erdtree and its Order. No one has seen it: it speaks through the
+    Fingers alone.
 known topic fact s0 text lore.powers.golden_order.order
     The Golden Order is the faith and law of the Erdtree, and ruled the whole land before the Shattering.
 known topic fact s0 text lore.powers.grace.tarnished

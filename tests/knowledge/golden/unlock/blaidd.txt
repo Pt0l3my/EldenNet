@@ -152,6 +152,13 @@ known topic fact s0 text lore.peoples.giants.trolls#wild
 known topic fact s0 text lore.peoples.giants.trolls#side
     The giants of the mountains were broken in an old war. The trolls took the Erdtree's side in it, and have served its
     hosts since.
+known topic fact s0 text lore.peoples.homelands.this_land
+    The whole of this land, from sea to sea, is called the Lands Between.
+known topic fact s0 text lore.peoples.homelands.this_land#lie
+    Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
+    the capital. Caelid lies east.
+known topic fact s0 text lore.peoples.homelands.this_land#over_sea
+    There are other lands over the sea, and whoever comes from them is an outlander here.
 known topic fact s0 text lore.peoples.invaders.bloody_fingers
     Bloody fingers are Tarnished who cross into another's path as red phantoms, to kill them.
 known topic fact s0 text lore.peoples.invaders.bloody_fingers#hunters
@@ -626,6 +633,11 @@ known topic rumour s0 text lore.powers.dragons.communion#wyrms
     mines.
 known topic rumour s0 text lore.powers.dragons.ancient
     The ancient dragons were scaled in stone and fought with red lightning.
+known topic rumour s0 text lore.powers.gods.outer
+    There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
+    them.
+known topic rumour s0 text lore.powers.gods.outer#kinds
+    The rot, the giants' fire and the oldest rites of the dead are each said to have a god of their own behind them.
 known topic rumour s0 text lore.powers.grace.guidance
     The Tarnished follow a gold light that others cannot see, and call it grace.
 known topic rumour s0 text lore.powers.grace.guidance#rest

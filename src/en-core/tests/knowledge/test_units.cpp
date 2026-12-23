@@ -289,6 +289,8 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool b40 = e.id == "lore.things.crafts.poison_cure" || e.id == "lore.things.wayside.talismans" ||
                      e.id == "lore.things.wayside.lone_towers" || e.id == "lore.customs.faith.saint_trina";
     // B41, people, powers and old days: two homelands, the pipers of the capital (level 2), and the rot while new.
+    // B48, the wide world: the land by its name, and the gods that stand over it and outside it.
+    const bool b48 = in(".powers.gods.") || e.id == "lore.peoples.homelands.this_land";
     const bool b43 = in(".things.from_the_land.");
     const bool b42 = in(".figures.as_found.") || e.id == "lore.figures.golden_lineage.radagon_champion" ||
                      e.id == "lore.places.haligtree.tale" ||
@@ -345,6 +347,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                         : i1  ? "I1-the-first-inside-texts"
                         : b43 ? "B43-what-the-land-gives"
                         : e.id == "lore.figures.golden_lineage.morgott" ? "B46-what-is-held-back"
+                        : b48 ? "B48-the-wide-world"
                         : b42 ? "B42-without-the-spoiler"
                         : b41 ? "B41-people-powers-and-old-days"
                         : b40 ? "B40-what-a-newcomer-asks"
@@ -436,7 +439,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.peoples.clergy.fire_monks", "lore.peoples.clergy.perfumers", "lore.peoples.clergy.godskins", "lore.peoples.clergy.pale_skins",
                    "lore.peoples.commoners.folk", "lore.peoples.demi_humans.packs", "lore.peoples.giants.trolls",
                    "lore.peoples.homelands.land_of_reeds", "lore.peoples.homelands.badlands",
-                   "lore.peoples.homelands.numen",
+                   "lore.peoples.homelands.numen", "lore.peoples.homelands.this_land",
                    "lore.peoples.invaders.bloody_fingers", "lore.peoples.jars.living_jars",
                    "lore.peoples.merchants.road_traders",
                    "lore.peoples.misbegotten.servants", "lore.peoples.nobles.wandering",
@@ -483,6 +486,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.powers.dragons.communion", "lore.powers.dragons.ancient",
                    "lore.powers.erdtree.tree", "lore.powers.fingers.two_fingers",
                    "lore.powers.frenzy.yellow_madness", "lore.powers.frenzy.three_fingers",
+                   "lore.powers.gods.greater_will", "lore.powers.gods.outer",
                    "lore.powers.golden_order.order",
                    "lore.powers.grace.tarnished", "lore.powers.grace.guidance", "lore.powers.moon_and_stars.stars",
                    "lore.powers.ring_and_runes.ring", "lore.powers.rot.scarlet_rot",

@@ -142,6 +142,11 @@ known topic rumour s0 text lore.places.liurnia.frenzy_tower#village
     Near the tower lies the Frenzied Flame Village, and not one of its people is in their right mind.
 known topic rumour s0 text lore.places.liurnia.frenzy_tower#church
     The Church of Inhibition is a ruin on the hilltop north of the Frenzied Flame Village.
+known topic rumour s0 text lore.powers.gods.outer
+    There are said to be gods outside this world. They do not walk in it, but lend their power to those who worship
+    them.
+known topic rumour s0 text lore.powers.gods.outer#kinds
+    The rot, the giants' fire and the oldest rites of the dead are each said to have a god of their own behind them.
 
 == rennala @ after_mohg
 = as @ after_godrick

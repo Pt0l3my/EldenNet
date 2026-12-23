@@ -93,6 +93,13 @@ known topic fact s0 text lore.peoples.giants.trolls#side
     hosts since.
 known topic fact s0 text lore.peoples.giants.trolls#snow_knights
     The giants had older enemies than the Erdtree: knights of the snows, who were honoured as heroes of the giants' war.
+known topic fact s0 text lore.peoples.homelands.this_land
+    The whole of this land, from sea to sea, is called the Lands Between.
+known topic fact s0 text lore.peoples.homelands.this_land#lie
+    Limgrave is the green country of the south. Liurnia and its lake lie to the north, then the high Altus Plateau with
+    the capital. Caelid lies east.
+known topic fact s0 text lore.peoples.homelands.this_land#over_sea
+    There are other lands over the sea, and whoever comes from them is an outlander here.
 known topic fact s0 text lore.peoples.misbegotten.servants
     The misbegotten are beast-featured folk, born so, whom the land keeps as slaves and servants.
 known topic fact s0 text lore.peoples.misbegotten.servants#punishment

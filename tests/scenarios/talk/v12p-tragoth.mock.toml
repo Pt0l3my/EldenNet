@@ -31,7 +31,7 @@ chunk_ms = 40
 [[reply]]
 slot = "memory"
 holds = "Is the festival far off yet?"
-text = "{\"summary\": \"The Tarnished asked me about the festival. Then I saw them strike the round-plated knight, and kill the masked swordsman.\", \"keep\": [], \"keepsakes\": [{\"id\": null, \"text\": \"I saw the Tarnished strike the round-plated knight, and kill the masked swordsman.\", \"basis\": \"seen\", \"weight\": 0.9, \"about\": \"tarnished\", \"refs\": [\"N2\"], \"check_key\": null}], \"told_name\": null, \"disposition_delta\": -1}"
+text = "{\"summary\": \"The Tarnished asked me about the festival. Then I saw them strike the round-plated knight, who lived, and kill the masked swordsman.\", \"keep\": [], \"keepsakes\": [{\"id\": null, \"text\": \"I saw the Tarnished strike the round-plated knight, who lived, and kill the masked swordsman.\", \"basis\": \"seen\", \"weight\": 0.9, \"about\": \"tarnished\", \"refs\": [\"N2\"], \"check_key\": null}], \"told_name\": null, \"disposition_delta\": -1}"
 first_token_ms = 900
 chunk_ms = 20
 

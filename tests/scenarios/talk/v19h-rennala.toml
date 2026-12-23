@@ -1,0 +1,35 @@
+# rennala asked for the place, for V19's two ways of telling it (docs/lore/reviews/V19 on docs/lore).
+# The replies are our own.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v19h-rennala"
+persona = "rennala"
+overrides = "pilot-overrides"
+mock = "v19h-rennala.mock.toml"
+
+[world]
+param = 81501
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "two_runes"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "What is this place?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 1
+failures = 0
