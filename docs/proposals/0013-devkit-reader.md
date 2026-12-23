@@ -826,3 +826,14 @@ back, they don't. `find_flag_places` answers that for the flags its caller names
 
 en-0070 asks for 179 flags: the 62 of the catalogue that have a number, the 35 that Lore's text rests on, and the 130 that a
 great foe's fall sets (leads/great-fights.json); some are in two of the lists.
+
+### 15.7 The run (DataPiler 0.2.61, en-0070; game 2.7.2.0; 44 seconds)
+
+| Question | Answer |
+|---|---|
+| Were the scripts understood? | Yes: the same 586 scripts, 4,641 events and 17,762 runs as in 15.5, none refused and nothing out of turn. 23,619 steps act on one flag and 1,213 on a range, and not one range is laid out otherwise than two numbers and an on or off |
+| Which steps gave the places? | 2003:66 (198), 2003:69 (38) and the range 2003:63 (27). 2003:2, 2003:22 and 2003:17 gave none for these flags |
+| How many of the 179 are set by a script? | 172, of them 14 by more than one event or on more than one map. 30 are taken back somewhere |
+| Which does no script set? | 104, 134, 136, 137, 138, 140 and 3186, all seven the catalogue's. 3186 is taken back all the same |
+| What does it say of the great foes? | Every flag of their falls is set by a script. Two of them, 9021 and 9295, stand for many foes and are taken back, so neither tells who fell |
+| What stays open? | Who sets the seven. The game's own program and the characters' talk scripts aren't read |

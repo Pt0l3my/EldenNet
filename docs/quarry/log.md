@@ -998,3 +998,25 @@ O59, S14.3.f, S7.12.c; DP38, DP42; en-0069; Lore's words
 - **The four areas:** 12011 is called after the rot and 12012 after Ainsel, the other way round than K484's list had them; 15000
   is Elphael, and 15001 the Haligtree without it; 19000 is called after a platform. With that every one of the base game's 36
   areas is matched.
+
+### y1.58 Where the scripts set EldenNet's flags: the quests' steps stand only for a time, and 130 isn't the castle's
+
+`2026-12-23` · FACT (what the scripts of game 2.7.2.0 say, on the owner's own copy), LIKELY (that play does the same) ·
+`#devkit` `#datapiler` `#quests` · refs: y1.56, y1.57; 0013§15.6, 15.7; ER07§2.1, 2.2, 4.3 to 4.7; O209; DP44; en-0070
+
+- **179 flags were asked about and 172 are set by a script.** The seven that none sets are 104 (`story.hub_open`), 134, 136, 137,
+  138 and 140 (`reached.` the manor, the capital, its sewers, the hidden tree, the crumbling city) and 3186 (`varre.stormveil`).
+  The game's own program or a talk script may set them, so this is a reason to look closer and no proof.
+- **130 (`reached.stormveil`) is set on `m60_54_53`,** by the event 1054532500. The graces on that map belong to area 65001, which
+  is called after the flame, by the fire giant. So 130 isn't the castle's first visit, LIKELY. SPECULATION: it is the crumbling
+  city's, `m13_00`, which is reached from there. 132 (`reached.raya_lucaria`) is set by the shared script's event 130, which says
+  nothing of a place. With the five that no script sets, nothing here bears out ER07 §2.2's list of the places.
+- **Every step of a character's own road is taken back.** All 27 of the catalogue's `state` flags with a number are taken back as
+  part of a range, by the same event of their block that sets them (3119, 3199, 3619, 3679, 3699, 3959, 4719). LIKELY only one of
+  a block stands at a time. So such a flag says where the character is now, and never that a step was once passed.
+- **The festival:** 9410 and 9413 are set by the shared event 3040 and never taken back. 9411 is set by the same event and by
+  1051363700 on `m60_51_36`, and 3040 takes it back, so it is right only while it stands. 9412 is set by Radahn's fall alone.
+- **For good, each by one event:** 310 (910), 118 (900), 110 (901), 108 (35002500 on `m35_00`), and 181 to 187 (730).
+- **Of the great foes' flags** only 9021 and 9295 are ever taken back. 9021 is set by 32 events and says nothing of who fell; 9295
+  is the gaols' (y1.56). Eleven more are set in several places: Margit's three also by Morgott's fall, and 71301 and seven foes'
+  flags of falls, each on its own map or that map's second one.
