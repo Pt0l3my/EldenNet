@@ -1333,7 +1333,7 @@ TEST_CASE("store path: a portrait is due once a journey, at its stages and in a 
   {
     auto d = store::Db::open(live_of(saves, the_key()), store::FileKind::Playthrough, false);
     REQUIRE(d.has_value());
-    CHECK(one(*d, "SELECT count(*) FROM meta WHERE key = 'reached.1.pic_lantern_keeper'") == "1");
+    CHECK(one(*d, "SELECT count(*) FROM meta WHERE k = 'reached.1.pic_lantern_keeper'") == "1");
   }
   Session again(saves, 700000);  // another day: the journey holds it
   REQUIRE(again.core.load_content(with, Realm::Eval).empty());

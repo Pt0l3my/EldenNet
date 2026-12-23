@@ -928,7 +928,8 @@ TEST_CASE("a persona's portrait: its stages and its band, code only, and what th
   CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nlow_m = -0.1\n").c_str()), band));
   CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nhigh_m = 4.5\n").c_str()), band));
   CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nhigh_m = nan\n").c_str()), band));
-  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nface = 1\n").c_str()), "portrait.face"));
+  CHECK(has(errors_of(kIndex, with_table("stages = [\"base\"]\nface = 1\n").c_str()),
+            "portrait: has an unknown key \"face\""));
 }
 
 TEST_CASE("a content file is read up to 64 KB, and the flag catalogue, one table for the whole game, up to 256 KB") {

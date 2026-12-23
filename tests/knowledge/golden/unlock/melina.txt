@@ -680,9 +680,6 @@ known topic fact s0 text lore.things.wayside.sky_stones
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-+ self - - s1 text story
-    If this Tarnished asks about you, you say that you are looking for a task your mother gave you inside the Erdtree,
-    ages past, and for why you remain in the world, burnt and with no body. You do not say who she was.
 + news - fact s2 text capital_king_own
     The king who held the royal capital against all comers has been cut down in his own city.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
@@ -754,9 +751,6 @@ known topic fact s0 text lore.things.wayside.sky_stones
 - known topic rumour s0 v0 lore.places.leyndell.capital#king
 - known topic rumour s0 v0 lore.powers.moon_and_stars.stars#stilled
 - known topic fact s0 v1 lore.powers.erdtree.tree#at_the_capital
-+ self - - s1 text story
-    If this Tarnished asks about you, you say that you are looking for a task your mother gave you inside the Erdtree,
-    ages past, and for why you remain in the world, burnt and with no body. You do not say who she was.
 + news - fact s2 text capital_king_own
     The king who held the royal capital against all comers has been cut down in his own city.
 + known topic rumour s1 v1 lore.figures.carian.rennala#queen
