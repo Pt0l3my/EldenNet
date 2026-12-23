@@ -24,7 +24,7 @@ knows = [
 ]
 lexicon = ["Caria", "Manor"]
 subjects = ["the odds and ends in the storeroom", "the puppets left in one servant's care",
-            "the royal house and its manor", "an unlucky life, told at length"]
+            "the royal house and its manor", "how much he would sooner have any other task"]
 stirs = ["a sudden noise", "a buyer looking over the wares", "a hand laid on the puppets", "a harsh word"]
 
 [public]

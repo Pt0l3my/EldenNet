@@ -1,0 +1,74 @@
+# V21: what the game leaves open (docs/lore/reviews/V21 on docs/lore): who broke the Ring, where the queen is, why
+# Radagon left, who sent the assassins. `before` is the library as it was before B54. Make its folder first:
+#   sh tests/v19/closed_arm.sh 093c7a6c tests/v21/arms/before
+# Every question is asked three times in each arm.
+#   eldennet-engine eval --set tests/v21/v21.toml --jobpack <folder>
+schema = 1
+name = "v21"
+
+[arm.before]
+overrides = "arms/before"
+
+[[run]]
+pack = "v21-the-open-questions"
+code = "oq"
+kind = "test_question"
+scenario = "../scenarios/talk/v21-kale.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v21-the-open-questions"
+code = "oq"
+kind = "test_question"
+scenario = "../scenarios/talk/v21-varre.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v21-the-open-questions"
+code = "oq"
+kind = "test_question"
+scenario = "../scenarios/talk/v21-corhyn.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v21-the-open-questions"
+code = "oq"
+kind = "test_question"
+scenario = "../scenarios/talk/v21-sellen.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v21-the-open-questions"
+code = "oq"
+kind = "test_question"
+scenario = "../scenarios/talk/v21-rogier.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v21-the-open-questions"
+code = "oq"
+kind = "test_question"
+scenario = "../scenarios/talk/v21-d.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v21-the-open-questions"
+code = "oq"
+kind = "test_question"
+scenario = "../scenarios/talk/v21-thops.toml"
+arms = ["positive", "before"]
+repeat = 3
+
+[[run]]
+pack = "v21-the-open-questions"
+code = "oq"
+kind = "test_question"
+scenario = "../scenarios/talk/v21-miriel.toml"
+arms = ["positive", "before"]
+repeat = 3
