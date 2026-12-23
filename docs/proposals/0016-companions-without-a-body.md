@@ -133,3 +133,24 @@ as in the game.
 **Recommendation: (a).** In the game she has gone on ahead by then, and still answers through the doll. That she can
 be reached through it elsewhere contradicts nothing (O237), and it gives the player the long companionship that the
 owner describes. With (b) she would be a companion only between her first answer and the shadow.
+
+## 11. Asked, and not decided: her full form
+
+2026-12-23, in the owner's words:
+
+> I think it would be cool if doll Ranni could also project her full form if she chooses (so her full sized form
+> appears while she talks, let's ask engine and lodestar if that can be done).
+
+Put to the Engine and Lodestar sessions the same day. What stands in the way is DESIGN's R2: version 1 writes
+nothing into the game and calls none of its functions. The ways, as far as the knowledge session sees them:
+
+| Way | What it needs |
+|---|---|
+| The game shows her: a figure of hers placed beside the Tarnished | a call into the game, or a write: against R2, so a later version at the earliest, and only by the owner's decision |
+| EldenNet draws her over the picture, in the world's place and size | a figure of our own making, or one read from the player's own game while it runs; the camera; what stands before her |
+| A picture of her beside the chat box while she talks | a picture of our own making; nothing from the game |
+
+"If she chooses" is a choice of its own: the model says with its reply that she shows herself, or a rule does. As
+the model's choice it is an act beyond speech, which version 1 leaves to later versions (O31 to O42).
+
+The talk itself does not wait for this. §3 to §9 stand without it.
