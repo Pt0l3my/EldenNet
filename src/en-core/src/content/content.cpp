@@ -60,11 +60,16 @@ constexpr std::array<Field, 10> kPersonaSeed = {
     list("foe_fell", 3, 3, 10),    list("status_self", 3, 3, 10), list("status_warn", 3, 3, 10),
     list("answer", 3, 3, 10)};
 constexpr Spec kPersonaSeedSpec{kPersonaSeed};
-constexpr std::array<Field, 30> kStage = {
+constexpr std::array<Field, 2> kWhereIn = {required(region("region")), required(text("where", 20))};
+constexpr Spec kWhereInSpec{kWhereIn};
+constexpr std::array<Field, 31> kStage = {
     required(text("id", 0, 32)),
     required(text("when", 0, 200)),
     text("identity", 40),
     text("where", 20),
+    // Where it is in one region, for a stage the Tarnished may meet it at in more than one (`at` is "here"): block 7's
+    // place there, in `where`'s stead, which stays for any other region and an unknown one (Persona::resolved).
+    tables("where_in", 1, 4, &kWhereInSpec),
     text("mood", 8),
     text("gist", 60),
     text("road", 30),
@@ -409,6 +414,19 @@ std::optional<Persona> read_persona(const ContentFile& file, const PersonaRow& r
     if (st.contains("beckon") != st.contains("beckon_src")) {
       errors.add(file.path, s.line, at + ".beckon: needs beckon_src, and beckon_src needs beckon");
     }
+    if (const auto* in = st["where_in"].as_array()) {
+      if (!st.contains("where")) errors.add(file.path, s.line, at + ".where_in: needs where, for any other region");
+      if (s.at != "here") {
+        errors.add(file.path, s.line, at + ".where_in: the stage stands in one place, so its `where` says it (at is not \"here\")");
+      }
+      std::set<std::string> regions_named;
+      for (const toml::node& w : *in) {
+        const toml::table* wt = w.as_table();
+        if (wt != nullptr && !regions_named.insert((*wt)["region"].value_or(std::string())).second) {
+          errors.add(file.path, line_of(w), at + ".where_in: names a region twice");
+        }
+      }
+    }
     s.journey = st["journey"].value_or(std::string());
     s.journey_title = st["journey_title"].value_or(std::string());
     if (s.journey.empty() != s.journey_title.empty()) {
@@ -480,7 +498,7 @@ const char* to_string(Conscious v) noexcept {
   return i < kState.size() ? kState[i].data() : "unknown";
 }
 
-nlohmann::json Persona::resolved(std::size_t active, bool with_layer) const {
+nlohmann::json Persona::resolved(std::size_t active, bool with_layer, std::string_view region) const {
   // The record with `stages` replaced by the active stage, §3.2's inheritance applied (`road`, `at`, `hears` and
   // `knows` from the last stage that set them), and the player's layer's fields over the shipped ones...
   nlohmann::json full = record;
@@ -498,6 +516,11 @@ nlohmann::json Persona::resolved(std::size_t active, bool with_layer) const {
           stage[k] = (*rs)[i][k];
           break;
         }
+      }
+    }
+    if (const auto in = stage.find("where_in"); in != stage.end() && !region.empty()) {
+      for (const nlohmann::json& w : *in) {
+        if (w.at("region").get_ref<const std::string&>() == region) stage["where"] = w.at("where");
       }
     }
     full["stage"] = std::move(stage);

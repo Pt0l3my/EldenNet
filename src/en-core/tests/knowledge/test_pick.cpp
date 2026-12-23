@@ -365,7 +365,7 @@ TEST_CASE("O216: a fight's great foe, by its bars' ids or its boss's, and by reg
 TEST_CASE("e357: asked of the place itself, the pick reads the words the stage's own `where` has for it") {
   // The one who waits stands with the bridge's watch: their line of it, linked from the library, is about the region.
   // Their line of the road holds two words of the sentence too, and is about no region.
-  const auto world = [](const std::string& here, const std::string& at) {
+  const auto world = [](const std::string& here, const std::string& at, const std::string& more = "") {
     return units_world_with([&](std::vector<ContentFile>& files) {
       for (ContentFile& f : files) {
         if (f.path == kAliasesPath) f.text = "schema = 1\n" + here;
@@ -374,7 +374,7 @@ TEST_CASE("e357: asked of the place itself, the pick reads the words the stage's
           const std::size_t from = f.text.find(base);
           REQUIRE(from != std::string::npos);
           f.text.replace(from, base.size(),
-                         "at = \"" + at + "\"\nwhere = \"on the watch among the guards, by the gate of the castle road\"\n");
+                         "at = \"" + at + "\"\nwhere = \"on the watch among the guards, by the gate of the castle road\"\n" + more);
         }
       }
       after(files, kBridgeFile, "  id     = \"watch\"\n", "  subjects = [\"region:limgrave\"]\n");
@@ -406,4 +406,8 @@ TEST_CASE("e357: asked of the place itself, the pick reads the words the stage's
   CHECK(asked(world(phrases, "caelid"), {"What is this place?"}).empty());
   // "here" is the ground of the meeting: the Tarnished's region, unknown in this state, and no stage gave another.
   CHECK(asked(world(phrases, "here"), {"What is this place?"}).empty());
+  // Met there, its words count; where the stage has a sentence of its own for the region (`where_in`), that one's do.
+  CHECK(asked(world(phrases, "here"), {"Where are we?"}, "limgrave") == kWatch + "=4");
+  const std::string mill = "where_in = [{ region = \"limgrave\", where = \"in the old mill\" }]\n";
+  CHECK(asked(world(phrases, "here", mill), {"Where are we?"}, "limgrave").empty());
 }

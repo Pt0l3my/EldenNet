@@ -1103,7 +1103,7 @@ struct Conversation::Impl {
   bool send(ReplyRun& r) {
     const Persona& p = cast()->persona(conv->persona);
     const std::size_t stage = stage_of(conv->persona);
-    nlohmann::json record = p.resolved(stage);
+    const nlohmann::json record = p.resolved(stage, true, around.region);
     // Block 6 (b) is what came before the newest run of the Tarnished's lines, which block 10 recaps (its last three).
     std::size_t split = conv->turns.size();
     while (split > 0 && conv->turns[split - 1].who == Turn::Who::Tarnished) --split;

@@ -361,7 +361,7 @@ std::vector<KnowledgeLine> Knowledge::pick_turn(std::size_t subject, const FlagS
     const std::string region = stage.at != "here" ? stage.at : fs.region.value_or(stage.named);
     // Met on other ground than its stage's (O219's guard, a later stage unread): its `where` tells of another place.
     if (!stage.where.empty() && !region.empty() && (stage.at == "here" || fs.region.value_or(region) == region)) {
-      where.emplace(stage.where, aliases_);
+      where.emplace(stage.where_at(region), aliases_);
       here = "region:" + region;
     }
   }

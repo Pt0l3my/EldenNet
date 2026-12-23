@@ -134,7 +134,8 @@ std::optional<PlayMs> Core::spoke_of(std::size_t persona, std::string_view key) 
 std::optional<RenderedPrompt> Core::own_prompt(std::size_t persona, const UnaskedTask& task) const {
   if (!content_loaded_ || persona >= directory_.size()) return std::nullopt;
   const Persona& p = directory_.persona(persona);
-  const nlohmann::json record = p.resolved(persona_stage(persona));
+  const nlohmann::json record =
+      p.resolved(persona_stage(persona), true, flags_.region ? std::string_view(*flags_.region) : std::string_view());
   DialogueContext ctx;
   ctx.persona = p.id;
   ctx.record = &record;

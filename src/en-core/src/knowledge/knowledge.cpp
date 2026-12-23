@@ -1176,6 +1176,7 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
     const nlohmann::json& rec = p.record;
     const auto rs = rec.find("stages");
     std::string at, named, hears = "all", road, where;
+    std::vector<std::pair<std::string, std::string>> where_in;
     if (rs != rec.end() && rs->is_array()) {
       for (std::size_t i = 0; i < rs->size(); ++i) {
         const nlohmann::json& st = (*rs)[i];
@@ -1185,18 +1186,32 @@ proto::Expected<Knowledge, std::vector<ContentError>> Knowledge::build(const Con
         if (st.contains("at") && at != kHere) named = at;
         if (st.contains("hears")) hears = json_string(st, "hears");
         if (st.contains("road")) road = json_string(st, "road");
-        if (st.contains("where")) where = json_string(st, "where");
+        if (st.contains("where")) {
+          where = json_string(st, "where");
+          where_in.clear();
+        }
+        if (const auto in = st.find("where_in"); in != st.end()) {
+          for (const nlohmann::json& w : *in) where_in.emplace_back(json_string(w, "region"), json_string(w, "where"));
+        }
         si.at = at;
         si.named = named;
         si.hears = hears;
         si.road = road;
         si.where = where;
+        si.where_in = where_in;
         si.heard = json_string(st, "heard");
         si.shows = i < p.stages.size() && p.stages[i].shows;
         const std::size_t ln = i < p.stages.size() ? p.stages[i].line : 0;
         const std::string sat = "stages[" + std::to_string(i) + "]";
         if (!k.regions_.empty() && st.contains("at") && at != kHere && !b.region_index(at)) {
           errors.add(p.file, ln, sat + ".at: names no region of regions.toml");
+        }
+        if (const auto in = st.find("where_in"); in != st.end() && !k.regions_.empty()) {
+          for (const nlohmann::json& w : *in) {
+            if (!b.region_index(json_string(w, "region"))) {
+              errors.add(p.file, ln, sat + ".where_in: names no region of regions.toml");
+            }
+          }
         }
         if (st.contains("awaits")) {
           const std::string x = json_string(st, "awaits");

@@ -318,8 +318,9 @@ struct Persona {
   // fields, `beckon` and the rest; the record's id, `seed` and `deflections` (shown directly, never prompted); its
   // knowledge and awareness. An index past the last stage is the last stage.
   // With `with_layer` (the default) the player's layer's instructions, register and reply length are its own; without, the
-  // record is the shipped one alone (the shipped content's lints).
-  [[nodiscard]] nlohmann::json resolved(std::size_t active, bool with_layer = true) const;
+  // record is the shipped one alone (the shipped content's lints). `region`, where the Tarnished stands, gives the
+  // stage's `where` as its `where_in` has it there.
+  [[nodiscard]] nlohmann::json resolved(std::size_t active, bool with_layer = true, std::string_view region = {}) const;
   // `[awareness] sight`: false for one who cannot see. What happens near them reaches them by ear alone (witnessed.hpp's
   // lines), and they are never told how the Tarnished looks.
   [[nodiscard]] bool sees() const noexcept;

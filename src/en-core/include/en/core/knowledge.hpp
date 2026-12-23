@@ -289,7 +289,14 @@ struct KnowledgePersona {
     std::string hears;     // inherited: all | sky | none
     std::string road;      // inherited
     std::string where;     // inherited: the sentence that says where it stands ("You are ...")
+    std::vector<std::pair<std::string, std::string>> where_in;  // the same in one region: its key and the sentence
     std::string heard;     // its line for other personas' ties (never inherits)
+    [[nodiscard]] const std::string& where_at(std::string_view region) const {
+      for (const auto& [key, text] : where_in) {
+        if (key == region) return text;
+      }
+      return where;
+    }
   };
   std::vector<StageInfo> stages;
   std::vector<std::string> home;

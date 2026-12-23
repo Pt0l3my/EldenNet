@@ -620,6 +620,30 @@ TEST_CASE("a stage inherits road, at and hears; chat and the rest never") {
   CHECK(p.origin == ContentOrigin::Shipped);
 }
 
+TEST_CASE("a stage met in more than one region: its `where` as the region has it, else the one for any other") {
+  const std::string both = "at = \"here\"\nstate = \"awake\"\nwhere = \"at the ford or in the mill\"\n"
+                           "where_in = [\n  { region = \"limgrave\", where = \"at the ford\" },\n"
+                           "  { region = \"liurnia\", where = \"in the mill\" },\n]";
+  const std::string from = "at = \"limgrave\"\nstate = \"awake\"\nwhere = \"at the ford\"";
+  const auto files = pack_of(kIndex, with(kWren, from, both).c_str());
+  auto pack = load_content(files);
+  REQUIRE(pack.has_value());
+  const Persona& p = pack->personas.at(0);
+  CHECK(p.resolved(0)["stage"]["where"] == "at the ford or in the mill");
+  CHECK(p.resolved(0, true, "limgrave")["stage"]["where"] == "at the ford");
+  CHECK(p.resolved(0, true, "liurnia")["stage"]["where"] == "in the mill");
+  CHECK(p.resolved(0, true, "caelid")["stage"]["where"] == "at the ford or in the mill");
+  CHECK_FALSE(p.resolved(0, true, "limgrave")["stage"].contains("where_in"));
+  CHECK_FALSE(p.resolved(1, true, "limgrave")["stage"].contains("where"));  // not inherited, as `where` is not
+  // It stands beside a `where`, at a stage met wherever the two are, each region once.
+  const auto wrong = [&](const std::string& a, const std::string& b) {
+    return errors_of(kIndex, with(kWren, from, with(both, a, b)).c_str());
+  };
+  CHECK(has(wrong("where = \"at the ford or in the mill\"\n", ""), "stages[0].where_in: needs where"));
+  CHECK(has(wrong("at = \"here\"", "at = \"limgrave\""), "stages[0].where_in: the stage stands in one place"));
+  CHECK(has(wrong("region = \"liurnia\"", "region = \"limgrave\""), "stages[0].where_in: names a region twice"));
+}
+
 TEST_CASE("a stage's Journey line and title: read as a pair, a stage of its own, and never in a prompt (S14.3.d)") {
   const std::string journeyed = with(with(kWren, "gist = \"You have met before.\"\n", ""), "state = \"asleep\"",
                                      "state = \"asleep\"\njourney = \"The netmender spoke of the ford.\"\n"

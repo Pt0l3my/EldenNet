@@ -145,14 +145,17 @@ void lint_persona_wording(const ContentPack& pack, const Lexicon& lexicon, std::
     }
     if (const auto rs = p.record.find("stages"); rs != p.record.end() && rs->is_array()) {
       for (std::size_t i = 0; i < rs->size(); ++i) {
+        const auto check = [&](const std::string& t, std::string_view field) {
+          if (!banned(t)) return;
+          hard.push_back(ContentError{p.file, i < p.stages.size() ? p.stages[i].line : 0,
+                                      (p.character ? std::string() : "stages[" + std::to_string(i) + "].") + std::string(field) +
+                                          ": holds a banned word (PL5)"});
+        };
         for (const std::string_view field : kStageFacing) {
-          for (const std::string& t : texts_at((*rs)[i], field)) {
-            if (banned(t)) {
-              hard.push_back(ContentError{p.file, i < p.stages.size() ? p.stages[i].line : 0,
-                                          (p.character ? std::string() : "stages[" + std::to_string(i) + "].") + std::string(field) +
-                                              ": holds a banned word (PL5)"});
-            }
-          }
+          for (const std::string& t : texts_at((*rs)[i], field)) check(t, field);
+        }
+        if (const auto in = (*rs)[i].find("where_in"); in != (*rs)[i].end()) {
+          for (const nlohmann::json& w : *in) check(w.value("where", std::string()), "where_in");
         }
       }
     }

@@ -92,6 +92,10 @@ at = "here"                         # met by the village or in the Hold (§32)
 state = "awake"                     # the base stage must set it (NPC §3.2)
 road = "You are a hunter of the dead of the Golden Order: you hunt those who live in death, and warn the living to keep well clear of them."
 where = "by Summonwater Village, a ruin in Limgrave, or seated in the Roundtable Hold"
+where_in = [
+  { region = "limgrave", where = "by Summonwater Village, a ruin in Limgrave" },
+  { region = "roundtable", where = "seated in the Roundtable Hold" },
+]
 mood = "earnest, watchful"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The hunter of the dead"           # true of a first meeting on the road or in the Hold (P12)
@@ -108,6 +112,10 @@ id = "hold"
 when = "flag('d.deathroot_shown')"  # no lead yet (id 0; tracks.md §10)
 road = "This Tarnished has shown you Deathroot they cut, and you have offered to send them to the one who takes it. You have business of your own now."
 where = "by Summonwater Village still, or seated in the Roundtable Hold"
+where_in = [
+  { region = "limgrave", where = "by Summonwater Village still" },
+  { region = "roundtable", where = "seated in the Roundtable Hold" },
+]
 mood = "earnest, rigid"
 journey_title = "Deathroot shown"
 journey = "Shown Deathroot, he offered to send the Tarnished to Gurranq, who takes it."
@@ -116,6 +124,10 @@ journey = "Shown Deathroot, he offered to send the Tarnished to Gurranq, who tak
 id = "way_marked"
 when = "flag('d.way_marked')"       # no lead yet (id 0; tracks.md §32): his offer taken
 where = "by Summonwater Village still, or seated in the Roundtable Hold"
+where_in = [
+  { region = "limgrave", where = "by Summonwater Village still" },
+  { region = "roundtable", where = "seated in the Roundtable Hold" },
+]
 mood = "earnest, rigid"
 journey_title = "The way marked"
 journey = "He marked on the Tarnished's map a hidden gate that leads to Gurranq, who takes Deathroot."
@@ -125,6 +137,10 @@ id = "comrade"
 when = "flag('d.comrade')"          # no lead yet (id 0; §32): his first talk after the sanctum
 road = "This Tarnished has met the one who takes Deathroot. You count them a fellow hunter now, and teach them the Order's prayers."
 where = "seated in the Roundtable Hold, or still out by Summonwater Village"
+where_in = [
+  { region = "roundtable", where = "seated in the Roundtable Hold" },
+  { region = "limgrave", where = "still out by Summonwater Village" },
+]
 mood = "earnest, approving"
 journey_title = "Fellow hunters"
 journey = "After the Tarnished had met the beast at the far sanctum, he named them a fellow hunter and gave them something of his Order's for the work."
