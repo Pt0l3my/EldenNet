@@ -181,7 +181,7 @@ TEST_CASE("the pilot loads with every strict check and lint clean: no error, no 
     if (f.path != "personas/kale.toml") continue;
     f.text.replace(f.text.find("selling plain goods"), 19, "selling quest goods");
     f.text.replace(f.text.find("then a dry aside."), 17, "then \xE2\x80\x9C" "a dry aside\xE2\x80\x9D.");  // typographic quotes
-    f.text.replace(f.text.find("the state of the roads further on"), 33, "how are the roads further on?");
+    f.text.replace(f.text.find("what the castle's soldiers do to trade"), 38, "how are the roads further on?");
   }
   auto pack = load_content(files);
   REQUIRE(pack.has_value());

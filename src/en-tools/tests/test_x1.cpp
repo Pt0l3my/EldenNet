@@ -750,7 +750,7 @@ TEST_CASE("x1: a set of lines said unasked: the scheduler's own prompts, each ar
   const auto ask = [&](std::size_t i) { return (*items)[i].messages.back()["content"].get<std::string>(); };
   CHECK((*items)[0].id == "positive-kale-own-t01-x3");
   CHECK((*items)[0].player == "greet_player");
-  CHECK((*items)[1].player == "autonomy: the state of the roads further on");
+  CHECK((*items)[1].player == "autonomy: what the castle's soldiers do to trade");
   CHECK((*items)[0].context.words_max == 20);  // an own line's, whatever a reply of his may take
   CHECK((*items)[0].context.names == std::vector<std::string>{"Kalé"});
   // The two arms word the task apart and ask for the same line; the rest of the prompt is the same.
