@@ -66,6 +66,9 @@ news = "eager"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 been   = ["liurnia", "raya_lucaria", "roundtable"]
 kinds  = ["folk", "sorcery", "tarnished", "guided", "death_wise", "teacher", "learned"]
+[[belongs.also]]                    # one of the Hold's own (B29)
+faction = "roundtable"
+when    = ["true"]
 
 [[belongs.tie]]                     # his own study of the night the prince was killed, from his time on the balcony
 to      = "lore.figures.golden_lineage.godwyn#knives"
@@ -118,7 +121,7 @@ road = "You keep to your balcony in the Hold, the one behind the knives known to
 where = "on a balcony of the Roundtable Hold"
 mood = "grave, intent"
 journey_title = "The name"
-journey = "Shown the mark, he named the witch of the lake country's royal house as the one behind the Night of the Black Knives, and asked the Tarnished to find her."
+journey = "Shown the mark, he named Ranni, the witch of the lake country's royal house, as the one behind the Night of the Black Knives, and asked the Tarnished to find her."
 
 [[stages]]
 id = "counsel"

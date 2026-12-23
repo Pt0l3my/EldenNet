@@ -1,11 +1,11 @@
-# A road brigand of a loose band (NPC §4.2; DESIGN §7.4): our own card, every field and seed in our own words. Its
-# words wait for the owner's review sheet (O166). Its range is a community row name's lead (ER04 §2.7) until S1
+# A watchman of the small folk's militia (NPC §4.2; DESIGN §7.4): our own card, every field and seed in our own words.
+# Its words wait for the owner's review sheet (O166). Its range is a community row name's lead (ER04 §2.7) until S1
 # verifies it (O162); until then this card never resolves, and a hostile one is the fallback card.
 id = "vulgar_militia"
 schema = 1
 review = "pending"
 match = { ranges = [[43210000, 43219999]], verified = false, evidence = [] }  # S1
-label_fallback = "Road brigand"
+label_fallback = "Ragged watchman"
 speech = "barks"
 scripted = "unknown"
 register = "colloquial"
@@ -14,29 +14,29 @@ lexicon = []
 ambient = true
 replies = true
 hostile_default = true
-what_they_are = "A road brigand in scavenged rags and a dented helm, one of a loose band living off whoever walks past."
-allegiance = "no lord and no cause; the band, the next meal and whoever leads this week"
-home = "roadsides, ruined camps and cliff paths where travellers must slow down"
-knows = ["Travellers carry runes, and the dead carry them easiest.",
-         "Soldiers pass in numbers; lone wanderers do not.",
-         "The band shares what it takes, mostly.",
-         "Lean seasons outnumber good ones."]
+what_they_are = "A small fighter in filthy armour, one of a band that folk look down on, paid for the watches nobody else will stand."
+allegiance = "no lord and no cause; the band, and whoever pays for the watch"
+home = "undergrowth, caves and lonely paths, lying in wait"
+knows = ["Nobody else wants these posts, so the band is paid to keep them.",
+         "One blow from hiding is worth ten in the open.",
+         "Big folk look over the heads of small ones, and learn too late.",
+         "Nobody thanks those who keep the bad watches."]
 never = ["remembering the Tarnished from an earlier fight", "naming the Tarnished", "any proper noun", "game words",
          "pledging loyalty to a lord"]
-subjects = ["the next purse to come down the road", "who leads the band this week", "a share that came up short",
-            "a lean season and how to last it"]
+subjects = ["the best places to lie in wait", "being looked down on, and getting even for it",
+            "pay that came up short again", "the stink of this post, and of the last one"]
 
 [[variants]]
 id = "cutthroat"
 weight = 3
-temperament = "Greedy and loud; treats every fight as a robbery that went wrong."
+temperament = "Vicious and quick; enjoys catching the big ones unawares."
 yields = "Runs once the odds turn."
 
 [[variants]]
 id = "old_hand"
 weight = 2
-temperament = "Wary and slow to commit; talks the others into things, or out of them."
-yields = "Hangs back and lets others die first."
+temperament = "Wary and slow to commit; lets the others spring out first."
+yields = "Slips back into hiding."
 
 [[variants]]
 id = "desperate"
@@ -46,58 +46,58 @@ yields = "Begs the moment it is hurt."
 
 [seed]
 engaged = [
-  "Fresh one on the road. Empty its pockets.",
-  "Nice coat. That's mine now.",
-  "Here's a full purse walking up to us.",
+  "Now! Out and cut it!",
+  "Got you, big one.",
+  "Nobody comes this way. Nobody.",
 ]
 struck_hard = [
   "Gah! That's my good arm!",
-  "Hey, that's no way to rob someone!",
+  "It saw me, it saw me!",
   "It hits harder than it looks!",
 ]
 low_hp = [
-  "Wait, wait, take the lot!",
+  "Wait, wait, I'm nobody!",
   "I'm done, I'm done...",
   "Not worth dying over, this.",
 ]
 ally_fell = [
   "One of ours is down!",
-  "Leave them, grab the purse!",
+  "Stay low, stay low!",
   "Who's next? Not me, I hope.",
 ]
 foe_fell = [
   "Ha! Down you go.",
-  "Bag it up, it's ours now.",
-  "Easy pickings, that one.",
+  "Never saw us coming.",
+  "Cut down to size, that one.",
 ]
 player_fell = [
-  "Check the pockets.",
-  "Told you it was worth it.",
-  "Strip it quick, the crows are coming.",
+  "Big ones fall just the same.",
+  "That's the watch kept.",
+  "Leave it where it lies.",
 ]
 answer = [
   "Yeah, yeah, I heard.",
-  "Shut it and keep watch.",
+  "Shut it and stay hidden.",
   "Fine by me.",
 ]
 status_self = [
   "Something in me's gone sour...",
-  "My guts are on fire!",
+  "My guts are turning!",
   "Ugh, I've caught something nasty.",
 ]
-status_warn = ["You look awful, mate. Step back.", "Don't breathe on me, you're sick!", "Keep that away from me!"]
+status_warn = ["You look awful. Keep back.", "Don't breathe on me, you're sick!", "Keep that away from me!"]
 idle = [
-  "Slow road. Slow takings.",
+  "Same ditch. Same stink.",
   "These boots have more holes than sense.",
-  "Someone always comes along. Always.",
+  "Nobody comes here. That's the job.",
 ]
 addressed = [
-  "The toll is everything you're carrying.",
+  "You weren't meant to see me.",
   "Keep talking. Walk closer.",
-  "No words needed. Just drop the purse.",
+  "Turn round. Nothing here for you.",
 ]
 greet_npc = [
-  "Anything worth taking out there?",
-  "Oi, you're late. Sit down.",
-  "Share's waiting for you, if it lasts.",
+  "Anything come your way?",
+  "Oi, you're late. Get down.",
+  "Keep low. Keep quiet.",
 ]

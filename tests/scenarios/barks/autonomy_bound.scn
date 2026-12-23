@@ -1,0 +1,60 @@
+# Thirty-two soldiers with thoughts to share (NPC §9.6's autonomy_bound), in the core mode: a camp at rest, all of it
+# within hearing of the Tarnished, S8's sleep signal for the card verified by the scenario's own ci: record. Each one's
+# tick comes every 120 s, so about sixteen a minute ask to speak; `talk_max` lets four through. The stand-in model
+# answers for five minutes, then says nothing for five: a silent answer spends its slot as a line does, so the asking
+# never outruns the pacing. Our own camp and numbers.
+route autonomy-bound
+mode core
+seeds 2
+step 250
+end 600000
+card godrick_soldier verified
+card godrick_soldier scripted=none
+check s8.sleep.card:godrick_soldier
+off idle
+off greet_npc
+off answer
+model echo
+
+at 0       spawn player hp=1000/1000 pos=0,0,0
+at 0       place 61001
+at 0       spawn s1 card=godrick_soldier team=1 pos=11,0,0 hp=500/500 asleep=false
+at 0       spawn s2 card=godrick_soldier team=1 pos=10,0,4 hp=500/500 asleep=false
+at 0       spawn s3 card=godrick_soldier team=1 pos=8,0,8 hp=500/500 asleep=false
+at 0       spawn s4 card=godrick_soldier team=1 pos=4,0,10 hp=500/500 asleep=false
+at 0       spawn s5 card=godrick_soldier team=1 pos=0,0,11 hp=500/500 asleep=false
+at 0       spawn s6 card=godrick_soldier team=1 pos=-4,0,10 hp=500/500 asleep=false
+at 0       spawn s7 card=godrick_soldier team=1 pos=-8,0,8 hp=500/500 asleep=false
+at 0       spawn s8 card=godrick_soldier team=1 pos=-10,0,4 hp=500/500 asleep=false
+at 0       spawn s9 card=godrick_soldier team=1 pos=-11,0,0 hp=500/500 asleep=false
+at 0       spawn s10 card=godrick_soldier team=1 pos=-10,0,-4 hp=500/500 asleep=false
+at 0       spawn s11 card=godrick_soldier team=1 pos=-8,0,-8 hp=500/500 asleep=false
+at 0       spawn s12 card=godrick_soldier team=1 pos=-4,0,-10 hp=500/500 asleep=false
+at 0       spawn s13 card=godrick_soldier team=1 pos=0,0,-11 hp=500/500 asleep=false
+at 0       spawn s14 card=godrick_soldier team=1 pos=4,0,-10 hp=500/500 asleep=false
+at 0       spawn s15 card=godrick_soldier team=1 pos=8,0,-8 hp=500/500 asleep=false
+at 0       spawn s16 card=godrick_soldier team=1 pos=10,0,-4 hp=500/500 asleep=false
+at 0       spawn s17 card=godrick_soldier team=1 pos=14,0,3 hp=500/500 asleep=false
+at 0       spawn s18 card=godrick_soldier team=1 pos=12,0,8 hp=500/500 asleep=false
+at 0       spawn s19 card=godrick_soldier team=1 pos=8,0,12 hp=500/500 asleep=false
+at 0       spawn s20 card=godrick_soldier team=1 pos=3,0,14 hp=500/500 asleep=false
+at 0       spawn s21 card=godrick_soldier team=1 pos=-3,0,14 hp=500/500 asleep=false
+at 0       spawn s22 card=godrick_soldier team=1 pos=-8,0,12 hp=500/500 asleep=false
+at 0       spawn s23 card=godrick_soldier team=1 pos=-12,0,8 hp=500/500 asleep=false
+at 0       spawn s24 card=godrick_soldier team=1 pos=-14,0,3 hp=500/500 asleep=false
+at 0       spawn s25 card=godrick_soldier team=1 pos=-14,0,-3 hp=500/500 asleep=false
+at 0       spawn s26 card=godrick_soldier team=1 pos=-12,0,-8 hp=500/500 asleep=false
+at 0       spawn s27 card=godrick_soldier team=1 pos=-8,0,-12 hp=500/500 asleep=false
+at 0       spawn s28 card=godrick_soldier team=1 pos=-3,0,-14 hp=500/500 asleep=false
+at 0       spawn s29 card=godrick_soldier team=1 pos=3,0,-14 hp=500/500 asleep=false
+at 0       spawn s30 card=godrick_soldier team=1 pos=8,0,-12 hp=500/500 asleep=false
+at 0       spawn s31 card=godrick_soldier team=1 pos=12,0,-8 hp=500/500 asleep=false
+at 0       spawn s32 card=godrick_soldier team=1 pos=14,0,-3 hp=500/500 asleep=false
+at 300000  model silence
+
+expect line trigger=autonomy count 10..20
+expect no line trigger=autonomy within 304000..600000
+expect dropped why=silence trigger=autonomy count 10..20
+expect no line trigger=answer
+expect lines window 60000 max 4 class=autonomous
+expect lines gap 2500

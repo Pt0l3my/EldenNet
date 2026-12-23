@@ -12,6 +12,7 @@
 #include <string>
 
 #include "en/overlay/overlay.hpp"
+#include "en/overlay/setup.hpp"
 #include "en/overlay/surfaces.hpp"
 #include "fake_grace.hpp"
 
@@ -765,6 +766,22 @@ TEST_CASE("overlay: a notice's text cut on a character's start, never inside one
   CHECK(o->badge("EldenNet paused (multiplayer)") == GRACEUI_OK);
   CHECK(g.notices.count(3) == 0);
   CHECK(g.notices.count(kBannerKey) == 1);  // no duration: shown until replaced
+}
+
+TEST_CASE("overlay: the setup's invitation names the menu's key where GraceUI can (D393)") {
+  fake::Grace g;
+  Report r;
+  auto o = connect(g, options(false), r);
+  REQUIRE(o != nullptr);
+  // A GraceUI before 0.2.147 draws a notice's text as it is written, so it gets the key's default in words.
+  CHECK_FALSE(o->names_menu_key());
+  CHECK(setup_invite(o->names_menu_key()).find("Press F5:") != std::string_view::npos);
+  fake::Grace newer;
+  newer.caps.emplace_back(GRACEUI_CAP_NOTICE_KEYS);
+  auto n = connect(newer, options(false), r);
+  REQUIRE(n != nullptr);
+  CHECK(n->names_menu_key());
+  CHECK(setup_invite(n->names_menu_key()).find("Press {menu_key}:") != std::string_view::npos);
 }
 
 TEST_CASE("overlay: an answer within GraceUI's deadline from the command's poll, the draft's the slow one (D216)") {

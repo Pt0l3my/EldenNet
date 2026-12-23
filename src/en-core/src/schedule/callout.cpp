@@ -29,10 +29,11 @@ std::string trimmed(const std::string& text) {
 proto::Expected<std::vector<proto::Message>, std::string> callout_messages(std::span<const ContentFile> files,
                                                                           const Card& card, std::uint8_t variant,
                                                                           std::string_view line, bool hostile,
-                                                                          const LiveMoment& m) {
+                                                                          const LiveMoment& m, bool named) {
   nlohmann::json context = card_context(card, variant);
   context["line"] = std::string(line);
   context["hostile"] = hostile;
+  context["named"] = named;
   context["words_max"] = T::kWordsMax;
   context["time"] = m.time;
   context["state"] = m.state;
@@ -194,7 +195,7 @@ void Callout::send(std::string line, const CalloutIn& in, CalloutOut& out) {
   }
   LiveMoment m = live_moment(*a, w, live.heard);
   if (in.said != nullptr) m.ring = in.said->ring(a->handle, now);
-  auto messages = callout_messages(live.prompts, c, a->ref.variant, line, a->hostile, m);
+  auto messages = callout_messages(live.prompts, c, a->ref.variant, line, a->hostile, m, calls_ % T::kNamedEvery == 0);
   if (!messages) {  // a defect of the pack's prompts
     out.line = std::move(written);
     return;
@@ -205,6 +206,8 @@ void Callout::send(std::string line, const CalloutIn& in, CalloutOut& out) {
   call.speaker = a->handle;
   call.key = PoolKey{c.id, c.hash, variant, std::string(kAddressed), idle_ctx(w)};
   call.ring = std::move(m.ring);
+  if (!m.just_now.empty()) call.ring.push_back(std::move(m.just_now));
+  call.heard = line;
   call.event = written.event;
   call.event_mono = now;
   call.sent_at = now;
@@ -247,14 +250,20 @@ void Callout::follow(const CalloutIn& in, CalloutOut& out) {
         checks.sanitizer = live.sanitizer;
         checks.safety = live.safety;
         checks.player_names = live.player_names;
-        checks.key_lines = call_->ring;  // what it said a moment ago is not said again
+        // What it said a moment ago, or one near it, or the last ones called out to, is not said again.
+        std::vector<std::string> said_before = std::move(call_->ring);
+        said_before.insert(said_before.end(), told_.begin(), told_.end());
+        checks.key_lines = said_before;
         checks.alone = true;
         checks.words_max = T::kWordsMax;
+        checks.heard = call_->heard;
         PoolBatch batch = validate_pool_batch(call_->key, std::span<const std::string>(&said, 1), checks);
         if (batch.accepted.empty()) {
           out.calls.push_back(CallNote{CallNote::What::Withheld, call_->request, 0, 0, {}, {}, {}});
         } else {
           line.text = std::move(batch.accepted.front());
+          if (told_.size() >= T::kToldKept) told_.erase(told_.begin());
+          told_.push_back(line.text);
         }
       }
     }
@@ -314,6 +323,7 @@ void Callout::clear() {
   if (call_) cancel_.push_back(call_->request);
   call_.reset();
   quiet_until_.reset();
+  told_.clear();
 }
 
 }  // namespace en::core

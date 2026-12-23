@@ -474,3 +474,45 @@ TEST_CASE("check_layout makes load_layout's checks from builds.toml's entry, wit
   CHECK(notes[0] == "layouts/a.toml: bits.kinds: no field names this table");
   CHECK(note_layout(entry, lead, kNeeds, LayoutMode::Release).empty());
 }
+
+TEST_CASE("group_needs tells each read group's confirmed fields, leads and missing ones by name") {
+  BuildEntry entry;
+  entry.key = "9.8.7.0-ww";
+  const std::string text = std::string(kSample) + R"(
+[class.world_clock]
+copy_size = 0x20
+status = "confirmed"
+[class.world_clock.fields]
+hour = { off = 0x0, ty = "u8", group = "place" }
+minute = { off = 0x1, ty = "u8", group = "place", status = "lead" }
+)";
+  const std::vector<GroupNeeds> all = group_needs(entry, text, kNeeds, LayoutMode::Dev);
+  REQUIRE(all.size() == en::proto::kGroupCount);
+  const auto of = [&](std::string_view group) {
+    for (const GroupNeeds& n : all) {
+      if (en::proto::to_string(n.group) == group) return describe(n);
+    }
+    return std::string();
+  };
+  CHECK(of("place") ==
+        "place: 1 of 3 fields confirmed; leads: world_clock.minute; missing: field_area.place_id");
+  CHECK(of("camera").find("0 of 3 fields confirmed; missing: ") != std::string::npos);
+  CHECK(of("camera").find("; runs without: view.aspect") != std::string::npos);
+  CHECK(of("status") == "status: status is off until S8 verifies it (O40)");
+  // The journey's number may be missing while the layout is being made, never in a release.
+  CHECK(of("player").find("; a release needs: save_data.ng_level") != std::string::npos);
+  // A group runs with every field it needs; in a release none of them may be a lead.
+  GroupNeeds place = all[static_cast<std::size_t>(en::proto::Group::Place)];
+  CHECK(!place.runs(LayoutMode::Dev));
+  place.missing.clear();
+  CHECK(place.runs(LayoutMode::Dev));
+  CHECK(!place.runs(LayoutMode::Release));
+  place.leads.clear();
+  CHECK(place.runs(LayoutMode::Release));
+  place.release.push_back("save_data.ng_level");
+  CHECK(place.runs(LayoutMode::Dev));
+  CHECK(!place.runs(LayoutMode::Release));
+  CHECK(!all[static_cast<std::size_t>(en::proto::Group::Status)].runs(LayoutMode::Dev));
+  // A file that does not pass says nothing here: its errors are check_layout's to tell.
+  CHECK(group_needs(entry, text, kNeeds, LayoutMode::Release).empty());
+}

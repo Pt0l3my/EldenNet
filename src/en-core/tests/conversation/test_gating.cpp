@@ -419,6 +419,54 @@ TEST_CASE("C4: no request while gated, and none in a session whose gate never op
   CHECK(r.toasted("No answer: no model is ready"));
 }
 
+TEST_CASE("danger, as EldenNet claims it to GraceUI: a fight or a blow, never a ride or a hostile that is only near") {
+  Rig r;
+  r.wait(500);
+  CHECK_FALSE(r.conv.danger());
+  const auto now_and_after = [&](bool& on) {
+    on = true;
+    r.wait(250);
+    const bool during = r.conv.danger();
+    on = false;
+    r.wait(250);
+    return during && !r.conv.danger();
+  };
+  CHECK(now_and_after(r.snap.boss.active));
+  CHECK(now_and_after(r.snap.player->dead));
+  CHECK(now_and_after(r.combat));
+  r.snap.player->locked_on = kWren;
+  r.wait(250);
+  CHECK(r.conv.danger());
+  r.snap.player->locked_on.reset();
+  r.wait(250);
+  CHECK_FALSE(r.conv.danger());
+  // Riding, a menu and a hostile at 8 m close the chat box (NPC §5.4); none of them shuts the menu.
+  r.snap.player->riding = true;
+  proto::Chr wolf = character(kWolf, 9900, 8.0f);
+  wolf.team = 6;
+  r.add(wolf);
+  r.wait(250);
+  CHECK_FALSE(r.conv.danger());
+  CHECK_FALSE(r.conv.calm());
+  // Health lost, from anything: danger for three seconds after the last drop.
+  r.snap.player->hp.cur -= 40;
+  r.wait(250);
+  CHECK(r.conv.danger());
+  r.wait(2500);
+  CHECK(r.conv.danger());
+  r.wait(1000);
+  CHECK_FALSE(r.conv.danger());
+  // With the AI off or the gate closed it is still claimed; in no world it is not.
+  r.combat = true;
+  r.speech = false;
+  r.dormant = true;
+  r.wait(250);
+  CHECK(r.conv.danger());
+  r.in_world = false;
+  r.wait(250);
+  CHECK_FALSE(r.conv.danger());
+}
+
 TEST_CASE("the cancels: a cut-off, a regeneration and an ending each cancel the live request") {
   Rig r;
   r.open_box();

@@ -1,0 +1,55 @@
+@TITLE@
+@UNDERLINE@
+
+EldenNet lets characters of Elden Ring hold a conversation with you, in text on
+screen, written by an AI model that you choose. It works offline only, alone in
+your own world, without Easy Anti-Cheat. It reads the game and never changes it.
+
+{{#play}}
+THIS IS A TEST BUILD, for the person it was made for and nobody else. It rests
+on readings of the game that are not all proved yet. If something is off, or
+EldenNet stays quiet and says why, that is the answer this build is there to
+give: Tools, then Bug report, in the menu writes the file to send back.
+
+{{/play}}
+INSTALL
+
+1. Unpack the folder EldenNet anywhere outside the game's own folder, and keep
+   its files together.
+2. Start Steam. Do not start the game.
+3. Run eldennet-launcher.exe. It finds the game, shows a few notices the first
+   time, puts the GraceUI folder (GraceUI @GRACE_VERSION@) into the game's
+   folder, copies your saves to a safe place, and starts the game offline.
+4. In the game, press F5. "Set up EldenNet" takes you through the rest: whom
+   your lines go to, a short test, and how much the characters speak.
+
+You need an AI provider: a cloud service with a key of your own (which may
+charge for its use), or a model server on this PC or on your home network.
+
+GOOD TO KNOW
+
+- What you type to a character, and what EldenNet knows of the moment, goes to
+  the provider you choose and to nobody else. The menu's Docs say exactly what.
+- What the characters say is written by an AI model. It can be wrong or strange.
+- Never take a save you played with mods into online play. To play online again,
+  start the game from Steam as usual.
+- To remove EldenNet, close the game, run "eldennet-launcher.exe --cleanup",
+  and delete this folder and the GraceUI folder in the game's folder. Your
+  settings, logs and save copies are in %APPDATA%\EldenNet.
+
+The menu's Docs hold the full guides: installing, privacy, spoilers, keys and
+troubleshooting. Every message of the launcher has a code, E01 to E12, which
+the troubleshooting guide explains.
+
+THE FILES
+
+- eldennet-launcher.exe, eldennet.dll: EldenNet.
+- gal: the game builds it knows, and how it reads each.
+- GraceUI: the menu and on-screen layer it draws through, a mod of its own.
+- LICENSE.txt, THIRD_PARTY.md, THIRD-PARTY-NOTICES.txt: the licences.
+- SHA256SUMS: the checksum of every file here.
+
+EldenNet is free software under the MIT licence, developed with AI assistance
+and built from commit @COMMIT@. Its engine follows the logic and structure of
+SkyrimNet, whose author permits EldenNet to build on it. EldenNet is not
+affiliated with or endorsed by FromSoftware or Bandai Namco.

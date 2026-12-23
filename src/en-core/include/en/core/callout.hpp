@@ -56,6 +56,8 @@ struct CalloutTimes {
   static constexpr int kMaxTokens = 32;
   static constexpr double kTemperature = 0.9;
   static constexpr std::uint8_t kWordsMax = 12;
+  static constexpr std::uint32_t kNamedEvery = 3;  // one call in three may say "Tarnished" (the first, the fourth ...)
+  static constexpr std::size_t kToldKept = 8;      // answers no other soldier repeats (six sets of Q9's were alike)
 };
 
 // A call-out's reply for the scheduler to show: the model's line, or no text, for one of the card's written ones.
@@ -128,6 +130,7 @@ class Callout {
     proto::ChrHandle speaker;
     PoolKey key;
     std::vector<std::string> ring;
+    std::string heard;  // the shout itself
     augur::EventId event;
     Mono event_mono = 0;
     Mono sent_at = 0;
@@ -152,14 +155,16 @@ class Callout {
   std::optional<Draft> draft_;
   std::optional<Call> call_;
   std::optional<Mono> quiet_until_;
+  std::vector<std::string> told_;  // the last kToldKept answers shown, whoever gave them: no two soldiers say the same
   std::vector<proto::RequestId> cancel_;
   std::uint32_t boxes_ = 0;
   proto::RequestId calls_ = 0;
 };
 
-// The call's messages: the pools' frame with the card's block, then prompts/callout/'s task. Pure.
+// The call's messages: the pools' frame with the card's block, then prompts/callout/'s task; `named` lets the reply say
+// "Tarnished". Pure.
 [[nodiscard]] proto::Expected<std::vector<proto::Message>, std::string> callout_messages(
     std::span<const ContentFile> files, const Card& card, std::uint8_t variant, std::string_view line, bool hostile,
-    const LiveMoment& moment);
+    const LiveMoment& moment, bool named);
 
 }  // namespace en::core

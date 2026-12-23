@@ -44,7 +44,7 @@ personality = "Gentle and courteous, alone on a dangerous road. Speaks softly an
 honesty = "truthful: says what she knows, by ear and by what she was told at home"
 claims = "Says she is the castellan's daughter, fled from the castle at the land's end when its servants rose, while her father stayed."
 seeks = ["See her letter reach her father"]
-ties = ["Her father, the castellan of the castle at the land's end, who stayed at his post"]
+ties = ["Edgar, her father, the castellan of the castle at the land's end, who stayed at his post"]
 allegiance = "the castle at the land's end and its castellan, a father who stayed at the post"
 
 [voice]

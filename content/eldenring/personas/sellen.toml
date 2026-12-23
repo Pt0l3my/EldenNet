@@ -110,7 +110,7 @@ road = "This Tarnished has found the first of your old masters. You are ready to
 where = "in a cellar under ruins on the grassland"
 mood = "eager, calculating"
 journey_title = "The first master"
-journey = "Told that one of her old masters had been found on the volcano, she said a second had been sealed away in Caelid."
+journey = "Told that Azur, one of her old masters, had been found on the volcano, she said a second, Lusat, had been sealed away in Caelid."
 
 # Spoken in two places while it lasts (P16): the sending in the grassland cellar, where she asks, and her body in a
 # cellar on the Weeping Peninsula, which thanks the Tarnished for coming. Its `at` stays the grassland's, inherited,

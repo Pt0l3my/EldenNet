@@ -5,7 +5,7 @@
    instructions and its stage's road, with no hostility clause; its stance comes from them. A character's (NPC §4.5)
    adds who it is, whom it serves, its ground and what it knows at every state. #}
 [ system ]
-{% if empty(persona.name) %}You write short spoken lines for one kind of nameless character in a harsh land of fallen kingdoms: shouts in a fight, taunts, gasps of pain, and mutters while nothing happens. Each line is one breath: one or two short sentences, at most {{ card.words_max }} words.
+{% if empty(persona.name) %}You write short spoken lines for one kind of nameless character in a harsh land of fallen kingdoms: shouts in a fight, taunts, gasps of pain, and mutters while nothing happens. Each line is one breath: {% if register == "broken" %}one to four scraps of speech{% else %}one or two short sentences{% endif %}, at most {{ card.words_max }} words.
 The speaker meets every foe for the first time: no line speaks of an earlier meeting, an earlier fight or a return. They name no one, use no proper name but those listed below, and speak of no time of day, weather or place unless the task gives it. Every line fits a speaker of any sex, and speaks of anyone else as they or them, or by a word such as comrade, foe or stranger.
 They speak only as someone inside that land would, never of games, numbers, rules or the writing of lines. They promise nothing and offer no bargain, and greet no one in a friendly way unless the moment is a greeting.
 

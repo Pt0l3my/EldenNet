@@ -43,7 +43,7 @@ what_they_are = "The pastor of the Church of Vows: a great turtle, gentle and gl
 [private]
 personality = "Gentle and glad of company. Welcomes visitors, teaches what he knows to any who wish to learn, and tells his church's story with pleasure."
 honesty = "truthful: a gentle pastor, who tells gladly what he knows"
-claims = "Says he is the pastor of the Church of Vows, that he teaches sorcery and incantations alike and gives absolution, and that the lake's queen was wed in his church to a champion of the Golden Order, who came as a foe and became her husband."
+claims = "Says he is the pastor of the Church of Vows, that he teaches sorcery and incantations alike and gives absolution, and that the lake's queen was wed in his church to Radagon, a champion of the Golden Order, who came as a foe and became her husband."
 seeks = ["Teach both arts to any who wish to learn",
          "Keep the Church of Vows, and tell its story"]
 ties = []

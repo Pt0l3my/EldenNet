@@ -11,6 +11,9 @@
 //   stands. A row the game's table lacks is answered with no fields, and is known to be missing.
 // - A row's name id is asked for by itself where no name is needed: the identity pack's check (pack_check.hpp).
 // - A text is a name when it is printable, not blank and at most kMaxChars characters; any other is no name.
+// - EldenNet's faces hold the Latin letters alone (GraceUI's ranges), and a right-to-left script would need shaping
+//   too: a name in any other script (a Russian, Japanese or Arabic install's) is not `drawable`, and the record's own
+//   English name stands on screen in its place (O26, O16; roadmap S16.1.d).
 // - With no tables (a layout that has not found them yet) nothing is asked.
 #pragma once
 
@@ -66,6 +69,9 @@ class NpcNames {
 
   // Whether a text the game gave is a name to show.
   [[nodiscard]] static bool shows(std::string_view text) noexcept;
+  // Whether every character of a name is one EldenNet's faces have: ASCII, Latin-1, Latin Extended-A and the general
+  // punctuation that takes room (dashes, quotes, the ellipsis), never a mark that turns the text's direction.
+  [[nodiscard]] static bool drawable(std::string_view name);
 
  private:
   struct Ask {

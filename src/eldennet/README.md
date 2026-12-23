@@ -155,8 +155,8 @@ After each wake, once T1 has published the connection:
   pause badge**, "EldenNet paused (multiplayer)", likewise under key 2, withdrawn by an empty text. Each is logged
   (`notice what=banner|badge … status=…`).
 - **The world-state claims** (GraceUI D78), sent when they change (`world flags=…`): the title and loading from the
-  core's phase, multiplayer from the badge or the gate's session reasons, the anti-cheat from C14; danger and a game
-  menu are v0.1's stand-ins (en-overlay's `world.hpp`).
+  core's phase, multiplayer from the badge or the gate's session reasons, the anti-cheat from C14, danger from the
+  core (`Conversation::danger`); a game menu is a stand-in (en-overlay's `world.hpp`).
 - **The Mark** (O90): GraceUI's hotkey `mark` on Pause, registered when the launcher's console holds Pause (or at
   connect with `debug.panel`), then, once it is bound, the watch block's ring asked for (`marks source=asked`, then
   `source=eldennet` once the launcher has let its key go and handed it over; with no console, at once). Each press is
@@ -183,7 +183,8 @@ After each wake, once T1 has published the connection:
   every other key and table kept, comments not; a file the parse refuses is never written over) and writes it beside
   and renames it over (`settings_write ok=… keys=… why=…`). T6 does no file work for the pages.
 - **The AI pages** (`ai.cpp`; PAGES §4.6.2, ARCH §11): T1, on the main path after Safety, reads `providers.toml` and
-  `secrets.toml` from the config folder, `models.toml` from `content\eldenring\` beside the DLL, and makes en-llm's
+  `secrets.toml` from the config folder, the presets from a `models.toml` in `content\eldenring\` beside the DLL or,
+  without one, those built in (en-llm's `shipped_models()`; `models=` says which, 1 for the file), and makes en-llm's
   WinHTTP transport (the system's `winhttp.dll` by its full path); `ai_files providers=… models=… secrets=…
   transport=…`. T6 parses them with en-llm (`ai_config result=ready|missing|refused …`, a refusal by its file and line
   alone with the refusal's kind, `why=credentials|query|plain_public|plain_cloud|plain_key|scheme|other`, never its

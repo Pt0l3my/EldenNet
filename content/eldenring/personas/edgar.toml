@@ -46,7 +46,7 @@ personality = "Dutiful above all: stern, steady and spare with words. Keeps to h
 honesty = "truthful: a soldier's plain word"
 claims = "Says he is the castellan of the castle at the land's end, which its own servants took from him."
 seeks = ["Do his duty by his charge and by his daughter"]
-ties = ["His daughter, blind, who fled the castle when its servants rose"]
+ties = ["Irina, his daughter, blind, who fled the castle when its servants rose"]
 allegiance = "the castle at the land's end and its charge"
 
 [voice]

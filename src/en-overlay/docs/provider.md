@@ -20,9 +20,11 @@ and EldenNet refuses a providers file that would send a key unencrypted to anoth
 In this version, only for these:
 
 - **Conversation**: each line you send to a character, and the lines characters start themselves.
+- **Quick lines**: what a soldier or another common fighter answers when you call out to them. For a type of NPC you
+  allow it on Characters › NPC types, also a thought one of them speaks now and then at a quiet moment near you.
 - **Decisions**: when two or more characters could answer or speak, who speaks next and to whom. A preset that names
   no model for it uses Quick lines' model.
-- **Memory**: at a calm time in the world, what characters remember of what happened.
+- **Memory**: at a calm time in the world, what characters remember of what happened, and how it has changed them.
 - **Prepared lines**: batches of short lines for each kind of character, one request each, at a calm time in the
   world: at most Prepared-line batches per session on AI › Models (60 at first), and about 200 more, one at a time,
   when you press Prepare lines now there.
@@ -30,9 +32,8 @@ In this version, only for these:
 - **Self-test**: each time you press Run self-test. It also uses Memory's model, for one check.
 - **Model lists**: each time you press List models, and during the self-test.
 
-Quick lines has a card on AI › Models, but sends nothing of its own in this version. Every call waits until EldenNet
-has confirmed that this session is offline and solo; at the title screen only the self-test, the model lists and
-Prepare lines now may go, and while you play with others online, nothing does.
+Every call waits until EldenNet has confirmed that this session is offline and solo; at the title screen only the
+self-test, the model lists and Prepare lines now may go, and while you play with others online, nothing does.
 
 ## What a conversation sends
 
@@ -46,21 +47,39 @@ the same request goes to the job's fallback as well, which may be at another pro
   how they speak, and what they know at this point of your journey.
 - Your own notes on the character, if you wrote some.
 - How you appear to a stranger, if you wrote that under **You, the Tarnished**.
+- What the character remembers: of you, what you told them and what they saw you do, and of the others they have
+  dealings with. A name you gave them yourself is part of it.
 - This conversation so far: the lines you typed, and the character's lines that were shown to you.
-- The last lines of your previous conversation with this character, in the same session.
+- The last lines of your previous conversation with this character, and what they last heard others say.
 - The time of day in the game, and how hurt the character is and whether you struck them in the last few seconds.
   With **They know how they are** off, under Behaviour › Awareness, the character's wounds and the fight are left out.
 - The request's own settings: the model's name, a length limit for the reply and similar settings for the model,
   and any extra headers or settings your providers file names for that provider.
 
-A request never holds your character's name, your Steam name or number, your Windows user name, a path or a file of
-this PC, a save, any of the game's files, a picture or a sound, another provider's key, or EldenNet's logs.
+A line a character starts themselves sends the same, with what moves them to speak in place of your line.
+
+A request never holds your character's name, unless you type it yourself, nor your Steam name or number, your Windows
+user name, a path or a file of this PC, a save, any of the game's files, a picture or a sound, another provider's key,
+or EldenNet's logs.
+
+## What quick lines, prepared lines and decisions send
+
+- **A call-out** sends the line you typed (80 characters at most); EldenNet's instructions and its card for that kind
+  of fighter, with your own notes on them, if you wrote some; whether you are their foe; how hurt they are; whether
+  others of theirs are near; the time of day; and what they and one of their own said there in the last minute.
+- **A fighter's own thought** sends the same without a line of yours.
+- **Prepared lines** send EldenNet's instructions, the card of that kind, or a named fighter's profile, your notes on
+  them, the moment the lines are for and the lines already prepared for it: nothing you typed to anyone.
+- **A decision** sends the moment, with the line you typed if it is about one and the last line said to you, and a
+  short description of each person who could answer or speak, without their names.
 
 ## What a memory sends
 
 After a conversation with at least two of your lines, EldenNet asks the memory job's model to write what that person
-remembers: it sends what they saw and heard since their last memory, and that memory, and nothing else of your files.
-What comes back is kept in your character's file in saves.
+remembers. It asks the same for someone who overheard you, saw you do something they would remember, or talked with
+another character. It sends what they saw and heard since their last memory, that memory, and a short account of who
+they are. When enough has changed, one more request asks how it has changed them, and sends their memories and
+profile. Neither holds anything else of your files. What comes back is kept in your character's file in saves.
 
 ## What a profile draft sends
 

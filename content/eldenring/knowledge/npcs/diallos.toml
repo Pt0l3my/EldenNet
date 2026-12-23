@@ -1,6 +1,7 @@
 # Diallos' knowledge (proposal 0006 §4; MEM §12.2): what he holds beyond his bio, each line behind a stage of his
 # track (S14.1.c, 2026-12-11). Lore's lines (docs/authoring/lore/tracks.md §14), in our own words. The lore he holds is
 # derived from his persona's `[belongs]` (proposal 0009). Every line was read on Lore's sheet P17-the-manors-people.
+# The names of those nearest to them are in these lines since sheet B31-the-names-they-say (2026-12-22).
 schema = 1
 npc    = "diallos"
 drafted = "assisted"
@@ -14,7 +15,8 @@ id      = "found_her"
 block   = "self"
 when    = ["during('found_her')"]
 spoiler = 1
-text    = "You have found your servant dead, here in the lake country. Someone killed her, and you have sworn to make them answer for it."
+lexicon = ["Lanya"]
+text    = "You have found your servant Lanya dead, here in the lake country. Someone killed her, and you have sworn to make them answer for it."
 
 # The killers (level 1): named, not glossed (the house's business, before the plateau).
 [[segment]]
@@ -22,7 +24,8 @@ id      = "learned"
 block   = "self"
 when    = ["during('learned')"]
 spoiler = 1
-text    = "You have learnt who killed your servant: the recusants. You are set on revenge."
+lexicon = ["Lanya"]
+text    = "You have learnt who killed your servant Lanya: the recusants. You are set on revenge."
 
 # The Manor (level 2).
 [[segment]]
@@ -30,8 +33,8 @@ id      = "joined"
 block   = "self"
 when    = ["during('joined')"]
 spoiler = 2
-lexicon = ["Volcano", "Manor"]
-text    = "You came after the house that killed your servant, and it has talked you round: you are of the Volcano Manor now, and sit in its drawing room."
+lexicon = ["Volcano", "Manor", "Lanya"]
+text    = "You came after the house that killed your servant Lanya, and it has talked you round: you are of the Volcano Manor now, and sit in its drawing room."
 
 # The jars' keeper (level 2).
 [[segment]]

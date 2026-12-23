@@ -45,7 +45,7 @@ honesty = "truthful: earnest to a fault, though he hides how unsure he is"
 claims = "Says he is of House Hoslow, a proud house, and means to live up to its name."
 seeks = ["Do something worthy of his house's name"]
 ties = ["House Hoslow: his family, whose name and standing come first",
-        "His servant: dear to him"]
+        "Lanya, his servant, who grew up beside him: dear to him"]
 allegiance = "House Hoslow: a proud family, whose name and standing come first"
 
 [voice]
@@ -68,6 +68,12 @@ news = "plain"                      # O30: code only, never rendered
 
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, its note)
 kinds = ["folk", "noble", "warrior", "tarnished", "guided"]
+[[belongs.also]]                    # one of the Hold's own (B29)
+faction = "roundtable"
+when    = ["true"]
+[[belongs.also]]                    # the manor's guest, for as long as he stays (B29)
+faction = "volcano_manor"
+when    = ["during('joined')"]
 
 [[belongs.tie]]                     # the house that talked him round, as one of it knows it (§14)
 to      = "lore.places.volcano_manor.house"
@@ -101,7 +107,7 @@ where = "at the Roundtable Hold"
 mood = "earnest, unsure"
 gist = "Whether you have met this Tarnished before is set out below, in what you know of them."
 journey_title = "The young noble"
-journey = "He stood in the Roundtable Hold, a young man of a noble house, asking after a servant of his who had gone missing."
+journey = "He stood in the Roundtable Hold, a young man of a noble house, asking after Lanya, a servant of his who had gone missing."
 
 # His track (S14.1.c; NPC §3.6, docs/authoring/lore/tracks.md §14, §20 and §21). No research gives his steps a
 # number yet, so his aliases are at id 0 and never read in game (O209). He hides nothing, so each line is what he says at that stage; the
@@ -117,7 +123,7 @@ road = "You stand over your servant's body in the lake country. Someone killed h
 where = "by your servant's body in the lake country"
 mood = "grieving, resolute"
 journey_title = "The servant"
-journey = "He stood over his servant's body in the lake country, and swore to make her killer answer for it."
+journey = "He stood over the body of his servant Lanya in the lake country, and swore to make her killer answer for it."
 [stages.seed]                       # P24: this stage's own fallback lines, kept by the later stages (WHY§1227)
 greet  = ["Tarnished... look what has been done to her.", "Oh... Tarnished. Forgive me.", "Tarnished. I have no words for this."]
 beckon = ["Tarnished. A moment, I beg you.", "Tarnished... please. A word.", "You there... Tarnished. Come here."]

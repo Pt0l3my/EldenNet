@@ -73,8 +73,16 @@ loads a DLL that is not ours (a stand-in for another mod, such as the tests' `ve
    file_missing|size_differs|hash_differs|abi_major|too_old version=… abi=… files=… checked=…`. What fails is told in
    **E12**, in E08's manner (what is missing or damaged, by its name inside GraceUI's folder, never a path, and what to
    do), and the game starts all the same: EldenNet runs with nothing shown in game (ARCH §10.3). `--read` and the
-   spikes, headless by design (O90), only log it. Installing the GraceUI release EldenNet carries waits until it carries
-   one (GraceUI D53).
+   spikes, headless by design (O90), only log it. Before the check, a player's start puts the GraceUI that EldenNet
+   carries (the `GraceUI` folder beside the launcher; `--carried` in its place) into the game's folder where there is none,
+   over an older one, and over a damaged one of the same version (GraceUI D53, D83): copied beside it as
+   `GraceUI.eldennet-new` and checked there, then three renames, GraceUI's own `user\` brought across last. It never
+   replaces a newer one, another ABI major, a folder without a readable `graceui.toml`, a link, or a sound one with
+   somebody's file in it, and it deletes only the files the replaced one's own `graceui.toml` lists: anything else in it
+   stays in `GraceUI.eldennet-old` beside it. An install cut short is finished or taken back at the next start. The log
+   says `graceui step=kept|not_carried|carried_bad|installed|updated|repaired|kept_newer|kept_major|kept_unknown|
+   kept_link|failed from=… to=… aside=… at=…`, and the player is told of a change in one sentence. Not in `--read`, a
+   spike or a run with `--expect-graceui`.
 7. **Save backups** (ARCH §4.4): each `%APPDATA%\EldenRing\<17 digits>\` folder's `ER0000.sl2` and `.bak`, to
    `%APPDATA%\EldenNet\save-backups\<id>\<YYYYMMDD-HHMMSS>\` (each copied to `.tmp`, its size and BLAKE3 hash checked
    against the source, then renamed), with a `manifest.toml` of sizes and hashes; no new backup when every file equals
@@ -231,8 +239,8 @@ a user name or an id.
 
 ## What waits
 
-GraceUI's install (ARCH §4.3: the release EldenNet carries, once it carries one), plugins (§4.12, from 1.1), the dashboard off
-game (§4.13), Proton (§4.9: E11's text is here, raised once S0-C settles the recipe), `--selftest` with the fake game
+Replacing a GraceUI of an older ABI major once the player confirms (ARCH §4.3; there is one major so far), plugins
+(§4.12, from 1.1), the dashboard off game (§4.13), Proton (§4.9: E11's text is here, raised once S0-C settles the recipe), `--selftest` with the fake game
 for the owner's smoke run (the spike package's, docs/design/spikes/README.md), EldenNet's last log lines in a record
 (with the DLL, part 6), and signing.
 
@@ -255,7 +263,8 @@ images (en-gal's FakeImage); SHA-256 against NIST's examples (whole, in pieces, 
 edges, a file); GraceUI's pre-flight on invented GraceUI folders (every file matching, a newer minor, and each way it
 fails), a `graceui.toml` that GraceUI's own `manifest.py` wrote for an invented folder of ours
 (`tests/graceui-manifest.toml`, compiled in byte for byte) and D165's keys with other values, and `graceui.toml`'s
-refusals; E12's text.
+refusals; E12's text; the carried GraceUI put in place on invented folders (what is replaced and what never is, the
+player's settings, somebody's files, and an install cut short at each step).
 
 End to end, the fake game's harness runs the launcher under Wine (`ctest -R fakegame.launcher`): in both builds, a
 vanilla start (the appid file made and removed at the window, the last crash explained), a crash with no DLL, the env

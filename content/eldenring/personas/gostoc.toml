@@ -70,6 +70,11 @@ news = "plain"                      # O30: code only, never rendered
 been   = ["stormhill", "limgrave"]
 kinds  = ["folk", "soldier"]
 
+[[belongs.tie]]                     # the new court at the castle (B30)
+to      = "lore.figures.road.nepheli_court"
+when    = ["since('new_court')"]
+spoiler = 3
+
 [[stages]]
 id = "at_the_gate"
 when = "true"

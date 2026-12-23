@@ -91,13 +91,15 @@ inline constexpr std::uint32_t kAbiMajor = 1;  // graceui.h's GRACEUI_ABI_MAJOR,
 // opening on it (D381), at 0.2.143 (main 438be15) for long lists and tables (D382 to D384), at 0.2.144 (main
 // f57f8b7) for an editor with no fields, its word and its line alone (D385), and at 0.2.145 (main 02222be) for one rail
 // row where a category has one page of its name (D387) and pages in the menu's search (D388): neither the ABI nor the
-// protocol changed in any of them, so the floor and the headers stay;
+// protocol changed in any of them, so the floor and the headers stay; and at 0.2.147 (main 5bf2f87; never 0.2.146,
+// whose browser page could freeze as its window narrowed, D395) for 1.21's {menu_key} in a notice (D393, cap
+// "notice-keys"), which the setup's invitation names the menu's key by, behind its has_cap, so the floor stays;
 // GraceUI's desktop of windows (0.2.129, G46, ABI 1.16), declared in those headers, EldenNet does not take. What came after 0.2.22
 // but the pages is used only behind its has_cap,
 // or, for 0.2.36's EB Garamond Italic (D241), where GraceUI's folder holds the file: without it the Tarnished's lines
 // are drawn upright.
 inline constexpr std::array<std::uint16_t, 3> kFloor = {0, 2, 141};
-inline constexpr std::string_view kCommit = "02222be";  // GraceUI's main (D169 to D388), GraceUI 0.2.145
+inline constexpr std::string_view kCommit = "5bf2f87";  // GraceUI's main (D169 to D395), GraceUI 0.2.147
 
 // Whether a GraceUI version (major, minor, patch) is at least the floor.
 [[nodiscard]] constexpr bool at_least_floor(const std::array<std::uint16_t, 3>& v) noexcept {

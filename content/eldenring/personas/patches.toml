@@ -74,6 +74,9 @@ news = "eager"                      # O30: he listens for anything he can use; c
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P6)
 been   = ["stormveil"]
 kinds  = ["folk", "trader", "traveller", "lowly", "robber"]
+[[belongs.also]]                    # the manor's guest, while he keeps there (B29)
+faction = "volcano_manor"
+when    = ["since('manor_reunion') && !since('last_shop')"]
 
 [[belongs.tie]]                     # him, as his marks tell it
 to     = "lore.places.limgrave.river#waylaid"

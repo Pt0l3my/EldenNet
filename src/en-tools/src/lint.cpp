@@ -5,7 +5,7 @@
 //
 //   eldennet-engine lint --report <file>
 //   eldennet-engine lint --recording <file>
-//   eldennet-engine lint --gal <folder>
+//   eldennet-engine lint --gal <folder> [--needs] [--for talk|shouts [--release]]
 //
 // --report reads the file's "report" key and checks the file against that kind's closed vocabulary (en-gal's
 // report.hpp): `derive` (derive.json), `lodestar` (lodestar-found.json), spike.cpp's `rec_stats`, `replay` and
@@ -22,7 +22,10 @@
 // groups need is the DLL's to check at boot); every pattern needs its derivation note, derivations/<id>.md (ARCH §6.3,
 // DESIGN O27), and every build a pattern lists as confirmed must be one builds.toml holds. ids.toml is Lodestar's
 // catalogue (proposal 0005 §4): a layout that holds a table's items (schema 2) is checked against it, each item under
-// the catalogue's label, number and kind, and is refused when the folder has no catalogue.
+// the catalogue's label, number and kind, and is refused when the folder has no catalogue. --needs adds how far each
+// layout carries each read group: its fields confirmed, still leads, or missing. --for asks whether a conversation
+// (`talk`) or the shouts could run on every build the folder knows (ARCH §6.8), and refuses where one could not, naming
+// the groups; with --release no lead counts, as in the release DLL.
 //
 // Exit codes: 0 clean; 1 refused (each problem on standard output); 2 a usage error, or the file could not be read or
 // is larger than 256 KiB (a report) or 512 MiB (a recording), or the folder holds no builds.toml.
@@ -32,6 +35,8 @@
 #include <fstream>
 #include <optional>
 #include <string>
+#include <string_view>
+#include <vector>
 
 #include "devkit_cmd.hpp"
 #include "en/gal/builds.hpp"
@@ -54,6 +59,7 @@ namespace {
 
 void lint_usage() {
   std::fputs("usage: eldennet-engine lint --report <file> | --recording <file> | --gal <folder>\n"
+             "           [--needs] [--for talk|shouts [--release]]\n"
              "       eldennet-engine lint --knowledge <content folder> --states DIR [--release] (knowledge.cpp)\n",
              stderr);
 }
@@ -72,7 +78,22 @@ std::optional<std::string> read_file(const std::filesystem::path& path, std::uin
 }
 
 // gal/: every file read as the engine reads it, every problem printed with its file and place (never a value).
-int lint_gal(const std::filesystem::path& dir) {
+struct GalAsk {
+  bool needs = false;    // print each read group's fields
+  std::string purpose;   // "talk", "shouts", or empty
+  bool release = false;  // no lead counts for the purpose
+};
+
+// What each feature reads (ARCH §6.8's table).
+std::vector<en::proto::Group> groups_for(std::string_view purpose) {
+  using en::proto::Group;
+  std::vector<Group> out = {Group::Session, Group::World, Group::Player};
+  if (purpose == "talk") out.insert(out.end(), {Group::Flags, Group::Ui, Group::Place, Group::Params});
+  if (purpose == "shouts") out.push_back(Group::Combat);
+  return out;
+}
+
+int lint_gal(const std::filesystem::path& dir, const GalAsk& ask) {
   namespace gal = en::gal;
   std::size_t problems = 0;
   const auto say = [&](const std::string& line) {
@@ -117,6 +138,22 @@ int lint_gal(const std::filesystem::path& dir) {
       // A note is no problem: the lint says it and stays clean.
       for (const std::string& note : gal::note_layout(e, *text, needs, gal::LayoutMode::Dev, e.layout)) {
         std::printf("lint: note: %s\n", note.c_str());
+      }
+      if (!ask.needs && ask.purpose.empty()) continue;
+      const std::vector<gal::GroupNeeds> all = gal::group_needs(e, *text, needs, gal::LayoutMode::Dev, e.layout);
+      if (ask.needs) std::printf("needs of %s, by read group\n", e.key.c_str());
+      for (std::size_t i = 0; ask.needs && i < all.size(); ++i) std::printf("  %s\n", gal::describe(all[i]).c_str());
+      if (ask.purpose.empty() || all.empty()) continue;
+      std::string short_of;
+      for (const en::proto::Group g : groups_for(ask.purpose)) {
+        if (!all[static_cast<std::size_t>(g)].runs(ask.release ? gal::LayoutMode::Release : gal::LayoutMode::Dev)) {
+          short_of += (short_of.empty() ? "" : ", ") + std::string(en::proto::to_string(g));
+        }
+      }
+      if (short_of.empty()) {
+        std::printf("lint: %s: %s can run\n", e.key.c_str(), ask.purpose.c_str());
+      } else {
+        say(e.layout + ": " + ask.purpose + " can't run yet on " + e.key + ": " + short_of);
       }
     }
   }
@@ -193,8 +230,23 @@ int run_lint(int argc, char** argv) {
   std::string path;
   bool recording = false;
   bool gal = false;
+  GalAsk ask;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
+    if (a == "--needs") {
+      ask.needs = true;
+      continue;
+    }
+    if (a == "--release") {
+      ask.release = true;
+      continue;
+    }
+    if (a == "--for" && i + 1 < argc) {
+      ask.purpose = argv[++i];
+      if (ask.purpose == "talk" || ask.purpose == "shouts") continue;
+      lint_usage();
+      return 2;
+    }
     if (a == "--help" || a == "-h") {
       lint_usage();
       return 0;
@@ -212,11 +264,12 @@ int run_lint(int argc, char** argv) {
     lint_usage();
     return 2;
   }
-  if (path.empty()) {
+  if (path.empty() || ((ask.needs || ask.release || !ask.purpose.empty()) && !gal) ||
+      (ask.release && ask.purpose.empty())) {
     lint_usage();
     return 2;
   }
-  if (gal) return lint_gal(path);
+  if (gal) return lint_gal(path, ask);
   std::error_code ec;
   if (!std::filesystem::is_regular_file(path, ec)) {
     std::fputs("lint: the report cannot be read\n", stderr);

@@ -772,6 +772,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic fact s1 text lore.figures.road.sellen
+    Sellen was the most gifted at the academy when you studied there, and you were far below her. It cast her out under
+    a foul charge, and you do not believe she did it.
 
 == thops @ after_morgott
 = as @ fresh
@@ -1060,6 +1063,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic fact s1 text lore.figures.road.sellen
+    Sellen was the most gifted at the academy when you studied there, and you were far below her. It cast her out under
+    a foul charge, and you do not believe she did it.
 
 == thops @ after_radahn
 = as @ fresh
@@ -1321,6 +1327,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic fact s1 text lore.figures.road.sellen
+    Sellen was the most gifted at the academy when you studied there, and you were far below her. It cast her out under
+    a foul charge, and you do not believe she did it.
 
 == thops @ after_rykard
 = as @ fresh
@@ -1583,6 +1592,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic fact s1 text lore.figures.road.sellen
+    Sellen was the most gifted at the academy when you studied there, and you were far below her. It cast her out under
+    a foul charge, and you do not believe she did it.
 
 == thops @ ashen
 = as @ fresh
@@ -1937,6 +1949,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic fact s1 text lore.figures.road.sellen
+    Sellen was the most gifted at the academy when you studied there, and you were far below her. It cast her out under
+    a foul charge, and you do not believe she did it.
 
 == thops @ capital_reached
 = as @ fresh
@@ -2212,6 +2227,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic fact s1 text lore.figures.road.sellen
+    Sellen was the most gifted at the academy when you studied there, and you were far below her. It cast her out under
+    a foul charge, and you do not believe she did it.
 
 == thops @ erdtree_burned
 = as @ fresh
@@ -2552,6 +2570,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
 + known topic rumour s2 text lore.things.wayside.walking_tombs#within
     The walking tombs carry demigods left without a soul, and the knights about them are headless by their own choice,
     to go with their lords into death.
++ known topic fact s1 text lore.figures.road.sellen
+    Sellen was the most gifted at the academy when you studied there, and you were far below her. It cast her out under
+    a foul charge, and you do not believe she did it.
 
 == thops @ festival
 = as @ fresh
@@ -2764,6 +2785,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic fact s1 text lore.figures.road.sellen
+    Sellen was the most gifted at the academy when you studied there, and you were far below her. It cast her out under
+    a foul charge, and you do not believe she did it.
 
 == thops @ lake_no_rune
 = as @ fresh
@@ -2828,6 +2852,9 @@ known topic rumour s0 text lore.powers.spirits.ashes
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic fact s1 text lore.figures.road.sellen
+    Sellen was the most gifted at the academy when you studied there, and you were far below her. It cast her out under
+    a foul charge, and you do not believe she did it.
 
 == thops @ two_runes
 = as @ fresh
@@ -3040,3 +3067,6 @@ known topic rumour s0 text lore.powers.spirits.ashes
     The rot came on Caelid in one battle between two of the demigods, and has spread ever since.
 + known topic rumour s1 text lore.powers.spirits.ashes#tuner
     A spirit tuner can strengthen such ashes. The craft is rare.
++ known topic fact s1 text lore.figures.road.sellen
+    Sellen was the most gifted at the academy when you studied there, and you were far below her. It cast her out under
+    a foul charge, and you do not believe she did it.

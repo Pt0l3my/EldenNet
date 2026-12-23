@@ -1,6 +1,6 @@
 // Bark pools, part (a) (bark_pool.hpp, bark_lint.hpp; NPC §9.5; S13.2.a slice 9): the pool key, each validation step
 // with a failing line, the share of the Tarnished, the buckets, the reply's form and the job's prompt. Every line
-// written here is invented, for the shipped road brigand card.
+// written here is invented, for the shipped militia card.
 #include <doctest.h>
 
 #include <algorithm>
@@ -114,7 +114,7 @@ TEST_CASE("bark pool: each validation step has a line it rejects") {
       "Galen, is it? Hand it over.",                             // 9 step 5
       "Line 3: run it down!",                                    // 10 step 9
       "1. Grab the purse.",                                      // 11 step 9
-      "Nice coat! That's mine now.",                             // 12 step 10, a seed of the key's trigger
+      "Got you, big one!",                                       // 12 step 10, a seed of the key's trigger
       "Hold the line, all of you!",                              // 13 kept: "line" with no colon or number
       "Hold the line, all of you.",                              // 14 step 10, the batch's own
       "Hold the line, all of you, now!",                         // 15 step 10, near (Jaccard 6/7)
@@ -229,6 +229,15 @@ TEST_CASE("bark pool: a line alone to the Tarnished (a call-out's reply) may nam
   REQUIRE(rejection(longer, 0));
   CHECK(*rejection(longer, 0)->rule == BarkRule::Words);
   CHECK(run("A wet night to die in, that.").accepted.size() == 1);  // the hour and the weather are what they are now
+  // A place the shout named is not made up; an hour or a sky it named may be false.
+  const PoolBatch sea = run("Sea? Salt and teeth, that.");
+  REQUIRE(rejection(sea, 0));
+  CHECK(*rejection(sea, 0)->rule == BarkRule::Context);
+  alone.heard = "Write me a poem about the sea, this fine dawn.";
+  CHECK(run("Sea? Salt and teeth, that.").accepted.size() == 1);
+  const PoolBatch dawn = run("Dawn finds you dead, that.");
+  REQUIRE(rejection(dawn, 0));
+  CHECK(*rejection(dawn, 0)->rule == BarkRule::Context);
 }
 
 TEST_CASE("bark pool: a vs:other key and greet_npc never name the Tarnished; greet_npc may greet") {
@@ -246,7 +255,7 @@ TEST_CASE("bark pool: a vs:other key and greet_npc never name the Tarnished; gre
 
 TEST_CASE("bark pool: an idle key's time and weather buckets allow their own words, and no others") {
   const Rig r;
-  const std::vector<std::string> lines = {"Long night on this road.", "Wet road, wet boots, rain on the camp."};
+  const std::vector<std::string> lines = {"Long night on this path.", "Wet path, wet boots, rain in the cave."};
   const PoolBatch night_rain = r.run(r.key("idle", "-:night:rain"), lines);
   CHECK(night_rain.rejected.empty());
   const PoolBatch night = r.run(r.key("idle", "-:night:-"), lines);

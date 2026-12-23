@@ -69,6 +69,11 @@ news = "plain"                      # O30: code only, never rendered
 [belongs]                           # what this character is, for the lore it holds (0009; Lore's values, P7)
 been  = ["raya_lucaria"]
 kinds = ["folk", "sorcery", "learned", "lowly"]
+[[belongs.tie]]                     # Sellen, who studied there with him (B31)
+to      = "lore.figures.road.sellen"
+when    = ["true"]
+inside  = true
+spoiler = 1
 
 [[stages]]
 id = "in_the_church"

@@ -269,9 +269,22 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                      e.id == "lore.places.limgrave.burnt_ruins" ||
                      e.id == "lore.places.limgrave.third_church" ||
                      e.id == "lore.places.liurnia.frenzy_tower";
+    // B29, the people beside them: what those who share a roof can say of one another, twenty new entries. The
+    // Hold's are level 1 with parts of level 2; the manor's and the royal house's have nothing to say below level 2.
+    const bool b29_hold = in(".the_hold.");
+    const bool b29_deep = in(".figures.manor.") || (in(".figures.carian.") && e.id != "lore.figures.carian.rennala");
+    const bool b29 = b29_hold || b29_deep;
+    // B30, people met on the road, fourteen new entries: the new court's three open only with the seat taken (level 3).
+    const bool b30 = in(".figures.road.") && e.id != "lore.figures.road.sellen";
+    // B31, the names they say themselves: Sellen, as her academy remembers her.
+    const bool b31 = e.id == "lore.figures.road.sellen";
+    // B32, where the shardbearers are to be found, as the head of the Hold tells it.
+    const bool b32 = e.id == "lore.figures.golden_lineage.shardbearers";
+    const bool b30_court = e.id == "lore.figures.road.nepheli_court" || e.id == "lore.figures.road.kenneth" ||
+                           e.id == "lore.figures.road.gostoc";
     // The entries B18 and B19 gave a part of level 2 or 3. An entry's own level stays 1 at most: what is deeper is
     // a part.
-    const bool deep = e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
+    const bool deep = b32 || e.id == "lore.figures.redmane.radahn" || e.id == "lore.places.caelid.redmane_castle" ||
                       e.id == "lore.places.dragonbarrow.sanctum" || e.id == "lore.places.leyndell.capital" ||
                       e.id == "lore.places.limgrave.east_woods" || e.id == "lore.places.liurnia.albinauric_village" ||
                       e.id == "lore.places.roundtable.hold" || e.id == "lore.places.volcano_manor.house" ||
@@ -281,7 +294,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                       e.id == "lore.powers.death.deathroot" || e.id == "lore.powers.death.sealed" ||
                       e.id == "lore.things.wayside.walking_tombs" || e.id == "lore.peoples.invaders.bloody_fingers" ||
                       e.id == "lore.powers.blood.mother" || e.id == "lore.powers.rot.scarlet_rot" ||
-                      e.id == "lore.powers.dragons.ancient" || b22 || b23 || b24 || b25 || masters ||
+                      e.id == "lore.powers.dragons.ancient" || b22 || b23 || b24 || b25 || masters || b29 || b30 ||
                       e.id == "lore.places.underground.rivers" || e.id == "lore.peoples.albinaurics.made_folk" ||
                       e.id == "lore.peoples.giants.trolls" || e.id == "lore.powers.crucible.knights" ||
                       e.id == "lore.peoples.jars.living_jars" || e.id == "lore.peoples.clergy.fire_monks" || b26 ||
@@ -306,6 +319,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const char* sheet = a1    ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
+                        : b32 ? "B32-the-shardbearers"
+                        : b31 ? "B31-the-names-they-say"
+                        : b30 ? "B30-people-met-on-the-road"
+                        : b29 ? "B29-the-people-beside-them"
                         : b28 ? "B28-landmarks"
                         : b27 ? "B27-what-the-roster-is-asked"
                         : b26 ? "B26-the-flame-and-the-caravan"
@@ -338,10 +355,10 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     CHECK_MESSAGE(!e.src.empty(), e.id);
     // An entry is level 1 at most, but for the ones named here, which have nothing to say below level 2.
     const bool deep_entry = e.id == "lore.powers.death.sealed" || e.id == "lore.powers.blood.mother" || b23 || b24 ||
-                            masters ||
+                            masters || b29_deep || b30 ||
                             e.id == "lore.places.depths.roots";
     // The far places have nothing to say below level 3: each opens only with its place reached (O207).
-    const bool late_entry = (b25 && e.id != "lore.places.depths.roots") || b26;
+    const bool late_entry = (b25 && e.id != "lore.places.depths.roots") || b26 || b30_court;
     CHECK_MESSAGE(e.spoiler <= (late_entry ? 3 : deep_entry ? 2 : 1), e.id);
     for (const KnPart& p : e.parts) {
       CHECK_MESSAGE(p.spoiler <= (deep ? 3 : 1), e.id);
@@ -358,10 +375,25 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.customs.roads.night_roads",
                    "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.customs.war.hosts_at_war",
                    "lore.customs.war.arenas",
-                   "lore.figures.carian.rennala", "lore.figures.golden_lineage.marika",
+                   "lore.figures.carian.rennala", "lore.figures.carian.iji", "lore.figures.carian.blaidd",
+                   "lore.figures.carian.seluvis", "lore.figures.golden_lineage.marika",
                    "lore.figures.golden_lineage.godrick", "lore.figures.golden_lineage.godfrey",
                    "lore.figures.golden_lineage.godwyn", "lore.figures.golden_lineage.malenia",
+                   "lore.figures.golden_lineage.shardbearers",
+                   "lore.figures.manor.tanith", "lore.figures.manor.rya", "lore.figures.manor.bernahl",
+                   "lore.figures.manor.patches", "lore.figures.manor.diallos",
                    "lore.figures.redmane.radahn",
+                   "lore.figures.road.jerren", "lore.figures.road.alexander_festival",
+                   "lore.figures.road.blaidd_festival", "lore.figures.road.tragoth", "lore.figures.road.therolina",
+                   "lore.figures.road.lionel", "lore.figures.road.okina", "lore.figures.road.nepheli_court",
+                   "lore.figures.road.kenneth", "lore.figures.road.gostoc", "lore.figures.road.jar_bairn",
+                   "lore.figures.road.diallos_keeper", "lore.figures.road.alexander_jarburg",
+                   "lore.figures.road.albus", "lore.figures.road.sellen",
+                   "lore.figures.the_hold.hewg", "lore.figures.the_hold.enia", "lore.figures.the_hold.corhyn",
+                   "lore.figures.the_hold.gideon", "lore.figures.the_hold.fia", "lore.figures.the_hold.d",
+                   "lore.figures.the_hold.rogier", "lore.figures.the_hold.nepheli", "lore.figures.the_hold.diallos",
+                   "lore.figures.the_hold.roderika", "lore.figures.the_hold.twin_maidens",
+                   "lore.figures.the_hold.ensha",
                    "lore.history.age_of_the_tree.lake_wars",
                    "lore.history.shattering.war", "lore.history.shattering.caelid_battle",
                    "lore.peoples.albinaurics.made_folk", "lore.peoples.ancients.night_folk",
@@ -478,7 +510,12 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const bool sixteen = v == "hewg" || v == "enia" || v == "jar_bairn" || v == "iji" || v == "yura";
     const bool holes = v == "roderika" || v == "hyetta" || v == "sellen" || v == "gowry" ||
                        v == "millicent" || v == "hewg" || v == "melina" || v == "shabriri";
-    CHECK_MESSAGE(n.review == (holes     ? "R2-a-line-for-each-hole"
+    // B33 (what an offer or an errand needs) changed twelve of them, read again on that sheet.
+    const bool offers = v == "gideon_ofnir" || v == "sellen" || v == "yura" || v == "boggart" || v == "rya" ||
+                        v == "bernahl" || v == "hyetta" || v == "gowry" || v == "ranni" || v == "blaidd" ||
+                        v == "iji" || v == "d";
+    CHECK_MESSAGE(n.review == (offers    ? "B33-what-they-offer-to-tell"
+                               : holes   ? "R2-a-line-for-each-hole"
                                : swept   ? "P32-the-sweep-of-places"
                                : first   ? "P11-the-first-stage-tracks"
                                : dead    ? "P12-the-road-of-the-dead"
@@ -519,14 +556,14 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
   // (sheet I1), and he has no news of his own yet.
   const NpcKnowledge& boc = file("boc");
   CHECK(boc.npc == "boc");
-  CHECK(boc.review == "P11-the-first-stage-tracks");  // P1-boc read block 7, and P11 block 3 (S14.1.c)
-  REQUIRE(boc.segments.size() > 5);
+  CHECK(boc.review == "B33-what-they-offer-to-tell");  // P1-boc read block 7, P11 block 3 (S14.1.c), B33 its first line
+  REQUIRE(boc.segments.size() > 6);
   CHECK(boc.segments[0].id == "craft");
-  const std::vector<std::string> road = {"beaten", "service", "gold_needle", "as_he_is"};
+  const std::vector<std::string> road = {"robbed", "beaten", "service", "gold_needle", "as_he_is"};
   for (std::size_t i = 0; i < boc.segments.size(); ++i) {
     CHECK(boc.segments[i].block != UnitBlock::News);
-    CHECK(boc.segments[i].derived == (i >= 5));
-    if (i >= 1 && i <= 4) {
+    CHECK(boc.segments[i].derived == (i >= 6));
+    if (i >= 1 && i <= 5) {
       CHECK(boc.segments[i].id == road[i - 1]);
       CHECK(boc.segments[i].block == UnitBlock::Self);
     }

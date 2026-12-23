@@ -15,7 +15,7 @@ namespace en::core {
 
 inline constexpr std::size_t kCriteriaMax = 4;  // a level's `when`: at most four criteria
 inline constexpr std::size_t kAlsoMax = 8;      // a [belongs]'s later memberships
-inline constexpr std::size_t kTieMax = 16;      // and its involvements
+inline constexpr std::size_t kTieMax = 20;      // and its involvements
 
 // One level's `when`: a list of predicates (MEM §6.5), any one of which opens the level in Unlock mode.
 struct Criteria {

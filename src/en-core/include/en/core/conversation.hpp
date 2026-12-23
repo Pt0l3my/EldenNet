@@ -80,6 +80,7 @@ struct ConversationTimes {
   static constexpr Mono kGraceMs = 500;            // acks after an end
   static constexpr Mono kWalkAwayMs = 2000;
   static constexpr Mono kDangerMs = 10000;
+  static constexpr Mono kBlowMs = 3000;            // health lost: the Tarnished counts as in danger this long after
   static constexpr Mono kNativeResumeMs = 1500;
   static constexpr Mono kNativeDropMs = 10000;
   static constexpr Mono kHiddenDropMs = 30000;
@@ -335,6 +336,11 @@ class Conversation {
   // The last step's moment was calm: in a world, not loading, and safe_context's clauses but the ladder's (no danger,
   // no menu or banner): when the rollback choice's panel may be asked (MEM §9.1), whatever the model's health.
   [[nodiscard]] bool calm() const noexcept;
+  // The Tarnished in danger, as EldenNet claims it to GraceUI (en-overlay's world.hpp; GraceUI D78), which closes every
+  // view and opens none meanwhile: down, a boss, locked on to a target, in a fight, an engaged hostile within 25 m, or
+  // health lost in the last 3 s. Narrower than safe_context by choice: riding, or a hostile that is only near, is no
+  // reason to shut the menu, where the player also turns EldenNet off.
+  [[nodiscard]] bool danger() const noexcept;
 
   struct Impl;
 

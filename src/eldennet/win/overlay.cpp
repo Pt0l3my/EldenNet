@@ -866,7 +866,8 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     // asked to be shown. GraceUI's menu then opens on it.
     using In = en::overlay::WorldInputs::Where;
     if (link->invite && (where_of(cs.phase) == In::Title || where_of(cs.phase) == In::World)) {
-      const GraceUiStatus st = o.note(en::overlay::kSetupKey, en::overlay::kSetupInvite, 20000);
+      const GraceUiStatus st =
+          o.note(en::overlay::kSetupKey, en::overlay::setup_invite(o.names_menu_key()), 20000);
       if (st != GRACEUI_FULL) {
         log(Line("notice").word("what", "setup").num("status", st));
         link->invite = false;
@@ -878,6 +879,7 @@ void overlay_tick(Shell& s, const en::core::Core& core, const en::proto::WorldSn
     in.where = where_of(cs.phase);
     in.multiplayer = cs.badge || cs.gate_why == en::core::Unclean::NotSolo || cs.gate_why == en::core::Unclean::Lobby;
     in.anticheat = s.anticheat.load(std::memory_order_relaxed) || (latest != nullptr && latest->session.anticheat);
+    in.danger = core.conversation().danger();
     in.latest = latest;
     const std::uint32_t flags = en::overlay::world_flags(in);
     if (flags != link->world) {

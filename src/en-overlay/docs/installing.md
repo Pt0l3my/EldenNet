@@ -8,18 +8,16 @@ GraceUI, the menu and on-screen layer it draws through.
 - `eldennet-launcher.exe`: the launcher, which starts the game offline and loads EldenNet into it.
 - `eldennet.dll`: EldenNet itself.
 - The `gal` folder: the game builds EldenNet knows, and how it reads each.
-- The `content` folder: EldenNet's files for its presets.
 - The `GraceUI` folder: the GraceUI release this version of EldenNet was built with.
 - The licence files: see [Licences and credits](doc:licences).
 
 ## Installing
 
 1. Unpack the download into a folder of your own, called `<EldenNet folder>` here. Keep its files and folders
-   together: the launcher looks for `eldennet.dll` and the `gal` folder beside itself.
-2. Copy the `GraceUI` folder into the game's folder, the one that holds `eldenring.exe`, called `<game folder>` here.
-   In Steam, choose the game, then Manage, then Browse local files, and open its `Game` folder.
-3. That is all. EldenNet keeps your settings, keys, logs and save backups in `%APPDATA%\EldenNet`, which it makes
-   itself the first time it runs.
+   together: the launcher looks for `eldennet.dll`, the `gal` folder and the `GraceUI` folder beside itself.
+2. That is all. The first time you start the game with the launcher, it copies the `GraceUI` folder into the game's
+   folder, the one that holds `eldenring.exe`, called `<game folder>` here, and tells you so. EldenNet keeps your
+   settings, keys, logs and save backups in `%APPDATA%\EldenNet`, which it makes itself the first time it runs.
 
 ## Starting the game
 
@@ -30,7 +28,7 @@ asks its questions and reports problems in small dialogs. In order, it:
 2. shows its notices the first time (tick **Don't show again** once you have read them);
 3. checks that it knows the game's build, and asks before it goes on if it does not;
 4. checks that Steam runs, that Easy Anti-Cheat and the game do not, and that `eldennet.dll` is EldenNet's;
-5. checks GraceUI's folder, file by file;
+5. puts its GraceUI into the game's folder where there is none or an older one, and checks that folder, file by file;
 6. backs up your saves, keeping the newest 10 copies;
 7. starts the game offline without Easy Anti-Cheat, and loads EldenNet into it;
 8. stays in the background as the crash watcher until the game ends.
@@ -50,16 +48,18 @@ Each problem the launcher reports has its own code, E01 to E12:
 EldenNet needs no loader, but you may load `eldennet.dll` from one you already use. Then:
 
 - start the game offline without Easy Anti-Cheat yourself: with anti-cheat running, EldenNet stays inactive;
-- keep the launcher, the `gal` folder and the `content` folder beside `eldennet.dll`: EldenNet starts the launcher as
-  its crash watcher, and reads the `gal` folder beside itself;
+- copy the `GraceUI` folder into `<game folder>` yourself, or start the game once with the launcher, which does it. In
+  Steam, choose the game, then Manage, then Browse local files, and open its `Game` folder to find it;
+- keep the launcher and the `gal` folder beside `eldennet.dll`: EldenNet starts the launcher as its crash watcher, and
+  reads the `gal` folder beside itself;
 - back up your saves yourself before you play, with `eldennet-launcher.exe --backup-only`.
 
 System › Status › Compatibility then reads "Started by another loader; EldenNet started its crash watch itself".
 
 ## Updating EldenNet
 
-Close the game, then replace the files in `<EldenNet folder>` with the new download's, and copy its `GraceUI` folder
-as below. Your settings, keys, notes, overrides and backups are in `%APPDATA%\EldenNet`, so they stay as they are.
+Close the game, then replace the files in `<EldenNet folder>` with the new download's. Your settings, keys, notes,
+overrides and backups are in `%APPDATA%\EldenNet`, so they stay as they are.
 
 When the game is patched, EldenNet may not know the new build yet. The launcher asks before it starts the game, and
 EldenNet then stays inactive until an update adds that build. The game itself runs as usual.
@@ -67,6 +67,11 @@ EldenNet then stays inactive until an update adds that build. The game itself ru
 ## Updating GraceUI
 
 GraceUI is a mod of its own, with its own releases, and each EldenNet release carries the GraceUI it was built with.
+The launcher keeps it up to date: before the game starts, it replaces a GraceUI older than its own, or a damaged one
+of the same version, and tells you. It never replaces a newer one, nor a folder whose version it cannot
+read. A file in the old folder that is not GraceUI's is kept in `GraceUI.eldennet-old`, beside it.
+
+To put another GraceUI in place yourself:
 
 1. Close the game.
 2. Copy the new `GraceUI` folder over the one in `<game folder>`, replacing the files there.

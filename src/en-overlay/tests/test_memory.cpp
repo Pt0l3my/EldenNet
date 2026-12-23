@@ -416,10 +416,18 @@ TEST_CASE("memory pages: through the space: greyed at the title, and the forget 
   Space s;
   SpaceFacts title;
   CHECK(s.body("space.state", title)["greyed"]["history.memories"] == "Load a character to see this.");
+  CHECK_FALSE(s.body("space.state", title).contains("settings"));
   // With They remember you off, loading a character would show nothing: the words name the setting.
   s.set_value("features.memory", false);
-  const std::string off = s.body("space.state", title)["greyed"]["history.memories"].get<std::string>();
-  CHECK(off == "They remember you is off, on Behaviour › Awareness. Turn it on, then load your character.");
+  const json off = s.body("space.state", title);
+  CHECK(off["greyed"]["history.memories"] ==
+        "They remember you is off, on Behaviour › Awareness. Turn it on, then load your character.");
+  // Each page so greyed links to the setting's row, and no other does.
+  CHECK(off["settings"].size() == 5);
+  for (const auto& [page, key] : off["settings"].items()) {
+    CHECK(key == "features.memory");
+    CHECK(off["greyed"][page] == off["greyed"]["history.memories"]);
+  }
   s.set_value("features.memory", true);
   SpaceFacts f;
   f.memory = world();

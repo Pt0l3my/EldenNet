@@ -334,6 +334,8 @@ struct MemoryRequest {
 // SP5): shared by Home's cards and Tools › Event monitor.
 [[nodiscard]] std::string seen_name(const proto::SeenActor& a, const JourneyFacts* journey);
 [[nodiscard]] std::pair<std::string, std::string> seen_words(const proto::SeenEvent& e, const JourneyFacts* journey);
+// Which of the three sorts an event is, as the filters of History › Events and the event monitor name them.
+[[nodiscard]] std::string_view seen_sort(proto::SeenKind k);
 
 class MemoryPages {
  public:

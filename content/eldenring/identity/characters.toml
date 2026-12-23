@@ -76,7 +76,9 @@ boss = true
 [[character]]
 id = "twin_maidens"
 file = "characters/twin_maidens.toml"
-bindings = []
+bindings = [
+  { param = 500020079, form = "default", expect_name_id = 160000, verified = true },
+]
 
 # The second batch (docs/authoring/lore/npcs/roster-batch-02.md): Limgrave, the Hold and the lake country.
 
@@ -523,7 +525,9 @@ bindings = [
 [[character]]
 id = "arghanthy"
 file = "characters/arghanthy.toml"
-bindings = []
+bindings = [
+  { param = 523820050, form = "default", expect_name_id = 138200, verified = true },
+]
 
 [[character]]
 id = "niall"

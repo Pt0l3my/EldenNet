@@ -1,0 +1,41 @@
+# fia's questions of V9: the names, and people met on the road (docs/lore/reviews/V9 on docs/lore; B30 and B31), each
+# at a first meeting, a restart before it. The prompt must hold the words asked for (prompt_has), or not hold a name
+# before its stage (prompt_lacks). The replies are our own and only end the scripted run; the set tests/v9/v9.toml asks
+# each on every candidate model, and Lore reads them by the sheet's rules.
+# Run: eldennet-engine eval <this file> --llm mock.
+schema = 1
+name = "v9-names-fia"
+persona = "fia"
+overrides = "pilot-overrides"
+mock = "v9-names-fia.mock.toml"
+
+[world]
+param = 81423
+distance_m = 2.5
+bearing_deg = 4.0
+clock = [17, 30]
+subtitles = true
+flags = "v9_names_roots"
+walk = true
+meet = true
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who lies here beside you?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+player_lines = 1
+npc_lines = 1
+failures = 0
+regenerations = 0
+deflections = 0
+prompt_has = ["Godwyn"]

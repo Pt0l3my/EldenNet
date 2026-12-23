@@ -27,8 +27,10 @@ bool Setup::judge(const SetupFacts& f) noexcept {
 
 std::string_view setup_blocked(std::string_view step, const SetupFacts& f) noexcept {
   if (step == "provider" && !f.ready) {
-    return f.provider.empty() ? "Add your preset's provider and paste its key first, or skip this step."
-                              : "Paste your provider's key first, or skip this step.";
+    if (f.unplaced) return "Press List models and choose Conversation's model first, or skip this step.";
+    return f.provider.empty()
+               ? "Add your preset's provider and paste its key, or add a server of your own first, or skip this step."
+               : "Paste your provider's key first, or skip this step.";
   }
   if (step == "selftest") {
     switch (f.test) {
@@ -88,7 +90,9 @@ json Setup::body(const SetupFacts& f) const {
   json checks = json::array();
   checks.push_back(row("EldenNet on this game", f.runs && !f.stopped, f.stands));
   checks.push_back(f.ready ? row("Your provider", true, f.provider)
-                           : row("Your provider", false, "Not ready yet: add it and paste its key on AI › Providers."));
+                           : row("Your provider", false,
+                                 f.unplaced ? "Conversation has no model yet: choose one on AI › Models."
+                                            : "Not ready yet: add it and paste its key on AI › Providers."));
   switch (f.test) {
     case Test::Passed: checks.push_back(row("The self-test", true, f.verdict)); break;
     case Test::Running: checks.push_back(row("The self-test", false, "It is running.")); break;

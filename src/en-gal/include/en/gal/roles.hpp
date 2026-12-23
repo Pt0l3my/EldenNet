@@ -127,6 +127,8 @@ struct FieldSpec {
 };
 
 [[nodiscard]] const FieldSpec& spec(Fld f) noexcept;
+// Whether a release has to read an optional field all the same (roles.cpp says why at each).
+[[nodiscard]] bool release_must(Fld f) noexcept;
 [[nodiscard]] constexpr std::size_t index(Fld f) noexcept { return static_cast<std::size_t>(f); }
 [[nodiscard]] bool kind_matches(Kind kind, FieldType type) noexcept;
 

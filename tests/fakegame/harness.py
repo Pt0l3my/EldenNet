@@ -13,6 +13,7 @@ Under Wine the process's exit status keeps only the low 8 bits of the Windows ex
 Every name and number the cases check is the fake game's own, invented (README.md).
 """
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -1568,6 +1569,26 @@ def install_graceui(paths):
     paths["gracedll"] = os.path.join(folder, "graceui.dll")
 
 
+GRACE_OLD = "0.2.1"
+
+
+def install_old_graceui(paths):
+    """An invented older GraceUI beside the fake game, with settings of the player's and a file of somebody else's, for
+    the launcher to replace by the test build's (graceui_install.hpp)."""
+    folder = os.path.join(paths["gamedir"], "GraceUI")
+    os.makedirs(os.path.join(folder, "user"))
+    old = b"an older GraceUI, not a DLL"
+    for name, data in (("graceui.dll", old), ("gone.txt", old), ("mine.txt", b"theirs"),
+                       (os.path.join("user", "kept.txt"), b"theirs")):
+        with open(os.path.join(folder, name), "wb") as f:
+            f.write(data)
+    with open(os.path.join(folder, "graceui.toml"), "w", encoding="utf-8") as f:
+        f.write('graceui = "%s"\nabi = [1, 0]\n[files]\n' % GRACE_OLD)
+        for name in ("gone.txt", "graceui.dll"):
+            f.write('"%s" = { size = %d, sha256 = "%s" }\n' % (name, len(old), hashlib.sha256(old).hexdigest()))
+    paths["carried"] = os.path.dirname(paths["graceui"])
+
+
 def any_line_kv(result, source, event, kv):
     """any_line, with the values in a dictionary: for a key named as one of its parameters (`source`)."""
     for e in result.events(source, event):
@@ -1641,6 +1662,22 @@ def check_graceui_main(r):
             (["%d Marks for one press" % len(r.events("ELDENNET", "mark"))]
              if len([e for e in r.events("ELDENNET", "mark") if "n" in e]) != 1 else []) +
             en_log_is_clean(r))
+
+
+def check_graceui_carried(r):
+    version, abi = graceui_version(r)
+    game_dir, failures = r.paths["gamedir"], []
+    folder, aside = os.path.join(game_dir, "GraceUI"), os.path.join(game_dir, "GraceUI.eldennet-old")
+    for path, there in ((os.path.join(folder, "user", "kept.txt"), True), (os.path.join(aside, "mine.txt"), True),
+                        (os.path.join(folder, "gone.txt"), False), (os.path.join(aside, "graceui.dll"), False),
+                        (os.path.join(game_dir, "GraceUI.eldennet-new"), False)):
+        need(os.path.exists(path) == there, "%s is %s" % (os.path.relpath(path, game_dir),
+                                                         "missing" if there else "still there"), failures)
+    return failures + check_lines(
+        ("LAUNCHER", "graceui", {"step": "updated", "from": GRACE_OLD, "to": version, "aside": 1, "at": "none"}),
+        ("LAUNCHER", "preflight", {"graceui": "ok", "version": version, "abi": abi}),
+        ("ELDENNET", "connect", {"ok": 1, "outcome": "connected", "graceui": version}),
+        ("LAUNCHER", "end", {"kind": "clean"}))(r)
 
 
 def check_graceui_before(r):
@@ -2113,10 +2150,10 @@ WORKSHOP_GATE = ("Workshop shows EldenNet's raw workings: the text sent to the m
 
 # First light, the first-run setup (PAGES §4.6.10; GraceUI D278's flow; en-overlay's setup.hpp), on a PC with neither a
 # providers file nor the mark in settings.toml: at the title EldenNet's invitation is posted once, and F5 opens GraceUI's
-# menu on the setup instead of Home. F5 closes it, and the browser walks the setup as a player would: Next and Next, Next
-# refused in words on the provider's step, the three steps that may wait skipped, Finish; the mark is in settings.toml,
-# the player's own keys kept, and the setup asks no more. (The browser comes once the menu is closed: GraceUI 0.2.145
-# gives a view that watches a topic the menu watches already nothing until the topic changes; told to GraceUI in K386.)
+# menu on the setup instead of Home. A browser opens the same page beside it, is given where the setup stands at once
+# (GraceUI D392), and walks it as a player would: Next and Next, Next refused in words on the provider's step, the three
+# steps that may wait skipped, Finish; the mark is in settings.toml, the player's own keys kept, and the setup asks no
+# more. F5 closes the menu.
 SETUP_KEYS = "700:f5,960:f5"
 SETUP_REPORTS = "360,660,840,1080"
 SETUP_WALK = (("notices", "next"), ("status", "next"), ("provider", "next"), ("provider", "skip"), ("selftest", "skip"),
@@ -2124,8 +2161,8 @@ SETUP_WALK = (("notices", "next"), ("status", "next"), ("provider", "next"), ("p
 
 
 def browse_setup(paths, out):
-    """The browser's part: once the fake game's reports show the menu open on the setup and then closed, the flow walked
-    to its end, each answer and the state after it kept in `out`."""
+    """The browser's part: once a report of the fake game's shows the menu open on the setup, the flow walked to its end
+    beside it, each answer and the state after it kept in `out`."""
     deadline = time.monotonic() + 120
     port = None
     while time.monotonic() < deadline and port is None:
@@ -2134,16 +2171,15 @@ def browse_setup(paths, out):
                 text = f.read()
         except OSError:
             text = ""
-        for line in text.partition("menu_page=setup")[2].splitlines()[1:]:
-            if "menu_open=0" not in line:
-                continue
-            m = re.search(r"^FAKEGAME grace .* server=1 port=([0-9]+) spaces=([1-9])", line)
+        for line in text.splitlines():
+            m = re.search(r"^FAKEGAME grace .* menu_open=1 menu_page=setup .* server=1 port=([0-9]+) spaces=([1-9])",
+                          line)
             if m:
                 port = int(m.group(1))
         if port is None:
             time.sleep(0.25)
     if port is None:
-        out["error"] = "no report showed the menu on the setup and then closed, with the server running"
+        out["error"] = "no report showed the menu open on the setup, with the server running"
         return
     view = None
     try:
@@ -4305,8 +4341,36 @@ case("launcher-eldennet-graceui-talk-chord", LGAME + ["--dll", "{eldennetdll}", 
      what="The talk hotkey's pad chord through GraceUI's test build: D-pad Up then View read through its XInput filter "
           "opens the chat box with no key pressed, the game seeing the anchor and never View; a line typed and sent, "
           "none of it the game's, and Esc closing the box")
-# Danger closes the box (GraceUI's invariant 9, D78): EldenNet is the world-state provider, and in v0.1 claims danger
-# while the player is locked on to a target (en-overlay's world.hpp), which its conversation's own rules (en-core's
+# A blow closes the menu (GraceUI's invariant 9, D78; en-core's Conversation::danger): the menu open in the world on F5,
+# the player struck at the world's second 17 (frame 1061), with no lock-on, no boss and no fight read; EldenNet claims
+# danger for three seconds after the health was lost, GraceUI closes the menu at once, F5 during them opens nothing, and
+# F5 after them opens it again.
+BLOW_KEYS = "900:f5,1130:f5,1330:f5,1420:f5"
+BLOW_REPORTS = "860,1040,1110,1170,1310,1390,1470"
+
+
+def check_menu_blow(r):
+    failures = check_lines(("ELDENNET", "surfaces", {"state": "ready"}), ("LAUNCHER", "end", {"kind": "clean"}))(r)
+    failures += want_grace(r, 860, menu_open=0, world="0x0")
+    failures += want_grace(r, 1040, menu_open=1, world="0x0")  # open: a calm world
+    failures += any_line(r, "ELDENNET", "world", flags="0x1", status=0)
+    failures += want_grace(r, 1110, menu_open=0, world="0x1", close_reason=3)  # struck: closed for danger
+    failures += want_grace(r, 1170, menu_open=0, world="0x1")  # F5 at 1130: not now
+    failures += want_grace(r, 1310, menu_open=0, world="0x0")  # the three seconds over
+    failures += want_grace(r, 1390, menu_open=1) + want_grace(r, 1470, menu_open=0)
+    return failures + en_log_is_clean(r)
+
+
+case("launcher-eldennet-graceui-menu-blow", LGAME + ["--dll", "{eldennetdll}", "--console"] +
+     game("--d3d12", "--calm", "--press-keys", BLOW_KEYS, "--hit-at-s", "17", "--grace-report", BLOW_REPORTS,
+          frames=1540),
+     program="{launcher}", needs=GRACE_NEEDS + ("eldennet_probe",), toolchains=("clang-cl",),
+     env=dict(GRACE_ENV, ELDENNET_TEST_REALM="eval"), timeout=240,
+     prepare=install_eldennet(TALK_SETTINGS, probe=True, then=install_talk), check=check_menu_blow,
+     what="A blow closes GraceUI's menu: the player's health drops while the menu is open in the world, EldenNet claims "
+          "danger for three seconds, the menu closes at once and opens again only after them")
+# Danger closes the box (GraceUI's invariant 9, D78): EldenNet is the world-state provider, and claims danger
+# while the player is locked on to a target (en-core's Conversation::danger), which its conversation's own rules (en-core's
 # safe_context) do not count, so that the box is closed by GraceUI alone: the holder ended with GRACEUI_CLOSED_DANGER,
 # which EldenNet takes as input lost, its draft kept (NPC §5.4). The box opened, "abc" typed, the lock-on from frame
 # 1700 to 1900; T during it (1800) reopens the box in the core, whose rules see no danger, and GraceUI answers not now
@@ -5529,6 +5593,13 @@ case("launcher-eldennet-graceui", LGAME + ["--dll", "{eldennetdll}", "--console"
           "pre-flight, the connect on T1, the F11 view on Dear ImGui's core shown and hidden through GraceUI's hotkey "
           "and drawn on the game's frame, the world-state provider, and the Mark on GraceUI's hotkey once the "
           "launcher's console hands its ring over")
+case("launcher-eldennet-graceui-carried", LGAME + ["--dll", "{eldennetdll}", "--carried", "{carried}"] +
+     game("--d3d12", frames=420),
+     program="{launcher}", needs=GRACE_NEEDS, toolchains=("clang-cl",), env=GRACE_ENV, timeout=200,
+     prepare=install_eldennet(EN_PANEL, then=install_old_graceui),
+     check=check_graceui_carried,
+     what="An older GraceUI in the game's folder: the launcher puts the one EldenNet carries in its place, with the "
+          "player's settings brought across and somebody's file kept beside it, then checks it, and EldenNet connects")
 case("launcher-eldennet-graceui-events", LGAME + ["--dll", "{eldennetdll}", "--console"] +
      game("--d3d12", "--press-f11-at", "720,840", "--grace-report", "660,780,900", "--grace-probe", VIEW_PROBE,
           "--grace-probe", WORLD_PROBE, "--grace-probe", LIFE_PROBE, frames=960),

@@ -348,6 +348,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -472,6 +474,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -596,6 +600,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -720,6 +726,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -849,6 +857,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -973,6 +983,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -1102,6 +1114,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -1223,6 +1237,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.
@@ -1294,6 +1310,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
     Jarburg is a village of living jars, tucked under the cliffs on the east side of Liurnia.
 + known topic rumour s1 text lore.places.liurnia.academy_ways#key_where
     A key to the academy is said to lie on an islet west of the academy's rock, where a dragon sleeps.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 
 == latenna @ two_runes
 = as @ fresh
@@ -1406,6 +1424,8 @@ known topic rumour s0 text lore.powers.grace.guidance#blessing
 + known topic rumour s1 text lore.powers.dragons.communion#wyrms
     Those who eat dragon hearts past all measure are said to end as wyrms, wingless things of the lava and the old
     mines.
++ known topic fact s1 text lore.figures.road.albus
+    Albus is an old albinauric who hid in the ruins of his village after it was destroyed.
 + known topic fact s1 text lore.peoples.albinaurics.made_folk
     You are an albinauric: one of a people made by hand, not born. The older kind of your people lose the use of their
     legs.

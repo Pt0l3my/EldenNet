@@ -1225,9 +1225,12 @@ json traces_body(const SpaceFacts& f) {
 // and Settings stay usable), with the banner's own words (O95: one form, en-core's "EldenNet inactive: …"); at L2, or
 // with no healthy model, every page stays usable and the AI pages lead with the cause (ai.status).
 // The memory pages before a playthrough is loaded (PAGES §4.6.4, §4.6.5): "Load a character to see this."; with
-// features.memory off (`remembers`), which loading a character would not mend, the setting that empties them.
+// features.memory off (`remembers`), which loading a character would not mend, the setting that empties them, and in
+// `settings` its key, so that GraceUI links to its row (since 0.2.146). Never otherwise: a link to a setting that is on
+// would mislead.
 json space_state_body(const SpaceFacts& f, bool remembers) {
   json greyed = json::object();
+  json settings = json::object();
   if (f.level == Level::Inactive) {
     const std::string words = banner_words(f);
     for (const char* page : {"home", "ai.providers", "ai.models", "ai.selftest", "ai.requests", "ai.payloads"}) {
@@ -1240,10 +1243,14 @@ json space_state_body(const SpaceFacts& f, bool remembers) {
                                     "character.";
     for (const char* page : {"characters.playthrough", "history.events", "history.conversations", "history.memories",
                              "history.world"}) {
-      if (!greyed.contains(page)) greyed[page] = words;
+      if (greyed.contains(page)) continue;
+      greyed[page] = words;
+      if (!remembers) settings[page] = "features.memory";
     }
   }
-  return json{{"greyed", std::move(greyed)}};
+  json body = {{"greyed", std::move(greyed)}};
+  if (!settings.empty()) body["settings"] = std::move(settings);
+  return body;
 }
 
 // ---- Content packs (PAGES §4.6.9): one topic, a member per section (GraceUI D185's props.field), read-only. What
@@ -2634,6 +2641,7 @@ SetupFacts Space::setup_facts(const SpaceFacts& f) const {
       s.ready = (f.ai->files == AiFiles::Ready || f.ai->kept) && (at->key == AiKey::Set || at->key == AiKey::NotNeeded);
     }
   }
+  s.unplaced = s.provider.empty() && !f.ai->providers.empty();
   const AiSelfTest& test = f.ai->selftest;
   if (test.running) {
     s.test = SetupFacts::Test::Running;

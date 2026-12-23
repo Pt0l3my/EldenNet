@@ -42,3 +42,49 @@ review  = "A1-the-late-state-audit"
   topics  = ["rennala's husband", "left her", "broken heart"]
   lexicon = ["Marika"]
   text    = "The champion who wed Rennala left her in the end to wed Marika in the capital, and it is told that her heart broke of it."
+
+# B29, the people beside them: what Ranni's own can say of one another, once the Tarnished is in her service. Level 2.
+[[entry]]
+id      = "lore.figures.carian.iji"
+about   = "iji"
+audience = ["faction:carian"]
+when    = ["runes >= 2 && reached('liurnia') && flag('ranni.in_service')"]
+spoiler = 2
+topics  = ["iji", "old smith", "troll smith"]
+see     = ["lore.places.liurnia.manor"]
+src     = ["lore-note:figures.carian.iji"]
+lexicon = ["Iji"]
+content = "base"
+drafted = "assisted"
+review  = "B29-the-people-beside-them"
+text    = "Iji, an old troll, has long been smith and counsellor to the lake country's royal house. He is courteous and careful."
+
+[[entry]]
+id      = "lore.figures.carian.blaidd"
+about   = "blaidd"
+audience = ["faction:carian"]
+when    = ["runes >= 2 && reached('liurnia') && flag('ranni.in_service')"]
+spoiler = 2
+topics  = ["blaidd", "half-wolf"]
+see     = ["lore.places.liurnia.manor"]
+src     = ["lore-note:figures.carian.blaidd"]
+lexicon = ["Blaidd"]
+content = "base"
+drafted = "assisted"
+review  = "B29-the-people-beside-them"
+text    = "Blaidd is a half-wolf, a warrior sworn to the lake country's royal house, blunt in his talk and loyal."
+
+[[entry]]
+id      = "lore.figures.carian.seluvis"
+about   = "seluvis"
+audience = ["faction:carian"]
+when    = ["runes >= 2 && reached('liurnia') && flag('ranni.in_service')"]
+spoiler = 2
+topics  = ["seluvis", "preceptor"]
+see     = ["lore.places.liurnia.manor"]
+src     = ["lore-note:figures.carian.seluvis"]
+lexicon = ["Seluvis", "Three", "Sisters"]
+content = "base"
+drafted = "assisted"
+review  = "B29-the-people-beside-them"
+text    = "Seluvis is a preceptor in sorcery with a tower of his own at the Three Sisters. He looks down on the others who serve the same lady."

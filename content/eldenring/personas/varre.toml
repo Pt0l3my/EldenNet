@@ -198,7 +198,7 @@ road = "You have made this Tarnished a knight of your lord, and given them the m
 where = "outside a rose-grown church on an island in the lake"
 mood = "proud, solemn"
 journey_title = "The knighting"
-journey = "He took the stained cloth, anointed the Tarnished a knight of his lord, and gave them the token that carries its bearer to that lord's court."
+journey = "He took the stained cloth, anointed the Tarnished a knight of his lord, Mohg, and gave them the token that carries its bearer to that lord's court."
 
 [[stages]]
 id = "maze_fight"

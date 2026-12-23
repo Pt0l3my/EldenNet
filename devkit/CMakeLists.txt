@@ -156,11 +156,16 @@ if(EN_BUILD_TESTS)
     add_test(NAME en_devkit_cli
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/cli_test.py
         --engine $<TARGET_FILE:eldennet-engine> --work ${CMAKE_CURRENT_BINARY_DIR}/cli)
-    # The C interface, called from C++ and from Python, on such a folder too.
+    # The C interface, called from C++ and from Python, on such a folder too; from C++ alone under a sanitizer, whose
+    # library Python can't load.
+    set(_en_devkit_library_way)
+    if(EN_SANITIZE)
+      set(_en_devkit_library_way --only-checker)
+    endif()
     add_test(NAME en_devkit_library
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/library_test.py
         --library $<TARGET_FILE:en_devkit_library_tested> --checker $<TARGET_FILE:en_devkit_library_check>
-        --work ${CMAKE_CURRENT_BINARY_DIR}/library-test)
+        --work ${CMAKE_CURRENT_BINARY_DIR}/library-test ${_en_devkit_library_way})
     # The dashboard's reader, through its pipes.
     add_test(NAME en_devkit_child
       COMMAND ${Python3_EXECUTABLE} -I ${CMAKE_CURRENT_SOURCE_DIR}/tests/child_test.py
