@@ -314,9 +314,13 @@ known topic rumour s0 text lore.powers.rot.scarlet_rot#sick
 known topic rumour s0 text lore.powers.sorcery.glintstone
     Sorcery is the study of glintstone, a blue stone said to come from the stars. Its school is the Academy of Raya
     Lucaria.
+known topic rumour s0 text lore.things.crafts.poison_cure
+    Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
 known topic rumour s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
+known topic rumour s0 text lore.things.wayside.talismans
+    Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
 
 == roderika @ after_godrick
 = as @ fresh

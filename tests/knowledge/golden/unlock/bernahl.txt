@@ -48,6 +48,9 @@ known topic fact s0 text lore.customs.burial.rites#unrest
 known topic fact s0 text lore.customs.burial.rites#watchdogs
     The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
     them.
+known topic fact s0 text lore.customs.burial.rites#heroes
+    Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
+    comes in.
 known topic fact s0 text lore.customs.faith.churches
     Churches of the Erdtree's faith stand along the roads in every province, most of them in ruins.
 known topic fact s0 text lore.customs.faith.churches#priests
@@ -253,6 +256,8 @@ known topic fact s0 text lore.things.crafts.smithing#making
     Travellers make what they need from what the land gives: herbs, bone, feathers. Old recipe books teach how.
 known topic fact s0 text lore.things.crafts.battle_arts
     The arts of battle are skills of arms that can be bought from those who teach them, and set into a weapon.
+known topic fact s0 text lore.things.crafts.poison_cure
+    Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
 known topic fact s0 text lore.things.flasks.tears
     A Tarnished carries flasks of red and blue tears, to close wounds and to restore spent strength, and resting at
     grace refills them.
@@ -277,6 +282,11 @@ known topic fact s0 text lore.things.wayside.updraughts
 known topic fact s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
+known topic fact s0 text lore.things.wayside.talismans
+    Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
+known topic fact s0 text lore.things.wayside.lone_towers
+    Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
+    works out the riddle set at the door.
 known topic rumour s0 text lore.beasts.dragons.dragons
     Dragons still live in the land, and each keeps a hunting ground of its own.
 known topic rumour s0 text lore.beasts.horrors.basilisks
@@ -292,6 +302,9 @@ known topic rumour s0 text lore.beasts.shore_and_marsh.shallows
     Great crabs lie under the mud of lakes and shallows, and seize whoever wades past.
 known topic rumour s0 text lore.beasts.shore_and_marsh.shallows#octopus
     Fat land octopuses lie on the beaches and in sea caves, slow until something comes near.
+known topic rumour s0 text lore.customs.faith.saint_trina
+    Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on
+    little else.
 known topic rumour s0 text lore.customs.law.gaols
     An Evergaol is a ring of old stone in a lonely place: a prison without walls, whose prisoner is held there without
     end.

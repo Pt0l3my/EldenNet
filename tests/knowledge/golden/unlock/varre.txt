@@ -208,6 +208,9 @@ known topic fact s0 text lore.things.flasks.tears
     grace refills them.
 known topic fact s0 text lore.things.flasks.tears#seeds
     A seed from one of the small golden saplings by the roads adds to the flasks a Tarnished can carry.
+known topic fact s0 text lore.things.wayside.lone_towers
+    Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who
+    works out the riddle set at the door.
 known topic rumour s0 text lore.beasts.birds.birds#warhawks
     The castle's soldiers fly war-hawks with blades bound to their talons.
 known topic rumour s0 text lore.beasts.dragons.dragons
@@ -235,6 +238,12 @@ known topic rumour s0 text lore.beasts.vermin.scarabs
 known topic rumour s0 text lore.customs.burial.rites#watchdogs
     The stone guardians of the catacombs are made in the shape of great cats, and imps creep about in the dark near
     them.
+known topic rumour s0 text lore.customs.burial.rites#heroes
+    Heroes have graves of their own under the ground, and chariots still roll through the passages to crush whoever
+    comes in.
+known topic rumour s0 text lore.customs.faith.saint_trina
+    Saint Trina is spoken of as a giver of sleep, with clerics of the saint's own. Those who tell of the saint agree on
+    little else.
 known topic rumour s0 text lore.customs.law.gaols
     An Evergaol is a ring of old stone in a lonely place: a prison without walls, whose prisoner is held there without
     end.
@@ -350,9 +359,13 @@ known topic rumour s0 text lore.powers.sorcery.glintstone
     Lucaria.
 known topic rumour s0 text lore.powers.spirits.ashes
     The ashes of the dead can be called up to fight beside a Tarnished who carries the right bell.
+known topic rumour s0 text lore.things.crafts.poison_cure
+    Moss that glows in dark caves, rolled into small balls and swallowed, drives poison out of the body.
 known topic rumour s0 text lore.things.wayside.golems
     Golems, men of stone as tall as a tower, kneel here and there among the ruins as if asleep, and some rise when a
     stranger comes close.
+known topic rumour s0 text lore.things.wayside.talismans
+    Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead.
 
 == varre @ after_godrick
 = as @ fresh

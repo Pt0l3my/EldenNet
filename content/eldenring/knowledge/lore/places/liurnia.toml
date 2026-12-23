@@ -270,7 +270,7 @@ text    = "Bridges reach the academy's rock from the south and from the east, an
 id      = "lore.places.liurnia.three_sisters"
 when    = ["runes >= 1", "region('liurnia')"]
 spoiler = 1
-topics  = ["three sisters", "three towers", "towers behind the manor"]
+topics  = ["three sisters", "three towers", "towers behind the manor", "ranni's rise", "renna's rise", "seluvis's rise"]
 see     = ["lore.places.liurnia.manor"]
 src     = ["lore-note:places.liurnia.three_sisters"]
 lexicon = ["Three", "Sisters", "Caria", "Manor"]

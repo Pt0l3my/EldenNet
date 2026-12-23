@@ -59,7 +59,7 @@ id      = "lore.things.wayside.walking_tombs"
 audience = ["kind:traveller", "kind:tarnished"]
 when    = ["true"]
 spoiler = 0
-topics  = ["walking tomb", "walking mausoleum", "mausoleum", "tolling bell"]
+topics  = ["walking tomb", "walking mausoleum", "mausoleum", "tolling bell", "walking building", "building that walks", "walking church"]
 see     = ["lore.customs.burial.rites"]
 src     = ["lore-note:things.wayside.walking_tombs"]
 content = "base"
@@ -111,3 +111,29 @@ text    = "Golems, men of stone as tall as a tower, kneel here and there among t
   topics  = ["golem with a bow", "archer at the gate", "great arrows"]
   lexicon = ["Castle", "Morne"]
   text    = "A golem with a great bow has long watched Castle Morne's gate, and shoots at whoever comes up the road."
+
+# B40: what a talisman is; none by name.
+[[entry]]
+id      = "lore.things.wayside.talismans"
+audience = ["kind:tarnished", "kind:traveller", "kind:trader", "kind:robber", "kind:folk~rumour"]
+when    = ["true"]
+spoiler = 0
+topics  = ["talisman", "amulet"]
+src     = ["lore-note:things.wayside.talismans"]
+content = "base"
+drafted = "assisted"
+review  = "B40-what-a-newcomer-asks"
+text    = "Talismans are worn for the power that is in them. Merchants sell some, and others lie in chests or on the dead."
+
+# B40: the lone towers of the land; no riddle is answered here. The three behind the manor are the lake country's.
+[[entry]]
+id      = "lore.things.wayside.lone_towers"
+audience = ["kind:traveller", "kind:tarnished", "kind:sorcery", "kind:learned"]
+when    = ["true"]
+spoiler = 0
+topics  = ["lone tower", "sealed tower", "empty tower", "lenne's rise", "testu's rise", "oridys's rise", "mirage rise", "heretical rise"]
+src     = ["lore-note:things.wayside.lone_towers"]
+content = "base"
+drafted = "assisted"
+review  = "B40-what-a-newcomer-asks"
+text    = "Here and there stands a lone tower that people call a rise. Some are sealed by a spell, and open only to one who works out the riddle set at the door."

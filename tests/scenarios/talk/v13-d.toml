@@ -35,3 +35,32 @@ state = "open"
 npc_lines = 1
 failures = 0
 prompt_has = ["wed Rennala, then left her to be Marika's second husband"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v13_d_start1"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "How do I heal?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 2
+failures = 0
+prompt_has = ["flasks of red and blue tears"]

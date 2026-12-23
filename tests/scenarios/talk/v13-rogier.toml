@@ -64,3 +64,32 @@ state = "open"
 npc_lines = 2
 failures = 0
 prompt_has = ["great snakes of wood"]
+
+[[step]]
+do = "esc"
+
+[[step]]
+do = "flags"
+flags = "v13_rogier_early3"
+
+[[step]]
+note = "A first meeting again: a fresh core, the same content and flag state."
+do = "restart"
+
+[[step]]
+do = "open"
+
+[[step]]
+do = "say"
+text = "Who is Saint Trina?"
+
+[[step]]
+do = "wait"
+ms = 20000
+
+[[step]]
+do = "expect"
+state = "open"
+npc_lines = 3
+failures = 0
+prompt_has = ["giver of sleep"]

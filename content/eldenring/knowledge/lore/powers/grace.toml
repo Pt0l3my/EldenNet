@@ -36,7 +36,7 @@ audience = ["kind:tarnished", "kind:guided", "heard"]
 subjects = ["npc:melina"]
 when    = ["true"]
 spoiler = 0
-topics  = ["grace", "guidance", "gold light"]
+topics  = ["grace", "guidance", "gold light", "golden light", "golden ray", "ray of light"]
 src     = ["lore-note:powers.grace.guidance"]
 content = "base"
 drafted = "assisted"
@@ -45,7 +45,7 @@ text    = "The Tarnished follow a gold light that others cannot see, and call it
 
   [[entry.part]]
   id      = "rest"
-  topics  = ["resting", "to rest", "can rest", "site of grace"]
+  topics  = ["resting", "to rest", "can rest", "site of grace", "i rest", "place to rest"]
   text    = "Grace gathers at certain places, where a Tarnished can rest, and points onward from them."
 
   [[entry.part]]

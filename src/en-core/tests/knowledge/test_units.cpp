@@ -285,6 +285,9 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     // B32, where the shardbearers are to be found, as the head of the Hold tells it.
     const bool b32 = e.id == "lore.figures.golden_lineage.shardbearers";
     // B38, the queen's house again: the second consort, whose name opens with the capital (level 2).
+    // B40, what a newcomer asks: help against poison, talismans, the lone towers, and a saint.
+    const bool b40 = e.id == "lore.things.crafts.poison_cure" || e.id == "lore.things.wayside.talismans" ||
+                     e.id == "lore.things.wayside.lone_towers" || e.id == "lore.customs.faith.saint_trina";
     // B39, what walks by night: things neither beast nor man, and a land over the sea.
     const bool b39 = in(".horrors.") || in(".homelands.") || e.id == "lore.peoples.soldiery.kaiden" ||
                      e.id == "lore.peoples.soldiery.helmed";
@@ -328,6 +331,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
     const char* sheet = a1    ? "A1-the-late-state-audit"
                         : i2  ? "I2-the-made-folk-and-the-hunters"
                         : i1  ? "I1-the-first-inside-texts"
+                        : b40 ? "B40-what-a-newcomer-asks"
                         : b39 ? "B39-what-walks-by-night"
                         : b38 ? "B38-the-queens-house-again"
                         : b37 ? "B37-the-ground-they-stand-on"
@@ -383,7 +387,7 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.beasts.spirit_beasts.spirits", "lore.beasts.the_dead.risen", "lore.beasts.vermin.vermin",
                    "lore.beasts.vermin.scarabs",
                    "lore.beasts.wolves_and_hounds.wolves", "lore.customs.burial.rites",
-                   "lore.customs.faith.churches", "lore.customs.law.gaols", "lore.customs.oaths.signs",
+                   "lore.customs.faith.churches", "lore.customs.faith.saint_trina", "lore.customs.law.gaols", "lore.customs.oaths.signs",
                    "lore.customs.roads.night_roads",
                    "lore.customs.trade.runes_as_coin", "lore.customs.trade.wayside", "lore.customs.war.hosts_at_war",
                    "lore.customs.war.arenas",
@@ -465,13 +469,13 @@ TEST_CASE("M1, B2: the shipped content holds the pilot's knowledge file and the 
                    "lore.powers.sorcery.first_masters",
                    "lore.powers.spirits.ashes",
                    "lore.things.crafts.smithing",
-                   "lore.things.crafts.battle_arts",
+                   "lore.things.crafts.battle_arts", "lore.things.crafts.poison_cure",
                    "lore.things.flasks.tears", "lore.things.keys_and_tokens.imp_seals",
                    "lore.things.keys_and_tokens.remembrances",
                    "lore.things.wayside.map_pillars", "lore.things.wayside.pointing_statues",
                    "lore.things.wayside.waygates", "lore.things.wayside.trap_chests",
                    "lore.things.wayside.walking_tombs", "lore.things.wayside.updraughts",
-                   "lore.things.wayside.golems"});
+                   "lore.things.wayside.golems", "lore.things.wayside.talismans", "lore.things.wayside.lone_towers"});
   // Forty-three files, by path: P10's two (the jar child and the young knight), P9's eight (the lake's six and the rot
   // country's two), P5's nine (Melina to Corhyn), P3's nine (the castle and the headland), P2's four (Alexander,
   // Blaidd, Patches, Varré), Boc's (P1), the pilot's and the Lantern-Keeper's (M2); and since S14.1.c's tenth batch
